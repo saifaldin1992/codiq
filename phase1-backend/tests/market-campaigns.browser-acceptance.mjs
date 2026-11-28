@@ -53,8 +53,12 @@ async function waitFor(url) {
   }
   throw new Error(`Timed out waiting for ${url}`);
 }
-/** A datetime-local value in the browser's zone (the contexts below are pinned to UTC). */
-const local = (ms) => new Date(ms).toISOString().slice(0, 16);
+/**
+ * A datetime-local value as the owner types it: Baghdad wall clock. Review batch 7, ت-١: the
+ * screen reads these fields as Baghdad time whatever the browser's zone (here pinned to UTC);
+ * this helper typed UTC wall clock, which only matched while the screen used the browser's zone.
+ */
+const local = (ms) => new Date(ms + 3 * 3_600_000).toISOString().slice(0, 16);
 
 let browser;
 const storeIds = [];
