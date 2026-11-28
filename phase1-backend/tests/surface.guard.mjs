@@ -244,6 +244,18 @@ for (const f of files) {
   const prefixes = new Set([...f.bindings.values()].flatMap((set) => [...set]));
   for (const m of f.source.matchAll(/[`"'](\/api\/[^`"']*)[`"']/g))
     prefixes.add(star(m[1]).split("?")[0]);
+  // Review batch 7: a file split by job imports its helpers (`basePath`) from a sibling, so a
+  // tail it writes is also tried against the /api literals of the files it imports RELATIVELY
+  // — a dependency it really has, never a guess across unrelated files.
+  for (const m of f.source.matchAll(/from\s+"(\.\.?\/[^"]+)"/g)) {
+    const base = path.resolve(path.dirname(f.file), m[1]);
+    const sibling = files.find(
+      (other) => other.file === `${base}.tsx` || other.file === `${base}.ts`
+    );
+    if (sibling)
+      for (const lit of sibling.source.matchAll(/[`"'](\/api\/[^`"']*)[`"']/g))
+        prefixes.add(star(lit[1]).split("?")[0]);
+  }
 
   for (const m of f.source.matchAll(/`([^`]*)`/g)) {
     for (const expanded of expand(m[1])) {

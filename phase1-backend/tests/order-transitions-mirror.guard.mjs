@@ -6,7 +6,7 @@
  * WHY THIS FILE EXISTS
  * ============================================================================
  *
- * `client/src/components/OrderWorkspace.tsx` carries a hand-copied duplicate of
+ * `client/src/components/order-workspace/shared.tsx` carries a hand-copied duplicate of
  * the server's `transitions` table and DERIVES its terminal statuses from it.
  * That derived set decides one thing: whether a bulk move demands the
  * «هذه حالة نهائية» confirmation before it runs. The two tables agree today, and
@@ -36,7 +36,7 @@ const repoRoot = new URL("../../", import.meta.url);
 const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf8");
 
 const SERVER_FILE = "phase1-backend/src/services/order-lifecycle.service.ts";
-const CLIENT_FILE = "client/src/components/OrderWorkspace.tsx";
+const CLIENT_FILE = "client/src/components/order-workspace/shared.tsx";
 
 /**
  * The `transitions` object literal, as a map of status → sorted edges.

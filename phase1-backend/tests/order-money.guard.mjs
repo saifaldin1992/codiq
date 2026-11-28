@@ -172,7 +172,10 @@ assert.deepEqual(
 //    up — which is exactly how the original defect survived: the data reached
 //    nothing that displayed it.
 const RENDERERS = [
-  { file: "client/src/components/OrderWorkspace.tsx", what: "the merchant's order detail" },
+  {
+    file: "client/src/components/order-workspace/detail.tsx",
+    what: "the merchant's order detail",
+  },
   { file: "client/src/components/OrderPrintSheet.tsx", what: "the printed sheet" },
   // ق-205: the shopper's own order page — the surface the ق-187 sweep did not
   // reach. He is the one who hands the courier the total, so his page must add

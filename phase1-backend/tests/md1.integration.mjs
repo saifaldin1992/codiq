@@ -81,10 +81,17 @@ const { classifyError } = await import("../src/http/errors.ts");
 const { Prisma: PrismaNamespace } = await import("@prisma/client");
 // The bulk confirmation lives in the client, so its agreement with the server's
 // state machine is asserted against the source itself rather than assumed.
-const workspaceSource = readFileSync(
-  fileURLToPath(new URL("../../client/src/components/OrderWorkspace.tsx", import.meta.url)),
-  "utf8"
-);
+// Review batch 7, ت-٢: the workspace is split by job into order-workspace/*.tsx — read it whole.
+const workspaceSource = ["shared", "list"]
+  .map((part) =>
+    readFileSync(
+      fileURLToPath(
+        new URL(`../../client/src/components/order-workspace/${part}.tsx`, import.meta.url)
+      ),
+      "utf8"
+    )
+  )
+  .join("\n");
 const printSource = readFileSync(
   fileURLToPath(new URL("../../client/src/components/OrderPrintSheet.tsx", import.meta.url)),
   "utf8"

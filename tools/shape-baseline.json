@@ -7,7 +7,7 @@
  },
  "totals": {
   "longLines": 2579,
-  "oversizeFiles": 99,
+  "oversizeFiles": 101,
   "longFunctions": 440
  },
  "files": {
@@ -1276,11 +1276,6 @@
    "oversize": 68,
    "longFunctions": 2
   },
-  "client/src/components/OrderWorkspace.tsx": {
-   "longLines": 66,
-   "oversize": 2070,
-   "longFunctions": 6
-  },
   "client/src/components/OwnerAccountPanels.tsx": {
    "longLines": 14,
    "oversize": 493,
@@ -1555,6 +1550,36 @@
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 2
+  },
+  "client/src/components/order-workspace/detail.tsx": {
+   "longLines": 23,
+   "oversize": 410,
+   "longFunctions": 1
+  },
+  "client/src/components/order-workspace/internal.tsx": {
+   "longLines": 8,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/order-workspace/list.tsx": {
+   "longLines": 25,
+   "oversize": 460,
+   "longFunctions": 2
+  },
+  "client/src/components/order-workspace/market.tsx": {
+   "longLines": 2,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/order-workspace/shared.tsx": {
+   "longLines": 3,
+   "oversize": 23,
+   "longFunctions": 0
+  },
+  "client/src/components/order-workspace/whatsapp.tsx": {
+   "longLines": 5,
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/components/ui/accordion.tsx": {
    "longLines": 3,
