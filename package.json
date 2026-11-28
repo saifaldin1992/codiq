@@ -98,6 +98,7 @@
     "ri1:test": "tsx phase1-backend/tests/ri1.return-inspection.integration.mjs",
     "retention:test": "tsx phase1-backend/tests/retention.integration.mjs",
     "fk:index": "tsx phase1-backend/tests/fk-index.integration.mjs",
+    "fk:store": "tsx phase1-backend/tests/fk-store.integration.mjs",
     "ps1:test": "tsx phase1-backend/tests/ps1.platform-staff.integration.mjs",
     "ps1:browser": "pnpm build && node --import tsx phase1-backend/tests/ps1.browser-acceptance.mjs",
     "pc1:test": "node --import tsx phase1-backend/tests/pc1.platform-contact.integration.mjs",
