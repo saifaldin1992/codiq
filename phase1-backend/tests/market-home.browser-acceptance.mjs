@@ -127,9 +127,8 @@ try {
   await owner.getByPlaceholder("«خصومات لحدّ» ٪ (اختياريّ)").fill("40");
   await owner.getByPlaceholder("«خصومات لحدّ» ٪ (اختياريّ)").press("Tab");
   const endsAt = new Date(Date.now() + 3 * 86_400_000);
-  const local = new Date(endsAt.getTime() - endsAt.getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 16);
+  // The owner types Baghdad wall clock (review batch 7, ت-١), whatever the browser's zone.
+  const local = new Date(endsAt.getTime() + 3 * 3_600_000).toISOString().slice(0, 16);
   await owner.locator('input[type="datetime-local"]').nth(1).fill(local);
   await owner.getByTestId("collection-product-search").fill(`مكنسة ${runId}`);
   await owner.getByTestId("collection-product-search").press("Enter");
