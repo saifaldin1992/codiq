@@ -7,111 +7,146 @@
 
 | الملفّ | الأسطر | قُرئ في | النتائج |
 |---|---|---|---|
-| `client/src/components/OrderWorkspace.tsx` | 2422 | — | لم يُقرأ |
-| `client/src/components/ProductCatalogManager.tsx` | 1508 | — | لم يُقرأ |
-| `client/src/components/StorefrontSettingsPanel.tsx` | 1426 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketContentPanel.tsx` | 1325 | — | لم يُقرأ |
-| `client/src/components/MerchantHome.tsx` | 1072 | — | لم يُقرأ |
-| `client/src/components/StoresManager.tsx` | 849 | — | لم يُقرأ |
-| `client/src/components/OwnerAccountPanels.tsx` | 834 | — | لم يُقرأ |
-| `client/src/components/PlatformServicesPanel.tsx` | 810 | — | لم يُقرأ |
-| `client/src/components/DeleteConfirmSheet.tsx` | 735 | — | لم يُقرأ |
-| `client/src/components/PlatformMaintenancePanel.tsx` | 726 | — | لم يُقرأ |
-| `client/src/components/TrashBin.tsx` | 712 | — | لم يُقرأ |
-| `client/src/components/VariantManager.tsx` | 703 | — | لم يُقرأ |
-| `client/src/components/StorefrontShell.tsx` | 686 | — | لم يُقرأ |
-| `client/src/components/PlatformTeamManager.tsx` | 686 | — | لم يُقرأ |
-| `client/src/components/MerchantAnalytics.tsx` | 640 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketSupportPanel.tsx` | 619 | — | لم يُقرأ |
-| `client/src/components/StoreTeamManager.tsx` | 610 | — | لم يُقرأ |
-| `client/src/components/MarketCatalogPanel.tsx` | 604 | — | لم يُقرأ |
-| `client/src/components/MarketProfilePanel.tsx` | 586 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketCampaignsPanel.tsx` | 571 | — | لم يُقرأ |
-| `client/src/components/NotificationCenter.tsx` | 545 | — | لم يُقرأ |
-| `client/src/components/CouponsManager.tsx` | 541 | — | لم يُقرأ |
-| `client/src/components/PlansManager.tsx` | 512 | — | لم يُقرأ |
-| `client/src/components/PosDevicesPanel.tsx` | 511 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketWheelPanel.tsx` | 510 | — | لم يُقرأ |
-| `client/src/components/FinanceCenter.tsx` | 508 | — | لم يُقرأ |
-| `client/src/components/SupportTicketsWorkspace.tsx` | 472 | — | لم يُقرأ |
-| `client/src/components/AbandonedCartsPanel.tsx` | 445 | — | لم يُقرأ |
-| `client/src/components/DeliveryCenter.tsx` | 393 | — | لم يُقرأ |
-| `client/src/components/AccountSecurityPanel.tsx` | 390 | — | لم يُقرأ |
-| `client/src/components/MerchantsDirectory.tsx` | 389 | — | لم يُقرأ |
-| `client/src/components/OrderPrintSheet.tsx` | 383 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketPanel.tsx` | 376 | — | لم يُقرأ |
-| `client/src/components/MerchantCommandPalette.tsx` | 369 | — | لم يُقرأ |
-| `client/src/components/PlatformStoresDirectory.tsx` | 357 | — | لم يُقرأ |
-| `client/src/components/CustomersDirectory.tsx` | 330 | — | لم يُقرأ |
-| `client/src/components/ProductReviews.tsx` | 325 | — | لم يُقرأ |
-| `client/src/components/ReturnInspectionCard.tsx` | 323 | — | لم يُقرأ |
-| `client/src/components/ActivityLog.tsx` | 321 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketCouponsPanel.tsx` | 315 | — | لم يُقرأ |
-| `client/src/components/ProductShareCard.tsx` | 309 | — | لم يُقرأ |
-| `client/src/components/OwnerHome.tsx` | 307 | — | لم يُقرأ |
-| `client/src/components/PlatformPulse.tsx` | 300 | — | لم يُقرأ |
-| `client/src/components/MerchantStoreSwitcher.tsx` | 292 | — | لم يُقرأ |
-| `client/src/components/landing/DeviceShowcase.tsx` | 284 | — | لم يُقرأ |
-| `client/src/components/ReturnsQueue.tsx` | 284 | — | لم يُقرأ |
-| `client/src/components/MerchantMonthlyReport.tsx` | 280 | — | لم يُقرأ |
-| `client/src/components/StorefrontFooter.tsx` | 276 | — | لم يُقرأ |
-| `client/src/components/LoyaltySettingsCard.tsx` | 267 | — | لم يُقرأ |
-| `client/src/components/MarketDealsPanel.tsx` | 264 | — | لم يُقرأ |
-| `client/src/components/MarketReelsPanel.tsx` | 260 | — | لم يُقرأ |
-| `client/src/components/MerchantFinancePanel.tsx` | 259 | — | لم يُقرأ |
-| `client/src/components/UpgradeRequestsPanel.tsx` | 254 | — | لم يُقرأ |
-| `client/src/components/MerchantConfigPanel.tsx` | 252 | — | لم يُقرأ |
-| `client/src/components/MarketingIntegrationsPanel.tsx` | 251 | — | لم يُقرأ |
-| `client/src/components/MerchantPaymentsPanel.tsx` | 248 | — | لم يُقرأ |
-| `client/src/components/ReviewModeration.tsx` | 247 | — | لم يُقرأ |
-| `client/src/components/StoreVerificationPanel.tsx` | 245 | — | لم يُقرأ |
-| `client/src/components/RegistrationCenter.tsx` | 243 | — | لم يُقرأ |
-| `client/src/components/SubscriptionPanel.tsx` | 238 | — | لم يُقرأ |
-| `client/src/components/MerchantOnboarding.tsx` | 237 | — | لم يُقرأ |
-| `client/src/components/DeliveryRatesManager.tsx` | 226 | — | لم يُقرأ |
-| `client/src/components/InventoryMovementsPanel.tsx` | 207 | — | لم يُقرأ |
-| `client/src/components/StoreMessagingCapsPanel.tsx` | 201 | — | لم يُقرأ |
-| `client/src/components/ReturnInspectionHistory.tsx` | 193 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketReelsPanel.tsx` | 193 | — | لم يُقرأ |
-| `client/src/components/PlatformConfigPanel.tsx` | 192 | — | لم يُقرأ |
-| `client/src/components/DashboardOverview.tsx` | 192 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketPaymentsPanel.tsx` | 166 | — | لم يُقرأ |
-| `client/src/components/PlatformSettingsPanel.tsx` | 165 | — | لم يُقرأ |
-| `client/src/components/MerchantServicesPanel.tsx` | 163 | — | لم يُقرأ |
-| `client/src/components/SubscriptionsManager.tsx` | 160 | — | لم يُقرأ |
-| `client/src/components/landing/PanelDiagram.tsx` | 159 | — | لم يُقرأ |
-| `client/src/components/PlatformLogoSection.tsx` | 159 | — | لم يُقرأ |
-| `client/src/components/LoyaltyRedeem.tsx` | 159 | — | لم يُقرأ |
-| `client/src/dashboard/merchant-screens.tsx` | 157 | — | لم يُقرأ |
-| `client/src/components/StorefrontProvider.tsx` | 152 | — | لم يُقرأ |
-| `client/src/components/MerchantWalletCard.tsx` | 152 | — | لم يُقرأ |
-| `client/src/components/EmailComplaintsSection.tsx` | 148 | — | لم يُقرأ |
-| `client/src/components/MerchantAvailabilityBanner.tsx` | 146 | — | لم يُقرأ |
-| `client/src/components/AttributesEditor.tsx` | 146 | — | لم يُقرأ |
-| `client/src/components/AddressForm.tsx` | 144 | — | لم يُقرأ |
-| `client/src/components/StockForecastPanel.tsx` | 134 | — | لم يُقرأ |
-| `client/src/components/landing/HeroMotif.tsx` | 132 | — | لم يُقرأ |
-| `client/src/components/PlatformMarketImageIndexPanel.tsx` | 130 | — | لم يُقرأ |
-| `client/src/components/landing/Faq.tsx` | 116 | — | لم يُقرأ |
-| `client/src/components/ManualMerchantForm.tsx` | 112 | — | لم يُقرأ |
-| `client/src/components/PlatformModulesPanel.tsx` | 104 | — | لم يُقرأ |
-| `client/src/components/ProductCard.tsx` | 102 | — | لم يُقرأ |
-| `client/src/components/ProductRail.tsx` | 98 | — | لم يُقرأ |
-| `client/src/components/ManualCustomerForm.tsx` | 93 | — | لم يُقرأ |
-| `client/src/components/WishlistButton.tsx` | 89 | — | لم يُقرأ |
-| `client/src/components/GuestPasswordCard.tsx` | 88 | — | لم يُقرأ |
-| `client/src/components/DemoBanner.tsx` | 86 | — | لم يُقرأ |
-| `client/src/components/BoughtTogether.tsx` | 86 | — | لم يُقرأ |
-| `client/src/components/RoadmapPanel.tsx` | 78 | — | لم يُقرأ |
-| `client/src/components/BrandMark.tsx` | 73 | — | لم يُقرأ |
-| `client/src/components/StorefrontStates.tsx` | 70 | — | لم يُقرأ |
-| `client/src/components/landing/OrderRail.tsx` | 61 | — | لم يُقرأ |
-| `client/src/components/LoadMoreButton.tsx` | 60 | — | لم يُقرأ |
-| `client/src/components/ErrorBoundary.tsx` | 59 | — | لم يُقرأ |
-| `client/src/components/landing/Reveal.tsx` | 43 | — | لم يُقرأ |
+| `client/src/components/OrderWorkspace.tsx` | 2422 | 2026-11-28 (كاملاً) | ت-١، ت-٢ (قُسّم)، ت-٨. جدول الانتقالات مرآة الخادم (حارس)؛ الإجراء الجماعيّ يرسل نسخة كلّ طلب، والحالة النهائيّة بتأكيد. ملاحظة: تصدير CSV أدناه |
+| `client/src/components/ProductCatalogManager.tsx` | 1508 | 2026-11-28 (كاملاً) | ت-٤، ت-٥ (قُسّم)، ت-٦. البحث على الخادم؛ الحذف بورقة التأكيد والتراجع. ملاحظتان أدناه (نصّ حجم الصورة، إنشاء بلا صور) |
+| `client/src/components/StorefrontSettingsPanel.tsx` | 1426 | 2026-11-28 (كاملاً) | كلّ بطاقة ترسل حقولها وحدها؛ رابط الشريحة http(s) فقط في المخطّط والقاعدة |
+| `client/src/components/PlatformMarketContentPanel.tsx` | 1325 | 2026-11-28 (كاملاً) | ت-١. المنتقيان يعرضان أعلى عشر نتائج عن قصد (مستثنى في حارس الصفحات) |
+| `client/src/components/MerchantHome.tsx` | 1072 | 2026-11-28 (كاملاً) | ت-١ (عدّ «طلبات اليوم» بيوم بغداد). التخزين المحلّيّ محميّ |
+| `client/src/components/StoresManager.tsx` | 849 | 2026-11-28 (كاملاً) | ت-١ (وقت العودة من الصيانة)، ت-٣ (قُسّم)، ت-٤ (نوافذ الصيانة) |
+| `client/src/components/OwnerAccountPanels.tsx` | 834 | 2026-11-28 (كاملاً) | رموز الاسترداد تُعرض مرّة واحدة ولا يعاد التحميل فوقها؛ QR محلّيّ |
+| `client/src/components/PlatformServicesPanel.tsx` | 810 | 2026-11-28 (كاملاً) | ت-١، ت-٣ (قُسّم) |
+| `client/src/components/DeleteConfirmSheet.tsx` | 735 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMaintenancePanel.tsx` | 726 | 2026-11-28 (كاملاً) | ت-١، ت-٣ (قُسّم) |
+| `client/src/components/TrashBin.tsx` | 712 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/VariantManager.tsx` | 703 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/StorefrontShell.tsx` | 686 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformTeamManager.tsx` | 686 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantAnalytics.tsx` | 640 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketSupportPanel.tsx` | 619 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/StoreTeamManager.tsx` | 610 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MarketCatalogPanel.tsx` | 604 | 2026-11-28 (كاملاً) | ت-٧ (معرّفات الإضافات تبقى) |
+| `client/src/components/MarketProfilePanel.tsx` | 586 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketCampaignsPanel.tsx` | 571 | 2026-11-28 (كاملاً) | ت-١، ت-٤ (العروض المعلّقة كلّها) |
+| `client/src/components/NotificationCenter.tsx` | 545 | 2026-11-28 (كاملاً) | «سجلّ آخر الإشعارات» ٢٥ عن قصد (مستثنى في حارس الصفحات) |
+| `client/src/components/CouponsManager.tsx` | 541 | 2026-11-28 (كاملاً) | ت-١ (نهاية الكوبون آخر يوم بغداد)، ت-٣ (قُسّم) |
+| `client/src/components/PlansManager.tsx` | 512 | 2026-11-28 (كاملاً) | يستعمل `dashboardApi` المشترك |
+| `client/src/components/PosDevicesPanel.tsx` | 511 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketWheelPanel.tsx` | 510 | 2026-11-28 (كاملاً) | ت-٤ (طابور الشحن كلّه)؛ بحث الدعم يعرض لفّات متسوّق واحد الأخيرة |
+| `client/src/components/FinanceCenter.tsx` | 508 | 2026-11-28 (كاملاً) | ت-١ (التقرير وفترة التسوية بيوم بغداد) |
+| `client/src/components/SupportTicketsWorkspace.tsx` | 472 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/AbandonedCartsPanel.tsx` | 445 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/DeliveryCenter.tsx` | 393 | 2026-11-28 (كاملاً) | ت-١ |
+| `client/src/components/AccountSecurityPanel.tsx` | 390 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantsDirectory.tsx` | 389 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/OrderPrintSheet.tsx` | 383 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketPanel.tsx` | 376 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantCommandPalette.tsx` | 369 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformStoresDirectory.tsx` | 357 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/CustomersDirectory.tsx` | 330 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ProductReviews.tsx` | 325 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ReturnInspectionCard.tsx` | 323 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ActivityLog.tsx` | 321 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketCouponsPanel.tsx` | 315 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ProductShareCard.tsx` | 309 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/OwnerHome.tsx` | 307 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformPulse.tsx` | 300 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantStoreSwitcher.tsx` | 292 | 2026-11-28 (كاملاً) | ملاحظة: فرع `STORE_LIMIT_REACHED` («ثلاثة متاجر») لم يعد الخادم يرسله — كود ميّت للدفعة ١٣ |
+| `client/src/components/landing/DeviceShowcase.tsx` | 284 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ReturnsQueue.tsx` | 284 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantMonthlyReport.tsx` | 280 | 2026-11-28 (كاملاً) | ت-١ (الشهر الافتراضيّ) |
+| `client/src/components/StorefrontFooter.tsx` | 276 | 2026-11-28 (كاملاً) | روابط التواصل الاجتماعيّ يركّبها الخادم من بادئة ثابتة واسم مستخدم مفحوص |
+| `client/src/components/LoyaltySettingsCard.tsx` | 267 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MarketDealsPanel.tsx` | 264 | 2026-11-28 (كاملاً) | ت-٤ (المنتقي) |
+| `client/src/components/MarketReelsPanel.tsx` | 260 | 2026-11-28 (كاملاً) | ت-٤ (المقاطع والمنتقي) |
+| `client/src/components/MerchantFinancePanel.tsx` | 259 | 2026-11-28 (كاملاً) | ت-١ |
+| `client/src/components/UpgradeRequestsPanel.tsx` | 254 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantConfigPanel.tsx` | 252 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MarketingIntegrationsPanel.tsx` | 251 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantPaymentsPanel.tsx` | 248 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ReviewModeration.tsx` | 247 | 2026-11-28 (كاملاً) | ت-٤ |
+| `client/src/components/StoreVerificationPanel.tsx` | 245 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/RegistrationCenter.tsx` | 243 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/SubscriptionPanel.tsx` | 238 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantOnboarding.tsx` | 237 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/DeliveryRatesManager.tsx` | 226 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/InventoryMovementsPanel.tsx` | 207 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/StoreMessagingCapsPanel.tsx` | 201 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ReturnInspectionHistory.tsx` | 193 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketReelsPanel.tsx` | 193 | 2026-11-28 (كاملاً) | ت-٤ |
+| `client/src/components/PlatformConfigPanel.tsx` | 192 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/DashboardOverview.tsx` | 192 | 2026-11-28 (كاملاً) | ت-١ («اليوم» و«هذا الشهر») |
+| `client/src/components/PlatformMarketPaymentsPanel.tsx` | 166 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformSettingsPanel.tsx` | 165 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantServicesPanel.tsx` | 163 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/SubscriptionsManager.tsx` | 160 | 2026-11-28 (كاملاً) | ت-٤ (التاجر ٥١ فما بعد) |
+| `client/src/components/landing/PanelDiagram.tsx` | 159 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformLogoSection.tsx` | 159 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/LoyaltyRedeem.tsx` | 159 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/dashboard/merchant-screens.tsx` | 157 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/StorefrontProvider.tsx` | 152 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantWalletCard.tsx` | 152 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/EmailComplaintsSection.tsx` | 148 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/MerchantAvailabilityBanner.tsx` | 146 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/AttributesEditor.tsx` | 146 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/AddressForm.tsx` | 144 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/StockForecastPanel.tsx` | 134 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/landing/HeroMotif.tsx` | 132 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformMarketImageIndexPanel.tsx` | 130 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/landing/Faq.tsx` | 116 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ManualMerchantForm.tsx` | 112 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/PlatformModulesPanel.tsx` | 104 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ProductCard.tsx` | 102 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ProductRail.tsx` | 98 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ManualCustomerForm.tsx` | 93 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/WishlistButton.tsx` | 89 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/GuestPasswordCard.tsx` | 88 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/DemoBanner.tsx` | 86 | 2026-11-28 (كاملاً) | التخزين محميّ بـtry |
+| `client/src/components/BoughtTogether.tsx` | 86 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/RoadmapPanel.tsx` | 78 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/BrandMark.tsx` | 73 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/StorefrontStates.tsx` | 70 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/landing/OrderRail.tsx` | 61 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/LoadMoreButton.tsx` | 60 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/ErrorBoundary.tsx` | 59 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
+| `client/src/components/landing/Reveal.tsx` | 43 | 2026-11-28 (كاملاً) | سُجّلت كلّ قراءة/كتابة: مسار بحارسه، أخطاء الخادم بالعربيّة، القوائم المقسّمة بمؤشّر؛ لا نتيجة |
 
 ## النتائج
 
 (تُضاف بالترتيب الذي تُكتشف به: ح = حرج، م = مهمّ، ت = تحسين، ر = ترتيب)
 
+### [ت-١] الأيام والساعات بغير توقيت بغداد في الواجهة — تحسين
+- المكان: قائمة الطلبات وتصديرها، وتقريرا المال وفترة التسوية، و«اليوم»/«هذا الشهر» في اللوحة، والكوبونات، ووقت العودة من الصيانة، وجداول المالك (بنرات، مجموعات، حملات، صيانة، تجاوزات)، وتقرير التوصيل، و«طلبات اليوم». كلّ شاشة تحسب يومها: منتصف ليل UTC (طلب الساعة ١ فجراً في بغداد يقع على الأمس)، أو منطقة المتصفّح؛ كوبون «ينتهي ٣٠» انتهى ٣ فجر الثلاثين؛ وقت العودة من الصيانة يتراجع ثلاث ساعات مع كلّ حفظ.
+- الحالة: **مُصلَح** — وحدة واحدة `client/src/lib/baghdad-time.ts`. الحارس `baghdad:time` (يفحص الدوالّ من منطقة نيويورك ويرفض حدّ يوم أو تحويل `datetime-local` خارجها): ٣٢ مشكلة قبل، لا شيء بعد.
+
+### [ت-٢] تقسيم مساحة الطلبات — تحسين
+- `OrderWorkspace.tsx` (٢٬٤٢٢ سطراً، المسمّى في الخطّة) ← `order-workspace/{shared,list,internal,whatsapp,market,detail,workspace}`، نقلٌ حرفيّ (٤٨ جملة).
+
+### [ت-٣] تقسيم أربع شاشات كبيرة — تحسين
+- الكوبونات، وصيانة المنصّة، وخدمات المنصّة، ومتاجر التاجر — نقلٌ حرفيّ قبل ت-١ (الملفّ فوق الحدّ لا ينمو).
+
+### [ت-٤] شاشات تقرأ الصفحة الأولى من قائمة مقسّمة — تحسين
+- المكان: اشتراكات التجار (التاجر ٥١ لا يُسنَد له اشتراك)، والكتالوج (أوّل ١٠٠ منتج بلا «تحميل المزيد»، وتنبيهات «الجرد» مبنيّة منها فقط)، ومراجعة التقييمات، والمقاطع، وطابور المالك، والعروض المعلّقة، وشحن الجوائز، ونوافذ الصيانة، ومنتقيات المنتجات.
+- الحالة: **مُصلَح** — `client/src/lib/paged-list.ts`؛ التنبيهات تقرأ `lowStock=true` كلّها. الحارس `paged:screens` (يقرأ المسارات المقسّمة من وثيقة الواجهة): ١١ شاشة قبل، لا شيء بعد؛ استثناءان مكتوبا السبب.
+
+### [ت-٥] تقسيم إدارة الكتالوج — تحسين
+- `ProductCatalogManager.tsx` (١٬٥٠٨) ← `catalog/{shared,manager,editor,csv,categories}`، نقلٌ حرفيّ (٢٧ جملة).
+
+### [ت-٦] بطاقة المنتج تُعاد من الصفر مع كلّ عرض — تحسين
+- المكان: `ProductCard` معرّف داخل جسم المكوّن، فكلّ عرضٍ نوعٌ جديد: نموذج التعديل ومدير المتغيّرات يفقدان ما كُتب فيهما كلّما تغيّر شيء آخر في الصفحة.
+- الحالة: **مُصلَح** — مكوّن على مستوى الوحدة (`catalog/product-card.tsx`). الحارس `inline:components`: سمّاه قبل، لا شيء بعد.
+
+### [ت-٧] حفظ بيانات المنتج في السوق يُبطل إضافاته في سلال المتسوّقين — تحسين
+- المكان: شاشة «السوق» تحفظ الإضافات مع كلّ حفظ، والخادم يحذفها ويعيد إنشاءها بمعرّفات جديدة؛ سطر السلّة يحمل المعرّف فيصير «إضافة غير متاحة» (ما كان ملاحظة في الدفعة ٦ صار نتيجة).
+- الحالة: **مُصلَح** — الإضافة التي تعود بمعرّفها تُحدَّث في مكانها، والمحذوفة تُحذف، والمعرّف الغريب يُرفض ٤٢٢. الاختبار (`market:catalog`): تغيّر المعرّف قبل؛ بقي بعد (مرّتين).
+
+### [ت-٨] ملاحظة داخليّة تظهر مرّتين — تحسين
+- المكان: ملاحظات الطلب الداخليّة بصفحات من الأقدم؛ الجديدة تُلحق فوراً والصفحة الأخيرة تعيدها.
+- الحالة: **مُصلَح** — `client/src/lib/oldest-first-list.ts`. الاختبار (`notes:pages`): مرّتين بالمنطق القديم، مرّة في مكانها بالجديد.
+
 ### ملاحظات
+- تصدير CSV للطلبات يأخذ التاريخ والحالة فقط: البحث والوسم و«بحاجة لإجراء» لا تنتقل إليه، والتعليق يقول «المرشّحات الحاليّة». دعمها في الخادم ميزة؛ أو يُكتب نطاق التصدير بجانب الزرّ — قرار للمالك.
+- نموذج إضافة منتج يكتب «5 MB لكل صورة» والحدّ ١٥ ميغابايت (ق-٢٣٨).
+- إنشاء منتج ثمّ فشل رفع صوره يقول «تعذّر إنشاء المنتج» والمنتج أُنشئ؛ إعادة المحاولة تصطدم بـSKU مكرّر.
+- `MerchantStoreSwitcher`: رمز `STORE_LIMIT_REACHED` لم يعد موجوداً — للدفعة ١٣.
+- `api()` منسوخ في ٥٣ شاشة؛ بدأ نقلها إلى `lib/dashboard-api.ts` — للدفعة ١٣.
+- «الإلغاءات» في درجة المتجر تعدّ إلغاء المتسوّق (من الدفعة ٦) — قرار للمالك.
