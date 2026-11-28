@@ -1,0 +1,128 @@
+/**
+ * The merchant's catalog — editor. Split verbatim from ProductCatalogManager.tsx (review batch
+ * 7, ت-٥);
+ * ProductCatalogManager.tsx re-exports what it always exported.
+ */
+import { useState } from "react";
+import {
+  type AttributeGroup,
+  AttributesEditor,
+  cleanAttributes,
+} from "@/components/AttributesEditor";
+import { Button } from "@/components/ui/button";
+import { type Product, type Category, Input } from "./shared";
+
+export function ProductEditor({
+  product,
+  categories,
+  busy,
+  onSave,
+  onCancel,
+}: {
+  product: Product;
+  categories: Category[];
+  busy: boolean;
+  onSave: (values: Record<string, unknown>) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(product.name);
+  const [description, setDescription] = useState(product.description ?? "");
+  const [priceIqd, setPriceIqd] = useState(String(product.priceIqd));
+  const [quantity, setQuantity] = useState(String(product.stockQuantity));
+  const [threshold, setThreshold] = useState(String(product.lowStockThreshold));
+  const [categoryId, setCategoryId] = useState(product.category?.id ?? "");
+  const [requiresPrescription, setRequiresPrescription] = useState(
+    product.requiresPrescription === true
+  );
+  const [attributes, setAttributes] = useState<AttributeGroup[]>(product.attributes ?? []);
+  return (
+    <div className="mt-4 grid gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-2">
+      <Input label="الاسم" value={name} onChange={(event) => setName(event.target.value)} />
+      <Input
+        label="السعر"
+        type="number"
+        min="0"
+        value={priceIqd}
+        onChange={(event) => setPriceIqd(event.target.value)}
+      />
+      <Input
+        label="الكمية"
+        type="number"
+        min="0"
+        value={quantity}
+        onChange={(event) => setQuantity(event.target.value)}
+      />
+      <Input
+        label="حد التنبيه"
+        type="number"
+        min="0"
+        value={threshold}
+        onChange={(event) => setThreshold(event.target.value)}
+      />
+      <label className="block text-right sm:col-span-2">
+        <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+          الوصف
+        </span>
+        <textarea
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          rows={3}
+          className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm"
+        />
+      </label>
+      <label className="block text-right sm:col-span-2">
+        <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+          التصنيف
+        </span>
+        <select
+          value={categoryId}
+          onChange={(event) => setCategoryId(event.target.value)}
+          className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm"
+        >
+          <option value="">بلا تصنيف</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="sm:col-span-2">
+        <AttributesEditor value={attributes} onChange={setAttributes} />
+      </div>
+      <label className="flex items-center gap-2 text-right sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={requiresPrescription}
+          onChange={(event) => setRequiresPrescription(event.target.checked)}
+          className="h-4 w-4 accent-[#6955B7]"
+        />
+        <span className="text-xs font-bold text-[#4B3E7E]">منتج بوصفة طبية</span>
+      </label>
+      <div className="flex gap-2 sm:col-span-2">
+        <Button
+          disabled={busy}
+          type="button"
+          size="sm"
+          onClick={() =>
+            onSave({
+              name,
+              description,
+              priceIqd: Number(priceIqd),
+              stockQuantity: Number(quantity),
+              lowStockThreshold: Number(threshold),
+              categoryId: categoryId || null,
+              requiresPrescription,
+              attributes: cleanAttributes(attributes),
+            })
+          }
+        >
+          حفظ
+        </Button>
+        <Button disabled={busy} type="button" variant="outline" size="sm" onClick={onCancel}>
+          إلغاء
+        </Button>
+      </div>
+    </div>
+  );
+}

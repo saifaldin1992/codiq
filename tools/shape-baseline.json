@@ -7,7 +7,7 @@
  },
  "totals": {
   "longLines": 2577,
-  "oversizeFiles": 100,
+  "oversizeFiles": 101,
   "longFunctions": 440
  },
  "files": {
@@ -1138,7 +1138,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 13,
-   "oversize": 194,
+   "oversize": 185,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {
@@ -1283,7 +1283,7 @@
   },
   "client/src/components/PlansManager.tsx": {
    "longLines": 17,
-   "oversize": 197,
+   "oversize": 189,
    "longFunctions": 2
   },
   "client/src/components/PlatformConfigPanel.tsx": {
@@ -1298,12 +1298,12 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 9,
-   "oversize": 266,
+   "oversize": 263,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
    "longLines": 16,
-   "oversize": 999,
+   "oversize": 996,
    "longFunctions": 8
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
@@ -1375,11 +1375,6 @@
    "longLines": 10,
    "oversize": 0,
    "longFunctions": 1
-  },
-  "client/src/components/ProductCatalogManager.tsx": {
-   "longLines": 38,
-   "oversize": 1173,
-   "longFunctions": 5
   },
   "client/src/components/ProductRail.tsx": {
    "longLines": 1,
@@ -1502,6 +1497,31 @@
    "longFunctions": 4
   },
   "client/src/components/WishlistButton.tsx": {
+   "longLines": 1,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/components/catalog/categories.tsx": {
+   "longLines": 5,
+   "oversize": 95,
+   "longFunctions": 1
+  },
+  "client/src/components/catalog/csv.tsx": {
+   "longLines": 9,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/catalog/editor.tsx": {
+   "longLines": 3,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/catalog/manager.tsx": {
+   "longLines": 20,
+   "oversize": 399,
+   "longFunctions": 2
+  },
+  "client/src/components/catalog/shared.tsx": {
    "longLines": 1,
    "oversize": 0,
    "longFunctions": 0

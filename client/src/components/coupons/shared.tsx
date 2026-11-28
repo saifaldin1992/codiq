@@ -54,20 +54,7 @@ export const emptyDraft: Draft = {
   endsAt: "",
 };
 
-function apiError(payload: unknown) {
-  if (typeof payload === "object" && payload && "error" in payload) {
-    const error = (payload as { error?: { message?: string } }).error;
-    return error?.message ?? "تعذر إتمام العملية.";
-  }
-  return "تعذر إتمام العملية.";
-}
-
-export async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin", ...init });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(apiError(payload));
-  return payload as T;
-}
+export { dashboardFetch as api } from "@/lib/dashboard-api";
 
 /** The editor's draft of a stored coupon — the inverse of `draftBody`, beside it. */
 export function draftOf(coupon: Coupon): Draft {
