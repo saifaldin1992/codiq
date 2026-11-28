@@ -30002,17 +30002,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -30047,7 +30037,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`INVALID_MAINTENANCE_WINDOW` · `INVALID_ORDER_STATUS_FILTER` · `INVALID_OVERRIDE_WINDOW`",
+            "description": "`INVALID_MAINTENANCE_WINDOW` · `INVALID_OVERRIDE_WINDOW`",
             "content": {
               "application/json": {
                 "schema": {
@@ -30057,7 +30047,6 @@
             },
             "x-codiq-error-codes": [
               "INVALID_MAINTENANCE_WINDOW",
-              "INVALID_ORDER_STATUS_FILTER",
               "INVALID_OVERRIDE_WINDOW"
             ]
           },

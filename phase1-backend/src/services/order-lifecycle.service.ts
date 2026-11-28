@@ -247,7 +247,7 @@ const SEARCH_ID_CAP = 200;
  * `storeId === null` is the platform-owner variant: cross-tenant by design, and
  * it reaches a different engine method so there is no store filter to forget.
  */
-async function orderSearchIds(storeId: string | null, q: string): Promise<string[]> {
+export async function orderSearchIds(storeId: string | null, q: string): Promise<string[]> {
   const phone = phoneNeedle(q);
   const base = { needle: q, limit: SEARCH_ID_CAP };
   const pages: SearchPage[] =
@@ -356,7 +356,7 @@ export async function listStoreOrders(storeId: string, query: Record<string, unk
 }
 
 /** The same key as order-notes.service.ts writes (`normalizeTagKey`) — one definition. */
-function orderTagFilter(value: string): string {
+export function orderTagFilter(value: string): string {
   const normalized = normalizeTagKey(value);
   if (normalized.length > 24)
     throw new HttpError(422, "INVALID_ORDER_TAG_FILTER", "طول الوسم يجب ألا يتجاوز 24 حرفاً.");

@@ -141,6 +141,9 @@ jobs:
       - name: "Unit — an order's notes read in pages are shown once, in order (review batch 7, ت-٨)"
         run: pnpm notes:pages
 
+      - name: "Unit — the orders CSV link carries every filter on screen (owner's decision)"
+        run: pnpm order:export
+
       - name: "Unit — a market shopper reads Arabic errors, whatever the server wrote (review batch 2, م-١)"
         run: pnpm market:error-text
 

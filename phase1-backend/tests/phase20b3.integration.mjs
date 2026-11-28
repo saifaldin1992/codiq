@@ -680,6 +680,29 @@ try {
     1,
     "status filter leaves only the header when nothing matches"
   );
+  // Review batch 7/10 (the owner's decision): the export takes the filters the merchant sees —
+  // the search box, the internal tag and «بحاجة لإجراء» (new + processing). They were dropped:
+  // a search or a tag on screen still exported every order.
+  const exportRows = async (query) =>
+    parseCsv(
+      (await downloadCsv(`/merchant/stores/${storeA.slug}/orders/export.csv?${query}`, tokenA))
+        .text
+    ).length - 1;
+  assert.equal(await exportRows(`q=${encodeURIComponent(order.orderNumber)}`), 2, "the search");
+  assert.equal(await exportRows("q=ZZ-NO-SUCH-ORDER"), 0, "a search that matches nothing");
+  const tagged = await fetch(
+    `${base}/merchant/stores/${storeA.slug}/orders/${order.id}/tags`,
+    {
+      method: "PUT",
+      headers: { authorization: `Bearer ${tokenA}`, "content-type": "application/json" },
+      body: JSON.stringify({ tags: ["تصدير"] }),
+    }
+  );
+  assert.equal(tagged.status, 200, await tagged.clone().text());
+  assert.equal(await exportRows(`tag=${encodeURIComponent("تصدير")}`), 2, "the internal tag");
+  assert.equal(await exportRows(`tag=${encodeURIComponent("غيره")}`), 0, "another tag");
+  assert.equal(await exportRows("status=new,processing"), 2, "«بحاجة لإجراء»");
+  assert.equal(await exportRows("status=completed,returned"), 0);
   const badFilter = await fetch(
     `${base}/merchant/stores/${storeA.slug}/orders/export.csv?status=bogus`,
     { headers: { authorization: `Bearer ${tokenA}` } }

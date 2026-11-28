@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { ordersExportHref } from "@/lib/order-export";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   type Scope,
@@ -292,13 +293,7 @@ export function OrderList({
   // export endpoint, so the button never renders there.
   const exportHref =
     scope.kind === "merchant"
-      ? `${ordersApiPath}/export.csv?${new URLSearchParams({
-          ...(applied.from ? { from: dayStartIso(applied.from) } : {}),
-          ...(applied.to ? { to: dayEndIso(applied.to) } : {}),
-          ...(applied.status && applied.status !== "action-needed"
-            ? { status: applied.status }
-            : {}),
-        }).toString()}`
+      ? ordersExportHref(ordersApiPath, applied, [...ACTION_NEEDED_STATUSES])
       : null;
   return (
     <section className="space-y-5" dir="rtl">

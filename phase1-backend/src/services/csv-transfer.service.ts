@@ -26,7 +26,7 @@ import { prisma } from "../db/prisma.js";
 import { CSV_UTF8_BOM, csvGuardedLine, csvLine, csvUnguardField, parseCsv } from "./csv.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { normalizeName } from "./product-catalog.service.js";
-import { ORDER_STATUSES } from "./order-lifecycle.service.js";
+import { orderExportFilter } from "./orders/export-filter.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { keysetWhere } from "./list-page.js";
 
@@ -745,16 +745,6 @@ export const ORDER_CSV_COLUMNS = [
   "line_total_iqd",
 ] as const;
 
-function exportDate(value: unknown, field: string): Date | undefined {
-  if (value === undefined || value === "") return undefined;
-  if (typeof value !== "string")
-    throw new HttpError(400, "INVALID_DATE_FILTER", `${field} must be an ISO date.`);
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.valueOf()))
-    throw new HttpError(400, "INVALID_DATE_FILTER", `${field} must be an ISO date.`);
-  return parsed;
-}
-
 /**
  * Streaming orders export: one row PER ORDER ITEM (variant-aware — the item's
  * variant name and SKU ride along) with the order columns repeated, filtered by
@@ -765,28 +755,15 @@ export async function exportOrdersCsv(
   query: Record<string, unknown>,
   write: (chunk: string) => void
 ) {
-  const from = exportDate(query.from, "from");
-  const to = exportDate(query.to, "to");
-  let status: string | undefined;
-  if (query.status !== undefined && query.status !== "") {
-    if (
-      typeof query.status !== "string" ||
-      !(ORDER_STATUSES as readonly string[]).includes(query.status)
-    ) {
-      throw new HttpError(422, "INVALID_ORDER_STATUS_FILTER", "Order status is not supported.");
-    }
-    status = query.status;
-  }
+  // Review batch 10: the list's own filters — see services/orders/export-filter.ts.
+  const filter = await orderExportFilter(storeId, query);
   write(CSV_UTF8_BOM);
   write(csvLine(ORDER_CSV_COLUMNS));
   let cursor: { createdAt: Date; id: string } | undefined;
   for (;;) {
     const where: Prisma.StoreOrderWhereInput = {
       storeId,
-      ...(status ? { status } : {}),
-      ...(from || to
-        ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
-        : {}),
+      ...filter,
       // 20-3: this was the FOURTEENTH hand-rolled keyset — 20-2 converted the
       // thirteen that mint a client-facing `nextCursor`, and this internal
       // export loop was not one of them, so `list:guard` never looked at it.
