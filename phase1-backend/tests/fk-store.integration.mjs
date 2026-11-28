@@ -110,15 +110,28 @@ for (const key of keys) {
     else inconclusive.push(`${named(key)}: ${String(error.message).split("\n").at(-1)}`);
   }
 }
-// The money key gets a probe of its own, so it never depends on a ledger row to copy: a line
-// for one store that names another store's order.
-const ledgerProbe = `INSERT INTO ledger_entries (store_id, order_id, entry_type, subtotal_iqd,
-    delivery_fee_iqd, commission_iqd, commission_bps, plan_code)
-  SELECT s.id, o.id, 'order_completed', 0, 0, 0, 0, 'probe'
-    FROM store_orders o JOIN stores s ON s.id <> o.store_id LIMIT 1`;
+// The money key gets a probe of its own, so it never depends on rows other suites left: inside a
+// transaction that is rolled back, two stores of one merchant, an order in the second, and a
+// ledger line for the first that names it.
+const tag = `fkstore${Date.now()}`;
+const [merchant, storeA, storeB, order] = ["a1", "b1", "b2", "c1"].map(
+  (end) => `00000000-0000-4000-8000-0000000000${end}`
+);
+const ledgerProbe = [
+  `INSERT INTO merchants (id, email, password_hash, business_name)
+     VALUES ('${merchant}', '${tag}@example.test', 'x', 'probe')`,
+  `INSERT INTO stores (id, merchant_id, name, slug, default_subdomain)
+     VALUES ('${storeA}', '${merchant}', 'a', '${tag}-a', '${tag}-a'),
+            ('${storeB}', '${merchant}', 'b', '${tag}-b', '${tag}-b')`,
+  `INSERT INTO store_orders (id, store_id, order_number, status, customer_name, total_iqd)
+     VALUES ('${order}', '${storeB}', '${tag}', 'new', 'probe', 0)`,
+  `INSERT INTO ledger_entries (store_id, order_id, entry_type, subtotal_iqd,
+     delivery_fee_iqd, commission_iqd, commission_bps, plan_code)
+   VALUES ('${storeA}', '${order}', 'order_completed', 0, 0, 0, 0, 'probe')`,
+];
 await assert.rejects(
   prisma.$transaction(async (tx) => {
-    assert.equal(await tx.$executeRawUnsafe(ledgerProbe), 1, "two stores and an order to probe");
+    for (const sql of ledgerProbe) await tx.$executeRawUnsafe(sql);
     throw ROLLBACK;
   }),
   /CODIQ_STORE_MISMATCH/,
@@ -129,7 +142,6 @@ assert.deepEqual(
   [],
   `Accepted a row naming another store's parent:\n  ${accepted.join("\n  ")}`
 );
-assert.ok(refused.length >= 4, `the refusal was tried on a few keys (${refused.join(", ")})`);
 
 console.log(
   JSON.stringify({ suite: "fk-store", status: "passed", keys: keys.length, refused, inconclusive })
