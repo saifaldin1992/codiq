@@ -16,6 +16,7 @@
 | ٧ — مكوّنات الواجهة | [batch-07-report.md](batch-07-report.md) · السجلّ: [batch-07-components.md](batch-07-components.md) |
 | ٨ — صفحات الواجهة | [batch-08-report.md](batch-08-report.md) · السجلّ: [batch-08-pages.md](batch-08-pages.md) |
 | ٩ — واجهة السوق وأدوات الواجهة | [batch-09-report.md](batch-09-report.md) · السجلّ: [batch-09-market-ui.md](batch-09-market-ui.md) |
+| ١٠ — مكتبة المكوّنات الجاهزة | [batch-10-report.md](batch-10-report.md) · السجلّ: [batch-10-ui-kit.md](batch-10-ui-kit.md) |
 
 خطّة المراجعة في [`docs/CODE_REVIEW_PLAN.md`](../CODE_REVIEW_PLAN.md). هنا سجلّها: **ملفّ لكلّ دفعة**
 (`batch-02-money.md` …)، وفي كلّ ملفّ سطر لكلّ ملفّ كود قُرئ. لا يُغلق ملفّ دفعة وفيه ملفّ بلا سطر.
