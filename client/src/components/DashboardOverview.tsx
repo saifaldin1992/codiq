@@ -21,6 +21,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { baghdadMonthStart, baghdadToday, dayStartIso } from "@/lib/baghdad-time";
 
 type CountResult = { count: number; overflow: boolean };
 type CardState = { kind: "loading" } | { kind: "error" } | { kind: "ready"; value: CountResult };
@@ -34,14 +35,10 @@ async function api<T>(url: string): Promise<T> {
   return body as T;
 }
 
-function utcTodayStart(): string {
-  return `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
-}
+// Review batch 7, ت-١: «today» and «this month» begin at Baghdad's midnight, not UTC's.
+const todayStart = () => dayStartIso(baghdadToday());
 
-function utcMonthStart(): string {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-}
+const monthStart = () => dayStartIso(baghdadMonthStart());
 
 async function countOrders(basePath: string, params: Record<string, string>): Promise<CountResult> {
   const query = new URLSearchParams({ limit: "100", ...params });
@@ -145,7 +142,7 @@ export function MerchantOverview({ storeSlug }: { storeSlug?: string }) {
           icon={ClipboardList}
           fetcher={async () => {
             const result = await api<{ summary: { ordersCount: number } }>(
-              `${analyticsBase}/summary?from=${encodeURIComponent(utcTodayStart())}`
+              `${analyticsBase}/summary?from=${encodeURIComponent(todayStart())}`
             );
             return { count: result.summary.ordersCount, overflow: false };
           }}
@@ -165,7 +162,7 @@ export function MerchantOverview({ storeSlug }: { storeSlug?: string }) {
           icon={CheckCircle2}
           fetcher={async () => {
             const result = await api<FunnelResponse>(
-              `${analyticsBase}/status-funnel?from=${encodeURIComponent(utcMonthStart())}`
+              `${analyticsBase}/status-funnel?from=${encodeURIComponent(monthStart())}`
             );
             return { count: funnelCount(result.funnel, "completed"), overflow: false };
           }}

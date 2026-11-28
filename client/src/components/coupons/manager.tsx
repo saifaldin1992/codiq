@@ -31,6 +31,7 @@ import {
   type CouponKind,
   kindLabels,
   couponValueLabel,
+  draftOf,
   money,
 } from "./shared";
 
@@ -133,17 +134,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
 
   function startEditing(coupon: Coupon) {
     setEditingId(coupon.id);
-    setDraft({
-      code: coupon.code,
-      kind: coupon.kind,
-      percentOff: coupon.percentOff ? String(coupon.percentOff) : "10",
-      amountOffIqd: coupon.amountOffIqd ? String(coupon.amountOffIqd) : "",
-      minSubtotalIqd: String(coupon.minSubtotalIqd),
-      maxUsesTotal: coupon.maxUsesTotal ? String(coupon.maxUsesTotal) : "",
-      maxUsesPerCustomer: coupon.maxUsesPerCustomer ? String(coupon.maxUsesPerCustomer) : "",
-      startsAt: coupon.startsAt ? coupon.startsAt.slice(0, 10) : "",
-      endsAt: coupon.endsAt ? coupon.endsAt.slice(0, 10) : "",
-    });
+    setDraft(draftOf(coupon));
   }
 
   if (!storeSlug)

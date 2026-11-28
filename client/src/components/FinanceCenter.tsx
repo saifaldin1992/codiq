@@ -7,6 +7,9 @@ import { Banknote, CircleAlert, LoaderCircle, RefreshCw, Scale } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
+import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Totals = {
   completedOrders: number;
@@ -57,18 +60,8 @@ const netDue = (totals: Totals) =>
   totals.subtotalIqd + totals.deliveryFeeIqd - totals.loyaltyDiscountIqd - totals.commissionIqd;
 
 const money = new Intl.NumberFormat("ar-IQ");
-const dateOnly = (value: string | Date) => new Date(value).toISOString().slice(0, 10);
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+const api = dashboardApi;
 
 function TotalsCards({ totals }: { totals: Totals }) {
   const cards = [
@@ -103,11 +96,9 @@ function TotalsCards({ totals }: { totals: Totals }) {
 }
 
 export function FinanceCenter() {
-  const now = new Date();
-  const [from, setFrom] = useState(
-    dateOnly(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)))
-  );
-  const [to, setTo] = useState(dateOnly(now));
+  // Review batch 7, ت-١: Baghdad's month and days — a UTC boundary dropped the first three
+  // hours of every Baghdad day from the report.
+  const { from, setFrom, to, setTo } = useMonthToDate();
   const [report, setReport] = useState<Report | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -126,7 +117,7 @@ export function FinanceCenter() {
   const load = useCallback(async () => {
     try {
       const result = await api<Report>(
-        `/api/platform/finance/report?from=${from}T00:00:00Z&to=${to}T23:59:59Z`
+        `/api/platform/finance/report?from=${dayStartIso(from)}&to=${dayEndIso(to)}`
       );
       setReport(result);
       setFailure(null);
@@ -170,8 +161,8 @@ export function FinanceCenter() {
       // one after it continues exactly where the previous stopped.
       const anchor = await settlementAnchor(merchant);
       const query = new URLSearchParams({
-        periodFrom: anchor ?? `${from}T00:00:00Z`,
-        periodTo: `${to}T23:59:59Z`,
+        periodFrom: anchor ?? dayStartIso(from),
+        periodTo: dayEndIso(to),
       });
       const result = await api<{ preview: SettlementPreview }>(
         `/api/platform/finance/settlements/${merchant.merchantId}/preview?${query.toString()}`

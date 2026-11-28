@@ -38,6 +38,7 @@ import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
+import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 
 type DaySummary = {
   day: string;
@@ -128,13 +129,8 @@ const PAYMENT_STATUS_LABEL: Record<string, string> = {
 };
 const PROMO_KEY = "codiq:merchant-home:promo:v1";
 
-function baghdadDate(offsetDays = 0): string {
-  return new Date(Date.now() + 3 * 60 * 60 * 1000 + offsetDays * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-}
 function rangeQuery(from: string, to: string) {
-  return `from=${encodeURIComponent(`${from}T00:00:00+03:00`)}&to=${encodeURIComponent(`${to}T23:59:59+03:00`)}`;
+  return `from=${encodeURIComponent(dayStartIso(from))}&to=${encodeURIComponent(dayEndIso(to))}`;
 }
 
 /** «مقارنة بالأمس» — a ratio, or an honest word when there is nothing to compare with. */
@@ -276,8 +272,8 @@ export function MerchantHome({
   const [home, setHome] = useState<Home | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [from, setFrom] = useState(() => baghdadDate(-6));
-  const [to, setTo] = useState(() => baghdadDate(0));
+  const [from, setFrom] = useState(() => baghdadToday(-6));
+  const [to, setTo] = useState(() => baghdadToday());
   const [promo, setPromo] = useState(() => {
     try {
       return localStorage.getItem(PROMO_KEY) !== "dismissed";
@@ -392,7 +388,8 @@ export function MerchantHome({
 
   const { store, today, yesterday } = home;
   const newToday = home.recentOrders.filter(
-    (order) => order.status === "new" && order.createdAt.slice(0, 10) === today.day
+    // Review batch 7, ت-١: the order's Baghdad day — its UTC date missed 00:00–03:00 orders.
+    (order) => order.status === "new" && baghdadDayOf(order.createdAt) === today.day
   ).length;
   const awaitingTransfer = home.recentOrders.filter(
     (order) => order.paymentStatus === "awaiting_transfer"

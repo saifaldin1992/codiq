@@ -114,6 +114,7 @@
 | `order-transitions-mirror` | `pnpm transitions:mirror` — جدول انتقالات الطلب في شاشة الطلبات هو جدول الخادم نفسه، والمجموعة النهائيّة المشتقّة منه التي تقرّر تأكيد «حالة نهائيّة» في النقل الجَمعيّ (ق-220) |
 | `password-mirror` | `pnpm password:mirror` — مرآة سياسة كلمة السرّ |
 | `loyalty-mirror` | `pnpm loyalty:mirror` — أربعة ثوابت ولاء (ق-166) |
+| `baghdad-time` | `pnpm baghdad:time` — كلّ يوم وساعة يكتبها شخص أو يقرؤها في الواجهة بتوقيت بغداد، من وحدة واحدة (`client/src/lib/baghdad-time.ts`)، ولا حدّ يوم ولا تحويل `datetime-local` يُكتب خارجها (مراجعة الدفعة ٧، ت-١) |
 
 ### الأمن والتشغيل
 

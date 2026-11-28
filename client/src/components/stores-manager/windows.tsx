@@ -7,6 +7,7 @@ import { Palmtree } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { STATUS_MESSAGE_MAX_LENGTH } from "./status";
+import { fromBaghdadInput } from "@/lib/baghdad-time";
 
 /**
  * ق-250: the merchant's own scheduled maintenance. He names an hour (Baghdad),
@@ -57,8 +58,8 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          startsAt: new Date(form.startsAt).toISOString(),
-          endsAt: new Date(form.endsAt).toISOString(),
+          startsAt: fromBaghdadInput(form.startsAt),
+          endsAt: fromBaghdadInput(form.endsAt),
           messageAr: form.messageAr,
         }),
       });

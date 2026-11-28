@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, FileDown, LoaderCircle, RefreshCw, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 
 type CourierRow = {
   courierName: string;
@@ -67,12 +68,11 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const iqd = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
-const dayInput = (date: Date) => date.toISOString().slice(0, 10);
 
 export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
   const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders` : null;
-  const [from, setFrom] = useState(() => dayInput(new Date(Date.now() - 7 * 86_400_000)));
-  const [to, setTo] = useState(() => dayInput(new Date()));
+  const [from, setFrom] = useState(() => baghdadToday(-7));
+  const [to, setTo] = useState(() => baghdadToday());
   const [courier, setCourier] = useState("");
   const [couriers, setCouriers] = useState<string[]>([]);
   const [report, setReport] = useState<Report | null>(null);
@@ -82,11 +82,11 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  // The window is whole days in the browser's own zone; the server takes ISO instants.
+  // Review batch 7, ت-١: whole Baghdad days (it was the browser's zone); the server takes instants.
   const query = useMemo(() => {
     const params = new URLSearchParams();
-    params.set("from", new Date(`${from}T00:00:00`).toISOString());
-    params.set("to", new Date(`${to}T23:59:59.999`).toISOString());
+    params.set("from", dayStartIso(from));
+    params.set("to", dayEndIso(to));
     if (courier) params.set("courier", courier);
     return params.toString();
   }, [from, to, courier]);

@@ -7,6 +7,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
 import { type Override, api, label, input, stateTone } from "./shared";
+import { fromBaghdadInput } from "@/lib/baghdad-time";
 
 const OVERRIDE_STATES = [
   "AVAILABLE",
@@ -75,8 +76,8 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
       if (form.scope === "merchant") body.merchantEmail = form.merchantEmail;
       if (form.subjectKind === "capability") body.capabilityCode = form.subjectCode;
       else body.serviceCode = form.subjectCode;
-      if (form.startsAt) body.startsAt = new Date(form.startsAt).toISOString();
-      if (form.endsAt) body.endsAt = new Date(form.endsAt).toISOString();
+      if (form.startsAt) body.startsAt = fromBaghdadInput(form.startsAt);
+      if (form.endsAt) body.endsAt = fromBaghdadInput(form.endsAt);
       await api("/api/platform/availability/overrides", {
         method: "POST",
         body: JSON.stringify(body),

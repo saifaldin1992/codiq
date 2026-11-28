@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7939,
-  "blocks": 570,
-  "percent": 5.48
+  "duplicatedLines": 7923,
+  "blocks": 568,
+  "percent": 5.46
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -12,7 +12,7 @@
   "client/src/components/DeliveryCenter.tsx": 8,
   "client/src/components/DeliveryRatesManager.tsx": 19,
   "client/src/components/EmailComplaintsSection.tsx": 21,
-  "client/src/components/FinanceCenter.tsx": 41,
+  "client/src/components/FinanceCenter.tsx": 33,
   "client/src/components/InventoryMovementsPanel.tsx": 49,
   "client/src/components/LoyaltySettingsCard.tsx": 19,
   "client/src/components/ManualCustomerForm.tsx": 9,
@@ -32,7 +32,7 @@
   "client/src/components/MerchantsDirectory.tsx": 28,
   "client/src/components/NotificationCenter.tsx": 19,
   "client/src/components/OwnerAccountPanels.tsx": 26,
-  "client/src/components/PlansManager.tsx": 21,
+  "client/src/components/PlansManager.tsx": 13,
   "client/src/components/PlatformConfigPanel.tsx": 33,
   "client/src/components/PlatformMarketCampaignsPanel.tsx": 12,
   "client/src/components/PlatformMarketContentPanel.tsx": 61,

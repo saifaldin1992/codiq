@@ -3,6 +3,7 @@
  * (review batch 7, ت-٣);
  * PlatformMaintenancePanel.tsx re-exports what it always exported.
  */
+import { fromBaghdadInput } from "@/lib/baghdad-time";
 
 export type WindowView = {
   id: string;
@@ -99,8 +100,8 @@ export const severityTone = (severity: IncidentView["severity"]) =>
       ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"
       : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]";
 
-/** datetime-local gives a wall-clock string with no zone; the browser's zone is the owner's, and Baghdad is what the server prints back. */
-export const toIso = (local: string) => new Date(local).toISOString();
+/** Review batch 7, ت-١: a datetime-local wall clock is BAGHDAD's — the server prints it back so. */
+export const toIso = fromBaghdadInput;
 
 export const parseCodes = (value: string) =>
   value

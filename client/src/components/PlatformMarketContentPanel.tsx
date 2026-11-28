@@ -17,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time"; // ت-١: Baghdad hours
 
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
 const TABS: { id: Tab; label: string }[] = [
@@ -45,13 +46,6 @@ const input =
   "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
-const toLocal = (iso: string | null) =>
-  iso
-    ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60_000)
-        .toISOString()
-        .slice(0, 16)
-    : "";
-const fromLocal = (value: string) => (value ? new Date(value).toISOString() : null);
 
 export function PlatformMarketContentPanel() {
   const [tab, setTab] = useState<Tab>("home");
@@ -429,8 +423,8 @@ function BannersTab({ report }: { report: Report }) {
       subtitle: draft.subtitle.trim() || null,
       linkKind: draft.linkKind,
       linkTarget: draft.linkKind === "none" ? null : draft.linkTarget.trim() || null,
-      startsAt: fromLocal(draft.startsAt),
-      endsAt: fromLocal(draft.endsAt),
+      startsAt: draft.startsAt ? fromBaghdadInput(draft.startsAt) : null,
+      endsAt: draft.endsAt ? fromBaghdadInput(draft.endsAt) : null,
       sortOrder: draft.sortOrder,
       isActive: draft.isActive,
       isAd: draft.isAd,
@@ -623,8 +617,8 @@ function BannersTab({ report }: { report: Report }) {
                   subtitle: row.subtitle ?? "",
                   linkKind: row.linkKind,
                   linkTarget: row.linkTarget ?? "",
-                  startsAt: toLocal(row.startsAt),
-                  endsAt: toLocal(row.endsAt),
+                  startsAt: toBaghdadInput(row.startsAt),
+                  endsAt: toBaghdadInput(row.endsAt),
                   sortOrder: row.sortOrder,
                   isActive: row.isActive,
                   isAd: row.isAd,
@@ -744,8 +738,8 @@ function CollectionsTab({ report }: { report: Report }) {
       title: draft.title,
       subtitle: draft.subtitle.trim() || null,
       headlineDiscountPercent: draft.headline ? Number(draft.headline) : null,
-      startsAt: fromLocal(draft.startsAt),
-      endsAt: fromLocal(draft.endsAt),
+      startsAt: draft.startsAt ? fromBaghdadInput(draft.startsAt) : null,
+      endsAt: draft.endsAt ? fromBaghdadInput(draft.endsAt) : null,
       sortOrder: 0,
       isActive: draft.isActive,
     });
@@ -920,8 +914,8 @@ function CollectionsTab({ report }: { report: Report }) {
                     title: row.title,
                     subtitle: row.subtitle ?? "",
                     headline: row.headlineDiscountPercent?.toString() ?? "",
-                    startsAt: toLocal(row.startsAt),
-                    endsAt: toLocal(row.endsAt),
+                    startsAt: toBaghdadInput(row.startsAt),
+                    endsAt: toBaghdadInput(row.endsAt),
                     isActive: row.isActive,
                   });
                   setItems(

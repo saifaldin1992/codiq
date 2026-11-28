@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { baghdadMonthKey, dayForDisplay } from "@/lib/baghdad-time";
 
 type Change = { value: number; previous: number; changePercent: number | null };
 type Report = {
@@ -48,17 +49,13 @@ type Report = {
 
 const money = new Intl.NumberFormat("ar-IQ");
 const monthName = (key: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long" }).format(
-    new Date(`${key}-01T00:00:00Z`)
-  );
+  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long" }).format(dayForDisplay(key));
 const dayName = (value: string) =>
   new Intl.DateTimeFormat("ar-IQ", { weekday: "long", day: "numeric", month: "long" }).format(
-    new Date(`${value}T00:00:00Z`)
+    dayForDisplay(value)
   );
-const thisMonthKey = () => {
-  const now = new Date();
-  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-};
+// Review batch 7, ت-١: Baghdad's month — the UTC one is still last month for three hours.
+const thisMonthKey = baghdadMonthKey;
 
 function Headline({
   label,

@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 2579,
+  "longLines": 2577,
   "oversizeFiles": 100,
   "longFunctions": 440
  },
@@ -1222,8 +1222,8 @@
    "longFunctions": 1
   },
   "client/src/components/MerchantHome.tsx": {
-   "longLines": 44,
-   "oversize": 753,
+   "longLines": 43,
+   "oversize": 750,
    "longFunctions": 1
   },
   "client/src/components/MerchantMonthlyReport.tsx": {
@@ -1298,12 +1298,12 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 9,
-   "oversize": 267,
+   "oversize": 266,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
    "longLines": 16,
-   "oversize": 1002,
+   "oversize": 999,
    "longFunctions": 8
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
@@ -1508,7 +1508,7 @@
   },
   "client/src/components/coupons/manager.tsx": {
    "longLines": 9,
-   "oversize": 138,
+   "oversize": 129,
    "longFunctions": 2
   },
   "client/src/components/coupons/shared.tsx": {
@@ -1553,7 +1553,7 @@
   },
   "client/src/components/order-workspace/list.tsx": {
    "longLines": 25,
-   "oversize": 460,
+   "oversize": 459,
    "longFunctions": 2
   },
   "client/src/components/order-workspace/market.tsx": {
@@ -1577,7 +1577,7 @@
    "longFunctions": 2
   },
   "client/src/components/platform-maintenance/shared.tsx": {
-   "longLines": 2,
+   "longLines": 1,
    "oversize": 0,
    "longFunctions": 0
   },

@@ -17,6 +17,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   type Scope,
@@ -40,6 +41,7 @@ import {
   StatusBadge,
   formatAmount,
   formatDate,
+  basePath,
 } from "./shared";
 
 export function OrderList({
@@ -87,10 +89,7 @@ export function OrderList({
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   // Confirmation gate for irreversible bulk targets (see TERMINAL_STATUSES).
   const [confirmTerminal, setConfirmTerminal] = useState<OrderStatus | null>(null);
-  const ordersApiPath =
-    scope.kind === "merchant"
-      ? `/api/merchant/stores/${encodeURIComponent(scope.storeSlug)}/orders`
-      : "/api/platform/orders";
+  const ordersApiPath = basePath(scope); // the same two paths, written once in shared
 
   const load = useCallback(
     async (cursorMap?: Record<string, string>, append = false) => {
@@ -104,8 +103,8 @@ export function OrderList({
           targets.map(async (statusKey) => {
             const params = new URLSearchParams({ limit: "25" });
             if (applied.q.trim()) params.set("q", applied.q.trim());
-            if (applied.from) params.set("from", `${applied.from}T00:00:00.000Z`);
-            if (applied.to) params.set("to", `${applied.to}T23:59:59.999Z`);
+            if (applied.from) params.set("from", dayStartIso(applied.from));
+            if (applied.to) params.set("to", dayEndIso(applied.to));
             if (statusKey) params.set("status", statusKey);
             // MD-1 review fix: the tag filter is applied by the SERVER across the
             // whole store, so the rows on screen — and therefore the rows a bulk
@@ -294,8 +293,8 @@ export function OrderList({
   const exportHref =
     scope.kind === "merchant"
       ? `${ordersApiPath}/export.csv?${new URLSearchParams({
-          ...(applied.from ? { from: `${applied.from}T00:00:00.000Z` } : {}),
-          ...(applied.to ? { to: `${applied.to}T23:59:59.999Z` } : {}),
+          ...(applied.from ? { from: dayStartIso(applied.from) } : {}),
+          ...(applied.to ? { to: dayEndIso(applied.to) } : {}),
           ...(applied.status && applied.status !== "action-needed"
             ? { status: applied.status }
             : {}),

@@ -129,6 +129,9 @@ jobs:
       - name: "Unit — the storefront card shows the price at checkout, a deal's included (review batch 2, م-٢)"
         run: pnpm price:label
 
+      - name: "Guard — every day and hour a person types or reads is Baghdad's (review batch 7, ت-١)"
+        run: pnpm baghdad:time
+
       - name: "Unit — a market shopper reads Arabic errors, whatever the server wrote (review batch 2, م-١)"
         run: pnpm market:error-text
 

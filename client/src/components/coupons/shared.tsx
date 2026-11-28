@@ -2,6 +2,7 @@
  * The store's coupons — shared. Split verbatim from CouponsManager.tsx (review batch 7, ت-٣);
  * CouponsManager.tsx re-exports what it always exported.
  */
+import { baghdadDayOf, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 
 export type CouponKind = "percent" | "fixed" | "free_shipping";
 
@@ -68,6 +69,22 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+/** The editor's draft of a stored coupon — the inverse of `draftBody`, beside it. */
+export function draftOf(coupon: Coupon): Draft {
+  return {
+    code: coupon.code,
+    kind: coupon.kind,
+    percentOff: coupon.percentOff ? String(coupon.percentOff) : "10",
+    amountOffIqd: coupon.amountOffIqd ? String(coupon.amountOffIqd) : "",
+    minSubtotalIqd: String(coupon.minSubtotalIqd),
+    maxUsesTotal: coupon.maxUsesTotal ? String(coupon.maxUsesTotal) : "",
+    maxUsesPerCustomer: coupon.maxUsesPerCustomer ? String(coupon.maxUsesPerCustomer) : "",
+    // Review batch 7, ت-١: the Baghdad day of each instant (a UTC slice showed the day before).
+    startsAt: coupon.startsAt ? baghdadDayOf(coupon.startsAt) : "",
+    endsAt: coupon.endsAt ? baghdadDayOf(coupon.endsAt) : "",
+  };
+}
+
 export function draftBody(draft: Draft) {
   return {
     code: draft.code.trim(),
@@ -77,8 +94,10 @@ export function draftBody(draft: Draft) {
     minSubtotalIqd: Number(draft.minSubtotalIqd) || 0,
     maxUsesTotal: draft.maxUsesTotal ? Number(draft.maxUsesTotal) : null,
     maxUsesPerCustomer: draft.maxUsesPerCustomer ? Number(draft.maxUsesPerCustomer) : null,
-    startsAt: draft.startsAt ? new Date(draft.startsAt).toISOString() : null,
-    endsAt: draft.endsAt ? new Date(draft.endsAt).toISOString() : null,
+    // Review batch 7, ت-١: from the start of the chosen Baghdad day to the END of the last one —
+    // `new Date("…-30")` is UTC midnight, so «ينتهي ٣٠» ended at 03:00 on the 30th.
+    startsAt: draft.startsAt ? dayStartIso(draft.startsAt) : null,
+    endsAt: draft.endsAt ? dayEndIso(draft.endsAt) : null,
   };
 }
 

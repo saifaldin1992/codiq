@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MerchantWalletCard } from "@/components/MerchantWalletCard";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
+import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 
 type Totals = {
   completedOrders: number;
@@ -39,7 +41,6 @@ type Settlement = {
 };
 
 const money = new Intl.NumberFormat("ar-IQ");
-const dateOnly = (value: string | Date) => new Date(value).toISOString().slice(0, 10);
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
     label: "إتمام",
@@ -50,11 +51,9 @@ const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
 };
 
 export function MerchantFinancePanel() {
-  const now = new Date();
-  const [from, setFrom] = useState(
-    dateOnly(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)))
-  );
-  const [to, setTo] = useState(dateOnly(now));
+  // Review batch 7, ت-١: Baghdad's month and days — a UTC boundary dropped the first three
+  // hours of every Baghdad day from the report.
+  const { from, setFrom, to, setTo } = useMonthToDate();
   const [report, setReport] = useState<{ totals: Totals; entries: Entry[] } | null>(null);
   const [settlements, setSettlements] = useState<Settlement[] | null>(null);
   // 20-2: settlements were capped at 100 with no page 2, so a merchant in his
@@ -67,7 +66,7 @@ export function MerchantFinancePanel() {
   const load = useCallback(async () => {
     try {
       const [reportResponse, settlementsResponse] = await Promise.all([
-        fetch(`/api/merchant/finance/report?from=${from}T00:00:00Z&to=${to}T23:59:59Z`, {
+        fetch(`/api/merchant/finance/report?from=${dayStartIso(from)}&to=${dayEndIso(to)}`, {
           credentials: "same-origin",
         }),
         fetch("/api/merchant/finance/settlements?limit=50", { credentials: "same-origin" }),

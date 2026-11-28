@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
 
 type CampaignRow = {
   id: string;
@@ -55,11 +56,6 @@ const input =
   "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
-const toLocal = (iso: string) =>
-  new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 16);
-const fromLocal = (value: string) => new Date(value).toISOString();
 const when = (iso: string) =>
   new Date(iso).toLocaleString("ar-IQ", {
     day: "numeric",
@@ -110,8 +106,8 @@ export function PlatformMarketCampaignsPanel() {
         body: JSON.stringify({
           ...draft,
           subtitle: draft.subtitle || null,
-          startsAt: fromLocal(draft.startsAt),
-          endsAt: fromLocal(draft.endsAt),
+          startsAt: fromBaghdadInput(draft.startsAt),
+          endsAt: fromBaghdadInput(draft.endsAt),
           isPublished: false,
         }),
       });
@@ -474,8 +470,8 @@ function CampaignEditor({
                     method: "POST",
                     body: JSON.stringify({
                       title: slot.title || null,
-                      startsAt: fromLocal(slot.startsAt),
-                      endsAt: fromLocal(slot.endsAt),
+                      startsAt: fromBaghdadInput(slot.startsAt),
+                      endsAt: fromBaghdadInput(slot.endsAt),
                     }),
                   }),
                 "أُضيفت الساعة."
@@ -537,7 +533,7 @@ function CampaignEditor({
           <Button
             variant="outline"
             onClick={() =>
-              setDays([...days, { day: toLocal(c.startsAt).slice(0, 10), title: "", note: "" }])
+              setDays([...days, { day: baghdadDayOf(c.startsAt), title: "", note: "" }])
             }
           >
             <Plus className="h-4 w-4" /> يوم

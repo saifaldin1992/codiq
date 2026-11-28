@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type PlanRow = {
   id: string;
@@ -42,16 +43,7 @@ const LIMIT_LABELS: Record<string, string> = {
 };
 const money = new Intl.NumberFormat("ar-IQ");
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+const api = dashboardApi;
 
 function PlanCard({
   plan,

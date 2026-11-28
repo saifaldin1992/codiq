@@ -6,6 +6,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Palmtree, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
+import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
 
 /**
  * ق-249 (المرحلة 29) — «حالة المتجر»: the MD-1 vacation switch grew into the
@@ -50,7 +51,9 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
       const payload = await apiJson<StatusPayload>(path);
       setStatus(payload.status);
       setMessage(payload.message ?? "");
-      setUntil(payload.maintenanceUntil ? payload.maintenanceUntil.slice(0, 16) : "");
+      // Review batch 7, ت-١: read back AS BAGHDAD — a UTC slice saved again as local time moved
+      // the return three hours earlier on every save.
+      setUntil(toBaghdadInput(payload.maintenanceUntil));
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر تحميل حالة المتجر.");
@@ -67,7 +70,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
     setNotice(null);
     try {
       const body: Record<string, unknown> = { status: next, message: message.trim() || null };
-      if (next === "maintenance" && until) body.maintenanceUntil = new Date(until).toISOString();
+      if (next === "maintenance" && until) body.maintenanceUntil = fromBaghdadInput(until);
       const payload = await apiJson<StatusPayload>(path, {
         method: "PUT",
         headers: { "content-type": "application/json" },
