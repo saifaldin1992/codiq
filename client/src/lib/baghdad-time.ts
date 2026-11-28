@@ -66,3 +66,41 @@ export function useMonthToDate() {
   const [to, setTo] = useState(() => baghdadToday());
   return { from, setFrom, to, setTo };
 }
+
+/**
+ * Every date SHOWN is shown in Baghdad (owner's decision, 2026-11-28). Called once in main.tsx,
+ * before the first render: a date-formatting call that names no `timeZone` — `Intl.DateTimeFormat`,
+ * `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` on a Date — gets Baghdad's, so a
+ * browser abroad shows the shop's day and hour. One place instead of 64 call sites; a call that
+ * names its own zone keeps it, and numbers (`Number#toLocaleString`) are not touched.
+ */
+export const BAGHDAD_ZONE = "Asia/Baghdad";
+type Scope = { Intl: typeof Intl; Date: DateConstructor };
+const DATE_METHODS = ["toLocaleString", "toLocaleDateString", "toLocaleTimeString"] as const;
+
+export function showDatesInBaghdad(scope: Scope = globalThis as unknown as Scope) {
+  const Native = scope.Intl.DateTimeFormat as typeof Intl.DateTimeFormat & { baghdad?: true };
+  if (Native.baghdad) return;
+  const zoned = (options?: Intl.DateTimeFormatOptions) =>
+    options?.timeZone ? options : { ...options, timeZone: BAGHDAD_ZONE };
+  const DateTimeFormat = function (
+    locales?: string | string[],
+    options?: Intl.DateTimeFormatOptions
+  ) {
+    return new Native(locales, zoned(options));
+  } as unknown as typeof Intl.DateTimeFormat & { baghdad?: true };
+  Object.defineProperty(DateTimeFormat, "prototype", { value: Native.prototype });
+  DateTimeFormat.supportedLocalesOf = Native.supportedLocalesOf;
+  DateTimeFormat.baghdad = true;
+  scope.Intl.DateTimeFormat = DateTimeFormat;
+  for (const name of DATE_METHODS) {
+    const original = scope.Date.prototype[name];
+    scope.Date.prototype[name] = function (
+      this: Date,
+      locales?: string | string[],
+      options?: Intl.DateTimeFormatOptions
+    ) {
+      return original.call(this, locales, zoned(options));
+    };
+  }
+}

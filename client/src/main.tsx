@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { showDatesInBaghdad } from "./lib/baghdad-time";
+
+// Every date the app shows is Baghdad's, whatever the browser's zone (review batch 10).
+showDatesInBaghdad();
 
 // ق-223 — A STALE TAB HEALS ITSELF. Every deploy deletes the previous chunks
 // (`emptyOutDir: true`), and the server now answers a missing chunk with a real

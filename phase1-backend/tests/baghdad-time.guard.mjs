@@ -11,6 +11,8 @@
  * One module does the arithmetic (`client/src/lib/baghdad-time.ts`). This guard holds it there:
  *   1. the helpers answer for Baghdad, whatever the zone of the machine running them;
  *   2. no other client file writes a day bound, a zone offset sum or a `datetime-local` slice;
+ *   4. every date SHOWN is Baghdad's: main.tsx installs the zone before the first render
+ *      (owner's decision, 2026-11-28);
  *   3. a file with a `type="datetime-local"` input imports the module (a plain `type="date"`
  *      may hold a date-only value, like a pre-order day, that is never an instant).
  */
@@ -83,6 +85,21 @@ for (const file of files) {
   if (source.includes('type="datetime-local"') && !reaches(source) && !viaSibling)
     problems.push(`${relative} — a datetime-local input without @/lib/baghdad-time`);
 }
+// 4. Every date SHOWN is shown in Baghdad (owner, 2026-11-28): main.tsx installs the default
+//    zone before the first render, and it does what it says — here, on New York's clock.
+time.showDatesInBaghdad();
+const lateNight = new Date(time.fromBaghdadInput("2026-11-28T01:30")); // 22:30 UTC on the 27th
+assert.equal(lateNight.toLocaleDateString("en-GB"), "28/11/2026", "a Date shows Baghdad's day");
+assert.equal(new Intl.DateTimeFormat("en-GB").format(lateNight), "28/11/2026", "so does Intl");
+assert.match(lateNight.toLocaleTimeString("en-GB"), /^01:30/, "and Baghdad's hour");
+assert.match(lateNight.toLocaleString("en-GB", { timeZone: "UTC" }), /22:30/, "a named zone stays");
+assert.equal((1234567).toLocaleString("en-US"), "1,234,567", "numbers are untouched");
+const main = fs.readFileSync(path.join(CLIENT, "main.tsx"), "utf8");
+if (
+  !/showDatesInBaghdad\(\);/.test(main) ||
+  main.indexOf("showDatesInBaghdad();") > main.indexOf("createRoot(")
+)
+  problems.push("client/src/main.tsx — showDatesInBaghdad() must run before the first render");
 assert.deepEqual(problems, [], `Baghdad time, in one place:\n  ${problems.join("\n  ")}`);
 
 console.log(JSON.stringify({ suite: "baghdad-time", status: "passed", files: files.length }));
