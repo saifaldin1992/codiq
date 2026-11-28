@@ -7,7 +7,7 @@
  },
  "totals": {
   "longLines": 2579,
-  "oversizeFiles": 101,
+  "oversizeFiles": 100,
   "longFunctions": 440
  },
  "files": {
@@ -1101,11 +1101,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/components/CouponsManager.tsx": {
-   "longLines": 10,
-   "oversize": 224,
-   "longFunctions": 2
-  },
   "client/src/components/CustomersDirectory.tsx": {
    "longLines": 16,
    "oversize": 20,
@@ -1301,11 +1296,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/components/PlatformMaintenancePanel.tsx": {
-   "longLines": 15,
-   "oversize": 413,
-   "longFunctions": 3
-  },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 9,
    "oversize": 267,
@@ -1360,11 +1350,6 @@
    "longLines": 8,
    "oversize": 0,
    "longFunctions": 1
-  },
-  "client/src/components/PlatformServicesPanel.tsx": {
-   "longLines": 22,
-   "oversize": 497,
-   "longFunctions": 5
   },
   "client/src/components/PlatformSettingsPanel.tsx": {
    "longLines": 10,
@@ -1486,11 +1471,6 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/StoresManager.tsx": {
-   "longLines": 35,
-   "oversize": 520,
-   "longFunctions": 5
-  },
   "client/src/components/SubscriptionPanel.tsx": {
    "longLines": 12,
    "oversize": 0,
@@ -1522,6 +1502,16 @@
    "longFunctions": 4
   },
   "client/src/components/WishlistButton.tsx": {
+   "longLines": 1,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/components/coupons/manager.tsx": {
+   "longLines": 9,
+   "oversize": 138,
+   "longFunctions": 2
+  },
+  "client/src/components/coupons/shared.tsx": {
    "longLines": 1,
    "oversize": 0,
    "longFunctions": 0
@@ -1578,6 +1568,71 @@
   },
   "client/src/components/order-workspace/whatsapp.tsx": {
    "longLines": 5,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/platform-maintenance/incidents.tsx": {
+   "longLines": 9,
+   "oversize": 9,
+   "longFunctions": 2
+  },
+  "client/src/components/platform-maintenance/shared.tsx": {
+   "longLines": 2,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/components/platform-maintenance/windows.tsx": {
+   "longLines": 4,
+   "oversize": 31,
+   "longFunctions": 1
+  },
+  "client/src/components/platform-services/flags.tsx": {
+   "longLines": 7,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/platform-services/overrides.tsx": {
+   "longLines": 5,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/platform-services/panel.tsx": {
+   "longLines": 4,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/platform-services/services.tsx": {
+   "longLines": 5,
+   "oversize": 0,
+   "longFunctions": 2
+  },
+  "client/src/components/platform-services/shared.tsx": {
+   "longLines": 1,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/components/stores-manager/list.tsx": {
+   "longLines": 10,
+   "oversize": 0,
+   "longFunctions": 2
+  },
+  "client/src/components/stores-manager/manage.tsx": {
+   "longLines": 11,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/stores-manager/shared.tsx": {
+   "longLines": 2,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/components/stores-manager/status.tsx": {
+   "longLines": 6,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/components/stores-manager/windows.tsx": {
+   "longLines": 6,
    "oversize": 0,
    "longFunctions": 1
   },

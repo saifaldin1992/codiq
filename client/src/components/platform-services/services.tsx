@@ -1,0 +1,137 @@
+/**
+ * Platform services and availability — services. Split verbatim from PlatformServicesPanel.tsx
+ * (review batch 7, ت-٣);
+ * PlatformServicesPanel.tsx re-exports what it always exported.
+ */
+import { useState, useCallback, useEffect } from "react";
+import {
+  type Service,
+  api,
+  type ServiceState,
+  SERVICE_STATE_LABELS,
+  input,
+  stateTone,
+} from "./shared";
+
+export function ServicesTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
+  const [services, setServices] = useState<Service[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setServices((await api<{ services: Service[] }>("/api/platform/services")).services);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "تعذر تحميل الخدمات.", true);
+    }
+  }, [notify]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function setState(kind: "service" | "capability", code: string, state: ServiceState) {
+    setBusy(code);
+    try {
+      await api(
+        `/api/platform/${kind === "service" ? "services" : "capabilities"}/${encodeURIComponent(code)}`,
+        { method: "PATCH", body: JSON.stringify({ state }) }
+      );
+      notify(`حُفظت حالة ${code}: ${SERVICE_STATE_LABELS[state]}.`);
+      await load();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "تعذر الحفظ.", true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (!services) return <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>;
+  return (
+    <div className="space-y-4" data-testid="services-tab">
+      {services.map((service) => (
+        <div
+          key={service.code}
+          className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-base font-bold text-[var(--codiq-text)]">
+                {service.name}{" "}
+                <span className="text-xs font-medium text-[var(--codiq-text-muted)]" dir="ltr">
+                  {service.code}
+                </span>
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--codiq-text-muted)]">{service.description}</p>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
+              الحالة الافتراضيّة
+              <select
+                value={service.state}
+                disabled={busy === service.code}
+                onChange={(event) =>
+                  void setState("service", service.code, event.target.value as ServiceState)
+                }
+                className={`${input} w-auto`}
+                data-testid={`service-state-${service.code}`}
+              >
+                {(Object.keys(SERVICE_STATE_LABELS) as ServiceState[]).map((state) => (
+                  <option key={state} value={state}>
+                    {SERVICE_STATE_LABELS[state]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {service.dependencies.length ? (
+            <p className="mt-2 text-[11px] text-[var(--codiq-text-muted)]">
+              تعتمد على:{" "}
+              {service.dependencies
+                .map((d) => `${d.target}${d.note ? ` — ${d.note}` : ""}`)
+                .join(" · ")}
+            </p>
+          ) : null}
+          <ul className="mt-3 divide-y divide-[var(--codiq-border)]">
+            {service.capabilities.map((capability) => (
+              <li
+                key={capability.code}
+                className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+              >
+                <div>
+                  <span className="font-semibold text-[var(--codiq-text)]">{capability.name}</span>{" "}
+                  <span className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                    {capability.code}
+                  </span>
+                  <p className="text-xs text-[var(--codiq-text-muted)]">{capability.description}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${stateTone(capability.state)}`}
+                  >
+                    {SERVICE_STATE_LABELS[capability.state]}
+                  </span>
+                  <select
+                    value={capability.state}
+                    disabled={busy === capability.code}
+                    onChange={(event) =>
+                      void setState(
+                        "capability",
+                        capability.code,
+                        event.target.value as ServiceState
+                      )
+                    }
+                    className={`${input} w-auto py-1`}
+                    data-testid={`capability-state-${capability.code}`}
+                  >
+                    {(Object.keys(SERVICE_STATE_LABELS) as ServiceState[]).map((state) => (
+                      <option key={state} value={state}>
+                        {SERVICE_STATE_LABELS[state]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
