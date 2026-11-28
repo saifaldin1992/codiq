@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 2577,
-  "oversizeFiles": 101,
-  "longFunctions": 439
+  "longLines": 2456,
+  "oversizeFiles": 100,
+  "longFunctions": 436
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -1666,35 +1666,10 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/ui/alert-dialog.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/alert.tsx": {
-   "longLines": 3,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/badge.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/button-group.tsx": {
-   "longLines": 4,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/button.tsx": {
    "longLines": 8,
    "oversize": 0,
    "longFunctions": 0
-  },
-  "client/src/components/ui/calendar.tsx": {
-   "longLines": 5,
-   "oversize": 0,
-   "longFunctions": 1
   },
   "client/src/components/ui/card.tsx": {
    "longLines": 1,
@@ -1706,18 +1681,8 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/components/ui/checkbox.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/command.tsx": {
    "longLines": 4,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/context-menu.tsx": {
-   "longLines": 8,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -1726,68 +1691,13 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/ui/drawer.tsx": {
-   "longLines": 7,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/dropdown-menu.tsx": {
    "longLines": 8,
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/ui/empty.tsx": {
-   "longLines": 3,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/field.tsx": {
-   "longLines": 9,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/hover-card.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/input-group.tsx": {
-   "longLines": 12,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/input-otp.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/input.tsx": {
    "longLines": 3,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/item.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/kbd.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/label.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/menubar.tsx": {
-   "longLines": 9,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/navigation-menu.tsx": {
-   "longLines": 7,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -1801,48 +1711,8 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/components/ui/popover.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/radio-group.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/resizable.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/scroll-area.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/select.tsx": {
-   "longLines": 5,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/separator.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/sheet.tsx": {
    "longLines": 7,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/sidebar.tsx": {
-   "longLines": 19,
-   "oversize": 346,
-   "longFunctions": 2
-  },
-  "client/src/components/ui/slider.tsx": {
-   "longLines": 4,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -1851,32 +1721,7 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/ui/table.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/tabs.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/textarea.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/toggle-group.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/toggle.tsx": {
-   "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/ui/tooltip.tsx": {
    "longLines": 2,
    "oversize": 0,
    "longFunctions": 0

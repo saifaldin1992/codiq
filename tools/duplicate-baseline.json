@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7885,
-  "blocks": 564,
-  "percent": 5.43
+  "duplicatedLines": 7839,
+  "blocks": 560,
+  "percent": 5.49
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -75,8 +75,6 @@
   "client/src/components/platform-services/shared.tsx": 8,
   "client/src/components/stores-manager/list.tsx": 17,
   "client/src/components/stores-manager/manage.tsx": 8,
-  "client/src/components/ui/input.tsx": 23,
-  "client/src/components/ui/textarea.tsx": 23,
   "client/src/lib/governorates.ts": 22,
   "client/src/lib/password-strength.ts": 207,
   "client/src/lib/storefront-api.ts": 45,
