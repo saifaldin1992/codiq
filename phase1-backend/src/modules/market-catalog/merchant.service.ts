@@ -180,24 +180,38 @@ export async function updateProductMarketFields(
   return { product: fieldsView(updated) };
 }
 
-/** Replaces the whole add-on list at once: a short list edited on one screen, in its own order. */
+/**
+ * Replaces the whole add-on list at once: a short list edited on one screen, in its own order.
+ *
+ * Review batch 7, ت-٧: an add-on sent back with its `id` is updated IN PLACE and keeps it; one
+ * left out is removed; a new one is created. Deleting and re-creating them all gave every one a
+ * new id on each save of the product's market details, and a shopper's cart line holds add-on
+ * ids — every such line turned «إضافة غير متاحة» though nothing had changed.
+ */
 export async function replaceProductAddons(
   storeId: string,
   productId: string,
-  addons: { name: string; priceIqd: number; isActive: boolean }[]
+  addons: { id?: string; name: string; priceIqd: number; isActive: boolean }[]
 ) {
   const current = await loadOwn(storeId, productId);
+  const owned = new Set(current.addons.map((addon) => addon.id));
+  const kept = addons.flatMap((addon) => (addon.id ? [addon.id] : []));
+  if (kept.some((id) => !owned.has(id)) || new Set(kept).size !== kept.length)
+    throw new HttpError(422, "ADDON_NOT_FOUND", "إحدى الإضافات ليست من إضافات هذا المنتج.");
   await prisma.$transaction([
-    prisma.productAddon.deleteMany({ where: { storeId, productId: current.id } }),
-    prisma.productAddon.createMany({
-      data: addons.map((addon, index) => ({
-        storeId,
-        productId: current.id,
+    prisma.productAddon.deleteMany({
+      where: { storeId, productId: current.id, id: { notIn: kept } },
+    }),
+    ...addons.map((addon, index) => {
+      const data = {
         name: addon.name,
         priceIqd: addon.priceIqd,
         isActive: addon.isActive,
         sortOrder: index,
-      })),
+      };
+      return addon.id
+        ? prisma.productAddon.update({ where: { id: addon.id }, data })
+        : prisma.productAddon.create({ data: { storeId, productId: current.id, ...data } });
     }),
   ]);
   return { product: fieldsView(await loadOwn(storeId, productId)) };

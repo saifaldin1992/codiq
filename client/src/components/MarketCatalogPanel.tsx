@@ -324,7 +324,7 @@ function ProductEditor({
         body: JSON.stringify({
           addons: addons
             .filter((addon) => addon.name.trim())
-            .map(({ name, priceIqd, isActive }) => ({ name, priceIqd, isActive })),
+            .map(({ id, name, priceIqd, isActive }) => ({ id, name, priceIqd, isActive })),
         }),
       });
       onSaved(

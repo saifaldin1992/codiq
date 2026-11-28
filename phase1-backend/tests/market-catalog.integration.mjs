@@ -302,6 +302,47 @@ try {
   });
   assert.equal(addons.status, 200, JSON.stringify(addons.payload));
   assert.equal(addons.payload.product.addons.length, 2);
+  // Review batch 7, ت-٧: the market screen saves the add-ons with EVERY save of the product's
+  // market details, and the server deleted and re-created them — new ids each time, so every
+  // shopper cart line holding one turned «إضافة غير متاحة» though nothing had changed. An add-on
+  // sent back with its id keeps it (renamed or repriced in place); one left out is removed.
+  const [wrap, sleeve] = addons.payload.product.addons;
+  const resaved = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
+    method: "PUT",
+    token: a.token,
+    body: {
+      addons: [
+        { id: wrap.id, name: "تغليف هدية فاخر", priceIqd: 6000 },
+        { name: "شاحن", priceIqd: 20000 },
+      ],
+    },
+  });
+  assert.equal(resaved.status, 200, JSON.stringify(resaved.payload));
+  const after = resaved.payload.product.addons;
+  assert.deepEqual(
+    [after[0].id, after[0].name, after[0].priceIqd],
+    [wrap.id, "تغليف هدية فاخر", 6000],
+    "the kept add-on keeps its id"
+  );
+  assert.equal(after.length, 2);
+  assert.ok(!after.some((addon) => addon.id === sleeve.id), "the one left out is gone");
+  const foreign = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
+    method: "PUT",
+    token: a.token,
+    body: { addons: [{ id: crypto.randomUUID(), name: "غريب", priceIqd: 1 }] },
+  });
+  assert.equal(foreign.status, 422, "an id that is not this product's add-on is refused");
+  const restored = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
+    method: "PUT",
+    token: a.token,
+    body: {
+      addons: [
+        { id: wrap.id, name: "تغليف هدية", priceIqd: 5000 },
+        { name: "حافظة", priceIqd: 15000, isActive: false },
+      ],
+    },
+  });
+  assert.equal(restored.payload.product.addons[0].id, wrap.id, "and back, still the same add-on");
   const merchantList = await api.request(
     `/merchant/stores/${a.slug}/market-catalog/products?limit=2`,
     { token: a.token }

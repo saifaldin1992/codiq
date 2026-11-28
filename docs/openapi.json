@@ -227,6 +227,7 @@
                 "enum": [
                   "ACCOUNT_HAS_NO_PASSWORD",
                   "ACCOUNT_HAS_PASSWORD",
+                  "ADDON_NOT_FOUND",
                   "ADDON_UNAVAILABLE",
                   "ADDRESS_NOT_FOUND",
                   "ADDRESS_PHONE_UNVERIFIED",
@@ -2237,6 +2238,11 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -67503,7 +67509,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`ADDON_NOT_FOUND` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -67512,6 +67518,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "ADDON_NOT_FOUND",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -70709,6 +70716,14 @@
       ],
       "messages": [
         "هذا الحساب يملك كلمة مرور بالفعل."
+      ]
+    },
+    "ADDON_NOT_FOUND": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "إحدى الإضافات ليست من إضافات هذا المنتج."
       ]
     },
     "ADDON_UNAVAILABLE": {

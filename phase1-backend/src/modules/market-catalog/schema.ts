@@ -142,6 +142,8 @@ export const productAddonsSchema = z.object({
   addons: z
     .array(
       z.object({
+        // Review batch 7, ت-٧: an existing add-on comes back with its id and keeps it.
+        id: z.string().uuid().optional(),
         name: z.string().trim().min(1).max(80),
         priceIqd: z.number().int().min(0).max(100_000_000),
         isActive: z.boolean().optional().default(true),
