@@ -13,6 +13,7 @@
 | ٤ — الخدمات | [batch-04-report.md](batch-04-report.md) · السجلّ: [batch-04-services.md](batch-04-services.md) |
 | ٥ — الإشعارات والمهامّ والنسخ والسجلّ والإعداد | [batch-05-report.md](batch-05-report.md) · السجلّ: [batch-05-infra.md](batch-05-infra.md) |
 | ٦ — وحدات السوق | [batch-06-report.md](batch-06-report.md) · السجلّ: [batch-06-market.md](batch-06-market.md) |
+| ٧ — مكوّنات الواجهة | [batch-07-report.md](batch-07-report.md) · السجلّ: [batch-07-components.md](batch-07-components.md) |
 
 خطّة المراجعة في [`docs/CODE_REVIEW_PLAN.md`](../CODE_REVIEW_PLAN.md). هنا سجلّها: **ملفّ لكلّ دفعة**
 (`batch-02-money.md` …)، وفي كلّ ملفّ سطر لكلّ ملفّ كود قُرئ. لا يُغلق ملفّ دفعة وفيه ملفّ بلا سطر.
