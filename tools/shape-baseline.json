@@ -2221,11 +2221,6 @@
    "oversize": 287,
    "longFunctions": 2
   },
-  "client/src/pages/Home.tsx": {
-   "longLines": 73,
-   "oversize": 1231,
-   "longFunctions": 4
-  },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 41,
    "oversize": 539,
@@ -2296,15 +2291,45 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/pages/TillPage.tsx": {
-   "longLines": 60,
-   "oversize": 1284,
-   "longFunctions": 3
-  },
   "client/src/pages/UnsubscribePage.tsx": {
    "longLines": 3,
    "oversize": 0,
    "longFunctions": 1
+  },
+  "client/src/pages/home/content.tsx": {
+   "longLines": 7,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/pages/home/page.tsx": {
+   "longLines": 43,
+   "oversize": 415,
+   "longFunctions": 1
+  },
+  "client/src/pages/home/pricing.tsx": {
+   "longLines": 15,
+   "oversize": 0,
+   "longFunctions": 2
+  },
+  "client/src/pages/home/showcase.tsx": {
+   "longLines": 2,
+   "oversize": 0,
+   "longFunctions": 0
+  },
+  "client/src/pages/home/signup.tsx": {
+   "longLines": 6,
+   "oversize": 0,
+   "longFunctions": 1
+  },
+  "client/src/pages/till/page.tsx": {
+   "longLines": 58,
+   "oversize": 1136,
+   "longFunctions": 3
+  },
+  "client/src/pages/till/shared.tsx": {
+   "longLines": 2,
+   "oversize": 0,
+   "longFunctions": 0
   },
   "shared/search/arabic-normalize.ts": {
    "longLines": 4,

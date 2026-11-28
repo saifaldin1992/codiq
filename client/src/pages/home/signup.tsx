@@ -1,0 +1,296 @@
+/**
+ * The landing page — signup. Split verbatim from Home.tsx (review batch 8, ت-٢);
+ * Home.tsx re-exports what it always exported.
+ */
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { useDemoMode } from "@/components/DemoBanner";
+import { describeFetchFailure } from "@/lib/landing-motion";
+import {
+  BadgeCheck,
+  ArrowLeft,
+  Clock4,
+  FlaskConical,
+  CircleAlert,
+  LoaderCircle,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import type { PublicPlan } from "./content";
+
+/**
+ * The public register contract stays untouched (it never accepts a plan):
+ * for a non-free selected plan, the form logs the fresh merchant in through
+ * the existing login endpoint and files the upgrade request automatically.
+ */
+export function SignupForm({
+  defaultPlan,
+  selectedPlan,
+}: {
+  defaultPlan: PublicPlan | null;
+  selectedPlan: PublicPlan | null;
+}) {
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    approvalStatus: string;
+    storeSlug: string;
+    upgrade: "requested" | "failed" | null;
+  } | null>(null);
+  const [, navigate] = useLocation();
+  // P27-7: in the demo environment the server refuses this registration
+  // (403 DEMO_REGISTRATION_DISABLED), because an account created here is
+  // destroyed by the 01:00 reseed with no way to warn its owner. Swapping the
+  // form for the explanation means the visitor never fills five fields just to
+  // be turned away — the server rule stands on its own, this only spares them
+  // the walk into it.
+  const demo = useDemoMode();
+
+  async function requestSelectedPlanUpgrade(
+    storeSlug: string,
+    email: FormDataEntryValue | null,
+    password: FormDataEntryValue | null
+  ): Promise<"requested" | "failed"> {
+    try {
+      // P27-21: the merchant just registered, so the store is brand new and his
+      // ONLY one — identity sign-in lands him on it. The store slug stays a
+      // parameter because the upgrade request below is store-scoped.
+      const login = await fetch("/api/auth/merchant/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identifier: email, password }),
+      });
+      if (!login.ok) return "failed";
+      const upgrade = await fetch("/api/merchant/subscription/upgrade-request", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ planCode: selectedPlan?.code }),
+      });
+      return upgrade.ok ? "requested" : "failed";
+    } catch {
+      return "failed";
+    }
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setFailure(null);
+    try {
+      const response = await fetch("/api/public/merchants/register", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          businessName: form.get("businessName"),
+          ownerName: form.get("ownerName"),
+          phone: form.get("phone"),
+          storeName: form.get("storeName"),
+          storeSlug: form.get("storeSlug"),
+          email: form.get("email"),
+          password: form.get("password"),
+        }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok)
+        throw new Error(body?.error?.message ?? body?.error?.code ?? "فشل التسجيل.");
+      let upgrade: "requested" | "failed" | null = null;
+      if (body.approvalStatus === "approved" && selectedPlan && selectedPlan.code !== "free") {
+        upgrade = await requestSelectedPlanUpgrade(
+          body.store.slug,
+          form.get("email"),
+          form.get("password")
+        );
+      }
+      setResult({ approvalStatus: body.approvalStatus, storeSlug: body.store.slug, upgrade });
+    } catch (error) {
+      // A dropped connection is a TypeError with an English browser message; a
+      // real server rejection carries its own Arabic text. `describeFetchFailure`
+      // keeps «رابط المتجر مستخدم بالفعل.» and replaces "Failed to fetch".
+      setFailure(describeFetchFailure(error));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (result) {
+    return result.approvalStatus === "approved" ? (
+      <div
+        data-testid="signup-success"
+        className="rounded-[24px] bg-[var(--codiq-success-soft)] p-7 text-center"
+      >
+        <BadgeCheck className="mx-auto h-10 w-10 text-[var(--codiq-success)]" />
+        <p className="mt-3 text-lg font-bold text-[#1C4532]">تم إنشاء متجرك بنجاح!</p>
+        <p className="mt-2 text-sm text-[#3E6B54]">
+          معرّف متجرك:{" "}
+          <span className="font-bold" dir="ltr">
+            {result.storeSlug}
+          </span>
+        </p>
+        {result.upgrade === "requested" ? (
+          <p
+            data-testid="signup-upgrade-requested"
+            className="mx-auto mt-3 max-w-sm rounded-xl bg-white/70 px-4 py-2.5 text-xs font-semibold leading-6 text-[#3E6B54]"
+          >
+            أُرسل طلب ترقيتك إلى خطة «{selectedPlan?.name}» وسيراجعه فريق المنصة — تبدأ على الخطة
+            المجانية حتى الموافقة.
+          </p>
+        ) : null}
+        {result.upgrade === "failed" ? (
+          <p
+            data-testid="signup-upgrade-failed"
+            className="mx-auto mt-3 max-w-sm rounded-xl bg-[var(--codiq-warning-soft)] px-4 py-2.5 text-xs font-semibold leading-6 text-[#8A6620]"
+          >
+            تعذّر إرسال طلب الترقية تلقائياً — يمكنك طلب خطة «{selectedPlan?.name}» من لوحة التاجر
+            بعد الدخول.
+          </p>
+        ) : null}
+        <Button
+          onClick={() => navigate("/merchant/login")}
+          className="cq-cta mt-5 rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
+        >
+          ادخل إلى لوحة التاجر <ArrowLeft className="mr-2 h-4 w-4" />
+        </Button>
+      </div>
+    ) : (
+      <div
+        data-testid="signup-pending"
+        className="rounded-[24px] bg-[var(--codiq-warning-soft)] p-7 text-center"
+      >
+        <Clock4 className="mx-auto h-10 w-10 text-[#A76B13]" />
+        <p className="mt-3 text-lg font-bold text-[#7A5210]">استلمنا طلبك!</p>
+        <p className="mt-2 text-sm leading-6 text-[#8A6620]">
+          طلب تسجيلك قيد مراجعة إدارة المنصة. ستتمكن من الدخول فور الموافقة، ومعرّف متجرك المحجوز:{" "}
+          <span className="font-bold" dir="ltr">
+            {result.storeSlug}
+          </span>
+        </p>
+      </div>
+    );
+  }
+
+  if (demo === true) {
+    return (
+      <div
+        data-testid="signup-demo-disabled"
+        className="rounded-[24px] bg-[var(--codiq-accent-soft)] p-7 text-center"
+      >
+        <FlaskConical className="mx-auto h-10 w-10 text-[#1B4E96]" strokeWidth={1.7} />
+        <p className="mt-3 text-lg font-bold text-[#1B4E96]">التسجيل معطّل في النسخة التجريبية</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-[#315F9E]">
+          هذه نسخة للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — أي حساب يُنشأ هنا يختفي مع
+          متجره. لإنشاء متجر حقيقي انتقل إلى موقع Codiq الرسمي.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <Button
+            asChild
+            className="cq-cta rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
+          >
+            <a href="https://codiqos.com/" rel="noreferrer">
+              انتقل إلى الموقع الرسمي <ArrowLeft className="mr-2 h-4 w-4" />
+            </a>
+          </Button>
+          {/* The useful action here: the guest entry that shows the whole
+              dashboard on the seeded store, with nothing to lose. */}
+          <Button
+            variant="ghost"
+            onClick={() => navigate("/demo")}
+            className="rounded-xl font-bold text-[#1B4E96] hover:bg-white/70"
+          >
+            جرّب اللوحة كضيف
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <span>اسم النشاط التجاري</span>
+        <Input data-testid="signup-business" name="businessName" required minLength={2} />
+      </label>
+      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <span>اسم المتجر</span>
+        <Input data-testid="signup-store-name" name="storeName" required minLength={2} />
+      </label>
+      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <span>رابط المتجر (إنجليزي)</span>
+        <Input
+          data-testid="signup-store-slug"
+          name="storeSlug"
+          required
+          pattern="[a-z0-9][a-z0-9-]{1,48}[a-z0-9]"
+          placeholder="my-store"
+          dir="ltr"
+        />
+      </label>
+      {/* P27-12 (ق-100): the person, and the number he answers. «متجر النور» does
+          not take a call about a return, and this number becomes his sign-in
+          identity in P27-21 — which is why it is unique across the platform. */}
+      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <span>اسمك الشخصي</span>
+        <Input data-testid="signup-owner-name" name="ownerName" required minLength={2} />
+      </label>
+      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <span>رقم الهاتف</span>
+        <Input
+          data-testid="signup-phone"
+          name="phone"
+          required
+          inputMode="tel"
+          placeholder="07XXXXXXXXX"
+          dir="ltr"
+        />
+      </label>
+      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <span>البريد الإلكتروني</span>
+        <Input data-testid="signup-email" name="email" type="email" required dir="ltr" />
+      </label>
+      <div className="block space-y-1.5 text-sm font-semibold text-[#44526A] sm:col-span-2">
+        <label htmlFor="signup-password-field">كلمة المرور (8 خانات فأكثر)</label>
+        <PasswordInputWithMeter
+          id="signup-password-field"
+          data-testid="signup-password"
+          name="password"
+          required
+          minLength={8}
+        />
+      </div>
+      {failure ? (
+        <p
+          data-testid="signup-error"
+          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)] sm:col-span-2"
+        >
+          <CircleAlert className="h-4 w-4" /> {failure}
+        </p>
+      ) : null}
+      <div className="sm:col-span-2">
+        <Button
+          data-testid="signup-submit"
+          disabled={pending}
+          className="cq-cta w-full rounded-xl bg-[var(--codiq-accent)] py-6 text-base font-bold text-white hover:bg-[var(--codiq-accent-hover)]"
+        >
+          {/* The default plan is the one `subscribeMerchantToDefaultPlan` really
+              assigns (DEFAULT_PLAN_CODE), flagged `isDefault` by the plans API —
+              not whichever plan happens to sort first. */}
+          {/* Guillemets, matching the upgrade notices above: plan names carry
+              their own article («المجانية»), so «خطة المجانية» would read wrong
+              while «خطة «المجانية»» works for every name the owner may choose. */}
+          {pending ? (
+            <LoaderCircle className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              أنشئ متجرك الآن — خطة «{defaultPlan?.name ?? "المجانية"}»{" "}
+              <ArrowLeft className="mr-2 h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </div>
+    </form>
+  );
+}

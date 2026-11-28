@@ -1,0 +1,174 @@
+/**
+ * The till — shared. Split verbatim from TillPage.tsx (review batch 8, ت-١);
+ * TillPage.tsx re-exports what it always exported.
+ */
+// PG-6 (ق-74): the ONE place a copy of `codiq_ar_normalize_v1` is unavoidable.
+// `pnpm search:mirror` runs 76 strings through this file and through the SQL
+// function and fails on the first byte of difference, so the offline answer and
+// the online answer fold «قميص» the same way. Never write a second normalizer.
+import { normalizeArabicV1 } from "@shared/search/arabic-normalize";
+import type { QueueRecord } from "@/lib/till-queue";
+
+export type PosDevice = {
+  id: string;
+  label: string;
+  deviceShort: string;
+  revokedAt: string | null;
+  lastSeenAt: string | null;
+  createdAt: string;
+};
+
+export type CatalogVariant = {
+  id: string;
+  sku: string;
+  name: string;
+  priceIqd: number;
+  stockQuantity: number;
+  isDefault: boolean;
+  isActive: boolean;
+};
+
+export type CatalogProduct = {
+  id: string;
+  sku: string;
+  name: string;
+  isActive: boolean;
+  variants: CatalogVariant[];
+};
+
+export type CartLine = {
+  variantId: string;
+  productName: string;
+  variantName: string;
+  sku: string;
+  unitPriceIqd: number;
+  quantity: number;
+};
+
+type Shortfall = { variantId: string; shortfallQty: number };
+
+/** orderNumber is null while the sale is queued locally («بانتظار المزامنة»). */
+export type DoneSale = {
+  orderNumber: string | null;
+  replayed: boolean;
+  shortfalls: (Shortfall & { label: string })[];
+  totalIqd: number;
+  changeDue: number;
+  queuedAt: number | null;
+};
+
+export const money = new Intl.NumberFormat("ar-IQ");
+
+/** IQD notes in circulation — the amounts a cashier is actually handed. */
+export const QUICK_NOTES = [1000, 5000, 10000, 25000, 50000];
+
+/**
+ * PG-6 (ق-74) — the till searches the SERVER when it can and its own snapshot
+ * when it cannot, and the cashier is never told which.
+ *
+ * The snapshot (ق-142) is capped at 5×100 rows, so a shop with 3,000 products
+ * used to report «no results» for everything past row 500 even with a perfect
+ * connection. `GET /merchant/stores/:slug/pos/products?q=` sees the whole
+ * catalog. But the snapshot is not an optimisation to be replaced — it is why
+ * the till still sells during a power cut, so it stays the FALLBACK on every
+ * failure: a refused request, a 4xx, a dead server, a cut cable. The grid
+ * silently becomes the offline filter and the sale goes through.
+ *
+ * NOTHING on that path logs. `pos-offline.browser-acceptance.mjs` fails the run
+ * on a console error, and rightly: a till that logs while «working» is one blip
+ * away from not working.
+ */
+export const SEARCH_DEBOUNCE_MS = 250;
+
+export const SHORT_QUERY_MESSAGE = "أدخل حرفين على الأقل للبحث.";
+
+/** The snapshot filter — the offline answer, folded by the mirrored normalizer. */
+export function matchesNeedle(product: CatalogProduct, needle: string): boolean {
+  return (
+    normalizeArabicV1(product.name).includes(needle) ||
+    normalizeArabicV1(product.sku).includes(needle) ||
+    product.variants.some(
+      (variant) =>
+        normalizeArabicV1(variant.name).includes(needle) ||
+        normalizeArabicV1(variant.sku).includes(needle)
+    )
+  );
+}
+
+/** isActive=false is the merchant's explicit «لا يُباع», at both search sources. */
+export function sellableSlice(products: CatalogProduct[]): CatalogProduct[] {
+  return products
+    .filter((product) => product.isActive)
+    .map((product) => ({
+      ...product,
+      variants: product.variants.filter((variant) => variant.isActive),
+    }))
+    .filter((product) => product.variants.length > 0);
+}
+
+export { dashboardFetch as api } from "@/lib/dashboard-api";
+
+/** Digits only, accepting Arabic-Indic keyboards (٠١٢٣٤٥٦٧٨٩ / ۰-۹). */
+export function parseIqd(text: string): number {
+  const ascii = text
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/\D/g, "");
+  if (!ascii) return 0;
+  const value = Number(ascii);
+  return Number.isSafeInteger(value) ? value : 0;
+}
+
+/** Arabic counts change the noun: 1 and 2 have their own forms, 3–10 take the plural, 11+ return to the singular. */
+export function piecesPhrase(count: number): string {
+  if (count === 1) return "قطعة واحدة";
+  if (count === 2) return "قطعتين";
+  if (count <= 10) return `${money.format(count)} قطع`;
+  return `${money.format(count)} قطعة`;
+}
+
+export function lineLabel(productName: string, variantName: string): string {
+  return variantName && variantName !== productName
+    ? `${productName} — ${variantName}`
+    : productName;
+}
+
+export const timeFormat = new Intl.DateTimeFormat("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Same count grammar as piecesPhrase, for queued sales. */
+export function salesPhrase(count: number): string {
+  if (count === 1) return "بيعة واحدة";
+  if (count === 2) return "بيعتين";
+  if (count <= 10) return `${money.format(count)} بيعات`;
+  return `${money.format(count)} بيعة`;
+}
+
+/** «منذ …» age of the catalog snapshot the offline till is selling from. */
+export function relativeAge(from: number): string {
+  const minutes = Math.floor((Date.now() - from) / 60_000);
+  if (minutes < 1) return "منذ لحظات";
+  if (minutes === 1) return "منذ دقيقة";
+  if (minutes === 2) return "منذ دقيقتين";
+  if (minutes < 60)
+    return minutes <= 10
+      ? `منذ ${money.format(minutes)} دقائق`
+      : `منذ ${money.format(minutes)} دقيقة`;
+  const hours = Math.floor(minutes / 60);
+  if (hours === 1) return "منذ ساعة";
+  if (hours === 2) return "منذ ساعتين";
+  if (hours < 24)
+    return hours <= 10 ? `منذ ${money.format(hours)} ساعات` : `منذ ${money.format(hours)} ساعة`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "منذ يوم";
+  if (days === 2) return "منذ يومين";
+  return days <= 10 ? `منذ ${money.format(days)} أيام` : `منذ ${money.format(days)} يوماً`;
+}
+
+/** VARIANT_NOT_FOUND is un-poisonable (restore-from-trash) — say so instead of echoing the server. */
+export function failureHint(record: QueueRecord): string {
+  if (record.lastError?.code === "VARIANT_NOT_FOUND")
+    return "صنف محذوف من الكتالوج — أعد المنتج من سلة المحذوفات ثم أعد المحاولة.";
+  return record.lastError?.message ?? "تعذر إتمام العملية.";
+}

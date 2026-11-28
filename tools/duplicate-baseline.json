@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7905,
-  "blocks": 566,
-  "percent": 5.44
+  "duplicatedLines": 7885,
+  "blocks": 564,
+  "percent": 5.43
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -21,7 +21,6 @@
   "client/src/components/MarketDealsPanel.tsx": 8,
   "client/src/components/MarketProfilePanel.tsx": 11,
   "client/src/components/MarketReelsPanel.tsx": 11,
-  "client/src/components/MarketingIntegrationsPanel.tsx": 10,
   "client/src/components/MerchantAnalytics.tsx": 8,
   "client/src/components/MerchantConfigPanel.tsx": 33,
   "client/src/components/MerchantFinancePanel.tsx": 33,
@@ -111,7 +110,6 @@
   "client/src/pages/StorefrontCheckoutPage.tsx": 9,
   "client/src/pages/StorefrontProductPage.tsx": 17,
   "client/src/pages/StorefrontTrackOrderPage.tsx": 33,
-  "client/src/pages/TillPage.tsx": 10,
   "phase1-backend/scripts/generate-openapi.mjs": 52,
   "phase1-backend/src/auth/password-policy.ts": 207,
   "phase1-backend/src/http/routes/marketing.ts": 9,

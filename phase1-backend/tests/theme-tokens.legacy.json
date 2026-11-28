@@ -58,10 +58,13 @@
   "pages/CustomerOrdersPage.tsx": 15,
   "pages/DashboardLogin.tsx": 7,
   "pages/EngineeringArchitectureDashboard.tsx": 99,
-  "pages/Home.tsx": 71,
   "pages/MerchantDashboard.tsx": 27,
   "pages/OwnerDashboard.tsx": 19,
   "pages/StaffDashboard.tsx": 15,
   "pages/StorefrontTrackOrderPage.tsx": 22,
-  "pages/UnsubscribePage.tsx": 16
+  "pages/UnsubscribePage.tsx": 16,
+  "pages/home/page.tsx": 32,
+  "pages/home/pricing.tsx": 16,
+  "pages/home/showcase.tsx": 4,
+  "pages/home/signup.tsx": 19
 }
