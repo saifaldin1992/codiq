@@ -599,6 +599,9 @@ jobs:
         run: pnpm health:test
       - name: Guard — a document that states a countable fact must state the true one (ق-189)
         run: pnpm docs:fresh
+
+      - name: Guard — every test file in the repository is run by CI (review batch 12)
+        run: pnpm ci:wiring
       - name: Integration — a rate limit whose key the caller chooses is not a limit (ق-194)
         run: pnpm ratelimit:key
       - name: Integration — the merchant owns the large images on his own front page (ق-198)
@@ -793,6 +796,9 @@ jobs:
 
       - name: "Integration — 19-ب (ق-143) platform staff: identity, permissions, audit"
         run: pnpm ps1:test
+
+      - name: "Integration — PC-1 platform contact and the owner's sign-in email (review batch 12)"
+        run: pnpm pc1:test
 
       - name: "Guard — a new ledger entry type must not subtract by default"
         run: pnpm ledger:sign

@@ -1,0 +1,65 @@
+/**
+ * Review batch 12 — every test file in the repository is run by CI.
+ *
+ * Found in batch 12: `pc1.platform-contact.integration.mjs` had a `pc1:test` script and no CI
+ * step, so the only proof that a platform-staff supervisor holding all nine permission codes
+ * cannot repoint the platform's published support number (and that the owner's password
+ * survives an email change) ran on no push. An earlier audit had named it
+ * (`AUDIT_FINDINGS_PHASES_11-20.md`); nothing stopped the next one.
+ *
+ * The test: every `phase1-backend/tests/*.mjs` is named by a CI step, or by a package script
+ * a CI step runs (followed through `pnpm x` chains), or imported by a test that is. A file run
+ * on purpose by hand only says so in `BY_HAND` with why.
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..", "..");
+const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts;
+const ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
+
+/** Files that are run by hand, and why. */
+const BY_HAND = new Map([
+  [
+    "perf-index-evidence.mjs",
+    "produces the plans `keyset-index.guard` reads; run when an index changes (pnpm perf:evidence)",
+  ],
+]);
+
+const PNPM = /pnpm (?:run |-s )?([\w:.-]+)/g;
+const reached = new Set();
+const pending = [...ci.matchAll(PNPM)].map((match) => match[1]);
+while (pending.length) {
+  const name = pending.pop();
+  if (reached.has(name) || !scripts[name]) continue;
+  reached.add(name);
+  for (const match of scripts[name].matchAll(PNPM)) pending.push(match[1]);
+}
+const run = ci + [...reached].map((name) => scripts[name]).join("\n");
+
+const files = fs.readdirSync(HERE).filter((name) => name.endsWith(".mjs"));
+const ran = new Set(files.filter((name) => run.includes(name)));
+// a file imported by a test that runs, runs with it
+for (let grew = true; grew; ) {
+  grew = false;
+  for (const name of files) {
+    if (ran.has(name)) continue;
+    const importer = [...ran].find((other) =>
+      fs.readFileSync(path.join(HERE, other), "utf8").includes(`./${name}`)
+    );
+    if (importer) {
+      ran.add(name);
+      grew = true;
+    }
+  }
+}
+
+const unrun = files.filter((name) => !ran.has(name) && !BY_HAND.has(name));
+assert.deepEqual(unrun, [], `Test files CI never runs:\n  ${unrun.join("\n  ")}`);
+const stale = [...BY_HAND.keys()].filter((name) => !files.includes(name) || ran.has(name));
+assert.deepEqual(stale, [], `BY_HAND names a file that is gone or now runs in CI: ${stale}`);
+
+console.log(JSON.stringify({ suite: "ci-wiring", status: "passed", files: files.length }));
