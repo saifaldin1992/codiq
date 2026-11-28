@@ -21,6 +21,8 @@
     "duplicates:report": "node tools/duplicate-code.mjs --report",
     "review:report": "node tools/review-report.mjs",
     "baghdad:time": "node --import tsx phase1-backend/tests/baghdad-time.guard.mjs",
+    "paged:screens": "node phase1-backend/tests/paged-screens.guard.mjs",
+    "inline:components": "node phase1-backend/tests/inline-components.guard.mjs",
     "price:label": "tsx phase1-backend/tests/price-label.unit.mjs",
     "market:error-text": "tsx phase1-backend/tests/market-error-text.unit.mjs",
     "coverage:check": "NODE_OPTIONS=--max-old-space-size=10240 c8 report --merge-async --temp-directory ${NODE_V8_COVERAGE:-.v8-coverage} --reporter text-summary --reporter json-summary --report-dir coverage --include 'phase1-backend/src/**' --include 'server/**' --exclude phase1-backend/src/http/openapi.document.ts --all --check-coverage --lines 90 --branches 80 --functions 90",

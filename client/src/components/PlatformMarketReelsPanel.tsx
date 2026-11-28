@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { fetchPage } from "@/lib/paged-list";
 
 type QueueReel = {
   id: string;
@@ -41,16 +43,25 @@ export function PlatformMarketReelsPanel() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const load = useCallback(async () => {
-    try {
-      setReels(
-        (await call<{ reels: QueueReel[] }>(`/api/platform/market/reels?status=${status}&limit=30`))
-          .reels
-      );
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, [status]);
+  // Review batch 7, ت-٤: the queue is paged — past the first thirty, «تحميل المزيد».
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const load = useCallback(
+    async (after?: string) => {
+      if (after) setLoadingMore(true);
+      try {
+        const url = `/api/platform/market/reels?status=${status}&limit=30`;
+        const page = await fetchPage<QueueReel>(url, "reels", after);
+        setReels((current) => (after ? [...(current ?? []), ...page.rows] : page.rows));
+        setCursor(page.nextCursor);
+      } catch (error) {
+        setFailure((error as Error).message);
+      } finally {
+        setLoadingMore(false);
+      }
+    },
+    [status]
+  );
   useEffect(() => {
     setReels(null);
     void load();
@@ -188,6 +199,12 @@ export function PlatformMarketReelsPanel() {
           </section>
         ))
       )}
+      <LoadMoreButton
+        cursor={cursor}
+        busy={loadingMore}
+        onLoad={(after) => void load(after)}
+        testId="platform-reels-more"
+      />
     </div>
   );
 }

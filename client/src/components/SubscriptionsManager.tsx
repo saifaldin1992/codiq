@@ -5,6 +5,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CreditCard, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { fetchPage, refetchPages } from "@/lib/paged-list";
 
 type MerchantRow = {
   id: string;
@@ -19,16 +22,8 @@ type MerchantRow = {
 const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 type PlanRow = { id: string; code: string; name: string; isActive: boolean };
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+const api = dashboardApi;
+const MERCHANTS = "/api/platform/merchants?limit=50";
 
 export function SubscriptionsManager() {
   const [merchants, setMerchants] = useState<MerchantRow[] | null>(null);
@@ -36,14 +31,20 @@ export function SubscriptionsManager() {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Review batch 7, ت-٤: the list is paged (50 a page) and this screen read page one only, so
+  // merchant 51 could never be put on a plan. «تحميل المزيد» follows the cursor, and a reload
+  // after an assignment fetches the pages already shown — the owner stays where he was.
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (keep = 0) => {
     try {
-      const [merchantsResult, plansResult] = await Promise.all([
-        api<{ merchants: MerchantRow[] }>("/api/platform/merchants"),
+      const [page, plansResult] = await Promise.all([
+        refetchPages<MerchantRow>(MERCHANTS, "merchants", keep),
         api<{ plans: PlanRow[] }>("/api/platform/plans"),
       ]);
-      setMerchants(merchantsResult.merchants);
+      setMerchants(page.rows);
+      setCursor(page.nextCursor);
       setPlans(plansResult.plans.filter((plan) => plan.isActive));
       setFailure(null);
     } catch (error) {
@@ -54,6 +55,18 @@ export function SubscriptionsManager() {
   useEffect(() => {
     void load();
   }, [load]);
+  async function loadMore(after: string) {
+    setLoadingMore(true);
+    try {
+      const page = await fetchPage<MerchantRow>(MERCHANTS, "merchants", after);
+      setMerchants((current) => [...(current ?? []), ...page.rows]);
+      setCursor(page.nextCursor);
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function assign(merchantId: string, planCode: string) {
     setBusy(true);
@@ -65,7 +78,7 @@ export function SubscriptionsManager() {
         body: JSON.stringify({ planCode }),
       });
       setNotice("أُسند الاشتراك الجديد وأصبح نافذاً فوراً.");
-      await load();
+      await load(merchants?.length ?? 0);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
     } finally {
@@ -155,6 +168,12 @@ export function SubscriptionsManager() {
           </div>
         ))}
       </div>
+      <LoadMoreButton
+        cursor={cursor}
+        busy={loadingMore}
+        onLoad={(after) => void loadMore(after)}
+        testId="subscriptions-more"
+      />
     </div>
   );
 }

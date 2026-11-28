@@ -1,0 +1,157 @@
+/**
+ * One product in the merchant's catalog list — review batch 7, ت-٦.
+ *
+ * It was a component DEFINED INSIDE ProductCatalogManager's render (`const ProductCard = …`), so
+ * every re-render of the catalog made a new component type: React unmounted and re-mounted the
+ * card, and the edit form and the variants manager inside it lost what the merchant had typed
+ * whenever anything else on the page changed (the share sheet, a notice, a quiet refresh).
+ * Here, at module level, it keeps its state across the parent's renders.
+ */
+import { Boxes, CopyPlus, ImagePlus, Pencil, Share2, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { VariantManager } from "@/components/VariantManager";
+import { ProductEditor } from "./editor";
+import { type Category, type Product, money } from "./shared";
+
+function ProductSummary({ product, base }: { product: Product; base: string | null }) {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--codiq-accent-soft)] text-xs text-[#416B9E]">
+        {product.images[0] ? (
+          <img
+            src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
+            alt={product.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <ImagePlus className="h-5 w-5" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-[#273753]">{product.name}</h3>
+          {product.requiresPrescription ? (
+            <span className="rounded-full bg-[#F2EEFF] px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
+              بوصفة طبية
+            </span>
+          ) : null}
+          <span
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-[var(--codiq-danger-soft)] text-[#B44B40]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+          >
+            {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
+          </span>
+        </div>
+        <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+          SKU: {product.sku} · {money.format(product.priceIqd)} د.ع · الكمية:{" "}
+          {product.stockQuantity}
+        </p>
+        <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+          {product.category?.name ?? "بلا تصنيف"} · {product.images.length} صورة
+        </p>
+      </div>
+    </div>
+  );
+}
+
+type ProductCardActions = {
+  onEdit: () => void;
+  onShare: () => void;
+  onDuplicate: () => void;
+  onRemove: () => void;
+  onToggleVariants: () => void;
+};
+
+function ProductActions({
+  product,
+  busy,
+  variantsOpen,
+  actions,
+}: {
+  product: Product;
+  busy: boolean;
+  variantsOpen: boolean;
+  actions: ProductCardActions;
+}) {
+  const action = (testId: string | undefined, onClick: () => void, disabled = false) => ({
+    type: "button" as const,
+    variant: "outline" as const,
+    size: "sm" as const,
+    "data-testid": testId,
+    disabled,
+    onClick,
+  });
+  return (
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Button {...action(undefined, actions.onEdit)}>
+        <Pencil className="ml-1 h-3.5 w-3.5" />
+        تعديل
+      </Button>
+      <Button {...action(`product-share-${product.sku}`, actions.onShare)}>
+        <Share2 className="ml-1 h-3.5 w-3.5" />
+        مشاركة
+      </Button>
+      <Button {...action(`product-duplicate-${product.sku}`, actions.onDuplicate, busy)}>
+        <CopyPlus className="ml-1 h-3.5 w-3.5" />
+        نسخ
+      </Button>
+      <Button
+        {...action(`product-delete-${product.sku}`, actions.onRemove)}
+        className="border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
+      >
+        <Trash2 className="ml-1 h-3.5 w-3.5" />
+        إزالة
+      </Button>
+      <Button
+        {...action(`product-variants-toggle-${product.sku}`, actions.onToggleVariants)}
+        aria-expanded={variantsOpen}
+      >
+        <Boxes className="ml-1 h-3.5 w-3.5" />
+        المتغيرات ({product.variants?.length ?? 1})
+      </Button>
+    </div>
+  );
+}
+
+export function ProductCard(props: {
+  product: Product;
+  base: string | null;
+  categories: Category[];
+  busy: boolean;
+  editing: boolean;
+  variantsOpen: boolean;
+  actions: ProductCardActions;
+  onSave: (values: Record<string, unknown>) => void;
+  onCancel: () => void;
+  onVariantsChanged: () => void;
+}) {
+  const { product, base } = props;
+  return (
+    <article className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <ProductSummary product={product} base={base} />
+      {props.editing ? (
+        <ProductEditor
+          product={product}
+          categories={props.categories}
+          busy={props.busy}
+          onSave={props.onSave}
+          onCancel={props.onCancel}
+        />
+      ) : (
+        <ProductActions
+          product={product}
+          busy={props.busy}
+          variantsOpen={props.variantsOpen}
+          actions={props.actions}
+        />
+      )}
+      {props.variantsOpen && base ? (
+        <VariantManager
+          base={base}
+          productId={product.id}
+          initial={product.variants}
+          onChanged={props.onVariantsChanged}
+        />
+      ) : null}
+    </article>
+  );
+}

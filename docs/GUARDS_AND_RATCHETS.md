@@ -115,6 +115,8 @@
 | `password-mirror` | `pnpm password:mirror` — مرآة سياسة كلمة السرّ |
 | `loyalty-mirror` | `pnpm loyalty:mirror` — أربعة ثوابت ولاء (ق-166) |
 | `baghdad-time` | `pnpm baghdad:time` — كلّ يوم وساعة يكتبها شخص أو يقرؤها في الواجهة بتوقيت بغداد، من وحدة واحدة (`client/src/lib/baghdad-time.ts`)، ولا حدّ يوم ولا تحويل `datetime-local` يُكتب خارجها (مراجعة الدفعة ٧، ت-١) |
+| `paged-screens` | `pnpm paged:screens` — كلّ شاشة تقرأ قائمةً مقسّمة إلى صفحات (حسب وثيقة الواجهة) تتجاوز صفحتها الأولى: «تحميل المزيد» أو كلّ الصفحات لمنتقٍ، عبر `client/src/lib/paged-list.ts`؛ والاستثناء مكتوب السبب (مراجعة الدفعة ٧، ت-٤) |
+| `inline-components` | `pnpm inline:components` — لا مكوّن يُعرَّف داخل جسم مكوّن آخر، وإلّا أُعيد تركيبه مع كلّ عرض وضاع ما كُتب فيه (مراجعة الدفعة ٧، ت-٦) |
 
 ### الأمن والتشغيل
 

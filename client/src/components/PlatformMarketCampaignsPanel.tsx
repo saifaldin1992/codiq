@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
+import { fetchAllPages } from "@/lib/paged-list";
 
 type CampaignRow = {
   id: string;
@@ -280,10 +281,8 @@ function CampaignEditor({
       const body = await call<Detail>(`/api/platform/market/campaigns/${id}`);
       setDetail(body);
       setDays(body.days.map((day) => ({ day: day.day, title: day.title, note: day.note ?? "" })));
-      setDeals(
-        (await call<{ deals: Deal[] }>(`/api/platform/market/campaigns/${id}/deals?status=pending`))
-          .deals
-      );
+      const dealsUrl = `/api/platform/market/campaigns/${id}/deals?status=pending`;
+      setDeals(await fetchAllPages<Deal>(dealsUrl, "deals")); // ت-٤: every page, not the first
     } catch (error) {
       report.fail((error as Error).message);
     }

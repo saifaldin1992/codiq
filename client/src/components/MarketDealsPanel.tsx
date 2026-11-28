@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fetchAllPages } from "@/lib/paged-list";
 
 type Deal = {
   id: string;
@@ -81,10 +82,13 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
   }, [slug]);
   useEffect(() => {
     void load();
-    void call<{ products: Product[] }>(
-      `/api/merchant/stores/${slug}/market-catalog/products?limit=100`
+    // Review batch 7, ت-٤: every page — a picker cannot «load more», and the first hundred
+    // left a bigger store unable to choose its product 101.
+    void fetchAllPages<Product>(
+      `/api/merchant/stores/${slug}/market-catalog/products?limit=100`,
+      "products"
     )
-      .then((body) => setProducts(body.products))
+      .then(setProducts)
       .catch(() => undefined);
   }, [load, slug]);
   async function propose(slot: Slot, campaign: Campaign) {

@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleAlert, CircleCheck, Clapperboard, LoaderCircle, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fetchAllPages, fetchPage } from "@/lib/paged-list";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 type Reel = {
   id: string;
@@ -51,21 +53,34 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
-  const load = useCallback(async () => {
-    try {
-      setReels(
-        (await call<{ reels: Reel[] }>(`/api/merchant/stores/${slug}/market-reels?limit=50`)).reels
-      );
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, [slug]);
+  // Review batch 7, ت-٤: the store's reels are paged — past the first fifty, «تحميل المزيد».
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const load = useCallback(
+    async (after?: string) => {
+      if (after) setLoadingMore(true);
+      try {
+        const url = `/api/merchant/stores/${slug}/market-reels?limit=50`;
+        const page = await fetchPage<Reel>(url, "reels", after);
+        setReels((current) => (after ? [...(current ?? []), ...page.rows] : page.rows));
+        setCursor(page.nextCursor);
+      } catch (error) {
+        setFailure((error as Error).message);
+      } finally {
+        setLoadingMore(false);
+      }
+    },
+    [slug]
+  );
   useEffect(() => {
     void load();
-    void call<{ products: Product[] }>(
-      `/api/merchant/stores/${slug}/market-catalog/products?limit=100`
+    // Review batch 7, ت-٤: every page — a picker cannot «load more», and the first hundred
+    // left a bigger store unable to choose its product 101.
+    void fetchAllPages<Product>(
+      `/api/merchant/stores/${slug}/market-catalog/products?limit=100`,
+      "products"
     )
-      .then((body) => setProducts(body.products))
+      .then(setProducts)
       .catch(() => undefined);
   }, [load, slug]);
 
@@ -254,6 +269,12 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
             ))}
           </ul>
         )}
+        <LoadMoreButton
+          cursor={cursor}
+          busy={loadingMore}
+          onLoad={(after) => void load(after)}
+          testId="merchant-reels-more"
+        />
       </section>
     </div>
   );

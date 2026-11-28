@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fetchAllPages } from "@/lib/paged-list";
 
 type Prize = {
   id: string;
@@ -98,13 +99,9 @@ export function PlatformMarketWheelPanel() {
       const body = await call<{ wheels: Wheel[] }>("/api/platform/market/wheels");
       setWheels(body.wheels);
       if (body.wheels[0]) {
-        setQueue(
-          (
-            await call<{ wins: QueueWin[] }>(
-              `/api/platform/market/wheels/${body.wheels[0].id}/wins?status=shipping`
-            )
-          ).wins
-        );
+        // Review batch 7, ت-٤: every page of the shipping queue — page one hid the rest.
+        const queueUrl = `/api/platform/market/wheels/${body.wheels[0].id}/wins?status=shipping`;
+        setQueue(await fetchAllPages<QueueWin>(queueUrl, "wins"));
         setReport(
           await call<{ spins: number; wins: Record<string, number> }>(
             `/api/platform/market/wheels/${body.wheels[0].id}/report`

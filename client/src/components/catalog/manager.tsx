@@ -18,20 +18,12 @@ import {
   UndoBar,
   DeleteConfirmSheet,
 } from "@/components/DeleteConfirmSheet";
-import {
-  ShieldAlert,
-  LoaderCircle,
-  ImagePlus,
-  Pencil,
-  Share2,
-  CopyPlus,
-  Trash2,
-  Boxes,
-  PackagePlus,
-  RefreshCw,
-} from "lucide-react";
+import { ShieldAlert, LoaderCircle, ImagePlus, PackagePlus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VariantManager, VariantInventoryPanel } from "@/components/VariantManager";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
+import { ProductCard } from "./product-card";
+import { VariantInventoryPanel } from "@/components/VariantManager";
 import { ProductShareCard } from "@/components/ProductShareCard";
 import { ReturnInspectionCard } from "@/components/ReturnInspectionCard";
 import { ReturnInspectionHistory } from "@/components/ReturnInspectionHistory";
@@ -45,16 +37,18 @@ import {
   api,
   SEARCH_DEBOUNCE_MS,
   allowedImageTypes,
-  money,
   Input,
   SHORT_QUERY_MESSAGE,
 } from "./shared";
 import { CategoryManager } from "./categories";
 import { CsvTransferPanel } from "./csv";
-import { ProductEditor } from "./editor";
 
 export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string; mode: Mode }) {
   const [products, setProducts] = useState<Product[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [lowStockRows, setLowStockRows] = useState<Product[]>([]);
+  const shownFor = useRef({ query: "", count: 0 });
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -112,12 +106,23 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         // PG-6: `limit` is unchanged — the cap is on the ANSWER now, not on the
         // haystack the browser then filtered, so page 2 of the catalog no longer
         // hides its own matches.
+        // Review batch 7, ت-٤: page one was all the list ever showed (no «تحميل المزيد»), and
+        // «الجرد» built its low-stock alerts from that page — a store past a hundred products
+        // was told «no alerts» while some ran out. The list follows the cursor now, a reload
+        // keeps the pages on screen, and the alerts read every low-stock page from the server.
         const query = activeQuery ? `&q=${encodeURIComponent(activeQuery)}` : "";
-        const [productData, categoryData] = await Promise.all([
-          api<{ products: Product[] }>(`${base}/products?limit=100${query}`),
+        const keep = shownFor.current.query === activeQuery ? shownFor.current.count : 0;
+        const [page, categoryData, low] = await Promise.all([
+          refetchPages<Product>(`${base}/products?limit=100${query}`, "products", keep),
           api<{ categories: Category[] }>(`${base}/categories`),
+          mode === "inventory"
+            ? fetchAllPages<Product>(`${base}/products?limit=100&lowStock=true`, "products")
+            : null,
         ]);
-        setProducts(productData.products);
+        shownFor.current = { query: activeQuery, count: page.rows.length };
+        setProducts(page.rows);
+        setCursor(page.nextCursor);
+        if (low) setLowStockRows(low);
         setCategories(categoryData.categories);
         setMessage(null);
       } catch (error) {
@@ -127,7 +132,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         setSearching(false);
       }
     },
-    [base, activeQuery]
+    [base, activeQuery, mode]
   );
 
   // PG-6: a query-driven reload is QUIET. The loading branch below replaces the
@@ -160,15 +165,35 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   // variants fall back to the product flag.
   const lowStock = useMemo(
     () =>
-      products.filter((product) =>
+      lowStockRows.filter((product) =>
         product.variants?.length
           ? product.variants.some((variant) => variant.isLowStock)
           : product.isLowStock
       ),
-    [products]
+    [lowStockRows]
   );
   const trimmedFilter = listFilter.trim();
   const tooShort = trimmedFilter.length > 0 && trimmedFilter.length < MIN_SEARCH_LENGTH;
+
+  async function loadMore(after: string) {
+    if (!base) return;
+    setLoadingMore(true);
+    try {
+      const query = activeQuery ? `&q=${encodeURIComponent(activeQuery)}` : "";
+      const page = await fetchPage<Product>(
+        `${base}/products?limit=100${query}`,
+        "products",
+        after
+      );
+      setProducts((current) => [...current, ...page.rows]);
+      shownFor.current = { query: activeQuery, count: products.length + page.rows.length };
+      setCursor(page.nextCursor);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر تحميل بيانات المنتج.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   function validateFiles(selected: File[]) {
     if (selected.length > 8) throw new Error("يمكن رفع 8 صور كحد أقصى لكل منتج.");
@@ -325,113 +350,6 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         جارٍ تحميل كتالوج المتجر…
       </div>
     );
-
-  const ProductCard = ({ product }: { product: Product }) => (
-    <article className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm">
-      <div className="flex items-start gap-4">
-        <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--codiq-accent-soft)] text-xs text-[#416B9E]">
-          {product.images[0] ? (
-            <img
-              src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
-              alt={product.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <ImagePlus className="h-5 w-5" />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold text-[#273753]">{product.name}</h3>
-            {product.requiresPrescription ? (
-              <span className="rounded-full bg-[#F2EEFF] px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
-                بوصفة طبية
-              </span>
-            ) : null}
-            <span
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-[var(--codiq-danger-soft)] text-[#B44B40]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
-            >
-              {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
-            SKU: {product.sku} · {money.format(product.priceIqd)} د.ع · الكمية:{" "}
-            {product.stockQuantity}
-          </p>
-          <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
-            {product.category?.name ?? "بلا تصنيف"} · {product.images.length} صورة
-          </p>
-        </div>
-      </div>
-      {editing === product.id ? (
-        <ProductEditor
-          product={product}
-          categories={categories}
-          busy={busy}
-          onSave={(values) => void saveProduct(product, values)}
-          onCancel={() => setEditing(null)}
-        />
-      ) : (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => setEditing(product.id)}>
-            <Pencil className="ml-1 h-3.5 w-3.5" />
-            تعديل
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid={`product-share-${product.sku}`}
-            onClick={() => setSharing(product)}
-          >
-            <Share2 className="ml-1 h-3.5 w-3.5" />
-            مشاركة
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            data-testid={`product-duplicate-${product.sku}`}
-            onClick={() => void duplicate(product)}
-          >
-            <CopyPlus className="ml-1 h-3.5 w-3.5" />
-            نسخ
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid={`product-delete-${product.sku}`}
-            className="border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
-            onClick={() => askRemoveProduct(product)}
-          >
-            <Trash2 className="ml-1 h-3.5 w-3.5" />
-            إزالة
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid={`product-variants-toggle-${product.sku}`}
-            aria-expanded={variantsOpen === product.id}
-            onClick={() => setVariantsOpen(variantsOpen === product.id ? null : product.id)}
-          >
-            <Boxes className="ml-1 h-3.5 w-3.5" />
-            المتغيرات ({product.variants?.length ?? 1})
-          </Button>
-        </div>
-      )}
-      {variantsOpen === product.id && base ? (
-        <VariantManager
-          base={base}
-          productId={product.id}
-          initial={product.variants}
-          onChanged={() => void refresh(true)}
-        />
-      ) : null}
-    </article>
-  );
 
   return (
     <div className="space-y-5" dir="rtl">
@@ -694,7 +612,26 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           ) : (
             <>
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  base={base}
+                  categories={categories}
+                  busy={busy}
+                  editing={editing === product.id}
+                  variantsOpen={variantsOpen === product.id}
+                  actions={{
+                    onEdit: () => setEditing(product.id),
+                    onShare: () => setSharing(product),
+                    onDuplicate: () => void duplicate(product),
+                    onRemove: () => askRemoveProduct(product),
+                    onToggleVariants: () =>
+                      setVariantsOpen(variantsOpen === product.id ? null : product.id),
+                  }}
+                  onSave={(values) => void saveProduct(product, values)}
+                  onCancel={() => setEditing(null)}
+                  onVariantsChanged={() => void refresh(true)}
+                />
               ))}
               {!products.length ? (
                 <div className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]">
@@ -703,6 +640,12 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                     : "لا توجد منتجات بعد. استخدم «إضافة منتج» لإنشاء أول منتج فعلي."}
                 </div>
               ) : null}
+              <LoadMoreButton
+                cursor={cursor}
+                busy={loadingMore}
+                onLoad={(after) => void loadMore(after)}
+                testId="products-more"
+              />
             </>
           )}
         </div>

@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 2577,
   "oversizeFiles": 101,
-  "longFunctions": 440
+  "longFunctions": 439
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -1298,7 +1298,7 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 9,
-   "oversize": 263,
+   "oversize": 262,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
@@ -1338,7 +1338,7 @@
   },
   "client/src/components/PlatformMarketWheelPanel.tsx": {
    "longLines": 5,
-   "oversize": 207,
+   "oversize": 204,
    "longFunctions": 1
   },
   "client/src/components/PlatformModulesPanel.tsx": {
@@ -1517,9 +1517,14 @@
    "longFunctions": 1
   },
   "client/src/components/catalog/manager.tsx": {
-   "longLines": 20,
-   "oversize": 399,
-   "longFunctions": 2
+   "longLines": 16,
+   "oversize": 342,
+   "longFunctions": 1
+  },
+  "client/src/components/catalog/product-card.tsx": {
+   "longLines": 4,
+   "oversize": 0,
+   "longFunctions": 0
   },
   "client/src/components/catalog/shared.tsx": {
    "longLines": 1,

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { STATUS_MESSAGE_MAX_LENGTH } from "./status";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
+import { fetchAllPages } from "@/lib/paged-list";
 
 /**
  * ق-250: the merchant's own scheduled maintenance. He names an hour (Baghdad),
@@ -40,7 +41,8 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
   const path = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/maintenance-windows`;
   async function load() {
     try {
-      setWindows((await apiJson<{ windows: StoreWindow[] }>(`${path}?live=true`)).windows);
+      // Review batch 7, ت-٤: the list is paged; a store's live windows are a handful — all pages.
+      setWindows(await fetchAllPages<StoreWindow>(`${path}?live=true`, "windows"));
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر تحميل نوافذ الصيانة.");

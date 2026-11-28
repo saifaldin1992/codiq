@@ -13,6 +13,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Eye, EyeOff, LoaderCircle, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { fetchPage, refetchPages } from "@/lib/paged-list";
 
 type Review = {
   id: string;
@@ -38,20 +40,37 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [reason, setReason] = useState("");
 
-  const load = useCallback(async () => {
+  // Review batch 7, ت-٤: the reviews are paged and this screen read page one only — an older
+  // review could not be hidden. «تحميل المزيد» follows the cursor; a reload after hiding one
+  // fetches the pages already shown.
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/reviews`;
+  const load = useCallback(
+    async (keep = 0) => {
+      try {
+        const page = await refetchPages<Review>(url, "reviews", keep);
+        setReviews(page.rows);
+        setCursor(page.nextCursor);
+        setFailure(null);
+      } catch (error) {
+        setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      }
+    },
+    [url]
+  );
+  async function loadMore(after: string) {
+    setLoadingMore(true);
     try {
-      const response = await fetch(
-        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/reviews`,
-        { credentials: "same-origin" }
-      );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل المراجعات.");
-      setReviews(body.reviews);
-      setFailure(null);
+      const page = await fetchPage<Review>(url, "reviews", after);
+      setReviews((current) => [...(current ?? []), ...page.rows]);
+      setCursor(page.nextCursor);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+    } finally {
+      setLoadingMore(false);
     }
-  }, [storeSlug]);
+  }
   useEffect(() => {
     void load();
   }, [load]);
@@ -73,7 +92,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
       setReasonFor(null);
       setReason("");
       setFailure(null);
-      await load();
+      await load(reviews?.length ?? 0);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
     } finally {
@@ -242,6 +261,12 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
           </li>
         ))}
       </ul>
+      <LoadMoreButton
+        cursor={cursor}
+        busy={loadingMore}
+        onLoad={(after) => void loadMore(after)}
+        testId="reviews-more"
+      />
     </div>
   );
 }
