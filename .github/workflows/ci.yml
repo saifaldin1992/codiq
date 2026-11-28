@@ -785,6 +785,9 @@ jobs:
       - name: "Integration — D-39/D-46 retention windows and reservation expiry"
         run: pnpm retention:test
 
+      - name: "Integration — review batch 11: an index for every key a hard delete looks up"
+        run: pnpm fk:index
+
       - name: "Integration — 19-ب (ق-143) platform staff: identity, permissions, audit"
         run: pnpm ps1:test
 

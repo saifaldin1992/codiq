@@ -634,6 +634,7 @@ model Product {
   // The trash/purge-sweep indexes are PARTIAL (WHERE deleted_at IS NOT NULL) and
   // therefore live in the migration only — the same convention this schema
   // already applies to products_store_low_stock_idx.
+  @@index([categoryId], map: "products_category_idx")
   @@map("products")
   reviews        ProductReview[]
   wishlistItems  WishlistItem[]
@@ -742,6 +743,7 @@ model ProductImage {
 
   embeddings  ProductImageEmbedding[]
   @@index([storeId, productId, sortOrder])
+  @@index([productId], map: "product_images_product_idx")
   @@map("product_images")
 }
 
@@ -773,6 +775,7 @@ model InventoryMovement {
   // ق-176: the whole store's log in time order, ending in the keyset tiebreaker.
   @@index([storeId, createdAt, id], map: "inventory_movements_store_created_id_idx")
   @@index([variantId], map: "inventory_movements_variant_idx")
+  @@index([productId], map: "inventory_movements_product_idx")
   @@map("inventory_movements")
 }
 
@@ -991,6 +994,7 @@ model CartItem {
   @@unique([cartId, variantId], map: "cart_items_cart_variant_unique")
   @@index([cartId, createdAt, id])
   @@index([variantId], map: "cart_items_variant_idx")
+  @@index([storeId, productId], map: "cart_items_store_product_idx")
   @@map("cart_items")
 }
 
@@ -1083,12 +1087,21 @@ model InventoryReservation {
   ///
   /// If product deletion ever measures slow, add it back WITH the before/after
   /// plan — the way every index in this file earned its place.
+  ///
+  /// Review batch 11 measured it: the trash purge HARD-deletes products, and the
+  /// key `(store_id, product_id) → products` makes Postgres look this table up for
+  /// every one. At 300,000 rows that lookup was 22.9 ms (a bitmap over the store's
+  /// whole order index), 0.06 ms with `(store_id, product_id)`; a purge batch of a
+  /// thousand products went from ~23 s under lock to milliseconds. The write cost,
+  /// measured the same way: ~3 µs a row (300k inserts 4.5 s → 5.3 s). Taken —
+  /// without `status`, which the delete's lookup does not filter on.
   @@index([storeId, orderId, status])
   /// D-46: the release job's candidate scan — status first (the 'active' slice
   /// is the small hot one), then the due-date range. Migration 20260904100000.
   @@index([status, expiresAt], map: "inventory_reservations_expiry_sweep_idx")
   /// ق-177: the decided returns, newest decision first, ending in the keyset tiebreaker.
   @@index([storeId, inspectedAt, id], map: "inventory_reservations_store_inspected_id_idx")
+  @@index([storeId, productId], map: "inventory_reservations_store_product_idx")
   @@map("inventory_reservations")
 }
 
@@ -1325,6 +1338,7 @@ model NotificationOutbox {
   /// 19-د: the per-recipient operational counter reads this. Without it the
   /// worker rescans the store's whole outbox for every operational row.
   @@index([storeId, recipient, sentAt], map: "notification_outbox_store_recipient_sent_idx")
+  @@index([productId], map: "notification_outbox_product_idx")
   @@map("notification_outbox")
 }
 
@@ -1410,6 +1424,7 @@ model NotificationComplaint {
   @@index([storeId, reportedAt(sort: Desc), id(sort: Desc)], map: "notification_complaints_store_reported_idx")
   /// ق-182: the owner's platform-wide list, newest first, ending in the keyset tiebreaker.
   @@index([reportedAt(sort: Desc), id(sort: Desc)], map: "notification_complaints_reported_id_idx")
+  @@index([outboxId], map: "notification_complaints_outbox_idx")
   @@map("notification_complaints")
 }
 
@@ -1725,6 +1740,7 @@ model WishlistItem {
   // SORTS her whole saved list on every page — 0.178 ms at 500 items, growing
   // with the list. This one is walked in order instead: 0.038 ms, flat.
   @@index([storeId, customerId, createdAt(sort: Desc), id(sort: Desc)], map: "wishlist_items_customer_created_id_idx")
+  @@index([storeId, productId], map: "wishlist_items_store_product_idx")
   @@map("wishlist_items")
 }
 
@@ -2727,6 +2743,7 @@ model MarketDeal {
   @@unique([slotId, productId], map: "market_deals_unique")
   @@index([slotId, status], map: "market_deals_slot_idx")
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "market_deals_store_idx")
+  @@index([storeId, productId], map: "market_deals_store_product_idx")
   @@map("market_deals")
 }
 
@@ -2934,6 +2951,7 @@ model MarketReel {
 
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "market_reels_store_idx")
   @@index([status, createdAt, id], map: "market_reels_queue_idx")
+  @@index([storeId, productId], map: "market_reels_store_product_idx")
   @@map("market_reels")
 }
 
@@ -2973,6 +2991,7 @@ model ProductImageEmbedding {
   image     ProductImage             @relation(fields: [imageId], references: [id], onDelete: Cascade)
 
   @@index([storeId], map: "product_image_embeddings_store_idx")
+  @@index([imageId], map: "product_image_embeddings_image_idx")
   @@map("product_image_embeddings")
 }
 
