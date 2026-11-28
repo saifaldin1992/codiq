@@ -1,7 +1,7 @@
 {
  "counts": {
   "unreachedFiles": 45,
-  "unusedExports": 249,
+  "unusedExports": 247,
   "unusedDependencies": 0
  },
  "unreachedFiles": [
@@ -178,8 +178,6 @@
   "phase1-backend/src/modules/market-catalog/schema.ts#SALES_PERIODS",
   "phase1-backend/src/modules/market-geo/service.ts#MarketGeography",
   "phase1-backend/src/modules/market-help/favourites.service.ts#FAVOURITES_CAP",
-  "phase1-backend/src/modules/market-help/help.service.ts#SupportContacts",
-  "phase1-backend/src/modules/market-help/help.service.ts#supportContacts",
   "phase1-backend/src/modules/market-home/home.service.ts#activeMalls",
   "phase1-backend/src/modules/market-home/home.service.ts#liveBanners",
   "phase1-backend/src/modules/market-home/home.service.ts#liveCollections",
