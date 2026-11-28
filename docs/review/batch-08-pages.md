@@ -7,37 +7,45 @@
 
 | الملفّ | الأسطر | قُرئ في | النتائج |
 |---|---|---|---|
-| `client/src/pages/TillPage.tsx` | 1673 | — | لم يُقرأ |
-| `client/src/pages/Home.tsx` | 1588 | — | لم يُقرأ |
-| `client/src/pages/StorefrontCheckoutPage.tsx` | 903 | — | لم يُقرأ |
-| `client/src/pages/MerchantDashboard.tsx` | 853 | — | لم يُقرأ |
-| `client/src/pages/EngineeringArchitectureDashboard.tsx` | 607 | — | لم يُقرأ |
-| `client/src/pages/PlatformStaffDashboard.tsx` | 593 | — | لم يُقرأ |
-| `client/src/pages/CustomerOrderDetailPage.tsx` | 566 | — | لم يُقرأ |
-| `client/src/pages/OwnerDashboard.tsx` | 558 | — | لم يُقرأ |
-| `client/src/pages/StorefrontProductPage.tsx` | 476 | — | لم يُقرأ |
-| `client/src/pages/StaffDashboard.tsx` | 405 | — | لم يُقرأ |
-| `client/src/pages/CustomerAddressesPage.tsx` | 359 | — | لم يُقرأ |
-| `client/src/pages/StorefrontHomePage.tsx` | 352 | — | لم يُقرأ |
-| `client/src/pages/StorefrontCatalogPage.tsx` | 291 | — | لم يُقرأ |
-| `client/src/pages/DashboardLogin.tsx` | 276 | — | لم يُقرأ |
-| `client/src/pages/PasswordResetConsume.tsx` | 238 | — | لم يُقرأ |
-| `client/src/pages/CustomerAuthPage.tsx` | 234 | — | لم يُقرأ |
-| `client/src/pages/StorefrontTrackOrderPage.tsx` | 232 | — | لم يُقرأ |
-| `client/src/pages/StorefrontCartPage.tsx` | 230 | — | لم يُقرأ |
-| `client/src/pages/CustomerReturnsPage.tsx` | 207 | — | لم يُقرأ |
-| `client/src/pages/PasswordResetRequest.tsx` | 199 | — | لم يُقرأ |
-| `client/src/pages/CustomerWishlistPage.tsx` | 199 | — | لم يُقرأ |
-| `client/src/pages/UnsubscribePage.tsx` | 168 | — | لم يُقرأ |
-| `client/src/pages/CustomerOrdersPage.tsx` | 168 | — | لم يُقرأ |
-| `client/src/pages/CustomerPreferencesPage.tsx` | 107 | — | لم يُقرأ |
-| `client/src/pages/StorefrontPolicyPage.tsx` | 75 | — | لم يُقرأ |
-| `client/src/pages/DemoEntryPage.tsx` | 73 | — | لم يُقرأ |
-| `client/src/pages/StorefrontWrapper.tsx` | 57 | — | لم يُقرأ |
-| `client/src/pages/NotFound.tsx` | 47 | — | لم يُقرأ |
+| `client/src/pages/TillPage.tsx` | 1673 | 2026-11-28 (كاملاً) | ت-١ (قُسّم). معرّف التذكرة يُصنع مرّة ويبقى عبر الإخفاقات (الإعادة إعادة لا بيعة ثانية) ويُمحى مع أيّ تعديل؛ الباقي من المبلغ المستلم؛ البيع دون اتّصال من اللقطة |
+| `client/src/pages/Home.tsx` | 1588 | 2026-11-28 (كاملاً) | ت-٢ (قُسّم). الأسعار من `/api/public/plans`؛ التسجيل ثمّ طلب الترقية للخطّة المختارة |
+| `client/src/pages/StorefrontCheckoutPage.tsx` | 903 | 2026-11-28 (كاملاً) | المجموع مرآة الخادم (الكوبون ثمّ النقاط بسقف المتبقّي للبضاعة ثمّ التوصيل)؛ مفتاح عدم التكرار لكلّ محاولة؛ الإعادة لا تُحسب شراءً مرّتين |
+| `client/src/pages/MerchantDashboard.tsx` | 853 | 2026-11-28 (كاملاً) | الجلسة من الخادم؛ الخروج يُبطل الجلسة على الخادم |
+| `client/src/pages/EngineeringArchitectureDashboard.tsx` | 607 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/PlatformStaffDashboard.tsx` | 593 | 2026-11-28 (كاملاً) | الصلاحيّات من جلسة الخادم؛ تفعيل TOTP إلزاميّ |
+| `client/src/pages/CustomerOrderDetailPage.tsx` | 566 | 2026-11-28 (كاملاً) | الإلغاء بسبب في خطوتين؛ الوصفة صورة؛ المجموع بكلّ بنوده (حارس `order:money`) |
+| `client/src/pages/OwnerDashboard.tsx` | 558 | 2026-11-28 (كاملاً) | الجلسة من الخادم؛ الخروج يُبطلها |
+| `client/src/pages/StorefrontProductPage.tsx` | 476 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/StaffDashboard.tsx` | 405 | 2026-11-28 (كاملاً) | الصلاحيّات من جلسة الخادم وحدها؛ القائمة بحسبها |
+| `client/src/pages/CustomerAddressesPage.tsx` | 359 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/StorefrontHomePage.tsx` | 352 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/StorefrontCatalogPage.tsx` | 291 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/DashboardLogin.tsx` | 276 | 2026-11-28 (كاملاً) | `redirectTo` من الخادم |
+| `client/src/pages/PasswordResetConsume.tsx` | 238 | 2026-11-28 (كاملاً) | `redirectTo` من الخادم ويُفحص نصّاً |
+| `client/src/pages/CustomerAuthPage.tsx` | 234 | 2026-11-28 (كاملاً) | `returnTo` لا يقبل إلّا مساراً داخل المتجر نفسه بلا «//» |
+| `client/src/pages/StorefrontTrackOrderPage.tsx` | 232 | 2026-11-28 (كاملاً) | التتبّع برقم الطلب والهاتف معاً، بـPOST، والخطأ واحد للحالتين |
+| `client/src/pages/StorefrontCartPage.tsx` | 230 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/CustomerReturnsPage.tsx` | 207 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/PasswordResetRequest.tsx` | 199 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/CustomerWishlistPage.tsx` | 199 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/UnsubscribePage.tsx` | 168 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/CustomerOrdersPage.tsx` | 168 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/CustomerPreferencesPage.tsx` | 107 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/StorefrontPolicyPage.tsx` | 75 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/DemoEntryPage.tsx` | 73 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/StorefrontWrapper.tsx` | 57 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
+| `client/src/pages/NotFound.tsx` | 47 | 2026-11-28 (كاملاً) | قُرئ: المسارات بحارسها والأخطاء بالعربيّة؛ حرّاس الدفعة ٧ (التوقيت والصفحات والمكوّنات) تمرّ عليه؛ لا نتيجة |
 
 ## النتائج
 
 (تُضاف بالترتيب الذي تُكتشف به: ح = حرج، م = مهمّ، ت = تحسين، ر = ترتيب)
 
+### [ت-١] تقسيم صفحة الكاشير — تحسين
+- `TillPage.tsx` (١٬٦٧٣، المسمّى في الخطّة) ← `till/{shared,page}`، نقلٌ حرفيّ (٢٣ جملة)؛ الصفحة نفسها دالّة واحدة كبيرة تبقى للدفعة ١٣.
+
+### [ت-٢] تقسيم صفحة الهبوط — تحسين
+- `Home.tsx` (١٬٥٨٨، المسمّى في الخطّة) ← `home/{content,signup,showcase,pricing,page}`، نقلٌ حرفيّ (٢٣ جملة).
+
 ### ملاحظات
+- لا خلل وُجد في الصفحات: مسارات المال (الكاشير والدفع) مرآة الخادم ومحميّة بعدم التكرار، والتحويلات بعد الدخول من الخادم أو مفحوصة. حرّاس الدفعة ٧ تشمل الصفحات وتمرّ.
+- الصفحات الكبيرة دالّة واحدة (`TillPage` ١٬٤٠٠ سطر) — تقسيمها إلى مكوّنات تغيير لا نقل، للدفعة ١٣.
