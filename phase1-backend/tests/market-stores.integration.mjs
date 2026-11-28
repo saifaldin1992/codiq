@@ -289,7 +289,7 @@ try {
   // ── 4. the reputation job ────────────────────────────────────────────────
   const minute = 60_000;
   const t0 = Date.now() - 2 * 86_400_000;
-  async function order(store, n, status, replyMinutes) {
+  async function order(store, n, status, replyMinutes, actorKind = "merchant") {
     const createdAt = new Date(t0 + n * minute * 30);
     const row = await prisma.storeOrder.create({
       data: {
@@ -312,13 +312,17 @@ try {
           orderId: row.id,
           fromStatus: "new",
           toStatus: status === "completed" ? "processing" : status,
-          actorKind: "merchant",
+          actorKind,
           createdAt: new Date(createdAt.getTime() + replyMinutes * minute),
         },
       });
     }
   }
   for (let n = 0; n < 12; n += 1) await order(b, n, "completed", 3); // b: fast, never cancels
+  // The owner's decision (2026-11-28): an order the SHOPPER cancelled himself is not the store's
+  // cancellation, and his cancel is not the store's reply. Four of them on b, two hours after
+  // ordering: counted, they would give b a cancel rate and a slower median.
+  for (let n = 12; n < 16; n += 1) await order(b, n, "cancelled", 120, "customer");
   for (let n = 0; n < 8; n += 1) await order(c, n, n < 4 ? "cancelled" : "completed", 90); // c: slow, half cancelled
   const recompute = await request("/platform/market/metrics/recompute", {
     method: "POST",

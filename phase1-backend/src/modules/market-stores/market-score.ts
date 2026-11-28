@@ -9,7 +9,7 @@
  *   sales           20  completed orders (log scale; 200 is full marks)
  *   rating          20  shoppers' stars, pulled toward 4.0 until there are enough of them
  *   speed           15  median minutes from «new» to the merchant's first move
- *   cancellations   15  cancelled or rejected share of settled orders
+ *   cancellations   15  cancelled or rejected share of settled orders (not the shopper's own)
  *   stock accuracy  10  share of active products that can actually be bought
  *   after-sales     10  share of customers who came back for a second completed order
  *   discounts       10  the deepest current discount (neutral until discounts exist)
@@ -26,7 +26,7 @@ export const MARKET_TIERS: readonly MarketTier[] = ["bronze", "silver", "gold", 
 export type StoreFacts = {
   completedOrders: number;
   completedOrders30d: number;
-  /** completed + cancelled + rejected + returned — orders whose fate is known. */
+  /** completed + cancelled + rejected + returned, known fate — the shopper's own cancels out. */
   settledOrders: number;
   cancelledOrders: number;
   medianResponseMinutes: number | null;

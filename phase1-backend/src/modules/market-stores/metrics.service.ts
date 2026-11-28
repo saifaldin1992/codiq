@@ -30,6 +30,18 @@ type FactRow = {
 /** Stores the directory may show or is about to: listed and waiting for a decision. */
 const JUDGED_STATUSES = ["listed", "pending"];
 
+/**
+ * The owner's decision (2026-11-28): an order the shopper cancelled himself is not the store's
+ * cancellation — neither counted against it nor as one it settled. Needs `s` (the store ids).
+ */
+const ORDERS_WITH_SHOPPER_CANCELS = Prisma.sql`
+  SELECT so.*, EXISTS (SELECT 1 FROM order_status_events ce
+                        WHERE ce.order_id = so.id AND ce.store_id = so.store_id
+                          AND ce.to_status = 'cancelled' AND ce.actor_kind = 'customer') AS by_shopper
+    FROM store_orders so
+   WHERE so.store_id IN (SELECT id FROM s) AND so.source <> 'pos'
+     AND so.created_at > now() - interval '180 days'`;
+
 async function readFacts(storeIds: readonly string[]): Promise<FactRow[]> {
   if (storeIds.length === 0) return [];
   const ids = Prisma.sql`SELECT unnest(${storeIds}::uuid[]) AS id`;
@@ -39,16 +51,17 @@ async function readFacts(storeIds: readonly string[]): Promise<FactRow[]> {
       SELECT store_id,
              count(*) FILTER (WHERE status = 'completed')::int AS completed,
              count(*) FILTER (WHERE status = 'completed' AND created_at > now() - interval '30 days')::int AS completed_30d,
-             count(*) FILTER (WHERE status IN ('completed','cancelled','rejected','returned'))::int AS settled,
-             count(*) FILTER (WHERE status IN ('cancelled','rejected'))::int AS cancelled
-        FROM store_orders
-       WHERE store_id IN (SELECT id FROM s) AND source <> 'pos' AND created_at > now() - interval '180 days'
+             count(*) FILTER (WHERE status IN ('completed','cancelled','rejected','returned')
+                                AND NOT by_shopper)::int AS settled,
+             count(*) FILTER (WHERE status IN ('cancelled','rejected') AND NOT by_shopper)::int AS cancelled
+        FROM (${ORDERS_WITH_SHOPPER_CANCELS}) orders
        GROUP BY store_id),
     r AS (
       SELECT o.store_id, percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM first_move.at - o.created_at) / 60) AS median_minutes
         FROM store_orders o
         JOIN LATERAL (SELECT min(e.created_at) AS at FROM order_status_events e
-                       WHERE e.order_id = o.id AND e.store_id = o.store_id AND e.from_status = 'new') first_move ON first_move.at IS NOT NULL
+                       WHERE e.order_id = o.id AND e.store_id = o.store_id AND e.from_status = 'new'
+                         AND e.actor_kind <> 'customer') first_move ON first_move.at IS NOT NULL
        WHERE o.store_id IN (SELECT id FROM s) AND o.source <> 'pos' AND o.created_at > now() - interval '90 days'
        GROUP BY o.store_id),
     c AS (
