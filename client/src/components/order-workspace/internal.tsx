@@ -18,6 +18,7 @@ import {
   formatDate,
   ORDER_NOTE_MAX_LENGTH,
 } from "./shared";
+import { addCreated, appendPage } from "@/lib/oldest-first-list";
 
 /**
  * MD-1 «ملاحظات ووسوم داخلية على الطلب» — merchant-side only.
@@ -62,7 +63,7 @@ export function OrderInternalPanel({
           ),
           api<{ tags: string[] }>(`${base}/tags`),
         ]);
-        setNotes((current) => (cursor ? [...current, ...noteData.notes] : noteData.notes));
+        setNotes((current) => (cursor ? appendPage(current, noteData.notes) : noteData.notes));
         setNotesCursor(noteData.nextCursor);
         setTags(tagData.tags);
         setFailure(null);
@@ -92,7 +93,8 @@ export function OrderInternalPanel({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ body }),
       });
-      setNotes((current) => [...current, created.note]);
+      // Review batch 7, ت-٨: with later pages unread, the note arrives with its page.
+      setNotes((current) => addCreated(current, created.note, notesCursor !== null));
       setDraftNote("");
       setFailure(null);
       setNotice("أُضيفت الملاحظة الداخلية.");
