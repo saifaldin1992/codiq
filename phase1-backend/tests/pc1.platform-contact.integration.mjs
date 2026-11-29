@@ -92,6 +92,11 @@ const auditRows = (action) =>
 const contactRow = (key) => sql.query("SELECT value FROM platform_settings WHERE key = $1", [key]);
 
 const summary = {};
+// Review batch 12: the contact details this suite writes are the platform's own. It used to
+// leave them for every suite after it.
+const { sharedState, assertSharedStateRestored } = await import("./helpers/shared-state.ts");
+const sharedBefore = await sharedState(prisma);
+const settingsBefore = await prisma.platformSetting.findMany();
 
 try {
   // =========================================================================
@@ -699,6 +704,16 @@ try {
   );
   console.log("pc1 OK");
 } finally {
+  await prisma.platformSetting.deleteMany({
+    where: { key: { notIn: settingsBefore.map((row) => row.key) } },
+  });
+  for (const { key, value } of settingsBefore)
+    await prisma.platformSetting.upsert({
+      where: { key },
+      update: { value },
+      create: { key, value },
+    });
+  await assertSharedStateRestored(prisma, sharedBefore, "pc1");
   await sql.end().catch(() => {});
   await prisma.$disconnect().catch(() => {});
   server.close();

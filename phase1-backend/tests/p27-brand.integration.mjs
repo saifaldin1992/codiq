@@ -949,12 +949,28 @@ async function main() {
   console.log(JSON.stringify({ suite: "p27-owner-surfaces", status: "passed", summary }, null, 2));
 }
 
+// Review batch 12: this suite empties the platform's settings to start from a known state, and
+// used to leave them empty (or holding its logo) for every suite after it.
+const { sharedState, assertSharedStateRestored } = await import("./helpers/shared-state.ts");
+const sharedBefore = await sharedState(prisma);
+const settingsBefore = await prisma.platformSetting.findMany();
+
 main()
   .catch((error) => {
     console.error("P27 brand integration failure:", error);
     process.exitCode = 1;
   })
   .finally(async () => {
+    try {
+      await prisma.platformSetting.deleteMany({});
+      await prisma.platformSetting.createMany({
+        data: settingsBefore.map(({ key, value }) => ({ key, value })),
+      });
+      await assertSharedStateRestored(prisma, sharedBefore, "P27 brand");
+    } catch (error) {
+      console.error(error);
+      process.exitCode = 1;
+    }
     await prisma.$disconnect();
     if (server) killTree(server);
     if (moto) killTree(moto);

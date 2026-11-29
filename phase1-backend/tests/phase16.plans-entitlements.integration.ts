@@ -15,6 +15,7 @@ import { createApp } from "../src/http/app.js";
 import { createStoreFoundation } from "../src/services/store-bootstrap.service.js";
 import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.js";
 import { activePlanForMerchant } from "../src/services/entitlement.service.js";
+import { assertSharedStateRestored, sharedState } from "./helpers/shared-state.js";
 
 const port = 3161;
 const base = `http://127.0.0.1:${port}`;
@@ -55,6 +56,10 @@ await prisma.$executeRawUnsafe(
 const TEST_PLANS = ["micro-test", "race-test"];
 await prisma.merchantSubscription.deleteMany({ where: { plan: { code: { in: TEST_PLANS } } } });
 await prisma.plan.deleteMany({ where: { code: { in: TEST_PLANS } } });
+// Review batch 12: this suite edits the seeded plans (growth's price and store limit) through
+// the owner's screen. It used to leave them edited for every suite after it.
+const sharedBefore = await sharedState(prisma);
+const seededPlans = await prisma.plan.findMany({ include: { features: true } });
 
 const server = createServer(createApp());
 await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
@@ -617,6 +622,23 @@ try {
 } finally {
   await prisma.merchantSubscription.deleteMany({ where: { plan: { code: { in: TEST_PLANS } } } });
   await prisma.plan.deleteMany({ where: { code: { in: TEST_PLANS } } });
+  await prisma.plan.updateMany({ data: { isRecommended: false } }); // at most one, so clear first
+  for (const plan of seededPlans) {
+    const { features, id, createdAt, updatedAt, ...fields } = plan;
+    void createdAt;
+    void updatedAt;
+    await prisma.plan.update({ where: { id }, data: fields });
+    await prisma.planFeature.deleteMany({
+      where: { planId: id, featureCode: { notIn: features.map((row) => row.featureCode) } },
+    });
+    for (const feature of features)
+      await prisma.planFeature.upsert({
+        where: { planId_featureCode: { planId: id, featureCode: feature.featureCode } },
+        update: { limitValue: feature.limitValue },
+        create: { planId: id, featureCode: feature.featureCode, limitValue: feature.limitValue },
+      });
+  }
+  await assertSharedStateRestored(prisma, sharedBefore, "phase 16");
   await new Promise<void>((resolve) => server.close(() => resolve()));
   await prisma.$disconnect();
 }

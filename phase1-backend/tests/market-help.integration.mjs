@@ -79,6 +79,10 @@ async function signIn(phone) {
 }
 
 const created = { stores: [], sections: [] };
+// Review batch 12: the help contacts this suite writes are the market's own; they used to stay.
+const { sharedState, assertSharedStateRestored } = await import("./helpers/shared-state.ts");
+const sharedBefore = await sharedState(prisma);
+const marketSettingsBefore = await prisma.marketSetting.findMany();
 try {
   // ── fixtures ─────────────────────────────────────────────────────────────
   const ownerEmail = `${testId}.owner@codiq.test`;
@@ -616,6 +620,12 @@ try {
       data: { marketStatus: "unlisted", marketStatusAt: new Date() },
     })
     .catch(() => undefined);
+  await prisma.marketSetting.deleteMany({
+    where: { key: { notIn: marketSettingsBefore.map((row) => row.key) } },
+  });
+  for (const { key, value } of marketSettingsBefore)
+    await prisma.marketSetting.update({ where: { key }, data: { value } });
   server.close();
+  await assertSharedStateRestored(prisma, sharedBefore, "market-help");
   await prisma.$disconnect();
 }
