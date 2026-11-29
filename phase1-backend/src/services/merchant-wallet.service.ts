@@ -28,7 +28,7 @@
  */
 import { prisma } from "../db/prisma.js";
 
-export interface MerchantWallet {
+interface MerchantWallet {
   /** The window this balance covers — always shown, never implied. */
   period: { from: Date | null; to: Date };
   /** Null when he has never been settled: the window then runs from the start. */

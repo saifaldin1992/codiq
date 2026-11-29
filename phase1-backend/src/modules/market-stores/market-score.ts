@@ -21,7 +21,7 @@
 export const MIN_ORDERS_FOR_SCORE = 5;
 
 export type MarketTier = "bronze" | "silver" | "gold" | "platinum";
-export const MARKET_TIERS: readonly MarketTier[] = ["bronze", "silver", "gold", "platinum"];
+const MARKET_TIERS: readonly MarketTier[] = ["bronze", "silver", "gold", "platinum"];
 
 export type StoreFacts = {
   completedOrders: number;
@@ -49,7 +49,7 @@ export type MetricBadgeCode =
   | "top_seller";
 export type EarnedBadge = { code: MetricBadgeCode; level: MarketTier };
 
-export type MarketVerdict = {
+type MarketVerdict = {
   score: number | null;
   tier: MarketTier | null;
   cancelRate: number | null;
@@ -59,7 +59,7 @@ export type MarketVerdict = {
   criteria: Record<CriterionCode, number>;
 };
 
-export type CriterionCode =
+type CriterionCode =
   | "sales"
   | "rating"
   | "speed"

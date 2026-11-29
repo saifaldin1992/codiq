@@ -42,8 +42,6 @@ export const RETENTION_DAYS = {
   checkoutRequests: 90,
 } as const;
 
-export type RetentionWindow = keyof typeof RETENTION_DAYS;
-
 /** The instant a row of `window` age becomes eligible, given the sweep's `now`. */
 export function retentionCutoff(now: Date, days: number): Date {
   return new Date(now.valueOf() - days * DAY_MS);

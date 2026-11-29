@@ -12,11 +12,8 @@
 export { renderMessage } from "./outbox/render.js";
 export {
   OUTBOX_MAX_ATTEMPTS,
-  OUTBOX_BASE_RETRY_SECONDS,
   STALE_CLAIM_RECOVERY_MS,
   retryDelaySeconds,
   processOutboxBatch,
 } from "./outbox/batch.js";
-export type { OutboxBatchResult } from "./outbox/batch.js";
 export { startOutboxWorker } from "./outbox/loop.js";
-export type { OutboxWorkerOptions, OutboxWorker } from "./outbox/loop.js";

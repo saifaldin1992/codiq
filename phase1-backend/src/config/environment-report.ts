@@ -31,7 +31,7 @@
  * unauthenticated, and the existing `mail: { configured }` field set that rule.
  */
 
-export type GroupVerdict = "ok" | "incomplete" | "absent";
+type GroupVerdict = "ok" | "incomplete" | "absent";
 
 /**
  * ق-231 — a group may be PRESENT and still not configured.
@@ -43,7 +43,7 @@ export type GroupVerdict = "ok" | "incomplete" | "absent";
  */
 export const SESSION_SECRET_MIN_BYTES = 32;
 
-export interface EnvironmentGroup {
+interface EnvironmentGroup {
   /** Stable key, used by `/ready` and by the preflight's exit code. */
   key: string;
   /** What stops working when this group is not satisfied. Written for an operator, in Arabic. */
@@ -275,7 +275,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
   },
 ];
 
-export interface GroupReport {
+interface GroupReport {
   key: string;
   verdict: GroupVerdict;
   /** Required names that are absent. Names only — never values. */
@@ -283,7 +283,7 @@ export interface GroupReport {
   consequence: string;
 }
 
-export interface EnvironmentReport {
+interface EnvironmentReport {
   environment: string;
   deployed: boolean;
   ok: boolean;
@@ -392,7 +392,7 @@ export function databaseTlsWeakness(
 }
 
 /** Security pass 2026-11 — the test switches that must never stay on outside development. */
-export function testSwitchesLeftOn(
+function testSwitchesLeftOn(
   environment: NodeJS.ProcessEnv
 ): { names: string[]; consequence: string } | null {
   if ((environment.NODE_ENV ?? "") === "development") return null;

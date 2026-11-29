@@ -91,7 +91,7 @@ export function csvField(value: string | number | boolean | null | undefined): s
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
 /** Excel-safe field: prefixes formula-looking cells with a literal apostrophe. */
-export function csvGuardedField(value: string | number | boolean | null | undefined): string {
+function csvGuardedField(value: string | number | boolean | null | undefined): string {
   const text = value === null || value === undefined ? "" : String(value);
   return csvField(FORMULA_PREFIX.test(text) ? `'${text}` : text);
 }

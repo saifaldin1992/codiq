@@ -21,7 +21,7 @@ import {
 import { inSearchOrder, mergeSearchPages, searchEngine } from "./search/index.js";
 import type { AuditActor } from "./soft-delete/audit-log.service.js";
 import { LIVE } from "./soft-delete/constants.js";
-import { restore, softDelete, type RestoreOverrides } from "./soft-delete/soft-delete.service.js";
+import { softDelete } from "./soft-delete/soft-delete.service.js";
 
 const variantOrder = [
   { isDefault: "desc" as const },
@@ -227,7 +227,7 @@ async function resolveParentCategoryId(storeId: string, value: unknown, category
   return value;
 }
 
-export function variantPayload(variant: ProductVariant) {
+function variantPayload(variant: ProductVariant) {
   return {
     id: variant.id,
     productId: variant.productId,
@@ -337,14 +337,11 @@ export async function deleteCategory(storeId: string, categoryId: string, actor:
   return softDelete("product_category", storeId, categoryId, actor);
 }
 
-export async function restoreCategory(storeId: string, categoryId: string, actor: AuditActor) {
-  return restore("product_category", storeId, categoryId, actor);
-}
-
 /**
  * PG-6 (ق-74): how many ranked matches `q` narrows the catalog to.
  *
- * This is what kills the browser-side cap at `ProductCatalogManager.tsx:72`,
+ * This is what kills the browser-side cap the catalog screen had then
+ * (`ProductCatalogManager.tsx`, now `components/catalog/`),
  * which loaded the first 100 products and filtered THOSE — so product 101
  * onward was reported as «no results», and the command palette's own deep link
  * (`?q=<sku>`) landed on a page that filtered its own hit away. The search now
@@ -732,15 +729,6 @@ export async function adjustInventory(
  */
 export async function deleteProduct(storeId: string, productId: string, actor: AuditActor) {
   return softDelete("product", storeId, productId, actor);
-}
-
-export async function restoreProduct(
-  storeId: string,
-  productId: string,
-  actor: AuditActor,
-  overrides: RestoreOverrides
-) {
-  return restore("product", storeId, productId, actor, overrides);
 }
 
 // ---------- Phase 20A: variant management ----------

@@ -13,7 +13,7 @@
  * collapses into one. «30 login attempts per address per ten minutes» becomes
  * thirty attempts FOR THE WHOLE PLATFORM: the thirty-first merchant of the
  * morning is locked out of his own shop. It is precisely the failure the comment
- * at `app.ts:44` says `trust proxy` was set to prevent, reintroduced by adding a
+ * in `app.ts` beside `trust proxy` says `trust proxy` was set to prevent, reintroduced by adding a
  * layer meant to protect us.
  *
  * WHY THIS IS NOT SIMPLY «READ CF-CONNECTING-IP». That header is a claim made in

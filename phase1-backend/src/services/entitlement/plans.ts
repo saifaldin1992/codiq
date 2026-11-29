@@ -36,7 +36,7 @@ export const FEATURE_LABELS: Record<PlanFeatureCode, string> = {
  */
 export const QUOTA_EXEMPT_STATUSES = ["cancelled", "rejected"] as const;
 
-export interface PlanSummary {
+interface PlanSummary {
   id: string;
   code: string;
   name: string;

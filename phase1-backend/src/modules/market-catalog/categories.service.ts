@@ -6,7 +6,7 @@
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 
-export type MarketCategoryNode = {
+type MarketCategoryNode = {
   id: number;
   slug: string;
   name: string;

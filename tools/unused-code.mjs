@@ -69,6 +69,28 @@ function resolve(from, spec) {
 }
 
 const exportsOf = new Map(); // file → Set(names)
+/**
+ * The names a dynamic `import("x")` takes: `const { a, b: c } = await import("x")` takes `a`
+ * and `b`; anything else (kept whole, passed on, `.then(...)`) may use any of them. Review
+ * batch 14: treating every dynamic import as «all of them» hid exports the tests' destructured
+ * imports never touched (validate.ts's `validateQuery`, among others).
+ */
+function dynamicNames(call) {
+  let node = call.parent;
+  if (node && ts.isAwaitExpression(node)) node = node.parent;
+  if (node && ts.isParenthesizedExpression(node)) node = node.parent;
+  if (!node || !ts.isVariableDeclaration(node) || !ts.isObjectBindingPattern(node.name))
+    return ["*"];
+  const names = [];
+  for (const element of node.name.elements) {
+    if (element.dotDotDotToken) return ["*"];
+    const key = element.propertyName ?? element.name;
+    if (!ts.isIdentifier(key)) return ["*"];
+    names.push(key.text);
+  }
+  return names;
+}
+
 const used = new Map(); // file → Set(names) | "*"
 const edges = new Map(); // file → Set(files)
 const bare = new Set();
@@ -133,7 +155,7 @@ for (const file of all) {
       (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
         (ts.isIdentifier(node.expression) && node.expression.text === "require"))
     ) {
-      link(node.arguments[0].text, ["*"]);
+      link(node.arguments[0].text, dynamicNames(node));
     } else if (hasModifier(node, ts.SyntaxKind.ExportKeyword)) {
       const isDefault = hasModifier(node, ts.SyntaxKind.DefaultKeyword);
       if (isDefault) exported.add("default");
@@ -200,6 +222,11 @@ const KEPT = new Map([
     "phase1-backend/src/services/notification-settings.service.ts#notificationApiKey",
     "the only sanctioned read of the SMS provider key (sealed at rest, D-40); the provider " +
       "is not contracted yet (BACKLOG), and its integration must call this, not the column",
+  ],
+  [
+    "phase1-backend/src/services/storefront-config.service.ts#STOREFRONT_FIELDS",
+    "the field table storefront-config.guard reads to hold the schema and the service to " +
+      "one list of storefront fields; it is the guard's input, not the code's",
   ],
   [
     "phase1-backend/src/services/notification-settings.service.ts#setNotificationApiKey",

@@ -46,7 +46,7 @@ const SCAN_BATCH_SIZE = 200;
  */
 class AlreadyNotifiedError extends Error {}
 
-export interface AbandonedCartScanResult {
+interface AbandonedCartScanResult {
   eligibleStores: number;
   candidates: number;
   enqueued: number;

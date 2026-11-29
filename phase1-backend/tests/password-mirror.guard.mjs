@@ -78,7 +78,7 @@ function numberOf(source, name, file) {
 
 // ---------------------------------------------------------------- the list
 const serverList = entriesOf(server, "const COMMON_PASSWORDS = new Set(", "server");
-const clientList = entriesOf(client, "export const COMMON_PASSWORDS: string[] =", "client");
+const clientList = entriesOf(client, "const COMMON_PASSWORDS: string[] =", "client");
 
 assert.ok(
   serverList.length > 100,

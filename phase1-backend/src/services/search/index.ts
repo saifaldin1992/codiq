@@ -36,21 +36,10 @@ function selectEngine(): SearchEngine {
 
 export const searchEngine: SearchEngine = selectEngine();
 
-export {
-  explainSearch,
-  marketProductMatch,
-  normalizedSearchTerm,
-} from "./postgres-trigram.engine.js";
+export { marketProductMatch, normalizedSearchTerm } from "./postgres-trigram.engine.js";
 export type { MarketProductMatch } from "./postgres-trigram.engine.js";
-export { compareHits, mergeSearchPages } from "./search.types.js";
-export type {
-  PlatformSearchTarget,
-  SearchEngine,
-  SearchHit,
-  SearchPage,
-  SearchRequest,
-  SearchTarget,
-} from "./search.types.js";
+export { mergeSearchPages } from "./search.types.js";
+export type { SearchPage } from "./search.types.js";
 
 /**
  * Hydration helper: reorders rows fetched by `id IN (…)` back into the engine's

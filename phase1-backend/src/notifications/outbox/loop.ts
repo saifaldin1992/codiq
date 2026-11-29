@@ -15,7 +15,7 @@ import { type OutboxBatchResult, processOutboxBatch } from "./batch.js";
  * is the only way «this message never arrived» becomes a line to read rather
  * than a guess about which of the last few hundred passes it was in.
  */
-export interface OutboxWorkerOptions {
+interface OutboxWorkerOptions {
   /** While there is work to drain. */
   fastMs?: number;
   /** The ceiling the idle backoff climbs to. Pass the scheduler's tick: it is the floor under every message. */
@@ -32,7 +32,7 @@ export interface OutboxWorkerOptions {
   runPass?: () => Promise<OutboxBatchResult>;
 }
 
-export interface OutboxWorker {
+interface OutboxWorker {
   stop: () => void;
   /** «There is work.» Resets to fast and holds it for `fastWindowMs`. Idempotent and free to call often. */
   wake: () => void;

@@ -24,14 +24,14 @@ import { config } from "../../config.js";
 import { logger } from "../../logging/logger.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 
-export const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_TTL_MS = 5 * 60 * 1000;
 export const OTP_MAX_ATTEMPTS = 5;
-export const OTP_RESEND_AFTER_MS = 60 * 1000;
+const OTP_RESEND_AFTER_MS = 60 * 1000;
 const OTP_KEYS = buildKeys(config.sessionJwtSecret, config.sessionJwtSecretPrevious).otp;
 
-export type OtpPurpose = "login" | "address_phone";
+type OtpPurpose = "login" | "address_phone";
 
-export interface OtpProvider {
+interface OtpProvider {
   readonly name: string;
   send(phoneE164: string, code: string, purpose: OtpPurpose): Promise<void>;
 }

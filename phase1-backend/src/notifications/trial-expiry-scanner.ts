@@ -46,7 +46,7 @@ export const TRIAL_EXPIRY_SCAN_INTERVAL_MS = 10 * 60 * 1000;
 
 const SCAN_PAGE_SIZE = 200;
 
-export interface TrialExpiryResult {
+interface TrialExpiryResult {
   /** Subscriptions found lapsed this pass. */
   expired: number;
   /** …and successfully moved onto the free plan. */
@@ -147,9 +147,9 @@ export async function expireLapsedTrials(now = new Date()): Promise<TrialExpiryR
  * in the loop: there is no channel to reach him, and a dead_letter row for a
  * message that was never sendable would be noise in his own log.
  */
-export const TRIAL_REMINDER_DAYS_BEFORE = 3;
+const TRIAL_REMINDER_DAYS_BEFORE = 3;
 
-export interface TrialReminderResult {
+interface TrialReminderResult {
   /** Subscriptions inside the reminder window this pass. */
   due: number;
   /** …newly enqueued. The rest were already reminded on an earlier pass. */

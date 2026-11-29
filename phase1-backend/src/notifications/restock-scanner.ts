@@ -38,7 +38,7 @@ export const RESTOCK_SCAN_INTERVAL_MS = 10 * 60 * 1000;
 /** Waiting shoppers read per round trip; the pass pages until exhausted. */
 const SCAN_PAGE_SIZE = 200;
 
-export interface RestockScanResult {
+interface RestockScanResult {
   candidates: number;
   enqueued: number;
   duplicates: number;

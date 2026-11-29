@@ -38,7 +38,7 @@ export interface NotificationProvider {
   sendSms(message: SmsMessage): Promise<ProviderResult>;
 }
 
-export interface SmtpSettings {
+interface SmtpSettings {
   host: string;
   port: number;
   secure: boolean;
@@ -84,7 +84,7 @@ export function smtpSettingsFromEnv(env: NodeJS.ProcessEnv = process.env): SmtpS
  * by CONFIGURATION, not by environment sniffing — whichever key is present wins,
  * and HTTPS wins when both are, because it is the one that works everywhere.
  */
-export interface HttpMailSettings {
+interface HttpMailSettings {
   apiKey: string;
   from: string;
 }
@@ -235,7 +235,7 @@ export class HttpEmailProvider implements NotificationProvider {
 }
 
 /** Injectable so the address selection can be tested without touching DNS. */
-export type AddressLookup = (host: string, family: number) => Promise<string>;
+type AddressLookup = (host: string, family: number) => Promise<string>;
 
 const systemLookup: AddressLookup = async (host, family) =>
   (await dns.lookup(host, { family })).address;

@@ -19,7 +19,7 @@
  */
 import { logger } from "../logging/logger.js";
 
-export interface DomainEventMap {
+interface DomainEventMap {
   /** A storefront or guest checkout created an order (replays do not re-emit). */
   "order.created": {
     storeId: string;
@@ -54,8 +54,8 @@ export interface DomainEventMap {
   "plan.version_published": { planId: string; version: number };
 }
 
-export type DomainEventName = keyof DomainEventMap;
-export type DomainEventHandler<N extends DomainEventName> = (
+type DomainEventName = keyof DomainEventMap;
+type DomainEventHandler<N extends DomainEventName> = (
   payload: DomainEventMap[N]
 ) => void | Promise<void>;
 

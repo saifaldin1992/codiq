@@ -79,9 +79,9 @@ const CHECKSUM_METADATA_KEY = "codiq-ciphertext-sha256";
  * bucket the platform serves images from, under a private prefix: supported,
  * defaulted to, and never silent.
  */
-export type BackupFailureDomain = "dedicated" | "shared-with-product-images";
+type BackupFailureDomain = "dedicated" | "shared-with-product-images";
 
-export interface BackupStorageConfig {
+interface BackupStorageConfig {
   readonly endpoint: string;
   readonly bucket: string;
   readonly region: string;
@@ -121,9 +121,7 @@ const set = (environment: NodeJS.ProcessEnv, name: string) =>
   (environment[name] ?? "").trim().length > 0;
 
 /** True as soon as ANY dedicated variable exists — including the optional ones, so a lone typo'd region is still a configuration attempt. */
-export function dedicatedBackupStorageAttempted(
-  environment: NodeJS.ProcessEnv = process.env
-): boolean {
+function dedicatedBackupStorageAttempted(environment: NodeJS.ProcessEnv = process.env): boolean {
   return Object.keys(environment).some(
     (name) => name.startsWith(VARIABLE_FAMILIES.dedicated.prefix) && set(environment, name)
   );
@@ -184,7 +182,7 @@ export function backupObjectKey(at: Date): string {
     .replace(/\.\d+Z$/, "Z")}.codiq-pgdump.enc`;
 }
 
-export interface SpooledCiphertext {
+interface SpooledCiphertext {
   readonly file: string;
   readonly bytes: number;
   readonly sha256: string;
@@ -232,7 +230,7 @@ export async function uploadBackup(
   );
 }
 
-export interface StoredBackup {
+interface StoredBackup {
   readonly key: string;
   readonly bytes: number;
   readonly lastModified: Date;
@@ -295,7 +293,7 @@ export async function deleteBackup(
   await client.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: key }));
 }
 
-export interface FetchedBackup {
+interface FetchedBackup {
   readonly body: AsyncIterable<Uint8Array>;
   readonly expectedSha256: string | null;
 }

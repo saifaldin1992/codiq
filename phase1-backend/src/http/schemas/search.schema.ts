@@ -14,8 +14,8 @@
  * customer directory must reuse verbatim.
  *
  * Applied with `parseOrThrow` inside the handler closure — the house's
- * imperative pattern (`pos.ts:41-46`, `return-inspection.ts:17-26`) — and NOT
- * with `validateQuery`, which is a dead export (`validate.ts:97`).
+ * imperative pattern (the POS and return-inspection routes) — the middleware form,
+ * `validateQuery`, never had a caller and was deleted in review batch 14.
  *
  * ⚠ The three long-standing surfaces (the command palette, the storefront
  *   product filter, the trash bin) keep their OWN error codes —

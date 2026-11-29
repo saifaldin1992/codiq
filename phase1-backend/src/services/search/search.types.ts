@@ -87,7 +87,7 @@ export interface SearchEngine {
  * Merges several single-column pages into one ranked id list. Each input is
  * already sorted by the same comparator and capped at the same probe size, so
  * the union's best N is the true global best N — the argument
- * `merchant-search.service.ts:123-135` makes for its two-column merge, now
+ * `merged()` in merchant-search.service.ts makes for its two-column merge, now
  * applied to ranks instead of to names.
  *
  * A row that matched on two columns keeps its BEST hit: exactness wins, then
@@ -112,7 +112,7 @@ export function mergeSearchPages(pages: readonly SearchPage[], limit: number): S
 }
 
 /** `exact DESC, rank DESC, id DESC` — the engine's ORDER BY, in TypeScript, for the merge. */
-export function compareHits(left: SearchHit, right: SearchHit): number {
+function compareHits(left: SearchHit, right: SearchHit): number {
   if (left.exact !== right.exact) return left.exact ? -1 : 1;
   if (left.rank !== right.rank) return right.rank - left.rank;
   return right.id.localeCompare(left.id);

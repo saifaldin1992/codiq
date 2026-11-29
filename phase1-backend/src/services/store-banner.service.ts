@@ -59,7 +59,7 @@ const HTTP_URL = /^https?:\/\//;
 /** ق-210: the placement a slide gets when the screen does not say. */
 const DEFAULT_PLACEMENT: BannerPlacement = "hero";
 
-export interface StoreBannerView {
+interface StoreBannerView {
   id: string;
   url: string;
   linkUrl: string | null;

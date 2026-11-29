@@ -38,7 +38,7 @@ import {
 } from "./constants.js";
 import { reasonForBlockingTable } from "./fk-violations.js";
 
-export interface SoftDeleteResult {
+interface SoftDeleteResult {
   id: string;
   entityType: TrashEntityType;
   deletedAt: Date;
@@ -60,7 +60,7 @@ export interface SoftDeleteResult {
   keptReason: string | null;
 }
 
-export interface RestoreOverrides {
+interface RestoreOverrides {
   sku?: unknown;
   variantSkus?: unknown;
   categoryId?: unknown;
@@ -997,7 +997,7 @@ async function restoreMembership(storeId: string, id: string, actor: AuditActor)
 // Trash listing
 // ---------------------------------------------------------------------------
 
-export interface TrashRow {
+interface TrashRow {
   id: string;
   entityType: TrashEntityType;
   label: string;
@@ -1024,7 +1024,7 @@ export interface TrashRow {
 
 const deletedEventSelect = { select: { actorLabel: true } } as const;
 
-export const TRASH_PAGE_MAX = 100;
+const TRASH_PAGE_MAX = 100;
 const TRASH_PAGE_DEFAULT = 25;
 
 /**
@@ -1038,14 +1038,14 @@ const TRASH_PAGE_DEFAULT = 25;
  * meaning anything. The trash surface therefore requires BOTH codes, and the bin
  * listing hides the rows the reader could not act on anyway.
  */
-export const TRASH_GOVERNING_PERMISSION: Record<TrashEntityType, PermissionCode | null> = {
+const TRASH_GOVERNING_PERMISSION: Record<TrashEntityType, PermissionCode | null> = {
   product: null,
   product_category: null,
   coupon: "settings.manage",
   staff_membership: "team.manage",
 };
 
-export function mayTouchTrashEntity(
+function mayTouchTrashEntity(
   entityType: TrashEntityType,
   permissions: ReadonlySet<PermissionCode>
 ): boolean {
@@ -1102,7 +1102,7 @@ function sortTrashDescending(left: TrashRow, right: TrashRow): number {
   return left.id < right.id ? 1 : left.id > right.id ? -1 : 0;
 }
 
-export interface TrashPage {
+interface TrashPage {
   retentionDays: number;
   items: TrashRow[];
   nextCursor: string | null;

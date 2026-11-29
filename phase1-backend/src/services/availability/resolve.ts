@@ -41,7 +41,7 @@ function pickOverride(
   return wide ? (wide.state as OverrideState) : null;
 }
 
-export interface AvailabilityAnswer extends EffectiveAvailability {
+interface AvailabilityAnswer extends EffectiveAvailability {
   capability: string;
   service: string;
   message: string;
@@ -54,7 +54,7 @@ export interface AvailabilityAnswer extends EffectiveAvailability {
  * overrides that could touch it, the merchant's and store's own state, and the
  * flag — then hands the facts to the pure resolver.
  */
-export async function resolveAvailability(
+async function resolveAvailability(
   capabilityCode: string,
   tenant: { merchantId: string; storeId?: string | null },
   client: DbClient = prisma,

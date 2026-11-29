@@ -32,10 +32,10 @@ import { prisma } from "../db/prisma.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
-export const CONTACT_EMAIL_KEY = "platform.contact.email";
-export const CONTACT_PHONE_KEY = "platform.contact.phone";
+const CONTACT_EMAIL_KEY = "platform.contact.email";
+const CONTACT_PHONE_KEY = "platform.contact.phone";
 /** Absent means «the same number as the phone» — see the head of this file. */
-export const CONTACT_WHATSAPP_KEY = "platform.contact.whatsapp";
+const CONTACT_WHATSAPP_KEY = "platform.contact.whatsapp";
 
 /**
  * The values the owner gave on 2026-09-04. These are the PUBLIC contact details
@@ -53,14 +53,14 @@ export const DEFAULT_PLATFORM_CONTACT = {
   phone: "+9647777782092",
 } as const;
 
-export interface PlatformContact {
+interface PlatformContact {
   email: string;
   phone: string;
   /** Always resolved — equals `phone` when no separate number is stored. */
   whatsapp: string;
 }
 
-export interface PlatformContactAdminView extends PlatformContact {
+interface PlatformContactAdminView extends PlatformContact {
   /**
    * Whether WhatsApp is a number of its own. The owner's form needs this to tell
    * «the same as the phone» from «happens to be equal today», and the two behave
@@ -140,7 +140,7 @@ function normalizeContactMobile(value: unknown, field: "phone" | "whatsapp"): st
   return normalized;
 }
 
-export interface UpdatePlatformContactInput {
+interface UpdatePlatformContactInput {
   email: string;
   phone: string;
   /** `null` or an empty string means «follow the phone» — the row is removed. */

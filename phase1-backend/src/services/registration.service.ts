@@ -29,7 +29,7 @@ import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { domainEvents } from "../events/domain-events.js";
 
 const STORE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
-export const SELF_REGISTRATION_MODE_KEY = "merchant_self_registration_mode";
+const SELF_REGISTRATION_MODE_KEY = "merchant_self_registration_mode";
 
 export async function selfRegistrationMode(): Promise<"auto" | "manual"> {
   const setting = await prisma.platformSetting.findUnique({

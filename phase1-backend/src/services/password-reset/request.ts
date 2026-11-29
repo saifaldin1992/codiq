@@ -135,7 +135,7 @@ async function resetLinkFor(identity: ResolvedIdentity, token: string): Promise<
   return publicUrl(path);
 }
 
-export interface ResetRequestResult {
+interface ResetRequestResult {
   /**
    * What the platform can HONESTLY say happened. It never depends on whether
    * the address matched — only on whether the platform can send mail at all,

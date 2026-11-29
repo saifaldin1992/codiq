@@ -37,7 +37,7 @@
  * knows, so it can be offered to the shopper as a choice rather than demanded
  * from him as a guess, and so the two lists can never drift apart again.
  */
-export interface Governorate {
+interface Governorate {
   /** The stored value. Never translated, never renamed: rows depend on it. */
   key: string;
   /** What an Iraqi reads. The only form that should ever reach a shopper. */

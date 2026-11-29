@@ -5,9 +5,6 @@
 export { getProductImageBytes, getObjectRange } from "./storage/bucket.js";
 export {
   detectedImageType,
-  validateProductImage,
-  validateStoreImage,
-  validatePrescriptionImage,
   productImageConstraints,
   prescriptionImageConstraints,
   storeImageConstraints,
@@ -35,9 +32,4 @@ export {
   putMarketImage,
   deleteMarketImageObjects,
 } from "./storage/store-images.js";
-export {
-  REEL_MAX_BYTES,
-  reelVideoConstraints,
-  detectReelVideo,
-  putReelVideo,
-} from "./storage/reels.js";
+export { REEL_MAX_BYTES, putReelVideo } from "./storage/reels.js";

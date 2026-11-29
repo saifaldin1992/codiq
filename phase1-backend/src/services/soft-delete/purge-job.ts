@@ -37,7 +37,7 @@ const PURGE_BATCH_SIZE = 200;
 
 const SYSTEM_ACTOR = { kind: "system" } as const;
 
-export interface PurgeResult {
+interface PurgeResult {
   purged: number;
   blocked: number;
   /** Rows the merchant restored between `candidates()` and the delete (ح-4). */

@@ -41,7 +41,7 @@ export const ORDER_TRACKING_KEYS = [
 ] as const;
 export const ORDER_TRACKING_TIMELINE_KEYS = ["toStatus", "createdAt"] as const;
 
-export interface OrderTrackingQuery {
+interface OrderTrackingQuery {
   orderNumber: string;
   /** null when the supplied phone is not valid E.164 — treated as "no match". */
   phoneNormalized: string | null;
@@ -49,7 +49,7 @@ export interface OrderTrackingQuery {
   rateLimitKey: string;
 }
 
-export interface OrderTrackingView {
+interface OrderTrackingView {
   orderNumber: string;
   status: string;
   statusTimeline: Array<{ toStatus: string; createdAt: Date }>;

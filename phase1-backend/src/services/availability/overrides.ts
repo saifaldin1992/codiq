@@ -17,7 +17,7 @@ import {
 import { OVERRIDE_STATES, type OverrideState } from "./states.js";
 
 // ─────────────────────────────────────────────────────────── overrides
-export interface OverrideInput {
+interface OverrideInput {
   scope?: unknown;
   merchantId?: string | null;
   storeId?: string | null;

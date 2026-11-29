@@ -29,7 +29,7 @@ export const FORECAST_MIN_UNITS = 3;
 /** Statuses whose items never left the shelf, so they never count as demand. */
 const NON_SELLING_STATUSES = ["cancelled", "rejected", "returned"];
 
-export interface StockForecast {
+interface StockForecast {
   productId: string;
   variantId: string | null;
   name: string;

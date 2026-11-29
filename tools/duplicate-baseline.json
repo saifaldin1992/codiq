@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7659,
-  "blocks": 540,
-  "percent": 5.36
+  "duplicatedLines": 7639,
+  "blocks": 538,
+  "percent": 5.33
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -65,7 +65,7 @@
   "client/src/components/platform-services/overrides.tsx": 28,
   "client/src/components/stores-manager/list.tsx": 17,
   "client/src/components/stores-manager/manage.tsx": 8,
-  "client/src/lib/governorates.ts": 22,
+  "client/src/lib/governorates.ts": 21,
   "client/src/lib/password-strength.ts": 207,
   "client/src/lib/storefront-api.ts": 45,
   "client/src/market/components/OrderAfterSales.tsx": 22,
@@ -101,7 +101,6 @@
   "phase1-backend/scripts/generate-openapi.mjs": 52,
   "phase1-backend/src/auth/password-policy.ts": 207,
   "phase1-backend/src/http/routes/marketing.ts": 9,
-  "phase1-backend/src/http/routes/platform.ts": 18,
   "phase1-backend/src/http/routes/storefront.ts": 35,
   "phase1-backend/src/http/schemas/marketing.schema.ts": 16,
   "phase1-backend/src/modules/market-catalog/schema.ts": 8,
@@ -120,7 +119,7 @@
   "phase1-backend/src/services/delivery/manifest.ts": 18,
   "phase1-backend/src/services/delivery/reconciliation.ts": 26,
   "phase1-backend/src/services/finance/reports.ts": 24,
-  "phase1-backend/src/services/governorates.ts": 22,
+  "phase1-backend/src/services/governorates.ts": 21,
   "phase1-backend/src/services/incidents.service.ts": 9,
   "phase1-backend/src/services/inventory-movements.service.ts": 9,
   "phase1-backend/src/services/maintenance.service.ts": 9,

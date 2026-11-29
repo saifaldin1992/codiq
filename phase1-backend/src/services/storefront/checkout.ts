@@ -46,7 +46,7 @@ import { addressForCheckout, deliveryRateForGovernorate } from "./addresses.js";
  * field and types nothing is not different from one who never opened it. That
  * matters for the fingerprint below.
  */
-export function normalizeCustomerNote(value: unknown): string | null {
+function normalizeCustomerNote(value: unknown): string | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== "string")
     throw new HttpError(422, "INVALID_ORDER_NOTE", "الملاحظة يجب أن تكون نصاً.");
@@ -138,7 +138,7 @@ function orderNumber() {
 }
 
 /** ق-221 — one refused cart line, in the words the shopper needs to fix it. */
-export interface RefusedCartLine {
+interface RefusedCartLine {
   cartItemId: string;
   variantId: string;
   productName: string | null;
@@ -180,7 +180,7 @@ function refusedLine(
  * It is deliberately NOT an HttpError: `isRetryableTransactionError` must never
  * see it as a serialization failure and silently retry into the same refusal.
  */
-export class CartPriceMoved extends Error {
+class CartPriceMoved extends Error {
   constructor(
     readonly cartId: string,
     readonly lines: { id: string; livePriceIqd: number; liveAddonsIqd: number }[]

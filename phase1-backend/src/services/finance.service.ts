@@ -16,7 +16,6 @@ export {
   recordOrderReturn,
   createManualReturnAdjustment,
 } from "./finance/ledger.js";
-export type { ReturnReversalOutcome } from "./finance/ledger.js";
 export {
   merchantFinanceReport,
   merchantSettlements,

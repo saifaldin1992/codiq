@@ -71,7 +71,7 @@ export const RESERVATION_EXPIRY_RELEASE_REASON = "expired";
 /** The `inventory_movements.reason` for the trail row. Sibling of 'storefront_cod_completed'. */
 export const RESERVATION_EXPIRY_MOVEMENT_REASON = "storefront_reservation_expired";
 
-export interface ReservationExpiryResult {
+interface ReservationExpiryResult {
   released: number;
   /**
    * Rows that stopped being releasable between the scan and the guarded flip —

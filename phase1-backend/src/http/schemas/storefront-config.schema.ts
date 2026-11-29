@@ -85,8 +85,6 @@ export const homeSectionsSchema = z
     message: "كل قسم يُذكر مرة واحدة.",
   });
 
-export type HomeSectionInput = z.infer<typeof homeSectionsSchema>[number];
-
 /**
  * ق-211 — the merchant's own footer pages.
  *
@@ -99,7 +97,7 @@ export type HomeSectionInput = z.infer<typeof homeSectionsSchema>[number];
  * would be percent-encoded into forty characters of noise in the address bar,
  * and the TITLE — which is what a shopper reads — is free Arabic text.
  */
-export const MAX_CUSTOM_PAGES = 6;
+const MAX_CUSTOM_PAGES = 6;
 export const customPagesSchema = z
   .array(
     z.object({

@@ -44,11 +44,11 @@ import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
 export const CONFIG_LEVELS = ["platform", "plan", "merchant", "store", "customer"] as const;
-export type ConfigLevel = (typeof CONFIG_LEVELS)[number];
-export type ConfigRule = "cap" | "allow" | "pref";
-export type SettingValue = number | boolean;
+type ConfigLevel = (typeof CONFIG_LEVELS)[number];
+type ConfigRule = "cap" | "allow" | "pref";
+type SettingValue = number | boolean;
 
-export interface SettingDefinition {
+interface SettingDefinition {
   code: string;
   label: string;
   description: string;
@@ -168,10 +168,10 @@ export const SETTINGS = [
   },
 ] as const satisfies readonly SettingDefinition[];
 
-export type SettingCode = (typeof SETTINGS)[number]["code"];
+type SettingCode = (typeof SETTINGS)[number]["code"];
 export const SETTING_CODES: readonly SettingCode[] = SETTINGS.map((setting) => setting.code);
-export const PLATFORM_SETTING_PREFIX = "config.";
-export const LEVEL_LABELS_AR: Record<ConfigLevel | "default", string> = {
+const PLATFORM_SETTING_PREFIX = "config.";
+const LEVEL_LABELS_AR: Record<ConfigLevel | "default", string> = {
   default: "الافتراضيّ",
   platform: "المنصّة",
   plan: "الخطّة",
@@ -179,7 +179,7 @@ export const LEVEL_LABELS_AR: Record<ConfigLevel | "default", string> = {
   store: "المتجر",
   customer: "الزبون",
 };
-export const RULE_LABELS_AR: Record<ConfigRule, string> = {
+const RULE_LABELS_AR: Record<ConfigRule, string> = {
   cap: "سقف — يضيق ولا يتّسع",
   allow: "سماح — يُغلق ولا يُفتح",
   pref: "تفضيل — الأدنى يقرّر",
@@ -193,11 +193,11 @@ export function settingDefinition(code: string): SettingDefinition {
 }
 
 // ─────────────────────────────────────────────────────────── the pure resolver
-export interface LevelValue {
+interface LevelValue {
   level: ConfigLevel;
   value: SettingValue;
 }
-export interface ResolvedSetting {
+interface ResolvedSetting {
   code: string;
   value: SettingValue;
   /** Which level decided — for a cap, the tightest; for allow, the first to say no; for pref, the most specific. */
@@ -256,7 +256,7 @@ function storedValue(definition: SettingDefinition, raw: unknown): SettingValue 
 }
 
 // ─────────────────────────────────────────────────────────── values: the levels' homes
-export interface ConfigContext {
+interface ConfigContext {
   merchantId?: string | null;
   storeId?: string | null;
   customerEmail?: string | null;
@@ -401,16 +401,6 @@ export async function resolveSetting(
   return resolveFromLevels(definition, levelsFor(code, collected));
 }
 
-export async function resolveSettings(
-  ctx: ConfigContext,
-  client: DbClient = prisma
-): Promise<ResolvedSetting[]> {
-  const collected = await collectLevels(ctx, client);
-  return SETTINGS.map((definition) =>
-    resolveFromLevels(definition, levelsFor(definition.code, collected))
-  );
-}
-
 // ─────────────────────────────────────────────────────────── the platform's door
 export async function platformConfigView(client: DbClient = prisma) {
   const platform = await platformLevel(client);
@@ -457,7 +447,7 @@ export async function setPlatformSetting(actor: PlatformActor, code: string, raw
 }
 
 // ─────────────────────────────────────────────────────────── the merchant's door
-export interface StoreActorRef {
+interface StoreActorRef {
   kind: "merchant" | "staff";
   id: string;
 }

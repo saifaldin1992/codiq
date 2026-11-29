@@ -34,34 +34,20 @@ import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
-export const MAINTENANCE_SCOPES = [
-  "platform",
-  "service",
-  "capability",
-  "merchant",
-  "store",
-] as const;
-export type MaintenanceScope = (typeof MAINTENANCE_SCOPES)[number];
-export const MAINTENANCE_WINDOW_STATUSES = ["scheduled", "cancelled", "completed"] as const;
-export const MAINTENANCE_TIMEZONE = "Asia/Baghdad";
-export const MAINTENANCE_MESSAGE_MAX_LENGTH = 500;
+const MAINTENANCE_SCOPES = ["platform", "service", "capability", "merchant", "store"] as const;
+type MaintenanceScope = (typeof MAINTENANCE_SCOPES)[number];
+const MAINTENANCE_TIMEZONE = "Asia/Baghdad";
+const MAINTENANCE_MESSAGE_MAX_LENGTH = 500;
 /** A window longer than a week is not maintenance — it is a decision, and decisions are overrides with a reason. */
-export const MAINTENANCE_MAX_SPAN_MS = 7 * 86_400_000;
+const MAINTENANCE_MAX_SPAN_MS = 7 * 86_400_000;
 /** Upcoming windows the merchant is told about — a week ahead, no further. */
-export const MAINTENANCE_NOTICE_HORIZON_MS = 7 * 86_400_000;
+const MAINTENANCE_NOTICE_HORIZON_MS = 7 * 86_400_000;
 /** The worker's cadence. It only stamps ended windows and mails «it is over»; the clock does the rest. */
 export const MAINTENANCE_TICK_INTERVAL_MS = 5 * 60_000;
-export const MAX_OPEN_STORE_WINDOWS = 10;
-export const MAINTENANCE_SCOPE_LABELS_AR: Record<MaintenanceScope, string> = {
-  platform: "المنصّة كلّها",
-  service: "خدمة",
-  capability: "قدرة",
-  merchant: "تاجر بكلّ متاجره",
-  store: "متجر واحد",
-};
+const MAX_OPEN_STORE_WINDOWS = 10;
 
 // ─────────────────────────────────────────────────────────── the clock
-export type MaintenancePhase = "upcoming" | "active" | "ended" | "cancelled";
+type MaintenancePhase = "upcoming" | "active" | "ended" | "cancelled";
 
 /** Pure: the phase a window is in at `now`. The column never says «active» — the clock does. */
 export function windowPhase(
@@ -113,7 +99,7 @@ function parseInstant(value: unknown, field: string): Date {
 }
 
 /** Start may already be behind us (a window that begins now); the end may not. */
-export function parseWindowSpan(
+function parseWindowSpan(
   startsAt: unknown,
   endsAt: unknown,
   now: Date = new Date()
@@ -227,7 +213,7 @@ const windowSelect = {
 export type WindowRow = Prisma.MaintenanceWindowGetPayload<{ select: typeof windowSelect }>;
 
 /** What the window is about, in words a person reads off the list or the mail. */
-export function windowSubjectLabel(
+function windowSubjectLabel(
   row: Pick<WindowRow, "scope" | "service" | "capability" | "merchant" | "store">
 ): string {
   if (row.scope === "service") return row.service?.name ?? "خدمة";
@@ -237,7 +223,7 @@ export function windowSubjectLabel(
   return "المنصّة كلّها";
 }
 
-export function windowView(row: WindowRow, now: Date = new Date()) {
+function windowView(row: WindowRow, now: Date = new Date()) {
   return {
     id: row.id,
     scope: row.scope as MaintenanceScope,
@@ -263,10 +249,10 @@ export function windowView(row: WindowRow, now: Date = new Date()) {
     cancelledAt: row.cancelledAt?.toISOString() ?? null,
   };
 }
-export type MaintenanceWindowView = ReturnType<typeof windowView>;
+type MaintenanceWindowView = ReturnType<typeof windowView>;
 
 // ─────────────────────────────────────────────────────────── scheduling (platform)
-export interface ScheduleWindowInput {
+interface ScheduleWindowInput {
   scope?: unknown;
   serviceCode?: unknown;
   capabilityCode?: unknown;
@@ -405,7 +391,7 @@ export async function cancelMaintenanceWindow(
 }
 
 // ─────────────────────────────────────────────────────────── scheduling (the merchant's own store)
-export interface StoreActorRef {
+interface StoreActorRef {
   kind: "merchant" | "staff";
   id: string;
 }
@@ -653,7 +639,7 @@ type NoticeEvent = "maintenance.scheduled" | "maintenance.ended" | "maintenance.
  * the platform and a two-store merchant must not get two. A window a merchant
  * scheduled for his own store tells nobody: he knows.
  */
-export async function enqueueMaintenanceNotices(
+async function enqueueMaintenanceNotices(
   window: WindowRow,
   eventType: NoticeEvent,
   phaseAtCancel?: MaintenancePhase

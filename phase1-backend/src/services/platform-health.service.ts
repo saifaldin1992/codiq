@@ -64,8 +64,7 @@ import type { NotificationProvider } from "../notifications/notification-provide
 import { supportReplyTo } from "../notifications/notification-provider.js";
 
 /** Mirrored by the CHECK constraint on `platform_health_alerts.kind`. */
-export const HEALTH_ALERT_KINDS = ["outbox_dead_letters", "outbox_stalled"] as const;
-export type HealthAlertKind = (typeof HEALTH_ALERT_KINDS)[number];
+type HealthAlertKind = "outbox_dead_letters" | "outbox_stalled";
 
 /**
  * Five minutes. Short enough that a stalled queue is caught inside one delivery
@@ -84,7 +83,7 @@ const STALLED_AFTER_MS = 15 * 60 * 1000;
 /** Dead letters are counted over a day, so one bad hour does not alert forever. */
 const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-export interface HealthCheck {
+interface HealthCheck {
   kind: HealthAlertKind;
   failing: boolean;
   /** Arabic, and written for the person woken by it: what, how much, what next. */
@@ -164,7 +163,7 @@ async function mailOwners(
   return delivered;
 }
 
-export interface HealthWatchResult {
+interface HealthWatchResult {
   opened: HealthAlertKind[];
   resolved: HealthAlertKind[];
   stillOpen: HealthAlertKind[];

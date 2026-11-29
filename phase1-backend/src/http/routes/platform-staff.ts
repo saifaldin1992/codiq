@@ -1,7 +1,7 @@
 /**
  * 19-ب (ق-143) — the platform-staff surface.
  *
- * Registered LAST in app.ts (the order warning at app.ts:49-51): every route
+ * Registered LAST in app.ts (the order warning beside the registrations in app.ts): every route
  * here is new — `/platform/staff/*` and `/platform/audit-events` share no
  * pattern with any pre-existing registration, so nothing above can be
  * shadowed and nothing here shadows.

@@ -16,7 +16,7 @@ import { type DbClient, type ServiceState, SERVICE_STATES } from "./states.js";
  * verified, and an unverifiable dependency counts as unavailable — the guard
  * fails loud rather than reporting a green nobody measured.
  */
-export const EXTERNAL_DEPENDENCY_CHECKS: Record<string, () => Promise<boolean>> = {
+const EXTERNAL_DEPENDENCY_CHECKS: Record<string, () => Promise<boolean>> = {
   mail_provider: async () => {
     const { resolveNotificationProvider } = await import(
       "../../notifications/notification-provider.js"

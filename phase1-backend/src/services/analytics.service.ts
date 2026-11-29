@@ -20,7 +20,7 @@ import { ORDER_STATUSES } from "./order-lifecycle.service.js";
 import { LIVE } from "./soft-delete/constants.js";
 
 const SERIES_INTERVALS = ["day", "week", "month"] as const;
-export type SeriesInterval = (typeof SERIES_INTERVALS)[number];
+type SeriesInterval = (typeof SERIES_INTERVALS)[number];
 
 /** Orders that never shipped carry no sales weight — same consuming definition as coupon.service.ts. */
 /** Orders that consumed nothing: they must never be counted as a sale, anywhere. */

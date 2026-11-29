@@ -77,7 +77,7 @@ export async function recordOrderCompletion(
   });
 }
 
-export type ReturnReversalOutcome = "reversed" | "outside_window" | "no_completion_entry";
+type ReturnReversalOutcome = "reversed" | "outside_window" | "no_completion_entry";
 
 export async function recordOrderReturn(
   tx: DbClient,

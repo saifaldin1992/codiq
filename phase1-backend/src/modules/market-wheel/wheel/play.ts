@@ -14,7 +14,7 @@ const BAGHDAD_MS = 3 * 3_600_000;
 const NOTHING_LABEL = "حظّ أوفر";
 
 /** The Baghdad calendar day (UTC+3, no DST) — when the free spin comes back. */
-export function baghdadDay(now: Date) {
+function baghdadDay(now: Date) {
   return new Date(now.valueOf() + BAGHDAD_MS).toISOString().slice(0, 10);
 }
 

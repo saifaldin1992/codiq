@@ -24,7 +24,7 @@
 import { baghdadDay, baghdadDayBounds } from "./store-traffic.service.js";
 import { prisma } from "../db/prisma.js";
 
-export interface PlatformOverview {
+interface PlatformOverview {
   /** Rows that are waiting on a decision by the owner, each with somewhere to go. */
   awaiting: { key: string; count: number; href: string }[];
   scale: { merchants: number; activeMerchants: number; stores: number; activeStores: number };

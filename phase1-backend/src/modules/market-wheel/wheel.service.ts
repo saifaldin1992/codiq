@@ -15,7 +15,7 @@
  * Prize wheel — split by job into ./wheel/*.ts (review batch 6, ت-٢).
  * This file re-exports exactly what it exported before, so no importer changes.
  */
-export { baghdadDay, wheelPage, spin } from "./wheel/play.js";
+export { wheelPage, spin } from "./wheel/play.js";
 export { myWins, claimWin, leaderboard, spinLog } from "./wheel/wins.js";
 export {
   ownerWheels,

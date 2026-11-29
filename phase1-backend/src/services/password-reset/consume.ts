@@ -17,7 +17,7 @@ import {
   invalidateLiveResetTokens,
 } from "./tokens.js";
 
-export interface ResetConsumeResult {
+interface ResetConsumeResult {
   /** The door he signs in at next. He is NOT signed in here — see the header. */
   redirectTo: string;
   /** Sessions ended by the reset. Shown so he sees the protection happen. */

@@ -95,7 +95,7 @@ export function resolvePermissionSet(
   return granted;
 }
 
-export interface StoreStaffContext {
+interface StoreStaffContext {
   claims: SessionClaims;
   store: { id: string; slug: string; merchantId: string };
   staff: { id: string; email: string; displayName: string };

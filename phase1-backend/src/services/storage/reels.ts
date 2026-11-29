@@ -13,17 +13,12 @@ import { s3Config, client } from "./bucket.js";
 /** A reel's ceiling. Thirty seconds of phone video at a sensible bitrate fits well inside it. */
 export const REEL_MAX_BYTES = 30 * 1024 * 1024;
 
-export const reelVideoConstraints = {
-  maxBytes: REEL_MAX_BYTES,
-  allowedContentTypes: new Set(["video/mp4", "video/webm", "video/quicktime"]),
-};
-
 /**
  * The container is read from the BYTES, never from the name or the declared
  * type: an ISO-BMFF file (MP4, MOV) carries `ftyp` at offset 4, a WebM file
  * starts with the EBML magic. Anything else — a script renamed .mp4 — is refused.
  */
-export function detectReelVideo(buffer: Buffer): { contentType: string; extension: string } | null {
+function detectReelVideo(buffer: Buffer): { contentType: string; extension: string } | null {
   if (buffer.length >= 12 && buffer.subarray(4, 8).toString("latin1") === "ftyp") {
     const brand = buffer.subarray(8, 12).toString("latin1");
     return brand === "qt  "

@@ -31,14 +31,14 @@ export const PLATFORM_PERMISSION_CODES = [
   "availability.manage",
 ] as const;
 
-export type PlatformPermissionCode = (typeof PLATFORM_PERMISSION_CODES)[number];
+type PlatformPermissionCode = (typeof PLATFORM_PERMISSION_CODES)[number];
 
 export const PLATFORM_STAFF_ROLE_CODES = [
   "registrations_admin",
   "accountant",
   "supervisor",
 ] as const;
-export type PlatformStaffRoleCode = (typeof PLATFORM_STAFF_ROLE_CODES)[number];
+type PlatformStaffRoleCode = (typeof PLATFORM_STAFF_ROLE_CODES)[number];
 
 /**
  * The approved matrix: «مشرف تسجيلات» runs the front door and oversees the
@@ -104,7 +104,7 @@ export function resolvePlatformPermissionSet(
   return granted;
 }
 
-export interface PlatformStaffContext {
+interface PlatformStaffContext {
   claims: SessionClaims;
   staff: { id: string; email: string; displayName: string };
   roleCode: string;
@@ -117,7 +117,7 @@ export type PlatformActor =
   | { kind: "platform_owner"; id: string }
   | { kind: "platform_staff"; id: string };
 
-export interface PlatformActorContext {
+interface PlatformActorContext {
   actor: PlatformActor;
   /** The FULL resolved set — the owner holds every code by construction. */
   permissions: Set<PlatformPermissionCode>;

@@ -105,7 +105,8 @@ export const updateAddressSchema = createAddressSchema;
  * Checkout — the payload 25أ extends.
  *
  * `idempotencyKey` is NOT a key here even though the storefront client puts one
- * in the body (`storefront-api.ts:165`): the `Idempotency-Key` HEADER has always
+ * in the body (the checkout call in `client/src/lib/storefront-api.ts`): the `Idempotency-Key`
+ * HEADER has always
  * been the authority, the route overwrote the body's copy with it, and keeping
  * it out of the schema makes that unambiguous instead of merely true.
  */

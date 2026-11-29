@@ -48,7 +48,7 @@
 import crypto from "node:crypto";
 
 /** Marketplace M4 adds `otp`: the HMAC key one-time sign-in codes are stored under. */
-export type KeyPurpose = "session" | "unsubscribe" | "otp";
+type KeyPurpose = "session" | "unsubscribe" | "otp";
 
 /** 32 bytes out, matching HMAC-SHA256's block-effective key size. */
 const KEY_BYTES = 32;
@@ -74,7 +74,7 @@ function derive(root: string, purpose: KeyPurpose): Buffer {
   );
 }
 
-export interface PurposeKeys {
+interface PurposeKeys {
   /** The one key that signs. */
   signing: Buffer;
   /**

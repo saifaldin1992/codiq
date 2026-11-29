@@ -47,7 +47,7 @@
 import { createHash, randomBytes } from "node:crypto";
 
 /** Shared with the merchant command palette; see item 5 above. */
-export const PHONE_MASK_DIGITS = 4;
+const PHONE_MASK_DIGITS = 4;
 
 /**
  * Owner decision 2 (PG-6): the last four digits and nothing else. Four digits

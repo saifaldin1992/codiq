@@ -41,7 +41,7 @@ const RETENTION_BATCH_SIZE = 500;
 /** A pass deletes at most this many batches per table; the rest waits for the next interval. */
 const MAX_BATCHES_PER_TABLE = 40;
 
-export interface RetentionResult {
+interface RetentionResult {
   deleted: number;
   byTable: Record<string, number>;
   /** Tables whose sweep threw. Named, logged, and survived — never fatal. */

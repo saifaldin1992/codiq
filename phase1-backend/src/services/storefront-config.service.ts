@@ -84,7 +84,7 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
 };
 
 /** The prefix is fixed here; the column holds a username and nothing else. */
-export const SOCIAL_PREFIXES = {
+const SOCIAL_PREFIXES = {
   facebook: "https://www.facebook.com/",
   instagram: "https://www.instagram.com/",
   x: "https://x.com/",
@@ -125,7 +125,7 @@ const SETTINGS_SELECT = {
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
 
-export interface HomeSectionView {
+interface HomeSectionView {
   key: HomeSectionKey;
   enabled: boolean;
   title: string;
@@ -137,7 +137,7 @@ export interface HomeSectionView {
  * stored entries first in their order, then every section the merchant never
  * mentioned, on, with its default title.
  */
-export function resolveHomeSections(stored: unknown): HomeSectionView[] {
+function resolveHomeSections(stored: unknown): HomeSectionView[] {
   const parsed = homeSectionsSchema.safeParse(stored);
   const chosen = parsed.success ? parsed.data : [];
   const seen = new Set<HomeSectionKey>();
@@ -162,7 +162,7 @@ export function resolveHomeSections(stored: unknown): HomeSectionView[] {
  * are: the column is JSONB, and a payload that predates a rule must not take a
  * whole storefront down. A page that no longer parses is dropped, not repaired.
  */
-export function resolveCustomPages(stored: unknown): CustomPageInput[] {
+function resolveCustomPages(stored: unknown): CustomPageInput[] {
   const parsed = customPagesSchema.safeParse(stored);
   return parsed.success ? parsed.data : [];
 }
@@ -173,7 +173,7 @@ function logoUrl(slug: string, objectKey: string): string {
   return `/api/store/${encodeURIComponent(slug)}/logo?v=${encodeURIComponent(version)}`;
 }
 
-export interface StorefrontSettingsView {
+interface StorefrontSettingsView {
   storeSlug: string;
   name: string;
   logo: { url: string; byteSize: number } | null;
@@ -406,7 +406,7 @@ export async function storeLogoObject(
 
 // ── the shopper's side ──────────────────────────────────────────────────────
 
-export interface PublicStorefrontConfig {
+interface PublicStorefrontConfig {
   name: string;
   logoUrl?: string;
   headline?: string;

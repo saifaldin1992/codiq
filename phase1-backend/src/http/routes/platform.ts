@@ -100,7 +100,7 @@ async function guardLogoUpload(request: import("express").Request) {
 /**
  * 19-ب: the owner-only fields on the plans surface. `commissionBps` is the
  * platform's own take and `isActive` is the archive side-door
- * (entitlement.service.ts:219-223) — no permission code exists for either, so
+ * (`setPlanArchived` in services/entitlement/catalog.ts) — no permission code exists for either, so
  * a staff member sending one is refused whatever his overrides say.
  */
 function refuseOwnerOnlyPlanFields(
@@ -238,15 +238,13 @@ export function registerPlatformRoutes(app: Express) {
         "isActive",
         "isRecommended",
       ]);
-      response
-        .status(200)
-        .json({
-          plan: await updatePlan(
-            request.params.planId,
-            actor,
-            parseOrThrow(updatePlanSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        plan: await updatePlan(
+          request.params.planId,
+          actor,
+          parseOrThrow(updatePlanSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.get(
@@ -318,15 +316,13 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const owner = await requirePlatformOwner(request);
-      response
-        .status(200)
-        .json({
-          verification: await setStoreVerification(
-            request.params.storeSlug,
-            owner.subjectId,
-            request.body ?? {}
-          ),
-        });
+      response.status(200).json({
+        verification: await setStoreVerification(
+          request.params.storeSlug,
+          owner.subjectId,
+          request.body ?? {}
+        ),
+      });
     })
   );
   // ق-180: the three daily ceilings (PG-3, 19-د) were columns «so the platform
@@ -383,14 +379,12 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { actor } = await requirePlatformActor(request, "finance.settle");
-      response
-        .status(201)
-        .json({
-          settlement: await createSettlement(
-            actor,
-            parseOrThrow(createSettlementSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        settlement: await createSettlement(
+          actor,
+          parseOrThrow(createSettlementSchema, request.body ?? {})
+        ),
+      });
     })
   );
   // Audit 17-ب: the amount is shown BEFORE the operator confirms, from the same
@@ -401,11 +395,9 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "finance.settle");
       const query = parseOrThrow(settlementPreviewQuerySchema, request.query);
-      response
-        .status(200)
-        .json({
-          preview: await previewSettlement({ merchantId: request.params.merchantId, ...query }),
-        });
+      response.status(200).json({
+        preview: await previewSettlement({ merchantId: request.params.merchantId, ...query }),
+      });
     })
   );
   app.get(
@@ -424,14 +416,12 @@ export function registerPlatformRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { actor } = await requirePlatformActor(request, "finance.settle");
       const body = parseOrThrow(createReturnAdjustmentSchema, request.body ?? {});
-      response
-        .status(201)
-        .json({
-          entry: await createManualReturnAdjustment(actor, {
-            orderId: body.orderId,
-            note: body.note,
-          }),
-        });
+      response.status(201).json({
+        entry: await createManualReturnAdjustment(actor, {
+          orderId: body.orderId,
+          note: body.note,
+        }),
+      });
     })
   );
   app.get(
@@ -549,14 +539,12 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const claims = await requirePlatformOwner(request);
-      response
-        .status(201)
-        .json({
-          plan: await createPlan(
-            { kind: "platform_owner", id: claims.subjectId },
-            parseOrThrow(createPlanSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        plan: await createPlan(
+          { kind: "platform_owner", id: claims.subjectId },
+          parseOrThrow(createPlanSchema, request.body ?? {})
+        ),
+      });
     })
   );
   // Archiving stays OWNER-ONLY (19-ب): pulling a plan from the market is the
@@ -566,15 +554,13 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const claims = await requirePlatformOwner(request);
-      response
-        .status(200)
-        .json({
-          plan: await setPlanArchived(
-            request.params.planId,
-            { kind: "platform_owner", id: claims.subjectId },
-            true
-          ),
-        });
+      response.status(200).json({
+        plan: await setPlanArchived(
+          request.params.planId,
+          { kind: "platform_owner", id: claims.subjectId },
+          true
+        ),
+      });
     })
   );
   app.post(
@@ -582,15 +568,13 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const claims = await requirePlatformOwner(request);
-      response
-        .status(200)
-        .json({
-          plan: await setPlanArchived(
-            request.params.planId,
-            { kind: "platform_owner", id: claims.subjectId },
-            false
-          ),
-        });
+      response.status(200).json({
+        plan: await setPlanArchived(
+          request.params.planId,
+          { kind: "platform_owner", id: claims.subjectId },
+          false
+        ),
+      });
     })
   );
   app.post(
@@ -598,14 +582,12 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const claims = await requireMerchantSession(request);
-      response
-        .status(201)
-        .json({
-          request: await createUpgradeRequest(
-            claims.subjectId,
-            parseOrThrow(createUpgradeRequestSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        request: await createUpgradeRequest(
+          claims.subjectId,
+          parseOrThrow(createUpgradeRequestSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.get(

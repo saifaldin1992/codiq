@@ -26,23 +26,23 @@ import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
-export const INCIDENT_STATUSES = ["investigating", "identified", "monitoring", "resolved"] as const;
-export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
-export const INCIDENT_SEVERITIES = ["minor", "major", "critical"] as const;
-export type IncidentSeverity = (typeof INCIDENT_SEVERITIES)[number];
-export const INCIDENT_STATUS_LABELS_AR: Record<IncidentStatus, string> = {
+const INCIDENT_STATUSES = ["investigating", "identified", "monitoring", "resolved"] as const;
+type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
+const INCIDENT_SEVERITIES = ["minor", "major", "critical"] as const;
+type IncidentSeverity = (typeof INCIDENT_SEVERITIES)[number];
+const INCIDENT_STATUS_LABELS_AR: Record<IncidentStatus, string> = {
   investigating: "قيد التحقيق",
   identified: "حُدّد السبب",
   monitoring: "قيد المراقبة",
   resolved: "حُلّ",
 };
-export const INCIDENT_SEVERITY_LABELS_AR: Record<IncidentSeverity, string> = {
+const INCIDENT_SEVERITY_LABELS_AR: Record<IncidentSeverity, string> = {
   minor: "طفيف",
   major: "كبير",
   critical: "حرج",
 };
-export const INCIDENT_TITLE_MAX_LENGTH = 160;
-export const INCIDENT_MESSAGE_MAX_LENGTH = 1000;
+const INCIDENT_TITLE_MAX_LENGTH = 160;
+const INCIDENT_MESSAGE_MAX_LENGTH = 1000;
 
 // ─────────────────────────────────────────────────────────── parsing
 function parseStatus(value: unknown): IncidentStatus {
@@ -122,7 +122,7 @@ const incidentSelect = {
 } satisfies Prisma.IncidentSelect;
 type IncidentRow = Prisma.IncidentGetPayload<{ select: typeof incidentSelect }>;
 
-export function incidentView(row: IncidentRow) {
+function incidentView(row: IncidentRow) {
   return {
     id: row.id,
     status: row.status as IncidentStatus,
@@ -147,7 +147,7 @@ export function incidentView(row: IncidentRow) {
     })),
   };
 }
-export type IncidentView = ReturnType<typeof incidentView>;
+type IncidentView = ReturnType<typeof incidentView>;
 
 // ─────────────────────────────────────────────────────────── writes
 export async function openIncident(

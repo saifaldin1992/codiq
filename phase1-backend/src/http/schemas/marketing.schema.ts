@@ -42,7 +42,7 @@ const couponInteger = (min: number, max: number) =>
 /**
  * A cap the merchant can CLEAR. `optionalPositiveInteger` reads `null` and `""`
  * as «no cap» and stores null, and the dashboard sends exactly that for an empty
- * field (`CouponsManager.tsx:57`) — so `null` must survive parsing as `null`.
+ * field (the coupon form in `components/coupons/`) — so `null` must survive parsing as `null`.
  * Turning it into `undefined` here would make «امسح الحد» silently do nothing.
  */
 const optionalCouponCap = z

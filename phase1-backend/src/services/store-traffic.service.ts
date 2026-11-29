@@ -148,7 +148,7 @@ export async function flushVisits(): Promise<void> {
   return flushing;
 }
 
-export interface DayTraffic {
+interface DayTraffic {
   visits: number;
   visitors: number;
 }
@@ -173,22 +173,7 @@ export async function trafficByDay(
   return out;
 }
 
-/** Totals across a span of days, inclusive. */
-export async function trafficBetween(
-  storeId: string,
-  fromDay: string,
-  toDay: string
-): Promise<DayTraffic> {
-  const [row] = await prisma.$queryRaw<
-    Array<{ visits: bigint | number | null; visitors: bigint | number | null }>
-  >(Prisma.sql`
-    SELECT SUM(visits) AS visits, SUM(visitors) AS visitors
-      FROM store_visits_daily
-     WHERE store_id = ${storeId}::uuid AND day BETWEEN ${assertDay(fromDay)}::date AND ${assertDay(toDay)}::date`);
-  return { visits: Number(row?.visits ?? 0), visitors: Number(row?.visitors ?? 0) };
-}
-
-export interface MostViewedProduct {
+interface MostViewedProduct {
   productId: string;
   name: string;
   views: number;

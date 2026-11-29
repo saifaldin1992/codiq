@@ -109,7 +109,7 @@ const KEY_LABEL = "codiq:backup:pgdump";
 const KEY_ID_LABEL = "codiq:backup-kid";
 const MINIMUM_ROOT_LENGTH = 32;
 
-export interface BackupKey {
+interface BackupKey {
   readonly keyId: string;
   readonly key: Buffer;
 }
@@ -286,10 +286,6 @@ class ByteReader {
     }
     return chunk;
   }
-}
-
-export interface DecryptedEnvelope {
-  readonly header: EnvelopeHeader;
 }
 
 /**

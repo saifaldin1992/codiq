@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 2434,
+  "longLines": 2433,
   "oversizeFiles": 100,
   "longFunctions": 434
  },
@@ -138,7 +138,7 @@
   },
   "phase1-backend/src/http/routes/platform.ts": {
    "longLines": 0,
-   "oversize": 234,
+   "oversize": 216,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/pos.ts": {
@@ -228,7 +228,7 @@
   },
   "phase1-backend/src/http/shared.ts": {
    "longLines": 2,
-   "oversize": 66,
+   "oversize": 64,
    "longFunctions": 0
   },
   "phase1-backend/src/jobs/outbox-signal.ts": {
@@ -728,7 +728,7 @@
   },
   "phase1-backend/src/services/config.service.ts": {
    "longLines": 9,
-   "oversize": 154,
+   "oversize": 145,
    "longFunctions": 0
   },
   "phase1-backend/src/services/coupon.service.ts": {
@@ -803,12 +803,12 @@
   },
   "phase1-backend/src/services/loyalty.service.ts": {
    "longLines": 1,
-   "oversize": 222,
+   "oversize": 218,
    "longFunctions": 1
   },
   "phase1-backend/src/services/maintenance.service.ts": {
    "longLines": 10,
-   "oversize": 302,
+   "oversize": 288,
    "longFunctions": 0
   },
   "phase1-backend/src/services/manual-provisioning.service.ts": {
@@ -928,7 +928,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 4,
-   "oversize": 724,
+   "oversize": 714,
    "longFunctions": 3
   },
   "phase1-backend/src/services/product-review.service.ts": {
@@ -1012,7 +1012,7 @@
    "longFunctions": 0
   },
   "phase1-backend/src/services/store-traffic.service.ts": {
-   "longLines": 8,
+   "longLines": 7,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -2188,7 +2188,7 @@
   },
   "phase1-backend/scripts/generate-openapi.mjs": {
    "longLines": 44,
-   "oversize": 1303,
+   "oversize": 1302,
    "longFunctions": 3
   },
   "phase1-backend/scripts/generate-search-corpus.ts": {

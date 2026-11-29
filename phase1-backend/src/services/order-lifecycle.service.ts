@@ -39,7 +39,7 @@ export const ORDER_STATUSES = [
   "rejected",
   "returned",
 ] as const;
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
+type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
   new: ["processing", "cancelled", "rejected"],

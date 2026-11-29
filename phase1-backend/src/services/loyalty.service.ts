@@ -78,9 +78,9 @@ export const LOYALTY_POINT_VALUE_MAX = 10000;
  * direction a merchant can still move an outstanding balance is UPWARDS, by
  * being more generous on what he awards next.
  */
-export const LOYALTY_MAX_AWARD_IQD_PER_1000 = 1000;
+const LOYALTY_MAX_AWARD_IQD_PER_1000 = 1000;
 
-export interface LoyaltySettings {
+interface LoyaltySettings {
   enabled: boolean;
   earnPer1000: number;
   pointValueIqd: number;
@@ -99,11 +99,7 @@ export async function loyaltySettings(tx: DbClient, storeId: string): Promise<Lo
   };
 }
 
-export async function loyaltyBalance(
-  tx: DbClient,
-  storeId: string,
-  customerId: string
-): Promise<number> {
+async function loyaltyBalance(tx: DbClient, storeId: string, customerId: string): Promise<number> {
   const groups = await tx.loyaltyEntry.groupBy({
     by: ["kind"],
     where: { storeId, customerId },
@@ -120,7 +116,7 @@ export async function loyaltyBalance(
  *
  * `points` is what is LEFT of the lot, not what it started as.
  */
-export interface LoyaltyLot {
+interface LoyaltyLot {
   earnEntryId: string;
   orderId: string;
   pointValueIqd: number;
@@ -128,7 +124,7 @@ export interface LoyaltyLot {
   earnedAt: Date;
 }
 
-export interface LoyaltyHolding {
+interface LoyaltyHolding {
   /** Oldest first — the order redemption spends them in. Empty lots are dropped. */
   lots: LoyaltyLot[];
   /** The same number `loyaltyBalance` reports, arrived at a second way. */
@@ -174,7 +170,7 @@ type FoldableEntry = {
  * `points` below equal to the signed sum the ledger reports — which is what the
  * cd5 suite checks a second, independent way.
  */
-export function foldLoyaltyLots(
+function foldLoyaltyLots(
   entries: readonly FoldableEntry[],
   currentPointValueIqd: number
 ): LoyaltyHolding {
@@ -286,7 +282,7 @@ export function foldLoyaltyLots(
 }
 
 /** What the shopper is holding, lot by lot, oldest first. */
-export async function loyaltyHolding(
+async function loyaltyHolding(
   tx: DbClient,
   storeId: string,
   customerId: string,
@@ -410,7 +406,7 @@ export async function reverseLoyaltyForReturn(
   return { clawedBack, refunded };
 }
 
-export interface LoyaltyRedemption {
+interface LoyaltyRedemption {
   points: number;
   discountIqd: number;
 }

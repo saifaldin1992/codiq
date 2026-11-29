@@ -51,7 +51,7 @@ const SCAN_PAGE_SIZE = 200;
 /** Orders in these statuses are waiting on the merchant, not on the courier. */
 const WAITING_STATUSES = ["new", "processing", "preparation"];
 
-export interface MerchantDigestScanResult {
+interface MerchantDigestScanResult {
   eligibleStores: number;
   skippedTooEarly: number;
   skippedNothingToSay: number;

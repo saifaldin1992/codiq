@@ -33,7 +33,7 @@ export const AVAILABILITY_STATES = [
   "RETIRED",
 ] as const;
 
-export type AvailabilityState = (typeof AVAILABILITY_STATES)[number];
+type AvailabilityState = (typeof AVAILABILITY_STATES)[number];
 
 /** The states an owner may SET by hand; the rest are derived facts, never typed. */
 export const OVERRIDE_STATES = [
@@ -48,31 +48,26 @@ export const OVERRIDE_STATES = [
 
 export type OverrideState = (typeof OVERRIDE_STATES)[number];
 
-export const STORE_STATUSES = ["active", "paused", "maintenance", "suspended", "closed"] as const;
-
-export type StoreStatus = (typeof STORE_STATUSES)[number];
+export type StoreStatus = "active" | "paused" | "maintenance" | "suspended" | "closed";
 
 /** What a merchant may set on his own store; `suspended` is the platform's alone. */
 export const MERCHANT_STORE_STATUSES = ["active", "paused", "maintenance", "closed"] as const;
 
 export const STORE_STATUS_MESSAGE_MAX_LENGTH = 500;
 
-export const AVAILABILITY_SOURCES = [
-  "merchant",
-  "store",
-  "platform_override",
-  "maintenance_window",
-  "incident",
-  "merchant_override",
-  "store_override",
-  "service",
-  "capability",
-  "dependency",
-  "flag",
-  "none",
-] as const;
-
-export type AvailabilitySource = (typeof AVAILABILITY_SOURCES)[number];
+type AvailabilitySource =
+  | "merchant"
+  | "store"
+  | "platform_override"
+  | "maintenance_window"
+  | "incident"
+  | "merchant_override"
+  | "store_override"
+  | "service"
+  | "capability"
+  | "dependency"
+  | "flag"
+  | "none";
 
 /** The customer-facing sentences — approved verbatim by the owner (01 §13). */
 export const CUSTOMER_MESSAGES = {

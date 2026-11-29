@@ -97,9 +97,6 @@ export const RESET_CONSUME_IP_LIMIT = 30;
 
 export const RESET_CONSUME_WINDOW_MS = 10 * 60 * 1000;
 
-/** Kinds a dashboard door may ask for. The customer has his own store-scoped door. */
-export type DashboardResetKind = Exclude<IdentityKind, "customer">;
-
 /**
  * Why a reset link stopped being valid. Written to `invalidated_reason`, which
  * the migration makes mandatory whenever `invalidated_at` is set: an

@@ -19,7 +19,7 @@ import {
 import { parseInstant } from "./overrides.js";
 
 // ─────────────────────────────────────────────────────────── store status
-export interface StoreStatusView {
+interface StoreStatusView {
   status: StoreStatus;
   message: string | null;
   maintenanceUntil: string | null;
@@ -32,7 +32,7 @@ export interface StoreStatusView {
  *   - `active` / `paused` with a live store-scope window → maintenance, with the window's sentence and end;
  *   - anything else → the column, verbatim. Nothing here writes; the column is tidied by nobody and needs no tidying.
  */
-export interface EffectiveStoreState {
+interface EffectiveStoreState {
   status: StoreStatus;
   message: string | null;
   until: Date | null;
@@ -210,7 +210,7 @@ function parseStatusMessage(value: unknown): string | null | undefined {
 }
 
 /** What the shopper's shell reads — always present, so the client never guesses. */
-export interface PublicStoreAvailability {
+interface PublicStoreAvailability {
   status: StoreStatus;
   message?: string;
   until?: string;

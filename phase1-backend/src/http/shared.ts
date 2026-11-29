@@ -19,7 +19,6 @@ import { WEB_SESSION_COOKIE, cookieValue, readWebSessionCookie } from "./session
 // Re-exported so every caller keeps importing its cookie helper from one place;
 // the implementation moved to `session-cookie.ts` because `staff-permissions.ts`
 // needs it too and cannot import this module (this one imports *it*).
-export { cookieValue };
 
 export const asyncRoute =
   (handler: (request: Request, response: Response) => Promise<void>) =>
@@ -38,7 +37,7 @@ export function bearerToken(request: Request): string {
 export function customerCookieName(storeSlug: string) {
   return `codiq_customer_session_${storeSlug}`;
 }
-export function guestCartCookieName(storeSlug: string) {
+function guestCartCookieName(storeSlug: string) {
   return `codiq_cart_${storeSlug}`;
 }
 export function storefrontCookiePath(storeSlug: string) {
@@ -254,7 +253,7 @@ export async function refundStorefrontWriteWithAddressCeiling(
  * uploads in the tens; sixty in ten minutes is far past any human pace and far
  * below what it takes to hurt the container.
  */
-export const UPLOAD_ATTEMPT_LIMIT = 60;
+const UPLOAD_ATTEMPT_LIMIT = 60;
 
 /**
  * D-67 / CVE-2026-82333 — THE UPGRADE ALONE DOES NOT CLOSE IT.
@@ -284,10 +283,9 @@ export const UPLOAD_ATTEMPT_LIMIT = 60;
  * call site. Returning a typed object rather than a literal is what lets the
  * six callers pass it straight to `limits`.
  */
-export function uploadLimits(limits: {
-  fileSize: number;
-  files: number;
-}): NonNullable<MulterOptions["limits"]> & {
+export function uploadLimits(limits: { fileSize: number; files: number }): NonNullable<
+  MulterOptions["limits"]
+> & {
   fieldArrayIndexLimit: number;
   fieldNestingDepth: number;
 } {

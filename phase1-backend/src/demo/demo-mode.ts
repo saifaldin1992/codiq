@@ -62,7 +62,7 @@ const DEMO_BLOCKED_PREFIXES = ["/platform", "/auth/platform"] as const;
  * keeps the fix local: flipping Express to case-sensitive routing would change
  * matching for every route in the application, not just these two prefixes.
  */
-export function isDemoBlockedPath(path: string): boolean {
+function isDemoBlockedPath(path: string): boolean {
   const normalized = path.toLowerCase();
   return DEMO_BLOCKED_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
@@ -86,10 +86,10 @@ export function isDemoBlockedPath(path: string): boolean {
  */
 const DEMO_REFUSED_PATHS = ["/public/merchants/register"] as const;
 
-export const DEMO_REGISTRATION_REFUSAL =
+const DEMO_REGISTRATION_REFUSAL =
   "هذه نسخة تجريبية للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — لذلك لا يمكن إنشاء حساب حقيقي فيها. للتسجيل الحقيقي انتقل إلى موقع Codiq الرسمي.";
 
-export function isDemoRefusedPath(path: string): boolean {
+function isDemoRefusedPath(path: string): boolean {
   const normalized = path.toLowerCase();
   return DEMO_REFUSED_PATHS.some((refused) => normalized === refused);
 }
@@ -114,7 +114,7 @@ export function demoBlockedSurfaceGuard(request: Request, _response: Response, n
  * because a demo where nothing works is worse than no demo. The nightly reseed
  * restores all of it.
  */
-export type DemoProtectedKind = "demo_store" | "demo_staff" | "demo_merchant_account";
+type DemoProtectedKind = "demo_store" | "demo_staff" | "demo_merchant_account";
 
 const DEMO_READ_ONLY_MESSAGES: Record<DemoProtectedKind, string> = {
   demo_store: "متجر النسخة التجريبية محمي من التعديل — أنشئ متجراً جديداً لتجربة هذا الإجراء.",

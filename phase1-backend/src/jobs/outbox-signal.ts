@@ -36,7 +36,7 @@
  */
 import { logger } from "../logging/logger.js";
 
-export type OutboxSignalSink = () => void;
+type OutboxSignalSink = () => void;
 
 let sink: OutboxSignalSink | null = null;
 

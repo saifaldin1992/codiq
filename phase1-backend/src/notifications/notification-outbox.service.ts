@@ -11,19 +11,13 @@ import { signalOutboxWork } from "../jobs/outbox-signal.js";
 import { prisma } from "../db/prisma.js";
 import { cashToCollectIqd } from "../services/delivery/fields.js";
 
-export type OutboxWriter = Prisma.TransactionClient | typeof prisma;
+type OutboxWriter = Prisma.TransactionClient | typeof prisma;
 
 export interface NotificationPreferences {
   orderCreated: boolean;
   orderStatusChanged: boolean;
   lowStock: boolean;
 }
-
-export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
-  orderCreated: true,
-  orderStatusChanged: true,
-  lowStock: true,
-};
 
 export function normalizePreferences(configuration: unknown): NotificationPreferences {
   const raw = (configuration ?? {}) as Record<string, unknown>;
@@ -48,11 +42,11 @@ export function normalizePreferences(configuration: unknown): NotificationPrefer
  * service message about an order the customer already placed, matching the
  * default-on behavior of every other phase-15 order notification.
  */
-export interface CourierDispatchSettings {
+interface CourierDispatchSettings {
   enabled: boolean;
 }
 
-export const COURIER_DISPATCHED_EVENT_TYPE = "order.courier_dispatched";
+const COURIER_DISPATCHED_EVENT_TYPE = "order.courier_dispatched";
 
 export function normalizeCourierDispatchSettings(configuration: unknown): CourierDispatchSettings {
   const raw = (configuration ?? {}) as Record<string, unknown>;
@@ -60,7 +54,7 @@ export function normalizeCourierDispatchSettings(configuration: unknown): Courie
   return { enabled: stored.enabled !== false };
 }
 
-export interface StoreNotificationPolicy {
+interface StoreNotificationPolicy {
   enabled: boolean;
   preferences: NotificationPreferences;
   courierDispatch: CourierDispatchSettings;
@@ -69,7 +63,7 @@ export interface StoreNotificationPolicy {
   storeSlug: string;
 }
 
-export async function storeNotificationPolicy(
+async function storeNotificationPolicy(
   tx: OutboxWriter,
   storeId: string
 ): Promise<StoreNotificationPolicy | null> {
@@ -308,7 +302,7 @@ export async function enqueueLowStockIfCrossed(
   /**
    * ق-234 — `skipDuplicates`, NOT a try/catch on P2002.
    *
-   * This is the SAME lesson `loyalty.service.ts:298-304` already paid for, and
+   * This is the SAME lesson `awardLoyaltyPoints` in loyalty.service.ts already paid for, and
    * this call site never learned it: catching a unique violation inside a
    * PostgreSQL transaction does not work. The failed INSERT aborts the whole
    * transaction, so `return` hands control back to a transaction that is already

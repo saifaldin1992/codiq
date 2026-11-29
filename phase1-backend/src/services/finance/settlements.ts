@@ -96,7 +96,7 @@ async function draftSettlement(
    *     period's end;
    *   · not in the later one — created before that period's start;
    *   · not in «المستحق لك» — `merchantWallet` opens its pending window at the
-   *     LATEST `period_to`, which is later still (merchant-wallet.service.ts:91).
+   *     LATEST `period_to`, which is later still (`merchantWallet` in merchant-wallet.service.ts).
    *
    * And it was not an unlikely slip, it was the DEFAULT. `settlementPeriod`
    * clamps `to` to `now`, so an afternoon settlement ends at 14:03; the settle

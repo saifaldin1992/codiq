@@ -21,7 +21,7 @@ import crypto from "node:crypto";
 /** RFC 6238 default. Both are fixed rather than configurable: an authenticator
  *  app assumes them, and a setting nobody can change is not a setting. */
 export const TOTP_STEP_SECONDS = 30;
-export const TOTP_DIGITS = 6;
+const TOTP_DIGITS = 6;
 /**
  * How many steps either side of now are accepted.
  *
@@ -30,7 +30,7 @@ export const TOTP_DIGITS = 6;
  * long a shoulder-surfed code stays usable; narrower turns ordinary clock skew
  * into a support ticket.
  */
-export const TOTP_WINDOW_STEPS = 1;
+const TOTP_WINDOW_STEPS = 1;
 
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
@@ -100,7 +100,7 @@ export function currentStep(now: Date = new Date()): number {
   return Math.floor(now.valueOf() / 1000 / TOTP_STEP_SECONDS);
 }
 
-export interface TotpCheck {
+interface TotpCheck {
   ok: boolean;
   /** The step the code belonged to — stored so the same code cannot be reused. */
   step: number | null;

@@ -5,8 +5,8 @@
  */
 import type { EarnedBadge, MarketTier, MetricBadgeCode } from "./market-score.js";
 
-export type GrantedMarkCode = "verified" | "brand" | "ambassador" | "boosted" | "new_store";
-export type BadgeCode = MetricBadgeCode | GrantedMarkCode;
+type GrantedMarkCode = "verified" | "brand" | "ambassador" | "boosted" | "new_store";
+type BadgeCode = MetricBadgeCode | GrantedMarkCode;
 
 /** Every badge a store can hold, in display order. «X من Y شارة» counts against this list. */
 export const BADGE_CATALOG: readonly {
@@ -86,7 +86,7 @@ export const TIER_LABELS: Record<MarketTier, string> = {
 
 const NEW_STORE_DAYS = 30;
 
-export type StoreMarkFacts = {
+type StoreMarkFacts = {
   verifiedAt: Date | null;
   isBrand: boolean;
   ambassadorUntil: Date | null;
@@ -108,7 +108,7 @@ export function grantedMarks(store: StoreMarkFacts, now = new Date()): GrantedMa
   return marks;
 }
 
-export type BadgeView = {
+type BadgeView = {
   code: BadgeCode;
   title: string;
   description: string;
@@ -147,14 +147,14 @@ export function parseEarnedBadges(value: unknown): EarnedBadge[] {
 /** Iraq keeps UTC+3 all year (no daylight saving since 2008). */
 const BAGHDAD_OFFSET_MINUTES = 180;
 
-export type OpeningRow = { weekday: number; opensAt: Date; closesAt: Date };
-export type HoursView = {
+type OpeningRow = { weekday: number; opensAt: Date; closesAt: Date };
+type HoursView = {
   days: { weekday: number; opensAt: string | null; closesAt: string | null }[];
   openNow: boolean | null;
 };
 
 /** `TIME` columns arrive as 1970-01-01T..Z dates; this is their wall-clock HH:MM. */
-export function timeOfDay(value: Date): string {
+function timeOfDay(value: Date): string {
   return value.toISOString().slice(11, 16);
 }
 

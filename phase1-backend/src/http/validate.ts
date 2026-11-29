@@ -21,11 +21,10 @@
  * its own code. Existing clients see what they always saw; new ones can point at
  * the field.
  */
-import type { NextFunction, Request, Response } from "express";
 import type { ZodType } from "zod";
 import { HttpError } from "../auth/auth.errors.js";
 
-export interface FieldIssue {
+interface FieldIssue {
   /** Dotted path, e.g. `address.governorate` or `items.0.quantity`. */
   path: string;
   /**
@@ -43,7 +42,7 @@ export interface FieldIssue {
  * response body (PG-2 added that for restore conflicts), so nothing in the error
  * pipeline needs to change to carry it.
  */
-export function validationError(issues: FieldIssue[]): HttpError {
+function validationError(issues: FieldIssue[]): HttpError {
   const first = issues[0];
   return new HttpError(
     422,
@@ -78,47 +77,4 @@ export function parseOrThrow<T>(schema: ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
   throw validationError(issuesFrom(result.error));
-}
-
-/**
- * Express middleware form. Replaces `request.body` with the PARSED value —
- * coercions and defaults included — so the route downstream cannot accidentally
- * read the unvalidated original.
- */
-export function validateBody<T>(schema: ZodType<T>) {
-  return (request: Request, _response: Response, next: NextFunction) => {
-    try {
-      request.body = parseOrThrow(schema, request.body ?? {});
-      next();
-    } catch (error) {
-      next(error);
-    }
-  };
-}
-
-export function validateQuery<T>(schema: ZodType<T>) {
-  return (request: Request, _response: Response, next: NextFunction) => {
-    try {
-      // Express 5 makes `req.query` a getter, so it is stashed rather than
-      // reassigned. Routes read it through `validatedQuery(request)`.
-      (request as Request & { validatedQuery?: unknown }).validatedQuery = parseOrThrow(
-        schema,
-        request.query ?? {}
-      );
-      next();
-    } catch (error) {
-      next(error);
-    }
-  };
-}
-
-/** Reads what `validateQuery` parsed. Throws if the route forgot the middleware. */
-export function validatedQuery<T>(request: Request): T {
-  const parsed = (request as Request & { validatedQuery?: unknown }).validatedQuery;
-  if (parsed === undefined) {
-    // A programming error, not a user one: surfacing it as 500 is correct, and
-    // saying so plainly beats a mysterious undefined two frames later.
-    throw new Error("validatedQuery() called on a route with no validateQuery() middleware.");
-  }
-  return parsed as T;
 }

@@ -22,7 +22,6 @@ export {
   mergeGuestCartIntoCustomer,
   reorderIntoCart,
 } from "./storefront/cart.js";
-export type { ReorderSkipReason, ReorderSkip } from "./storefront/cart.js";
 export {
   listAddresses,
   createAddress,
@@ -31,14 +30,7 @@ export {
   publicDeliveryAreas,
   deliveryQuote,
 } from "./storefront/addresses.js";
-export {
-  normalizeCustomerNote,
-  checkoutFingerprint,
-  CartPriceMoved,
-  priorSucceededCheckout,
-  checkout,
-} from "./storefront/checkout.js";
-export type { RefusedCartLine } from "./storefront/checkout.js";
+export { checkoutFingerprint, priorSucceededCheckout, checkout } from "./storefront/checkout.js";
 export {
   customerOrders,
   customerOrder,

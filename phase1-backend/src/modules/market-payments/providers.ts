@@ -17,15 +17,15 @@
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { logger } from "../../logging/logger.js";
 
-export type CardSession = { providerRef: string; redirectUrl: string };
-export type CardNotification = {
+type CardSession = { providerRef: string; redirectUrl: string };
+type CardNotification = {
   eventId: string;
   type: "payment.succeeded" | "payment.failed";
   providerRef: string;
   amountIqd: number;
 };
 
-export interface CardGateway {
+interface CardGateway {
   id: string;
   name: string;
   createSession(input: {
@@ -38,8 +38,8 @@ export interface CardGateway {
   refund(input: { providerRef: string; amountIqd: number }): Promise<{ refundRef: string }>;
 }
 
-export type LenderTerm = { months: number; feePercent: number };
-export type LenderAccount = { hasAccount: boolean; capacityIqd: number; reason: string | null };
+type LenderTerm = { months: number; feePercent: number };
+type LenderAccount = { hasAccount: boolean; capacityIqd: number; reason: string | null };
 
 export interface InstalmentLender {
   id: string;

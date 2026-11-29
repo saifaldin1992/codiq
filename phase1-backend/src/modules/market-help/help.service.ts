@@ -17,7 +17,7 @@ import { normalizedSearchTerm } from "../../services/search/index.js";
 
 // ── support contacts ───────────────────────────────────────────────────────
 
-export type SupportContacts = {
+type SupportContacts = {
   whatsapp: string | null;
   phone: string | null;
   email: string | null;
@@ -26,7 +26,7 @@ export type SupportContacts = {
 const CONTACTS_KEY = "support_contacts";
 const NO_CONTACTS: SupportContacts = { whatsapp: null, phone: null, email: null, hours: null };
 
-export async function supportContacts(): Promise<SupportContacts> {
+async function supportContacts(): Promise<SupportContacts> {
   const row = await prisma.marketSetting.findUnique({
     where: { key: CONTACTS_KEY },
     select: { value: true },

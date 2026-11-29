@@ -52,14 +52,3 @@ export async function createStoreFoundation(
     },
   });
 }
-
-export async function notificationEligibility(storeId: string) {
-  const settings = await prisma.notificationSettings.findUnique({ where: { storeId } });
-  // 19-د (D-40): the column now holds an AEAD envelope, and «is a key set» is
-  // still answered by its presence — this deliberately does NOT decrypt, because
-  // knowing a credential exists never requires reading it. The one place it is
-  // read back in the clear is `notificationApiKey()`.
-  if (!settings || !settings.apiKey || !settings.isEnabled)
-    return { allowed: false, reason: "NOT_CONFIGURED" as const };
-  return { allowed: true, reason: "CONFIGURED" as const };
-}

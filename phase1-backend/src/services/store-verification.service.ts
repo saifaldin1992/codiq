@@ -39,7 +39,7 @@ export const VERIFICATION_CRITERIA = [
   { code: "active", label: "المتجر نشط وغير معطّل", threshold: 1 },
 ] as const;
 
-export interface VerificationEvidence {
+interface VerificationEvidence {
   code: string;
   label: string;
   /**
@@ -51,7 +51,7 @@ export interface VerificationEvidence {
   met: boolean;
 }
 
-export interface StoreVerification {
+interface StoreVerification {
   storeSlug: string;
   storeName: string;
   verified: boolean;

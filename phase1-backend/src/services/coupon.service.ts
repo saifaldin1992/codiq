@@ -29,7 +29,7 @@ import { LIVE } from "./soft-delete/constants.js";
 import { restore, softDelete } from "./soft-delete/soft-delete.service.js";
 
 export const COUPON_KINDS = ["percent", "fixed", "free_shipping"] as const;
-export type CouponKind = (typeof COUPON_KINDS)[number];
+type CouponKind = (typeof COUPON_KINDS)[number];
 
 // Runtime-constructed so the root (frontend) tsconfig's ES5 target does not
 // reject the `u` flag literal; the backend runs on Node 22 where this is native.
@@ -50,7 +50,7 @@ export function normalizeCouponCode(value: unknown): string | undefined {
   return normalized;
 }
 
-export type CouponRow = {
+type CouponRow = {
   id: string;
   kind: CouponKind;
   code: string;

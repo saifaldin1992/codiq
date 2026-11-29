@@ -42,7 +42,7 @@ async function replyToFor(row: {
 
 export const OUTBOX_MAX_ATTEMPTS = 5;
 
-export const OUTBOX_BASE_RETRY_SECONDS = 30;
+const OUTBOX_BASE_RETRY_SECONDS = 30;
 
 export const STALE_CLAIM_RECOVERY_MS = 5 * 60 * 1000;
 

@@ -33,46 +33,24 @@
  * This file re-exports exactly what it exported before, so no importer changes.
  */
 export {
-  SERVICE_STATES,
   AVAILABILITY_STATES,
-  OVERRIDE_STATES,
-  STORE_STATUSES,
-  MERCHANT_STORE_STATUSES,
-  STORE_STATUS_MESSAGE_MAX_LENGTH,
-  AVAILABILITY_SOURCES,
   CUSTOMER_MESSAGES,
   STATE_LABELS_AR,
   customerMessageFor,
   effectiveState,
 } from "./availability/states.js";
-export type {
-  ServiceState,
-  AvailabilityState,
-  OverrideState,
-  StoreStatus,
-  AvailabilitySource,
-  AvailabilityFacts,
-  EffectiveAvailability,
-} from "./availability/states.js";
 export {
-  EXTERNAL_DEPENDENCY_CHECKS,
   resetExternalDependencyCache,
   listServiceCatalogue,
   updateServiceState,
   updateCapabilityState,
 } from "./availability/catalogue.js";
-export {
-  resolveAvailability,
-  assertCapabilityAvailable,
-  merchantServicesView,
-} from "./availability/resolve.js";
-export type { AvailabilityAnswer } from "./availability/resolve.js";
+export { assertCapabilityAvailable, merchantServicesView } from "./availability/resolve.js";
 export {
   setAvailabilityOverride,
   revokeAvailabilityOverride,
   listAvailabilityOverrides,
 } from "./availability/overrides.js";
-export type { OverrideInput } from "./availability/overrides.js";
 export {
   effectiveStoreState,
   storeStatus,
@@ -80,9 +58,4 @@ export {
   setStoreStatusByPlatform,
   publicStoreAvailability,
   merchantAvailabilityNotices,
-} from "./availability/store-status.js";
-export type {
-  StoreStatusView,
-  EffectiveStoreState,
-  PublicStoreAvailability,
 } from "./availability/store-status.js";

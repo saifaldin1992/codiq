@@ -19,7 +19,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 
-export interface LogContext {
+interface LogContext {
   /** 16 hex characters. See `newCorrelationId`. */
   requestId: string;
   /** `Date.now()` at the edge; the error line's `durationMs` is measured from it. */

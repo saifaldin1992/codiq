@@ -74,18 +74,11 @@
  * This file re-exports exactly what it exported before, so no importer changes.
  */
 export {
-  PASSWORD_RESET_EVENT_TYPE,
   RESET_TOKEN_TTL_MS,
   RESET_REQUEST_ADDRESS_LIMIT,
   RESET_REQUEST_IP_LIMIT,
-  RESET_REQUEST_WINDOW_MS,
-  RESET_CONSUME_TOKEN_LIMIT,
   RESET_CONSUME_IP_LIMIT,
-  RESET_CONSUME_WINDOW_MS,
   invalidateLiveResetTokens,
 } from "./password-reset/tokens.js";
-export type { DashboardResetKind } from "./password-reset/tokens.js";
 export { requestPasswordReset, inspectPasswordReset } from "./password-reset/request.js";
-export type { ResetRequestResult } from "./password-reset/request.js";
 export { consumePasswordReset } from "./password-reset/consume.js";
-export type { ResetConsumeResult } from "./password-reset/consume.js";

@@ -523,9 +523,9 @@ export async function mergeGuestCartIntoCustomer(
  * a cart convenience, and its stock read is advisory exactly like the catalog's.
  * Prices use the CURRENT variant price, matching addCartItem.
  */
-export type ReorderSkipReason = "product_unavailable" | "insufficient_stock" | "quantity_limit";
+type ReorderSkipReason = "product_unavailable" | "insufficient_stock" | "quantity_limit";
 
-export type ReorderSkip = {
+type ReorderSkip = {
   productName: string;
   variantName: string | null;
   reason: ReorderSkipReason;

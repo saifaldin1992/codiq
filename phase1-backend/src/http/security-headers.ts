@@ -104,7 +104,7 @@ const PIXEL_BEACON_ORIGINS = [
 const FONT_STYLESHEET_ORIGIN = "https://fonts.googleapis.com";
 const FONT_FILE_ORIGIN = "https://fonts.gstatic.com";
 
-export type SecuritySurface = "platform" | "storefront";
+type SecuritySurface = "platform" | "storefront";
 
 /**
  * The dashboard prefixes. Same three the crawler is told to stay out of.
@@ -269,7 +269,7 @@ export const HSTS_VALUE = "max-age=31536000";
  * platform host and its subdomains get `includeSubDomains`; a merchant's custom
  * domain keeps the bare value above, for every reason given there.
  */
-export const HSTS_PLATFORM_VALUE = "max-age=31536000; includeSubDomains";
+const HSTS_PLATFORM_VALUE = "max-age=31536000; includeSubDomains";
 
 function platformHostFromEnv(): string | null {
   try {

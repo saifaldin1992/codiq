@@ -29,7 +29,7 @@
 import { currentLogContext } from "./context.js";
 import { redactKey, scrubText } from "./redact.js";
 
-export type LogLevel = "debug" | "info" | "warn" | "error";
+type LogLevel = "debug" | "info" | "warn" | "error";
 
 const RANK: Record<LogLevel | "silent", number> = {
   debug: 10,
@@ -80,7 +80,7 @@ export function setLogSink(next: Sink): () => void {
   };
 }
 
-export function isLevelEnabled(level: LogLevel): boolean {
+function isLevelEnabled(level: LogLevel): boolean {
   return RANK[level] >= THRESHOLD;
 }
 
@@ -141,7 +141,7 @@ function sanitize(value: unknown, depth: number, seen: WeakSet<object>): unknown
   return output;
 }
 
-export interface LogFields {
+interface LogFields {
   /** An Error to serialize (name, message, scrubbed stack). Any other key is plain context. */
   err?: unknown;
   [key: string]: unknown;

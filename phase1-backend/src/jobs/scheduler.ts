@@ -56,7 +56,7 @@ export interface ScheduledJob {
 /** Half an hour. Above Neon's five-minute suspend window by a wide margin, and still six sweeps a day for the frequent jobs. */
 export const JOB_TICK_MS = 30 * 60 * 1000;
 
-export interface JobScheduler {
+interface JobScheduler {
   stop: () => void;
   /** For tests: run one tick synchronously rather than waiting for the timer. */
   tickNow: () => Promise<void>;

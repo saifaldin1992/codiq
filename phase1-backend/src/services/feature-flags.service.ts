@@ -21,16 +21,9 @@ import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
-export const FLAG_RULE_SCOPES = [
-  "global",
-  "plan",
-  "merchant",
-  "store",
-  "beta",
-  "percentage",
-] as const;
-export type FlagRuleScope = (typeof FLAG_RULE_SCOPES)[number];
-export const FLAG_CODE_PATTERN = /^[a-z][a-z0-9_.]{1,59}$/;
+const FLAG_RULE_SCOPES = ["global", "plan", "merchant", "store", "beta", "percentage"] as const;
+type FlagRuleScope = (typeof FLAG_RULE_SCOPES)[number];
+const FLAG_CODE_PATTERN = /^[a-z][a-z0-9_.]{1,59}$/;
 
 const ruleSelect = {
   id: true,

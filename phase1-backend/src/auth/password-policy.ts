@@ -53,7 +53,7 @@ export const PASSWORD_MIN_LENGTH = 8;
  * bcrypt itself only reads the first 72 bytes, so this is about the server, not
  * about the password.
  */
-export const PASSWORD_MAX_LENGTH = 200;
+const PASSWORD_MAX_LENGTH = 200;
 
 /**
  * The passwords people actually choose.

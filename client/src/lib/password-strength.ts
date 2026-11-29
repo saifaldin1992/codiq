@@ -34,16 +34,16 @@
  */
 
 /** Mirrors PASSWORD_MIN_LENGTH. */
-export const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MIN_LENGTH = 8;
 
 /** Mirrors PASSWORD_MAX_LENGTH. */
-export const PASSWORD_MAX_LENGTH = 200;
+const PASSWORD_MAX_LENGTH = 200;
 
 /** Length past which extra characters stop moving the meter. */
 const STRONG_LENGTH = 16;
 
 /** Mirrors COMMON_PASSWORDS. Kept in the same order for a readable diff. */
-export const COMMON_PASSWORDS: string[] = [
+const COMMON_PASSWORDS: string[] = [
   "password",
   "passwords",
   "password1",
@@ -287,7 +287,7 @@ function isCommon(password: string): boolean {
 /** 0 is "the server would refuse this"; 1…4 are shades of accepted. */
 export type StrengthLevel = 0 | 1 | 2 | 3 | 4;
 
-export interface StrengthCheck {
+interface StrengthCheck {
   id: string;
   /** Written as a thing to DO, not a rule that was broken. */
   label: string;

@@ -53,7 +53,7 @@ export function shutdownGraceMsFromEnv(environment: NodeJS.ProcessEnv = process.
   return Math.max(1000, raw);
 }
 
-export interface GracefulShutdownOptions {
+interface GracefulShutdownOptions {
   /** Overridable so the deadline can be proven in milliseconds rather than waited out. */
   graceMs?: number;
   /** Injected in tests: the real one ends the process and takes the suite with it. */

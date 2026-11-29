@@ -52,29 +52,25 @@ export type TrashEntityType = (typeof TRASH_ENTITY_TYPES)[number];
  * already in use, and so must this union. The database is the authority; this is
  * what stops a typo reaching it.
  */
-export const AUDIT_ENTITY_TYPES = [
-  ...TRASH_ENTITY_TYPES,
-  "product_variant",
-  "store_verification",
-  "product_review",
-  "return_request",
-  "customer",
-] as const;
-export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
+export type AuditEntityType =
+  | (typeof TRASH_ENTITY_TYPES)[number]
+  | "product_variant"
+  | "store_verification"
+  | "product_review"
+  | "return_request"
+  | "customer";
 
-export const AUDIT_ACTIONS = [
-  "soft_deleted",
-  "restored",
-  "purged",
-  "purge_blocked",
-  "verification.granted",
-  "verification.revoked",
-  "review.hidden",
-  "review.unhidden",
-  "return.approved",
-  "return.rejected",
+export type AuditAction =
+  | "soft_deleted"
+  | "restored"
+  | "purged"
+  | "purge_blocked"
+  | "verification.granted"
+  | "verification.revoked"
+  | "review.hidden"
+  | "review.unhidden"
+  | "return.approved"
+  | "return.rejected"
   // ق-179: blocking a shopper is policy, and policy is logged.
-  "customer.blocked",
-  "customer.unblocked",
-] as const;
-export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+  | "customer.blocked"
+  | "customer.unblocked";

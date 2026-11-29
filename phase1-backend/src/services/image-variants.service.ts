@@ -92,7 +92,7 @@ export type ImageVariantName = keyof typeof IMAGE_VARIANTS;
 /** `full` is the object the stored key names; the other two hang off it by suffix. */
 export const DEFAULT_SERVED_VARIANT: ImageVariantName = "card";
 
-export const VARIANT_NAMES = Object.keys(IMAGE_VARIANTS) as ImageVariantName[];
+const VARIANT_NAMES = Object.keys(IMAGE_VARIANTS) as ImageVariantName[];
 
 export function isVariantName(value: unknown): value is ImageVariantName {
   return typeof value === "string" && (VARIANT_NAMES as readonly string[]).includes(value);
@@ -110,7 +110,7 @@ export function variantObjectKey(fullObjectKey: string, variant: ImageVariantNam
   return `${fullObjectKey.slice(0, dot)}-${variant}${fullObjectKey.slice(dot)}`;
 }
 
-export interface RenderedVariant {
+interface RenderedVariant {
   variant: ImageVariantName;
   body: Buffer;
   contentType: "image/webp";
