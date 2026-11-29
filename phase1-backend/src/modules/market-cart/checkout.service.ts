@@ -13,9 +13,8 @@
  */
 /**
  * Market checkout — split by job into ./checkout/*.ts (review batch 2, ت-١٢).
- * This file re-exports exactly what it exported before, so no importer changes.
+ * This file re-exports what its importers use (review batch 13 dropped the names nothing read).
  */
-"./checkout/customer.js";
 export { goodsToCover, checkoutSummary } from "./checkout/summary.js";
 export { placeMarketOrder } from "./checkout/place.js";
 export { shopperOrders, shopperOrder } from "./checkout/orders.js";

@@ -516,12 +516,9 @@ function buildErrorCatalogue() {
   };
   for (const file of allTsFiles(SRC)) {
     const source = readFileSync(file, "utf8");
-    // TWO PASSES, and the cheap one comes first for a reason. The message-bearing
-    // pattern needs a string literal immediately after the code, and
-    // `validate.ts` writes its message on the far side of a comment and a
-    // ternary. Matching only the rich form dropped `VALIDATION_FAILED` — the
-    // most common refusal on the platform, referenced by seventy-nine
-    // operations in this very document — out of the code enum entirely.
+    // TWO PASSES, the cheap one first: the rich pattern needs a string right after the code, and
+    // `validate.ts` writes its message past a comment and a ternary — matching only the rich form
+    // dropped `VALIDATION_FAILED`, the most common refusal (79 operations here), from the enum.
     // Completeness of the CODES is the contract; the messages are a bonus.
     for (const match of source.matchAll(/new HttpError\(\s*(\d{3})\s*,\s*"([A-Z0-9_]+)"/g))
       record(match[2], match[1], "");
@@ -536,11 +533,13 @@ function buildErrorCatalogue() {
     )) {
       record(match[2], match[1], match[4]);
     }
-    // A route that writes its refusal by hand instead of throwing. Exactly one
-    // does (the CSV import — see HAND_WRITTEN_ERROR_BODIES), and its code was
-    // absent from the catalogue and from its own operation's 422 until this
-    // line existed: the document listed the five codes the route THROWS and
-    // omitted the one it actually answers with in the ordinary failure.
+    // …and through `conflict(code, message)`, its 409s (review batch 13).
+    for (const match of source.matchAll(
+      /\bconflict\(\s*"([A-Z0-9_]+)"\s*,\s*(["'])((?:\\.|(?!\2)[^\\])*)\2/g
+    ))
+      record(match[1], "409", match[3]);
+    // A route writing its refusal by hand (the CSV import, HAND_WRITTEN_ERROR_BODIES): its code
+    // was missing from its own operation's 422 — the one it answers in the ordinary failure.
     for (const match of source.matchAll(
       /response\s*\.\s*status\s*\(\s*(\d{3})\s*\)\s*\.\s*json\s*\(\s*\{\s*error:\s*\{\s*code:\s*"([A-Z0-9_]+)"\s*,\s*message:\s*(["'`])((?:\\.|(?!\3)[^\\])*)\3/g
     )) {

@@ -54,6 +54,10 @@ import type { PermissionCode } from "../auth/staff-permissions.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
+// Owner decision 2: the palette shows a phone's last four digits and nothing else (the full
+// number is a `customers.view` field on the record page). The masker is the logger's own
+// (D-41): two implementations of «what a masked phone looks like» would drift, and the drift
+// would land as a full customer phone number on stdout.
 import { maskPhoneToLastFour } from "../logging/redact.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { inSearchOrder, mergeSearchPages, searchEngine, type SearchPage } from "./search/index.js";
@@ -134,18 +138,6 @@ export function phoneNeedle(query: string): string | null {
   const normalized = toE164(query);
   return normalized ? normalized.replace(/[^0-9]/g, "") : digits;
 }
-
-/**
- * Owner decision 2: the palette shows the last four digits and nothing else.
- * Four digits is what a merchant needs to recognise the courier's caller ID;
- * the full number is a `customers.view` field on the record page.
- *
- * D-41 (phase 24-أ) moved the implementation to `logging/redact.ts` and left
- * this re-export so every caller keeps its import. It is the SAME function, not
- * a copy: the structured logger has to mask a phone to exactly this shape, and
- * two implementations of «what a masked phone looks like» would drift — with
- * the drift landing as a full customer phone number on stdout.
- */
 
 interface StoreSearchResults {
   query: string;

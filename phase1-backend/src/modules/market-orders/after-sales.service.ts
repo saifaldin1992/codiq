@@ -12,7 +12,7 @@
  */
 /**
  * After-sales — split by job into ./after-sales/*.ts (review batch 6, ت-٤).
- * This file re-exports exactly what it exported before, so no importer changes.
+ * This file re-exports what its importers use (review batch 13 dropped the names nothing read).
  */
 export {
   cancelMarketOrder,

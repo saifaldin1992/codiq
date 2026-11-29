@@ -1,6 +1,6 @@
 {
   "@typescript-eslint/no-explicit-any": 8,
-  "@typescript-eslint/no-unused-vars": 82,
+  "@typescript-eslint/no-unused-vars": 81,
   "no-useless-assignment": 31,
   "prefer-const": 2,
   "react-hooks/exhaustive-deps": 10,

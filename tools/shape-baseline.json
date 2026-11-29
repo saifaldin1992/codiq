@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 2435,
+  "longLines": 2434,
   "oversizeFiles": 100,
   "longFunctions": 434
  },
@@ -82,8 +82,8 @@
    "longFunctions": 1
   },
   "phase1-backend/src/http/errors.ts": {
-   "longLines": 7,
-   "oversize": 186,
+   "longLines": 6,
+   "oversize": 128,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/account-security.ts": {

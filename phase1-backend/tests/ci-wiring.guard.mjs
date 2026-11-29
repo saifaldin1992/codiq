@@ -27,6 +27,13 @@ const BY_HAND = new Map([
     "perf-index-evidence.mjs",
     "produces the plans `keyset-index.guard` reads; run when an index changes (pnpm perf:evidence)",
   ],
+  // These three reach real infrastructure with real secrets; CI holds neither, on purpose.
+  ["neon-connection.test.ts", "connects to the production Neon database with its secrets"],
+  [
+    "development-database-connection.test.ts",
+    "connects to the approved development database with its URL",
+  ],
+  ["product-image-storage.secret.test.ts", "authenticates to the real product image bucket"],
 ]);
 
 const PNPM = /pnpm (?:run |-s )?([\w:.-]+)/g;
@@ -40,15 +47,33 @@ while (pending.length) {
 }
 const run = ci + [...reached].map((name) => scripts[name]).join("\n");
 
-const files = fs.readdirSync(HERE).filter((name) => name.endsWith(".mjs"));
-const ran = new Set(files.filter((name) => run.includes(name)));
+// Every test the repository holds: the .mjs suites and guards, the .ts suites, the vitest files.
+const files = fs.readdirSync(HERE).filter((name) => /\.(mjs|ts)$/.test(name));
+// A name counts only as itself: `surface.guard.mjs` must not be found inside
+// `owner-surface.guard.mjs`, nor `config.integration.mjs` inside `storefront-config…`.
+const BOUNDARY = new Set(["", " ", "\t", "\n", "/", '"', "'", "`"]);
+const named = (text, name) => {
+  for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1))
+    if (BOUNDARY.has(text.charAt(at - 1))) return true;
+  return false;
+};
+const ran = new Set(files.filter((name) => named(run, name)));
 // a file imported by a test that runs, runs with it
 for (let grew = true; grew; ) {
   grew = false;
   for (const name of files) {
     if (ran.has(name)) continue;
+    // an import, not a mention in a comment
+    const quoted = [`"./${name}"`, `'./${name}'`];
     const importer = [...ran].find((other) =>
-      fs.readFileSync(path.join(HERE, other), "utf8").includes(`./${name}`)
+      fs
+        .readFileSync(path.join(HERE, other), "utf8")
+        .split("\n")
+        .some(
+          (line) =>
+            /^\s*(import|} from|.*await import\()/.test(line) &&
+            quoted.some((q) => line.includes(q))
+        )
     );
     if (importer) {
       ran.add(name);

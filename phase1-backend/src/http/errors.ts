@@ -195,6 +195,11 @@ export function isSecurityRefusal(status: number, code: string): boolean {
   return false;
 }
 
+/** A 409 with a code and a message — the shape of every duplicate answer below. */
+function conflict(code: string, message: string): ErrorOutcome {
+  return { status: 409, error: { code, message }, mapped: true };
+}
+
 export function classifyError(error: unknown, request: Request): ErrorOutcome {
   // PG-2: `details` is absent on every pre-existing HttpError, so those bodies
   // stay byte-identical; only the restore-conflict errors carry extra keys.
@@ -209,15 +214,10 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
     // 19-ب: the CODE stays (tests and clients name it); the MESSAGE no longer
     // claims the holder is specifically a platform owner or the claimant a
     // merchant — the trigger fires for any of the four identity tables.
-    return {
-      status: 409,
-      error: {
-        code: "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-        message:
-          "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused.",
-      },
-      mapped: true,
-    };
+    return conflict(
+      "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
+      "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused."
+    );
   }
   // 19-د: the reserved-slug trigger is the LAST line, not the first — the three
   // application checks answer before it in every ordinary flow. It still needs a
@@ -314,15 +314,10 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   // must never surface as «حساب بهذه الهوية موجود» (the generic identity
   // duplicate) or as a bare 500, which is exactly what both used to do.
   if (message.includes("at most 8 internal tags") || message.includes("order_tags_max_per_order")) {
-    return {
-      status: 409,
-      error: {
-        code: "ORDER_TAGS_CONFLICT",
-        message:
-          "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد.",
-      },
-      mapped: true,
-    };
+    return conflict(
+      "ORDER_TAGS_CONFLICT",
+      "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
+    );
   }
   // 19-د: P2023 «Inconsistent column data» is Prisma refusing to coerce a value
   // into a typed column — in practice, a uuid column handed something that is
@@ -356,112 +351,67 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
         model === "Staff" ||
         model === "PlatformStaff"
       ) {
-        return {
-          status: 409,
-          error: {
-            code: "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-            message:
-              "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused.",
-          },
-          mapped: true,
-        };
+        return conflict(
+          "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
+          "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused."
+        );
       }
     }
+    // Review of batches 11-13: the one-reversal-per-order index (migration 20261129100000) is the
+    // floor under the ledger's own check; its refusal is that check's answer, not «an account».
+    if ((error.meta as { modelName?: unknown } | undefined)?.modelName === "LedgerEntry")
+      return conflict("ALREADY_REVERSED", "هذا الطلب معكوس مالياً بالفعل.");
     if (target.includes("order_tags") || target.includes("tag_normalized")) {
-      return {
-        status: 409,
-        error: {
-          code: "ORDER_TAGS_CONFLICT",
-          message:
-            "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد.",
-        },
-        mapped: true,
-      };
+      return conflict(
+        "ORDER_TAGS_CONFLICT",
+        "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
+      );
     }
     if (target.includes("product_categories"))
-      return {
-        status: 409,
-        error: {
-          code: "DUPLICATE_CATEGORY",
-          message: "A category with this name already exists in this store.",
-        },
-        mapped: true,
-      };
+      return conflict(
+        "DUPLICATE_CATEGORY",
+        "A category with this name already exists in this store."
+      );
     if (target.includes("coupons"))
-      return {
-        status: 409,
-        error: {
-          code: "DUPLICATE_COUPON_CODE",
-          message: "A coupon with this code already exists in this store.",
-        },
-        mapped: true,
-      };
+      return conflict(
+        "DUPLICATE_COUPON_CODE",
+        "A coupon with this code already exists in this store."
+      );
     if (target.includes("product_variants"))
-      return {
-        status: 409,
-        error: {
-          code: "DUPLICATE_VARIANT_SKU",
-          message: "A variant with this SKU already exists in this store.",
-        },
-        mapped: true,
-      };
+      return conflict(
+        "DUPLICATE_VARIANT_SKU",
+        "A variant with this SKU already exists in this store."
+      );
     if (target.includes("products"))
-      return {
-        status: 409,
-        error: {
-          code: "DUPLICATE_PRODUCT_SKU",
-          message: "A product with this SKU already exists in this store.",
-        },
-        mapped: true,
-      };
+      return conflict(
+        "DUPLICATE_PRODUCT_SKU",
+        "A product with this SKU already exists in this store."
+      );
     if (
       target.includes("stores") &&
       (target.includes("slug") || target.includes("default_subdomain"))
     )
-      return {
-        status: 409,
-        error: { code: "DUPLICATE_STORE_SLUG", message: "رابط المتجر مستخدم بالفعل." },
-        mapped: true,
-      };
+      return conflict("DUPLICATE_STORE_SLUG", "رابط المتجر مستخدم بالفعل.");
     if (target.includes("phone_normalized")) {
       // The MODEL decides, not the column name — the two share it. Relying on
       // the index name here does not work: Prisma reports the column.
       const model = (error.meta as { modelName?: unknown } | undefined)?.modelName;
       if (model === "Merchant")
-        return {
-          status: 409,
-          error: {
-            code: "DUPLICATE_MERCHANT_PHONE",
-            message: "رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة.",
-          },
-          mapped: true,
-        };
-      return {
-        status: 409,
-        error: {
-          code: "DUPLICATE_CUSTOMER_PHONE",
-          message: "This phone is already registered in this store.",
-        },
-        mapped: true,
-      };
+        return conflict("DUPLICATE_MERCHANT_PHONE", "رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة.");
+      return conflict(
+        "DUPLICATE_CUSTOMER_PHONE",
+        "This phone is already registered in this store."
+      );
     }
     if (target.includes("plan_upgrade_requests"))
-      return {
-        status: 409,
-        error: {
-          code: "DUPLICATE_UPGRADE_REQUEST",
-          message: "لديك طلب ترقية معلق بالفعل — بانتظار مراجعة إدارة المنصة.",
-        },
-        mapped: true,
-      };
-    return {
-      status: 409,
-      error: {
-        code: "DUPLICATE_IDENTITY",
-        message: "An account with this identity already exists in this permitted scope.",
-      },
-      mapped: true,
-    };
+      return conflict(
+        "DUPLICATE_UPGRADE_REQUEST",
+        "لديك طلب ترقية معلق بالفعل — بانتظار مراجعة إدارة المنصة."
+      );
+    return conflict(
+      "DUPLICATE_IDENTITY",
+      "An account with this identity already exists in this permitted scope."
+    );
   }
   // PG-2: the category tree is guarded in TWO layers — the service walks it in
   // TypeScript, and `codiq_guard_category_cycle` re-checks it in SQL under a
@@ -509,14 +459,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
         error: { code: rule.code, message: rule.message, hint: "deactivate" },
         mapped: true,
       };
-    return {
-      status: 409,
-      error: {
-        code: "RESOURCE_REFERENCED",
-        message: "لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى.",
-      },
-      mapped: true,
-    };
+    return conflict("RESOURCE_REFERENCED", "لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى.");
   }
   // 20-2 gate. `express.json({ limit: "1mb" })` refuses two things before any
   // route runs, and both were falling through to the 500 below — so a client

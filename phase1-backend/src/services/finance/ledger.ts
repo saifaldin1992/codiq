@@ -89,7 +89,9 @@ export async function recordOrderReturn(
   });
   if (!completion) return "no_completion_entry";
   const alreadyReversed = await tx.ledgerEntry.findFirst({
-    where: { orderId: input.orderId, entryType: "order_returned" },
+    // An owner's manual reversal is the order's reversal too (one per order, enforced since
+    // migration 20261129100000): an automatic one beside it would subtract the money twice.
+    where: { orderId: input.orderId, entryType: { in: ["order_returned", "manual_adjustment"] } },
     select: { id: true },
   });
   if (alreadyReversed) return "reversed";

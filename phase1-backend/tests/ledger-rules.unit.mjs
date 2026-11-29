@@ -29,7 +29,7 @@ assert.equal(commissionFor(40_000, 0), 0, "a zero-commission plan");
 // 2 and 3. the automatic reversal: inside the window only, and once
 const DAY = 24 * 60 * 60 * 1000;
 const completedAt = new Date(Date.now() - 365 * DAY); // any instant: the stand-in has no clock
-function ledger({ reversed = false } = {}) {
+function ledger({ reversed = false, reversedKind = "order_returned" } = {}) {
   const written = [];
   const tx = {
     ledgerEntry: {
@@ -47,7 +47,8 @@ function ledger({ reversed = false } = {}) {
             commissionBps: 300,
             planCode: "free",
           };
-        return reversed ? { id: "earlier-reversal" } : null;
+        const kinds = where.entryType?.in ?? [where.entryType];
+        return reversed && kinds.includes(reversedKind) ? { id: "earlier-reversal" } : null;
       },
       create: async ({ data }) => written.push(data),
     },
@@ -87,5 +88,25 @@ for (const [days, expected] of [
     "the reversal copies the completion's magnitudes; its type says which way"
   );
 }
+
+{
+  // Review of batches 11-13: an order the owner reversed by hand is not reversed again.
+  const { tx, written } = ledger({ reversed: true, reversedKind: "manual_adjustment" });
+  const outcome = await recordOrderReturn(tx, { storeId: "s", orderId: "o", now: after(1) });
+  assert.equal(outcome, "reversed", "a manual reversal counts as the reversal");
+  assert.deepEqual(written, [], "…so no automatic one is written beside it");
+}
+
+// The database's own refusal of a second reversal reads as one, not as «an account exists».
+const { Prisma } = await import("@prisma/client");
+const { classifyError } = await import("../src/http/errors.ts");
+const twice = new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+  code: "P2002",
+  clientVersion: "test",
+  meta: { modelName: "LedgerEntry", target: ["order_id"] },
+});
+const answered = classifyError(twice, { path: "/api/platform/finance/adjustments" });
+assert.equal(answered.status, 409);
+assert.equal(answered.error.code, "ALREADY_REVERSED");
 
 console.log(JSON.stringify({ suite: "ledger-rules", status: "passed" }));

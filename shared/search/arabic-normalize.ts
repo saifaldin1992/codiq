@@ -186,8 +186,8 @@ export function normalizeArabicV1(value: string): string {
 }
 
 /**
- * The mirror of `codiq_like_escape` — the SQL twin of `escapeLikeNeedle`
- * (`phase1-backend/src/services/merchant-search.service.ts:92-94`). The till
+ * The mirror of `codiq_like_escape`, the database's LIKE escape (its TypeScript twin on the
+ * server, `escapeLikeNeedle`, was deleted in review batch 13 once nothing called it). The till
  * needs it for the same reason the server does: a merchant typing «%» must get
  * the literal answer, not the whole snapshot.
  */

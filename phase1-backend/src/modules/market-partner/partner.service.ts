@@ -20,8 +20,7 @@
  */
 /**
  * The partner app — split by job into ./partner/*.ts (review batch 2, ت-٩).
- * This file re-exports exactly what it exported before, so no importer changes.
+ * This file re-exports what its importers use (review batch 13 dropped the names nothing read).
  */
-"./partner/config.js";
 export { enterFromPartner, partnerLinkOf, unlinkPartner } from "./partner/sign-in.js";
 export { createPaymentLink, paymentLinkStatus, completePaymentLink } from "./partner/links.js";
