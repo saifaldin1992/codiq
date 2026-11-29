@@ -150,6 +150,9 @@ jobs:
       - name: "Unit — the dashboards' one JSON call (review batch 13)"
         run: pnpm dashboard:api
 
+      - name: "Unit — a market coupon without a market account has its own code (review batch 14)"
+        run: pnpm coupon:lock
+
       - name: "Unit — the backend vitest files that never ran: deleted-row leaks, database URLs, roadmap data (review)"
         run: pnpm backend:vitest
 
@@ -617,6 +620,12 @@ jobs:
 
       - name: Guard — the code map is the code (review batch 14)
         run: pnpm code:map:check
+
+      - name: Guard — one error code, one meaning (review batch 14)
+        run: pnpm error:codes
+
+      - name: Guard — the debugging guide is the code (review batch 14)
+        run: pnpm debug:index:check
       - name: Integration — a rate limit whose key the caller chooses is not a limit (ق-194)
         run: pnpm ratelimit:key
       - name: Integration — the merchant owns the large images on his own front page (ق-198)

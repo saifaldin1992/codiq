@@ -542,6 +542,7 @@
                   "PLAN_NOT_AVAILABLE",
                   "PLAN_NOT_FOUND",
                   "PLATFORM_ACCESS_REVOKED",
+                  "PLATFORM_COUPON_ACCOUNT_ONLY",
                   "PLATFORM_COUPON_NOT_APPLICABLE",
                   "PLATFORM_COUPON_NOT_HELD",
                   "PLATFORM_COUPON_USED",
@@ -65776,7 +65777,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PLATFORM_COUPON_NOT_HELD` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -65801,8 +65802,8 @@
               "ORDER_TOTAL_TOO_LARGE",
               "PAYMENT_METHOD_NOT_SUPPORTED",
               "PICKUP_NOT_AVAILABLE",
+              "PLATFORM_COUPON_ACCOUNT_ONLY",
               "PLATFORM_COUPON_NOT_APPLICABLE",
-              "PLATFORM_COUPON_NOT_HELD",
               "PRODUCT_UNAVAILABLE",
               "STORE_ON_VACATION",
               "VALIDATION_FAILED"
@@ -73305,6 +73306,14 @@
         "أُوقف حساب طاقم المنصة هذا ولم تعد الجلسة صالحة للاستخدام."
       ]
     },
+    "PLATFORM_COUPON_ACCOUNT_ONLY": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "كوبونات السوق لحسابات السوق فقط."
+      ]
+    },
     "PLATFORM_COUPON_NOT_APPLICABLE": {
       "statuses": [
         422
@@ -73313,11 +73322,9 @@
     },
     "PLATFORM_COUPON_NOT_HELD": {
       "statuses": [
-        404,
-        422
+        404
       ],
       "messages": [
-        "كوبونات السوق لحسابات السوق فقط.",
         "هذا الكوبون ليس في كوبوناتك."
       ]
     },

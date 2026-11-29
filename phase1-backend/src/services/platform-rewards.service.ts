@@ -108,7 +108,8 @@ export async function lockPlatformCouponForCheckout(
   input: { walletId: string; shopperId: string | null; storeId: string; baseIqd: number; now: Date }
 ) {
   if (!input.shopperId)
-    throw new HttpError(422, "PLATFORM_COUPON_NOT_HELD", "كوبونات السوق لحسابات السوق فقط.");
+    // Its own code (review batch 14): NOT_HELD is «not in your coupons», a different thing.
+    throw new HttpError(422, "PLATFORM_COUPON_ACCOUNT_ONLY", "كوبونات السوق لحسابات السوق فقط.");
   const locked = await tx.$queryRaw<
     { id: string }[]
   >`SELECT id FROM shopper_coupons WHERE id = ${input.walletId}::uuid AND shopper_id = ${input.shopperId}::uuid FOR UPDATE`;
