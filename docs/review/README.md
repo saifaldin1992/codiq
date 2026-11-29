@@ -22,6 +22,8 @@
 | ١٣ — الحذف والتوحيد | [batch-13-report.md](batch-13-report.md) · السجلّ: [batch-13-cleanup.md](batch-13-cleanup.md) |
 | مراجعة كاملة لـ١١–١٣ | [full-review-11-13.md](full-review-11-13.md) |
 | ١٤ — سهولة التطوير وإيجاد الأخطاء | [batch-14-report.md](batch-14-report.md) · السجلّ: [batch-14-developability.md](batch-14-developability.md) |
+| ١٥ — الإغلاق | [batch-15-report.md](batch-15-report.md) · السجلّ: [batch-15-closing.md](batch-15-closing.md) |
+| **التقرير النهائيّ** | [FINAL_REPORT.md](FINAL_REPORT.md) |
 
 خطّة المراجعة في [`docs/CODE_REVIEW_PLAN.md`](../CODE_REVIEW_PLAN.md). هنا سجلّها: **ملفّ لكلّ دفعة**
 (`batch-02-money.md` …)، وفي كلّ ملفّ سطر لكلّ ملفّ كود قُرئ. لا يُغلق ملفّ دفعة وفيه ملفّ بلا سطر.
