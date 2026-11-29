@@ -156,6 +156,24 @@ jobs:
       - name: "Unit — the line limit's one written exception, and what it does not excuse (review batch 15)"
         run: pnpm shape:exception
 
+      - name: "Unit — every way an error is answered, by the code it must give (review batch 15)"
+        run: pnpm error:mapping
+
+      - name: "Unit — what each notification says (review batch 15)"
+        run: pnpm notification:render
+
+      - name: "Unit — plain HTTP in production: redirected to the same host, or refused (review batch 15)"
+        run: pnpm https:only
+
+      - name: "Unit — where the backups go, and a half-configured destination refused (review batch 15)"
+        run: pnpm backup:storage
+
+      - name: "Unit — the structured logger's defences (review batch 15)"
+        run: pnpm logger:unit
+
+      - name: "Unit — a tampered sealed secret is refused, never read (review batch 15)"
+        run: pnpm secret:tamper
+
       - name: "Unit — the backend vitest files that never ran: deleted-row leaks, database URLs, roadmap data (review)"
         run: pnpm backend:vitest
 
