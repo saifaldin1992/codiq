@@ -82,10 +82,10 @@ export function EmailComplaintsSection() {
         يصلنا من Resend فور وقوعه، ويُوقف عنوان الشاكي عن ذلك المتجر تلقائياً. ليصل شيء هنا: في لوحة
         Resend ← Webhooks ← أضف
         <code
-          className="mx-1 rounded bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[12px]"
+          className="mx-1 break-all rounded bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[12px]"
           dir="ltr"
         >
-          https://codiqos.com/api/webhooks/resend
+          {window.location.origin}/api/webhooks/resend
         </code>
         بحدث{" "}
         <code

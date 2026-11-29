@@ -122,7 +122,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
-        اختر متجرًا عبر مسار لوحة التاجر المقيد بـ`store-slug` قبل إدارة التكاملات.
+        اختر متجرًا من «متاجري» قبل إدارة التكاملات.
       </div>
     );
   if (!settings && !failure)

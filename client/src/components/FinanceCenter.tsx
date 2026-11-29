@@ -246,9 +246,9 @@ export function FinanceCenter() {
     <div className="max-w-[1030px] space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
-          <Banknote className="h-4 w-4" /> السجل المالي — قيود append-only محمية في قاعدة البيانات
+          <Banknote className="h-4 w-4" /> السجل المالي — قيود لا تُعدَّل ولا تُحذف
         </p>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
             <span>من</span>
             <Input
@@ -321,7 +321,7 @@ export function FinanceCenter() {
                       {merchant.email}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                     <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[#65748B]">
                       مبيعات: {money.format(merchant.totals.subtotalIqd)} د.ع
                     </span>
@@ -472,7 +472,7 @@ export function FinanceCenter() {
       <div className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
         <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[#44526A]">
           <Scale className="h-4 w-4 text-[var(--codiq-accent)]" /> تسوية إرجاع خارج نافذة الـ15
-          يوماً (قيد يدوي append-only)
+          يوماً (قيد يدوي لا يُعدَّل)
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Input

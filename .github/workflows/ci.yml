@@ -1148,6 +1148,9 @@ jobs:
       - name: Browser — marketplace stores directory (merchant asks, owner lists, shopper finds)
         run: node --import tsx phase1-backend/tests/market-stores.browser-acceptance.mjs
 
+      - name: "Browser — a merchant screen opened by its unscoped path lands under his store (platform review)"
+        run: node --import tsx phase1-backend/tests/merchant-scoped-path.browser-acceptance.mjs
+
       - name: Browser — marketplace catalog (merchant market details, categories, search, filters, product page)
         run: node --import tsx phase1-backend/tests/market-catalog.browser-acceptance.mjs
 

@@ -162,7 +162,7 @@ function getPagePresentation(page: { label: string; group: string }) {
     return {
       icon: StoreIcon,
       eyebrow: "إدارة المتاجر",
-      detail: "هيكل هذه المساحة مخصص لتاجر واحد ومتاجره؛ لا يعرض حاليًا أي متجر أو بيانات تشغيلية.",
+      detail: "متاجرك في مكان واحد: أنشئ متجراً، وبدّل بينها، وأدِر كل متجر وفريقه.",
     };
   if (page.group === "الطلبات")
     return {
@@ -174,7 +174,7 @@ function getPagePresentation(page: { label: string; group: string }) {
     return {
       icon: PackageSearch,
       eyebrow: "كتالوج المتجر",
-      detail: "مساحة تجريبية لهيكل المنتج والمخزون، جاهزة للربط في مرحلة لاحقة فقط.",
+      detail: "منتجات المتجر ومخزونه ومراجعاته، وما تعرضه منها في Codiq ماركت.",
     };
   if (page.group === "العملاء")
     return {
@@ -186,20 +186,19 @@ function getPagePresentation(page: { label: string; group: string }) {
     return {
       icon: Gift,
       eyebrow: "التسويق",
-      detail: "هيكل للعروض والحملات والتواصل دون حملات أو قسائم أو عمليات إرسال فعلية.",
+      detail: "القسائم والعروض والتقارير التي تجلب الزبون وتعيده.",
     };
   if (page.group === "المتجر والمحتوى")
     return {
       icon: ShoppingBag,
       eyebrow: "واجهة المتجر",
-      detail: "مساحة تنقل لتجربة المتجر ومحتواه، من دون تحرير أو نشر أو وسائط فعلية.",
+      detail: "واجهة متجرك كما يراها الزبون، ومحتواها.",
     };
   if (page.group === "الإعدادات")
     return {
       icon: Settings2,
       eyebrow: "إعدادات التاجر",
-      detail:
-        "تظهر وجهات الإعدادات كبنية فقط؛ لا توجد تغييرات حفظ أو تكاملات أو إعدادات دفع في هذه المرحلة.",
+      detail: "الدفع والتوصيل والإشعارات والتكاملات والكاشير — كل منها يُحفظ لمتجرك.",
     };
   // Phase 19-أ: «الأمان» و«الجلسات والأجهزة» صارتا شاشتين حقيقيتين، فالنص الذي
   // كان ينفي وجود أي إجراء أمني صار كاذباً (ق-10) — والباقي في المجموعة ما يزال بنية.
@@ -213,7 +212,7 @@ function getPagePresentation(page: { label: string; group: string }) {
   return {
     icon: LayoutDashboard,
     eyebrow: "مساحة التاجر",
-    detail: "نقطة انطلاق هيكلية للوحة التاجر، من دون بيانات متجر أو إجراءات تشغيلية.",
+    detail: "من هنا تدير متجرك؛ وما لم يُبنَ بعد يقول ذلك في مكانه.",
   };
 }
 
@@ -404,7 +403,7 @@ function MerchantSidebar({
           </div>
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-[#293750]">حساب التاجر</p>
-            <p className="truncate text-[11px] text-[#8490A5]">وصول تجريبي للمتاجر</p>
+            <p className="truncate text-[11px] text-[#8490A5]">متاجرك وفريقك</p>
           </div>
         </div>
         <button
@@ -749,9 +748,6 @@ export default function MerchantDashboard() {
           </Button>
           <div className="mr-auto flex items-center gap-2">
             <MerchantCommandPaletteButton onOpen={() => setSearchOpen(true)} />
-            <div className="flex items-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)] shadow-sm">
-              <Box className="h-4 w-4 text-[var(--codiq-accent)]" /> وضع التاجر التجريبي
-            </div>
           </div>
         </header>
         <MerchantCommandPalette
@@ -817,8 +813,7 @@ export default function MerchantDashboard() {
                           : pageMeta.detail}
                       </p>
                       <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[#65748B]">
-                        <FileText className="h-3.5 w-3.5" />{" "}
-                        {comingSoon ?? "Placeholder · هيكل تنقل"}
+                        <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
                       </div>
                     </div>
                   </div>

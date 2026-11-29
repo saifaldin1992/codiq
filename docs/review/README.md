@@ -24,6 +24,7 @@
 | ١٤ — سهولة التطوير وإيجاد الأخطاء | [batch-14-report.md](batch-14-report.md) · السجلّ: [batch-14-developability.md](batch-14-developability.md) |
 | ١٥ — الإغلاق | [batch-15-report.md](batch-15-report.md) · السجلّ: [batch-15-closing.md](batch-15-closing.md) |
 | **التقرير النهائيّ** | [FINAL_REPORT.md](FINAL_REPORT.md) |
+| مراجعة المنصّة ١ — كلّ مستخدم في متصفّح | [platform-review-1-browser.md](platform-review-1-browser.md) |
 
 خطّة المراجعة في [`docs/CODE_REVIEW_PLAN.md`](../CODE_REVIEW_PLAN.md). هنا سجلّها: **ملفّ لكلّ دفعة**
 (`batch-02-money.md` …)، وفي كلّ ملفّ سطر لكلّ ملفّ كود قُرئ. لا يُغلق ملفّ دفعة وفيه ملفّ بلا سطر.

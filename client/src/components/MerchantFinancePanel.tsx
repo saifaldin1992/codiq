@@ -24,7 +24,7 @@ type Entry = {
   subtotalIqd: number;
   deliveryFeeIqd: number;
   commissionIqd: number;
-  planCode: string;
+  commissionBps: number;
   createdAt: string;
   store: { slug: string; name: string };
   order: { orderNumber: string };
@@ -41,6 +41,7 @@ type Settlement = {
 };
 
 const money = new Intl.NumberFormat("ar-IQ");
+const percent = new Intl.NumberFormat("ar-IQ", { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
     label: "إتمام",
@@ -113,7 +114,7 @@ export function MerchantFinancePanel() {
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
           <Banknote className="h-4 w-4" /> مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
         </p>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
             <span>من</span>
             <Input
@@ -206,7 +207,8 @@ export function MerchantFinancePanel() {
                     <span className="text-[var(--codiq-text-muted)]">{entry.store.name}</span>
                     <span className="text-[#44526A]">
                       مبيعات {money.format(entry.subtotalIqd)} · عمولة{" "}
-                      {money.format(entry.commissionIqd)} د.ع ({entry.planCode})
+                      {money.format(entry.commissionIqd)} د.ع (
+                      {percent.format(entry.commissionBps / 10000)})
                     </span>
                     <span className={`rounded-full px-2 py-0.5 font-bold ${kind.className}`}>
                       {kind.label}

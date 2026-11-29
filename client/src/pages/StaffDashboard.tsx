@@ -21,7 +21,7 @@ import { CustomersDirectory } from "@/components/CustomersDirectory";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
 import { ProductCatalogManager } from "@/components/ProductCatalogManager";
-import { StoreTeamManager } from "@/components/StoreTeamManager";
+import { PERMISSION_LABELS, StoreTeamManager } from "@/components/StoreTeamManager";
 import { TrashBin } from "@/components/TrashBin";
 import { ActivityLog } from "@/components/ActivityLog";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
@@ -292,9 +292,9 @@ export default function StaffDashboard() {
             <span
               key={permission}
               className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[#65748B]"
-              dir="ltr"
+              title={permission}
             >
-              {permission}
+              {PERMISSION_LABELS[permission as keyof typeof PERMISSION_LABELS] ?? permission}
             </span>
           ))}
         </div>
@@ -307,7 +307,7 @@ export default function StaffDashboard() {
           مساحة {activeEntry?.label ?? section} غير متاحة بعد
         </p>
         <p className="mt-2 max-w-md text-sm leading-7 text-[var(--codiq-text-muted)]">
-          هذه الوجهة إما placeholder في المرحلة الحالية أو خارج صلاحيات عضويتك. الخادم يرفض أي طلب
+          هذه الوجهة إما لم تُبنَ بعد في المرحلة الحالية أو خارج صلاحيات عضويتك. الخادم يرفض أي طلب
           غير مخول بغض النظر عن الواجهة.
         </p>
       </div>

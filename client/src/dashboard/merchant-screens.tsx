@@ -10,6 +10,7 @@
  * to the same screen.
  */
 import type { ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 import { AbandonedCartsPanel } from "@/components/AbandonedCartsPanel";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { CouponsManager } from "@/components/CouponsManager";
@@ -47,6 +48,22 @@ type MerchantScreenContext = {
 };
 type MerchantScreen = (context: MerchantScreenContext) => ReactNode;
 
+/**
+ * A screen that reads one store, opened by its unscoped path: it says so instead of calling
+ * `/api/merchant/stores//…` and showing «not found» (M-06: no default store is guessed).
+ */
+const inStore =
+  (screen: MerchantScreen): MerchantScreen =>
+  (context) =>
+    context.storeSlug ? (
+      screen(context)
+    ) : (
+      <p className="flex max-w-[760px] items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] p-4 text-sm font-semibold text-[var(--codiq-danger)]">
+        <CircleAlert className="h-4 w-4 shrink-0" />
+        اختر متجراً من «متاجري» لفتح هذه الشاشة؛ فهي تقرأ بيانات متجر واحد.
+      </p>
+    );
+
 const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/storefront": ({ storeSlug }) => (
     <StorefrontSettingsPanel storeSlug={storeSlug} />
@@ -77,24 +94,24 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/orders/reports": ({ storeSlug }) => (
     <MerchantAnalytics storeSlug={storeSlug} />
   ),
-  "/merchant/dashboard/marketing/reports": ({ storeSlug }) => (
+  "/merchant/dashboard/marketing/reports": inStore(({ storeSlug }) => (
     <MerchantAnalytics storeSlug={storeSlug} showCoupons />
-  ),
-  "/merchant/dashboard/products/forecast": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/products/forecast": inStore(({ storeSlug }) => (
     <StockForecastPanel storeSlug={storeSlug ?? ""} />
-  ),
-  "/merchant/dashboard/marketing/monthly": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/marketing/monthly": inStore(({ storeSlug }) => (
     <MerchantMonthlyReport storeSlug={storeSlug ?? ""} />
-  ),
-  "/merchant/dashboard/orders/returns": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/orders/returns": inStore(({ storeSlug }) => (
     <ReturnsQueue storeSlug={storeSlug ?? ""} />
-  ),
-  "/merchant/dashboard/orders/support-tickets": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/orders/support-tickets": inStore(({ storeSlug }) => (
     <SupportTicketsWorkspace kind="store" storeSlug={storeSlug} />
-  ),
-  "/merchant/dashboard/products/reviews": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/products/reviews": inStore(({ storeSlug }) => (
     <ReviewModeration storeSlug={storeSlug ?? ""} />
-  ),
+  )),
   "/merchant/dashboard/marketing/coupons": ({ storeSlug }) => (
     <CouponsManager storeSlug={storeSlug} />
   ),
@@ -122,15 +139,15 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/market": ({ storeSlug }) => (
     <MarketProfilePanel storeSlug={storeSlug} />
   ),
-  "/merchant/dashboard/products/market": ({ storeSlug }) => (
+  "/merchant/dashboard/products/market": inStore(({ storeSlug }) => (
     <MarketCatalogPanel storeSlug={storeSlug} />
-  ),
-  "/merchant/dashboard/products/market-deals": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/products/market-deals": inStore(({ storeSlug }) => (
     <MarketDealsPanel storeSlug={storeSlug} />
-  ),
-  "/merchant/dashboard/products/market-reels": ({ storeSlug }) => (
+  )),
+  "/merchant/dashboard/products/market-reels": inStore(({ storeSlug }) => (
     <MarketReelsPanel storeSlug={storeSlug} />
-  ),
+  )),
   "/merchant/dashboard/settings/pos": ({ storeSlug }) => <PosDevicesPanel storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,

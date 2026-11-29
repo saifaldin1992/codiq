@@ -95,7 +95,7 @@ export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
     // store, and an unscoped URL is a bug to surface, not to work around.
     return (
       <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 text-sm font-semibold text-[var(--codiq-danger)] shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-        افتح لوحة التاجر عبر مسار متجر محدد (store slug) قبل إدارة أجهزة الكاشير.
+        اختر متجرًا من «متاجري» قبل إدارة أجهزة الكاشير.
       </div>
     );
   }

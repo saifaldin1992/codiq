@@ -21,7 +21,7 @@ export function OrderWorkspace({
       <Notice kind="error">
         <div className="flex items-center gap-2">
           <CircleAlert className="h-4 w-4" />
-          اختر متجراً عبر مسار لوحة التاجر المقيد بـ`store-slug` قبل قراءة الطلبات.
+          اختر متجراً من «متاجري» قبل قراءة الطلبات.
         </div>
       </Notice>
     );

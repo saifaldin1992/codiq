@@ -265,7 +265,7 @@ try {
 
   // M-06, M-19, M-20, M-21: missing store context and cross-boundary UI states.
   await merchantPage.goto(`${base}/merchant/dashboard/orders`);
-  await merchantPage.getByText("اختر متجراً عبر مسار لوحة التاجر").waitFor();
+  await merchantPage.getByText("اختر متجراً من «متاجري» قبل قراءة الطلبات").waitFor();
   await merchantPage.goto(`${base}/merchant/stores/${storeB.slug}/dashboard/orders`);
   await merchantPage.getByText("ليست لديك صلاحية الوصول إلى هذه الطلبات.").waitFor();
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders/${orderB.id}`);
@@ -365,7 +365,12 @@ try {
   const ownerContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const ownerPage = await ownerContext.newPage();
   await browserLogin(ownerPage, "platform", { email: ownerEmail, password: ownerPassword });
-  await ownerPage.goto(`${base}/platform/dashboard/orders`);
+  // platform review: the shell's session probe read only the status and left its body
+  // unread, holding a connection open — no owner page ever went quiet
+  await ownerPage.goto(`${base}/platform/dashboard/orders`, {
+    waitUntil: "networkidle",
+    timeout: 10000,
+  });
   await ownerPage.getByText("UI-A-PAGE-26").waitFor();
   await ownerPage.getByText("UI-B-FOREIGN").waitFor();
   const ownerStatusPaths = [
@@ -439,6 +444,21 @@ try {
   await ownerPage.goto(`${base}/platform/dashboard/orders`);
   await ownerPage.getByLabel("فتح القائمة").click();
   await ownerPage.getByLabel("التنقل الرئيسي").last().waitFor();
+  // platform review: the finance screens' date range fitted a desktop only, 54px past a phone
+  // and the settings page's webhook address, one unbroken word 22px wider than a phone
+  for (const [screen, ready] of [
+    ["settlements", 'input[type="date"]'],
+    ["financial-reports", 'input[type="date"]'],
+    ["commissions", 'input[type="date"]'],
+    ["platform-settings", "code"],
+  ]) {
+    await ownerPage.goto(`${base}/platform/dashboard/${screen}`);
+    await ownerPage.locator(ready).first().waitFor();
+    const past = await ownerPage.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    assert.ok(past <= 1, `${screen}: ${past}px past a phone's width`);
+  }
   const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu";
   fs.mkdirSync(artifactsDir, { recursive: true });
   await merchantPage.screenshot({

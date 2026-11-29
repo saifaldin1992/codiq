@@ -251,6 +251,10 @@ try {
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/orders/settlements`);
   await merchantPage.getByTestId("merchant-finance-entry").first().waitFor();
   await merchantPage.getByText("P17-UI-0001").first().waitFor();
+  // platform review: the commission names its rate, not the plan's code («growth»)
+  const entryLine = await merchantPage.getByTestId("merchant-finance-entry").first().innerText();
+  assert.match(entryLine, /٪/, entryLine);
+  assert.doesNotMatch(entryLine, /\([a-z_-]+\)/, entryLine);
   await merchantPage.screenshot({
     path: `${artifactsDir}/phase17-merchant-finance.png`,
     fullPage: true,

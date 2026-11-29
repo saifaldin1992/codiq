@@ -98,7 +98,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         className="max-w-[640px] rounded-2xl border border-[#D6E5F7] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
         dir="rtl"
       >
-        اختر متجراً عبر مسار اللوحة المقيد بالمتجر قبل قراءة العملاء.
+        اختر متجراً من «متاجري» قبل قراءة العملاء.
       </div>
     );
   }

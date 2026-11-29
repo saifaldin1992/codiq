@@ -37,7 +37,7 @@ type Membership = {
   permissions: string[];
 };
 
-const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
+export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.view": "عرض المنتجات",
   "catalog.products.create": "إضافة منتج",
   "catalog.products.update": "تعديل منتج",
@@ -291,7 +291,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 text-sm font-semibold text-[var(--codiq-danger)] shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-        افتح لوحة التاجر عبر مسار متجر محدد (store slug) قبل إدارة الفريق.
+        اختر متجرًا من «متاجري» قبل إدارة الفريق.
       </div>
     );
   }

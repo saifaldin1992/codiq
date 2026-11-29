@@ -262,12 +262,10 @@ export default function OwnerDashboard() {
         const response = await fetch("/api/platform/security/account", {
           credentials: "same-origin",
         });
+        // only its status is read; the body is drained, or the connection stays held open
+        await response.arrayBuffer().catch(() => undefined);
         if (cancelled) return;
-        if (response.status === 401) {
-          navigate("/platform/login");
-          return;
-        }
-        if (response.status === 403) {
+        if (response.status === 401 || response.status === 403) {
           navigate("/platform/login");
           return;
         }
@@ -547,7 +545,7 @@ export default function OwnerDashboard() {
                   : "الغرض من هذه المرحلة هو التحقق من هيكل التنقل وسلامة الوصول إلى الصفحة فقط. لا توجد بيانات حقيقية أو أزرار تشغيلية في هذه الشاشة."}
               </p>
               <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[#65748B]">
-                <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "Placeholder · هيكل تنقل"}
+                <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
               </div>
             </div>
           )}

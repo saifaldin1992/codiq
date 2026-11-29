@@ -216,6 +216,10 @@ try {
   await staffPage.waitForURL(`**/staff/stores/${storeSlug}/dashboard`);
   // The staff shell renders desktop and mobile sidebars, so testids appear twice; target the first.
   await staffPage.getByTestId("staff-display-name").first().waitFor();
+  // platform review: his permissions are named in words, not by their codes
+  const chips = await staffPage.getByTestId("staff-permission-chips").innerText();
+  assert.match(chips, /عرض الطلبات/);
+  assert.doesNotMatch(chips, /orders\.view|catalog\./);
 
   // Navigation shows the permitted entries only (store_staff role).
   await staffPage.getByTestId("staff-nav-orders").first().waitFor();

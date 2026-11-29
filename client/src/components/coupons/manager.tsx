@@ -141,7 +141,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
     return (
       <div className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]">
         <ShieldAlert className="mb-3 h-6 w-6" />
-        اختر متجرًا عبر مسار لوحة التاجر المقيد بـ`store-slug` قبل إدارة الكوبونات.
+        اختر متجرًا من «متاجري» قبل إدارة الكوبونات.
       </div>
     );
   if (loading)

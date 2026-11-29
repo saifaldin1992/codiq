@@ -8,8 +8,7 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug)
     return (
       <p className="rounded-2xl bg-[var(--codiq-warning-soft)] p-4 text-sm leading-6 text-[#8A5A14]">
-        افتح هذه الصفحة داخل مسار متجر محدد لإضافة زبون؛ لا يُسمح بإنشاء زبون خارج سياق
-        `store-slug`.
+        اختر متجرًا من «متاجري» لإضافة زبون إليه؛ فالزبون يُضاف إلى متجر بعينه.
       </p>
     );
 
@@ -72,8 +71,7 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
         <Input name="email" type="email" autoComplete="off" placeholder="customer@example.com" />
       </label>
       <p className="rounded-2xl bg-[var(--codiq-canvas)] px-4 py-3 text-xs leading-6 text-[#536E99]">
-        يرتبط الطلب تلقائيًا بجلسة التاجر وبـ`store-slug` الظاهر في المسار؛ لا تُدخل رمز وصول
-        يدويًا.
+        يُضاف الزبون إلى المتجر المفتوح الآن، بحسابك أنت.
       </p>
       {notice ? (
         <p
