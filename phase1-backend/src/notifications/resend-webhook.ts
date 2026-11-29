@@ -28,7 +28,7 @@ import {
 } from "../services/list-page.js";
 import { normalizeEmail, recordUnsubscribe } from "./messaging-compliance.service.js";
 
-export const RESEND_WEBHOOK_TOLERANCE_MS = 5 * 60 * 1000;
+const RESEND_WEBHOOK_TOLERANCE_MS = 5 * 60 * 1000;
 
 /** Svix: `whsec_` + base64(secret); signature = base64(HMAC-SHA256(secret, `${id}.${ts}.${body}`)). */
 export function verifyResendSignature(input: {
@@ -72,7 +72,7 @@ export function verifyResendSignature(input: {
   return false;
 }
 
-export type ComplaintOutcome =
+type ComplaintOutcome =
   | { recorded: true; storeSlug: string; email: string }
   | { recorded: false; reason: "duplicate" | "no_matching_message" | "no_recipient" };
 

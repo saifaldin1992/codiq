@@ -1,5 +1,5 @@
 /** Where a banner or a home block leads, as a path inside the market app. */
-export type MarketLink = { kind: string; target: string | null };
+type MarketLink = { kind: string; target: string | null };
 
 export const SECTION_TITLES: Record<string, string> = {
   discounts: "كل التخفيضات",

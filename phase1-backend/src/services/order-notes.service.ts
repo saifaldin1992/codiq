@@ -28,9 +28,9 @@ import {
   readListCursor,
 } from "./list-page.js";
 
-export const ORDER_NOTE_MAX_LENGTH = 2000;
-export const ORDER_TAGS_MAX_COUNT = 8;
-export const ORDER_TAG_MAX_LENGTH = 24;
+const ORDER_NOTE_MAX_LENGTH = 2000;
+const ORDER_TAGS_MAX_COUNT = 8;
+const ORDER_TAG_MAX_LENGTH = 24;
 
 async function scopedOrderId(storeId: string, orderId: string) {
   // findFirst on the (id, storeId) pair: a foreign order is indistinguishable
@@ -154,7 +154,7 @@ export async function createOrderNote(
  * de-duplicates case-insensitively (keeping the first spelling), and enforces
  * the count/length caps. The DB CHECK mirrors these caps.
  */
-export function normalizeOrderTags(value: unknown): string[] {
+function normalizeOrderTags(value: unknown): string[] {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value))
     throw new HttpError(422, "INVALID_ORDER_TAGS", "الوسوم يجب أن تكون قائمة نصية.");

@@ -34,13 +34,6 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 
 export type TrashEntityType = "product" | "product_category" | "coupon" | "staff_membership";
 
-export const ENTITY_NOUN: Record<TrashEntityType, string> = {
-  product: "المنتج",
-  product_category: "التصنيف",
-  coupon: "الكوبون",
-  staff_membership: "عضوية الموظف",
-};
-
 export const ENTITY_TAB_LABEL: Record<TrashEntityType, string> = {
   product: "المنتجات",
   product_category: "التصنيفات",
@@ -59,7 +52,7 @@ export function ar(value: number): string {
  * «٣ حركات» · «١٤ حركة». Getting this wrong is the kind of detail that makes a
  * platform read as machine-translated, and ق-34 asks for it explicitly.
  */
-export interface CountedForms {
+interface CountedForms {
   one: string;
   two: string;
   few: string;
@@ -239,7 +232,7 @@ export interface DeleteTarget {
   secondary?: string | null;
 }
 
-export interface DeleteConfirmSheetProps {
+interface DeleteConfirmSheetProps {
   storeSlug: string;
   target: DeleteTarget;
   onClose: () => void;
@@ -641,7 +634,7 @@ export function DeleteConfirmSheet({
 // The «تراجع» bar every caller shows after a successful removal.
 // ---------------------------------------------------------------------------
 
-export interface UndoBarProps {
+interface UndoBarProps {
   result: SoftDeleteResponse;
   label: string;
   storeSlug: string;

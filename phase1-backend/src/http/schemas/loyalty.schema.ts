@@ -30,4 +30,3 @@ export const loyaltySettingsSchema = z
   // An empty body is a request that asks for nothing; answering 200 would tell
   // the merchant something was saved when nothing was.
   .refine((value) => Object.keys(value).length > 0, { message: "لا يوجد ما يُحفظ." });
-export type LoyaltySettingsInput = z.infer<typeof loyaltySettingsSchema>;

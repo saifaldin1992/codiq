@@ -30,10 +30,10 @@ import { orderExportFilter } from "./orders/export-filter.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { keysetWhere } from "./list-page.js";
 
-export const CSV_MAX_ROWS = 2000;
+const CSV_MAX_ROWS = 2000;
 const CATEGORY_MAX_DEPTH = 3;
 
-export const PRODUCT_CSV_COLUMNS = [
+const PRODUCT_CSV_COLUMNS = [
   "product_sku",
   "product_name",
   "description",
@@ -49,7 +49,7 @@ export const PRODUCT_CSV_COLUMNS = [
 ] as const;
 const REQUIRED_COLUMNS = ["product_sku", "variant_sku", "price_iqd"] as const;
 
-export interface CsvRowError {
+interface CsvRowError {
   row: number;
   column: string;
   code: string;
@@ -84,7 +84,7 @@ interface CategoryPlanNode {
   parentKey: string | null;
 }
 
-export interface ImportValidation {
+interface ImportValidation {
   totalRows: number;
   newProducts: number;
   newVariants: number;
@@ -713,7 +713,7 @@ export async function exportProductsCsv(storeId: string, write: (chunk: string) 
   }
 }
 
-export const ORDER_CSV_COLUMNS = [
+const ORDER_CSV_COLUMNS = [
   "order_number",
   "status",
   "created_at",

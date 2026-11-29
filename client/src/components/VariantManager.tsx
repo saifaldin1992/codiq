@@ -250,7 +250,7 @@ function VariantForm({
   );
 }
 
-export function VariantInventoryForm({
+function VariantInventoryForm({
   variant,
   busy,
   onSave,

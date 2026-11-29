@@ -24,7 +24,7 @@ import {
 import type { PlatformActor } from "../auth/platform-permissions.js";
 
 /** Mirrors the migration's CHECK lists — a typo here is a compile error, not a 23514. */
-export const PLATFORM_AUDIT_ENTITY_TYPES = [
+const PLATFORM_AUDIT_ENTITY_TYPES = [
   "merchant",
   "plan",
   "subscription",
@@ -51,9 +51,9 @@ export const PLATFORM_AUDIT_ENTITY_TYPES = [
   // ق-251
   "setting",
 ] as const;
-export type PlatformAuditEntityType = (typeof PLATFORM_AUDIT_ENTITY_TYPES)[number];
+type PlatformAuditEntityType = (typeof PLATFORM_AUDIT_ENTITY_TYPES)[number];
 
-export const PLATFORM_AUDIT_ACTIONS = [
+const PLATFORM_AUDIT_ACTIONS = [
   "registration_decided",
   "registration_mode_changed",
   "merchant_created_manually",
@@ -95,9 +95,9 @@ export const PLATFORM_AUDIT_ACTIONS = [
   // ق-251
   "setting_changed",
 ] as const;
-export type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];
+type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];
 
-export interface RecordPlatformAuditEventInput {
+interface RecordPlatformAuditEventInput {
   entityType: PlatformAuditEntityType;
   /** Null for singletons (registration mode, the brand logo) — nothing to point at. */
   entityId?: string | null;
@@ -150,7 +150,7 @@ export async function recordPlatformAuditEvent(
   return event.id;
 }
 
-export interface PlatformAuditEventView {
+interface PlatformAuditEventView {
   id: string;
   entityType: string;
   entityId: string | null;

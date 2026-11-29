@@ -1,7 +1,7 @@
 import { prisma } from "../../db/prisma.js";
 import { GOVERNORATES } from "../../services/governorates.js";
 
-export type MarketGeography = {
+type MarketGeography = {
   governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
 };
 

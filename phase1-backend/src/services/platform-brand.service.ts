@@ -33,7 +33,7 @@ const LOGO_KEY = "platform.logo";
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const MIN_RASTER_EDGE = 512;
 
-export interface PlatformLogo {
+interface PlatformLogo {
   objectKey: string;
   contentType: string;
   version: string;
@@ -90,7 +90,7 @@ function looksLikeSvg(buffer: Buffer): boolean {
   return head.startsWith("<?xml") ? head.includes("<svg") : head.startsWith("<svg");
 }
 
-export function validatePlatformLogo(file: Express.Multer.File): {
+function validatePlatformLogo(file: Express.Multer.File): {
   contentType: string;
   extension: string;
   width: number | null;

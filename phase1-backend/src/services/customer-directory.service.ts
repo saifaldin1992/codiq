@@ -20,9 +20,9 @@ import { phoneNeedle } from "./merchant-search.service.js";
 import { mergeSearchPages, searchEngine } from "./search/index.js";
 
 const SEGMENTS = ["new", "active", "prospect"] as const;
-export type CustomerSegment = (typeof SEGMENTS)[number];
+type CustomerSegment = (typeof SEGMENTS)[number];
 
-export type CustomerDirectoryRow = {
+type CustomerDirectoryRow = {
   id: string;
   fullName: string;
   phone: string | null;

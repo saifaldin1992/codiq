@@ -10,7 +10,7 @@ import { StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
 import { priceLabel } from "@/lib/price-label";
 
 /** «جديد» is an age, not a flag: a fortnight, and it clears itself. */
-export const NEW_PRODUCT_DAYS = 14;
+const NEW_PRODUCT_DAYS = 14;
 export function isNewProduct(
   product: Pick<StorefrontProduct, "createdAt">,
   now = Date.now()

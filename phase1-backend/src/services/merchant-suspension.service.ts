@@ -62,10 +62,10 @@ import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
 /** Long enough to be a reason and not a shrug; short enough to be one line in the log. */
-export const SUSPENSION_REASON_MIN = 3;
-export const SUSPENSION_REASON_MAX = 300;
+const SUSPENSION_REASON_MIN = 3;
+const SUSPENSION_REASON_MAX = 300;
 
-export interface MerchantSuspensionResult {
+interface MerchantSuspensionResult {
   merchantId: string;
   suspended: boolean;
   /** false when the merchant was already in the requested state — no rows written, no audit noise. */

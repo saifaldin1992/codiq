@@ -51,4 +51,3 @@ export const restoreTrashSchema = z.object({
    */
   categoryId: z.union([z.string().uuid(), z.literal(""), z.null()]).optional(),
 });
-export type RestoreTrashInput = z.infer<typeof restoreTrashSchema>;

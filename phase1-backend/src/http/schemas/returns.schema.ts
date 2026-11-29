@@ -35,4 +35,3 @@ export const decideReturnRequestSchema = z.object({
     z.string().optional()
   ),
 });
-export type DecideReturnRequestInput = z.infer<typeof decideReturnRequestSchema>;

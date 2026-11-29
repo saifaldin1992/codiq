@@ -26,10 +26,10 @@ import { z } from "zod";
 import { PERMISSION_CODES, STAFF_ROLE_CODES } from "../../auth/staff-permissions.js";
 
 /** The D14-04 role matrix's two roles, from the module that owns them. */
-export const staffRoleCodeSchema = z.enum(STAFF_ROLE_CODES);
+const staffRoleCodeSchema = z.enum(STAFF_ROLE_CODES);
 
 /** The approved permission matrix, and the exact set the DB CHECK accepts. */
-export const permissionCodeSchema = z.enum(PERMISSION_CODES);
+const permissionCodeSchema = z.enum(PERMISSION_CODES);
 
 export const createStoreStaffSchema = z.object({
   email: z.string(),
@@ -65,7 +65,3 @@ export const membershipOverridesSchema = z.object({
     // service refuses the duplicate that would make two entries of one code.
     .max(PERMISSION_CODES.length),
 });
-
-export type CreateStoreStaffInput = z.infer<typeof createStoreStaffSchema>;
-export type UpdateStoreMembershipInput = z.infer<typeof updateStoreMembershipSchema>;
-export type MembershipOverridesInput = z.infer<typeof membershipOverridesSchema>;

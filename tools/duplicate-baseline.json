@@ -3,7 +3,7 @@
  "counts": {
   "duplicatedLines": 7831,
   "blocks": 559,
-  "percent": 5.47
+  "percent": 5.48
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,

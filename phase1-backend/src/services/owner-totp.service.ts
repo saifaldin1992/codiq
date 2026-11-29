@@ -67,7 +67,7 @@ function normaliseRecoveryCode(raw: unknown): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
-export interface TotpStatus {
+interface TotpStatus {
   enabled: boolean;
   enabledAt: Date | null;
   /** How many recovery codes remain unspent. Shown so nobody discovers zero at the worst moment. */
@@ -199,7 +199,7 @@ export async function disableTotp(ownerId: string, password: unknown): Promise<v
   });
 }
 
-export type SecondFactorOutcome = { ok: true; usedRecoveryCode: boolean } | { ok: false };
+type SecondFactorOutcome = { ok: true; usedRecoveryCode: boolean } | { ok: false };
 
 /**
  * Checks a second factor at sign-in: an app code, or a recovery code.

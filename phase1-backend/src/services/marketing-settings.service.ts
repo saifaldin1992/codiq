@@ -19,9 +19,9 @@
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 
-export const META_PIXEL_ID_PATTERN = /^[0-9]{5,20}$/;
-export const TIKTOK_PIXEL_ID_PATTERN = /^[A-Z0-9]{10,30}$/;
-export const GA4_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
+const META_PIXEL_ID_PATTERN = /^[0-9]{5,20}$/;
+const TIKTOK_PIXEL_ID_PATTERN = /^[A-Z0-9]{10,30}$/;
+const GA4_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
 
 const PIXEL_FIELDS = [
   {
@@ -45,7 +45,7 @@ const PIXEL_FIELDS = [
 ] as const;
 type PixelFieldKey = (typeof PIXEL_FIELDS)[number]["key"];
 
-export interface MarketingSettingsView {
+interface MarketingSettingsView {
   metaPixelId: string | null;
   tiktokPixelId: string | null;
   ga4MeasurementId: string | null;

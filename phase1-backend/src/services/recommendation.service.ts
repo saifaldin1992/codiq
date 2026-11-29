@@ -29,7 +29,7 @@
 import { prisma } from "../db/prisma.js";
 import { categoryFilterIds } from "./storefront.service.js";
 
-export interface RelatedProduct {
+interface RelatedProduct {
   productId: string;
   name: string;
   priceIqd: number;
@@ -89,12 +89,12 @@ export async function relatedByCategory(
 }
 
 /** Below this many separate orders, a pairing is a coincidence, not a habit. */
-export const MIN_ORDERS_TOGETHER = 3;
+const MIN_ORDERS_TOGETHER = 3;
 /** How many to offer. More than a handful stops being a recommendation. */
 const DEFAULT_LIMIT = 4;
 const MAX_LIMIT = 12;
 
-export interface Recommendation {
+interface Recommendation {
   productId: string;
   name: string;
   priceIqd: number;

@@ -1,4 +1,4 @@
-export type DatabaseEnvironment = Record<string, string | undefined>;
+type DatabaseEnvironment = Record<string, string | undefined>;
 
 export function resolveCodiqDatabaseUrl(environment: DatabaseEnvironment = process.env): string {
   const url = environment.CODIQ_POSTGRES_URL ?? environment.DATABASE_URL;

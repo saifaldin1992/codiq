@@ -25,9 +25,9 @@ import {
   type OrderTransitionActor,
 } from "./order-lifecycle.service.js";
 
-export const BULK_ORDER_LIMIT = 50;
+const BULK_ORDER_LIMIT = 50;
 
-export interface BulkOrderResult {
+interface BulkOrderResult {
   orderId: string;
   ok: boolean;
   code: string;

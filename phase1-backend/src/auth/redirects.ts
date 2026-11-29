@@ -53,16 +53,8 @@ export function platformOwnerDashboardPath(): "/platform/dashboard" {
   return "/platform/dashboard";
 }
 
-export function merchantDashboardPath(): "/merchant/dashboard" {
-  return "/merchant/dashboard";
-}
-
 export function merchantStoreDashboardPath(storeSlug: string): string {
   return `/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard`;
-}
-
-export function customerAccountPath(storeSlug: string): string {
-  return `/stores/${encodeURIComponent(storeSlug)}/account`;
 }
 
 export function staffStoreDashboardPath(storeSlug: string): string {

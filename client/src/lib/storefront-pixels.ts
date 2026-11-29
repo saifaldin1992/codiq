@@ -25,7 +25,7 @@
  * Conversions API (server-side events) is explicitly deferred to phases 24/25.
  */
 
-export type StorefrontPixelIds = {
+type StorefrontPixelIds = {
   metaPixelId?: string;
   tiktokPixelId?: string;
   ga4MeasurementId?: string;

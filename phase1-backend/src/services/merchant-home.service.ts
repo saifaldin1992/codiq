@@ -58,7 +58,7 @@ function countOf(count: true | { _all?: number } | undefined): number {
   return count && count !== true ? (count._all ?? 0) : 0;
 }
 
-export interface DaySummary {
+interface DaySummary {
   day: string;
   salesIqd: number;
   ordersCount: number;

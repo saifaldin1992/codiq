@@ -26,8 +26,8 @@
 import { z } from "zod";
 
 /** Below two characters a trigram index has no full trigram to stand on, and the query degrades to a scan. */
-export const SEARCH_MIN_QUERY_LENGTH = 2;
-export const SEARCH_MAX_QUERY_LENGTH = 120;
+const SEARCH_MIN_QUERY_LENGTH = 2;
+const SEARCH_MAX_QUERY_LENGTH = 120;
 
 /**
  * The needle. Trimmed first, so «  ا  » is one character and is refused rather
@@ -37,7 +37,7 @@ export const SEARCH_MAX_QUERY_LENGTH = 120;
  * in masculine address (ق-96): a shopper meeting the floor on the storefront and
  * a merchant meeting it in the palette must not be told two different things.
  */
-export const searchNeedleSchema = z
+const searchNeedleSchema = z
   .string({ error: "أدخل حرفين على الأقل للبحث." })
   .trim()
   .min(SEARCH_MIN_QUERY_LENGTH, "أدخل حرفين على الأقل للبحث.")
@@ -50,13 +50,13 @@ export const searchNeedleSchema = z
  * the unfiltered list; a floor that refused `?q=` would break every list page
  * that merely renders an empty search box.
  */
-export const optionalSearchNeedleSchema = z.preprocess(
+const optionalSearchNeedleSchema = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
   searchNeedleSchema.optional()
 );
 
 /** `limit`, with the platform's long-standing 1..100 window and a default of 25. */
-export const searchLimitSchema = z.preprocess(
+const searchLimitSchema = z.preprocess(
   (value) => (value === undefined || value === "" ? undefined : Number(value)),
   z
     .number({ error: "limit يجب أن يكون رقماً بين 1 و100." })
@@ -75,8 +75,6 @@ export const posProductSearchQuerySchema = z.object({
   q: searchNeedleSchema,
   limit: searchLimitSchema,
 });
-
-export type PosProductSearchQuery = z.infer<typeof posProductSearchQuerySchema>;
 
 /**
  * The merchant catalog's new `q` (`GET /merchant/stores/:slug/catalog/products`).

@@ -13,7 +13,7 @@ import {
   readListCursor,
 } from "./list-page.js";
 
-export type PlatformStoreRow = {
+type PlatformStoreRow = {
   id: string;
   name: string;
   slug: string;

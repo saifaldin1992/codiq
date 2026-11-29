@@ -15,8 +15,6 @@
  * This file re-exports exactly what it exported before, so no importer changes.
  */
 export {
-  RATING_WINDOW_DAYS,
-  HANDOVER_MAX_FAILURES,
   cancelMarketOrder,
   requestMarketReturn,
   withdrawMarketReturn,

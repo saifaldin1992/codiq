@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
  * back to the vector mark compiled into the code. A missing logo must never be a
  * broken page, and the default is always a correct answer.
  */
-export interface PlatformBrand {
+interface PlatformBrand {
   logo: { url: string; contentType: string; version: string } | null;
 }
 

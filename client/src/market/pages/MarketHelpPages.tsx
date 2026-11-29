@@ -169,7 +169,7 @@ type InboxItem = {
 };
 
 const unreadListeners = new Set<(count: number) => void>();
-export function announceUnread(count: number) {
+function announceUnread(count: number) {
   unreadListeners.forEach((listener) => listener(count));
 }
 

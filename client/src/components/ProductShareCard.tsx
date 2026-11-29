@@ -31,7 +31,7 @@ const FONT = '"Inter", "Rubik", "Noto Sans Arabic", system-ui, sans-serif';
  * storefront serve the same photo from different paths, and a component that
  * guessed would work in one place and silently draw an empty box in the other.
  */
-export interface ShareProduct {
+interface ShareProduct {
   id: string;
   name: string;
   priceIqd: number;

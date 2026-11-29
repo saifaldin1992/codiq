@@ -20,10 +20,10 @@
  *   ENQUEUE write is not — the caller must show the hard failure to the cashier.
  */
 
-export type QueueShortfall = { variantId: string; shortfallQty: number };
-export type QueueResult = { orderNumber: string; replayed: boolean; shortfalls: QueueShortfall[] };
-export type QueueLineLabel = { variantId: string; label: string };
-export type QueueRecordState = "pending" | "failed" | "confirmed";
+type QueueShortfall = { variantId: string; shortfallQty: number };
+type QueueResult = { orderNumber: string; replayed: boolean; shortfalls: QueueShortfall[] };
+type QueueLineLabel = { variantId: string; label: string };
+type QueueRecordState = "pending" | "failed" | "confirmed";
 
 export type QueueRecord = {
   ticketId: string;
@@ -41,9 +41,9 @@ export type QueueRecord = {
 };
 
 /** revoked/gone halt everything for the CURRENT device; session pauses until re-login. */
-export type QueueHalt = null | "session" | "revoked" | "gone";
+type QueueHalt = null | "session" | "revoked" | "gone";
 
-export type QueueSnapshot = {
+type QueueSnapshot = {
   /** FIFO order — createdAt ascending. */
   records: QueueRecord[];
   pending: number;
@@ -54,7 +54,7 @@ export type QueueSnapshot = {
   halt: QueueHalt;
 };
 
-export type ConfirmOutcome =
+type ConfirmOutcome =
   | { kind: "unsaved" }
   | { kind: "confirmed"; result: QueueResult }
   | { kind: "queued" }
@@ -683,8 +683,6 @@ class TillQueue {
     for (const listener of this.listeners.slice()) listener();
   }
 }
-
-export type { TillQueue };
 
 const engines: { slug: string; engine: TillQueue }[] = [];
 

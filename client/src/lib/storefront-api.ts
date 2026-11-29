@@ -113,7 +113,7 @@ export type ProductVariantOption = {
   isAvailable: boolean;
 };
 /** ق-199: a typed attribute group — the merchant's own vocabulary («النوتة العطرية»: مقدمة / قلب / قاعدة). */
-export type ProductAttributeGroup = { group: string; rows: Array<{ key: string; value: string }> };
+type ProductAttributeGroup = { group: string; rows: Array<{ key: string; value: string }> };
 export type ProductDetail = StorefrontProduct & {
   images: Array<{ id: string; contentType: string; byteSize: number; sortOrder: number }>;
   isActive: boolean;
@@ -123,7 +123,7 @@ export type ProductDetail = StorefrontProduct & {
   rating?: { average: number | null; count: number };
 };
 export type StorefrontCategory = { id: string; name: string; parentCategoryId?: string | null };
-export type CartItem = {
+type CartItem = {
   id: string;
   productId: string;
   variantId?: string;
@@ -168,7 +168,7 @@ export type Customer = {
 };
 
 /** ق-199: a front-page section the merchant switched on, in his order, under his title. */
-export type HomeSectionKey =
+type HomeSectionKey =
   | "banners"
   | "categories"
   | "newest"
@@ -234,7 +234,7 @@ export type StorefrontConfig = {
   verified?: { verifiedAt: string };
 };
 /** ق-210: `placement` says which of the front page's two sliders this slide belongs to. */
-export type BannerPlacement = "hero" | "mid";
+type BannerPlacement = "hero" | "mid";
 export type StoreBanner = {
   id: string;
   url: string;
@@ -278,7 +278,7 @@ export type OrderListItem = {
   createdAt: string;
   statusUpdatedAt: string;
 };
-export type PrescriptionStatus = "pending_upload" | "pending_review" | "approved" | "rejected";
+type PrescriptionStatus = "pending_upload" | "pending_review" | "approved" | "rejected";
 export type CouponPreview = {
   code: string;
   kind: "percent" | "fixed" | "free_shipping";
@@ -312,12 +312,12 @@ export type CustomerOrder = OrderListItem & {
   shippingAddressLine1: string;
   shippingAddressLine2?: string | null;
 };
-export type TimelineEvent = { fromStatus: string | null; toStatus: string; createdAt: string };
+type TimelineEvent = { fromStatus: string | null; toStatus: string; createdAt: string };
 // CD-1a: the PUBLIC tracking projection — deliberately carries no customer
 // identity (no name, email, phone, or address lines) and a timeline reduced to
 // the transition plus its time. Keep this type in lockstep with the server's
 // ORDER_TRACKING_KEYS allow-list.
-export type TrackedTimelineEvent = { toStatus: string; createdAt: string };
+type TrackedTimelineEvent = { toStatus: string; createdAt: string };
 export type TrackedOrder = {
   orderNumber: string;
   status: string;
@@ -329,8 +329,8 @@ export type TrackedOrder = {
 };
 // CD-1c: one-click reorder is best-effort — every line that could not be added
 // comes back here with an honest reason.
-export type ReorderSkipReason = "product_unavailable" | "insufficient_stock" | "quantity_limit";
-export type ReorderSkip = {
+type ReorderSkipReason = "product_unavailable" | "insufficient_stock" | "quantity_limit";
+type ReorderSkip = {
   productName: string;
   variantName: string | null;
   reason: ReorderSkipReason;
@@ -341,7 +341,7 @@ function path(...segments: string[]) {
 }
 
 /** ق-251: what applies to this customer and who decided it. */
-export type CustomerPreferenceEntry = {
+type CustomerPreferenceEntry = {
   value: number | boolean;
   source: "default" | "platform" | "plan" | "merchant" | "store" | "customer";
   sourceLabel: string;
@@ -352,7 +352,7 @@ export type CustomerPreferences = {
   loyalty: CustomerPreferenceEntry;
 };
 
-export async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T> {
+async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     // JSON content type applies to string bodies only — a FormData body (the
@@ -774,7 +774,7 @@ export const storefrontApi = {
 };
 
 /** CD-1c: honest, human Arabic for each skip reason. */
-export const reorderSkipReasonLabel: Record<ReorderSkipReason, string> = {
+const reorderSkipReasonLabel: Record<ReorderSkipReason, string> = {
   product_unavailable: "لم يعد متاحًا في المتجر",
   insufficient_stock: "الكمية المطلوبة غير متوفرة حاليًا",
   quantity_limit: "تجاوزت الكمية الحدّ المسموح (للسلّة أو للطلب الواحد)",

@@ -26,16 +26,16 @@ import {
 import type { StorefrontConfig } from "@/lib/storefront-api";
 
 const START_YEAR = 2025;
-export function copyrightYears(now = new Date()): string {
+function copyrightYears(now = new Date()): string {
   const year = now.getFullYear();
   return year > START_YEAR ? `${START_YEAR}–${year}` : String(START_YEAR);
 }
 
 /** Shown the Iraqi way (07…), dialled the E.164 way. */
-export function displayPhone(e164: string): string {
+function displayPhone(e164: string): string {
   return e164.startsWith("+964") ? `0${e164.slice(4)}` : e164;
 }
-export function whatsappHref(e164: string): string {
+function whatsappHref(e164: string): string {
   return `https://wa.me/${e164.replace(/[^0-9]/g, "")}`;
 }
 

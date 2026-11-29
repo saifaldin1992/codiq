@@ -49,7 +49,7 @@ export const REVIEW_RATING_MAX = 5;
 export const REVIEW_BODY_MAX = 2000;
 export const REVIEW_HIDE_REASON_MAX = 500;
 
-export interface ReviewSummary {
+interface ReviewSummary {
   /** Mean of EVERY live review, hidden ones included — see the header. */
   average: number | null;
   count: number;

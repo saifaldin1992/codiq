@@ -63,7 +63,7 @@ const LEVEL_STYLE: Record<StrengthLevel, { fill: string; text: string }> = {
 
 const SEGMENTS = 4;
 
-export interface PasswordStrengthMeterProps {
+interface PasswordStrengthMeterProps {
   /** The live value of the field this sits under. */
   value: string;
   /**

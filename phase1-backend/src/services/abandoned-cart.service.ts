@@ -26,11 +26,11 @@ import {
 } from "./list-page.js";
 import { LIVE } from "./soft-delete/constants.js";
 
-export const ABANDONED_CART_DEFAULT_WINDOW_HOURS = 12;
-export const ABANDONED_CART_MIN_WINDOW_HOURS = 1;
-export const ABANDONED_CART_MAX_WINDOW_HOURS = 72;
+const ABANDONED_CART_DEFAULT_WINDOW_HOURS = 12;
+const ABANDONED_CART_MIN_WINDOW_HOURS = 1;
+const ABANDONED_CART_MAX_WINDOW_HOURS = 72;
 
-export interface AbandonedCartSettings {
+interface AbandonedCartSettings {
   enabled: boolean;
   windowHours: number;
   recoveryCouponId: string | null;

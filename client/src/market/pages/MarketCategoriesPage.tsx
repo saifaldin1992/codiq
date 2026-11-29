@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { ChevronLeft, LoaderCircle } from "lucide-react";
 import { marketGet } from "../market-api";
 
-export type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
+type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
 
 export function MarketCategoriesPage() {
   const [tree, setTree] = useState<CategoryNode[] | null>(null);

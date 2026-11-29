@@ -28,7 +28,7 @@ import {
 
 const INVENTORY_MOVEMENTS_KIND = "merchant.inventory.movements";
 
-export interface InventoryMovementRow {
+interface InventoryMovementRow {
   id: string;
   productId: string | null;
   variantId: string | null;

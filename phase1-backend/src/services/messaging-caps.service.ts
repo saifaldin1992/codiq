@@ -20,9 +20,9 @@ import {
 } from "../notifications/messaging-compliance.service.js";
 
 /** PG-3's seed value — the column default in prisma/schema.prisma. */
-export const DEFAULT_MARKETING_DAILY_CAP = 200;
+const DEFAULT_MARKETING_DAILY_CAP = 200;
 
-export interface MessagingCaps {
+interface MessagingCaps {
   marketingDailyCap: number;
   operationalDailyCap: number;
   operationalRecipientDailyCap: number;

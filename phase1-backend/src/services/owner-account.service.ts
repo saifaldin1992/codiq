@@ -38,7 +38,7 @@ import { normalizeEmail, verifyPassword } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
-export interface OwnerAccountView {
+interface OwnerAccountView {
   email: string;
   displayName: string;
 }
@@ -52,7 +52,7 @@ export async function ownerAccount(ownerId: string): Promise<OwnerAccountView> {
   return owner;
 }
 
-export interface ChangeOwnerEmailResult {
+interface ChangeOwnerEmailResult {
   email: string;
   previousEmail: string;
 }

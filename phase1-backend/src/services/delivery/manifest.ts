@@ -7,7 +7,7 @@ import { prisma } from "../../db/prisma.js";
 import { keysetWhere } from "../list-page.js";
 import { windowFrom, MANIFEST_PAGE_SIZE, deliverySelect, cashToCollectIqd } from "./fields.js";
 
-export const MANIFEST_CSV_COLUMNS = [
+const MANIFEST_CSV_COLUMNS = [
   "order_number",
   "handed_over_at",
   "courier_name",

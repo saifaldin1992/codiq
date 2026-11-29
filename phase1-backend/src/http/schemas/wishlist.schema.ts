@@ -22,4 +22,3 @@ export const wishlistItemSchema = z.object({
   // Saving something is not consent to be mailed about it — see the service.
   notifyOnRestock: z.boolean().optional(),
 });
-export type WishlistItemInput = z.infer<typeof wishlistItemSchema>;

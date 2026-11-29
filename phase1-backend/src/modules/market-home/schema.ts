@@ -1,13 +1,8 @@
 /** zod shapes for the owner's market content: banners, collections, malls, the front page and the category tree. */
 import { z } from "zod";
 
-export const BANNER_PLACEMENTS = [
-  "home_hero",
-  "home_strip",
-  "categories_top",
-  "search_top",
-] as const;
-export const LINK_KINDS = [
+const BANNER_PLACEMENTS = ["home_hero", "home_strip", "categories_top", "search_top"] as const;
+const LINK_KINDS = [
   "none",
   "store",
   "product",
@@ -17,7 +12,7 @@ export const LINK_KINDS = [
   "section",
   "search",
 ] as const;
-export const SECTION_KEYS = [
+const SECTION_KEYS = [
   "discounts",
   "half-price",
   "new",
@@ -26,16 +21,6 @@ export const SECTION_KEYS = [
   "sells-fast",
   "preorders",
   "top-rated",
-] as const;
-export const HOME_SECTION_KINDS = [
-  "banners",
-  "categories",
-  "products",
-  "stores",
-  "collections",
-  "malls",
-  "recently_viewed",
-  "for_you",
 ] as const;
 
 const slug = z

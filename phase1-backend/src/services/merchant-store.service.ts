@@ -7,7 +7,7 @@ import { createStoreFoundation } from "./store-bootstrap.service.js";
 
 const STORE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
 
-export type MerchantStoreSummary = {
+type MerchantStoreSummary = {
   id: string;
   name: string;
   slug: string;
@@ -146,8 +146,6 @@ export async function renameMerchantStore(
 }
 
 // ---------- MD-1: «وضع الإجازة» (temporary closed-for-orders switch) ----------
-
-export const VACATION_MESSAGE_MAX_LENGTH = 500;
 
 /**
  * ق-249: the vacation SWITCH moved into the named store status (`availability.service`:

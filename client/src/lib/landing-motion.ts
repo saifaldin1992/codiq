@@ -28,7 +28,7 @@ function reducedMotionQuery(): MediaQueryList | null {
  * Imperative read for event handlers, where a hook cannot run — `scrollIntoView`
  * needs the answer at click time, not at render time.
  */
-export function prefersReducedMotionNow(): boolean {
+function prefersReducedMotionNow(): boolean {
   return reducedMotionQuery()?.matches ?? false;
 }
 

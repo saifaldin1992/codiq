@@ -22,11 +22,6 @@
  * The partner app — split by job into ./partner/*.ts (review batch 2, ت-٩).
  * This file re-exports exactly what it exported before, so no importer changes.
  */
-export { partnerConfig } from "./partner/config.js";
+"./partner/config.js";
 export { enterFromPartner, partnerLinkOf, unlinkPartner } from "./partner/sign-in.js";
-export {
-  LINK_TTL_MS,
-  createPaymentLink,
-  paymentLinkStatus,
-  completePaymentLink,
-} from "./partner/links.js";
+export { createPaymentLink, paymentLinkStatus, completePaymentLink } from "./partner/links.js";

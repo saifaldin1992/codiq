@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 2438,
+  "longLines": 2435,
   "oversizeFiles": 100,
   "longFunctions": 434
  },
@@ -543,7 +543,7 @@
   },
   "phase1-backend/src/modules/market-stores/directory.service.ts": {
    "longLines": 16,
-   "oversize": 80,
+   "oversize": 79,
    "longFunctions": 1
   },
   "phase1-backend/src/modules/market-stores/index.ts": {
@@ -1067,7 +1067,7 @@
    "longFunctions": 0
   },
   "client/src/App.tsx": {
-   "longLines": 4,
+   "longLines": 3,
    "oversize": 0,
    "longFunctions": 1
   },
@@ -1108,7 +1108,7 @@
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
    "longLines": 13,
-   "oversize": 392,
+   "oversize": 386,
    "longFunctions": 3
   },
   "client/src/components/DeliveryCenter.tsx": {
@@ -1656,11 +1656,6 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/ui/card.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/components/ui/carousel.tsx": {
    "longLines": 0,
    "oversize": 0,
@@ -1721,11 +1716,6 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/lib/category-tree.ts": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
   "client/src/lib/landing-motion.ts": {
    "longLines": 1,
    "oversize": 0,
@@ -1743,7 +1733,7 @@
   },
   "client/src/lib/till-queue.ts": {
    "longLines": 1,
-   "oversize": 343,
+   "oversize": 342,
    "longFunctions": 2
   },
   "client/src/market/LocationPicker.tsx": {

@@ -36,18 +36,9 @@
  */
 /**
  * Delivery and cash on delivery — split by job into ./delivery/*.ts (review batch 4, ت-٥).
- * This file re-exports exactly what it exported before, so no importer changes.
+ * This file re-exports what its importers use (review batch 13 dropped the names nothing read).
  */
-export {
-  COURIER_NAME_MAX_LENGTH,
-  TRACKING_NUMBER_MAX_LENGTH,
-  DELIVERY_WINDOW_MAX_DAYS,
-  COURIER_SUGGESTION_DAYS,
-  parseDeliveryFields,
-  deliverySelect,
-} from "./delivery/fields.js";
-export type { DeliveryActor } from "./delivery/fields.js";
+export { parseDeliveryFields } from "./delivery/fields.js";
 export { updateOrderDelivery, listCourierNames } from "./delivery/handover.js";
-export { MANIFEST_CSV_COLUMNS, courierManifestCsv } from "./delivery/manifest.js";
+export { courierManifestCsv } from "./delivery/manifest.js";
 export { codReconciliation, markCodCollected } from "./delivery/reconciliation.js";
-export type { CourierReconciliationRow } from "./delivery/reconciliation.js";

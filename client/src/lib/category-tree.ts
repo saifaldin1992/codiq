@@ -6,7 +6,7 @@
  * header drawer) and a fourth (the breadcrumb). Written once, here, so the
  * four never disagree about what «depth 3» means.
  */
-export type TreeCategory = { id: string; name: string; parentCategoryId?: string | null };
+type TreeCategory = { id: string; name: string; parentCategoryId?: string | null };
 export type TreeNode<T extends TreeCategory> = {
   category: T;
   depth: number;
@@ -14,7 +14,7 @@ export type TreeNode<T extends TreeCategory> = {
 };
 
 /** Parent → children, orphans (a parent the list does not carry) treated as roots. */
-export function childrenByParent<T extends TreeCategory>(
+function childrenByParent<T extends TreeCategory>(
   categories: readonly T[]
 ): Map<string | null, T[]> {
   const known = new Set(categories.map((category) => category.id));
@@ -42,22 +42,6 @@ export function buildCategoryTree<T extends TreeCategory>(
       children: depth < maxDepth ? build(category.id, depth + 1) : [],
     }));
   return build(null, 1);
-}
-
-/** Depth-first flattening with the depth beside each row — what a select or an indented list wants. */
-export function flattenCategoryTree<T extends TreeCategory>(
-  categories: readonly T[],
-  maxDepth = 3
-): Array<{ category: T; depth: number }> {
-  const rows: Array<{ category: T; depth: number }> = [];
-  const walk = (nodes: TreeNode<T>[]) => {
-    for (const node of nodes) {
-      rows.push({ category: node.category, depth: node.depth });
-      walk(node.children);
-    }
-  };
-  walk(buildCategoryTree(categories, maxDepth));
-  return rows;
 }
 
 /** Root → … → the category itself; empty when the id is unknown. */

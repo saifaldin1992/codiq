@@ -17,7 +17,7 @@ import { listedStoreTenant } from "../market-stores/directory.service.js";
 import { consumeOtp, issueOtp } from "./otp.service.js";
 import type { AddressInput, ProfileInput } from "./schema.js";
 
-export const MAX_ADDRESSES = 20;
+const MAX_ADDRESSES = 20;
 
 function phoneOrThrow(raw: string): string {
   try {

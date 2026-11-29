@@ -26,7 +26,7 @@ export const bannerImageUrl = (id: string, objectKey: string | null) =>
     : null;
 
 /** Live banners of one placement, in the owner's order. Bounded: twelve per placement. */
-export async function liveBanners(placement: string, now = new Date()) {
+async function liveBanners(placement: string, now = new Date()) {
   const rows = await prisma.marketBanner.findMany({
     where: { placement, ...live(now) },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
@@ -52,7 +52,7 @@ export async function liveBanners(placement: string, now = new Date()) {
 }
 
 /** Live collections and discount events, for the front page's shelf. Bounded: twenty. */
-export async function liveCollections(now = new Date()) {
+async function liveCollections(now = new Date()) {
   const rows = await prisma.marketCollection.findMany({
     where: live(now),
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
@@ -79,7 +79,7 @@ export async function liveCollections(now = new Date()) {
 }
 
 /** Active malls with the logos of their first listed stores. Bounded: twenty malls, four logos each. */
-export async function activeMalls() {
+async function activeMalls() {
   const malls = await prisma.marketMall.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -110,15 +110,13 @@ export async function activeMalls() {
       name: mall.name,
       description: mall.description,
       stores: stores[0]?.n ?? 0,
-      logos: stores
-        .slice(0, 4)
-        .map((row) => ({
-          slug: row.slug,
-          name: row.name,
-          logoUrl: row.logo_object_key
-            ? `/api/store/${encodeURIComponent(row.slug)}/logo?v=${encodeURIComponent(versionOf(row.logo_object_key))}`
-            : null,
-        })),
+      logos: stores.slice(0, 4).map((row) => ({
+        slug: row.slug,
+        name: row.name,
+        logoUrl: row.logo_object_key
+          ? `/api/store/${encodeURIComponent(row.slug)}/logo?v=${encodeURIComponent(versionOf(row.logo_object_key))}`
+          : null,
+      })),
     };
   });
 }

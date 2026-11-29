@@ -41,13 +41,13 @@ import { StoresManager } from "@/components/StoresManager";
 import { SubscriptionPanel } from "@/components/SubscriptionPanel";
 import { TrashBin } from "@/components/TrashBin";
 
-export type MerchantScreenContext = {
+type MerchantScreenContext = {
   storeSlug: string | undefined;
   navigate: (path: string) => void;
 };
-export type MerchantScreen = (context: MerchantScreenContext) => ReactNode;
+type MerchantScreen = (context: MerchantScreenContext) => ReactNode;
 
-export const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
+const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/storefront": ({ storeSlug }) => (
     <StorefrontSettingsPanel storeSlug={storeSlug} />
   ),

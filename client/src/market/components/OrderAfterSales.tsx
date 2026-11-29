@@ -32,7 +32,7 @@ export type AfterSales = {
   } | null;
 };
 type Reason = { code: string; label: string };
-export type AfterSalesOptions = {
+type AfterSalesOptions = {
   cancelReasons: Reason[];
   returnReasons: Reason[];
   ratingTags: Reason[];
@@ -41,7 +41,7 @@ export type AfterSalesOptions = {
 };
 
 let optionsRequest: Promise<AfterSalesOptions> | null = null;
-export function loadAfterSalesOptions() {
+function loadAfterSalesOptions() {
   optionsRequest ??= accountCall<AfterSalesOptions>("/api/market/after-sales/options").catch(
     (error) => {
       optionsRequest = null;

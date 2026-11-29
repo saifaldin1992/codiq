@@ -28,7 +28,7 @@ import type { AuditAction, AuditEntityType } from "./constants.js";
 
 export type AuditActor = StoreActor | { kind: "platform_owner"; id: string } | { kind: "system" };
 
-export interface RecordAuditEventInput {
+interface RecordAuditEventInput {
   storeId: string;
   entityType: AuditEntityType;
   entityId: string;
@@ -44,7 +44,7 @@ export interface RecordAuditEventInput {
  * three identity tables plus `system` (the purge worker), which has no id at
  * all — the `store_audit_events_actor_pair` CHECK enforces exactly that pairing.
  */
-export async function actorLabelFor(
+async function actorLabelFor(
   client: Prisma.TransactionClient | typeof prisma,
   actor: AuditActor
 ): Promise<string> {
@@ -93,7 +93,7 @@ export async function recordAuditEvent(
   return event.id;
 }
 
-export interface AuditEventView {
+interface AuditEventView {
   id: string;
   entityType: string;
   entityId: string;

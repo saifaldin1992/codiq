@@ -28,9 +28,9 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
 
-export type PaymentMethodKind = "cod" | "manual_transfer" | "gateway";
+type PaymentMethodKind = "cod" | "manual_transfer" | "gateway";
 
-export interface PaymentMethodDefinition {
+interface PaymentMethodDefinition {
   code: string;
   displayName: string;
   kind: PaymentMethodKind;
@@ -43,7 +43,7 @@ export interface PaymentMethodDefinition {
 // Owner decision 2026-11-22 (review batch 4): the platform does not take wallet transfers. The
 // three stay in the catalogue — old orders still name them — but none can be switched on, and
 // `enabledPaymentMethods` (storefront and checkout) offers only what is available.
-export const PAYMENT_METHOD_CATALOG: readonly PaymentMethodDefinition[] = [
+const PAYMENT_METHOD_CATALOG: readonly PaymentMethodDefinition[] = [
   {
     code: "cod",
     displayName: "الدفع عند الاستلام",
@@ -94,13 +94,13 @@ export const PAYMENT_METHOD_CATALOG: readonly PaymentMethodDefinition[] = [
 ];
 
 /** What a manual transfer needs the shopper to know. */
-export interface TransferConfiguration {
+interface TransferConfiguration {
   walletNumber?: string;
   holderName?: string;
   instructions?: string;
 }
 
-export interface PaymentMethodView extends PaymentMethodDefinition {
+interface PaymentMethodView extends PaymentMethodDefinition {
   enabled: boolean;
   walletNumber: string | null;
   holderName: string | null;
@@ -265,17 +265,18 @@ export async function enabledPaymentMethods(
   });
 }
 
-/** At checkout: the method he picked, if the store takes it — `undefined` means cash, as it always has. */
 /**
  * Marketplace M13a: the market's own online methods. Not a store's switch — the
  * platform collects them through its providers — so only the market's checkout
  * may name them (`market` below); a storefront request naming one is refused.
  */
-export const MARKET_PAYMENT_METHODS = {
+const MARKET_PAYMENT_METHODS = {
   market_card: { code: "market_card", displayName: "بطاقة إلكترونيّة", kind: "gateway" },
   market_instalments: { code: "market_instalments", displayName: "أقساط", kind: "gateway" },
   market_partner: { code: "market_partner", displayName: "التطبيق الشريك", kind: "gateway" },
 } as const;
+
+/** At checkout: the method he picked, if the store takes it — `undefined` means cash, as it always has. */
 
 export async function paymentMethodForCheckout(
   client: Prisma.TransactionClient | typeof prisma,

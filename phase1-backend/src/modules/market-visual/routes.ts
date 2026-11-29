@@ -31,7 +31,7 @@ import { imageCommitListeners } from "../../services/product-catalog.service.js"
 import { imageIndexRunSchema } from "./schema.js";
 
 /** The same number as http/errors.ts names in its «too large» message. */
-export const SEARCH_PHOTO_MAX_BYTES = 8 * 1024 * 1024;
+const SEARCH_PHOTO_MAX_BYTES = 8 * 1024 * 1024;
 const photoUpload = multer({
   storage: multer.memoryStorage(),
   limits: uploadLimits({ fileSize: SEARCH_PHOTO_MAX_BYTES, files: 1 }),

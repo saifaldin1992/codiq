@@ -27,7 +27,6 @@ export const reviewUpsertSchema = z.object({
     .optional()
     .transform((value) => (value ? value : undefined)),
 });
-export type ReviewUpsert = z.infer<typeof reviewUpsertSchema>;
 
 export const reviewHiddenSchema = z
   .object({
@@ -41,4 +40,3 @@ export const reviewHiddenSchema = z
     path: ["reason"],
     message: "إخفاء مراجعة يحتاج سبباً مكتوباً — يُسجَّل ويطّلع عليه المالك.",
   });
-export type ReviewHidden = z.infer<typeof reviewHiddenSchema>;

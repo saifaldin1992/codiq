@@ -58,15 +58,15 @@ import { maskPhoneToLastFour } from "../logging/redact.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { inSearchOrder, mergeSearchPages, searchEngine, type SearchPage } from "./search/index.js";
 
-export const SEARCH_MIN_QUERY_LENGTH = 2;
+const SEARCH_MIN_QUERY_LENGTH = 2;
 const SEARCH_MAX_QUERY_LENGTH = 120;
 const SEARCH_LIMIT_PER_KIND = 5;
 
-export const SEARCH_SCOPES = ["products", "orders", "customers"] as const;
-export type SearchScope = (typeof SEARCH_SCOPES)[number];
+const SEARCH_SCOPES = ["products", "orders", "customers"] as const;
+type SearchScope = (typeof SEARCH_SCOPES)[number];
 
 /** The single permission that authorizes each section of the payload. */
-export const SEARCH_SCOPE_PERMISSIONS: Record<SearchScope, PermissionCode> = {
+const SEARCH_SCOPE_PERMISSIONS: Record<SearchScope, PermissionCode> = {
   products: "catalog.products.view",
   orders: "orders.view",
   customers: "customers.view",
@@ -81,7 +81,7 @@ export function authorizedSearchScopes(permissions: ReadonlySet<PermissionCode>)
   return SEARCH_SCOPES.filter((scope) => permissions.has(SEARCH_SCOPE_PERMISSIONS[scope]));
 }
 
-export function searchQuery(value: unknown): string {
+function searchQuery(value: unknown): string {
   if (typeof value !== "string")
     throw new HttpError(422, "INVALID_SEARCH_QUERY", `أدخل حرفين على الأقل للبحث.`);
   const trimmed = value.trim();
@@ -97,21 +97,6 @@ export function searchQuery(value: unknown): string {
 }
 
 /**
- * Prisma does NOT escape LIKE metacharacters inside `contains`, so a raw `%` or
- * `_` in the merchant's own query would act as a wildcard: `%%` would match the
- * whole store and «خصم 50%» would behave as a prefix search. This is not SQL
- * injection (no raw SQL exists here) — it is simply the wrong answer.
- *
- * PG-6: the search path no longer needs this, because `codiq_like_escape`
- * escapes the needle INSIDE the database, after normalization, where it can
- * never be forgotten. It stays exported for the Prisma `contains` filters that
- * are not search (and as the specification its SQL twin mirrors).
- */
-export function escapeLikeNeedle(value: string): string {
-  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
-}
-
-/**
  * Digits-only view of the query — but ONLY when the query actually looks like a
  * phone number. Stripping non-digits from *any* query made every two-digit run
  * inside ordinary text a phone probe: `AB-0001` used to surface the customer
@@ -124,7 +109,7 @@ export function escapeLikeNeedle(value: string): string {
  * everywhere is the point, and re-implementing it is how the bug comes back.
  */
 const PHONE_SHAPED_QUERY = /^\+?[0-9][0-9\s().-]*$/;
-export const PHONE_MIN_DIGITS = 4;
+const PHONE_MIN_DIGITS = 4;
 
 export function phoneNeedle(query: string): string | null {
   if (!PHONE_SHAPED_QUERY.test(query)) return null;
@@ -161,9 +146,8 @@ export function phoneNeedle(query: string): string | null {
  * two implementations of «what a masked phone looks like» would drift — with
  * the drift landing as a full customer phone number on stdout.
  */
-export { maskPhoneToLastFour };
 
-export interface StoreSearchResults {
+interface StoreSearchResults {
   query: string;
   /** Exactly the sections present in this payload — the authorized ones. */
   scopes: SearchScope[];

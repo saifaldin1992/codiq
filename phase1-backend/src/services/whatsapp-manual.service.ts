@@ -30,12 +30,8 @@ import { prisma } from "../db/prisma.js";
 import { publicUrl } from "../notifications/messaging-compliance.service.js";
 import { cashToCollectIqd } from "./delivery/fields.js";
 
-export const WHATSAPP_TEMPLATE_KEYS = [
-  "orderCreated",
-  "courierDispatched",
-  "orderCompleted",
-] as const;
-export type WhatsappTemplateKey = (typeof WHATSAPP_TEMPLATE_KEYS)[number];
+const WHATSAPP_TEMPLATE_KEYS = ["orderCreated", "courierDispatched", "orderCompleted"] as const;
+type WhatsappTemplateKey = (typeof WHATSAPP_TEMPLATE_KEYS)[number];
 
 /** camelCase in JSON/API ↔ snake_case in the DB CHECK, mapped here like the rest of the house. */
 const TEMPLATE_DB_KEYS: Record<WhatsappTemplateKey, string> = {
@@ -47,7 +43,7 @@ const TEMPLATE_KEY_FROM_DB = Object.fromEntries(
   Object.entries(TEMPLATE_DB_KEYS).map(([camel, snake]) => [snake, camel])
 ) as Record<string, WhatsappTemplateKey>;
 
-export const WHATSAPP_TEMPLATE_LABELS: Record<WhatsappTemplateKey, string> = {
+const WHATSAPP_TEMPLATE_LABELS: Record<WhatsappTemplateKey, string> = {
   orderCreated: "تأكيد استلام الطلب",
   courierDispatched: "المندوب في الطريق",
   orderCompleted: "شكر بعد التسليم",
@@ -75,7 +71,7 @@ const TEMPLATE_VARIABLES = [
   "رابط_التتبع",
 ] as const;
 
-export const WHATSAPP_TEMPLATE_MAX_LENGTH = 1000;
+const WHATSAPP_TEMPLATE_MAX_LENGTH = 1000;
 
 const money = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 0 });
 
@@ -157,7 +153,7 @@ type RenderContext = {
  * two-secret page — and when no public base URL is configured, the WHOLE line
  * holding the token is dropped rather than shipping a relative path.
  */
-export function renderWhatsappTemplate(template: string, context: RenderContext): string {
+function renderWhatsappTemplate(template: string, context: RenderContext): string {
   const trackingUrl = publicUrl(`/store/${encodeURIComponent(context.storeSlug)}/track`);
   const substitutions: Record<string, string> = {
     اسم_الزبون: context.customerName,

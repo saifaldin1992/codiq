@@ -38,7 +38,7 @@ import {
 } from "./storefront.service.js";
 import { guestCheckoutAllowed } from "./storefront-config.service.js";
 
-export interface GuestIdentityInput {
+interface GuestIdentityInput {
   fullName?: unknown;
   phone?: unknown;
   email?: unknown;
@@ -52,7 +52,7 @@ const GUEST_SELECT = {
   phoneNormalized: true,
   isGuest: true,
 } as const;
-export type GuestCustomer = Prisma.CustomerGetPayload<{ select: typeof GUEST_SELECT }>;
+type GuestCustomer = Prisma.CustomerGetPayload<{ select: typeof GUEST_SELECT }>;
 
 /**
  * The shadow row for this phone at this store: reused when it is a guest's,
@@ -159,7 +159,7 @@ export async function guestCustomerFor(
   }
 }
 
-export interface GuestCheckoutInput {
+interface GuestCheckoutInput {
   idempotencyKey?: unknown;
   cartVersion?: unknown;
   address?: unknown;

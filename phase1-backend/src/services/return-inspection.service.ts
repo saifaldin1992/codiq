@@ -38,7 +38,7 @@ import {
 } from "./list-page.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
 
-export const RETURN_INSPECTION_NOTE_MAX = 500;
+const RETURN_INSPECTION_NOTE_MAX = 500;
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
 const RETURN_INSPECTIONS_KIND = "merchant.inventory.returns";

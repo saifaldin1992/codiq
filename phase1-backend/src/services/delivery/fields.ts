@@ -4,12 +4,12 @@
  */
 import { HttpError } from "../../auth/auth.errors.js";
 
-export const COURIER_NAME_MAX_LENGTH = 120;
+const COURIER_NAME_MAX_LENGTH = 120;
 
-export const TRACKING_NUMBER_MAX_LENGTH = 120;
+const TRACKING_NUMBER_MAX_LENGTH = 120;
 
 /** A reconciliation or manifest window may span at most this many days — a report, not a list. */
-export const DELIVERY_WINDOW_MAX_DAYS = 62;
+const DELIVERY_WINDOW_MAX_DAYS = 62;
 
 /** Suggested courier names come from the store's own recent handovers. */
 export const COURIER_SUGGESTION_DAYS = 90;
@@ -17,8 +17,6 @@ export const COURIER_SUGGESTION_DAYS = 90;
 export const MANIFEST_PAGE_SIZE = 200;
 
 export const COD_COLLECT_BATCH_LIMIT = 200;
-
-export type DeliveryActor = { kind: "merchant" | "staff"; id: string };
 
 /** Optional text, trimmed; empty means «clear it». */
 function optionalDeliveryText(

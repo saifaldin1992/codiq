@@ -12,6 +12,6 @@
  * The market cart — split by job into ./cart/*.ts (review batch 2, ت-١٥).
  * This file re-exports exactly what it exported before, so no importer changes.
  */
-export { MAX_LINE_QUANTITY } from "./cart/rules.js";
+"./cart/rules.js";
 export { addCartLine, updateCartLine, removeCartLine, clearCart } from "./cart/lines.js";
 export { marketCartView, repriceMarketLines, acceptCartPrices } from "./cart/view.js";

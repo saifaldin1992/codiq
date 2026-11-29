@@ -1,7 +1,7 @@
 /** zod shapes for the market catalog: the product list's query, and what the merchant edits. */
 import { z } from "zod";
 
-export const MARKET_PRODUCT_SORTS = [
+const MARKET_PRODUCT_SORTS = [
   "relevance",
   "recommended",
   "newest",
@@ -13,8 +13,8 @@ export const MARKET_PRODUCT_SORTS = [
   "discount",
 ] as const;
 export type MarketProductSort = (typeof MARKET_PRODUCT_SORTS)[number];
-export const SALES_PERIODS = ["day", "week", "month", "quarter"] as const;
-export const PRODUCT_TAGS = [
+const SALES_PERIODS = ["day", "week", "month", "quarter"] as const;
+const PRODUCT_TAGS = [
   "original",
   "imported",
   "warranty",
@@ -23,7 +23,7 @@ export const PRODUCT_TAGS = [
   "free_delivery",
   "free_returns",
 ] as const;
-export const PRODUCT_CONDITIONS = ["new", "used", "refurbished"] as const;
+const PRODUCT_CONDITIONS = ["new", "used", "refurbished"] as const;
 
 const uuidList = (max: number) =>
   z

@@ -512,8 +512,9 @@ restoreSink();
   );
   assert.ok(
     /import \{ maskPhoneToLastFour \} from "\.\.\/logging\/redact\.js";/.test(source) &&
-      /export \{ maskPhoneToLastFour \};/.test(source),
-    "merchant-search.service.ts must re-export the masker from logging/redact.ts, never own a second copy"
+      !/function maskPhoneToLastFour/.test(source),
+    // Review batch 13: the re-export had no importer and was dropped; the rule is the import.
+    "merchant-search.service.ts must take the masker from logging/redact.ts, never own a second copy"
   );
   assert.equal(
     /export function maskPhoneToLastFour/.test(source),

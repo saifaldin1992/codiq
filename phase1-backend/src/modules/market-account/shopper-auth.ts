@@ -13,7 +13,7 @@ import { touchSession } from "../../services/session.service.js";
 import { config } from "../../config.js";
 
 /** `__Host-` wherever cookies are Secure: bound to this exact host and path, never set by a subdomain. */
-export const SHOPPER_COOKIE = config.cookieSecure
+const SHOPPER_COOKIE = config.cookieSecure
   ? "__Host-codiq_shopper_session"
   : "codiq_shopper_session";
 

@@ -26,13 +26,13 @@ import type { SessionClaims } from "../auth/identity.js";
 import type { IdentityKind } from "../auth/redirects.js";
 
 /** A header is client-controlled; the column caps at 300 and so does this. */
-export function userAgentOf(request: Request): string | null {
+function userAgentOf(request: Request): string | null {
   const raw = request.header("user-agent");
   if (typeof raw !== "string" || !raw.trim()) return null;
   return raw.trim().slice(0, 300);
 }
 
-export interface SessionView {
+interface SessionView {
   id: string;
   device: string | null;
   createdAt: Date;
@@ -103,9 +103,7 @@ export async function listSessions(
   const { model } = tableFor(claims.identityKind);
   const rows = await (
     model as {
-      findMany: (
-        args: unknown
-      ) => Promise<
+      findMany: (args: unknown) => Promise<
         Array<{
           id: string;
           userAgent: string | null;

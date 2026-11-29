@@ -28,13 +28,13 @@ export type CartLine = {
     | "insufficient_stock"
     | "price_changed";
 };
-export type CartStore = {
+type CartStore = {
   store: { slug: string; name: string; logoUrl: string | null; pickupEnabled: boolean };
   lines: CartLine[];
   subtotalIqd: number;
   ready: boolean;
 };
-export type MarketCart = { version: number; count: number; stores: CartStore[] };
+type MarketCart = { version: number; count: number; stores: CartStore[] };
 
 let cart: MarketCart | null = null;
 const listeners = new Set<(next: MarketCart | null) => void>();

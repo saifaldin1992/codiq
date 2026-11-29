@@ -40,7 +40,7 @@ export type NavEntry = {
   status: NavEntryStatus;
   capability?: string;
 };
-export type NavGroup = { id: string; label: string; icon: LucideIcon; entries: NavEntry[] };
+type NavGroup = { id: string; label: string; icon: LucideIcon; entries: NavEntry[] };
 
 /** Mirrors PERMISSION_CODES in phase1-backend/src/auth/staff-permissions.ts (the server source of truth). */
 export type StorePermissionCode =
@@ -600,7 +600,7 @@ export type StaffNavEntry = {
   path?: (storeSlug: string) => string;
 };
 
-export const staffNavEntries: StaffNavEntry[] = [
+const staffNavEntries: StaffNavEntry[] = [
   {
     id: "home",
     label: "الرئيسية",

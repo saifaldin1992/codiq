@@ -21,9 +21,9 @@ import { prisma } from "../db/prisma.js";
 import { cashToCollectIqd } from "./delivery/fields.js";
 
 /** A print run is a physical act; this bounds it before the browser does. */
-export const PRINT_BATCH_LIMIT = 50;
+const PRINT_BATCH_LIMIT = 50;
 
-export interface PrintLine {
+interface PrintLine {
   key: string;
   productName: string;
   variantName: string | null;

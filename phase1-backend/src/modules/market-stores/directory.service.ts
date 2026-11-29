@@ -143,8 +143,6 @@ function cardOf(row: DirectoryRow, now: Date) {
   };
 }
 
-export type MarketStoreCard = ReturnType<typeof cardOf>;
-
 const SELECT_CARD = Prisma.sql`
   st.id, st.merchant_id, st.slug, st.name, st.business_type, st.logo_object_key, st.cover_object_key,
   st.governorate_key, st.district_id, d.name_ar AS district_name, st.latitude, st.longitude, st.pickup_enabled,
@@ -431,7 +429,7 @@ export async function marketStoresInBox(box: {
 }
 
 const ROUTE_STORE_LIMIT = 50;
-export const ROUTE_MAX_KM = 200;
+const ROUTE_MAX_KM = 200;
 const KM_PER_DEGREE = (6371 * Math.PI) / 180;
 
 /**

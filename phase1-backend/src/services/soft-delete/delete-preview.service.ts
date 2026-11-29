@@ -21,7 +21,7 @@ import { prisma } from "../../db/prisma.js";
 import { NON_CONSUMING_STATUSES } from "../analytics.service.js";
 import { LIVE, TRASH_RETENTION_DAYS, type TrashEntityType } from "./constants.js";
 
-export interface DeletePreview {
+interface DeletePreview {
   entityType: TrashEntityType;
   id: string;
   label: string;

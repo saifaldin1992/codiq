@@ -125,8 +125,8 @@ assert.deepEqual(
 const storeNav = read("client/src/config/navigation.ts");
 const storeShell = read("client/src/pages/StaffDashboard.tsx");
 const storeBlock = storeNav.slice(
-  storeNav.indexOf("export const staffNavEntries"),
-  storeNav.indexOf("];", storeNav.indexOf("export const staffNavEntries"))
+  storeNav.indexOf("const staffNavEntries"),
+  storeNav.indexOf("];", storeNav.indexOf("const staffNavEntries"))
 );
 const storeEntries = Array.from(
   storeBlock.matchAll(/\{\s*id:\s*"([^"]+)".*?segment:\s*"([^"]*)"/gs),

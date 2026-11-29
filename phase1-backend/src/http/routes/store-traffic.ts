@@ -47,7 +47,7 @@ function limitVisitBeacon(storeSlug: string, ip: string) {
   if (count > VISIT_LIMIT)
     throw new HttpError(429, "RATE_LIMITED", "Too many requests. Please try again later.");
 }
-export function visitCookieName(storeSlug: string) {
+function visitCookieName(storeSlug: string) {
   return `codiq_visit_${storeSlug}`;
 }
 

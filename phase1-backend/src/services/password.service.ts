@@ -64,7 +64,7 @@ function delegate(client: unknown, name: string): Delegate {
   return (client as Record<string, Delegate>)[name]!;
 }
 
-export interface PasswordChangeResult {
+interface PasswordChangeResult {
   /** How many other sessions were ended. Shown so he sees the protection happen. */
   otherSessionsEnded: number;
 }

@@ -12,7 +12,7 @@ import { logger } from "../../../logging/logger.js";
 import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
 import { requirePartner, hashToken, signatureOk } from "./config.js";
 
-export const LINK_TTL_MS = 15 * 60 * 1000;
+const LINK_TTL_MS = 15 * 60 * 1000;
 
 // ── F10: payment links ───────────────────────────────────────────────────────
 

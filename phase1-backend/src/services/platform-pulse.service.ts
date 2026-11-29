@@ -29,7 +29,7 @@ import { encodeListCursor, pageOf, parseListLimit, readListCursor } from "./list
 /** Orders that consumed nothing are not sales, here as everywhere else. */
 const NON_CONSUMING = ["cancelled", "rejected"];
 
-export interface PlatformPulse {
+interface PlatformPulse {
   windowDays: number;
   definitions: { active: string; stalled: string; neverSold: string };
   active: number;

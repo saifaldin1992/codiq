@@ -142,7 +142,6 @@ function cardOf(row: Row) {
     createdAt: row.created_at,
   };
 }
-export type MarketProductCard = ReturnType<typeof cardOf>;
 
 const BASE_FROM = Prisma.sql`
   FROM products p

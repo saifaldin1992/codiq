@@ -28,7 +28,7 @@ import { listMarketProducts } from "../market-catalog/products.service.js";
 import type { MarketProductQuery } from "../market-catalog/schema.js";
 
 /** Below this, «looks like» is a stretch — the calibration in tests/image-embedding.unit.mjs puts other products under 0.65. */
-export const SIMILARITY_FLOOR = 0.7;
+const SIMILARITY_FLOOR = 0.7;
 const SEARCH_LIMIT = 40;
 const LOOK_ALIKE_LIMIT = 12;
 

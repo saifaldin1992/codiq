@@ -23,21 +23,21 @@
  */
 import { prisma } from "../db/prisma.js";
 
-export type OnboardingStepKey =
+type OnboardingStepKey =
   | "first_product"
   | "product_image"
   | "delivery_enabled"
   | "order_preview"
   | "store_published";
 
-export interface OnboardingStep {
+interface OnboardingStep {
   key: OnboardingStepKey;
   done: boolean;
   /** Where the merchant goes to finish it. */
   href: string | null;
 }
 
-export interface MerchantOnboarding {
+interface MerchantOnboarding {
   visible: boolean;
   completedCount: number;
   totalCount: number;

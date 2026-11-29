@@ -17,7 +17,7 @@ export type MarketLocation = {
 const STORAGE_KEY = "codiq.market.location";
 const CHANGE_EVENT = "codiq:market-location";
 
-export function readMarketLocation(): MarketLocation | null {
+function readMarketLocation(): MarketLocation | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;

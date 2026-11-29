@@ -191,13 +191,30 @@ const unreachedFiles = [...all]
   .filter((file) => !reached.has(file) && !/\/tests\//.test(file))
   .sort();
 
+/**
+ * Exports kept with nothing importing them, each for a reason written here (review batch 13). A
+ * name leaves this list when something imports it, or when its reason no longer holds.
+ */
+const KEPT = new Map([
+  [
+    "phase1-backend/src/services/notification-settings.service.ts#notificationApiKey",
+    "the only sanctioned read of the SMS provider key (sealed at rest, D-40); the provider " +
+      "is not contracted yet (BACKLOG), and its integration must call this, not the column",
+  ],
+  [
+    "phase1-backend/src/services/notification-settings.service.ts#setNotificationApiKey",
+    "the only sanctioned write of that key — it seals it; same reason",
+  ],
+]);
+
 const unusedExports = [];
 for (const [file, names] of exportsOf) {
   if (entries.has(file) || !reached.has(file)) continue;
   const usedHere = used.get(file) ?? new Set();
   if (usedHere.has("*")) continue;
   for (const name of names)
-    if (name !== "*" && !usedHere.has(name)) unusedExports.push(`${file}#${name}`);
+    if (name !== "*" && !usedHere.has(name) && !KEPT.has(`${file}#${name}`))
+      unusedExports.push(`${file}#${name}`);
 }
 unusedExports.sort();
 

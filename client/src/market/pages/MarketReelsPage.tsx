@@ -23,7 +23,7 @@ import { iqd, type MarketProductCard } from "../market-products";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
 
-export type MarketReel = {
+type MarketReel = {
   id: string;
   caption: string | null;
   videoUrl: string;

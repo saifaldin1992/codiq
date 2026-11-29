@@ -102,7 +102,6 @@ export const createCouponSchema = z.object({
   endsAt: optionalCouponDate,
   isActive: couponActive,
 });
-export type CreateCouponInput = z.infer<typeof createCouponSchema>;
 
 /**
  * Every field optional — a PATCH says what changes and stays silent about the
@@ -123,7 +122,6 @@ export const updateCouponSchema = z.object({
   endsAt: optionalCouponDate,
   isActive: couponActive,
 });
-export type UpdateCouponInput = z.infer<typeof updateCouponSchema>;
 
 /**
  * PG-2 restore. The body carries at most a replacement code, for the case where

@@ -1,7 +1,7 @@
 /** zod shapes for the market-stores module: the directory's query, the merchant's profile, the owner's decisions. */
 import { z } from "zod";
 
-export const MARKET_STORE_SORTS = [
+const MARKET_STORE_SORTS = [
   "recommended",
   "rating",
   "response",

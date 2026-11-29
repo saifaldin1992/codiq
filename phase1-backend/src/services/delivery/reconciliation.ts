@@ -13,7 +13,7 @@ import {
   cashToCollectIqd,
 } from "./fields.js";
 
-export interface CourierReconciliationRow {
+interface CourierReconciliationRow {
   courierName: string;
   handedOver: number;
   delivered: number;

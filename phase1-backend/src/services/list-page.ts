@@ -51,7 +51,7 @@ import { UUID_PATTERN } from "./keyset-cursor.js";
 
 /** The window every list shares. `limit` is REJECTED outside it, never clamped. */
 export const LIST_LIMIT_DEFAULT = 25;
-export const LIST_LIMIT_MAX = 100;
+const LIST_LIMIT_MAX = 100;
 
 /**
  * A decoded cursor: the ordering column's value as it was serialised, plus the

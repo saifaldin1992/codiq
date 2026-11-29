@@ -25,7 +25,7 @@ import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { analyticsSummary, topProducts } from "./analytics.service.js";
 
-export interface MonthlyReport {
+interface MonthlyReport {
   store: { slug: string; name: string };
   month: { key: string; from: Date; to: Date };
   previous: { key: string; from: Date; to: Date };
@@ -69,10 +69,7 @@ function change(value: number, previous: number): Change {
  * `2026-08` → the UTC month it names. Rejected rather than defaulted: a report
  * headed «آب» that quietly shows July is worse than an error.
  */
-export function parseMonthKey(
-  raw: unknown,
-  now = new Date()
-): { key: string; from: Date; to: Date } {
+function parseMonthKey(raw: unknown, now = new Date()): { key: string; from: Date; to: Date } {
   // Review batch 4 (owner decision): the month is Baghdad's — the default is the month it is in
   // Baghdad now, and the bounds below are Baghdad's midnights, like every day on his screens.
   const text = typeof raw === "string" && raw ? raw : baghdadDay(now).slice(0, 7);

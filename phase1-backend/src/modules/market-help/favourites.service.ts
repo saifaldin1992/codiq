@@ -17,7 +17,7 @@ import type { MarketProductQuery } from "../market-catalog/schema.js";
 import { marketStoreCardsByIds } from "../market-stores/directory.service.js";
 
 /** A shopper may keep this many of each. Past it he is asked to remove some — no silent drop. */
-export const FAVOURITES_CAP = 500;
+const FAVOURITES_CAP = 500;
 const PAGE_MAX = 24;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

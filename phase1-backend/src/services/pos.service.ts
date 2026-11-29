@@ -166,7 +166,7 @@ interface TicketLineInput {
   unitPriceIqd: number;
 }
 
-export interface PosTicketInput {
+interface PosTicketInput {
   deviceId: unknown;
   ticketId: unknown;
   lines: TicketLineInput[];

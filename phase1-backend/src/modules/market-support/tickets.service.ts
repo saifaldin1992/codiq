@@ -36,8 +36,8 @@ export const TICKET_TYPES = [
   { code: "payment", label: "مشكلة في الدفع أو المبلغ" },
   { code: "other", label: "مشكلة أخرى" },
 ] as const;
-export type TicketType = (typeof TICKET_TYPES)[number]["code"];
-export type TicketStatus = "open" | "in_progress" | "awaiting_customer" | "resolved" | "closed";
+type TicketType = (typeof TICKET_TYPES)[number]["code"];
+type TicketStatus = "open" | "in_progress" | "awaiting_customer" | "resolved" | "closed";
 export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
   open: "فُتحت",
   in_progress: "قيد المعالجة",
@@ -52,7 +52,7 @@ export const TICKET_WINDOW_HOURS = 24;
 export const TICKET_ATTACHMENTS_PER_SIDE = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type SupportActor = { kind: "merchant" | "staff" | "platform"; id: string };
+type SupportActor = { kind: "merchant" | "staff" | "platform"; id: string };
 type Scope = { shopperId: string } | { storeId: string } | { platform: true };
 
 function scopeWhere(scope: Scope) {

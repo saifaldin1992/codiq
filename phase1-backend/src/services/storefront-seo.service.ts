@@ -34,7 +34,7 @@ function escapeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-export interface StorefrontSeo {
+interface StorefrontSeo {
   title: string;
   description: string;
   canonical: string;

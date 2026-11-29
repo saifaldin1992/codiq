@@ -21,7 +21,7 @@
 import { z } from "zod";
 
 /** The three events phase 15 can notify about; `normalizePreferences` owns the defaults. */
-export const notificationPreferencesSchema = z.strictObject({
+const notificationPreferencesSchema = z.strictObject({
   orderCreated: z.boolean().optional(),
   orderStatusChanged: z.boolean().optional(),
   lowStock: z.boolean().optional(),
@@ -33,7 +33,7 @@ export const notificationPreferencesSchema = z.strictObject({
  * empty `{}` was accepted before and merges to «change nothing»; refusing it now
  * would break a client that sends the block unconditionally.
  */
-export const courierDispatchSettingsSchema = z.strictObject({
+const courierDispatchSettingsSchema = z.strictObject({
   enabled: z.boolean().optional(),
 });
 
@@ -43,7 +43,7 @@ export const courierDispatchSettingsSchema = z.strictObject({
  * authority, and this exists so the merchant reads a sentence instead of a
  * constraint violation.
  */
-export const dailyDigestSettingsSchema = z.strictObject({
+const dailyDigestSettingsSchema = z.strictObject({
   enabled: z.boolean().optional(),
   hour: z.number().int().min(0).max(23).optional(),
 });
@@ -56,5 +56,3 @@ export const notificationSettingsUpdateSchema = z.object({
   // Shape asserted downstream, deliberately: see the header.
   whatsappTemplates: z.unknown().optional(),
 });
-
-export type NotificationSettingsUpdate = z.infer<typeof notificationSettingsUpdateSchema>;

@@ -46,7 +46,7 @@ export const API_MOUNT_V1 = "/api/v1";
 export const API_MOUNT_LEGACY = "/api";
 
 /** The storefront prefix, as it appears INSIDE the app (mount path stripped). */
-export const STOREFRONT_PREFIX = "/store";
+const STOREFRONT_PREFIX = "/store";
 
 /**
  * True for the public storefront surface only.

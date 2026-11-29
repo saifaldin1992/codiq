@@ -22,14 +22,6 @@ import {
   putPrescriptionImage,
 } from "./product-image-storage.service.js";
 
-export const ORDER_PRESCRIPTION_STATUSES = [
-  "pending_upload",
-  "pending_review",
-  "approved",
-  "rejected",
-] as const;
-export type OrderPrescriptionStatus = (typeof ORDER_PRESCRIPTION_STATUSES)[number];
-
 function prescriptionMeta(row: {
   id: string;
   contentType: string;

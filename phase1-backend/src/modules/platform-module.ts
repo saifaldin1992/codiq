@@ -24,7 +24,7 @@
 import type { Express } from "express";
 import type { DomainEventBus } from "../events/domain-events.js";
 
-export type ModuleDomain =
+type ModuleDomain =
   | "identity"
   | "storefront"
   | "catalog"
