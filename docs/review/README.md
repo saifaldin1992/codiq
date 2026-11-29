@@ -19,6 +19,7 @@
 | ١٠ — مكتبة المكوّنات الجاهزة | [batch-10-report.md](batch-10-report.md) · السجلّ: [batch-10-ui-kit.md](batch-10-ui-kit.md) |
 | ١١ — قاعدة البيانات | [batch-11-report.md](batch-11-report.md) · السجلّ: [batch-11-database.md](batch-11-database.md) |
 | ١٢ — الاختبارات | [batch-12-report.md](batch-12-report.md) · السجلّ: [batch-12-tests.md](batch-12-tests.md) |
+| ١٣ — الحذف والتوحيد | [batch-13-report.md](batch-13-report.md) · السجلّ: [batch-13-cleanup.md](batch-13-cleanup.md) |
 
 خطّة المراجعة في [`docs/CODE_REVIEW_PLAN.md`](../CODE_REVIEW_PLAN.md). هنا سجلّها: **ملفّ لكلّ دفعة**
 (`batch-02-money.md` …)، وفي كلّ ملفّ سطر لكلّ ملفّ كود قُرئ. لا يُغلق ملفّ دفعة وفيه ملفّ بلا سطر.
