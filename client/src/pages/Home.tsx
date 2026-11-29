@@ -20,8 +20,9 @@
  * The page is 9 blocks (was 13): nav → hero → product-story (one sticky stage,
  * three beats) → pillars ledger → proof band (trust + payments merged) → how
  * rail → pricing → signup → footer. The FAQ, the value band, the 8-card grid
- * and HeroMotif died in the redesign (Faq.tsx/HeroMotif.tsx stay in the tree
- * for cheap restoration — an EDITORIAL cut, flagged to the owner at review).
+ * and HeroMotif died in the redesign — an EDITORIAL cut, flagged to the owner at
+ * review. Faq.tsx and HeroMotif.tsx were deleted in review batch 13 (nothing
+ * imported them); `git show a7044d9:client/src/components/landing/Faq.tsx` restores one.
  *
  * Motion is hand-rolled on IntersectionObserver/rAF — no animation dependency
  * enters the bundle — and every effect resolves to its finished state under the

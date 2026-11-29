@@ -1,17 +1,10 @@
 {
  "counts": {
-  "unreachedFiles": 6,
+  "unreachedFiles": 0,
   "unusedExports": 229,
   "unusedDependencies": 0
  },
- "unreachedFiles": [
-  "client/src/components/DashboardOverview.tsx",
-  "client/src/components/landing/Faq.tsx",
-  "client/src/components/landing/HeroMotif.tsx",
-  "client/src/const.ts",
-  "client/src/hooks/useMobile.tsx",
-  "shared/const.ts"
- ],
+ "unreachedFiles": [],
  "unusedDependencies": [],
  "unusedExports": [
   "client/src/components/DeleteConfirmSheet.tsx#CountedForms",

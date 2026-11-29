@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 2456,
+  "longLines": 2438,
   "oversizeFiles": 100,
-  "longFunctions": 436
+  "longFunctions": 434
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -557,7 +557,7 @@
    "longFunctions": 0
   },
   "phase1-backend/src/modules/market-stores/metrics.service.ts": {
-   "longLines": 15,
+   "longLines": 14,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -738,7 +738,7 @@
   },
   "phase1-backend/src/services/csv-transfer.service.ts": {
    "longLines": 4,
-   "oversize": 471,
+   "oversize": 449,
    "longFunctions": 6
   },
   "phase1-backend/src/services/csv.ts": {
@@ -1105,11 +1105,6 @@
    "longLines": 16,
    "oversize": 20,
    "longFunctions": 2
-  },
-  "client/src/components/DashboardOverview.tsx": {
-   "longLines": 5,
-   "oversize": 0,
-   "longFunctions": 1
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
    "longLines": 13,
@@ -1546,16 +1541,6 @@
    "oversize": 0,
    "longFunctions": 0
   },
-  "client/src/components/landing/Faq.tsx": {
-   "longLines": 12,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "client/src/components/landing/HeroMotif.tsx": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "client/src/components/landing/OrderRail.tsx": {
    "longLines": 2,
    "oversize": 0,
@@ -1578,7 +1563,7 @@
   },
   "client/src/components/order-workspace/list.tsx": {
    "longLines": 25,
-   "oversize": 459,
+   "oversize": 454,
    "longFunctions": 2
   },
   "client/src/components/order-workspace/market.tsx": {

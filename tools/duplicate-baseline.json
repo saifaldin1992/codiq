@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7839,
-  "blocks": 560,
-  "percent": 5.49
+  "duplicatedLines": 7831,
+  "blocks": 559,
+  "percent": 5.47
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -188,7 +188,7 @@
   "phase1-backend/tests/market-catalog.browser-acceptance.mjs": 47,
   "phase1-backend/tests/market-catalog.integration.mjs": 8,
   "phase1-backend/tests/market-help.browser-acceptance.mjs": 111,
-  "phase1-backend/tests/market-help.integration.mjs": 70,
+  "phase1-backend/tests/market-help.integration.mjs": 62,
   "phase1-backend/tests/market-home.browser-acceptance.mjs": 46,
   "phase1-backend/tests/market-map.browser-acceptance.mjs": 63,
   "phase1-backend/tests/market-orders.browser-acceptance.mjs": 117,
