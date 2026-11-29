@@ -624,7 +624,11 @@ try {
     where: { key: { notIn: marketSettingsBefore.map((row) => row.key) } },
   });
   for (const { key, value } of marketSettingsBefore)
-    await prisma.marketSetting.update({ where: { key }, data: { value } });
+    await prisma.marketSetting.upsert({
+      where: { key },
+      update: { value },
+      create: { key, value },
+    });
   server.close();
   await assertSharedStateRestored(prisma, sharedBefore, "market-help");
   await prisma.$disconnect();

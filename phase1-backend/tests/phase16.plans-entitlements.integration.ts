@@ -16,6 +16,7 @@ import { createStoreFoundation } from "../src/services/store-bootstrap.service.j
 import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.js";
 import { activePlanForMerchant } from "../src/services/entitlement.service.js";
 import { assertSharedStateRestored, sharedState } from "./helpers/shared-state.js";
+import { publishPlanVersion } from "../src/services/entitlement/plans.js";
 
 const port = 3161;
 const base = `http://127.0.0.1:${port}`;
@@ -60,6 +61,16 @@ await prisma.plan.deleteMany({ where: { code: { in: TEST_PLANS } } });
 // the owner's screen. It used to leave them edited for every suite after it.
 const sharedBefore = await sharedState(prisma);
 const seededPlans = await prisma.plan.findMany({ include: { features: true } });
+/** A plan's terms in a version's shape: what `publishPlanVersion` would write for it now. */
+function termsOf(plan: (typeof seededPlans)[number]) {
+  return {
+    monthlyPriceIqd: plan.monthlyPriceIqd,
+    commissionBps: plan.commissionBps,
+    limits: Object.fromEntries(
+      plan.features.map((feature) => [feature.featureCode, feature.limitValue])
+    ),
+  };
+}
 
 const server = createServer(createApp());
 await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
@@ -637,6 +648,24 @@ try {
         update: { limitValue: feature.limitValue },
         create: { planId: id, featureCode: feature.featureCode, limitValue: feature.limitValue },
       });
+  }
+  // The owner's edits published new versions, and a new subscription pins to the LATEST one;
+  // versions are history and cannot be deleted, so the restored terms are published again.
+  const latestBefore = new Map(
+    seededPlans.map((plan) => [plan.id, JSON.stringify(termsOf(plan))] as const)
+  );
+  for (const plan of seededPlans) {
+    const latest = await prisma.planVersion.findFirst({
+      where: { planId: plan.id },
+      orderBy: { version: "desc" },
+    });
+    const latestTerms = latest && {
+      monthlyPriceIqd: latest.monthlyPriceIqd,
+      commissionBps: latest.commissionBps,
+      limits: latest.limits,
+    };
+    if (JSON.stringify(latestTerms) !== latestBefore.get(plan.id))
+      await prisma.$transaction((tx) => publishPlanVersion(tx, plan.id));
   }
   await assertSharedStateRestored(prisma, sharedBefore, "phase 16");
   await new Promise<void>((resolve) => server.close(() => resolve()));
