@@ -175,6 +175,7 @@
     "health:test": "node --import tsx phase1-backend/tests/platform-health.integration.mjs",
     "docs:fresh": "node phase1-backend/tests/docs-freshness.guard.mjs",
     "ci:wiring": "node phase1-backend/tests/ci-wiring.guard.mjs",
+    "deps:guard": "node phase1-backend/tests/dependency-rules.guard.mjs",
     "ratelimit:key": "node --import tsx phase1-backend/tests/rate-limit-key.integration.mjs",
     "banners:test": "node --import tsx phase1-backend/tests/store-banners.integration.mjs",
     "schema:sent": "node phase1-backend/tests/schema-fields-sent.guard.mjs",

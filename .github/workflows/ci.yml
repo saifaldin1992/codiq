@@ -611,6 +611,9 @@ jobs:
 
       - name: Guard — every test file in the repository is run by CI (review batch 12)
         run: pnpm ci:wiring
+
+      - name: Guard — who may import whom (review batch 14)
+        run: pnpm deps:guard
       - name: Integration — a rate limit whose key the caller chooses is not a limit (ق-194)
         run: pnpm ratelimit:key
       - name: Integration — the merchant owns the large images on his own front page (ق-198)
