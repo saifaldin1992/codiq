@@ -144,6 +144,9 @@ jobs:
       - name: "Unit — the orders CSV link carries every filter on screen (owner's decision)"
         run: pnpm order:export
 
+      - name: "Unit — the ledger's commission rounding, return window and single reversal (review batch 12)"
+        run: pnpm ledger:rules
+
       - name: "Unit — a market shopper reads Arabic errors, whatever the server wrote (review batch 2, م-١)"
         run: pnpm market:error-text
 

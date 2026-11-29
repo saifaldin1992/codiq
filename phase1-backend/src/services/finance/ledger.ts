@@ -15,7 +15,7 @@ type DbClient = Prisma.TransactionClient | typeof prisma;
 /** ADR-006: completed→returned reverses financially inside this window only. */
 export const RETURN_REVERSAL_WINDOW_DAYS = 15;
 
-function commissionFor(subtotalIqd: number, commissionBps: number): number {
+export function commissionFor(subtotalIqd: number, commissionBps: number): number {
   return Math.round((subtotalIqd * commissionBps) / 10000);
 }
 
