@@ -7,8 +7,6 @@ type ApiError = { error?: { code?: string; message?: string } };
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
 
 function messageForError(error: ApiError, fallback: string) {
-  if (error.error?.code === "STORE_LIMIT_REACHED")
-    return "وصلت إلى الحد المؤقت المسموح به: ثلاثة متاجر.";
   if (error.error?.code === "DUPLICATE_STORE_SLUG")
     return "رابط المتجر مستخدم بالفعل. اختر رابطاً مختلفاً.";
   if (error.error?.code === "INVALID_STORE_SLUG")
