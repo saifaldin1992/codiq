@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
+import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -16,16 +17,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "feedback", label: "تقييم التطبيق" },
 ];
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 const input =
   "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
 const card =

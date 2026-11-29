@@ -1168,7 +1168,7 @@
   },
   "client/src/components/MarketCatalogPanel.tsx": {
    "longLines": 7,
-   "oversize": 289,
+   "oversize": 280,
    "longFunctions": 2
   },
   "client/src/components/MarketDealsPanel.tsx": {
@@ -1253,7 +1253,7 @@
   },
   "client/src/components/MerchantsDirectory.tsx": {
    "longLines": 19,
-   "oversize": 80,
+   "oversize": 71,
    "longFunctions": 2
   },
   "client/src/components/NotificationCenter.tsx": {
@@ -1268,7 +1268,7 @@
   },
   "client/src/components/OwnerAccountPanels.tsx": {
    "longLines": 14,
-   "oversize": 493,
+   "oversize": 484,
    "longFunctions": 3
   },
   "client/src/components/OwnerHome.tsx": {
@@ -1293,7 +1293,7 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 9,
-   "oversize": 262,
+   "oversize": 253,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
@@ -1303,7 +1303,7 @@
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
    "longLines": 5,
-   "oversize": 12,
+   "oversize": 3,
    "longFunctions": 1
   },
   "client/src/components/PlatformMarketImageIndexPanel.tsx": {
@@ -1313,7 +1313,7 @@
   },
   "client/src/components/PlatformMarketPanel.tsx": {
    "longLines": 10,
-   "oversize": 64,
+   "oversize": 55,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketPaymentsPanel.tsx": {
@@ -1328,12 +1328,12 @@
   },
   "client/src/components/PlatformMarketSupportPanel.tsx": {
    "longLines": 8,
-   "oversize": 304,
+   "oversize": 295,
    "longFunctions": 4
   },
   "client/src/components/PlatformMarketWheelPanel.tsx": {
    "longLines": 5,
-   "oversize": 204,
+   "oversize": 195,
    "longFunctions": 1
   },
   "client/src/components/PlatformModulesPanel.tsx": {
@@ -1353,7 +1353,7 @@
   },
   "client/src/components/PlatformStoresDirectory.tsx": {
    "longLines": 12,
-   "oversize": 48,
+   "oversize": 39,
    "longFunctions": 2
   },
   "client/src/components/PlatformTeamManager.tsx": {

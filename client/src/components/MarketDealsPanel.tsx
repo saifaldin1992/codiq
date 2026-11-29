@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages } from "@/lib/paged-list";
+import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type Deal = {
   id: string;
@@ -51,17 +52,6 @@ const when = (iso: string) =>
     minute: "2-digit",
     timeZone: "Asia/Baghdad",
   });
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
   const slug = encodeURIComponent(storeSlug ?? "");

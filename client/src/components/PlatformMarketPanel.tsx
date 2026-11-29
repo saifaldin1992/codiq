@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type Status = "pending" | "listed" | "rejected" | "delisted";
 type Row = {
@@ -37,17 +38,6 @@ const TABS: { status: Status; label: string }[] = [
   { status: "rejected", label: "مرفوضة" },
   { status: "delisted", label: "أُزيلت" },
 ];
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const active = (until: string | null) => until !== null && new Date(until) > new Date();

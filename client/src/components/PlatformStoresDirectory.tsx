@@ -16,6 +16,7 @@ import {
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dashboardApi as api } from "@/lib/dashboard-api";
 
 type StoreRow = {
   id: string;
@@ -50,17 +51,6 @@ const STATUS_PILL: Record<StoreStatus, { label: string; className: string }> = {
   },
   closed: { label: "مغلق", className: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" },
 };
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function PlatformStoresDirectory() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);

@@ -7,6 +7,7 @@ import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage } from "@/lib/paged-list";
+import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type QueueReel = {
   id: string;
@@ -25,17 +26,6 @@ const TABS = [
 ] as const;
 const card =
   "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function PlatformMarketReelsPanel() {
   const [status, setStatus] = useState<(typeof TABS)[number][0]>("pending");

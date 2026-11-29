@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUpCircle, Check, CircleAlert, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { dashboardApi as api } from "@/lib/dashboard-api";
 
 type RequestRow = {
   id: string;
@@ -32,17 +33,6 @@ const STATUS_BADGES: Record<RequestRow["status"], { label: string; className: st
     className: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
   },
 };
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 function RequestCard({
   request,

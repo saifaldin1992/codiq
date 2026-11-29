@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, RefreshCw, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { dashboardApi as api } from "@/lib/dashboard-api";
 
 type RegistrationRequest = {
   id: string;
@@ -16,17 +17,6 @@ type RegistrationRequest = {
   createdAt: string;
   stores: { slug: string; name: string }[];
 };
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function RegistrationCenter() {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);

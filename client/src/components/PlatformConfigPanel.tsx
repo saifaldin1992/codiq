@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dashboardApi as api } from "@/lib/dashboard-api";
 
 type Setting = {
   code: string;
@@ -22,17 +23,6 @@ type Setting = {
   min?: number;
   max?: number;
 };
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 const valueText = (setting: Pick<Setting, "type">, value: number | boolean | null) =>
   value === null

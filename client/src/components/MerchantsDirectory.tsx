@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { dashboardApi as api } from "@/lib/dashboard-api";
 
 type MerchantRow = {
   id: string;
@@ -31,17 +32,6 @@ type MerchantRow = {
   plan: { code: string; name: string } | null;
 };
 type RegistrationRequest = { id: string };
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function MerchantsDirectory({ navigate }: { navigate: (path: string) => void }) {
   const [merchants, setMerchants] = useState<MerchantRow[] | null>(null);

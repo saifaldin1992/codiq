@@ -8,6 +8,7 @@ import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from
 import { Button } from "@/components/ui/button";
 import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
 import { fetchAllPages } from "@/lib/paged-list";
+import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type CampaignRow = {
   id: string;
@@ -43,16 +44,6 @@ type Deal = {
   product: { name: string; priceIqd: number; store: { name: string } };
 };
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 const input =
   "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
 const card =

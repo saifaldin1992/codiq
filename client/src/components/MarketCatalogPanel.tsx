@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
 type Mapping = {
@@ -44,17 +45,6 @@ const TAGS: { code: string; label: string }[] = [
   { code: "free_delivery", label: "توصيل مجاني" },
   { code: "free_returns", label: "إرجاع مجاني" },
 ];
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 function CategorySelect({
   tree,

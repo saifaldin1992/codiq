@@ -48,16 +48,7 @@ export type FeatureFlag = {
   rules: FlagRule[];
 };
 
-export async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+export { dashboardApi as api } from "@/lib/dashboard-api";
 
 export const SERVICE_STATE_LABELS: Record<ServiceState, string> = {
   available: "متاحة",

@@ -147,6 +147,9 @@ jobs:
       - name: "Unit — the ledger's commission rounding, return window and single reversal (review batch 12)"
         run: pnpm ledger:rules
 
+      - name: "Unit — the dashboards' one JSON call (review batch 13)"
+        run: pnpm dashboard:api
+
       - name: "Unit — a market shopper reads Arabic errors, whatever the server wrote (review batch 2, م-١)"
         run: pnpm market:error-text
 

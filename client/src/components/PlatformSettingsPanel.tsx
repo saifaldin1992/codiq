@@ -8,17 +8,7 @@ import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Globe2, LoaderCircle, Plug2, ServerCog, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+import { dashboardApi as api } from "@/lib/dashboard-api";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
