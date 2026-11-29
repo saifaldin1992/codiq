@@ -448,6 +448,9 @@ try {
   for (const [tag, paymentStatus] of [
     ["1101", "paid"],
     ["1102", "instalments"],
+    // Review batch 12: the line that zeroes a refunded order's cash could be removed with every
+    // suite green — the courier would have collected the full price from a refunded shopper.
+    ["1103", "refunded"],
   ]) {
     await order(storeA.id, tag, {
       status: "completed",
@@ -466,9 +469,13 @@ try {
       .find((line) => line.startsWith(orderNumber))
       ?.split(",")[9];
   assert.deepEqual(
-    { card: cashFor("DLV-1101"), instalments: cashFor("DLV-1102") },
-    { card: "0", instalments: "5000" },
-    "paid → nothing to collect; instalments → the delivery fee alone"
+    {
+      card: cashFor("DLV-1101"),
+      instalments: cashFor("DLV-1102"),
+      refunded: cashFor("DLV-1103"),
+    },
+    { card: "0", instalments: "5000", refunded: "0" },
+    "paid or refunded → nothing to collect; instalments → the delivery fee alone"
   );
   const prepaidReconciliation = await request(
     `${ordersA}/cod-reconciliation?courier=${encodeURIComponent(prepaidCourier)}`,
@@ -477,7 +484,7 @@ try {
   const prepaidRow = prepaidReconciliation.payload.couriers[0];
   assert.deepEqual(
     { delivered: prepaidRow.delivered, collectedIqd: prepaidRow.collectedIqd },
-    { delivered: 2, collectedIqd: 5000 },
+    { delivered: 3, collectedIqd: 5000 },
     "the courier owes the merchant the cash he collected — 5,000, not 90,000"
   );
   assert.deepEqual(
