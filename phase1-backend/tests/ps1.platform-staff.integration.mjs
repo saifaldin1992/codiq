@@ -1450,6 +1450,63 @@ try {
   });
   assert.equal(adjustment.status, 201, JSON.stringify(adjustment.payload));
   bump();
+  // Review batch 12: the same order cannot be reversed twice — asked again, and asked twice at
+  // once (the second click waits on the order's lock, then sees the first reversal). Breaking
+  // either guard on purpose left every suite green.
+  const again = await request("/platform/finance/adjustments", {
+    method: "POST",
+    token: accToken,
+    body: { orderId: returnedOrder.id, note: "مرّة ثانية" },
+  });
+  assert.equal(again.status, 409, JSON.stringify(again.payload));
+  assert.equal(again.payload.error.code, "ALREADY_REVERSED");
+  for (let round = 0; round < 5; round += 1) {
+    const raced = await prisma.storeOrder.create({
+      data: {
+        storeId: store.id,
+        orderNumber: `PS1-RACE-${round}`,
+        status: "returned",
+        customerName: "زبون النقرتين",
+        totalIqd: 12000,
+        subtotalIqd: 10000,
+        deliveryFeeIqd: 2000,
+      },
+    });
+    await prisma.ledgerEntry.create({
+      data: {
+        storeId: store.id,
+        orderId: raced.id,
+        entryType: "order_completed",
+        subtotalIqd: 10000,
+        deliveryFeeIqd: 2000,
+        commissionIqd: 250,
+        commissionBps: 250,
+        planCode: "free",
+      },
+    });
+    const clicks = await Promise.all(
+      [1, 2].map(() =>
+        request("/platform/finance/adjustments", {
+          method: "POST",
+          token: accToken,
+          body: { orderId: raced.id, note: "نقرتان" },
+        })
+      )
+    );
+    assert.deepEqual(
+      clicks.map((click) => click.status).sort(),
+      [201, 409],
+      `two clicks at once: one reversal, one refusal (round ${round})`
+    );
+    assert.equal(
+      await prisma.ledgerEntry.count({
+        where: { orderId: raced.id, entryType: "manual_adjustment" },
+      }),
+      1,
+      "one reversal line"
+    );
+    bump();
+  }
   const adjustmentAudit = await prisma.platformAuditEvent.findFirst({
     where: { action: "adjustment_created" },
   });

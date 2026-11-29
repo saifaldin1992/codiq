@@ -34,7 +34,7 @@ async function refusal(sql) {
   try {
     await prisma.$transaction(async (tx) => {
       for (const step of SETUP) await tx.$executeRawUnsafe(step);
-      assert.equal(await tx.$executeRawUnsafe(sql), 1, `a row to write: ${sql}`);
+      assert.ok((await tx.$executeRawUnsafe(sql)) >= 1, `a row to write: ${sql}`);
       throw ROLLBACK;
     });
   } catch (error) {
@@ -62,6 +62,15 @@ const cases = [
     "store_orders_payment_status_known",
   ],
 ];
+// Review batch 12: a second reversal of one order (it would subtract the money twice).
+cases.push([
+  "a second reversal of one order",
+  `INSERT INTO ledger_entries (store_id, order_id, entry_type, subtotal_iqd, delivery_fee_iqd,
+       commission_iqd, commission_bps, plan_code)
+     SELECT '${store}', '${order}', kind, 1000, 0, 50, 500, 'probe'
+       FROM unnest(ARRAY['order_completed', 'order_returned', 'manual_adjustment']) kind`,
+  "23505", // a unique index names its key, not itself; the catalog check below names it
+]);
 // An instalment payment needs a whole checkout to exist; where one does, it is tried too — the
 // catalog check below holds the constraint either way.
 const [{ payments }] = await prisma.$queryRaw`
@@ -89,6 +98,10 @@ const CHECKS = [
 const present = await prisma.$queryRaw`
   SELECT conname::text AS name FROM pg_constraint WHERE contype = 'c' AND conname = ANY(${CHECKS})`;
 assert.deepEqual(present.map((row) => row.name).sort(), [...CHECKS].sort(), "the checks exist");
+const [{ unique }] = await prisma.$queryRaw`
+  SELECT count(*)::int AS unique FROM pg_indexes
+   WHERE indexname = 'ledger_entries_one_reversal_per_order' AND indexdef LIKE 'CREATE UNIQUE%'`;
+assert.equal(unique, 1, "one reversal per order: the unique index exists");
 
 // The data: no existing row breaks one (the checks are NOT VALID).
 const [broken] = await prisma.$queryRaw`
