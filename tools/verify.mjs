@@ -22,6 +22,11 @@ const STEPS = [
   ["الكود المكرّر", "duplicates:guard", "كتلة منسوخة جديدة — وحّدها في مكان واحد"],
   ["خريطة الكود", "code:map:check", "مجلّد بلا سطر أو خريطة قديمة — pnpm code:map ثمّ أضف السطر"],
   ["دليل تتبّع الأخطاء", "debug:index:check", "رمز خطأ جديد أو اختبار جديد — pnpm debug:index"],
+  [
+    "أدلّة الوحدات",
+    "module:readmes:check",
+    "مسار أو جدول أو اختبار جديد في وحدة — pnpm module:readmes",
+  ],
 ];
 
 /** Every other guard and unit test a script runs, unless it needs a database. */

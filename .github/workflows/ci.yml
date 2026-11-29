@@ -626,6 +626,9 @@ jobs:
 
       - name: Guard — the debugging guide is the code (review batch 14)
         run: pnpm debug:index:check
+
+      - name: Guard — every module has its README, and it is the code (review batch 14)
+        run: pnpm module:readmes:check
       - name: Integration — a rate limit whose key the caller chooses is not a limit (ق-194)
         run: pnpm ratelimit:key
       - name: Integration — the merchant owns the large images on his own front page (ق-198)

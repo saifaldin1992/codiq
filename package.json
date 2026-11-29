@@ -180,6 +180,8 @@
     "code:map:check": "node tools/code-map.mjs --check",
     "debug:index": "node tools/error-index.mjs",
     "debug:index:check": "node tools/error-index.mjs --check",
+    "module:readmes": "node tools/module-readmes.mjs",
+    "module:readmes:check": "node tools/module-readmes.mjs --check",
     "error:codes": "node phase1-backend/tests/error-codes.guard.mjs",
     "coupon:lock": "tsx phase1-backend/tests/platform-coupon-lock.unit.mjs",
     "verify": "node tools/verify.mjs",
