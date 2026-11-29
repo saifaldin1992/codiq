@@ -794,6 +794,9 @@ jobs:
       - name: "Integration — review batch 11: no row points at another store's row"
         run: pnpm fk:store
 
+      - name: "Integration — review batch 11: money and state columns refuse what the code never writes"
+        run: pnpm db:checks
+
       - name: "Integration — 19-ب (ق-143) platform staff: identity, permissions, audit"
         run: pnpm ps1:test
 

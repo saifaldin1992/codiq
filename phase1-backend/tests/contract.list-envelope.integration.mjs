@@ -285,7 +285,7 @@ try {
         subtotalIqd: 5000,
         deliveryFeeIqd: 2500,
         totalIqd: 7500,
-        paymentStatus: "pending",
+        paymentStatus: "unpaid",
         source: "storefront",
         createdAt: new Date(Date.now() - (5 - index) * 60_000),
       },
@@ -555,7 +555,7 @@ try {
            shipping_governorate, shipping_address_line1, subtotal_iqd, delivery_fee_iqd, total_iqd,
            payment_status, source, created_at)
          VALUES (gen_random_uuid(), $1::uuid, $2, 'new', $3, $4, 'Baghdad', 'شارع التزامن',
-           5000, 2500, 7500, 'pending', 'storefront', $5::timestamptz)`,
+           5000, 2500, 7500, 'unpaid', 'storefront', $5::timestamptz)`,
         [
           storeB.id,
           `CT-TIE-${index}`,

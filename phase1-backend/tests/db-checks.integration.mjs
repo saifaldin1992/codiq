@@ -1,0 +1,105 @@
+/**
+ * Review batch 11 — the money and state columns refuse what the code never writes.
+ *
+ * A ledger line holds magnitudes (its type says which way the money goes, and the table is
+ * append-only, so a wrong line stays); an instalment fee is added to a price; an order's
+ * payment status is one of six words. Each had no CHECK. This test writes the forbidden value inside a
+ * transaction that is rolled back, and expects the database to refuse it — then asks the data
+ * that no existing row breaks a check (they are NOT VALID, so old rows are never re-read).
+ */
+import assert from "node:assert/strict";
+import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.ts";
+
+assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
+const { prisma } = await import("../src/db/prisma.ts");
+
+const ROLLBACK = new Error("rollback");
+// Rows of its own, so the test never depends on what other suites left: a merchant with a store
+// and an order — written and rolled back with each probe.
+const tag = `dbchecks${Date.now()}`;
+const [merchant, store, order] = ["a1", "b1", "c1"].map(
+  (end) => `00000000-0000-4000-8000-0000000001${end}`
+);
+const SETUP = [
+  `INSERT INTO merchants (id, email, password_hash, business_name)
+     VALUES ('${merchant}', '${tag}@example.test', 'x', 'probe')`,
+  `INSERT INTO stores (id, merchant_id, name, slug, default_subdomain)
+     VALUES ('${store}', '${merchant}', 'a', '${tag}', '${tag}')`,
+  `INSERT INTO store_orders (id, store_id, order_number, status, customer_name, total_iqd)
+     VALUES ('${order}', '${store}', '${tag}', 'new', 'probe', 0)`,
+];
+
+/** Runs `sql` after SETUP in a rolled-back transaction: the database's refusal, or null. */
+async function refusal(sql) {
+  try {
+    await prisma.$transaction(async (tx) => {
+      for (const step of SETUP) await tx.$executeRawUnsafe(step);
+      assert.equal(await tx.$executeRawUnsafe(sql), 1, `a row to write: ${sql}`);
+      throw ROLLBACK;
+    });
+  } catch (error) {
+    if (error === ROLLBACK) return null;
+    return String(error.message);
+  }
+  return null;
+}
+
+const ledgerLine = (amounts) => `INSERT INTO ledger_entries (store_id, order_id, entry_type,
+    subtotal_iqd, delivery_fee_iqd, commission_iqd, commission_bps, plan_code)
+  VALUES ('${store}', '${order}', 'order_completed', ${amounts}, 0, 'probe')`;
+
+const cases = [
+  ["a ledger line with a negative subtotal", ledgerLine("-1000, 0, 0"), "ledger_entries_amounts"],
+  ["a ledger line with a negative delivery fee", ledgerLine("0, -1, 0"), "ledger_entries_amounts"],
+  [
+    "a ledger line with a negative commission",
+    ledgerLine("1000, 0, -50"),
+    "ledger_entries_amounts",
+  ],
+  [
+    "an order whose payment status is a word the code never writes",
+    `UPDATE store_orders SET payment_status = 'pending' WHERE id = '${order}'`,
+    "store_orders_payment_status_known",
+  ],
+];
+// An instalment payment needs a whole checkout to exist; where one does, it is tried too — the
+// catalog check below holds the constraint either way.
+const [{ payments }] = await prisma.$queryRaw`
+  SELECT count(*)::int AS payments FROM market_payments`;
+if (payments > 0)
+  cases.push([
+    "an instalment plan with a negative fee",
+    `UPDATE market_payments SET fee_iqd = -1 WHERE id = (SELECT id FROM market_payments LIMIT 1)`,
+    "market_payments_fee_nonnegative",
+  ]);
+
+const taken = [];
+for (const [what, sql, constraint] of cases) {
+  const refused = await refusal(sql);
+  if (!refused?.includes(constraint)) taken.push(`${what} — ${refused ?? "accepted"}`);
+}
+assert.deepEqual(taken, [], `Written although the code never writes it:\n  ${taken.join("\n  ")}`);
+
+// The catalog: the three checks exist, whatever rows this database happens to hold.
+const CHECKS = [
+  "ledger_entries_amounts_nonnegative",
+  "market_payments_fee_nonnegative",
+  "store_orders_payment_status_known",
+];
+const present = await prisma.$queryRaw`
+  SELECT conname::text AS name FROM pg_constraint WHERE contype = 'c' AND conname = ANY(${CHECKS})`;
+assert.deepEqual(present.map((row) => row.name).sort(), [...CHECKS].sort(), "the checks exist");
+
+// The data: no existing row breaks one (the checks are NOT VALID).
+const [broken] = await prisma.$queryRaw`
+  SELECT
+    (SELECT count(*) FROM ledger_entries
+      WHERE subtotal_iqd < 0 OR delivery_fee_iqd < 0 OR commission_iqd < 0)::int AS ledger,
+    (SELECT count(*) FROM market_payments WHERE fee_iqd < 0)::int AS fees,
+    (SELECT count(*) FROM store_orders
+      WHERE payment_status NOT IN ('unpaid', 'awaiting_transfer', 'awaiting_payment', 'instalments',
+                                 'paid', 'refunded'))::int AS orders`;
+assert.deepEqual(broken, { ledger: 0, fees: 0, orders: 0 }, "no row breaks a check");
+
+console.log(JSON.stringify({ suite: "db-checks", status: "passed", tried: cases.length }));
+await prisma.$disconnect();

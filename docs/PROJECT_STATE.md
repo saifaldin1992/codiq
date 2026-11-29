@@ -36,7 +36,7 @@
 
 | المحور | الحالة الحالية |
 |---|---|
-| قاعدة البيانات | PostgreSQL 18 على Neon مع Prisma · **١٠٧ هجرة** في المستودع حتى `20261128100000_store_match_guards` — والمطبَّق في الإنتاج **يُقرأ من سجلّ النشر وحده** (مقيسة من `_prisma_migrations`، لا مفترضة) |
+| قاعدة البيانات | PostgreSQL 18 على Neon مع Prisma · **١٠٨ هجرة** في المستودع حتى `20261129090000_money_and_state_checks` — والمطبَّق في الإنتاج **يُقرأ من سجلّ النشر وحده** (مقيسة من `_prisma_migrations`، لا مفترضة) |
 | الهويات | **خمس هويات جلسات منفصلة**: `platform_owner` · `platform_staff` · `merchant` · `staff` · `customer` — وكل تبديل هوية يسقط إلى الزبون بصمت |
 | الخلفية | Express REST تحت `/api` · طبقة HTTP مفكَّكة إلى وحدات `routes/` · تسجيل مُهيكل بمعرّف ارتباط (D-41) · outbox بعامل مستقل بـrespawn تلقائي |
 | العزل | `requireStoreActor` و`requireMerchantStore` و`requireStorefrontCustomer` · قراءة مُنطّقة ثم 404 لكل IDOR · التعطيل وتغيير الدور يقطعان الجلسة فوراً |

@@ -133,7 +133,7 @@ try {
         subtotalIqd: 40000,
         deliveryFeeIqd: 5000,
         totalIqd: 45000,
-        paymentStatus: "pending",
+        paymentStatus: "unpaid",
         source: "storefront",
         ...extra,
       },
