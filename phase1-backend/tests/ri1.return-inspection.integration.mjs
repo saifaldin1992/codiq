@@ -296,6 +296,74 @@ try {
     summary.expiredReturnStaysOutOfTheQueue = true;
   }
 
+  // ---------- 1b. a write-off larger than the stock left is refused in words ----------
+  // Review batch 12: removing the stock condition on the write-off left ri1 green — the
+  // database's CHECK still stopped a negative, as a 500 instead of this message.
+  {
+    const orderId = await placeOrder(2);
+    await advance(orderId, ["processing", "preparation", "out_for_delivery", "returned"]);
+    const row = (await request(inspectA, { token: tokenA })).payload.returns.find(
+      (entry) => entry.orderId === orderId
+    );
+    const stockBefore = await variantStock();
+    await prisma.productVariant.update({ where: { id: variantId }, data: { stockQuantity: 1 } });
+    const refused = await request(`${inspectA}/${row.id}/resolve`, {
+      method: "POST",
+      token: tokenA,
+      body: { restockQty: 0, writeOffQty: 2 },
+    });
+    assert.equal(refused.status, 422, JSON.stringify(refused.payload));
+    assert.equal(refused.payload.error.code, "INSUFFICIENT_AVAILABLE_STOCK");
+    assert.equal(await variantStock(), 1, "nothing was written off");
+    assert.equal((await reservationFor(orderId)).returnDisposition, "pending_inspection");
+    await prisma.productVariant.update({
+      where: { id: variantId },
+      data: { stockQuantity: stockBefore },
+    });
+    const resolved = await request(`${inspectA}/${row.id}/resolve`, {
+      method: "POST",
+      token: tokenA,
+      body: { restockQty: 2, writeOffQty: 0 },
+    });
+    assert.equal(resolved.status, 200, "…and the same return resolves once the stock is there");
+    summary.writeOffBeyondStockRefused = true;
+  }
+
+  // ---------- 1c. completing an order the stock no longer covers is refused in words ----------
+  // Review batch 12: removing the stock condition on completion left seven suites green (the
+  // database's CHECK stopped the negative, as a 500). The units were sold or counted away
+  // while the order travelled: the merchant is told, and nothing moves.
+  {
+    const orderId = await placeOrder(2);
+    await advance(orderId, ["processing", "preparation", "out_for_delivery"]);
+    const stockBefore = await variantStock();
+    await prisma.productVariant.update({ where: { id: variantId }, data: { stockQuantity: 1 } });
+    const current = await request(`${ordersA}/${orderId}`, { token: tokenA });
+    const completed = await request(`${ordersA}/${orderId}/status`, {
+      method: "POST",
+      token: tokenA,
+      body: { toStatus: "completed", expectedVersion: current.payload.order.version },
+    });
+    assert.equal(completed.status, 422, JSON.stringify(completed.payload));
+    assert.equal(completed.payload.error.code, "INSUFFICIENT_AVAILABLE_STOCK");
+    assert.equal(await variantStock(), 1, "no unit left the shelf");
+    assert.equal((await reservationFor(orderId)).status, "active", "the reservation stands");
+    await prisma.productVariant.update({
+      where: { id: variantId },
+      data: { stockQuantity: stockBefore },
+    });
+    await advance(orderId, ["returned"]);
+    const row = (await request(inspectA, { token: tokenA })).payload.returns.find(
+      (entry) => entry.orderId === orderId
+    );
+    await request(`${inspectA}/${row.id}/resolve`, {
+      method: "POST",
+      token: tokenA,
+      body: { restockQty: 2, writeOffQty: 0 },
+    });
+    summary.completionBeyondStockRefused = true;
+  }
+
   // ---------- 2. ACTIVE-WRITE-OFF + the low-stock alert ----------
   {
     const orderId = await placeOrder(2);
