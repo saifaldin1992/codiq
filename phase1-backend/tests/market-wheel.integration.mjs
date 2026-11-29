@@ -14,6 +14,7 @@
  *   8. «ترتيب الفائزين» with «مركزك»; the support log by phone.
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
@@ -24,6 +25,7 @@ const { createApp } = await import("../src/http/app.ts");
 const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { spin: spinDirect } = await import("../src/modules/market-wheel/wheel.service.ts");
+const { revokeWheelSpins } = await import("../src/services/platform-rewards.service.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: { OR: [{ scope: { startsWith: "market_otp" } }, { scope: "market_wheel_spin" }] },
 });
@@ -594,6 +596,38 @@ try {
   ).payload;
   assert.equal(supportOk.spins.length, log.length, "support reads the same log");
   summary.board = true;
+
+  // platform review 3: a returned order takes back the spins it gave and were not spun — never
+  // the spins of a LATER order, which a deleted grant used to cancel out against the ones spun
+  const { id: returner } = await signIn(`+96477${digits}6`.slice(0, 14));
+  const balance = async () => {
+    const mine = { wheelId: wheel.id, shopperId: returner };
+    const [granted, used] = await Promise.all([
+      prisma.wheelSpinGrant.aggregate({ where: mine, _sum: { spins: true } }),
+      prisma.wheelSpin.count({ where: { ...mine, kind: "bonus" } }),
+    ]);
+    return (granted._sum.spins ?? 0) - used;
+  };
+  const balanceBefore = await balance();
+  const returnedOrder = randomUUID();
+  await prisma.wheelSpinGrant.create({
+    data: { wheelId: wheel.id, shopperId: returner, orderId: returnedOrder, spins: 3 },
+  });
+  const spunFromIt = (kind) => ({
+    wheelId: wheel.id,
+    shopperId: returner,
+    kind,
+    day: new Date(),
+    prizeLabel: "حظّ أوفر",
+  });
+  await prisma.wheelSpin.createMany({ data: [spunFromIt("bonus"), spunFromIt("bonus")] });
+  await prisma.$transaction((tx) => revokeWheelSpins(tx, returnedOrder));
+  assert.equal(await balance(), balanceBefore, "the unspun one goes back; the two spun stay spun");
+  await prisma.wheelSpinGrant.create({
+    data: { wheelId: wheel.id, shopperId: returner, orderId: randomUUID(), spins: 3 },
+  });
+  assert.equal(await balance(), balanceBefore + 3, "the next order's spins are all there");
+  summary.revoked = true;
 
   console.log(JSON.stringify({ suite: "market-wheel", ok: true, summary }, null, 2));
 } finally {

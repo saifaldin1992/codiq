@@ -239,9 +239,22 @@ export async function grantWheelSpins(
 }
 
 /**
- * Returned: the spins it earned are withdrawn. Spins already used stay used; the balance floors at
- * zero.
+ * Returned: the spins it earned and has not used are withdrawn; the ones already spun stay spun.
+ * Platform review 3: the whole grant used to be deleted, while the bonus spins already used stayed
+ * counted — a debt the shopper's NEXT order paid off, its new spins silently consumed. Now the
+ * grant keeps exactly the spins that were used from it, so the balance is what it was before.
  */
 export async function revokeWheelSpins(tx: Tx, orderId: string) {
-  await tx.wheelSpinGrant.deleteMany({ where: { orderId } });
+  const grants = await tx.wheelSpinGrant.findMany({ where: { orderId } });
+  for (const grant of grants) {
+    const mine = { wheelId: grant.wheelId, shopperId: grant.shopperId };
+    const [granted, used] = await Promise.all([
+      tx.wheelSpinGrant.aggregate({ where: mine, _sum: { spins: true } }),
+      tx.wheelSpin.count({ where: { ...mine, kind: "bonus" } }),
+    ]);
+    const unused = Math.max(0, (granted._sum.spins ?? 0) - used);
+    const keep = grant.spins - Math.min(grant.spins, unused);
+    if (keep === 0) await tx.wheelSpinGrant.delete({ where: { id: grant.id } });
+    else await tx.wheelSpinGrant.update({ where: { id: grant.id }, data: { spins: keep } });
+  }
 }

@@ -348,9 +348,18 @@ try {
     "DELIVERY_UNAVAILABLE_FOR_GOVERNORATE",
     "the store's own refusal, unchanged"
   );
+  // platform review 3: the note's longest, with the alternate number in front of it, is placed —
+  // it used to pass the schema (500) and be refused by checkout once the number was added
+  const longNote = "اتصل قبل الوصول ".repeat(40).slice(0, 470);
+  const tooLong = await shopper.request(`/market/checkout/${A.slug}`, {
+    method: "POST",
+    body: { addressId: home.id, couponCode: "SAVE10", note: `${longNote}x` },
+    headers: { "idempotency-key": key("a1-long") },
+  });
+  assert.equal(tooLong.status, 422, "the screen's limit, said by the server too");
   const placed = await shopper.request(`/market/checkout/${A.slug}`, {
     method: "POST",
-    body: { addressId: home.id, couponCode: "SAVE10", note: "اتصل قبل الوصول" },
+    body: { addressId: home.id, couponCode: "SAVE10", note: longNote },
     headers: { "idempotency-key": key("a1") },
   });
   assert.equal(placed.status, 201, JSON.stringify(placed.payload));
@@ -385,7 +394,7 @@ try {
   );
   const replay = await shopper.request(`/market/checkout/${A.slug}`, {
     method: "POST",
-    body: { addressId: home.id, couponCode: "SAVE10", note: "اتصل قبل الوصول" },
+    body: { addressId: home.id, couponCode: "SAVE10", note: longNote },
     headers: { "idempotency-key": key("a1") },
   });
   assert.deepEqual(

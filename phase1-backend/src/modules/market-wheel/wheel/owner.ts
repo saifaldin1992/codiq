@@ -6,6 +6,7 @@ import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -114,7 +115,7 @@ export async function winsQueue(
 ) {
   const limit = parseListLimit(rawLimit, 100, 50);
   const cursor = decodeListCursor(`${QUEUE_KIND}.${status ?? "all"}`, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.wheelWin.findMany({
     where: {
       wheelId,

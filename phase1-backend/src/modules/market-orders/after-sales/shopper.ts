@@ -18,6 +18,7 @@ import { requestReturn, withdrawReturnRequest } from "../../../services/return-r
 import { upsertProductReview } from "../../../services/product-review.service.js";
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -215,7 +216,7 @@ export async function pendingRatings(
 ) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(PENDING_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.storeOrder.findMany({
     where: {
       customer: { shopperId },
@@ -256,7 +257,7 @@ export async function pendingRatings(
 export async function myRatings(shopperId: string, rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(MINE_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.orderRating.findMany({
     where: {
       shopperId,

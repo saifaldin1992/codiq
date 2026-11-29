@@ -6,6 +6,7 @@ import { HttpError } from "../../../auth/auth.errors.js";
 import { prisma } from "../../../db/prisma.js";
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -79,7 +80,7 @@ export async function paymentsForOwner(input: {
   await expireStalePayments();
   const limit = parseListLimit(input.limit, 100, 30);
   const cursor = decodeListCursor(OWNER_KIND, input.cursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketPayment.findMany({
     where: {
       ...(input.status ? { status: input.status } : {}),

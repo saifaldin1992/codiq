@@ -447,7 +447,7 @@ export function MarketCheckoutPage() {
         <textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          maxLength={500}
+          maxLength={470}
           rows={2}
           placeholder="ملاحظات للمتجر (اختياريّ)"
           className="w-full rounded-2xl border border-[var(--codiq-border)] px-3 py-2 text-sm"

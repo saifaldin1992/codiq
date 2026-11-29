@@ -395,12 +395,30 @@ try {
     ).payload.error.code,
     "DELIVERY_STAGE_NOT_APPLICABLE"
   );
+  // an order whose shopper left an email, at a store that sends notices — the one kind that is
+  // told about a courier
+  await prisma.notificationSettings.upsert({
+    where: { storeId: A.id },
+    create: { storeId: A.id, isEnabled: true },
+    update: { isEnabled: true },
+  });
+  await prisma.storeOrder.update({
+    where: { id: pickup },
+    data: { customerEmail: `${testId}.pickup@codiq.test` },
+  });
   const pickupCode = (await view(pickup)).afterSales.handoverCode;
   const handed = await merchant.request(m(`${pickup}/handover`), {
     method: "POST",
     body: { code: pickupCode },
   });
   assert.equal(handed.payload.order.status, "completed", JSON.stringify(handed.payload));
+  // platform review 3: collected at the counter — no «the courier is on the way» for him
+  assert.equal(
+    await prisma.notificationOutbox.count({
+      where: { orderId: pickup, eventType: "order.courier_dispatched" },
+    }),
+    0
+  );
   summary.pickup = true;
 
   // ── 6. rating ────────────────────────────────────────────────────────────

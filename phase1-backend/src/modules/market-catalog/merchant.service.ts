@@ -9,6 +9,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -106,7 +107,7 @@ export async function marketProductFieldsPage(
 ) {
   const limit = parseListLimit(rawLimit, LIMIT_MAX, 25);
   const cursor = decodeListCursor("merchant-market-products", rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.product.findMany({
     where: {
       storeId,

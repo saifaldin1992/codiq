@@ -14,6 +14,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -89,7 +90,7 @@ export async function reelsFeed(
   const limit = parseListLimit(input.limit, 20, 8);
   const kind = `${FEED_KIND}.${input.storeSlug ?? "all"}`;
   const cursor = decodeListCursor(kind, input.cursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketReel.findMany({
     where: {
       ...VISIBLE,
@@ -282,7 +283,7 @@ const STORE_KIND = "merchant-market-reels";
 export async function storeReels(storeId: string, rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(STORE_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketReel.findMany({
     where: {
       storeId,
@@ -337,7 +338,7 @@ export async function reelQueue(status: string | undefined, rawCursor: unknown, 
   const limit = parseListLimit(rawLimit, 50, 20);
   const which = status ?? "pending";
   const cursor = decodeListCursor(`${QUEUE_KIND}.${which}`, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketReel.findMany({
     where: {
       status: which,

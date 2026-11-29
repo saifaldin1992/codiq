@@ -7,6 +7,7 @@
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -115,7 +116,7 @@ async function storeBySlug(slug: string) {
 export async function favouriteProducts(shopperId: string, rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, PAGE_MAX, PAGE_MAX);
   const cursor = decodeListCursor("market-favourite-products", rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.shopperFavouriteProduct.findMany({
     where: {
       shopperId,
@@ -148,7 +149,7 @@ export async function favouriteProducts(shopperId: string, rawCursor: unknown, r
 export async function followedStores(shopperId: string, rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, PAGE_MAX, PAGE_MAX);
   const cursor = decodeListCursor("market-followed-stores", rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.shopperFollowedStore.findMany({
     where: {
       shopperId,

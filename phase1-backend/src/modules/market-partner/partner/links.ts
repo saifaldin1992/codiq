@@ -9,7 +9,7 @@ import { HttpError } from "../../../auth/auth.errors.js";
 import { listedStoreTenant } from "../../market-stores/directory.service.js";
 import { checkoutSummary, placeMarketOrder } from "../../market-cart/checkout.service.js";
 import { logger } from "../../../logging/logger.js";
-import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
+import { cancelUnpaidOrder } from "../../market-payments/payments.service.js";
 import { requirePartner, hashToken, signatureOk } from "./config.js";
 
 const LINK_TTL_MS = 15 * 60 * 1000;
@@ -239,16 +239,7 @@ export async function completePaymentLink(rawBody: Buffer, signature: string | u
       // The prices moved under the lock: the order stands cancelled and the partner returns the
       // money.
       logger.warn("payments.partner_amount_drift", { linkId: row.id });
-      await transitionOrderStatus(
-        placed.order.storeId ?? row.storeId,
-        { kind: "system", id: row.id },
-        placed.order.id,
-        {
-          toStatus: "cancelled",
-          expectedVersion: placed.order.version,
-          note: "تغيّر المبلغ عند الدفع من التطبيق الشريك.",
-        }
-      ).catch(() => undefined);
+      await cancelUnpaidOrder(placedOrder, row.id, "تغيّر المبلغ عند الدفع من التطبيق الشريك.");
       return refuse("AMOUNT_MISMATCH");
     }
     await prisma.$transaction([
@@ -281,18 +272,7 @@ export async function completePaymentLink(rawBody: Buffer, signature: string | u
       });
     // Told to refund, so nothing may stand: an order placed before the failure (its payment row
     // could not be written) stayed «paid» and was shipped unpaid (review batch 2, م-٨).
-    if (placedOrder)
-      await transitionOrderStatus(
-        placedOrder.storeId,
-        { kind: "system", id: row.id },
-        placedOrder.id,
-        { toStatus: "cancelled", expectedVersion: placedOrder.version, note: "تعذّر تسجيل الدفع." }
-      ).catch((cancel: Error) =>
-        logger.error("payments.partner_order_left_standing", {
-          orderId: placedOrder?.id,
-          reason: cancel.message,
-        })
-      );
+    if (placedOrder) await cancelUnpaidOrder(placedOrder, row.id, "تعذّر تسجيل الدفع.");
     return refuse(code);
   }
 }

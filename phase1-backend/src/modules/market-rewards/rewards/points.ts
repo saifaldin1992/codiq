@@ -4,6 +4,7 @@
  */
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -31,7 +32,7 @@ const REASON_LABEL: Record<string, string> = {
 export async function pointsPage(shopperId: string, rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(POINTS_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const [balance, year, rows] = await Promise.all([
     pointsBalance(prisma, shopperId),
     yearPoints(prisma, shopperId),

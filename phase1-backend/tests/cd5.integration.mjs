@@ -397,6 +397,20 @@ try {
   // ============================================================
   // 4. Spending: bounded by balance, by the goods total, never the delivery fee.
   // ============================================================
+  // platform review 3: a malformed number is refused — it used to mean «no points», and the
+  // order went through at full price while the shopper believed his points were applied
+  const lines = { variantId: variant.id, cart: { status: "active" } };
+  const heldBefore = await prisma.cartItem.findMany({ where: lines });
+  for (const malformed of [1.5, -5, "abc"]) {
+    const refused = await buy({ loyaltyPoints: malformed, expect: 422 });
+    assert.equal(refused.payload.error.code, "INVALID_LOYALTY_POINTS", String(malformed));
+  }
+  // each refused try added a unit to the cart: the rest of the suite counts on the cart as it was
+  for (const line of heldBefore)
+    await prisma.cartItem.update({ where: { id: line.id }, data: { quantity: line.quantity } });
+  await prisma.cartItem.deleteMany({
+    where: { ...lines, id: { notIn: heldBefore.map((line) => line.id) } },
+  });
   const tooMany = await buy({ loyaltyPoints: 5000, expect: 422 });
   assert.equal(
     tooMany.payload.error.code,

@@ -118,7 +118,7 @@ pnpm market:cart                               # اختبار واحد
 | `CART_LINE_NOT_FOUND` | 404 | هذا المنتج لم يعد في سلتك. | modules/market-cart/cart/lines.ts |
 | `CART_NOT_READY` | 422 | — | modules/market-partner/partner/links.ts |
 | `CART_PRICE_CHANGED` | 422 | تغيّرت أسعار بعض منتجات سلتك قبل التأكيد. حدّثنا السلة بالأسعار الحالية — راجع الملخص ثم أكّد الطلب. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
-| `CART_VERSION_CONFLICT` | 409 | The cart was changed by another request. | services/storefront/checkout.ts |
+| `CART_VERSION_CONFLICT` | 409 | The cart was changed by another request. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
 | `CATEGORY_DEPTH_EXCEEDED` | 422 | الحد الأقصى لعمق شجرة التصنيفات هو 3 مستويات. | http/errors.ts، modules/market-home/content.service.ts، services/csv-transfer.service.ts و1 غيرها |
 | `CATEGORY_HAS_CHILDREN` | 409 | لا يمكن حذف تصنيف يحتوي على تصنيفات فرعية. احذف الفروع أو انقلها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_IN_USE` | 409 | لا يمكن حذف تصنيف ما زالت له منتجات. انقل منتجاته إلى تصنيف آخر أو احذفها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
@@ -202,7 +202,7 @@ pnpm market:cart                               # اختبار واحد
 | `HELP_SECTION_EXISTS` | 409 | يوجد قسم بهذا المعرّف. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_EMPTY` | 409 | انقل أسئلة القسم أو احذفها أولاً. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_FOUND` | 404، 422 | القسم غير موجود. | modules/market-help/help.service.ts |
-| `IDEMPOTENCY_KEY_REUSED` | 409 | This idempotency key was used with different checkout data. | services/storefront/checkout.ts |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | This idempotency key was used with different checkout data. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/platform-permissions.ts، auth/staff-permissions.ts |
 | `IMAGE_NOT_FOUND` | 404 | The requested product image could not be read. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-variants.service.ts |
@@ -263,7 +263,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
 | `INVALID_LOGO_IMAGE` | 422 | صورة الشعار مطلوبة. | services/storefront-config.service.ts |
-| `INVALID_LOYALTY_POINTS` | 422 | عدد النقاط يجب أن يكون رقماً صحيحاً موجباً. | services/loyalty.service.ts |
+| `INVALID_LOYALTY_POINTS` | 422 | عدد النقاط يجب أن يكون رقماً صحيحاً موجباً. | services/loyalty.service.ts، services/storefront/loyalty-request.ts |
 | `INVALID_LOYALTY_RATES` | 422 | — | services/loyalty.service.ts |
 | `INVALID_MAINTENANCE_WINDOW` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/maintenance.service.ts |
 | `INVALID_MERCHANT_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. تحقق من البريد أو رقم الهاتف وكلمة المرور. | auth/auth.service.ts |

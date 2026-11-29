@@ -16,6 +16,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -321,8 +322,8 @@ export async function marketStoreReviews(
       ...(cursor
         ? {
             OR: [
-              { createdAt: { lt: new Date(cursor.value) } },
-              { createdAt: new Date(cursor.value), id: { lt: cursor.id } },
+              { createdAt: { lt: cursorDate(cursor) } },
+              { createdAt: cursorDate(cursor), id: { lt: cursor.id } },
             ],
           }
         : {}),
@@ -390,9 +391,8 @@ type MapPinRow = {
 };
 
 /**
- * The pins inside the visible box. Bounded (300), the best-scored first, and
- * `truncated` says when a zoomed-out view held more — the map then asks the
- * shopper to zoom in rather than drawing a smear of a thousand markers.
+ * The pins inside the visible box: at most 300, best-scored first; `truncated` says a zoomed-out
+ * view held more, and the map asks the shopper to zoom in rather than smear a thousand markers.
  */
 export async function marketStoresInBox(box: {
   south: number;

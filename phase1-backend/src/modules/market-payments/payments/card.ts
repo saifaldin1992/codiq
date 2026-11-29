@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { cardGateway } from "../providers.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { prisma } from "../../../db/prisma.js";
+import { cancelUnpaidOrder } from "./cancel-unpaid.js";
 import { logger } from "../../../logging/logger.js";
 import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
 import { event } from "./events.js";
@@ -55,11 +56,7 @@ export async function openCardSession(
     return { paymentId: id, redirectUrl: session.redirectUrl };
   } catch (error) {
     logger.warn("payments.session_failed", { orderId: order.id, reason: (error as Error).message });
-    await transitionOrderStatus(order.storeId, { kind: "system", id: order.id }, order.id, {
-      toStatus: "cancelled",
-      expectedVersion: order.version,
-      note: "تعذّر فتح جلسة الدفع الإلكترونيّ.",
-    }).catch(() => undefined);
+    await cancelUnpaidOrder(order, order.id, "تعذّر فتح جلسة الدفع الإلكترونيّ.");
     throw new HttpError(
       502,
       "PAYMENT_PROVIDER_UNAVAILABLE",

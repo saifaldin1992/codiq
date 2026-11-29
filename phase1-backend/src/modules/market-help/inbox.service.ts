@@ -14,6 +14,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -146,7 +147,7 @@ export async function inboxPage(shopperId: string, rawCursor: unknown, rawLimit:
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(KIND, rawCursor);
   const after = cursor
-    ? Prisma.sql`WHERE (i.at, i.item_id) < (${new Date(cursor.value)}::timestamptz, ${cursor.id}::uuid)`
+    ? Prisma.sql`WHERE (i.at, i.item_id) < (${cursorDate(cursor)}::timestamptz, ${cursor.id}::uuid)`
     : Prisma.empty;
   const rows = await prisma.$queryRaw<Row[]>`
     SELECT i.*, (i.at <= ${readAllAtSql(shopperId)} OR rd.item_key IS NOT NULL) AS read

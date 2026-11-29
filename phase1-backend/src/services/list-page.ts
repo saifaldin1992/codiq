@@ -118,6 +118,17 @@ export function decodeListCursor(
 }
 
 /**
+ * A cursor's value read as the instant it names — or INVALID_CURSOR. `decodeListCursor` checks the
+ * shape only; a crafted `c` that is not a date reached Prisma as Invalid Date and answered 500
+ * (platform review 3). Every list that keys on a timestamp reads it through here.
+ */
+export function cursorDate(cursor: ListCursor, code = "INVALID_CURSOR"): Date {
+  const at = new Date(cursor.value);
+  if (Number.isNaN(at.getTime())) throw invalidCursor(code);
+  return at;
+}
+
+/**
  * The decode every list route uses.
  *
  * `legacy` is the transition ramp described in the header: a bare uuid is a

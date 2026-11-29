@@ -27,7 +27,12 @@ const { createApp } = await import("../src/http/app.ts");
 const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { domainEvents } = await import("../src/events/domain-events.ts");
-const { fakeCodeForTests } = await import("../src/modules/market-payments/providers.ts");
+const { cancelUnpaidOrder } = await import(
+  "../src/modules/market-payments/payments/cancel-unpaid.ts"
+);
+const { fakeCodeForTests, cardGateway } = await import(
+  "../src/modules/market-payments/providers.ts"
+);
 await prisma.storefrontRateLimit.deleteMany({
   where: {
     OR: [{ scope: { startsWith: "market_otp" } }, { scope: { startsWith: "market_instalment" } }],
@@ -235,6 +240,25 @@ try {
     where: { id: card.payload.payment.paymentId },
   });
   assert.equal(card.payload.payment.redirectUrl, `/market/pay/${cardPayment.id}`);
+  // platform review 3: the answer lost, the same tap again — the replay carries the payment link
+  const again = await place(shopper.api, { paymentMethodCode: "market_card" }, "card-1");
+  assert.equal(again.payload.order.id, card.payload.order.id);
+  assert.equal(again.payload.payment?.redirectUrl, card.payload.payment.redirectUrl);
+  // and a gateway that refuses leaves the cart as it was: the order is cancelled, nothing lost
+  await fill(shopper.api, [[phone, 1]]);
+  const cardProvider = cardGateway();
+  const openSession = cardProvider.createSession;
+  cardProvider.createSession = async () => {
+    throw new Error("gateway down");
+  };
+  const refused = await place(shopper.api, { paymentMethodCode: "market_card" }, "card-down");
+  cardProvider.createSession = openSession;
+  assert.equal(refused.payload.error.code, "PAYMENT_PROVIDER_UNAVAILABLE");
+  assert.equal(
+    await prisma.marketCartItem.count({ where: { cart: { shopperId: shopper.id } } }),
+    1,
+    "the shopper finds his cart, not an empty one"
+  );
   assert.deepEqual(
     [(await order(card.payload.order.id)).paymentStatus, cardPayment.amountIqd],
     ["awaiting_payment", 605_000],
@@ -568,7 +592,6 @@ try {
   await svc.expireStalePayments();
   assert.deepEqual(await card5Now(), ["cancelled", "expired"], "the next sweep finishes it");
   // م-٩: the gateway is down when the order is cancelled — the refund is owed, not forgotten.
-  const { cardGateway } = await import("../src/modules/market-payments/providers.ts");
   await fill(shopper.api, [[phone, 1]]);
   const card6 = (await place(shopper.api, { paymentMethodCode: "market_card" }, "card-6")).payload;
   const row6 = await prisma.marketPayment.findUniqueOrThrow({
@@ -601,7 +624,54 @@ try {
   );
   await svc.expireStalePayments();
   assert.deepEqual(await card6Now(), ["refunded", row6.amountIqd], "the next sweep pays it back");
+  // platform review 3: an unpaid order is cancelled even when the store accepted it meanwhile —
+  // the cancel used to carry the version it was placed with, fail, and be swallowed, leaving the
+  // order standing while the partner refunded or the plan was dropped
+  await fill(shopper.api, [[phone, 1]]);
+  const card7 = (await place(shopper.api, { paymentMethodCode: "market_card" }, "card-7")).payload;
+  const row7 = await prisma.marketPayment.findUniqueOrThrow({
+    where: { id: card7.payment.paymentId },
+  });
+  await notify({
+    eventId: "evt-7",
+    type: "payment.succeeded",
+    providerRef: row7.providerRef,
+    amountIqd: row7.amountIqd,
+  });
+  const placedAt = await order(card7.order.id);
+  await accept(card7.order.id);
+  await assert.rejects(
+    transitionOrderStatus(store.id, { kind: "system", id: row7.id }, card7.order.id, {
+      toStatus: "cancelled",
+      expectedVersion: placedAt.version,
+    }),
+    (error) => error.code === "ORDER_VERSION_CONFLICT",
+    "the version it was placed with no longer cancels it"
+  );
+  assert.equal(await cancelUnpaidOrder(placedAt, row7.id, "اختبار"), true);
+  assert.equal((await order(card7.order.id)).status, "cancelled");
+  await settle();
+  // platform review 3: a double tap — two requests, one key, at once — is one order, and both
+  // taps are answered with it (the slower used to get 409 though the order stood)
+  const clearCheckoutLimit = () =>
+    prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_checkout" } } });
+  for (let round = 0; round < 3; round += 1) {
+    await clearCheckoutLimit();
+    await fill(shopper.api, [[phone, 1]]);
+    const taps = await Promise.all(
+      [0, 1].map(() => place(shopper.api, { paymentMethodCode: "market_card" }, `double-${round}`))
+    );
+    assert.deepEqual(
+      taps.map((tap) => tap.status < 300),
+      [true, true],
+      JSON.stringify(taps.map((tap) => tap.payload?.error ?? tap.status))
+    );
+    assert.equal(taps[0].payload.order.id, taps[1].payload.order.id);
+    assert.equal(taps[0].payload.payment.redirectUrl, taps[1].payload.payment.redirectUrl);
+  }
   summary.once = true;
+  // section 5 checks out once more; the shopper's checkouts so far reached the 12-a-window limit
+  await clearCheckoutLimit();
   await fill(shopper.api, [[phone, 1]]); // what section 5 checks out with
 
   // ── 5. the product page; and with payments off ───────────────────────────

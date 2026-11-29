@@ -8,6 +8,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { normalizeIraqiMobile } from "../../auth/identity.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -231,7 +232,7 @@ export async function contactMessages(
 ) {
   const limit = parseListLimit(rawLimit, 100, 30);
   const cursor = decodeListCursor(CONTACT_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketContactMessage.findMany({
     where: {
       ...(status === "new" || status === "handled" ? { status } : {}),
@@ -314,7 +315,7 @@ const FEEDBACK_KIND = "market-app-feedback";
 export async function feedbackSummary(rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, 100, 30);
   const cursor = decodeListCursor(FEEDBACK_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const [aggregate, groups, rows] = await Promise.all([
     prisma.marketAppFeedback.aggregate({ _avg: { stars: true }, _count: { _all: true } }),
     prisma.marketAppFeedback.groupBy({ by: ["stars"], _count: { _all: true } }),

@@ -1,9 +1,8 @@
 /**
  * Marketplace M7b — support tickets.
  *
- * Opened by the shopper FROM a delivered order, within a day of delivery: a
- * complaint about something he has in his hands. The store that sold it answers
- * (it knows the order); the platform owner can step in, answer and close.
+ * Opened by the shopper FROM a delivered order, within a day of delivery: a complaint about what
+ * he has in his hands. The store that sold it answers; the platform owner can step in and close.
  *
  *   open → in_progress → awaiting_customer ⇄ in_progress → resolved → closed
  *
@@ -16,6 +15,7 @@ import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -209,7 +209,7 @@ const OPEN_STATUSES = ["open", "in_progress", "awaiting_customer", "resolved"];
 async function ticketPage(where: object, rawCursor: unknown, rawLimit: unknown, kind: string) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(kind, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.supportTicket.findMany({
     where: {
       ...where,

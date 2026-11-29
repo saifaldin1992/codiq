@@ -35,6 +35,7 @@ import {
   CART_STATUS_ACTIVE,
 } from "./shared.js";
 import { addressForCheckout, deliveryRateForGovernorate } from "./addresses.js";
+import { requestedLoyaltyPoints } from "./loyalty-request.js";
 
 /**
  * PG-5 (ق-73) — what the customer asks for at checkout: «اتصل قبل الوصول»,
@@ -87,10 +88,7 @@ export function checkoutFingerprint(input: CheckoutInput, cartVersion: number) {
   // number of points is a genuinely different request: answering
   // IDEMPOTENCY_KEY_REUSED is honest, where silently returning the original
   // order would spend points the shopper did not agree to spend this time.
-  const loyaltyPoints =
-    Number.isInteger(Number(input.loyaltyPoints)) && Number(input.loyaltyPoints) > 0
-      ? Number(input.loyaltyPoints)
-      : 0;
+  const loyaltyPoints = requestedLoyaltyPoints(input.loyaltyPoints);
   // Marketplace M5: pick-up joins CONDITIONALLY too — delivery, the default, leaves every earlier fingerprint unchanged.
   const pickup = input.fulfilment === "pickup";
   // Marketplace M8b: a platform coupon joins CONDITIONALLY, like every term before it.
@@ -661,10 +659,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // the coupon, so points can never buy what the coupon already discounted.
             // The order id is not minted yet, so the spend row is written just below
             // with the order — see `redeemLoyaltyPoints`, which is called there.
-            const loyaltyRequest =
-              Number.isInteger(Number(input.loyaltyPoints)) && Number(input.loyaltyPoints) > 0
-                ? Number(input.loyaltyPoints)
-                : 0;
+            const loyaltyRequest = requestedLoyaltyPoints(input.loyaltyPoints);
             const loyaltyPreview =
               loyaltyRequest > 0
                 ? await previewLoyaltyRedemption(tx, {

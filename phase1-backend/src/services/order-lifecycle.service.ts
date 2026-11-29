@@ -450,6 +450,7 @@ export async function transitionOrderStatus(
         loyaltyDiscountIqd: true,
         platformDiscountIqd: true,
         paymentStatus: true,
+        fulfilment: true,
       },
     });
     if (!current)
@@ -546,10 +547,9 @@ export async function transitionOrderStatus(
       customerEmail: current.customerEmail,
       actorKind: actor.kind,
     });
-    // CD-1b: the courier-on-the-way notice rides the SAME transaction as the
-    // transition that produced it. Only this one edge fires it, and the dedupe
-    // key makes a repeat structurally impossible.
-    if (toStatus === "out_for_delivery") {
+    // CD-1b: the courier notice rides the transition's own transaction; the dedupe key makes a
+    // repeat impossible. A pick-up order passes this edge at the counter, where no courier comes.
+    if (toStatus === "out_for_delivery" && current.fulfilment !== "pickup") {
       await enqueueCourierDispatched(tx, {
         storeId,
         orderId,

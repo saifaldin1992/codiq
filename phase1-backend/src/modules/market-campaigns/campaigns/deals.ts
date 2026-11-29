@@ -4,6 +4,7 @@
  */
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -23,7 +24,7 @@ export async function campaignDeals(
   await campaignById(id);
   const limit = parseListLimit(rawLimit, 100, 50);
   const cursor = decodeListCursor(`${DEALS_KIND}.${status ?? "all"}`, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketDeal.findMany({
     where: {
       slot: { campaignId: id },

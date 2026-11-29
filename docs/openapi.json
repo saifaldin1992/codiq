@@ -1969,7 +1969,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 500
+                "maxLength": 470
               },
               {
                 "type": "null"
@@ -15230,7 +15230,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY` · `INVALID_ORDER_VERSION`",
+            "description": "`INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15239,8 +15239,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_JSON_BODY",
-              "INVALID_ORDER_VERSION"
+              "INVALID_JSON_BODY"
             ]
           },
           "401": {
@@ -15275,7 +15274,7 @@
             ]
           },
           "404": {
-            "description": "`ADDRESS_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "description": "`ADDRESS_NOT_FOUND` · `STORE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15285,12 +15284,11 @@
             },
             "x-codiq-error-codes": [
               "ADDRESS_NOT_FOUND",
-              "RESOURCE_NOT_FOUND",
               "STORE_NOT_FOUND"
             ]
           },
           "409": {
-            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `IDEMPOTENCY_KEY_REUSED` · `ORDER_VERSION_CONFLICT` · `STORE_NOT_ACCEPTING_ORDERS`",
+            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `IDEMPOTENCY_KEY_REUSED` · `STORE_NOT_ACCEPTING_ORDERS`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15302,7 +15300,6 @@
               "CART_ALREADY_CHECKED_OUT",
               "CART_VERSION_CONFLICT",
               "IDEMPOTENCY_KEY_REUSED",
-              "ORDER_VERSION_CONFLICT",
               "STORE_NOT_ACCEPTING_ORDERS"
             ]
           },
@@ -15320,7 +15317,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `INSTALMENT_AMOUNT_CHANGED` · `INSTALMENT_CODE_WRONG` · `INSTALMENT_PLAN_EXPIRED` · `INSTALMENT_PLAN_REQUIRED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_ORDER_TRANSITION` · `ORDER_LIMIT_EXCEEDED` · `ORDER_PAYMENT_PENDING` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PRESCRIPTION_NOT_APPROVED` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `INSTALMENT_AMOUNT_CHANGED` · `INSTALMENT_CODE_WRONG` · `INSTALMENT_PLAN_EXPIRED` · `INSTALMENT_PLAN_REQUIRED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15339,13 +15336,10 @@
               "INSUFFICIENT_AVAILABLE_STOCK",
               "INVALID_FULFILMENT",
               "INVALID_INCIDENT",
-              "INVALID_ORDER_TRANSITION",
               "ORDER_LIMIT_EXCEEDED",
-              "ORDER_PAYMENT_PENDING",
               "ORDER_TOTAL_TOO_LARGE",
               "PAYMENT_METHOD_NOT_SUPPORTED",
               "PICKUP_NOT_AVAILABLE",
-              "PRESCRIPTION_NOT_APPROVED",
               "PRODUCT_UNAVAILABLE",
               "STORE_ON_VACATION",
               "VALIDATION_FAILED"
@@ -58797,7 +58791,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER` · `INVALID_ORDER_VERSION` · `PARTNER_BODY_INVALID`",
+            "description": "`INVALID_DATE_FILTER` · `PARTNER_BODY_INVALID`",
             "content": {
               "application/json": {
                 "schema": {
@@ -58807,7 +58801,6 @@
             },
             "x-codiq-error-codes": [
               "INVALID_DATE_FILTER",
-              "INVALID_ORDER_VERSION",
               "PARTNER_BODY_INVALID"
             ]
           },
@@ -58825,7 +58818,7 @@
             ]
           },
           "404": {
-            "description": "`PARTNER_OFF` · `RESOURCE_NOT_FOUND`",
+            "description": "`PARTNER_OFF`",
             "content": {
               "application/json": {
                 "schema": {
@@ -58834,28 +58827,14 @@
               }
             },
             "x-codiq-error-codes": [
-              "PARTNER_OFF",
-              "RESOURCE_NOT_FOUND"
-            ]
-          },
-          "409": {
-            "description": "`ORDER_VERSION_CONFLICT`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "ORDER_VERSION_CONFLICT"
+              "PARTNER_OFF"
             ]
           },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`CART_EMPTY` · `INSTALMENT_AMOUNT_CHANGED` · `INVALID_DELIVERY_WINDOW` · `INVALID_INCIDENT` · `INVALID_ORDER_TRANSITION` · `ORDER_PAYMENT_PENDING` · `PARTNER_BODY_INVALID` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PRESCRIPTION_NOT_APPROVED`",
+            "description": "`CART_EMPTY` · `INSTALMENT_AMOUNT_CHANGED` · `INVALID_DELIVERY_WINDOW` · `INVALID_INCIDENT` · `PARTNER_BODY_INVALID` · `PAYMENT_METHOD_NOT_SUPPORTED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -58868,11 +58847,8 @@
               "INSTALMENT_AMOUNT_CHANGED",
               "INVALID_DELIVERY_WINDOW",
               "INVALID_INCIDENT",
-              "INVALID_ORDER_TRANSITION",
-              "ORDER_PAYMENT_PENDING",
               "PARTNER_BODY_INVALID",
-              "PAYMENT_METHOD_NOT_SUPPORTED",
-              "PRESCRIPTION_NOT_APPROVED"
+              "PAYMENT_METHOD_NOT_SUPPORTED"
             ]
           },
           "500": {

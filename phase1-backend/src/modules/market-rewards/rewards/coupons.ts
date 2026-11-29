@@ -13,6 +13,7 @@ import {
 } from "../../../services/platform-rewards.service.js";
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -170,7 +171,7 @@ export async function wallet(
   const which = tab === "used" ? "used" : tab === "expired" ? "expired" : "active";
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(`${WALLET_KIND}.${which}`, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const where: Prisma.ShopperCouponWhereInput = {
     shopperId,
     ...(which === "used"

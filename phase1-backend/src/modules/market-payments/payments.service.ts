@@ -21,6 +21,7 @@
  * This file re-exports exactly what it exported before, so no importer changes.
  */
 export { sweepSoon, onlineOptions } from "./payments/options.js";
+export { cancelUnpaidOrder } from "./payments/cancel-unpaid.js";
 export {
   CARD_WINDOW_MS,
   openCardSession,

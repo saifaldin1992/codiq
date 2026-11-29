@@ -6,6 +6,7 @@
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
+  cursorDate,
   decodeListCursor,
   encodeListCursor,
   pageOf,
@@ -27,7 +28,7 @@ export async function marketQueue(rawStatus: unknown, rawCursor: unknown, rawLim
   const cursor = decodeListCursor(kind, rawCursor);
   // The queue is oldest-first (fair to whoever asked first); the other lists newest decision first.
   const ascending = status === "pending";
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.store.findMany({
     where: {
       marketStatus: status,

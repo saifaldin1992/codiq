@@ -5,6 +5,7 @@
 import { ORDER_STATUS_LABELS_AR } from "../../../services/order-status-labels.js";
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -27,7 +28,7 @@ export async function shopperOrders(
 ) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(ORDERS_KIND, rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const group =
     statusGroup === "active"
       ? { status: { in: ["new", "processing", "preparation", "out_for_delivery"] } }

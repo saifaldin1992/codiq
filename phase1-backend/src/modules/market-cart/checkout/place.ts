@@ -12,9 +12,9 @@ import {
   abandonInstalmentPlan,
   attachInstalmentPlan,
   openCardSession,
+  cancelUnpaidOrder,
 } from "../../market-payments/payments.service.js";
 import { ensureHandoverCode } from "../../market-orders/after-sales.service.js";
-import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
 import { repriceMarketLines } from "../cart.service.js";
 import { type ShopperRef, shopperAddress, customerForShopper } from "./customer.js";
 import { goodsToCover } from "./summary.js";
@@ -51,12 +51,17 @@ export async function placeMarketOrder(
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "وسيلة الدفع غير مدعومة.");
   if ((marketPayment === "card" || marketPayment === "instalments") && paymentsMode() === "off")
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "الدفع الإلكترونيّ غير متاح الآن.");
+  const cardLink = async (order: CardOrder) =>
+    marketPayment === "card"
+      ? { payment: await openCardSession({ ...order, storeId: store.id }, shopper.id) }
+      : {};
   const address = await shopperAddress(shopper.id, input.addressId);
   const customerId = await customerForShopper(store.id, shopper, address.recipientName);
 
   // A repeated tap with the same key is the same order, whatever the cart now holds.
   const prior = await priorSucceededCheckout(store.id, customerId, idempotencyKey);
-  if (prior) return { replayed: true, order: prior };
+  // A card order's lost answer carried its payment link: the replay carries it again.
+  if (prior) return { replayed: true, order: prior, ...(await cardLink(prior)) };
 
   const cart = await prisma.marketCart.findUnique({
     where: { shopperId: shopper.id },
@@ -72,37 +77,51 @@ export async function placeMarketOrder(
     throw new HttpError(422, "CART_EMPTY", "لا توجد منتجات من هذا المتجر في سلتك.");
 
   // Move the lines into the shopper's own cart at this store, replacing whatever it held.
-  const storeCartVersion = await prisma.$transaction(async (tx) => {
-    const existing = await tx.shoppingCart.findFirst({
-      where: { storeId: store.id, customerId, ownerKind: "customer", status: "active" },
-      select: { id: true },
-    });
-    const storeCart =
-      existing ??
-      (await tx.shoppingCart.create({
-        data: { storeId: store.id, customerId, ownerKind: "customer", status: "active" },
+  const raceWon = async () => {
+    const won = await winnerOfRace(store.id, customerId, idempotencyKey);
+    return won ? { replayed: true, order: won, ...(await cardLink(won)) } : null;
+  };
+  const storeCartVersion = await prisma
+    .$transaction(async (tx) => {
+      const existing = await tx.shoppingCart.findFirst({
+        where: { storeId: store.id, customerId, ownerKind: "customer", status: "active" },
         select: { id: true },
-      }));
-    await tx.cartItem.deleteMany({ where: { cartId: storeCart.id, storeId: store.id } });
-    await tx.cartItem.createMany({
-      data: lines.map((line) => ({
-        cartId: storeCart.id,
-        storeId: store.id,
-        productId: line.productId,
-        variantId: line.variantId,
-        quantity: line.quantity,
-        priceSnapshotIqd: line.priceSnapshotIqd,
-        addonIds: line.addonIds,
-        addonsSnapshotIqd: line.addonsSnapshotIqd,
-      })),
+      });
+      const storeCart =
+        existing ??
+        (await tx.shoppingCart.create({
+          data: { storeId: store.id, customerId, ownerKind: "customer", status: "active" },
+          select: { id: true },
+        }));
+      await tx.cartItem.deleteMany({ where: { cartId: storeCart.id, storeId: store.id } });
+      await tx.cartItem.createMany({
+        data: lines.map((line) => ({
+          cartId: storeCart.id,
+          storeId: store.id,
+          productId: line.productId,
+          variantId: line.variantId,
+          quantity: line.quantity,
+          priceSnapshotIqd: line.priceSnapshotIqd,
+          addonIds: line.addonIds,
+          addonsSnapshotIqd: line.addonsSnapshotIqd,
+        })),
+      });
+      const bumped = await tx.shoppingCart.update({
+        where: { id: storeCart.id },
+        data: { version: { increment: 1 }, lastActivityAt: new Date() },
+        select: { version: true },
+      });
+      return bumped.version;
+    })
+    .catch(async (error: unknown) => {
+      // two taps at once each create the store cart: the second meets the first's row
+      if (lostRace(error)) {
+        const won = await raceWon();
+        if (won) return won;
+      }
+      throw error;
     });
-    const bumped = await tx.shoppingCart.update({
-      where: { id: storeCart.id },
-      data: { version: { increment: 1 }, lastActivityAt: new Date() },
-      select: { version: true },
-    });
-    return bumped.version;
-  });
+  if (typeof storeCartVersion !== "number") return storeCartVersion;
 
   // Instalments: the lender's code approves the plan BEFORE the order is placed, on the goods it
   // will cover.
@@ -145,21 +164,6 @@ export async function placeMarketOrder(
     });
     // The shopper's receipt code, issued with the order (idempotent on a replay).
     await ensureHandoverCode(result.order.id, store.id);
-    // Bought: those lines leave the market cart. Lines added meanwhile stay.
-    const bought = new Set(result.order.items.map((item) => item.variantId));
-    if (cart) {
-      await prisma.marketCartItem.deleteMany({
-        where: {
-          cartId: cart.id,
-          storeId: store.id,
-          variantId: { in: Array.from(bought).filter((id): id is string => Boolean(id)) },
-        },
-      });
-      await prisma.marketCart.update({
-        where: { id: cart.id },
-        data: { version: { increment: 1 } },
-      });
-    }
     if (plan) {
       const order = result.order;
       const covered =
@@ -168,11 +172,7 @@ export async function placeMarketOrder(
         order.loyaltyDiscountIqd -
         order.platformDiscountIqd;
       if (covered !== plan.amountIqd) {
-        await transitionOrderStatus(store.id, { kind: "system", id: plan.id }, order.id, {
-          toStatus: "cancelled",
-          expectedVersion: order.version,
-          note: "تغيّر مبلغ التقسيط.",
-        }).catch(() => undefined);
+        await cancelUnpaidOrder({ ...order, storeId: store.id }, plan.id, "تغيّر مبلغ التقسيط.");
         await abandonInstalmentPlan(plan.id);
         throw new HttpError(
           422,
@@ -182,24 +182,52 @@ export async function placeMarketOrder(
       }
       await attachInstalmentPlan(plan.id, order.id);
     }
-    const payment =
-      marketPayment === "card"
-        ? await openCardSession(
-            {
-              id: result.order.id,
-              storeId: store.id,
-              totalIqd: result.order.totalIqd,
-              orderNumber: result.order.orderNumber,
-              version: result.order.version,
-            },
-            shopper.id
-          )
-        : null;
-    return { replayed: result.replayed, order: result.order, ...(payment ? { payment } : {}) };
+    const payment = await cardLink(result.order);
+    // Bought, and its payment open: only now do those lines leave the market cart — a refused
+    // plan or gateway sends the shopper back to a cart that still holds them. Lines added
+    // meanwhile stay.
+    if (cart) await clearBought(cart.id, store.id, result.order.items);
+    return { replayed: result.replayed, order: result.order, ...payment };
   } catch (error) {
+    // A double tap: both copied the cart, so each bumped its version and the slower one lost the
+    // race (or saw the winner's order under a fingerprint with the older version). The order
+    // stands — the loser answers with it, and must not drop the plan the winner attached.
+    if (lostRace(error)) {
+      const won = await raceWon();
+      if (won) return won;
+    }
     if (plan) await abandonInstalmentPlan(plan.id).catch(() => undefined);
     if (error instanceof HttpError && error.code === "CART_PRICE_CHANGED")
       await repriceMarketLines(shopper.id, store.id);
     throw error;
   }
+}
+
+type CardOrder = { id: string; totalIqd: number; orderNumber: string; version: number };
+
+async function clearBought(cartId: string, storeId: string, items: { variantId: string | null }[]) {
+  const variantIds = items.map((item) => item.variantId).filter((id): id is string => Boolean(id));
+  await prisma.marketCartItem.deleteMany({
+    where: { cartId, storeId, variantId: { in: Array.from(new Set(variantIds)) } },
+  });
+  await prisma.marketCart.update({ where: { id: cartId }, data: { version: { increment: 1 } } });
+}
+
+// The loser's answers: the version moved, the key's row holds the winner's fingerprint, or the
+// winner's row or cart was inserted first (a unique violation). Each is answered with the winner's
+// order only if one succeeded under this key — otherwise the error stands.
+const RACE_CODES = new Set(["CART_VERSION_CONFLICT", "IDEMPOTENCY_KEY_REUSED"]);
+const lostRace = (error: unknown) =>
+  error instanceof HttpError
+    ? RACE_CODES.has(error.code)
+    : (error as { code?: unknown } | null)?.code === "P2002";
+
+/** The other tap's order, given a second to commit. */
+async function winnerOfRace(storeId: string, customerId: string, idempotencyKey: unknown) {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const won = await priorSucceededCheckout(storeId, customerId, idempotencyKey);
+    if (won) return won;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return null;
 }

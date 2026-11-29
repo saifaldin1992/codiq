@@ -5,6 +5,7 @@
 import { Prisma } from "@prisma/client";
 import {
   parseListLimit,
+  cursorDate,
   decodeListCursor,
   pageOf,
   encodeListCursor,
@@ -86,7 +87,7 @@ export async function myWins(
 ) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor("market-wheel-wins", rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.wheelWin.findMany({
     where: {
       shopperId,
@@ -197,7 +198,7 @@ export async function leaderboard(shopperId: string | null, now = new Date()) {
 export async function spinLog(shopperId: string, rawCursor: unknown, rawLimit: unknown) {
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor("market-wheel-spins", rawCursor);
-  const at = cursor ? new Date(cursor.value) : null;
+  const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.wheelSpin.findMany({
     where: {
       shopperId,

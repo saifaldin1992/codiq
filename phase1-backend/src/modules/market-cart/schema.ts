@@ -31,12 +31,16 @@ export const summaryQuerySchema = z.object({
   platformCoupon: z.string().uuid().optional(),
 });
 
+const MARKET_NOTE_MAX = 470;
+
 export const placeOrderSchema = z.object({
   addressId: z.string().uuid(),
   fulfilment: z.enum(["delivery", "pickup"]).default("delivery"),
   paymentMethodCode: z.string().trim().min(1).max(40).default("cod"),
   couponCode: z.string().trim().max(40).nullable().optional(),
-  note: z.string().trim().max(500).nullable().optional(),
+  // The order's note holds 500; the address's alternate number rides in front of the shopper's
+  // words («رقم بديل: 07… — », 24 characters), so his share is 470 (platform review 3).
+  note: z.string().trim().max(MARKET_NOTE_MAX).nullable().optional(),
   platformCouponWalletId: z.string().uuid().nullable().optional(),
   /** Marketplace M13a: the plan the lender's code approves (market_instalments only). */
   instalmentPaymentId: z.string().uuid().nullable().optional(),
