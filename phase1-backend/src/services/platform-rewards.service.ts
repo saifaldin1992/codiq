@@ -187,7 +187,9 @@ export async function awardPlatformPoints(
   return written.count ? points : 0;
 }
 
-/** Returned: the points it earned come back off. His balance may go below zero; he earns it back. */
+/**
+ * Returned: the points it earned come back off. His balance may go below zero; he earns it back.
+ */
 export async function clawbackPlatformPoints(tx: Tx, orderId: string) {
   const earned = await tx.shopperPointsEntry.findFirst({
     where: { orderId, reason: "earned" },
@@ -236,7 +238,10 @@ export async function grantWheelSpins(
   return written.count ? spins : 0;
 }
 
-/** Returned: the spins it earned are withdrawn. Spins already used stay used; the balance floors at zero. */
+/**
+ * Returned: the spins it earned are withdrawn. Spins already used stay used; the balance floors at
+ * zero.
+ */
 export async function revokeWheelSpins(tx: Tx, orderId: string) {
   await tx.wheelSpinGrant.deleteMany({ where: { orderId } });
 }

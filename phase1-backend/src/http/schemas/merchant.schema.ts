@@ -33,18 +33,27 @@
  */
 import { z } from "zod";
 
-/** `merchantStoreForSwitch` answers 422 INVALID_STORE_SLUG for a missing or non-string slug, and 404 for a foreign one. */
+/**
+ * `merchantStoreForSwitch` answers 422 INVALID_STORE_SLUG for a missing or non-string slug, and 404
+ * for a foreign one.
+ */
 export const switchMerchantStoreSchema = z.object({
   storeSlug: z.unknown().optional(),
 });
 
-/** `requiredStoreName` + `normalizedStoreSlug` own both fields; the slug's uniqueness is the database's answer (409 DUPLICATE_STORE_SLUG). */
+/**
+ * `requiredStoreName` + `normalizedStoreSlug` own both fields; the slug's uniqueness is the
+ * database's answer (409 DUPLICATE_STORE_SLUG).
+ */
 export const createMerchantStoreSchema = z.object({
   name: z.unknown().optional(),
   slug: z.unknown().optional(),
 });
 
-/** Rename only — the slug is a public identity and this route never touches it, so it is not a key here. */
+/**
+ * Rename only — the slug is a public identity and this route never touches it, so it is not a key
+ * here.
+ */
 export const renameMerchantStoreSchema = z.object({
   name: z.unknown().optional(),
 });

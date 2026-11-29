@@ -99,7 +99,10 @@ export async function addonsTotal(
   return rows.reduce((sum, row) => sum + row.priceIqd, 0);
 }
 
-/** The line would hold `quantity`: within 99, within the product's per-order cap (all its variants together), within stock unless pre-order. */
+/**
+ * The line would hold `quantity`: within 99, within the product's per-order cap (all its variants
+ * together), within stock unless pre-order.
+ */
 export async function assertQuantity(
   client: Prisma.TransactionClient | typeof prisma,
   cartId: string,

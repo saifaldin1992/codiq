@@ -15,7 +15,8 @@ export async function onOrderStatusChanged(payload: { orderId: string; to: strin
   const payment = await prisma.marketPayment.findUnique({ where: { orderId: payload.orderId } });
   if (!payment) return;
   if (payment.method === "partner") {
-    // M13b: the partner holds the money; it is told to give it back (its refund API lands with the contract).
+    // M13b: the partner holds the money; it is told to give it back (its refund API lands with the
+    // contract).
     if (payment.status !== "paid") return;
     await prisma.marketPayment.update({
       where: { id: payment.id },

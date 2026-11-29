@@ -53,7 +53,8 @@ export async function relatedByCategory(
   options: { limit?: number } = {}
 ): Promise<{ related: RelatedProduct[] }> {
   const limit = Math.min(Math.max(options.limit ?? 4, 1), 12);
-  // A trashed product has no siblings to offer — the PG-2 leak rule applies to reads, not only to lists.
+  // A trashed product has no siblings to offer — the PG-2 leak rule applies to reads, not only to
+  // lists.
   const product = await prisma.product.findFirst({
     where: { id: productId, storeId, deletedAt: null },
     select: { categoryId: true },

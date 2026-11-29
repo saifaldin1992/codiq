@@ -88,7 +88,10 @@ export const loginCustomerSchema = z.object({
   password: z.unknown().optional(),
 });
 
-/** A saved address. `requiredText` owns all four texts (400 INVALID_ADDRESS) and `normalizePhone` owns the contact (400 INVALID_PHONE). */
+/**
+ * A saved address. `requiredText` owns all four texts (400 INVALID_ADDRESS) and `normalizePhone`
+ * owns the contact (400 INVALID_PHONE).
+ */
 export const createAddressSchema = z.object({
   recipientName: z.unknown().optional(),
   fullAddress: z.unknown().optional(),
@@ -98,7 +101,10 @@ export const createAddressSchema = z.object({
   isDefault: z.unknown().optional(),
 });
 
-/** The same keys, where absent means «leave this field alone» — a distinction `updateAddress` reads, so absent must stay absent after parsing. */
+/**
+ * The same keys, where absent means «leave this field alone» — a distinction `updateAddress` reads,
+ * so absent must stay absent after parsing.
+ */
 export const updateAddressSchema = createAddressSchema;
 
 /**

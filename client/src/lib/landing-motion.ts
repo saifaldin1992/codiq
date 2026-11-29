@@ -119,7 +119,10 @@ function sharedRevealObserver(): IntersectionObserver | null {
   return revealObserver;
 }
 
-/** Attach `ref` to a block; `revealed` flips true once it scrolls into view (immediately under reduced motion). */
+/**
+ * Attach `ref` to a block; `revealed` flips true once it scrolls into view (immediately under
+ * reduced motion).
+ */
 export function useReveal<T extends Element>() {
   const ref = useRef<T | null>(null);
   const reduced = usePrefersReducedMotion();

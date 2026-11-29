@@ -58,7 +58,10 @@ interface GracefulShutdownOptions {
   graceMs?: number;
   /** Injected in tests: the real one ends the process and takes the suite with it. */
   exit?: (code: number) => void;
-  /** Runs after the last request drained and before exit — e.g. flushing in-memory counters. Bounded by the grace deadline. */
+  /**
+   * Runs after the last request drained and before exit — e.g. flushing in-memory counters. Bounded
+   * by the grace deadline.
+   */
   beforeExit?: () => Promise<void>;
 }
 

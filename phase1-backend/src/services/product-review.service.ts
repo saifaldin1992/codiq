@@ -248,7 +248,8 @@ export async function publicStoreReviews(storeId: string, rawLimit: unknown) {
       id: row.id,
       rating: row.rating,
       body: row.body,
-      // First name only, as on the product page — a full name beside a purchase is more than he agreed to publish.
+      // First name only, as on the product page — a full name beside a purchase is more than he
+      // agreed to publish.
       author: row.customer.fullName.trim().split(/\s+/)[0] ?? "زبون",
       createdAt: row.createdAt,
       product: row.product,

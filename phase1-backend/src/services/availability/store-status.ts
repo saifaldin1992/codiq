@@ -29,8 +29,10 @@ interface StoreStatusView {
 /**
  * ق-250: the store's status as the CLOCK sees it. Three things can differ from the column:
  *   - `maintenance` whose «until» has passed → active (the merchant said until, and until came);
- *   - `active` / `paused` with a live store-scope window → maintenance, with the window's sentence and end;
- *   - anything else → the column, verbatim. Nothing here writes; the column is tidied by nobody and needs no tidying.
+ *   - `active` / `paused` with a live store-scope window → maintenance, with the window's sentence
+ *     and end;
+ *   - anything else → the column, verbatim. Nothing here writes; the column is tidied by nobody and
+ *     needs no tidying.
  */
 interface EffectiveStoreState {
   status: StoreStatus;
@@ -238,7 +240,10 @@ export function publicStoreAvailability(store: {
   return { status };
 }
 
-/** ق-250: what the merchant's dashboard shows above everything — running and upcoming maintenance, and open incidents. */
+/**
+ * ق-250: what the merchant's dashboard shows above everything — running and upcoming maintenance,
+ * and open incidents.
+ */
 export async function merchantAvailabilityNotices(merchantId: string, storeId: string) {
   const now = new Date();
   const [maintenance, incidents] = await Promise.all([

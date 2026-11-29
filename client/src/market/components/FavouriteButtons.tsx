@@ -1,4 +1,6 @@
-/** Marketplace M7: the heart on a product and «متابعة» on a store. Signed-out taps go to sign-in. */
+/**
+ * Marketplace M7: the heart on a product and «متابعة» on a store. Signed-out taps go to sign-in.
+ */
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Heart, UserCheck, UserPlus } from "lucide-react";

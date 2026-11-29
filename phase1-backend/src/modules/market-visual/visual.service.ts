@@ -27,7 +27,10 @@ import { variantObjectKey } from "../../services/image-variants.service.js";
 import { listMarketProducts } from "../market-catalog/products.service.js";
 import type { MarketProductQuery } from "../market-catalog/schema.js";
 
-/** Below this, «looks like» is a stretch — the calibration in tests/image-embedding.unit.mjs puts other products under 0.65. */
+/**
+ * Below this, «looks like» is a stretch — the calibration in tests/image-embedding.unit.mjs puts
+ * other products under 0.65.
+ */
 const SIMILARITY_FLOOR = 0.7;
 const SEARCH_LIMIT = 40;
 const LOOK_ALIKE_LIMIT = 12;
@@ -43,7 +46,10 @@ type MainImage = {
   variant_set: number | null;
 };
 
-/** The main picture (first by order) of each product that needs a fingerprint: none yet, another picture, or an older model. */
+/**
+ * The main picture (first by order) of each product that needs a fingerprint: none yet, another
+ * picture, or an older model.
+ */
 async function stale(limit: number, productId?: string) {
   return prisma.$queryRaw<MainImage[]>`
     SELECT p.id AS product_id, p.store_id, img.id AS image_id, img.object_key, img.variant_set
@@ -69,7 +75,10 @@ async function indexOne(row: MainImage) {
     ON CONFLICT (product_id) DO UPDATE SET store_id = EXCLUDED.store_id, image_id = EXCLUDED.image_id, model = EXCLUDED.model, embedding = EXCLUDED.embedding, created_at = now()`;
 }
 
-/** One batch of the sweep. A picture that fails is logged and skipped; the next batch tries it again. */
+/**
+ * One batch of the sweep. A picture that fails is logged and skipped; the next batch tries it
+ * again.
+ */
 export async function indexProductImages(limit = 100) {
   const rows = await stale(Math.min(Math.max(limit, 1), 500));
   let indexed = 0,

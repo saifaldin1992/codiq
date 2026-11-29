@@ -18,7 +18,10 @@ type PlatformStoreRow = {
   name: string;
   slug: string;
   isActive: boolean;
-  /** ق-249: the one named status (active/paused/maintenance/suspended/closed) and the message behind it. */
+  /**
+   * ق-249: the one named status (active/paused/maintenance/suspended/closed) and the message behind
+   * it.
+   */
   status: string;
   statusMessage: string | null;
   createdAt: Date;

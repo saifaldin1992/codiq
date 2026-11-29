@@ -29,7 +29,10 @@ async function slotProducts(slotId: string) {
     .filter((card): card is NonNullable<typeof card> => Boolean(card));
 }
 
-/** The campaign page: its days, the hour running now with its products, the next hours, the stores taking part. */
+/**
+ * The campaign page: its days, the hour running now with its products, the next hours, the stores
+ * taking part.
+ */
 export async function campaignPage(slug: string, now = new Date()) {
   const campaign = await prisma.marketCampaign.findFirst({
     where: { slug, isPublished: true },
@@ -80,7 +83,8 @@ export async function campaignPage(slug: string, now = new Date()) {
       };
     }),
     current: current ? { ...current, products: currentProducts } : null,
-    // The next hour's products are shown so the shopper can come back — at today's price, until it starts.
+    // The next hour's products are shown so the shopper can come back — at today's price, until it
+    // starts.
     upcoming: upcoming.map((slot, index) => ({
       ...slot,
       products: index === 0 ? nextProducts : undefined,

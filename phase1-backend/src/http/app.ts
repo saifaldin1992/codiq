@@ -31,7 +31,8 @@ export function createApp() {
   // app has already opened this request's context and this call steps aside
   // (correlation.ts says why it must be mounted in both places at all).
   app.use(correlationMiddleware());
-  // Security pass 2026-11: plain http is redirected (GET/HEAD) or refused (writes) where deployed behind TLS.
+  // Security pass 2026-11: plain http is redirected (GET/HEAD) or refused (writes) where deployed
+  // behind TLS.
   app.use(httpsOnly());
   app.use(securityHeaders());
   /**

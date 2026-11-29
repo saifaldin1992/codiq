@@ -1,4 +1,7 @@
-/** «كيف نرتّب المتاجر؟» — the published criteria and weights, read from the server so the text is the formula. */
+/**
+ * «كيف نرتّب المتاجر؟» — the published criteria and weights, read from the server so the text is
+ * the formula.
+ */
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { marketGet } from "../market-api";

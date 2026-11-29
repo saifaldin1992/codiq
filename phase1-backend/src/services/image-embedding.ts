@@ -142,7 +142,8 @@ export async function embedImage(input: Buffer): Promise<number[]> {
     }
   }
 
-  // Relative to the picture's own mean colour, then scaled by its spread: light and contrast drop out.
+  // Relative to the picture's own mean colour, then scaled by its spread: light and contrast drop
+  // out.
   for (let channel = 0; channel < 3; channel += 1) {
     const cells = Array.from({ length: 16 }, (_, cell) => layout[cell * 3 + channel]);
     const mean = cells.reduce((sum, value) => sum + value, 0) / 16;

@@ -63,7 +63,10 @@ async function guardCoverUpload(request: Request) {
   await limitUpload("store_cover_upload", `${store.id}:${actor.kind}:${actor.id}`);
 }
 
-/** Public lists change with every order; a minute at the edge absorbs a crowd without serving stale ranks for long. */
+/**
+ * Public lists change with every order; a minute at the edge absorbs a crowd without serving stale
+ * ranks for long.
+ */
 const SHORT_PUBLIC_CACHE = "public, max-age=60, stale-while-revalidate=300";
 
 /** Review batch 6: each tile fetched from the provider is paid — 1000 per address per 10 min. */
@@ -156,7 +159,8 @@ export function registerMarketStoreRoutes(app: Express) {
     "/market/stores/:storeSlug/reviews",
     asyncRoute(async (request, response) => {
       const store = await listedStoreTenant(request.params.storeSlug);
-      // The same switch as a product's reviews: when the owner turns reviews off, the store's page stops showing them too.
+      // The same switch as a product's reviews: when the owner turns reviews off, the store's page
+      // stops showing them too.
       await assertCapabilityAvailable("cx.reviews", store);
       response.setHeader("cache-control", SHORT_PUBLIC_CACHE);
       response

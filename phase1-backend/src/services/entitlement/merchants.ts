@@ -74,7 +74,10 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
   return { merchants, nextCursor };
 }
 
-/** The single write path for changing a merchant's active subscription; runs inside the caller's transaction. */
+/**
+ * The single write path for changing a merchant's active subscription; runs inside the caller's
+ * transaction.
+ */
 async function replaceActiveSubscription(
   tx: Prisma.TransactionClient,
   merchantId: string,
@@ -179,7 +182,9 @@ export async function createUpgradeRequest(merchantId: string, body: Record<stri
   });
 }
 
-/** Owner queue: pending requests first (oldest first), then decided ones (newest decision first). */
+/**
+ * Owner queue: pending requests first (oldest first), then decided ones (newest decision first).
+ */
 /**
  * D-18: this read EVERY upgrade request ever made — decided ones are never
  * removed — and then re-sorted them in JavaScript into «pending first, then

@@ -74,7 +74,8 @@ export function registerMarketAccountRoutes(app: Express) {
       const input = parseOrThrow(verifyCodeSchema, request.body ?? {});
       const result = await verifyLoginCode(input.challengeId, input.code);
       setShopperCookie(response, result.token);
-      // The token is returned for an app that cannot hold cookies; the browser uses the HttpOnly cookie.
+      // The token is returned for an app that cannot hold cookies; the browser uses the HttpOnly
+      // cookie.
       response
         .status(200)
         .json({ shopper: result.shopper, isNew: result.isNew, accessToken: result.token });

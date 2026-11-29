@@ -276,7 +276,10 @@ const MARKET_PAYMENT_METHODS = {
   market_partner: { code: "market_partner", displayName: "التطبيق الشريك", kind: "gateway" },
 } as const;
 
-/** At checkout: the method he picked, if the store takes it — `undefined` means cash, as it always has. */
+/**
+ * At checkout: the method he picked, if the store takes it — `undefined` means cash, as it always
+ * has.
+ */
 export async function paymentMethodForCheckout(
   client: Prisma.TransactionClient | typeof prisma,
   storeId: string,

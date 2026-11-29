@@ -115,7 +115,9 @@ function factsOf(row: FactRow): StoreFacts {
 const round = (value: number | null, places: number) =>
   value === null ? null : Math.round(value * 10 ** places) / 10 ** places;
 
-/** Recompute the given stores, or every listed/pending store. Returns how many rows were written. */
+/**
+ * Recompute the given stores, or every listed/pending store. Returns how many rows were written.
+ */
 export async function recomputeMarketMetrics(
   storeIds?: readonly string[]
 ): Promise<{ stores: number }> {
@@ -164,7 +166,9 @@ export async function recomputeMarketMetrics(
 }
 
 const STALE_AFTER_MS = 10 * 60 * 1000;
-/** For the merchant's own screen: recompute one store when its numbers are older than ten minutes. */
+/**
+ * For the merchant's own screen: recompute one store when its numbers are older than ten minutes.
+ */
 export async function freshMetricsFor(storeId: string) {
   const current = await prisma.storeMarketMetrics.findUnique({ where: { storeId } });
   if (current && Date.now() - current.computedAt.getTime() < STALE_AFTER_MS) return current;

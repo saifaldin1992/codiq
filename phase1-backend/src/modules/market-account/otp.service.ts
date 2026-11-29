@@ -36,7 +36,9 @@ interface OtpProvider {
   send(phoneE164: string, code: string, purpose: OtpPurpose): Promise<void>;
 }
 
-/** Writes the code to the server log. Development, or a test environment that asked for it by name. */
+/**
+ * Writes the code to the server log. Development, or a test environment that asked for it by name.
+ */
 const logProvider: OtpProvider = {
   name: "log",
   async send(phone, code, purpose) {
@@ -54,7 +56,8 @@ function provider(): OtpProvider | null {
   if (override) return override;
   const chosen = process.env.CODIQ_OTP_PROVIDER;
   if (chosen === "insecure-log") return logProvider;
-  // Local development only (NODE_ENV unset or "development"); every deployed environment sets NODE_ENV.
+  // Local development only (NODE_ENV unset or "development"); every deployed environment sets
+  // NODE_ENV.
   if (!chosen && (process.env.NODE_ENV ?? "development") === "development") return logProvider;
   return null;
 }

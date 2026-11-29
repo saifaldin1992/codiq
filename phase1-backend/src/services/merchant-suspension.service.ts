@@ -68,7 +68,9 @@ const SUSPENSION_REASON_MAX = 300;
 interface MerchantSuspensionResult {
   merchantId: string;
   suspended: boolean;
-  /** false when the merchant was already in the requested state — no rows written, no audit noise. */
+  /**
+   * false when the merchant was already in the requested state — no rows written, no audit noise.
+   */
   changed: boolean;
   storesAffected: number;
   sessionsRevoked: { merchant: number; staff: number };

@@ -88,13 +88,15 @@ const JOBS: ScheduledJob[] = [
     ),
     run: () => scanAbandonedCarts(),
   },
-  // CD-2: enqueues only; the marketing gate in the outbox worker decides whether each message may go out.
+  // CD-2: enqueues only; the marketing gate in the outbox worker decides whether each message may
+  // go out.
   {
     name: "restock",
     everyMs: intervalFromEnv(process.env.CODIQ_RESTOCK_SCAN_INTERVAL_MS, RESTOCK_SCAN_INTERVAL_MS),
     run: () => scanRestocks(),
   },
-  // MD-3: once-per-store-per-day is enforced by the outbox unique key, not by this schedule — so a missed or repeated pass changes nothing.
+  // MD-3: once-per-store-per-day is enforced by the outbox unique key, not by this schedule — so a
+  // missed or repeated pass changes nothing.
   {
     name: "merchant-digest",
     everyMs: intervalFromEnv(

@@ -1,4 +1,7 @@
-/** A paged market list under one key (`products`, `stores`…): first page when the URL changes, more on demand. */
+/**
+ * A paged market list under one key (`products`, `stores`…): first page when the URL changes, more
+ * on demand.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { marketGet } from "./market-api";
 

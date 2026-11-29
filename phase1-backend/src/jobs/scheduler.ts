@@ -41,7 +41,9 @@ import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
 
 export interface ScheduledJob {
-  /** The `job` field every log line from this work carries. Matches the old interval's name exactly. */
+  /**
+   * The `job` field every log line from this work carries. Matches the old interval's name exactly.
+   */
   name: string;
   /**
    * How often this job WANTS to run. It gets a chance only on a tick boundary,
@@ -53,7 +55,10 @@ export interface ScheduledJob {
   run: () => Promise<unknown>;
 }
 
-/** Half an hour. Above Neon's five-minute suspend window by a wide margin, and still six sweeps a day for the frequent jobs. */
+/**
+ * Half an hour. Above Neon's five-minute suspend window by a wide margin, and still six sweeps a
+ * day for the frequent jobs.
+ */
 export const JOB_TICK_MS = 30 * 60 * 1000;
 
 interface JobScheduler {

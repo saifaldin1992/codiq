@@ -18,7 +18,10 @@ import { type OutboxBatchResult, processOutboxBatch } from "./batch.js";
 interface OutboxWorkerOptions {
   /** While there is work to drain. */
   fastMs?: number;
-  /** The ceiling the idle backoff climbs to. Pass the scheduler's tick: it is the floor under every message. */
+  /**
+   * The ceiling the idle backoff climbs to. Pass the scheduler's tick: it is the floor under every
+   * message.
+   */
   idleMaxMs?: number;
   /** How long one signal keeps the loop in fast mode. */
   fastWindowMs?: number;
@@ -34,7 +37,10 @@ interface OutboxWorkerOptions {
 
 interface OutboxWorker {
   stop: () => void;
-  /** «There is work.» Resets to fast and holds it for `fastWindowMs`. Idempotent and free to call often. */
+  /**
+   * «There is work.» Resets to fast and holds it for `fastWindowMs`. Idempotent and free to call
+   * often.
+   */
   wake: () => void;
 }
 

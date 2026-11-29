@@ -1,4 +1,6 @@
-/** Marketplace M6: the fixed lists the shopper picks from. The codes are what the database checks. */
+/**
+ * Marketplace M6: the fixed lists the shopper picks from. The codes are what the database checks.
+ */
 export const CANCEL_REASONS = [
   { code: "changed_mind", label: "غيّرت رأيي" },
   { code: "ordered_by_mistake", label: "طلبته بالخطأ" },

@@ -145,7 +145,8 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       quantity: line.quantity,
       unitPriceIqd,
       livePriceIqd: livePrice + liveAddons,
-      // Marketplace M8a: the list price while an hourly deal lowers it, for the struck-through price.
+      // Marketplace M8a: the list price while an hourly deal lowers it, for the struck-through
+      // price.
       listPriceIqd: livePrice < line.variant.priceIqd ? line.variant.priceIqd + liveAddons : null,
       lineTotalIqd: unitPriceIqd * line.quantity,
       available: product.isPreorder ? null : available,
@@ -162,7 +163,10 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
   };
 }
 
-/** After a checkout refused a moved price: the market lines take the live prices too, so the next tap succeeds. */
+/**
+ * After a checkout refused a moved price: the market lines take the live prices too, so the next
+ * tap succeeds.
+ */
 export async function repriceMarketLines(shopperId: string, storeId: string) {
   const cart = await cartFor(shopperId);
   const lines = await prisma.marketCartItem.findMany({

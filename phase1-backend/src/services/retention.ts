@@ -26,19 +26,34 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * table, because two of these tables have two windows.
  */
 export const RETENTION_DAYS = {
-  /** `storefront_rate_limits`, counted from `updated_at` — the window is minutes long; a week is already a hundredfold safety margin. */
+  /**
+   * `storefront_rate_limits`, counted from `updated_at` — the window is minutes long; a week is
+   * already a hundredfold safety margin.
+   */
   storefrontRateLimits: 7,
-  /** Marketplace M4: one-time sign-in codes, counted from `created_at`. A code lives five minutes; a week keeps the rate-limit history readable. */
+  /**
+   * Marketplace M4: one-time sign-in codes, counted from `created_at`. A code lives five minutes; a
+   * week keeps the rate-limit history readable.
+   */
   shopperOtpChallenges: 7,
-  /** Revoked or expired rows in ALL SIX session tables, counted from whichever of `revoked_at` / `expires_at` came due. */
+  /**
+   * Revoked or expired rows in ALL SIX session tables, counted from whichever of `revoked_at` /
+   * `expires_at` came due.
+   */
   sessions: 30,
   /** `notification_outbox` rows that reached `sent` or `skipped`, counted from `updated_at`. */
   notificationOutboxSettled: 90,
-  /** `notification_outbox` rows that reached `dead_letter`. A failure is evidence, so it is kept four times longer than a success. */
+  /**
+   * `notification_outbox` rows that reached `dead_letter`. A failure is evidence, so it is kept
+   * four times longer than a success.
+   */
   notificationOutboxDeadLetter: 365,
   /** Guest carts, counted from the moment they EXPIRED (`expires_at`), not from creation. */
   guestCarts: 30,
-  /** `checkout_requests` — the idempotency ledger, counted from `created_at`. A replayed key older than this mints a second order, which is why the window is not short. */
+  /**
+   * `checkout_requests` — the idempotency ledger, counted from `created_at`. A replayed key older
+   * than this mints a second order, which is why the window is not short.
+   */
   checkoutRequests: 90,
 } as const;
 

@@ -77,7 +77,10 @@ export async function createCoupon(input: CouponInput) {
   };
 }
 
-/** Once handed out, what a coupon is worth no longer changes — only its dates, its limit upward, and whether it is offered. */
+/**
+ * Once handed out, what a coupon is worth no longer changes — only its dates, its limit upward, and
+ * whether it is offered.
+ */
 export async function updateCoupon(id: string, input: CouponInput) {
   const coupon = await prisma.platformCoupon.findUnique({ where: { id } });
   if (!coupon) throw new HttpError(404, "COUPON_NOT_FOUND", "الكوبون غير موجود.");
@@ -152,7 +155,10 @@ export async function setCouponStores(id: string, storeSlugs: string[]) {
   return { couponId: id, storeSlugs: stores.map((store) => store.slug) };
 }
 
-/** What the programme costs the platform: the platform discounts on completed orders, net of returns. */
+/**
+ * What the programme costs the platform: the platform discounts on completed orders, net of
+ * returns.
+ */
 export async function rewardsReport() {
   const [ledger, outstanding, issued, used] = await Promise.all([
     prisma.ledgerEntry.groupBy({ by: ["entryType"], _sum: { platformDiscountIqd: true } }),

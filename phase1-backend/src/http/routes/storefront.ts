@@ -128,19 +128,17 @@ export function registerStorefrontRoutes(app: Express) {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       // ق-200: `sort` picks a rail — newest (default), best_selling, top_rated.
       cachePublicStorefront(response);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await publicProducts(
-            store.id,
-            request.query.limit,
-            request.query.cursor,
-            request.query.categoryId,
-            request.query.q,
-            request.query.sort
-          )),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await publicProducts(
+          store.id,
+          request.query.limit,
+          request.query.cursor,
+          request.query.categoryId,
+          request.query.q,
+          request.query.sort
+        )),
+      });
     })
   );
   app.get(
@@ -154,12 +152,10 @@ export function registerStorefrontRoutes(app: Express) {
         reviewSummary(store.id, request.params.productId),
       ]);
       cachePublicStorefront(response);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          product: { ...product, rating: { average: rating.average, count: rating.count } },
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        product: { ...product, rating: { average: rating.average, count: rating.count } },
+      });
     })
   );
   /**
@@ -222,11 +218,9 @@ export function registerStorefrontRoutes(app: Express) {
       } catch (error) {
         if (!(error instanceof HttpError) || ![401, 403].includes(error.status)) throw error;
       }
-      response
-        .status(200)
-        .json({
-          cart: await currentCart(store.id, { customerId, guestToken: guestCartToken(request) }),
-        });
+      response.status(200).json({
+        cart: await currentCart(store.id, { customerId, guestToken: guestCartToken(request) }),
+      });
     })
   );
   app.post(
@@ -280,16 +274,14 @@ export function registerStorefrontRoutes(app: Express) {
         600
       );
       const { quantity } = parseOrThrow(updateCartItemSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          cart: await updateCartItem(
-            store.id,
-            { customerId, guestToken: guestCartToken(request) },
-            request.params.itemId,
-            quantity
-          ),
-        });
+      response.status(200).json({
+        cart: await updateCartItem(
+          store.id,
+          { customerId, guestToken: guestCartToken(request) },
+          request.params.itemId,
+          quantity
+        ),
+      });
     })
   );
   app.delete(
@@ -377,16 +369,14 @@ export function registerStorefrontRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const store = await resolveStorefrontStore(request.params.storeSlug);
       const { email } = parseOrThrow(requestCustomerPasswordResetSchema, request.body ?? {});
-      response
-        .status(202)
-        .json(
-          await requestPasswordReset({
-            kind: "customer",
-            email,
-            storeId: store.id,
-            ip: clientIp(request),
-          })
-        );
+      response.status(202).json(
+        await requestPasswordReset({
+          kind: "customer",
+          email,
+          storeId: store.id,
+          ip: clientIp(request),
+        })
+      );
     })
   );
   app.post(
@@ -414,20 +404,19 @@ export function registerStorefrontRoutes(app: Express) {
       response.status(200).json({ customer });
     })
   );
-  // ق-251: what applies to THIS customer and why — marketing mail (his own last word), guest checkout, loyalty.
+  // ق-251: what applies to THIS customer and why — marketing mail (his own last word), guest
+  // checkout, loyalty.
   app.get(
     "/store/:storeSlug/account/preferences",
     asyncRoute(async (request, response) => {
       const { store, customer } = await requireStorefrontCustomer(request);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          preferences: await customerPreferencesView(
-            { id: store.id, merchantId: store.merchantId },
-            customer.email ?? null
-          ),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        preferences: await customerPreferencesView(
+          { id: store.id, merchantId: store.merchantId },
+          customer.email ?? null
+        ),
+      });
     })
   );
   app.get(
@@ -453,15 +442,13 @@ export function registerStorefrontRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store, customer } = await requireStorefrontCustomer(request);
-      response
-        .status(201)
-        .json({
-          address: await createAddress(
-            store.id,
-            customer.id,
-            parseOrThrow(createAddressSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        address: await createAddress(
+          store.id,
+          customer.id,
+          parseOrThrow(createAddressSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.patch(
@@ -469,16 +456,14 @@ export function registerStorefrontRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store, customer } = await requireStorefrontCustomer(request);
-      response
-        .status(200)
-        .json({
-          address: await updateAddress(
-            store.id,
-            customer.id,
-            request.params.addressId,
-            parseOrThrow(updateAddressSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        address: await updateAddress(
+          store.id,
+          customer.id,
+          request.params.addressId,
+          parseOrThrow(updateAddressSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.delete(
@@ -558,14 +543,12 @@ export function registerStorefrontRoutes(app: Express) {
         idempotencyKey: request.header("idempotency-key"),
       });
       clearGuestCartCookie(response, store.slug);
-      response
-        .status(result.replayed ? 200 : 201)
-        .json({
-          order: result.order,
-          replayed: result.replayed,
-          account: created ? customer : null,
-          accessToken,
-        });
+      response.status(result.replayed ? 200 : 201).json({
+        order: result.order,
+        replayed: result.replayed,
+        account: created ? customer : null,
+        accessToken,
+      });
     })
   );
   // ق-201 — a guest chooses a password and becomes an account, orders included.
@@ -582,17 +565,10 @@ export function registerStorefrontRoutes(app: Express) {
     "/store/:storeSlug/account/orders",
     asyncRoute(async (request, response) => {
       const { store, customer } = await requireStorefrontCustomer(request);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await customerOrders(
-            store.id,
-            customer.id,
-            request.query.limit,
-            request.query.cursor
-          )),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await customerOrders(store.id, customer.id, request.query.limit, request.query.cursor)),
+      });
     })
   );
   app.get(

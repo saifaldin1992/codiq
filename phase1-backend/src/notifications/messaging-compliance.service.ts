@@ -209,7 +209,8 @@ export async function marketingSentToday(storeId: string, now: Date): Promise<nu
 }
 
 export async function marketingDailyCap(storeId: string): Promise<number> {
-  // ق-251: the one function — the platform's ceiling and the merchant's restraint sit above the store's column.
+  // ق-251: the one function — the platform's ceiling and the merchant's restraint sit above the
+  // store's column.
   const store = await prisma.store.findUnique({
     where: { id: storeId },
     select: { merchantId: true },

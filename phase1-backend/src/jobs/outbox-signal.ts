@@ -57,7 +57,9 @@ export function signalOutboxWork(): void {
   }
 }
 
-/** The message the API child-process channel carries. Narrow on purpose — an IPC channel is an API. */
+/**
+ * The message the API child-process channel carries. Narrow on purpose — an IPC channel is an API.
+ */
 export const OUTBOX_SIGNAL_MESSAGE = "codiq:outbox";
 
 export function isOutboxSignalMessage(message: unknown): boolean {

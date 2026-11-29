@@ -22,7 +22,9 @@ import { LIVE } from "./soft-delete/constants.js";
 const SERIES_INTERVALS = ["day", "week", "month"] as const;
 type SeriesInterval = (typeof SERIES_INTERVALS)[number];
 
-/** Orders that never shipped carry no sales weight — same consuming definition as coupon.service.ts. */
+/**
+ * Orders that never shipped carry no sales weight — same consuming definition as coupon.service.ts.
+ */
 /** Orders that consumed nothing: they must never be counted as a sale, anywhere. */
 export const NON_CONSUMING_STATUSES = ["cancelled", "rejected"] as const;
 
@@ -99,7 +101,8 @@ export async function analyticsSummary(storeId: string, query: Record<string, un
       _sum: { totalIqd: true },
     }),
   ]);
-  // The totalsFromGroups signed pattern (finance.service.ts): completed adds, everything else subtracts.
+  // The totalsFromGroups signed pattern (finance.service.ts): completed adds, everything else
+  // subtracts.
   const totals = {
     completedOrders: 0,
     reversedOrders: 0,

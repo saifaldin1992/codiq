@@ -55,7 +55,10 @@ function thresholdFromEnv(environment: NodeJS.ProcessEnv = process.env): number 
 
 const THRESHOLD = thresholdFromEnv();
 
-/** Caps. A log line is evidence, not a payload; an unbounded one is a denial of service against the reader. */
+/**
+ * Caps. A log line is evidence, not a payload; an unbounded one is a denial of service against the
+ * reader.
+ */
 const MAX_DEPTH = 4;
 const MAX_ARRAY = 20;
 const MAX_STRING = 512;

@@ -45,7 +45,8 @@ export async function placeMarketOrder(
         : input.paymentMethodCode === "market_partner"
           ? ("partner" as const)
           : undefined;
-  // M13b: «paid by the partner» is said only by the partner's signed call, never by the shopper's request.
+  // M13b: «paid by the partner» is said only by the partner's signed call, never by the shopper's
+  // request.
   if (marketPayment === "partner" && !options.paidByPartner)
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "وسيلة الدفع غير مدعومة.");
   if ((marketPayment === "card" || marketPayment === "instalments") && paymentsMode() === "off")
@@ -103,7 +104,8 @@ export async function placeMarketOrder(
     return bumped.version;
   });
 
-  // Instalments: the lender's code approves the plan BEFORE the order is placed, on the goods it will cover.
+  // Instalments: the lender's code approves the plan BEFORE the order is placed, on the goods it
+  // will cover.
   let plan: { id: string; amountIqd: number } | null = null;
   if (marketPayment === "instalments") {
     const goods = await goodsToCover(shopper, storeSlug, input);

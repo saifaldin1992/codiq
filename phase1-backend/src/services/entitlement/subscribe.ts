@@ -13,7 +13,9 @@ import {
 } from "./plans.js";
 import { merchantUsage } from "./usage.js";
 
-/** The plan auto-assigned to every new merchant; archiving it is refused (DEFAULT_PLAN_PROTECTED). */
+/**
+ * The plan auto-assigned to every new merchant; archiving it is refused (DEFAULT_PLAN_PROTECTED).
+ */
 export const DEFAULT_PLAN_CODE = "free";
 
 /**

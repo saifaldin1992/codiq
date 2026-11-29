@@ -1,4 +1,7 @@
-/** zod shapes for the owner's market content: banners, collections, malls, the front page and the category tree. */
+/**
+ * zod shapes for the owner's market content: banners, collections, malls, the front page and the
+ * category tree.
+ */
 import { z } from "zod";
 
 const BANNER_PLACEMENTS = ["home_hero", "home_strip", "categories_top", "search_top"] as const;

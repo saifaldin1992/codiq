@@ -1,4 +1,7 @@
-/** A product in a grid or a shelf: picture with its badges, name, price (and the price before), stars, store. */
+/**
+ * A product in a grid or a shelf: picture with its badges, name, price (and the price before),
+ * stars, store.
+ */
 import { Link } from "wouter";
 import { BadgeCheck, Clock, Flame, Package, Star, Zap } from "lucide-react";
 import { iqd, TAG_LABELS, type MarketProductCard } from "../market-products";

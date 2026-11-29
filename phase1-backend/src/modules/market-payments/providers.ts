@@ -122,7 +122,10 @@ const fakeCard: CardGateway = {
   },
 };
 
-/** The code a test lender «sends»: derived from the plan, logged like the market's OTP in development. */
+/**
+ * The code a test lender «sends»: derived from the plan, logged like the market's OTP in
+ * development.
+ */
 function fakeCode(planRef: string) {
   const digest = createHmac("sha256", secret()).update(`code:${planRef}`).digest();
   return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");
@@ -146,7 +149,8 @@ function fakeLender(config: {
     minMonths(amountIqd) {
       return amountIqd >= config.longFrom ? config.longMonths : config.terms[0]!.months;
     },
-    // Deterministic test accounts, by the phone's last digit: one digit has no account here, 9 has a small capacity.
+    // Deterministic test accounts, by the phone's last digit: one digit has no account here, 9 has
+    // a small capacity.
     async account(phone) {
       const last = phone.slice(-1);
       if (last === config.noAccountDigit)

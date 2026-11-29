@@ -131,13 +131,11 @@ export function registerMerchantRoutes(app: Express) {
       // every other session-issuing route does. Without it a bearer client could
       // not switch stores at all — and switching is now the ordinary path for a
       // merchant with more than one store, not a rare corner.
-      response
-        .status(200)
-        .json({
-          store,
-          accessToken,
-          redirectTo: `/merchant/stores/${encodeURIComponent(store.slug)}/dashboard`,
-        });
+      response.status(200).json({
+        store,
+        accessToken,
+        redirectTo: `/merchant/stores/${encodeURIComponent(store.slug)}/dashboard`,
+      });
     })
   );
   app.post(
@@ -149,12 +147,10 @@ export function registerMerchantRoutes(app: Express) {
       const store = await createMerchantStore(claims.subjectId, { name, slug });
       const accessToken = await createTypedSession("merchant", claims.subjectId, store.id);
       setWebSession(response, accessToken);
-      response
-        .status(201)
-        .json({
-          store,
-          redirectTo: `/merchant/stores/${encodeURIComponent(store.slug)}/dashboard`,
-        });
+      response.status(201).json({
+        store,
+        redirectTo: `/merchant/stores/${encodeURIComponent(store.slug)}/dashboard`,
+      });
     })
   );
   // Manual customer creation was registered directly after the store-management
@@ -172,11 +168,9 @@ export function registerMerchantRoutes(app: Express) {
         createManualCustomerSchema,
         request.body ?? {}
       );
-      response
-        .status(201)
-        .json({
-          customer: await createManualCustomer({ storeId: store.id, fullName, email, phone }),
-        });
+      response.status(201).json({
+        customer: await createManualCustomer({ storeId: store.id, fullName, email, phone }),
+      });
     })
   );
   // Menus pass A: the merchant and staff «العملاء» pages read through the same
@@ -189,11 +183,9 @@ export function registerMerchantRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "settings.manage");
       const body = parseOrThrow(customerAccessSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          customer: await setCustomerActive(store.id, request.params.customerId, actor, body),
-        });
+      response.status(200).json({
+        customer: await setCustomerActive(store.id, request.params.customerId, actor, body),
+      });
     })
   );
   app.get(
@@ -205,12 +197,10 @@ export function registerMerchantRoutes(app: Express) {
       // the store — plus the phone gate and the split-column engine search
       // inside the service.
       const { q } = parseOrThrow(listSearchQuerySchema, { q: request.query.q });
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listStoreCustomers(store.id, { ...request.query, q })),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listStoreCustomers(store.id, { ...request.query, q })),
+      });
     })
   );
   // Menus pass A: rename is merchant-only (not staff) and never touches the slug.
@@ -256,30 +246,27 @@ export function registerMerchantRoutes(app: Express) {
     "/merchant/stores/:storeSlug/services",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "settings.manage");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          services: await merchantServicesView(store.merchantId, store.id),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        services: await merchantServicesView(store.merchantId, store.id),
+      });
     })
   );
-  // ق-250: the merchant's own scheduled maintenance — the shop closes and reopens on the clock — and
+  // ق-250: the merchant's own scheduled maintenance — the shop closes and reopens on the clock —
+  // and
   // the notices the platform has for him (running / upcoming windows, open incidents).
   app.get(
     "/merchant/stores/:storeSlug/maintenance-windows",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "settings.manage");
       const query = parseOrThrow(paginationQuerySchema, request.query ?? {});
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listMaintenanceWindows(query.limit, query.cursor, {
-            storeId: store.id,
-            live: request.query.live === "true",
-          })),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listMaintenanceWindows(query.limit, query.cursor, {
+          storeId: store.id,
+          live: request.query.live === "true",
+        })),
+      });
     })
   );
   app.post(
@@ -288,16 +275,14 @@ export function registerMerchantRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "settings.manage");
       const body = parseOrThrow(scheduleStoreMaintenanceWindowSchema, request.body ?? {});
-      response
-        .status(201)
-        .json({
-          storeSlug: store.slug,
-          window: await scheduleStoreMaintenanceWindow(
-            store,
-            { kind: actor.kind as "merchant" | "staff", id: actor.id },
-            body
-          ),
-        });
+      response.status(201).json({
+        storeSlug: store.slug,
+        window: await scheduleStoreMaintenanceWindow(
+          store,
+          { kind: actor.kind as "merchant" | "staff", id: actor.id },
+          body
+        ),
+      });
     })
   );
   app.delete(
@@ -305,42 +290,38 @@ export function registerMerchantRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "settings.manage");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          window: await cancelStoreMaintenanceWindow(
-            store.id,
-            { kind: actor.kind as "merchant" | "staff", id: actor.id },
-            request.params.id
-          ),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        window: await cancelStoreMaintenanceWindow(
+          store.id,
+          { kind: actor.kind as "merchant" | "staff", id: actor.id },
+          request.params.id
+        ),
+      });
     })
   );
   app.get(
     "/merchant/stores/:storeSlug/availability/notices",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await merchantAvailabilityNotices(store.merchantId, store.id)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await merchantAvailabilityNotices(store.merchantId, store.id)),
+      });
     })
   );
-  // ق-251: the configuration hierarchy as the merchant reads it — every setting with its effective value, who
-  // decided it, and the whole chain; and his own level, refused by name when it would loosen what sits above.
+  // ق-251: the configuration hierarchy as the merchant reads it — every setting with its effective
+  // value, who
+  // decided it, and the whole chain; and his own level, refused by name when it would loosen what
+  // sits above.
   app.get(
     "/merchant/stores/:storeSlug/config",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "settings.manage");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          settings: await merchantConfigView(store.merchantId, store.id),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        settings: await merchantConfigView(store.merchantId, store.id),
+      });
     })
   );
   app.put(
@@ -349,17 +330,15 @@ export function registerMerchantRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "settings.manage");
       const body = parseOrThrow(setSettingSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          setting: await setMerchantSetting(
-            store.merchantId,
-            { kind: actor.kind as "merchant" | "staff", id: actor.id },
-            request.params.code,
-            body.value
-          ),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        setting: await setMerchantSetting(
+          store.merchantId,
+          { kind: actor.kind as "merchant" | "staff", id: actor.id },
+          request.params.code,
+          body.value
+        ),
+      });
     })
   );
 }

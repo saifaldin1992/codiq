@@ -45,7 +45,9 @@ interface AvailabilityAnswer extends EffectiveAvailability {
   capability: string;
   service: string;
   message: string;
-  /** ق-250: an open incident that touches the capability WITHOUT blocking it — said, not enforced. */
+  /**
+   * ق-250: an open incident that touches the capability WITHOUT blocking it — said, not enforced.
+   */
   notice?: { kind: "incident"; title: string; message: string; severity: string };
 }
 
@@ -110,7 +112,8 @@ async function resolveAvailability(
   const relevant = overrides.filter(
     (row) => row.capabilityId === capability.id || row.serviceId === capability.service.id
   );
-  // ق-250: one read of the live windows and open incidents per request; the merchant view preloads them once for all 23.
+  // ق-250: one read of the live windows and open incidents per request; the merchant view preloads
+  // them once for all 23.
   const windows = preloaded.windows ?? (await loadLiveWindows(tenant, now, client));
   const incidents = preloaded.incidents ?? (await loadOpenIncidents(client));
   const subject = {
@@ -159,7 +162,8 @@ async function resolveAvailability(
     incidentBlocking: incident?.blocks === true,
   };
   const effective = effectiveState(facts);
-  // The sentence the shopper reads: the window's own, the incident's own, the merchant's own — else the approved default.
+  // The sentence the shopper reads: the window's own, the incident's own, the merchant's own — else
+  // the approved default.
   const message =
     effective.source === "maintenance_window" && window
       ? window.messageAr

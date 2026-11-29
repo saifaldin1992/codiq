@@ -54,7 +54,10 @@ import {
 import { asyncRoute, requireTrustedWriteOrigin } from "../shared.js";
 import { parseOrThrow } from "../validate.js";
 
-/** Targets are named by what a person can read off a screen — a slug, an email — never by a uuid typed by hand. */
+/**
+ * Targets are named by what a person can read off a screen — a slug, an email — never by a uuid
+ * typed by hand.
+ */
 async function resolveMerchantByEmail(value: unknown): Promise<string | null> {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string")
@@ -169,12 +172,10 @@ export function registerPlatformServicesRoutes(app: Express) {
       });
       if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "لا متجر بهذا الرابط.");
       const body = parseOrThrow(platformStoreStatusSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await setStoreStatusByPlatform(actor, store.id, body)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await setStoreStatusByPlatform(actor, store.id, body)),
+      });
     })
   );
 
@@ -184,13 +185,11 @@ export function registerPlatformServicesRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "availability.manage");
       const query = parseOrThrow(paginationQuerySchema, request.query ?? {});
-      response
-        .status(200)
-        .json(
-          await listMaintenanceWindows(query.limit, query.cursor, {
-            live: request.query.live !== "false",
-          })
-        );
+      response.status(200).json(
+        await listMaintenanceWindows(query.limit, query.cursor, {
+          live: request.query.live !== "false",
+        })
+      );
     })
   );
   app.post(
@@ -302,18 +301,16 @@ export function registerPlatformServicesRoutes(app: Express) {
         resolveMerchantByEmail(body.merchantEmail),
         resolveStoreBySlug(body.storeSlug),
       ]);
-      response
-        .status(201)
-        .json({
-          flag: await addFeatureFlagRule(actor, request.params.code, {
-            scope: body.scope,
-            enabled: body.enabled,
-            percentage: body.percentage,
-            planId,
-            merchantId,
-            storeId,
-          }),
-        });
+      response.status(201).json({
+        flag: await addFeatureFlagRule(actor, request.params.code, {
+          scope: body.scope,
+          enabled: body.enabled,
+          percentage: body.percentage,
+          planId,
+          merchantId,
+          storeId,
+        }),
+      });
     })
   );
   app.delete(
@@ -321,11 +318,9 @@ export function registerPlatformServicesRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { actor } = await requirePlatformActor(request, "services.manage");
-      response
-        .status(200)
-        .json({
-          flag: await removeFeatureFlagRule(actor, request.params.code, request.params.ruleId),
-        });
+      response.status(200).json({
+        flag: await removeFeatureFlagRule(actor, request.params.code, request.params.ruleId),
+      });
     })
   );
 }

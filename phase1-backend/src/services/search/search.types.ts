@@ -48,7 +48,10 @@ export interface SearchHit {
   readonly id: string;
   /** An exact-substring hit. Ranks above every fuzzy hit, always. */
   readonly exact: boolean;
-  /** `word_similarity(needle, column)` — the needle against the best-matching extent of the haystack. */
+  /**
+   * `word_similarity(needle, column)` — the needle against the best-matching extent of the
+   * haystack.
+   */
   readonly rank: number;
 }
 
@@ -65,7 +68,10 @@ export interface SearchRequest {
    * omit the tenant predicate.
    */
   readonly storeId: string;
-  /** RAW user text. The engine normalizes it IN SQL, with the same function object that produced the indexed value. */
+  /**
+   * RAW user text. The engine normalizes it IN SQL, with the same function object that produced the
+   * indexed value.
+   */
   readonly needle: string;
   readonly limit: number;
 }
@@ -79,7 +85,9 @@ export interface SearchEngine {
     target: PlatformSearchTarget,
     request: Omit<SearchRequest, "storeId">
   ): Promise<SearchPage>;
-  /** The effective `pg_trgm.word_similarity_threshold` on this connection — reported by `/ready`. */
+  /**
+   * The effective `pg_trgm.word_similarity_threshold` on this connection — reported by `/ready`.
+   */
   threshold(): Promise<string>;
 }
 

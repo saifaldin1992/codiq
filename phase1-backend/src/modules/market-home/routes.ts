@@ -1,7 +1,8 @@
 /**
  * Marketplace M3 routes.
  *
- *   shopper  GET /market/home (collections and malls ride it) · /market/collections/:slug · /market/malls/:slug · /market/banners/:id/image
+ *   shopper  GET /market/home (collections and malls ride it) · /market/collections/:slug ·
+ *   /market/malls/:slug · /market/banners/:id/image
  *            POST /market/banners/:id/events  (a view or a tap; origin-checked and rate-limited)
  *   owner    /platform/market/{banners,collections,malls,home-sections,categories}  (brand.manage)
  */
@@ -75,7 +76,10 @@ async function guardBannerUpload(request: Request) {
   await limitUpload("market_banner_upload", `${actor.kind}:${actor.id}`);
 }
 
-/** Every owner route: brand.manage. Write routes check the origin themselves, in their own body (csrf:guard reads it there). */
+/**
+ * Every owner route: brand.manage. Write routes check the origin themselves, in their own body
+ * (csrf:guard reads it there).
+ */
 async function owner(request: Request) {
   await requirePlatformActor(request, "brand.manage");
 }

@@ -91,7 +91,8 @@ export function registerMarketPartnerRoutes(app: Express) {
   app.post(
     "/partner/payment-links/complete",
     asyncRoute(async (request, response) => {
-      // Server to server: no browser, no cookie, no Origin. The HMAC over the raw body is the guard.
+      // Server to server: no browser, no cookie, no Origin. The HMAC over the raw body is the
+      // guard.
       const raw = (request as unknown as RawBodyRequest).rawBody;
       if (!raw) throw new HttpError(400, "PARTNER_BODY_INVALID", "جسم الطلب فارغ.");
       const result = await completePaymentLink(

@@ -30,7 +30,9 @@ import { normalizeEmail, recordUnsubscribe } from "./messaging-compliance.servic
 
 const RESEND_WEBHOOK_TOLERANCE_MS = 5 * 60 * 1000;
 
-/** Svix: `whsec_` + base64(secret); signature = base64(HMAC-SHA256(secret, `${id}.${ts}.${body}`)). */
+/**
+ * Svix: `whsec_` + base64(secret); signature = base64(HMAC-SHA256(secret, `${id}.${ts}.${body}`)).
+ */
 export function verifyResendSignature(input: {
   secret: string;
   id: string;

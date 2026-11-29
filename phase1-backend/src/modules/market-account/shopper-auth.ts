@@ -12,7 +12,10 @@ import { cookieValue } from "../../http/session-cookie.js";
 import { touchSession } from "../../services/session.service.js";
 import { config } from "../../config.js";
 
-/** `__Host-` wherever cookies are Secure: bound to this exact host and path, never set by a subdomain. */
+/**
+ * `__Host-` wherever cookies are Secure: bound to this exact host and path, never set by a
+ * subdomain.
+ */
 const SHOPPER_COOKIE = config.cookieSecure
   ? "__Host-codiq_shopper_session"
   : "codiq_shopper_session";
@@ -55,7 +58,10 @@ export function clearShopperCookie(response: Response) {
   });
 }
 
-/** The signed-in shopper when there is one; `null` for a visitor or a stale session. Never throws for that. */
+/**
+ * The signed-in shopper when there is one; `null` for a visitor or a stale session. Never throws
+ * for that.
+ */
 export async function optionalShopper(request: Request) {
   if (!shopperToken(request)) return null;
   try {

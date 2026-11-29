@@ -98,7 +98,8 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
                     <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
                       {row.name}
                     </p>
-                    {/* The evidence, beside the estimate: this is what makes the estimate judgeable. */}
+                    {/* The evidence, beside the estimate: this is what makes the estimate
+                       judgeable. */}
                     <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
                       {row.sku ? (
                         <>

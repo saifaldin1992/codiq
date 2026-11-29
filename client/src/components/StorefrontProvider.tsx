@@ -16,9 +16,14 @@ type StorefrontContextValue = {
   customer: Customer | null;
   loading: boolean;
   notice: string | null;
-  /** ق-199: the shop's face — name, logo, announcement, contact, policies, payment methods, home sections. `null` until it arrives. */
+  /**
+   * ق-199: the shop's face — name, logo, announcement, contact, policies, payment methods, home
+   * sections. `null` until it arrives.
+   */
   config: StorefrontConfig | null;
-  /** The nested category tree, shared by the header drawer, the catalog filter and the breadcrumb. */
+  /**
+   * The nested category tree, shared by the header drawer, the catalog filter and the breadcrumb.
+   */
   categories: StorefrontCategory[];
   refreshCart: () => Promise<Cart>;
   refreshAccount: () => Promise<Customer | null>;

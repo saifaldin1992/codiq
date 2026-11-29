@@ -28,7 +28,9 @@ function freshCode() {
   return String(randomInt(0, 10_000)).padStart(4, "0");
 }
 
-/** Issued once per market order; idempotent, so a checkout replay or a second view changes nothing. */
+/**
+ * Issued once per market order; idempotent, so a checkout replay or a second view changes nothing.
+ */
 export async function ensureHandoverCode(
   orderId: string,
   storeId: string,

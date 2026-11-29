@@ -1,4 +1,7 @@
-/** Badge icons, tier colours and the small chips a store card carries. Colours are theme tokens only. */
+/**
+ * Badge icons, tier colours and the small chips a store card carries. Colours are theme tokens
+ * only.
+ */
 import {
   BadgeCheck,
   Crown,

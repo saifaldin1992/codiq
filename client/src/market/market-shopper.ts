@@ -60,7 +60,10 @@ export function useShopper(): State {
   return current;
 }
 
-/** The one write helper for the account screens: JSON, same-origin, the server's Arabic message on failure. */
+/**
+ * The one write helper for the account screens: JSON, same-origin, the server's Arabic message on
+ * failure.
+ */
 export async function accountCall<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     credentials: "same-origin",

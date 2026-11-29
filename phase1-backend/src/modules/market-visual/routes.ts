@@ -37,7 +37,10 @@ const photoUpload = multer({
   limits: uploadLimits({ fileSize: SEARCH_PHOTO_MAX_BYTES, files: 1 }),
 });
 
-/** Anyone may search by photo (no account), so the guard is the origin and a per-address budget — before a byte is buffered. */
+/**
+ * Anyone may search by photo (no account), so the guard is the origin and a per-address budget —
+ * before a byte is buffered.
+ */
 async function guardPhotoSearch(request: Request) {
   requireTrustedWriteOrigin(request);
   await consumeStorefrontRateLimit({

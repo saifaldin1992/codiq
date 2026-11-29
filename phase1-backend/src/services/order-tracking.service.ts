@@ -45,7 +45,9 @@ interface OrderTrackingQuery {
   orderNumber: string;
   /** null when the supplied phone is not valid E.164 — treated as "no match". */
   phoneNormalized: string | null;
-  /** Stable per-phone limiter key; derived from the raw input so a malformed phone is still bounded. */
+  /**
+   * Stable per-phone limiter key; derived from the raw input so a malformed phone is still bounded.
+   */
   rateLimitKey: string;
 }
 

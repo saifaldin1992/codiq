@@ -78,7 +78,10 @@ async function loadSharp(): Promise<SharpFactory> {
   }
 }
 
-/** Bumped only when the SET changes — never when a quality knob moves. Rows carry it so a reader knows what exists. */
+/**
+ * Bumped only when the SET changes — never when a quality knob moves. Rows carry it so a reader
+ * knows what exists.
+ */
 export const PRODUCT_IMAGE_VARIANT_SET = 1;
 
 export const IMAGE_VARIANTS = {

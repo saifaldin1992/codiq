@@ -45,7 +45,10 @@ export type PermissionCode = (typeof PERMISSION_CODES)[number];
 export const STAFF_ROLE_CODES = ["store_manager", "store_staff"] as const;
 export type StaffRoleCode = (typeof STAFF_ROLE_CODES)[number];
 
-/** Owner-approved D14-04 matrix. store_manager holds every code; store_staff holds the operational four. */
+/**
+ * Owner-approved D14-04 matrix. store_manager holds every code; store_staff holds the operational
+ * four.
+ */
 export const ROLE_PERMISSION_MATRIX: Record<StaffRoleCode, readonly PermissionCode[]> = {
   store_manager: PERMISSION_CODES,
   store_staff: [

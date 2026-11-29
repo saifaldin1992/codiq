@@ -1,4 +1,7 @@
-/** Marketplace M11: where the shopper is — asked only when he presses a button, remembered for the visit. */
+/**
+ * Marketplace M11: where the shopper is — asked only when he presses a button, remembered for the
+ * visit.
+ */
 export type LatLng = { lat: number; lng: number };
 let last: LatLng | null = null;
 

@@ -1,4 +1,7 @@
-/** One category: where it sits, its sub-categories, the stores and brands selling in it, and its products. */
+/**
+ * One category: where it sits, its sub-categories, the stores and brands selling in it, and its
+ * products.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ChevronLeft, Grid2x2, LoaderCircle, Store } from "lucide-react";

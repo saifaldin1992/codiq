@@ -1,4 +1,7 @@
-/** zod shapes for the market shopper's account. Phone numbers are normalized in the service, where the rule lives. */
+/**
+ * zod shapes for the market shopper's account. Phone numbers are normalized in the service, where
+ * the rule lives.
+ */
 import { z } from "zod";
 
 const phone = z.string().trim().min(8).max(20);

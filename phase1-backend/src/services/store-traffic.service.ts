@@ -53,7 +53,10 @@ const FLUSH_MS = (() => {
   const raw = Number(process.env.CODIQ_VISIT_FLUSH_MS ?? 5000);
   return Number.isFinite(raw) && raw >= 0 ? raw : 5000;
 })();
-/** Hard cap on distinct buffered keys, so a flood of junk product ids cannot grow memory without bound. */
+/**
+ * Hard cap on distinct buffered keys, so a flood of junk product ids cannot grow memory without
+ * bound.
+ */
 const MAX_BUFFERED_KEYS = 50_000;
 
 type VisitBucket = { storeId: string; day: string; visits: number; visitors: number };
@@ -65,7 +68,9 @@ let flushing: Promise<void> | null = null;
 
 const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** One page view. `newVisitor` is what the cookie said; `productId` when the page was a product's. */
+/**
+ * One page view. `newVisitor` is what the cookie said; `productId` when the page was a product's.
+ */
 export async function recordVisit(
   storeId: string,
   input: { day: string; newVisitor: boolean; productId?: string | null }
@@ -93,7 +98,10 @@ export async function recordVisit(
   }
 }
 
-/** Writes everything buffered so far. Safe to call concurrently; a failed write puts its counts back. */
+/**
+ * Writes everything buffered so far. Safe to call concurrently; a failed write puts its counts
+ * back.
+ */
 export async function flushVisits(): Promise<void> {
   if (flushing) await flushing;
   if (!visitBuffer.size && !viewBuffer.size) return;

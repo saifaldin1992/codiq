@@ -83,7 +83,10 @@ const NEUTRAL = 0.5;
 const RATING_PRIOR = 4;
 const RATING_PRIOR_WEIGHT = 5;
 
-/** The star average pulled toward 4.0 by five imaginary reviews — three 5★ reviews are not a 5.0 store. */
+/**
+ * The star average pulled toward 4.0 by five imaginary reviews — three 5★ reviews are not a 5.0
+ * store.
+ */
 export function shrunkRating(avg: number | null, count: number): number | null {
   if (avg === null || count <= 0) return null;
   return (avg * count + RATING_PRIOR * RATING_PRIOR_WEIGHT) / (count + RATING_PRIOR_WEIGHT);

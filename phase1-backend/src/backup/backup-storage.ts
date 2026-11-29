@@ -91,7 +91,10 @@ interface BackupStorageConfig {
   readonly failureDomain: BackupFailureDomain;
 }
 
-/** The dedicated family, and the product family it falls back to. Order matters: the first four are required. */
+/**
+ * The dedicated family, and the product family it falls back to. Order matters: the first four are
+ * required.
+ */
 const VARIABLE_FAMILIES = {
   dedicated: {
     prefix: "CODIQ_BACKUP_S3_",
@@ -120,7 +123,10 @@ const VARIABLE_FAMILIES = {
 const set = (environment: NodeJS.ProcessEnv, name: string) =>
   (environment[name] ?? "").trim().length > 0;
 
-/** True as soon as ANY dedicated variable exists — including the optional ones, so a lone typo'd region is still a configuration attempt. */
+/**
+ * True as soon as ANY dedicated variable exists — including the optional ones, so a lone typo'd
+ * region is still a configuration attempt.
+ */
 function dedicatedBackupStorageAttempted(environment: NodeJS.ProcessEnv = process.env): boolean {
   return Object.keys(environment).some(
     (name) => name.startsWith(VARIABLE_FAMILIES.dedicated.prefix) && set(environment, name)

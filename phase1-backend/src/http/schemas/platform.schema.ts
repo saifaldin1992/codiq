@@ -119,7 +119,10 @@ export const assignMerchantSubscriptionSchema = z.object({
   planCode: z.string("planCode مطلوب."),
 });
 
-/** The merchant's own upgrade request. `SAME_PLAN_REQUESTED` and the pending-request rule stay in the service. */
+/**
+ * The merchant's own upgrade request. `SAME_PLAN_REQUESTED` and the pending-request rule stay in
+ * the service.
+ */
 export const createUpgradeRequestSchema = z.object({
   planCode: z.string("planCode مطلوب."),
   note: z
@@ -145,7 +148,10 @@ export const createSettlementSchema = z.object({
   periodFrom: z.string("periodFrom مطلوب."),
   periodTo: z.string("periodTo مطلوب."),
   note: z.unknown().optional(),
-  /** Audit 17-ب: the payout the operator saw in the preview; a different live amount is refused (409). */
+  /**
+   * Audit 17-ب: the payout the operator saw in the preview; a different live amount is refused
+   * (409).
+   */
   expectedNetPayoutIqd: z.number().int("expectedNetPayoutIqd عدد صحيح.").optional(),
 });
 
@@ -155,7 +161,9 @@ export const settlementPreviewQuerySchema = z.object({
   periodTo: z.string("periodTo مطلوب."),
 });
 
-/** The manual reversal of a late return — real money, so the id is asserted before anything is read. */
+/**
+ * The manual reversal of a late return — real money, so the id is asserted before anything is read.
+ */
 export const createReturnAdjustmentSchema = z.object({
   orderId: z.string("orderId مطلوب."),
   note: z.unknown().optional(),

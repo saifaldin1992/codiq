@@ -1,7 +1,8 @@
 /**
  * Marketplace M7a routes.
  *
- *   shopper  /market/favourites(/products|/stores|/flags) · /market/stores/:storeSlug/follow · /market/me/purchased-from
+ *   shopper  /market/favourites(/products|/stores|/flags) · /market/stores/:storeSlug/follow ·
+ *   /market/me/purchased-from
  *            /market/inbox(/unread|/read|/read-all)
  *   anyone   /market/help · /market/contact (signed in or not) · /market/feedback/options
  *   shopper  /market/feedback
@@ -286,13 +287,9 @@ export function registerMarketHelpRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       await requirePlatformActor(request, "brand.manage");
-      response
-        .status(200)
-        .json({
-          contacts: await setSupportContacts(
-            parseOrThrow(supportContactsSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        contacts: await setSupportContacts(parseOrThrow(supportContactsSchema, request.body ?? {})),
+      });
     })
   );
   app.get(

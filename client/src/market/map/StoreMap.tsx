@@ -126,7 +126,8 @@ export function StoreMap({
     );
     map.current = instance;
     report();
-    // Hidden (the list view) and shown again, or the phone turned: Leaflet must re-measure, or pins sit in the wrong place.
+    // Hidden (the list view) and shown again, or the phone turned: Leaflet must re-measure, or pins
+    // sit in the wrong place.
     const resize = new ResizeObserver(() => instance.invalidateSize());
     resize.observe(host.current);
     return () => {

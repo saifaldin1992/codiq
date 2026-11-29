@@ -1,4 +1,7 @@
-/** The two shapes a store takes in a list: a tall card in a sideways shelf, and a row in the full directory. */
+/**
+ * The two shapes a store takes in a list: a tall card in a sideways shelf, and a row in the full
+ * directory.
+ */
 import { Link } from "wouter";
 import { BadgeCheck, Clock3, MapPin, Store } from "lucide-react";
 import type { MarketStoreCard } from "../market-types";

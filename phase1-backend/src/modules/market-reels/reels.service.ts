@@ -135,7 +135,10 @@ async function visibleReel(reelId: string) {
   return row;
 }
 
-/** The bytes. Only an approved reel is served to the public; the store and the owner preview theirs below. */
+/**
+ * The bytes. Only an approved reel is served to the public; the store and the owner preview theirs
+ * below.
+ */
 export async function reelVideo(
   reelId: string,
   range: string | undefined,
@@ -165,7 +168,10 @@ export async function reelPoster(reelId: string) {
   };
 }
 
-/** «مشاهدة»: once per viewer per day. The viewer is the shopper, or a hash of the address — never the address itself. */
+/**
+ * «مشاهدة»: once per viewer per day. The viewer is the shopper, or a hash of the address — never
+ * the address itself.
+ */
 export async function recordView(
   reelId: string,
   viewer: { shopperId: string | null; ip: string },

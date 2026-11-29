@@ -153,6 +153,9 @@ jobs:
       - name: "Unit — a market coupon without a market account has its own code (review batch 14)"
         run: pnpm coupon:lock
 
+      - name: "Unit — the line limit's one written exception, and what it does not excuse (review batch 15)"
+        run: pnpm shape:exception
+
       - name: "Unit — the backend vitest files that never ran: deleted-row leaks, database URLs, roadmap data (review)"
         run: pnpm backend:vitest
 

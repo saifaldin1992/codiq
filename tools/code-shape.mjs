@@ -20,6 +20,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
+import { unbreakable } from "./line-exception.mjs";
 
 export const LIMITS = { line: 100, backendFile: 400, uiFile: 300, fn: 60 };
 const ROOTS = [
@@ -46,7 +47,7 @@ function* files(dir) {
 function measure(path) {
   const text = readFileSync(path, "utf8");
   const lines = text.split("\n");
-  const longLines = lines.filter((line) => line.length > LIMITS.line).length;
+  const longLines = lines.filter((line) => line.length > LIMITS.line && !unbreakable(line)).length;
   const size = lines.filter((line) => line.trim()).length;
   const isUi = path.startsWith("client/");
   const fileLimit = isUi ? LIMITS.uiFile : LIMITS.backendFile;

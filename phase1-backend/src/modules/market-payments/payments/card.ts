@@ -14,7 +14,10 @@ export const CARD_WINDOW_MS = 30 * 60 * 1000;
 
 // ── card ─────────────────────────────────────────────────────────────────────
 
-/** Right after a card order is placed: a session with the gateway. A gateway that refuses cancels the order. */
+/**
+ * Right after a card order is placed: a session with the gateway. A gateway that refuses cancels
+ * the order.
+ */
 export async function openCardSession(
   order: { id: string; storeId: string; totalIqd: number; orderNumber: string; version: number },
   shopperId: string
@@ -165,7 +168,10 @@ export async function refundCard(paymentId: string, reason: string) {
     });
 }
 
-/** Card sessions past their window: the order is cancelled (its stock returns) and the session expired. */
+/**
+ * Card sessions past their window: the order is cancelled (its stock returns) and the session
+ * expired.
+ */
 export async function expireStalePayments(now = new Date()) {
   const stale = await prisma.marketPayment.findMany({
     where: { method: "card", status: { in: ["pending", "failed"] }, expiresAt: { lt: now } },

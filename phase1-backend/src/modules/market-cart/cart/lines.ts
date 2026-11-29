@@ -57,7 +57,8 @@ export async function addCartLine(
         throw new HttpError(422, "CART_FULL", "السلة ممتلئة.");
       const quantity = (existing?.quantity ?? 0) + input.quantity;
       await assertQuantity(tx, cart.id, variant, quantity, existing?.id ?? null);
-      // Adding again re-prices the line at what the shopper sees right now (the store cart's rule, 19-د).
+      // Adding again re-prices the line at what the shopper sees right now (the store cart's rule,
+      // 19-د).
       // Marketplace M8a: the LIVE price — an hourly deal's while it runs.
       const data = {
         quantity,
@@ -110,7 +111,8 @@ export async function updateCartLine(
       const quantity = input.quantity ?? line.quantity;
       await assertQuantity(tx, cart.id, variant, quantity, line.id);
       const changedChoice = variantId !== line.variantId || input.addonIds !== undefined;
-      // Re-price when the shopper raises the quantity or changes what he is buying; a decrease keeps his price.
+      // Re-price when the shopper raises the quantity or changes what he is buying; a decrease
+      // keeps his price.
       const reprice = changedChoice || quantity > line.quantity;
       await tx.marketCartItem.update({
         where: { id: line.id },

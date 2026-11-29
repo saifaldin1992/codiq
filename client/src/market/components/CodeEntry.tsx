@@ -1,4 +1,7 @@
-/** Six digits, with the «resend in N seconds» clock; the phone's keyboard offers the SMS code itself. */
+/**
+ * Six digits, with the «resend in N seconds» clock; the phone's keyboard offers the SMS code
+ * itself.
+ */
 import { useEffect, useState } from "react";
 
 export function CodeEntry({

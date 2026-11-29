@@ -102,7 +102,8 @@ export const createProductSchema = z.object({
   // Unchecked on purpose — see the header.
   isActive: z.unknown().optional(),
   requiresPrescription: z.unknown().optional(),
-  // ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — validated in the service by the storefront schema.
+  // ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — validated in the service by
+  // the storefront schema.
   attributes: z.unknown().optional(),
 });
 

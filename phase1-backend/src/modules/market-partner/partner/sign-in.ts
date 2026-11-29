@@ -92,7 +92,8 @@ export async function enterFromPartner(token: string) {
   });
   let shopperId: string;
   if (existing) {
-    // Re-authentication: the partner now says another phone. Not his account any more until he proves it.
+    // Re-authentication: the partner now says another phone. Not his account any more until he
+    // proves it.
     if (existing.shopper.phoneNormalized !== phone)
       throw new HttpError(
         409,

@@ -132,7 +132,10 @@ export interface AvailabilityFacts {
   dependencyUnavailable: boolean;
   /** Null when no flag governs the capability; false when rollout says «not yet» here. */
   flag: boolean | null;
-  /** ق-250: a live maintenance window covers this capability — platform, service, capability, merchant or store scope. */
+  /**
+   * ق-250: a live maintenance window covers this capability — platform, service, capability,
+   * merchant or store scope.
+   */
   maintenanceWindow?: boolean;
   /** ق-250: an open incident that BLOCKS touches this capability. */
   incidentBlocking?: boolean;
@@ -153,7 +156,8 @@ export function effectiveState(facts: AvailabilityFacts): EffectiveAvailability 
     return { state: "STORE_DISABLED", source: "store" };
   if (facts.storeStatus === "maintenance") return { state: "MAINTENANCE", source: "store" };
   if (facts.platformOverride) return { state: facts.platformOverride, source: "platform_override" };
-  // ق-250: the clock and the incident desk speak after the owner's explicit override and before any merchant-level word.
+  // ق-250: the clock and the incident desk speak after the owner's explicit override and before any
+  // merchant-level word.
   if (facts.maintenanceWindow) return { state: "MAINTENANCE", source: "maintenance_window" };
   if (facts.incidentBlocking) return { state: "TEMPORARILY_UNAVAILABLE", source: "incident" };
   if (facts.merchantOverride) return { state: facts.merchantOverride, source: "merchant_override" };

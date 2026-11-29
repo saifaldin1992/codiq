@@ -56,7 +56,8 @@ export function MarketStoresPage() {
   const listUrl = useMemo(
     () =>
       marketStoresUrl({ ...where, sort, q: query.trim() || undefined, verified, brand, limit: 20 }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `where` is rebuilt from these two each render
+    // `where` is rebuilt from these two each render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [location?.governorateKey, location?.districtId, sort, query, verified, brand]
   );
   const list = useMarketStores(listUrl);

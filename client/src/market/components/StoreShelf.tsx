@@ -1,4 +1,7 @@
-/** A titled, sideways-scrolling row of stores from one directory query. Hidden when the query has nothing. */
+/**
+ * A titled, sideways-scrolling row of stores from one directory query. Hidden when the query has
+ * nothing.
+ */
 import type { ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { useMarketStores } from "../use-market-stores";

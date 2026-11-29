@@ -1,4 +1,7 @@
-/** zod shapes for the market-stores module: the directory's query, the merchant's profile, the owner's decisions. */
+/**
+ * zod shapes for the market-stores module: the directory's query, the merchant's profile, the
+ * owner's decisions.
+ */
 import { z } from "zod";
 
 const MARKET_STORE_SORTS = [

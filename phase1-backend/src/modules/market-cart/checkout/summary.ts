@@ -13,7 +13,10 @@ import { applicableCoupons } from "../../market-rewards/rewards.service.js";
 import { onlineOptions } from "../../market-payments/payments.service.js";
 import { type ShopperRef, shopperAddress } from "./customer.js";
 
-/** Marketplace M13a: what an instalment plan covers — the goods after both coupons; the delivery fee is paid in cash. */
+/**
+ * Marketplace M13a: what an instalment plan covers — the goods after both coupons; the delivery fee
+ * is paid in cash.
+ */
 export async function goodsToCover(
   shopper: ShopperRef,
   storeSlug: string,
@@ -33,7 +36,10 @@ export async function goodsToCover(
   return summary.subtotalIqd - summary.discountIqd - summary.platformDiscountIqd;
 }
 
-/** What paying this store would cost, before committing to it. Advisory: checkout re-decides everything under lock. */
+/**
+ * What paying this store would cost, before committing to it. Advisory: checkout re-decides
+ * everything under lock.
+ */
 export async function checkoutSummary(
   shopper: ShopperRef,
   storeSlug: string,
@@ -131,7 +137,8 @@ export async function checkoutSummary(
       ? 0
       : (delivery.amountIqd ?? 0)
     : 0;
-  // Marketplace M8b: the platform coupons he holds that work here, on what is left after the store's coupon.
+  // Marketplace M8b: the platform coupons he holds that work here, on what is left after the
+  // store's coupon.
   const platformCoupons = await applicableCoupons(
     shopper.id,
     store.id,

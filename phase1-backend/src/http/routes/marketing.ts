@@ -187,12 +187,10 @@ export function registerMarketingRoutes(app: Express) {
     "/merchant/stores/:storeSlug/inventory/forecast",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "inventory.update");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          forecasts: await stockForecasts(store.id, { limit: Number(request.query.limit) || 20 }),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        forecasts: await stockForecasts(store.id, { limit: Number(request.query.limit) || 20 }),
+      });
     })
   );
   // MD-7: the same permission as every other analytics read -- the monthly
@@ -286,12 +284,10 @@ export function registerMarketingRoutes(app: Express) {
       const { store } = await requireStoreActor(request, "settings.manage");
       await assertCapabilityAvailable("marketing.abandoned_carts", store);
       const body = parseOrThrow(abandonedCartSettingsSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          settings: await updateAbandonedCartSettings(store.id, body),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        settings: await updateAbandonedCartSettings(store.id, body),
+      });
     })
   );
   app.get(
@@ -370,7 +366,8 @@ export function registerMarketingRoutes(app: Express) {
       // rides THIS payload, so the shell and the home page make one request. Its
       // optional keys follow the same absent-unless-set gating.
       const storefront = await publicStorefrontConfig(store.id);
-      // ق-251: the shopper's «buy without an account» is the hierarchy's answer, not the store column alone.
+      // ق-251: the shopper's «buy without an account» is the hierarchy's answer, not the store
+      // column alone.
       const guestCheckout =
         (
           await resolveSetting("checkout.guest_allowed", {
@@ -378,19 +375,18 @@ export function registerMarketingRoutes(app: Express) {
             storeId: store.id,
           })
         ).value === true;
-      // Maintenance and vacation ride this payload: a shorter edge window, and checkout re-checks both.
+      // Maintenance and vacation ride this payload: a shorter edge window, and checkout re-checks
+      // both.
       cachePublicStorefront(response, 30, 10);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          availability,
-          ...(pixels ? { pixels } : {}),
-          ...(vacation ? { vacation } : {}),
-          ...(verified ? { verified } : {}),
-          ...storefront,
-          guestCheckout,
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        availability,
+        ...(pixels ? { pixels } : {}),
+        ...(vacation ? { vacation } : {}),
+        ...(verified ? { verified } : {}),
+        ...storefront,
+        guestCheckout,
+      });
     })
   );
 }

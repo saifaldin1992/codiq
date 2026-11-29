@@ -1,7 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-/** The one empty/placeholder block every market page uses, so «nothing here yet» looks the same everywhere. */
+/**
+ * The one empty/placeholder block every market page uses, so «nothing here yet» looks the same
+ * everywhere.
+ */
 export function MarketEmptyState({
   icon: Icon,
   title,

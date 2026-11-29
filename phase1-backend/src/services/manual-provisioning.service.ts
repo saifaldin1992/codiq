@@ -22,7 +22,10 @@ function requiredText(value: unknown, code: string, label: string): string {
   return value.trim();
 }
 
-/** Creates an active merchant and its first store atomically; only a permitted platform actor's route may call it (19-ب: merchants.manage). */
+/**
+ * Creates an active merchant and its first store atomically; only a permitted platform actor's
+ * route may call it (19-ب: merchants.manage).
+ */
 export async function createManualMerchant(
   actor: PlatformActor,
   input: {
@@ -88,7 +91,8 @@ export async function createManualMerchant(
       },
     });
     await subscribeMerchantToDefaultPlan(transaction, merchant.id);
-    // Generated from the immutable UUID rather than the display name, avoiding transliteration and slug-collision ambiguity.
+    // Generated from the immutable UUID rather than the display name, avoiding transliteration and
+    // slug-collision ambiguity.
     const suffix = merchant.id.replace(/-/g, "").slice(0, 16);
     const store = await createStoreFoundation(
       {

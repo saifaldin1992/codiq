@@ -30,7 +30,9 @@
  *   adding a v2 pair — never by editing either half in place.
  */
 
-/** One character from its codepoint. The source shows the number, never the (often invisible) glyph. */
+/**
+ * One character from its codepoint. The source shows the number, never the (often invisible) glyph.
+ */
 const at = (code: number): string => String.fromCodePoint(code);
 /** An inclusive codepoint range, ready to drop into a regex character class. */
 const through = (from: number, to: number): string => `${at(from)}-${at(to)}`;
@@ -195,5 +197,8 @@ export function escapeLikeNeedleV1(value: string): string {
   return value.replace(/[\\%_]/g, (character) => `\\${character}`);
 }
 
-/** The minimum needle length every surface enforces — below it a trigram index has no full trigram to stand on. */
+/**
+ * The minimum needle length every surface enforces — below it a trigram index has no full trigram
+ * to stand on.
+ */
 export const SEARCH_MIN_NEEDLE_LENGTH = 2;

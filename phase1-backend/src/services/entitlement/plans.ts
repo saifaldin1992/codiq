@@ -43,7 +43,9 @@ interface PlanSummary {
   monthlyPriceIqd: number;
   commissionBps: number;
   limits: Record<PlanFeatureCode, number>;
-  /** Phase 30: the published version these terms come from; null only for an unversioned fallback. */
+  /**
+   * Phase 30: the published version these terms come from; null only for an unversioned fallback.
+   */
   version: number | null;
 }
 
@@ -78,7 +80,9 @@ function versionSummary(
   };
 }
 
-/** The terms a plan currently sells, as a version snapshot (`limits` as stored on plan_versions). */
+/**
+ * The terms a plan currently sells, as a version snapshot (`limits` as stored on plan_versions).
+ */
 export async function currentTerms(tx: Prisma.TransactionClient, planId: string) {
   const plan = await tx.plan.findUniqueOrThrow({
     where: { id: planId },
@@ -97,7 +101,10 @@ export async function currentTerms(tx: Prisma.TransactionClient, planId: string)
   };
 }
 
-/** Publishes the plan's current terms as its next version. Called inside the transaction that changed them. */
+/**
+ * Publishes the plan's current terms as its next version. Called inside the transaction that
+ * changed them.
+ */
 export async function publishPlanVersion(tx: Prisma.TransactionClient, planId: string) {
   const latest = await tx.planVersion.findFirst({
     where: { planId },

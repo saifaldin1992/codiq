@@ -1,4 +1,7 @@
-/** The pages a home block or a banner opens: a named section, a collection or discount event, and a mall. */
+/**
+ * The pages a home block or a banner opens: a named section, a collection or discount event, and a
+ * mall.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
 import { Building2, LoaderCircle, Percent, Sparkles, Store } from "lucide-react";

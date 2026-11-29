@@ -71,11 +71,17 @@ interface StoreBannerView {
   placement: BannerPlacement;
 }
 
-/** The path the browser fetches. Bytes are streamed by the route, never signed URLs — the same shape product images use. */
+/**
+ * The path the browser fetches. Bytes are streamed by the route, never signed URLs — the same shape
+ * product images use.
+ */
 const bannerUrl = (storeSlug: string, id: string) =>
   `/api/store/${encodeURIComponent(storeSlug)}/banners/${id}/image`;
 
-/** A placement the storefront cannot draw is read as the hero one rather than dropped: the slide exists and the merchant paid for it. */
+/**
+ * A placement the storefront cannot draw is read as the hero one rather than dropped: the slide
+ * exists and the merchant paid for it.
+ */
 function placementOf(value: string): BannerPlacement {
   return (BANNER_PLACEMENTS as readonly string[]).includes(value)
     ? (value as BannerPlacement)

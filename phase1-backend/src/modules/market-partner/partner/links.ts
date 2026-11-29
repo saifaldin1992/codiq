@@ -181,7 +181,8 @@ export async function completePaymentLink(rawBody: Buffer, signature: string | u
     return { ok: false, refund: true, reason: "LINK_USED", orderId: row.orderId };
   }
   // Review 2026-11-21: a report already being handled (or one interrupted by a crash) is not
-  // «used» — the partner must not take it for paid. Retry later; long after the link's life it is refused.
+  // «used» — the partner must not take it for paid. Retry later; long after the link's life it is
+  // refused.
   if (row.status === "using") {
     if (row.expiresAt.getTime() + 5 * 60 * 1000 > Date.now())
       return { ok: false, refund: false, retryLater: true, reason: "LINK_IN_PROGRESS" };
@@ -235,7 +236,8 @@ export async function completePaymentLink(rawBody: Buffer, signature: string | u
     );
     placedOrder = { ...placed.order, storeId: placed.order.storeId ?? row.storeId };
     if (placed.order.totalIqd !== row.amountIqd) {
-      // The prices moved under the lock: the order stands cancelled and the partner returns the money.
+      // The prices moved under the lock: the order stands cancelled and the partner returns the
+      // money.
       logger.warn("payments.partner_amount_drift", { linkId: row.id });
       await transitionOrderStatus(
         placed.order.storeId ?? row.storeId,

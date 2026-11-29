@@ -46,7 +46,9 @@ export function resolveCodiqMigrationDatabaseUrl(
   return withoutNeonPooler(candidate);
 }
 
-/** `ep-x-pooler.eu.aws.neon.tech` → `ep-x.eu.aws.neon.tech`. Everything else is returned as given. */
+/**
+ * `ep-x-pooler.eu.aws.neon.tech` → `ep-x.eu.aws.neon.tech`. Everything else is returned as given.
+ */
 export function withoutNeonPooler(connectionString: string): string {
   let parsed: URL;
   try {

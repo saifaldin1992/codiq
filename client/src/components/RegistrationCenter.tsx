@@ -181,7 +181,8 @@ export function RegistrationCenter() {
                   <span dir="ltr">{request.email}</span> · متجر:{" "}
                   <span dir="ltr">{request.stores[0]?.slug ?? "—"}</span>
                 </p>
-                {/* ق-167: مَن يقف خلف الطلب، ورقمٌ يُتّصل به. الشرط لأن العمودين اختياريان في المخطط، ولأن صفوفاً سابقة كُتبت قبل أن يُطلبا. */}
+                {/* ق-167: مَن يقف خلف الطلب، ورقمٌ يُتّصل به. الشرط لأن العمودين اختياريان في
+                   المخطط، ولأن صفوفاً سابقة كُتبت قبل أن يُطلبا. */}
                 {request.ownerName || request.phone ? (
                   <p
                     data-testid={`registration-contact-${request.email}`}

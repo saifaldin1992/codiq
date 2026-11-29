@@ -95,7 +95,10 @@ export async function decideDeal(
 
 // ── the store ──────────────────────────────────────────────────────────────
 
-/** Campaigns a store can still join: published, not over, with their future hours and the store's own deals. */
+/**
+ * Campaigns a store can still join: published, not over, with their future hours and the store's
+ * own deals.
+ */
 export async function storeCampaigns(storeId: string, now = new Date()) {
   const campaigns = await prisma.marketCampaign.findMany({
     where: { isPublished: true, endsAt: { gt: now } },

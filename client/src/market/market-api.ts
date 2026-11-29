@@ -1,4 +1,6 @@
-/** The market's one fetch helper: same-origin, JSON, and an Arabic error message (market-error.ts). */
+/**
+ * The market's one fetch helper: same-origin, JSON, and an Arabic error message (market-error.ts).
+ */
 import { marketErrorText } from "./market-error";
 
 export class MarketApiError extends Error {
@@ -35,7 +37,10 @@ export type MarketGeography = {
 };
 
 let geographyRequest: Promise<MarketGeography> | null = null;
-/** One request per page load: the tree is the same for everyone and the server caches it for an hour. */
+/**
+ * One request per page load: the tree is the same for everyone and the server caches it for an
+ * hour.
+ */
 export function loadMarketGeography(): Promise<MarketGeography> {
   geographyRequest ??= marketGet<MarketGeography>("/api/market/geo").catch((error) => {
     geographyRequest = null;

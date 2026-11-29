@@ -62,7 +62,8 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
           <Input required name="phone" minLength={5} inputMode="tel" placeholder="07xxxxxxxxx" />
         </label>
       </div>
-      {/* ق-212: optional, like the storefront's own registration — most COD shoppers have no email, and inventing one per customer collides on its second use. */}
+      {/* ق-212: optional, like the storefront's own registration — most COD shoppers have no email,
+         and inventing one per customer collides on its second use. */}
       <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
         <span>
           البريد الإلكتروني{" "}

@@ -63,7 +63,10 @@ const ONLINE_STATUS: Record<string, string> = {
   adjusted: "عُدّلت خطّة التقسيط بعد الإرجاع",
 };
 
-/** Marketplace M13a: how this order is paid online — and the door back to the gateway while it waits. */
+/**
+ * Marketplace M13a: how this order is paid online — and the door back to the gateway while it
+ * waits.
+ */
 export function OnlinePaymentCard({
   payment,
   deliveryFeeIqd,

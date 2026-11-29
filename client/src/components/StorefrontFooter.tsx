@@ -204,7 +204,8 @@ export function StorefrontFooter({
                       <Music2 className="h-4 w-4" />
                     </a>
                   ) : null}
-                  {/* ق-211: lucide has no Snapchat mark — the ghost is the platform's line icon for it, not a brand bitmap. */}
+                  {/* ق-211: lucide has no Snapchat mark — the ghost is the platform's line icon for
+                     it, not a brand bitmap. */}
                   {social.snapchat ? (
                     <a
                       href={social.snapchat}

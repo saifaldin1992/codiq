@@ -79,7 +79,10 @@ export async function addPrize(wheelId: string, input: PrizeInput) {
   return { prize: await prisma.wheelPrize.create({ data: { wheelId, ...prizeData(input) } }) };
 }
 
-/** A prize already won keeps what it is: only its label, weight, stock (never below what was won), place and switch change. */
+/**
+ * A prize already won keeps what it is: only its label, weight, stock (never below what was won),
+ * place and switch change.
+ */
 export async function updatePrize(prizeId: string, input: PrizeInput) {
   const prize = await prisma.wheelPrize.findUnique({ where: { id: prizeId } });
   if (!prize) throw new HttpError(404, "PRIZE_NOT_FOUND", "الجائزة غير موجودة.");

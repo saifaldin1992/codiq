@@ -57,7 +57,10 @@ const PROFILE_SELECT = {
 
 type ProfileRow = Prisma.StoreGetPayload<{ select: typeof PROFILE_SELECT }>;
 
-/** What the market needs before a store may ask to join. Each item is a fact read from the store, never a stored flag. */
+/**
+ * What the market needs before a store may ask to join. Each item is a fact read from the store,
+ * never a stored flag.
+ */
 async function readinessOf(row: ProfileRow) {
   const activeProducts = await prisma.product.count({
     where: { storeId: row.id, isActive: true, deletedAt: null },
@@ -205,7 +208,10 @@ export async function requestMarketListing(storeId: string) {
   return marketProfile(storeId);
 }
 
-/** The merchant takes his store out (or withdraws his request). Always allowed; asking again goes back to the owner. */
+/**
+ * The merchant takes his store out (or withdraws his request). Always allowed; asking again goes
+ * back to the owner.
+ */
 export async function leaveMarket(storeId: string) {
   const moved = await prisma.store.updateMany({
     where: { id: storeId, marketStatus: { in: ["pending", "listed"] } },

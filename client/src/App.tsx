@@ -1,4 +1,7 @@
-/** Design reminder — codiq phase 2 uses a calm One UI dashboard shell; this file only defines navigation routes. */
+/**
+ * Design reminder — codiq phase 2 uses a calm One UI dashboard shell; this file only defines
+ * navigation routes.
+ */
 import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import NotFound from "@/pages/NotFound";
@@ -221,7 +224,8 @@ function Router() {
           <Route path={"/store/:storeSlug/account/preferences"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/account/register"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/account/login"} component={StorefrontWrapper} />
-          {/* ق-203: the catalog grid moved off the front page; categories and the written policies have pages of their own. */}
+          {/* ق-203: the catalog grid moved off the front page; categories and the written policies
+             have pages of their own. */}
           <Route path={"/store/:storeSlug/products"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/categories/:categoryId"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/policies/:kind"} component={StorefrontWrapper} />

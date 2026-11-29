@@ -346,7 +346,8 @@ export async function deleteAddress(shopperId: string, addressId: string) {
   if (!current) throw new HttpError(404, "ADDRESS_NOT_FOUND", "العنوان غير موجود.");
   await prisma.$transaction(async (tx) => {
     await tx.shopperAddress.delete({ where: { id: addressId } });
-    // The default leaves: the oldest remaining address takes its place, so there is always one when there are any.
+    // The default leaves: the oldest remaining address takes its place, so there is always one when
+    // there are any.
     if (current.isDefault) {
       const next = await tx.shopperAddress.findFirst({
         where: { shopperId },
@@ -376,7 +377,9 @@ export async function setDefaultAddress(shopperId: string, addressId: string) {
   return listAddresses(shopperId);
 }
 
-/** What delivering this address from this store costs — or that the store does not deliver there. */
+/**
+ * What delivering this address from this store costs — or that the store does not deliver there.
+ */
 export async function deliveryQuote(shopperId: string, addressId: string, storeSlug: string) {
   const address = await prisma.shopperAddress.findFirst({
     where: { id: addressId, shopperId },

@@ -25,7 +25,10 @@
  */
 import { z } from "zod";
 
-/** Below two characters a trigram index has no full trigram to stand on, and the query degrades to a scan. */
+/**
+ * Below two characters a trigram index has no full trigram to stand on, and the query degrades to a
+ * scan.
+ */
 const SEARCH_MIN_QUERY_LENGTH = 2;
 const SEARCH_MAX_QUERY_LENGTH = 120;
 

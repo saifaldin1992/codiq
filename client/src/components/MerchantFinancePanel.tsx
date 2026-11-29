@@ -232,7 +232,8 @@ export function MerchantFinancePanel() {
                   <span dir="ltr">
                     {dateOnly(settlement.periodFrom)} → {dateOnly(settlement.periodTo)}
                   </span>
-                  {/* Audit 17-ب: the money he RECEIVED leads the row — it used to print only the commission he lost. */}
+                  {/* Audit 17-ب: the money he RECEIVED leads the row — it used to print only the
+                     commission he lost. */}
                   <span>
                     <b data-testid="merchant-settlement-net" className="text-[var(--codiq-text)]">
                       استلمت: {money.format(settlement.netPayoutIqd ?? 0)} د.ع

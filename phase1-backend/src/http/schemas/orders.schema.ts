@@ -114,7 +114,10 @@ export const orderDeliverySchema = z.object({
   expectedVersion: z.unknown().optional(),
 });
 
-/** q-246: "I received the cash" for a batch of delivered orders. The service caps and validates the ids. */
+/**
+ * q-246: "I received the cash" for a batch of delivered orders. The service caps and validates the
+ * ids.
+ */
 export const codCollectedSchema = z.object({
   orderIds: z.array(z.unknown()),
 });

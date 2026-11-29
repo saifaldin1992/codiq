@@ -232,7 +232,10 @@ export interface CorpusOptions {
   batchSize?: number;
 }
 
-/** `passwordHash` is NOT NULL on `customers`; a fixed bcrypt-shaped literal keeps the generator offline and instant. */
+/**
+ * `passwordHash` is NOT NULL on `customers`; a fixed bcrypt-shaped literal keeps the generator
+ * offline and instant.
+ */
 const FIXTURE_PASSWORD_HASH = "$2a$10$pg6fixturepg6fixturepg6fixturepg6fixturepg6fixtureuO";
 
 export async function generateSearchCorpus(

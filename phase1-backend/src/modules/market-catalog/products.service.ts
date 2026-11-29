@@ -77,7 +77,8 @@ function sortKey(
 ): Prisma.Sql {
   switch (sort) {
     case "relevance":
-      // Exact substring hits above every fuzzy hit, then closeness; without a query it is «recommended».
+      // Exact substring hits above every fuzzy hit, then closeness; without a query it is
+      // «recommended».
       return match
         ? Prisma.sql`(CASE WHEN ${match.exact} THEN 1 ELSE 0 END + ${match.rank})::float8`
         : sortKey("recommended", period, null);

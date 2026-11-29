@@ -18,7 +18,9 @@ export const updateCapabilitySchema = z.object({
 
 export const createOverrideSchema = z.object({
   scope: z.unknown().optional(),
-  /** A store slug or a merchant email — resolved to ids on the server; never an id typed by hand. */
+  /**
+   * A store slug or a merchant email — resolved to ids on the server; never an id typed by hand.
+   */
   storeSlug: z.unknown().optional(),
   merchantEmail: z.unknown().optional(),
   serviceCode: z.unknown().optional(),

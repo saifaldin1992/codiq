@@ -119,7 +119,10 @@ export function parseIqd(text: string): number {
   return Number.isSafeInteger(value) ? value : 0;
 }
 
-/** Arabic counts change the noun: 1 and 2 have their own forms, 3–10 take the plural, 11+ return to the singular. */
+/**
+ * Arabic counts change the noun: 1 and 2 have their own forms, 3–10 take the plural, 11+ return to
+ * the singular.
+ */
 export function piecesPhrase(count: number): string {
   if (count === 1) return "قطعة واحدة";
   if (count === 2) return "قطعتين";
@@ -166,7 +169,9 @@ export function relativeAge(from: number): string {
   return days <= 10 ? `منذ ${money.format(days)} أيام` : `منذ ${money.format(days)} يوماً`;
 }
 
-/** VARIANT_NOT_FOUND is un-poisonable (restore-from-trash) — say so instead of echoing the server. */
+/**
+ * VARIANT_NOT_FOUND is un-poisonable (restore-from-trash) — say so instead of echoing the server.
+ */
 export function failureHint(record: QueueRecord): string {
   if (record.lastError?.code === "VARIANT_NOT_FOUND")
     return "صنف محذوف من الكتالوج — أعد المنتج من سلة المحذوفات ثم أعد المحاولة.";

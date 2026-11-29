@@ -78,7 +78,9 @@ async function liveCollections(now = new Date()) {
   }));
 }
 
-/** Active malls with the logos of their first listed stores. Bounded: twenty malls, four logos each. */
+/**
+ * Active malls with the logos of their first listed stores. Bounded: twenty malls, four logos each.
+ */
 async function activeMalls() {
   const malls = await prisma.marketMall.findMany({
     where: { isActive: true },
@@ -121,7 +123,10 @@ async function activeMalls() {
   });
 }
 
-/** The whole front page in one answer: the blocks in order, each with what it can resolve server-side. */
+/**
+ * The whole front page in one answer: the blocks in order, each with what it can resolve
+ * server-side.
+ */
 export async function marketHome() {
   const now = new Date();
   const sections = await prisma.marketHomeSection.findMany({
@@ -196,7 +201,8 @@ export async function mallPage(slug: string) {
     select: { id: true, slug: true, name: true, description: true },
   });
   if (!mall) throw new HttpError(404, "MALL_NOT_FOUND", "هذا المول غير موجود.");
-  // Bounded: a mall holds at most a hundred stores (mallStoresSchema); only those in the market are shown.
+  // Bounded: a mall holds at most a hundred stores (mallStoresSchema); only those in the market are
+  // shown.
   const stores = await prisma.$queryRaw<
     Array<{
       slug: string;

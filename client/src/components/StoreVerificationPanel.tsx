@@ -145,7 +145,8 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] px-3.5 py-2.5"
           >
             <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-[var(--codiq-text)]">
-              {/* The mark is never the only signal: the figure beside it says the same thing in numbers. */}
+              {/* The mark is never the only signal: the figure beside it says the same thing in
+                 numbers. */}
               {item.met ? (
                 <Check
                   className="h-4 w-4 shrink-0 text-[var(--codiq-success)]"
