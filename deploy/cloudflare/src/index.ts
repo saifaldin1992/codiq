@@ -45,6 +45,35 @@ const PASSTHROUGH = [
   "CODIQ_VISIT_FLUSH_MS",
   "CODIQ_SHUTDOWN_GRACE_MS",
   "SENTRY_DSN",
+  "CODIQ_ABANDONED_CART_SCAN_INTERVAL_MS",
+  "CODIQ_ALLOW_OWNER_REGISTRATION",
+  "CODIQ_DATABASE_PLAINTEXT_OK",
+  "CODIQ_DEMO_MODE",
+  "CODIQ_ENFORCE_HTTPS",
+  "CODIQ_HEALTH_WATCH_INTERVAL_MS",
+  "CODIQ_JOB_TICK_MS",
+  "CODIQ_LOG_LEVEL",
+  "CODIQ_MAINTENANCE_TICK_INTERVAL_MS",
+  "CODIQ_MAP_MAX_ZOOM",
+  "CODIQ_MAP_TILE_ATTRIBUTION",
+  "CODIQ_MAP_TILE_URL",
+  "CODIQ_MARKET_METRICS_INTERVAL_MS",
+  "CODIQ_MERCHANT_DIGEST_SCAN_INTERVAL_MS",
+  "CODIQ_OTP_PROVIDER",
+  "CODIQ_PARTNER_APP_ID",
+  "CODIQ_PARTNER_APP_NAME",
+  "CODIQ_PARTNER_APP_PAY_URL",
+  "CODIQ_PARTNER_APP_SECRET",
+  "CODIQ_PAYMENTS_PROVIDER",
+  "CODIQ_PAYMENTS_WEBHOOK_SECRET",
+  "CODIQ_RELEASE",
+  "CODIQ_RESERVATION_EXPIRY_INTERVAL_MS",
+  "CODIQ_RESTOCK_SCAN_INTERVAL_MS",
+  "CODIQ_RETENTION_SWEEP_INTERVAL_MS",
+  "CODIQ_SEARCH_ENGINE",
+  "CODIQ_SMTP_FAMILY",
+  "CODIQ_TRASH_PURGE_INTERVAL_MS",
+  "CODIQ_TRIAL_EXPIRY_SCAN_INTERVAL_MS",
 ] as const;
 
 type PassthroughName = (typeof PASSTHROUGH)[number];
@@ -98,12 +127,19 @@ export default {
    * notification worker inside it is always running. `/api/ready` also checks
    * the database, so a failure shows up in the Worker's logs.
    */
-  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext
+  ): Promise<void> {
     const primary = getContainer(env.PLATFORM, "instance-0");
     ctx.waitUntil(
       primary.fetch(new Request("http://localhost/api/ready")).then(async (response) => {
-        if (!response.ok) console.error(`keep-warm: /api/ready answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
-      }),
+        if (!response.ok)
+          console.error(
+            `keep-warm: /api/ready answered ${response.status}: ${(await response.text()).slice(0, 300)}`
+          );
+      })
     );
   },
 } satisfies ExportedHandler<Env>;

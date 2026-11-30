@@ -94,7 +94,7 @@ export function EmailComplaintsSection() {
         >
           email.complained
         </code>
-        ، وضع سرّه في Railway باسم{" "}
+        ، وضع سرّه في أسرار الخادم على Cloudflare باسم{" "}
         <code
           className="mx-1 rounded bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[12px]"
           dir="ltr"

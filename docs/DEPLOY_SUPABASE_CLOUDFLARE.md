@@ -42,16 +42,11 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 - يتطلّب خطّة **Workers Paid**.
 - الإعداد في `deploy/cloudflare/wrangler.jsonc`: نوع النسخة `basic` (¼ vCPU، 1 GiB)، حتى ٤ نسخ، والطلبات موزّعة على `INSTANCES=2`.
   ارفع إلى `standard-1` (½ vCPU، 4 GiB) حين يكبر الحمل.
-- **الأسرار** تُضبط مرّة واحدة (لا تُكتب في المستودع):
-  ```bash
-  cd deploy/cloudflare && npm ci
-  for name in CODIQ_POSTGRES_URL CODIQ_POSTGRES_URL_UNPOOLED SESSION_JWT_SECRET CODIQ_ENCRYPTION_KEY \
-              PRODUCT_S3_ENDPOINT PRODUCT_S3_BUCKET PRODUCT_S3_ACCESS_KEY_ID PRODUCT_S3_SECRET_ACCESS_KEY \
-              CODIQ_RESEND_API_KEY CODIQ_MAIL_FROM CODIQ_PUBLIC_BASE_URL SENTRY_DSN; do
-    npx wrangler secret put "$name"
-  done
-  ```
-  الـWorker يمرّر إلى الحاوية **فقط** الأسماء المدرجة في `PASSTHROUGH` داخل `src/index.ts`.
+- **الأسرار** تُضبط في **GitHub وحده** (ق-252): خطوة «Copy runtime secrets to the Worker» في `deploy.yml` تنسخ إلى
+  الـWorker في كلّ نشر كلَّ سرٍّ مضبوط من جدول §٤، فلا حاجة إلى جهاز ولا إلى `wrangler secret put`. السرّ غير المضبوط
+  لا يُرسَل، والمضبوط سابقاً يبقى.
+  الـWorker يمرّر إلى الحاوية **فقط** الأسماء المدرجة في `PASSTHROUGH` داخل `src/index.ts`، وحارس
+  `cloudflare:passthrough` في CI يُفشل البناء إن قرأ الخادم إعداداً لا تمرّره القائمة.
 - **الإيقاظ الدوريّ:** Cron كلّ ٥ دقائق يطلب `/api/ready` من `instance-0`، فتبقى مستيقظة ويبقى عامل الإشعارات يعمل.
   باقي النسخ تنام بعد ١٥ دقيقة خمول وتستيقظ مع أوّل طلب (بداية باردة لثوانٍ).
 
@@ -64,6 +59,10 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 5. **التخزين المؤقّت:** قراءات المتجر العامّة ترسل `s-maxage=60` (و`30` لإعدادات المتجر). فعّل في Cloudflare **Cache Rule**:
    «Eligible for cache» على `/api/store/*` مع احترام `Cache-Control` من الأصل. بدونها لا يخزّن Cloudflare ردود JSON.
 
+### ⚠️ رموز دخول السوق
+لا يوجد بعد مزوّد SMS/واتساب لإرسال رموز الدخول (`otp.service.ts`): في الإنتاج يجيب دخول متسوّق السوق 503 حتى
+يُختار مزوّد ويُربط. الشراء من واجهة المتجر نفسه (ضيفاً) لا يحتاجه.
+
 ## ٣. البريد
 Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم **Resend** (`CODIQ_RESEND_API_KEY`) أو أيّ SMTP (`CODIQ_SMTP_*`)،
 وتحقّق من النطاق المرسِل (SPF/DKIM). اختبر: `pnpm mail:probe`.
@@ -72,8 +71,13 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 
 | النوع | الاسم | القيمة |
 |---|---|---|
-| Secret | `SUPABASE_DB_URL_DIRECT` | رابط Supabase المباشر (5432) |
-| Secret | `CODIQ_ENCRYPTION_KEY` | نفس قيمة سرّ الـWorker |
+| Secret | `SUPABASE_DB_URL_DIRECT` | رابط Supabase المباشر (5432) — للهجرات والنسخ، ويُنسخ إلى الـWorker كـ`CODIQ_POSTGRES_URL_UNPOOLED` |
+| Secret | `SUPABASE_DB_URL_POOLED` | رابط الـpooler (6543) مع `?pgbouncer=true&connection_limit=5` — يصير `CODIQ_POSTGRES_URL` |
+| Secret | `SESSION_JWT_SECRET` | `openssl rand -base64 48` |
+| Secret | `PRODUCT_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للصور |
+| Secret | `CODIQ_RESEND_API_KEY` · `CODIQ_MAIL_FROM` · `CODIQ_RESEND_WEBHOOK_SECRET` | البريد |
+| Secret (اختياريّ) | `SENTRY_DSN` · `CODIQ_MAP_TILE_URL` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PARTNER_APP_SECRET` | المراقبة والخريطة والدفع والشريك |
+| Secret | `CODIQ_ENCRYPTION_KEY` | `openssl rand -base64 48` — **لا تغيّره أبداً بعد الإطلاق** إلّا بالتدوير عبر `_PREVIOUS` |
 | Secret | `CLOUDFLARE_API_TOKEN` | توكن بصلاحيّات Workers Scripts + Containers + Account |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |
 | Secret | `CODIQ_BACKUP_ENCRYPTION_KEY` | مفتاح النسخ — **احفظ نسخة خارج GitHub**؛ بدونه لا استعادة |

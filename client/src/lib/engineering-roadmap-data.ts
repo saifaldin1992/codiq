@@ -87,7 +87,7 @@ export const architectureLayers: ArchitectureLayer[] = [
     label: "التشغيل والجودة",
     shortLabel: "التشغيل",
     tone: "slate",
-    technologies: ["GitHub Actions", "PostgreSQL 16 CI", "Railway", "S3-compatible / R2"],
+    technologies: ["GitHub Actions", "PostgreSQL CI", "Cloudflare", "Supabase", "R2"],
     responsibility: "بوابة PR وCI، التخزين الكائني، النشر المرحلي، والمراقبة والاستعادة مستقبلاً.",
     challenge: "إثبات staging منفصلة، ثم jobs وalerts وrestore حقيقي قبل إدخال الدفع والتكاملات.",
   },

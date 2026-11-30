@@ -145,7 +145,7 @@ export function currentBackupKey(environment: NodeJS.ProcessEnv = process.env): 
     throw new Error(
       "Missing required environment variable: CODIQ_BACKUP_ENCRYPTION_KEY. " +
         "There is no development fallback: a dump sealed with a key printed in the repository is a plaintext dump " +
-        "that merely looks encrypted. Generate one with `openssl rand -base64 48` and escrow it OUTSIDE Railway — " +
+        "that merely looks encrypted. Generate one with `openssl rand -base64 48` and escrow it OUTSIDE the hosting provider — " +
         "a key that only exists in the environment you are insuring is not a backup key."
     );
   }

@@ -91,7 +91,7 @@ export function initSentry(environment: NodeJS.ProcessEnv = process.env): boolea
     environment: environment.NODE_ENV ?? "unknown",
     // The commit is stamped by Railway; without it every incident has to be
     // matched to a deploy by hand from timestamps.
-    release: environment.RAILWAY_GIT_COMMIT_SHA ?? undefined,
+    release: environment.CODIQ_RELEASE ?? undefined,
     // RULE 2. Off is the default in recent SDKs, but it is written out because
     // a future upgrade that flipped it would silently start shipping shoppers'
     // addresses to a third party.

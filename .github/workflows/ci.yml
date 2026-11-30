@@ -5,9 +5,8 @@ on:
   push:
     branches:
       - main
-      # ق-134: production deploys from `release` behind Railway's «Wait for
-      # CI». Without CI running on this branch, that wait has nothing to wait
-      # for — the release commit must earn its own green run.
+      # ق-134: production deploys from `release`, and deploy.yml runs only after
+      # this workflow passes there — the release commit must earn its own green run.
       - release
 
 permissions:
@@ -37,7 +36,7 @@ jobs:
     services:
       postgres:
         # Marketplace M12: Postgres 16 with the pgvector extension (CREATE EXTENSION vector), as on Neon and Supabase.
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -161,6 +160,9 @@ jobs:
 
       - name: "Unit — a page cursor that is not a date is a bad cursor, not a server error (platform review 3)"
         run: pnpm cursor:date
+
+      - name: "Guard — every setting the server reads reaches it on Cloudflare (ق-252)"
+        run: pnpm cloudflare:passthrough
 
       - name: "Unit — what each notification says (review batch 15)"
         run: pnpm notification:render
@@ -968,44 +970,31 @@ jobs:
           artifact-name: sbom.cdx.json
 
   # This one STAYS non-blocking, deliberately — do not flip it to match the
-  # browser job above. It probes a LIVE external environment: a Railway restart,
-  # a DNS blip or a Cloudflare edge incident would block a pull request that has
-  # nothing wrong with it. A gate must fail only on things the change controls.
-  staging-healthcheck:
-    name: ci / staging healthcheck (environment probe, non-blocking)
+  # browser job above. It probes a LIVE external environment: a Cloudflare edge
+  # incident or a Supabase restart would block a pull request that has nothing
+  # wrong with it. A gate must fail only on things the change controls.
+  #
+  # 2026-11-30: production moved from Railway + Neon to Cloudflare + Supabase
+  # (owner's decision). The probe reads the address from the repository
+  # variable CODIQ_PUBLIC_BASE_URL — the same one the deploy's smoke test reads —
+  # and says so and passes while it is unset, instead of probing a dead host.
+  live-healthcheck:
+    name: ci / live healthcheck (environment probe, non-blocking)
     runs-on: ubuntu-24.04
     needs: integration
     continue-on-error: true
     steps:
-      # ق-237: `/api/ready`, NOT `/api/health`.
-      #
-      # `/health` is a hardcoded 200 that touches nothing — by design, and
-      # correctly so: it answers «is the process alive», which is what a platform
-      # restart decision needs. But it is the WRONG QUESTION for a probe that is
-      # meant to notice an outage, and `docs/DEPLOYMENT.md` has said so in writing
-      # twice («لا يكفي — لا يلمس قاعدة البيانات ويُعيد ok مهما كان حالها») while this job went
-      # on probing it anyway.
-      #
-      # It cost two days. On 2026-09-09 the Neon compute quota ran out, every
-      # route that touches the database answered 500, and this probe stayed green
-      # throughout because the endpoint it watched could not fail. `/ready` runs
-      # `SELECT 1` and reports the environment verdict, so it fails when the
-      # platform is actually unable to serve.
-      #
-      # The public hostname first, then the Railway origin: an edge outage and an
-      # application outage are distinguishable from the log alone.
-      - name: Check public staging readiness (touches the database)
+      # ق-237: `/api/ready`, NOT `/api/health`. `/health` is a hardcoded 200 that
+      # touches nothing; `/ready` runs `SELECT 1` and reports the environment
+      # verdict, so it fails when the platform is actually unable to serve. (On
+      # 2026-09-09 the database quota ran out and a `/health` probe stayed green
+      # for two days.)
+      - name: Check public readiness (touches the database)
+        env:
+          PUBLIC_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
         run: |
-          curl --fail --show-error --silent \
-            --retry 5 \
-            --retry-delay 5 \
-            https://staging.codiqos.com/api/ready
-      - name: Check Railway origin directly
-        run: |
-          curl --fail --show-error --silent \
-            --retry 5 \
-            --retry-delay 5 \
-            https://codiq-staging.up.railway.app/api/ready
+          if [ -z "$PUBLIC_URL" ]; then echo "vars.CODIQ_PUBLIC_BASE_URL not set — nothing deployed to probe"; exit 0; fi
+          curl --fail --show-error --silent --retry 5 --retry-delay 5 "$PUBLIC_URL/api/ready"
 
   # BLOCKING as of 2026-09-04. It was «temporary non-blocking» for long enough
   # that the word stopped meaning anything: fifteen suites drive real screens —
@@ -1026,7 +1015,7 @@ jobs:
     services:
       postgres:
         # Marketplace M12: Postgres 16 with the pgvector extension (CREATE EXTENSION vector), as on Neon and Supabase.
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres

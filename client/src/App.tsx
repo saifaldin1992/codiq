@@ -57,7 +57,7 @@ function useHostStorefrontRedirect() {
     const hostname = forced ?? window.location.hostname;
     if (
       !forced &&
-      (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".up.railway.app"))
+      (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".workers.dev"))
     )
       return;
     fetch(`/api/public/store-for-host?host=${encodeURIComponent(hostname)}`)

@@ -187,6 +187,7 @@
     "shape:exception": "node phase1-backend/tests/code-shape-exception.unit.mjs",
     "error:mapping": "tsx phase1-backend/tests/error-mapping.unit.mjs",
     "cursor:date": "tsx phase1-backend/tests/cursor-date.unit.mjs",
+    "cloudflare:passthrough": "node phase1-backend/tests/cloudflare-passthrough.guard.mjs",
     "notification:render": "tsx phase1-backend/tests/notification-render.unit.mjs",
     "https:only": "tsx phase1-backend/tests/https-only.unit.mjs",
     "backup:storage": "tsx phase1-backend/tests/backup-storage.unit.mjs",

@@ -66,7 +66,52 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy
+          PUBLIC_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
+        # The commit is the release Sentry groups errors by; the public address is not a secret.
+        run: |
+          npx wrangler deploy --var "CODIQ_RELEASE:${{ github.sha }}" \
+            ${PUBLIC_URL:+--var "CODIQ_PUBLIC_BASE_URL:$PUBLIC_URL"}
+
+      # The runtime secrets live in GitHub (Settings → Environments → production) and are copied
+      # to the Worker on every deploy, so the owner sets them in one place, from a browser, and a
+      # rotated value reaches production with the next release. Only the ones that are set are
+      # sent; `wrangler secret bulk` replaces each named secret and leaves the others as they are.
+      - name: Copy runtime secrets to the Worker
+        working-directory: deploy/cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CODIQ_POSTGRES_URL: ${{ secrets.SUPABASE_DB_URL_POOLED }}
+          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          SESSION_JWT_SECRET: ${{ secrets.SESSION_JWT_SECRET }}
+          SESSION_JWT_SECRET_PREVIOUS: ${{ secrets.SESSION_JWT_SECRET_PREVIOUS }}
+          CODIQ_ENCRYPTION_KEY: ${{ secrets.CODIQ_ENCRYPTION_KEY }}
+          CODIQ_ENCRYPTION_KEY_PREVIOUS: ${{ secrets.CODIQ_ENCRYPTION_KEY_PREVIOUS }}
+          PRODUCT_S3_ENDPOINT: ${{ secrets.PRODUCT_S3_ENDPOINT }}
+          PRODUCT_S3_BUCKET: ${{ secrets.PRODUCT_S3_BUCKET }}
+          PRODUCT_S3_ACCESS_KEY_ID: ${{ secrets.PRODUCT_S3_ACCESS_KEY_ID }}
+          PRODUCT_S3_SECRET_ACCESS_KEY: ${{ secrets.PRODUCT_S3_SECRET_ACCESS_KEY }}
+          CODIQ_RESEND_API_KEY: ${{ secrets.CODIQ_RESEND_API_KEY }}
+          CODIQ_RESEND_WEBHOOK_SECRET: ${{ secrets.CODIQ_RESEND_WEBHOOK_SECRET }}
+          CODIQ_MAIL_FROM: ${{ secrets.CODIQ_MAIL_FROM }}
+          CODIQ_PAYMENTS_PROVIDER: ${{ secrets.CODIQ_PAYMENTS_PROVIDER }}
+          CODIQ_PAYMENTS_WEBHOOK_SECRET: ${{ secrets.CODIQ_PAYMENTS_WEBHOOK_SECRET }}
+          CODIQ_PARTNER_APP_SECRET: ${{ secrets.CODIQ_PARTNER_APP_SECRET }}
+          CODIQ_MAP_TILE_URL: ${{ secrets.CODIQ_MAP_TILE_URL }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          node -e '
+            const names = process.argv.slice(1);
+            const set = Object.fromEntries(names.filter((n) => process.env[n]).map((n) => [n, process.env[n]]));
+            require("node:fs").writeFileSync("secrets.json", JSON.stringify(set), { mode: 0o600 });
+            console.log("secrets to copy:", Object.keys(set).join(", ") || "none");
+          ' CODIQ_POSTGRES_URL CODIQ_POSTGRES_URL_UNPOOLED SESSION_JWT_SECRET SESSION_JWT_SECRET_PREVIOUS \
+            CODIQ_ENCRYPTION_KEY CODIQ_ENCRYPTION_KEY_PREVIOUS PRODUCT_S3_ENDPOINT PRODUCT_S3_BUCKET \
+            PRODUCT_S3_ACCESS_KEY_ID PRODUCT_S3_SECRET_ACCESS_KEY CODIQ_RESEND_API_KEY \
+            CODIQ_RESEND_WEBHOOK_SECRET CODIQ_MAIL_FROM CODIQ_PAYMENTS_PROVIDER \
+            CODIQ_PAYMENTS_WEBHOOK_SECRET CODIQ_PARTNER_APP_SECRET CODIQ_MAP_TILE_URL SENTRY_DSN
+          npx wrangler secret bulk secrets.json
+          rm -f secrets.json
 
       - name: Smoke test
         env:
