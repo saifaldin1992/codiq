@@ -152,6 +152,15 @@ try {
   // ── addresses ───────────────────────────────────────────────────────────────
   await page.goto(`${base}/market/account/addresses`);
   await page.getByTestId("market-address-add").click();
+  // The name is filled once the signed-in shopper is read; reading the field on the click itself
+  // raced that read and failed once on GitHub (2026-11-30) though the screen fills it.
+  await page
+    .waitForFunction(
+      () => document.querySelector('[data-testid="market-address-recipient"]')?.value !== "",
+      null,
+      { timeout: 10000 }
+    )
+    .catch(() => undefined);
   assert.equal(
     await page.getByTestId("market-address-recipient").inputValue(),
     "زينب علي",
