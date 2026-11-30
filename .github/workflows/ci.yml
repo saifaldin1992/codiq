@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        # Marketplace M12: Postgres 16 with the pgvector extension (CREATE EXTENSION vector), as on Neon and Supabase.
+        # Marketplace M12: Postgres with pgvector (CREATE EXTENSION vector); 17, Supabase's major (ق-252).
         image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
@@ -971,6 +971,72 @@ jobs:
           format: cyclonedx-json
           output-file: sbom.cdx.json
           artifact-name: sbom.cdx.json
+
+  # ق-252: the image Cloudflare runs is built from the root Dockerfile by `wrangler deploy` — and
+  # nothing built it before a deploy did. Every suite above runs `dist/` on the runner, never the
+  # image: its base, its production-only install, its non-root user. This builds it and boots it
+  # against a migrated database, so «the image does not start» is found on a push, not in
+  # production. BLOCKING: deploy.yml runs only after this workflow passes on `release`.
+  container-image:
+    name: ci / container image
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: codiq_image_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codiq_image_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_URL: postgresql://postgres:postgres@localhost:5432/codiq_image_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Migrate the database the image will read
+        env:
+          CODIQ_POSTGRES_URL: ${{ env.DB_URL }}
+          CODIQ_POSTGRES_URL_UNPOOLED: ${{ env.DB_URL }}
+        run: pnpm phase1:db:migrate
+
+      - name: Build the production image (the root Dockerfile, as wrangler builds it)
+        run: docker build -t codiq:ci .
+
+      - name: Boot it, and ask it what production would be asked
+        run: |
+          docker run -d --name codiq --network host \
+            -e NODE_ENV=production -e PORT=3000 \
+            -e CODIQ_POSTGRES_URL="$DB_URL" -e CODIQ_POSTGRES_URL_UNPOOLED="$DB_URL" \
+            -e SESSION_JWT_SECRET="$SESSION_JWT_SECRET" -e CODIQ_ENCRYPTION_KEY="$CODIQ_ENCRYPTION_KEY" \
+            -e CODIQ_PUBLIC_BASE_URL=http://127.0.0.1:3000 \
+            codiq:ci
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /tmp/ready.json -w '%{http_code}' http://127.0.0.1:3000/api/ready || true)
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          cat /tmp/ready.json; echo
+          if [ "$code" != "200" ]; then docker logs codiq | tail -60; exit 1; fi
+          # The page a visitor opens, and the user the process runs as.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/)" = "200"
+          test "$(docker exec codiq id -u)" != "0"
+          # A deploy sends SIGTERM: the server must leave on its own, cleanly, inside the grace.
+          docker stop --time 30 codiq
+          test "$(docker inspect codiq --format '{{.State.ExitCode}}')" = "0"
+          echo "image builds, boots, answers, runs unprivileged and stops cleanly"
 
   # This one STAYS non-blocking, deliberately — do not flip it to match the
   # browser job above. It probes a LIVE external environment: a Cloudflare edge
