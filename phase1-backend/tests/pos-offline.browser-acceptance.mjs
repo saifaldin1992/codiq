@@ -37,6 +37,7 @@
 import assert from "node:assert/strict";
 import { ownProvisionedPassword } from "./helpers/own-provisioned-password.ts";
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import fs from "node:fs";
 import { chromium } from "playwright";
 
@@ -111,6 +112,7 @@ const asciiDigits = (text) =>
 // Three patterns, each provably the suite's own doing:
 //   - connection refused / offline: screens 2-5 and 7 cut the network or
 //     kill the server on purpose;
+//   - 502 resource lines: screen 3 stands an edge that answers 502 in for the server;
 //   - 4xx resource lines: the flush INTENTIONALLY receives 401 (expired
 //     session, screen 5), 403 (revoked device, screen 7) and 422 (trashed
 //     variant, screen 4) — the classification of exactly these statuses is
@@ -118,7 +120,7 @@ const asciiDigits = (text) =>
 // Anything else — a 500, a pageerror, a React warning — still fails the run.
 const BENIGN_CONSOLE = [
   /net::ERR_(CONNECTION_REFUSED|INTERNET_DISCONNECTED|FAILED|NETWORK_CHANGED|CONNECTION_RESET)/,
-  /Failed to load resource: the server responded with a status of (401|403|422)/,
+  /Failed to load resource: the server responded with a status of (401|403|422|502)/,
 ];
 const consoleErrors = [];
 function armTripwire(page, tag) {
@@ -435,6 +437,21 @@ try {
   await page.getByTestId("till-queue-pill").waitFor();
   await waitCounters(page, { pending: 1 });
   await page.screenshot({ path: `${artifactsDir}/pos-offline-sw-boot.png`, fullPage: true });
+  // ق-257: an edge that ANSWERS — 502, the app down mid-deploy — boots the till from its shell too.
+  // It used to hand the cashier the error page: only a refused connection fell back to the cache.
+  const edge = createServer((_request, response) => {
+    response.writeHead(502, { "content-type": "text/html; charset=utf-8" });
+    response.end("<h1>502 Bad gateway</h1>");
+  });
+  await new Promise((resolve) => edge.listen(port, "127.0.0.1", resolve));
+  try {
+    await page.reload();
+    await page.getByTestId(`till-add-${defaultVariant.id}`).waitFor({ timeout: 30000 });
+    assert.doesNotMatch(await page.locator("body").innerText(), /Bad gateway/);
+  } finally {
+    edge.closeAllConnections();
+    await new Promise((resolve) => edge.close(resolve));
+  }
 
   web = startServer();
   await waitFor(`${base}/api/health`);

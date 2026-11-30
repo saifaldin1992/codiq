@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 300,
+  "longLines": 298,
   "oversizeFiles": 100,
   "longFunctions": 434
  },
@@ -58,7 +58,7 @@
   },
   "phase1-backend/src/http/errors.ts": {
    "longLines": 2,
-   "oversize": 128,
+   "oversize": 118,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/account-security.ts": {
@@ -252,7 +252,7 @@
    "longFunctions": 0
   },
   "phase1-backend/src/modules/market-help/inbox.service.ts": {
-   "longLines": 10,
+   "longLines": 9,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -693,7 +693,7 @@
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
    "longLines": 4,
-   "oversize": 483,
+   "oversize": 478,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {
@@ -998,7 +998,7 @@
   },
   "client/src/components/PlatformStoresDirectory.tsx": {
    "longLines": 0,
-   "oversize": 39,
+   "oversize": 38,
    "longFunctions": 2
   },
   "client/src/components/PlatformTeamManager.tsx": {
@@ -1478,12 +1478,12 @@
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 4,
-   "oversize": 539,
+   "oversize": 534,
    "longFunctions": 3
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 240,
+   "oversize": 238,
    "longFunctions": 2
   },
   "client/src/pages/PasswordResetConsume.tsx": {
@@ -1543,7 +1543,7 @@
   },
   "client/src/pages/home/page.tsx": {
    "longLines": 1,
-   "oversize": 415,
+   "oversize": 414,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {
@@ -1602,13 +1602,13 @@
    "longFunctions": 0
   },
   "phase1-backend/scripts/restore-database.ts": {
-   "longLines": 1,
+   "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
   },
   "phase1-backend/scripts/seed-demo.ts": {
    "longLines": 1,
-   "oversize": 638,
+   "oversize": 634,
    "longFunctions": 1
   },
   "phase1-backend/scripts/set-owner-email.ts": {

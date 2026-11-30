@@ -32,7 +32,7 @@ const source = readFileSync(scriptPath, "utf8");
 
 // The import itself is assertion 2: if the guard were missing, loading this
 // module would start a restore rather than return a function.
-const { parseArguments } = await import("../scripts/restore-database.ts");
+const { parseArguments, assertOverwriteConfirmed } = await import("../scripts/restore-database.ts");
 assert.ok(/invokedDirectly/.test(source), "the script must only run main() when it IS the command");
 assert.ok(!/^main\(\)\.catch/m.test(source), "…and must not call main() at the top level");
 
@@ -90,6 +90,17 @@ assert.equal(
   "db",
   "the confirmation is carried through to where the comparison happens"
 );
+
+// 4. ق-257: the confirmation names the HOST too. On Supabase every database is `postgres`, so the
+//    name alone confirmed a scratch project and production alike.
+const production = "db-prod.pooler.supabase.com/postgres";
+assert.throws(
+  () => assertOverwriteConfirmed(production, "postgres"),
+  /refusing to write to «db-prod\.pooler\.supabase\.com\/postgres»/,
+  "the database name alone does not confirm a host"
+);
+assert.throws(() => assertOverwriteConfirmed(production, null), /refusing/, "nor does nothing");
+assert.doesNotThrow(() => assertOverwriteConfirmed(production, production), "host/database does");
 
 console.log(
   JSON.stringify(

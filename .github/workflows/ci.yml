@@ -170,6 +170,9 @@ jobs:
       - name: "Guard — store data does not bypass the tenant router in more places than before (ق-254)"
         run: pnpm tenant:routing
 
+      - name: "Guard — only this repository's release reaches production, its secrets with it (ق-257)"
+        run: pnpm deploy:gates
+
       - name: "Unit — what each notification says (review batch 15)"
         run: pnpm notification:render
 

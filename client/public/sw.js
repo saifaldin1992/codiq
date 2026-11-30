@@ -45,13 +45,16 @@ self.addEventListener("install", (event) => {
               const typeOk = isShell
                 ? type.indexOf("text/html") !== -1
                 : type.indexOf("javascript") !== -1 || type.indexOf("text/css") !== -1;
-              if (!response.ok || !typeOk) throw new Error("codiq-till precache mismatch: " + url + " (" + response.status + " " + type + ")");
+              if (!response.ok || !typeOk)
+                throw new Error(
+                  "codiq-till precache mismatch: " + url + " (" + response.status + " " + type + ")"
+                );
               return cache.put(url, response);
-            }),
-          ),
-        ),
+            })
+          )
+        )
       )
-      .then(() => self.skipWaiting()),
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -66,11 +69,14 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.indexOf("codiq-till-") === 0 && key !== PRECACHE_NAME && key !== FONT_CACHE_NAME)
-            .map((key) => caches.delete(key)),
-        ),
+            .filter(
+              (key) =>
+                key.indexOf("codiq-till-") === 0 && key !== PRECACHE_NAME && key !== FONT_CACHE_NAME
+            )
+            .map((key) => caches.delete(key))
+        )
       )
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
   );
 });
 
@@ -100,22 +106,29 @@ function assetResponse(request) {
           return response;
         });
       });
-    }),
+    })
   );
 }
 
+function cachedTillShell() {
+  return caches.match("/index.html").then((shell) => {
+    if (shell) return shell;
+    /* addAll is atomic, so a missing shell means the cache was evicted. A
+       plain refusal beats a rejected respondWith (opaque browser error). */
+    return new Response("لا اتصال بالخادم — أعد المحاولة عند عودة الشبكة.", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  });
+}
+
+/* ق-257: a server that ANSWERS with a 5xx is as unusable as one that does not
+   answer — the edge reachable, the app down or mid-deploy. The till boots from
+   its precached shell then too, instead of showing the cashier an error page. */
 function tillNavigationResponse(request) {
-  return fetch(request).catch(() =>
-    caches.match("/index.html").then((shell) => {
-      if (shell) return shell;
-      /* addAll is atomic, so a missing shell means the cache was evicted. A
-         plain refusal beats a rejected respondWith (opaque browser error). */
-      return new Response("لا اتصال بالخادم — أعد المحاولة عند عودة الشبكة.", {
-        status: 503,
-        headers: { "content-type": "text/plain; charset=utf-8" },
-      });
-    }),
-  );
+  return fetch(request)
+    .then((response) => (response.status >= 500 ? cachedTillShell() : response))
+    .catch(cachedTillShell);
 }
 
 /* Both font hosts serve ACAO:*, but the stylesheet <link> is still a no-cors
@@ -136,7 +149,7 @@ function fontResponse(event) {
         return hit;
       }
       return refresh.catch(() => Response.error());
-    }),
+    })
   );
 }
 

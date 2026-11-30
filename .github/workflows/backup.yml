@@ -11,8 +11,9 @@ on:
 permissions:
   contents: read
 
+# One queue with deploy.yml (ق-257): a deploy's migration must not wait behind this dump's locks.
 concurrency:
-  group: backup-production
+  group: production-database
   cancel-in-progress: false
 
 jobs:

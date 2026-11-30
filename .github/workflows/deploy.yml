@@ -1,8 +1,9 @@
 name: deploy
 
 # Production deploy: Supabase (migrations) + Cloudflare (Worker + container).
-# Runs only after `ci` has passed on `release`, or by hand. Nothing here runs
-# until the repository has the secrets listed in docs/DEPLOY_SUPABASE_CLOUDFLARE.md.
+# Runs only after `ci` has passed on a PUSH to `release` in this repository, or by hand from
+# `release`. Nothing here runs until the repository has the secrets listed in
+# docs/DEPLOY_SUPABASE_CLOUDFLARE.md.
 on:
   workflow_run:
     workflows: [ci]
@@ -13,14 +14,24 @@ on:
 permissions:
   contents: read
 
+# One queue with backup.yml (ق-257): a migration's ALTER TABLE waiting behind a pg_dump's locks
+# would queue every checkout behind it.
 concurrency:
-  group: deploy-production
+  group: production-database
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: deploy / production
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # ق-257: `branches: [release]` matches a run's head branch NAME — a pull request from a fork
+    # whose branch is called `release` would match, and its code would run here with the
+    # production secrets. Only a push to this repository's own `release` deploys, and a hand
+    # dispatch only from `release`.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     environment: production
     steps:
@@ -59,28 +70,20 @@ jobs:
         working-directory: deploy/cloudflare
         run: npm ci --no-audit --no-fund
 
-      # Builds the repository Dockerfile, pushes it to Cloudflare's registry and
-      # rolls the Worker + container out. Docker is preinstalled on the runner.
-      - name: Deploy to Cloudflare
+      # Builds the repository Dockerfile, pushes it to Cloudflare's registry and rolls the Worker +
+      # container out — WITH its secrets, in the same version (ق-257). The runtime secrets live in
+      # GitHub (Settings → Environments → production): the owner sets them in one place, from a
+      # browser, and a rotated value reaches production with the next release. Copying them in a
+      # second step after the deploy put a version live without them, and a failure there left it
+      # so. Only the ones that are set are sent; omitted ones keep their previous value.
+      - name: Deploy to Cloudflare, secrets with the version
         working-directory: deploy/cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PUBLIC_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
-        # The commit is the release Sentry groups errors by; the public address is not a secret.
-        run: |
-          npx wrangler deploy --var "CODIQ_RELEASE:${{ github.sha }}" \
-            ${PUBLIC_URL:+--var "CODIQ_PUBLIC_BASE_URL:$PUBLIC_URL"}
-
-      # The runtime secrets live in GitHub (Settings → Environments → production) and are copied
-      # to the Worker on every deploy, so the owner sets them in one place, from a browser, and a
-      # rotated value reaches production with the next release. Only the ones that are set are
-      # sent; `wrangler secret bulk` replaces each named secret and leaves the others as they are.
-      - name: Copy runtime secrets to the Worker
-        working-directory: deploy/cloudflare
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # the commit that was checked out — on a workflow_run, github.sha is main's head instead
+          RELEASE: ${{ github.event.workflow_run.head_sha || github.sha }}
           CODIQ_POSTGRES_URL: ${{ secrets.SUPABASE_DB_URL_POOLED }}
           CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
           SESSION_JWT_SECRET: ${{ secrets.SESSION_JWT_SECRET }}
@@ -104,14 +107,15 @@ jobs:
             const names = process.argv.slice(1);
             const set = Object.fromEntries(names.filter((n) => process.env[n]).map((n) => [n, process.env[n]]));
             require("node:fs").writeFileSync("secrets.json", JSON.stringify(set), { mode: 0o600 });
-            console.log("secrets to copy:", Object.keys(set).join(", ") || "none");
+            console.log("secrets with this version:", Object.keys(set).join(", ") || "none");
           ' CODIQ_POSTGRES_URL CODIQ_POSTGRES_URL_UNPOOLED SESSION_JWT_SECRET SESSION_JWT_SECRET_PREVIOUS \
             CODIQ_ENCRYPTION_KEY CODIQ_ENCRYPTION_KEY_PREVIOUS PRODUCT_S3_ENDPOINT PRODUCT_S3_BUCKET \
             PRODUCT_S3_ACCESS_KEY_ID PRODUCT_S3_SECRET_ACCESS_KEY CODIQ_RESEND_API_KEY \
             CODIQ_RESEND_WEBHOOK_SECRET CODIQ_MAIL_FROM CODIQ_PAYMENTS_PROVIDER \
             CODIQ_PAYMENTS_WEBHOOK_SECRET CODIQ_PARTNER_APP_SECRET CODIQ_MAP_TILE_URL SENTRY_DSN
-          npx wrangler secret bulk secrets.json
-          rm -f secrets.json
+          trap 'rm -f secrets.json' EXIT
+          npx wrangler deploy --secrets-file secrets.json --var "CODIQ_RELEASE:$RELEASE" \
+            ${PUBLIC_URL:+--var "CODIQ_PUBLIC_BASE_URL:$PUBLIC_URL"}
 
       - name: Smoke test
         env:

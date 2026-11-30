@@ -27,6 +27,7 @@
 | مراجعة المنصّة ١ — كلّ مستخدم في متصفّح | [platform-review-1-browser.md](platform-review-1-browser.md) |
 | مراجعة المنصّة ٢ — الجاهزيّة للإطلاق | [platform-review-2-launch.md](platform-review-2-launch.md) |
 | مراجعة المنصّة ٣ — مراجعة آليّة للأخطاء | [platform-review-3-bugs.md](platform-review-3-bugs.md) |
+| مراجعة ما لم يُراجَع قطّ (التشغيل، النشر، الكاشير بلا شبكة) | [never-reviewed.md](never-reviewed.md) |
 
 خطّة المراجعة في [`docs/CODE_REVIEW_PLAN.md`](../CODE_REVIEW_PLAN.md). هنا سجلّها: **ملفّ لكلّ دفعة**
 (`batch-02-money.md` …)، وفي كلّ ملفّ سطر لكلّ ملفّ كود قُرئ. لا يُغلق ملفّ دفعة وفيه ملفّ بلا سطر.

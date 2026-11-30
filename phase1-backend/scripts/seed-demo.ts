@@ -1,14 +1,8 @@
 /**
  * codiq P27-7 — demo environment seed.
  *
- * WHAT THIS IS
- * The demo environment is a fourth Railway environment fed by the same `main`
- * branch as production, with its own Neon database branch. This script wipes that
- * database and rebuilds one realistic Iraqi store so every screen a prospect opens
- * — catalog, orders, analytics, finance, team, coupons — has meaningful content.
- * It is idempotent by construction: it truncates and rebuilds, so running it twice
- * leaves exactly the same dataset. It is meant to run nightly
- * so the demo returns clean every morning.
+ * WHAT THIS IS — wipes the demo database and rebuilds one realistic Iraqi store, idempotently
+ * (truncate + rebuild), so every screen a prospect opens has content. Meant to run nightly.
  *
  * DEMO LOGINS (documented for prospects; safe to publish — this database holds
  * nothing but fabricated data and is wiped every night):
@@ -20,10 +14,9 @@
  *
  * TWO REFUSALS BEFORE ANY WRITE (assertDemoSeedTarget):
  *   1. CODIQ_DEMO_MODE must be exactly "true";
- *   2. the resolved database URL must contain "demo".
- * Either missing and the script exits non-zero having touched nothing. This is the
- * only thing standing between a mistyped DATABASE_URL and a truncated production
- * database, so it runs first and unconditionally.
+ *   2. the database's HOST or NAME contains "demo", or CODIQ_DEMO_DATABASE_HOST names its host
+ *      (ق-257: «demo» in a password or user name no longer passes).
+ * Either missing: exit non-zero having touched nothing — it runs first, unconditionally.
  *
  * Run: pnpm demo:seed
  */
@@ -58,9 +51,12 @@ export function assertDemoSeedTarget(environment: NodeJS.ProcessEnv = process.en
     );
   }
   const databaseUrl = resolveCodiqDatabaseUrl(environment);
-  if (!databaseUrl.toLowerCase().includes("demo")) {
+  const { hostname, pathname } = new URL(databaseUrl);
+  const database = decodeURIComponent(pathname.slice(1));
+  const named = environment.CODIQ_DEMO_DATABASE_HOST?.trim().toLowerCase();
+  if (!/demo/i.test(`${hostname} ${database}`) && named !== hostname) {
     throw new Error(
-      'Refusing to seed: the database URL does not contain "demo". Point CODIQ_POSTGRES_URL at the demo Neon branch before seeding.'
+      `Refusing to seed: ${hostname}/${database} is not a demo database — its host or name must contain "demo", or CODIQ_DEMO_DATABASE_HOST must name its host.`
     );
   }
   return databaseUrl;

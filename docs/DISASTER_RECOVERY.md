@@ -43,7 +43,7 @@ pnpm backup:restore --key latest --to-file ./backup.dump
 # الاستعادة الفعليّة — اسم القاعدة يُكتب صراحةً أو يرفض السكربت
 pnpm backup:restore --key latest \
   --target "postgresql://…/postgres" \
-  --confirm-overwrite postgres
+  --confirm-overwrite <المضيف>/postgres
 ```
 
 **التحقّق بعد الاستعادة — لا يُكتفى بـ«لم يظهر خطأ»:** عدد صفوف `_prisma_migrations` وعدد الجداول يطابقان المصدر،
@@ -54,7 +54,7 @@ pnpm backup:restore --key latest \
 ### عند فقدان مشروع Supabase كلّه
 
 1. مشروع جديد، ونصّ **Session pooler** (المنفذ 5432) في `SUPABASE_DB_URL_DIRECT`، ونصّ المعاملات في `SUPABASE_DB_URL_POOLED`.
-2. `pnpm backup:restore --key latest --target <الجديد> --confirm-overwrite postgres`.
+2. `pnpm backup:restore --key latest --target <الجديد> --confirm-overwrite <المضيف>/postgres`.
 3. نشر جديد (`release`) — يطبّق ما فات من الهجرات وينسخ الأسرار الجديدة إلى الـWorker.
 
 ## ٥. ما يحرسه CI

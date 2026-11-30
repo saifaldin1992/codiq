@@ -103,12 +103,19 @@ export function parseArguments(argv: readonly string[]): Options {
   return options;
 }
 
-function connectionEnvironment(url: string): { env: NodeJS.ProcessEnv; database: string } {
+function connectionEnvironment(url: string): {
+  env: NodeJS.ProcessEnv;
+  database: string;
+  target: string;
+} {
   const parsed = new URL(url);
   const database = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   if (!database) throw new Error("[restore] the target address names no database.");
   return {
     database,
+    // ق-257: what the operator must type is the HOST and the database. On Supabase every database
+    // is called `postgres`, so the name alone confirmed a scratch project and production alike.
+    target: `${parsed.hostname}/${database}`,
     // Same reasoning as backup-database.ts: credentials through the environment,
     // never through argv.
     env: {
@@ -123,6 +130,19 @@ function connectionEnvironment(url: string): { env: NodeJS.ProcessEnv; database:
         (parsed.hostname === "localhost" ? "disable" : "require"),
     },
   };
+}
+
+/**
+ * pg_restore --clean DROPS what it replaces: the operator types the host and the database out loud
+ * (`--confirm-overwrite <host>/<database>`), the only thing between a scratch restore and an
+ * overwritten production.
+ */
+export function assertOverwriteConfirmed(target: string, confirmed: string | null): void {
+  if (confirmed !== target)
+    throw new Error(
+      `[restore] refusing to write to «${target}» without --confirm-overwrite ${target}. ` +
+        `pg_restore --clean DROPS the objects it replaces.`
+    );
 }
 
 /** The ciphertext, on local disk, whatever it took to get it there. */
@@ -185,7 +205,8 @@ async function main(): Promise<void> {
 
   try {
     if (options.toFile) {
-      await pipeline(plaintext(), createWriteStream(options.toFile));
+      // ق-257: the whole database in clear — readable by its owner alone, and never over a file.
+      await pipeline(plaintext(), createWriteStream(options.toFile, { mode: 0o600, flags: "wx" }));
       const { size } = await stat(options.toFile);
       console.log(
         JSON.stringify(
@@ -212,15 +233,9 @@ async function main(): Promise<void> {
       throw new Error(
         "[restore] give --target <postgres url> (or --to-file to decrypt without restoring)."
       );
-    const { env, database } = connectionEnvironment(target);
-
-    if (options.confirmOverwrite !== database) {
-      throw new Error(
-        `[restore] refusing to write to «${database}» without --confirm-overwrite ${database}. ` +
-          `pg_restore --clean DROPS the objects it replaces; naming the database out loud is the only thing ` +
-          `standing between a scratch restore and an overwritten production.`
-      );
-    }
+    const { env, database, target: named } = connectionEnvironment(target);
+    assertOverwriteConfirmed(named, options.confirmOverwrite);
+    console.log(`[restore] restoring into ${named}`);
 
     // --clean --if-exists so a partially populated target is replaced rather
     // than collided with; --no-owner/--no-acl because the dump's roles are
@@ -248,10 +263,19 @@ async function main(): Promise<void> {
       restore.on("close", (code) => resolve(code ?? -1));
     });
 
-    await pipeline(plaintext(), restore.stdin);
-    const code = await exited;
-    if (code !== 0)
-      throw new Error(`[restore] pg_restore exited ${code}.\n${errors.trim().slice(-4000)}`);
+    // ق-257: when pg_restore dies early (a wrong password, a missing database) the write into its
+    // stdin fails with EPIPE — and that, not pg_restore's own sentence, was all the operator saw.
+    const streamed = await pipeline(plaintext(), restore.stdin).then(
+      () => null,
+      (error: Error) => error
+    );
+    if (streamed) restore.kill();
+    const code = await exited.catch(() => -1);
+    if (code !== 0 || streamed)
+      throw new Error(
+        `[restore] pg_restore exited ${code}${streamed ? ` (${streamed.message})` : ""}.\n` +
+          errors.trim().slice(-4000)
+      );
 
     console.log(
       JSON.stringify(

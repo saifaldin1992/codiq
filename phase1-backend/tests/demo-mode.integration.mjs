@@ -188,8 +188,29 @@ try {
         CODIQ_DEMO_MODE: "true",
         CODIQ_POSTGRES_URL: "postgresql://u:p@host:5432/codiq_production",
       }),
-    /does not contain/,
+    /is not a demo database/,
     "seeding a non-demo database must refuse"
+  );
+  // ق-257: «demo» in the password, the user or the query string is not a demo database
+  for (const url of [
+    "postgresql://app:Xdemo9@db.prod.example.com:5432/codiq_production",
+    "postgresql://demo_reader:p@db.prod.example.com:5432/codiq_production",
+    "postgresql://u:p@db.prod.example.com:5432/codiq_production?application_name=codiq-demo",
+  ])
+    assert.throws(
+      () => assertDemoSeedTarget({ CODIQ_DEMO_MODE: "true", CODIQ_POSTGRES_URL: url }),
+      /is not a demo database/,
+      `only where it points counts: ${url}`
+    );
+  // a Supabase demo project — every database there is `postgres` — is named by its host
+  const supabaseDemo = "postgresql://postgres.ref:p@aws-0-eu.pooler.supabase.com:5432/postgres";
+  assert.equal(
+    assertDemoSeedTarget({
+      CODIQ_DEMO_MODE: "true",
+      CODIQ_POSTGRES_URL: supabaseDemo,
+      CODIQ_DEMO_DATABASE_HOST: "aws-0-eu.pooler.supabase.com",
+    }),
+    supabaseDemo
   );
   assert.equal(
     assertDemoSeedTarget({ CODIQ_DEMO_MODE: "true", CODIQ_POSTGRES_URL: demoUrl }),
@@ -199,7 +220,7 @@ try {
   // refuse it; the rebuild itself is driven directly.
   assert.throws(
     () => assertDemoSeedTarget(process.env),
-    demoOn ? /does not contain/ : /CODIQ_DEMO_MODE/
+    demoOn ? /is not a demo database/ : /CODIQ_DEMO_MODE/
   );
   summary.seedRefusals = {
     withoutFlag: "refused",
