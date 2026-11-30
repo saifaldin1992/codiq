@@ -3107,7 +3107,7 @@ model DataCell {
   region        String?          @db.Text
   note          String?          @db.Text
   createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   placements    StorePlacement[]
   merchants     MerchantPlacement[]
 
@@ -3121,7 +3121,7 @@ model StorePlacement {
   cellId    String   @map("cell_id") @db.Uuid
   state     String   @default("serving") @db.Text
   placedAt  DateTime @default(now()) @map("placed_at") @db.Timestamptz(6)
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   cell      DataCell @relation(fields: [cellId], references: [id], onDelete: Restrict)
 

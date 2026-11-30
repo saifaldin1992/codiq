@@ -26,15 +26,22 @@ const scoped = [...schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)]
 assert.ok(scoped.length > 40, `the schema scan found the store-scoped models (${scoped.length})`);
 const SCOPED = new Set(scoped);
 /** `prisma.<model>.` where the model is store data — read by walking the text, not a built regex. */
-const directCalls = (source) =>
-  source
-    .split("prisma.")
-    .slice(1)
-    .filter((rest, index, parts) => {
-      const before = index === 0 ? "" : parts[index - 1];
-      const model = /^[a-zA-Z]+(?=\.)/.exec(rest)?.[0];
-      return model && SCOPED.has(model) && !/[\w$.]$/.test(before.slice(-1));
-    }).length;
+const directCalls = (source) => {
+  const parts = source.split("prisma.");
+  // parts[i] follows the i-th «prisma.»; the text before it is parts[i - 1] — for the first one
+  // too (ق-256: it used to be taken as empty, so `this.prisma.order` was counted).
+  return parts.slice(1).filter((rest, index) => {
+    const model = /^[a-zA-Z]+(?=\.)/.exec(rest)?.[0];
+    return model && SCOPED.has(model) && !/[\w$.]$/.test(parts[index]);
+  }).length;
+};
+// the counter itself: a member named prisma is not the client, at the start of a file or not
+assert.equal(
+  directCalls("this.prisma.storeOrder.x; prisma.storeOrder.y"),
+  1,
+  "this.prisma.storeOrder is not counted"
+);
+assert.equal(directCalls("x.prisma.storeOrder.z"), 0, "…nor when it comes first");
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

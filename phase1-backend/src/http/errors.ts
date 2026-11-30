@@ -1,3 +1,4 @@
+import { SEPARATION_REFUSALS } from "./separation-refusals.js";
 import { Prisma } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
 import multer from "multer";
@@ -219,15 +220,9 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused."
     );
   }
-  // ق-255 (ADR-007): a separated store is not part of the market; a separated merchant's stores
-  // stay in his environment. The database refuses both; the caller reads why.
-  if (message.includes("CODIQ_STORE_SEPARATED"))
-    return conflict(
-      "STORE_SEPARATED_FROM_MARKET",
-      "هذا المتجر في بيئة مستقلّة ولا يُدرج في Codiq ماركت."
-    );
-  if (message.includes("CODIQ_MERCHANT_CELL_SPLIT"))
-    return conflict("MERCHANT_CELL_SPLIT", "متاجر هذا التاجر تبقى معاً في بيئته المستقلّة.");
+  // ق-255 / ق-256 (ADR-007): the database's separation rules, each a sentence of its own.
+  const separation = SEPARATION_REFUSALS.find((refusal) => message.includes(refusal.marker));
+  if (separation) return conflict(separation.code, separation.message);
   // 19-د: the reserved-slug trigger is the LAST line — application checks answer before it — but a
   // bare 500 would not tell the merchant why; matched on the trigger's text like the cycle guard.
   if (message.includes("CODIQ_RESERVED_STORE_SLUG")) {

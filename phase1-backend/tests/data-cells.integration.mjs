@@ -18,6 +18,7 @@
  *      are never split across environments.
  */
 import assert from "node:assert/strict";
+import pg from "pg";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
@@ -57,6 +58,7 @@ const dbRefuses = (sql, label) =>
 const cellCode = `dedicated-${suffix}`;
 const SETTING = `CODIQ_CELL_T${suffix}_URL`;
 const summary = {};
+const merchantIds = [];
 let store;
 try {
   // ── 1. the database places every store ─────────────────────────────────
@@ -260,17 +262,121 @@ try {
   );
   summary.ownerDecisions = ["separated store leaves the market", "the merchant moves whole"];
 
+  // ── 6. the review's faults (ق-256), each as the first real move would meet it ─────────────
+  const other = await registerMerchantDirect({
+    ownerName: "تاجر ثانٍ",
+    businessName: "متجر ثانٍ",
+    phone: `+96476${suffix}`,
+    email: `${testId}.second@codiq.test`,
+    password: "DataCellsSecond!2026",
+  });
+  const third = await prisma.store.create({
+    data: {
+      merchantId: other.payload.account.id,
+      name: `ثالث ${testId}`,
+      slug: `${testId}-c`,
+      defaultSubdomain: `${testId}-c`,
+    },
+  });
+  merchantIds.push(third.merchantId);
+  // the ADR's order — home row first, then each store, starting with `read_only` — now runs
+  await prisma.merchantPlacement.create({
+    data: { merchantId: third.merchantId, cellId: dedicated.id },
+  });
+  const before = await prisma.storePlacement.findUniqueOrThrow({ where: { storeId: third.id } });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  await prisma.storePlacement.update({
+    where: { storeId: third.id },
+    data: { state: "read_only" },
+  });
+  const after = await prisma.storePlacement.findUniqueOrThrow({ where: { storeId: third.id } });
+  assert.equal(
+    after.state,
+    "read_only",
+    "a separated merchant's still-shared store can start its move"
+  );
+  assert.ok(after.updatedAt > before.updatedAt, "and the placement records when it changed");
+  // re-homing with his stores left behind is refused
+  const spare = await prisma.dataCell.create({
+    data: { code: `${cellCode}-b`, kind: "dedicated", connectionEnv: SETTING },
+  });
+  await assert.rejects(
+    prisma.merchantPlacement.update({
+      where: { merchantId: third.merchantId },
+      data: { cellId: spare.id },
+    }),
+    /CODIQ_MERCHANT_CELL_SPLIT/,
+    "a merchant's home does not move without his stores"
+  );
+  // only an active cell takes a store; a retired one serves nobody
+  await prisma.merchantPlacement.delete({ where: { merchantId: third.merchantId } });
+  await prisma.dataCell.update({ where: { id: spare.id }, data: { status: "provisioning" } });
+  await assert.rejects(
+    prisma.storePlacement.update({ where: { storeId: third.id }, data: { cellId: spare.id } }),
+    /CODIQ_CELL_NOT_ACTIVE/,
+    "a store is not placed in a cell that is not ready"
+  );
+  await prisma.dataCell.update({ where: { id: spare.id }, data: { status: "active" } });
+  await prisma.storePlacement.update({
+    where: { storeId: third.id },
+    data: { cellId: spare.id, state: "serving" },
+  });
+  await prisma.dataCell.update({ where: { id: spare.id }, data: { status: "retired" } });
+  forgetPlacement(third.id);
+  await refusedBy(dbForStore(third.id), "STORE_ENVIRONMENT_UNAVAILABLE");
+  await prisma.dataCell.update({ where: { id: spare.id }, data: { status: "active" } });
+  // the write path never trusts the cache: another instance may have just set the store read-only
+  forgetPlacement(third.id);
+  assert.ok(await dbForStore(third.id), "cached as serving");
+  await prisma.storePlacement.update({
+    where: { storeId: third.id },
+    data: { state: "read_only" },
+  });
+  assert.ok(await dbForStore(third.id), "a read may use the cached row");
+  await refusedBy(dbForStoreWrite(third.id), "STORE_TEMPORARILY_READ_ONLY");
+  // a move and a listing request at the same moment: the listing waits for the move, then is refused
+  await prisma.storePlacement.update({
+    where: { storeId: third.id },
+    data: { cellId: shared.id, state: "serving" },
+  });
+  const mover = new pg.Client({ connectionString: testUrl });
+  const lister = new pg.Client({ connectionString: testUrl });
+  await mover.connect();
+  await lister.connect();
+  try {
+    await mover.query("BEGIN");
+    await mover.query("UPDATE store_placements SET cell_id = $1 WHERE store_id = $2", [
+      spare.id,
+      third.id,
+    ]);
+    const listing = lister.query(
+      "UPDATE stores SET market_status = 'pending', market_status_at = now() WHERE id = $1",
+      [third.id]
+    );
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await mover.query("COMMIT");
+    await assert.rejects(
+      listing,
+      /CODIQ_STORE_SEPARATED/,
+      "the listing saw the move and was refused"
+    );
+  } finally {
+    await mover.end();
+    await lister.end();
+  }
+  summary.reviewFixes = ["move order", "re-homing", "cell status", "fresh writes", "listing race"];
+
   console.log(JSON.stringify({ suite: "data-cells", status: "passed", summary }, null, 2));
 } finally {
-  if (store) {
-    // back to the shared cell: the merchant's home first, then every store he has
-    const shared = await prisma.dataCell.findFirst({ where: { kind: "shared" } });
-    await prisma.merchantPlacement
-      .deleteMany({ where: { merchantId: store.merchantId } })
-      .catch(() => undefined);
+  if (store) merchantIds.push(store.merchantId);
+  // back to the shared cell: each merchant's home first, then every store he has
+  const shared = await prisma.dataCell.findFirst({ where: { kind: "shared" } });
+  for (const merchantId of merchantIds) {
+    await prisma.merchantPlacement.deleteMany({ where: { merchantId } }).catch(() => undefined);
+    await prisma.dataCell.updateMany({ data: { status: "active" } }).catch(() => undefined);
     await prisma.storePlacement
       .updateMany({
-        where: { store: { merchantId: store.merchantId } },
+        where: { store: { merchantId } },
         data: { cellId: shared.id, state: "serving" },
       })
       .catch(() => undefined);

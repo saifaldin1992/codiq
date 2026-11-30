@@ -294,6 +294,7 @@
                   "CUSTOMER_PHONE_TAKEN",
                   "CUSTOMER_PHONE_UNVERIFIED",
                   "CUSTOMER_SESSION_REQUIRED",
+                  "DATA_CELL_NOT_ACTIVE",
                   "DEAL_CHANGED",
                   "DEAL_EXISTS",
                   "DEAL_NOT_FOUND",
@@ -493,6 +494,7 @@
                   "MERCHANT_NOT_FOUND",
                   "MERCHANT_NO_ACTIVE_STORE",
                   "MERCHANT_PENDING_APPROVAL",
+                  "MERCHANT_PLACEMENT_SHARED",
                   "MERCHANT_STORE_CONTEXT_NOT_FOUND",
                   "MISSING_MERCHANT_STORE_CONTEXT",
                   "MISSING_SESSION",
@@ -71295,6 +71297,12 @@
         "A customer session is required."
       ]
     },
+    "DATA_CELL_NOT_ACTIVE": {
+      "statuses": [
+        409
+      ],
+      "messages": []
+    },
     "DEAL_CHANGED": {
       "statuses": [
         409
@@ -72927,9 +72935,7 @@
       "statuses": [
         409
       ],
-      "messages": [
-        "متاجر هذا التاجر تبقى معاً في بيئته المستقلّة."
-      ]
+      "messages": []
     },
     "MERCHANT_DISABLED": {
       "statuses": [
@@ -72962,6 +72968,12 @@
       "messages": [
         "طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً."
       ]
+    },
+    "MERCHANT_PLACEMENT_SHARED": {
+      "statuses": [
+        409
+      ],
+      "messages": []
     },
     "MERCHANT_STORE_CONTEXT_NOT_FOUND": {
       "statuses": [
@@ -74089,9 +74101,7 @@
       "statuses": [
         409
       ],
-      "messages": [
-        "هذا المتجر في بيئة مستقلّة ولا يُدرج في Codiq ماركت."
-      ]
+      "messages": []
     },
     "STORE_SUSPENDED": {
       "statuses": [

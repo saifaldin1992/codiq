@@ -83,7 +83,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (442)
+## ٥. فهرس رموز الأخطاء (444)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -153,6 +153,7 @@ pnpm market:cart                               # اختبار واحد
 | `CUSTOMER_PHONE_TAKEN` | 409 | — | services/manual-provisioning.service.ts |
 | `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/auth.service.ts |
 | `CUSTOMER_SESSION_REQUIRED` | 401 | A customer session is required. | http/shared.ts |
+| `DATA_CELL_NOT_ACTIVE` | 409 | — | http/separation-refusals.ts |
 | `DEAL_CHANGED` | 409 | تغيّر هذا العرض للتوّ — حدّث القائمة. | modules/market-campaigns/campaigns/deals.ts |
 | `DEAL_EXISTS` | 409 | هذا المنتج مقترح في هذه الساعة بالفعل. | modules/market-campaigns/campaigns/deals.ts |
 | `DEAL_NOT_FOUND` | 404 | العرض غير موجود. | modules/market-campaigns/campaigns/deals.ts |
@@ -347,11 +348,12 @@ pnpm market:cart                               # اختبار واحد
 | `MARKET_NOT_LISTED` | 409 | متجرك ليس في السوق. | modules/market-stores/profile.service.ts |
 | `MARKET_PROFILE_INCOMPLETE` | 422 | أكمل ملفّ المتجر قبل طلب الانضمام إلى السوق. | modules/market-stores/profile.service.ts |
 | `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff.service.ts |
-| `MERCHANT_CELL_SPLIT` | 409 | متاجر هذا التاجر تبقى معاً في بيئته المستقلّة. | http/errors.ts |
+| `MERCHANT_CELL_SPLIT` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_DISABLED` | 403 | This merchant account is disabled. | auth/staff-permissions.ts، http/shared.ts، services/availability/states.ts و1 غيرها |
 | `MERCHANT_NO_ACTIVE_STORE` | 403 | حسابك سليم، لكن لا يوجد متجر نشط مرتبط به حالياً. تواصل مع إدارة المنصة لإعادة تفعيل متجرك. | auth/auth.service.ts |
 | `MERCHANT_NOT_FOUND` | 404 | لا تاجر بهذا البريد. | http/routes/platform-services.ts |
 | `MERCHANT_PENDING_APPROVAL` | 403 | طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً. | auth/auth.service.ts |
+| `MERCHANT_PLACEMENT_SHARED` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
 | `MISSING_MERCHANT_STORE_CONTEXT` | 500 | Merchant sessions must be bound to a store. | auth/identity.ts |
 | `MISSING_SESSION` | 401 | A session is required. | auth/staff-permissions.ts، http/shared.ts |
@@ -486,7 +488,7 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |
-| `STORE_SEPARATED_FROM_MARKET` | 409 | هذا المتجر في بيئة مستقلّة ولا يُدرج في Codiq ماركت. | http/errors.ts |
+| `STORE_SEPARATED_FROM_MARKET` | 409 | — | http/separation-refusals.ts |
 | `STORE_SUSPENDED` | 409 | المتجر موقوف من المنصّة — تواصل مع الدعم. | services/availability/store-status.ts |
 | `STORE_TEMPORARILY_READ_ONLY` | 503 | المتجر في صيانة قصيرة ولا يقبل التعديل الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `SUSPENSION_REASON_REQUIRED` | 422 | اكتب سبب الإيقاف — يُقرأ لاحقاً في سجلّ التدقيق وعند رفع الإيقاف. | services/merchant-suspension.service.ts |

@@ -55,6 +55,17 @@ assert.deepEqual(answer(new Error("CODIQ_MERCHANT_CELL_SPLIT: x")), [
   "MERCHANT_CELL_SPLIT",
   true,
 ]);
+// ق-256: the two the review found answering a bare 500
+assert.deepEqual(answer(new Error("CODIQ_MERCHANT_PLACEMENT_SHARED: x")), [
+  409,
+  "MERCHANT_PLACEMENT_SHARED",
+  true,
+]);
+assert.deepEqual(answer(new Error("CODIQ_CELL_NOT_ACTIVE: x")), [
+  409,
+  "DATA_CELL_NOT_ACTIVE",
+  true,
+]);
 
 // an upload over its ceiling: the code names WHAT was uploaded, by where it was sent
 const tooBig = () => new multer.MulterError("LIMIT_FILE_SIZE");

@@ -27,10 +27,17 @@ const PLACEMENT_TTL_MS = 10_000;
 const placements = new Map<string, { value: Placement; expiresAt: number }>();
 const cellClients = new Map<string, { url: string; client: PrismaClient }>();
 
-/** The cell serving a store — from the control plane, never assumed. */
-export async function placementOf(storeId: string, now = Date.now()): Promise<Placement> {
+/**
+ * The cell serving a store — from the control plane, never assumed. `fresh` skips the cache: the
+ * write path uses it, because another instance may have set the store `read_only` or moved it a
+ * moment ago, and a write routed by a stale row lands in the copy being left behind (ق-256).
+ */
+export async function placementOf(
+  storeId: string,
+  { fresh = false, now = Date.now() } = {}
+): Promise<Placement> {
   const cached = placements.get(storeId);
-  if (cached && cached.expiresAt > now) return cached.value;
+  if (!fresh && cached && cached.expiresAt > now) return cached.value;
   const row = await prisma.storePlacement.findUnique({
     where: { storeId },
     select: {
@@ -60,8 +67,19 @@ export function forgetPlacement(storeId?: string): void {
   else placements.clear();
 }
 
+/** A replaced client is closed after the requests already holding it have finished. */
+const RETIRE_AFTER_MS = 60_000;
+
 function clientForCell(placement: Placement): PrismaClient {
   if (placement.cell.kind === "shared") return prisma;
+  // ق-256: a cell that is not ready (provisioning) or is gone (retired) serves nobody; one being
+  // drained still serves the stores not yet moved out of it.
+  if (placement.cell.status !== "active" && placement.cell.status !== "draining")
+    throw new HttpError(
+      503,
+      "STORE_ENVIRONMENT_UNAVAILABLE",
+      "بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل."
+    );
   const name = placement.connectionEnv ?? "";
   const url = process.env[name]?.trim();
   if (!url)
@@ -76,7 +94,12 @@ function clientForCell(placement: Placement): PrismaClient {
   if (known && known.url === url) return known.client;
   const client = new PrismaClient({ datasourceUrl: url });
   cellClients.set(placement.cell.id, { url, client });
-  if (known) void known.client.$disconnect().catch(() => undefined);
+  // The setting was rotated: queries already running on the old client finish first.
+  if (known)
+    setTimeout(
+      () => void known.client.$disconnect().catch(() => undefined),
+      RETIRE_AFTER_MS
+    ).unref();
   return client;
 }
 
@@ -90,7 +113,7 @@ export async function dbForStore(storeId: string): Promise<PrismaClient> {
  * are refused rather than landing in a copy that is about to be left behind (ADR-007 §6).
  */
 export async function dbForStoreWrite(storeId: string): Promise<PrismaClient> {
-  const placement = await placementOf(storeId);
+  const placement = await placementOf(storeId, { fresh: true });
   if (placement.state === "read_only")
     throw new HttpError(
       503,
