@@ -949,7 +949,7 @@ try {
   // now refuses to send it without a working unsubscribe link — and that link
   // needs a public base URL. The same setting also absolutises the cart link,
   // which used to ship as a bare «/store/x/cart» that no mail client can open.
-  process.env.CODIQ_PUBLIC_BASE_URL = "https://b2.codiqos.test";
+  process.env.CODIQ_PUBLIC_BASE_URL = "https://b2.example.test";
   const fake = new FakeNotificationProvider();
   await processOutboxBatch(fake, { batchSize: 100 });
   const recoveryEmail = fake.sent.find(
@@ -961,14 +961,14 @@ try {
   assert.ok(recoveryEmail, "the cart.abandoned email must be delivered by the untouched worker");
   assert.ok(recoveryEmail.subject.includes("متجر 20B2 ألف"), "subject carries the store name");
   assert.ok(
-    recoveryEmail.body.includes(`https://b2.codiqos.test/store/${storeA.slug}/cart`),
+    recoveryEmail.body.includes(`https://b2.example.test/store/${storeA.slug}/cart`),
     "body carries the cart link as an absolute URL"
   );
   assert.ok(recoveryEmail.body.includes("SAVE10"), "body carries the recovery coupon code");
   assert.ok(recoveryEmail.body.includes("20000"), "body carries the cart total");
   // PG-3: a marketing message never leaves without a way out of it.
   assert.ok(
-    recoveryEmail.body.includes("https://b2.codiqos.test/unsubscribe/"),
+    recoveryEmail.body.includes("https://b2.example.test/unsubscribe/"),
     "the marketing message carries an unsubscribe link"
   );
   summary.workerDelivery = { subject: recoveryEmail.subject };

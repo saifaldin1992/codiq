@@ -8,20 +8,20 @@
 import assert from "node:assert/strict";
 const { forContainer } = await import("../../deploy/cloudflare/src/forward.ts");
 
-const secure = forContainer(new Request("https://codiqos.com/merchant/login"));
+const secure = forContainer(new Request("https://example.com/merchant/login"));
 assert.equal(secure.headers.get("x-forwarded-proto"), "https");
 const forged = forContainer(
   new Request("https://shop.example.com/", { headers: { "x-forwarded-proto": "http" } })
 );
 assert.equal(forged.headers.get("x-forwarded-proto"), "https", "a header from outside is replaced");
-const plain = forContainer(new Request("http://codiqos.com/"));
+const plain = forContainer(new Request("http://example.com/"));
 assert.equal(
   plain.headers.get("x-forwarded-proto"),
   "http",
   "plain http stays http, and is refused"
 );
 const body = forContainer(
-  new Request("https://codiqos.com/api/x", { method: "POST", body: "{}", headers: { a: "1" } })
+  new Request("https://example.com/api/x", { method: "POST", body: "{}", headers: { a: "1" } })
 );
 assert.deepEqual([body.method, body.headers.get("a"), await body.text()], ["POST", "1", "{}"]);
 

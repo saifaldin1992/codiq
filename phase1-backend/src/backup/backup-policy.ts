@@ -78,14 +78,15 @@ export const BACKUP_POLICY = {
    * The PostgreSQL major version of the production server. `pg_dump` refuses to
    * dump a server NEWER than itself, so the image that runs the backup must ship
    * a client at least this new. Recorded here because the failure is invisible
-   * until it happens: a Railway base image that quietly ships an older client
-   * turns every scheduled run into an error nobody reads.
+   * until it happens: a runner that quietly ships an older client turns every
+   * scheduled run into an error nobody reads. Supabase runs 17 (backup.yml's
+   * PG_MAJOR installs that client).
    */
-  productionServerMajor: 18,
+  productionServerMajor: 17,
 } as const;
 
 /**
- * The Railway cron expression implied by `intervalHours`. Derived rather than
+ * The cron expression implied by `intervalHours` (backup.yml carries it). Derived rather than
  * written down twice — the schedule and the published RPO are the same fact.
  */
 export function backupCronExpression(): string {

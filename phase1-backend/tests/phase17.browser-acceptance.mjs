@@ -68,6 +68,16 @@ try {
     create: { key: "merchant_self_registration_mode", value: "auto" },
     update: { value: "auto" },
   });
+  // ق-253: the platform ships with no contact details; the footer shows what the owner set.
+  for (const [key, value] of [
+    ["platform.contact.email", "contact@example.test"],
+    ["platform.contact.phone", "+9647701234567"],
+  ])
+    await prisma.platformSetting.upsert({
+      where: { key },
+      create: { key, value },
+      update: { value },
+    });
 
   const ownerEmail = `${runId}.owner@codiq.test`;
   const ownerPassword = "Phase17OwnerPass123!";

@@ -69,7 +69,7 @@ function withBaseUrl(value) {
   else process.env.CODIQ_PUBLIC_BASE_URL = value;
 }
 
-const PUBLIC_BASE = "https://demo.codiqos.test";
+const PUBLIC_BASE = "https://demo.example.test";
 const summary = {};
 
 try {

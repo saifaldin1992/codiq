@@ -38,7 +38,8 @@ const CONTACT_PHONE_KEY = "platform.contact.phone";
 const CONTACT_WHATSAPP_KEY = "platform.contact.whatsapp";
 
 /**
- * The values the owner gave on 2026-09-04. These are the PUBLIC contact details
+ * Empty until the owner sets them from his dashboard (ق-253: the previous deployment's address
+ * and number are not this platform's). These are the PUBLIC contact details
  * of the platform, not anybody's login — the owner's sign-in address is a row in
  * `platform_owners` and appears nowhere in this file.
  *
@@ -49,8 +50,8 @@ const CONTACT_WHATSAPP_KEY = "platform.contact.whatsapp";
  * (see the note at the foot of client/src/config/navigation.ts).
  */
 export const DEFAULT_PLATFORM_CONTACT = {
-  email: "codiq.iraq@gmail.com",
-  phone: "+9647777782092",
+  email: "",
+  phone: "",
 } as const;
 
 interface PlatformContact {

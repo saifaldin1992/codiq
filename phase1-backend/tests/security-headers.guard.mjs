@@ -594,27 +594,27 @@ console.log(
 );
 // ASVS 5.0 V3.4.1 (L2): subdomains are covered on the platform's OWN domain only.
 assert.equal(
-  hstsValueFor("codiqos.com", "codiqos.com"),
+  hstsValueFor("example.com", "example.com"),
   "max-age=31536000; includeSubDomains",
   "the platform apex covers its subdomains"
 );
 assert.equal(
-  hstsValueFor("demo-store.codiqos.com", "codiqos.com"),
+  hstsValueFor("demo-store.example.com", "example.com"),
   "max-age=31536000; includeSubDomains",
   "…and so do its store subdomains"
 );
 assert.equal(
-  hstsValueFor("shop.merchant-own.com", "codiqos.com"),
+  hstsValueFor("shop.merchant-own.com", "example.com"),
   HSTS_VALUE,
   "a merchant's custom domain never gets includeSubDomains"
 );
 assert.equal(
-  hstsValueFor("evilcodiqos.com", "codiqos.com"),
+  hstsValueFor("evilexample.com", "example.com"),
   HSTS_VALUE,
   "a look-alike host is not the platform"
 );
 assert.equal(
-  hstsValueFor("codiqos.com", null),
+  hstsValueFor("example.com", null),
   HSTS_VALUE,
   "no configured platform host: the safe bare value"
 );

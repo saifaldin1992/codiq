@@ -34,7 +34,7 @@
  * everything.
  *
  * Run (against the target database — set DATABASE_URL or CODIQ_POSTGRES_URL):
- *   pnpm owner:create -- --email codiqos.iq@gmail.com --name "اسم المالك"
+ *   pnpm owner:create -- --email owner@example.com --name "اسم المالك"
  */
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";

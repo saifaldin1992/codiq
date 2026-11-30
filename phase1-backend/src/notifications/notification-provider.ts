@@ -74,7 +74,7 @@ export function smtpSettingsFromEnv(env: NodeJS.ProcessEnv = process.env): SmtpS
  * cross it.
  *
  * HTTPS is not blocked, so the fix is a provider that speaks it. That is also
- * where this was always going: `PRE_LAUNCH_CHECKLIST.md` already required
+ * where this was always going: the pre-launch checklist already required
  * moving off Gmail once the domain existed — Gmail caps at roughly 500
  * recipients a day and mail from an `@gmail.com` sender is filtered far harder
  * than mail from a verified domain. The domain arrived today.

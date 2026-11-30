@@ -708,7 +708,7 @@ try {
   // PG-3: the payload stores a relative path, and the renderer absolutises it —
   // a bare «/store/x/track» is not a link in an email. The base URL is what
   // turns the stored path into something a customer can press.
-  process.env.CODIQ_PUBLIC_BASE_URL = "https://cd1.codiqos.test";
+  process.env.CODIQ_PUBLIC_BASE_URL = "https://cd1.example.test";
   const fake = new FakeNotificationProvider();
   await processOutboxBatch(fake, { batchSize: 200 });
   const courierEmail = fake.sent.find(
@@ -727,7 +727,7 @@ try {
   );
   assert.ok(courierEmail.body.includes("متجر التدليل ألف"), "body carries the store name");
   assert.ok(
-    courierEmail.body.includes(`https://cd1.codiqos.test/store/${storeA.slug}/track`),
+    courierEmail.body.includes(`https://cd1.example.test/store/${storeA.slug}/track`),
     "body carries the public tracking link as an absolute URL a customer can actually press"
   );
   assert.equal(

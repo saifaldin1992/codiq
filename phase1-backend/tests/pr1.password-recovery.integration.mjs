@@ -47,7 +47,7 @@ process.env.CODIQ_ENCRYPTION_KEY =
 // provider, so nothing is ever handed to a real SMTP server.
 process.env.CODIQ_SMTP_HOST = "smtp.invalid.test";
 process.env.CODIQ_SMTP_FROM = "codiq.iraq@example.test";
-process.env.CODIQ_PUBLIC_BASE_URL = "https://pr1.codiqos.test";
+process.env.CODIQ_PUBLIC_BASE_URL = "https://pr1.example.test";
 
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
@@ -990,7 +990,7 @@ try {
   );
   assert.equal(
     new URL(bLink.link).host,
-    "pr1.codiqos.test",
+    "pr1.example.test",
     "PR-1: no custom domain ⇒ the platform base, never a guessed subdomain host"
   );
   assert.ok(

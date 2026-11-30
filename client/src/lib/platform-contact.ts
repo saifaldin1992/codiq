@@ -18,20 +18,20 @@
  */
 export type PlatformContact = {
   email: string;
-  /** E.164, e.g. `+9647777782092` — the storage and link form, never the display one. */
+  /** E.164, e.g. `+9647701234567` — the storage and link form, never the display one. */
   phone: string;
   /** Always present: the server resolves it to the phone when no separate number is set. */
   whatsapp: string;
 };
 
 export const PLATFORM_CONTACT_FALLBACK: PlatformContact = {
-  email: "codiq.iraq@gmail.com",
-  phone: "+9647777782092",
-  whatsapp: "+9647777782092",
+  email: "",
+  phone: "",
+  whatsapp: "",
 };
 
 /**
- * `+9647777782092` → `+964 777 778 2092`. A fifteen-digit run is unreadable and
+ * `+9647701234567` → `+964 770 123 4567`. A fifteen-digit run is unreadable and
  * uncheckable — a person cannot tell at a glance whether the number in the footer
  * is his own. Grouped after the country code, in the shape Iraqi numbers are
  * written on shop signs and business cards.

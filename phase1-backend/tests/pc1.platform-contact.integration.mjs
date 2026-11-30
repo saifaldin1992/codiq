@@ -117,25 +117,20 @@ try {
     ),
     "utf8"
   );
+  // ق-253: a new platform inherits no address and no number — not in the service, not in the
+  // migration, not in the landing page's first paint. The owner's are the only ones it publishes.
+  assert.deepEqual(DEFAULT_PLATFORM_CONTACT, { email: "", phone: "" }, "no inherited defaults");
   assert.ok(
-    migrationSql.includes(`'${DEFAULT_PLATFORM_CONTACT.email}'`),
-    "PC-1: the migration seeds the SAME contact email the service defaults to"
-  );
-  assert.ok(
-    migrationSql.includes(`'${DEFAULT_PLATFORM_CONTACT.phone}'`),
-    "PC-1: …and the same phone"
+    !/INSERT INTO platform_settings/i.test(migrationSql),
+    "PC-1: the migration seeds no contact row"
   );
   const clientFallback = readFileSync(
     fileURLToPath(new URL("../../client/src/lib/platform-contact.ts", import.meta.url)),
     "utf8"
   );
   assert.ok(
-    clientFallback.includes(`"${DEFAULT_PLATFORM_CONTACT.email}"`),
-    "PC-1: the landing's compiled-in fallback carries the same email"
-  );
-  assert.ok(
-    clientFallback.includes(`"${DEFAULT_PLATFORM_CONTACT.phone}"`),
-    "PC-1: …and the same phone, so first paint is never wrong"
+    /email: "",\s*phone: "",\s*whatsapp: ""/.test(clientFallback),
+    "PC-1: the landing's compiled-in fallback is empty too, so first paint shows nothing borrowed"
   );
   summary.defaultsMirrored = ["service", "migration seed", "client fallback"];
 
@@ -148,7 +143,7 @@ try {
   assert.equal(
     bare.payload.contact.email,
     DEFAULT_PLATFORM_CONTACT.email,
-    "PC-1: with no rows at all the platform still publishes a real email"
+    "PC-1: with no rows at all the platform publishes no email — none is invented"
   );
   assert.equal(bare.payload.contact.phone, DEFAULT_PLATFORM_CONTACT.phone);
   assert.equal(

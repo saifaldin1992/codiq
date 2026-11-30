@@ -9,7 +9,7 @@
  *   (SELECT pg_advisory_lock(72707369)). Timeout: 10000ms.
  *
  * Prisma's own preceding line named the cause: it had connected to
- * `ep-red-mode-b1tc5e9d-pooler.c-5.eu-central-1.aws.neon.tech`. Staging's
+ * `ep-…-pooler.c-5.eu-central-1.aws.neon.tech`. Staging's
  * `CODIQ_POSTGRES_URL_UNPOOLED` contained a POOLED url — a variable whose name
  * described what somebody intended rather than what it held. Production's was
  * correct, which is why the identical code deployed cleanly there for weeks.

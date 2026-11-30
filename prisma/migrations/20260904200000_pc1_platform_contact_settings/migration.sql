@@ -37,7 +37,6 @@ ALTER TABLE platform_audit_events ADD CONSTRAINT platform_audit_events_action CH
 -- seeded: an absent row means «واتساب على رقم التواصل نفسه», so WhatsApp follows
 -- the phone the next time the owner changes it instead of silently pointing at
 -- the number that was current when the platform was installed.
-INSERT INTO platform_settings (key, value, updated_at) VALUES
-  ('platform.contact.email', 'codiq.iraq@gmail.com', NOW()),
-  ('platform.contact.phone', '+9647777782092', NOW())
-ON CONFLICT (key) DO NOTHING;
+-- ق-253: nothing is seeded. The previous deployment's address and number are not this
+-- platform's; the owner sets the platform's own from his dashboard, and until he does the
+-- public read answers empty and the landing page shows no contact link.

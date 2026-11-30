@@ -183,17 +183,9 @@ export function SignupForm({
         <p className="mt-3 text-lg font-bold text-[#1B4E96]">التسجيل معطّل في النسخة التجريبية</p>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-[#315F9E]">
           هذه نسخة للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — أي حساب يُنشأ هنا يختفي مع
-          متجره. لإنشاء متجر حقيقي انتقل إلى موقع Codiq الرسمي.
+          متجره. لإنشاء متجر حقيقي سجّل من موقع المنصّة الرسمي.
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          <Button
-            asChild
-            className="cq-cta rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
-          >
-            <a href="https://codiqos.com/" rel="noreferrer">
-              انتقل إلى الموقع الرسمي <ArrowLeft className="mr-2 h-4 w-4" />
-            </a>
-          </Button>
           {/* The useful action here: the guest entry that shows the whole
               dashboard on the seeded store, with nothing to lose. */}
           <Button

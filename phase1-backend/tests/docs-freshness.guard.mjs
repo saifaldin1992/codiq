@@ -129,7 +129,7 @@ if (
   );
 }
 for (const file of [
-  "docs/DEPLOYMENT.md",
+  "docs/DEPLOY_SUPABASE_CLOUDFLARE.md",
   "docs/DEVELOPMENT_ENVIRONMENT.md",
   "docs/PROJECT_STATE.md",
 ]) {

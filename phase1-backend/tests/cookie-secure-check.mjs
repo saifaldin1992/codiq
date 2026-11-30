@@ -3,7 +3,7 @@
  *
  * THIS PINS A DEFECT THAT WAS LIVE. Every cookie in the platform read
  * `NODE_ENV === "production"`, and `production` is set only by the `start`
- * script — staging runs `NODE_ENV=staging` (docs/DEPLOYMENT.md). So staging,
+ * script — staging may run `NODE_ENV=staging`. So staging,
  * served over https, was issuing SESSION cookies without `Secure`: a single
  * plain-http request to that host would put the session token on the wire.
  *

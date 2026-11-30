@@ -131,7 +131,7 @@ try {
     JSON.stringify({
       type: "email.complained",
       created_at: new Date().toISOString(),
-      data: { email_id: id, from: "Codiq <support@codiqos.com>", to, subject: "طلبك رقم 1001" },
+      data: { email_id: id, from: "Codiq <support@example.com>", to, subject: "طلبك رقم 1001" },
     });
 
   // ── the door refuses what does not verify ────────────────────────────────

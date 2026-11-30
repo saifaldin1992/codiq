@@ -18,7 +18,7 @@ import { registerMerchantDirect } from "./helpers/register-merchant.js";
 const testId = `sfc-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
-process.env.CODIQ_PUBLIC_BASE_URL = "https://demo.codiqos.test";
+process.env.CODIQ_PUBLIC_BASE_URL = "https://demo.example.test";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 

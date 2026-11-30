@@ -695,40 +695,39 @@ export default function Home() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#63718A]">
-              {/* PC-1: the three contact links are the owner's to change from his
-                  dashboard («حسابي ومعلومات التواصل»), not a pull request. */}
-              <a
-                className="transition hover:text-[var(--codiq-accent)]"
-                href={`mailto:${contact.email}`}
-                dir="ltr"
-                data-testid="footer-contact-email"
-              >
-                {contact.email}
-              </a>
-              <a
-                className="transition hover:text-[var(--codiq-accent)]"
-                href={`tel:${contact.phone}`}
-                dir="ltr"
-                data-testid="footer-contact-phone"
-              >
-                {formatContactPhone(contact.phone)}
-              </a>
-              <a
-                className="transition hover:text-[var(--codiq-accent)]"
-                href={whatsappLink(contact.whatsapp)}
-                target="_blank"
-                rel="noreferrer"
-                data-testid="footer-contact-whatsapp"
-              >
-                واتساب
-              </a>
-              {/* The staff door left this page entirely (owner decision,
-                  2026-09-01, completing P27-18): a staff member is APPOINTED by
-                  his merchant and arrives by the invitation link the team screen
-                  now hands out — the public page's audience is the prospective
-                  merchant. The /staff/login route itself stays alive; deleting
-                  the link was only safe once StoreTeamManager started giving the
-                  merchant that link to send. */}
+              {/* PC-1: the contact links are the owner's to set from his dashboard; one left
+                  empty is not shown (ق-253). The staff door left this page (P27-18). */}
+              {contact.email ? (
+                <a
+                  className="transition hover:text-[var(--codiq-accent)]"
+                  href={`mailto:${contact.email}`}
+                  dir="ltr"
+                  data-testid="footer-contact-email"
+                >
+                  {contact.email}
+                </a>
+              ) : null}
+              {contact.phone ? (
+                <a
+                  className="transition hover:text-[var(--codiq-accent)]"
+                  href={`tel:${contact.phone}`}
+                  dir="ltr"
+                  data-testid="footer-contact-phone"
+                >
+                  {formatContactPhone(contact.phone)}
+                </a>
+              ) : null}
+              {contact.whatsapp ? (
+                <a
+                  className="transition hover:text-[var(--codiq-accent)]"
+                  href={whatsappLink(contact.whatsapp)}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-testid="footer-contact-whatsapp"
+                >
+                  واتساب
+                </a>
+              ) : null}
             </div>
           </div>
           <p className="mt-7 border-t border-[var(--codiq-neutral-soft)] pt-5 text-center text-xs text-[#63718A]">

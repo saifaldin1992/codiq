@@ -39,7 +39,7 @@ const CARD = fileURLToPath(
 );
 
 const accounts = [
-  "codiqos.iq@gmail.com",
+  "platform.owner@example.com",
   // Deliberately longer than any address the owner is likely to hold, so the
   // capacity ceiling is hit HERE and not on his screen.
   "a-very-long-platform-owner-address-for-capacity@an-unusually-long-domain-name.example.com",

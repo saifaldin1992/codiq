@@ -59,7 +59,7 @@ export function demoModeFromEnv(environment: NodeJS.ProcessEnv = process.env): b
  *
  * THIS WAS A LIVE DEFECT. Every cookie in the platform read
  * `NODE_ENV === "production"`, but `production` is set only by the `start`
- * script — staging runs `NODE_ENV=staging` (DEPLOYMENT.md). So staging, which is
+ * script — staging may run `NODE_ENV=staging`. So staging, which is
  * served over https, has been issuing session cookies WITHOUT `Secure`: any
  * plain-http request to that host would carry the session token in the clear.
  *

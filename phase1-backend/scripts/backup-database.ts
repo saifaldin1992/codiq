@@ -6,7 +6,7 @@
  * ============================================================================
  *
  * The obvious design is a GitHub Actions cron holding the production connection
- * string in a repository secret. `docs/DEPLOYMENT.md` forbids it in as many
+ * string in a repository secret. the house rule forbids it in as many
  * words — «ممنوع Neon والإنتاج» — and the rule is right rather than merely
  * binding: CI runs on every pull request, including pull requests from a branch
  * anyone can push. A production credential in that blast radius is a credential

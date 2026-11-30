@@ -60,7 +60,7 @@ const server = createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const endpoint = `http://127.0.0.1:${server.address().port}`;
 const provider = new HttpEmailProvider(
-  { apiKey: API_KEY, from: "CODIQ <no-reply@codiqos.com>" },
+  { apiKey: API_KEY, from: "CODIQ <no-reply@example.com>" },
   endpoint
 );
 
@@ -80,7 +80,7 @@ assert.equal(
   "the key travels in the header, where it belongs"
 );
 assert.equal(post.contentType, "application/json");
-assert.equal(post.body.from, "CODIQ <no-reply@codiqos.com>");
+assert.equal(post.body.from, "CODIQ <no-reply@example.com>");
 assert.deepEqual(
   post.body.to,
   ["owner@example.com"],
@@ -101,12 +101,12 @@ const withReply = await provider.sendEmail({
   to: "owner@example.com",
   subject: "فحص",
   body: "نص",
-  replyTo: "support@codiqos.com",
+  replyTo: "support@example.com",
 });
 assert.deepEqual(withReply, { ok: true, outcome: "http_accepted" });
 assert.deepEqual(
   received.at(-1).body.reply_to,
-  ["support@codiqos.com"],
+  ["support@example.com"],
   "ق-184: the reply address travels as an array"
 );
 summary.replyTo = "reply_to sent as an array, and omitted entirely when absent";

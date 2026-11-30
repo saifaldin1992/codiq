@@ -4,7 +4,7 @@
 
 ## الملخص التنفيذي
 
-أنشئت بيئة Railway مستقلة باسم `staging` في المشروع الصحيح `successful-compassion` وربطت خدمة `CODIQ` بالمستودع `phsaifaldin/CODIQ` وفرع `main`. نشرت Railway الالتزام الظاهر لديها `04abdaa8` بنجاح، وأصبحت الخدمة Online على النطاق العام `https://codiq-staging.up.railway.app`. نجح فحص Railway الداخلي على `/api/health`، وأثبت الفحص الخارجي المستقل الاستجابة `{"status":"ok","env":"staging"}`. [1]
+أنشئت بيئة Railway مستقلة باسم `staging` في المشروع الصحيح `<مشروع سابق>` وربطت خدمة `CODIQ` بالمستودع `phsaifaldin/CODIQ` وفرع `main`. نشرت Railway الالتزام الظاهر لديها `04abdaa8` بنجاح، وأصبحت الخدمة Online على النطاق العام `https://staging.<المضيف السابق>`. نجح فحص Railway الداخلي على `/api/health`، وأثبت الفحص الخارجي المستقل الاستجابة `{"status":"ok","env":"staging"}`. [1]
 
 يحافظ الإعداد على عزل staging: لا ترث الخدمة متغيرات production، وتحتوي متغيراتها العشرة على أسرار staging التي أدخلها المالك عبر Railway فقط. استعمل النشر أمر التشغيل `NODE_ENV=staging node dist/index.js` لتفادي تثبيت `NODE_ENV=production` الموجود في سكربت `start` بالمستودع. لم تُنسخ أسرار إلى GitHub أو التقارير أو ملفات المشروع. [1] [2]
 
@@ -18,7 +18,7 @@
 | الأسرار | عشرة متغيرات staging أضيفت في Railway من دون عرض قيمها | Railway findings [1] |
 | أمر التشغيل | `NODE_ENV=staging node dist/index.js` في Railway staging فقط | Railway findings [1] |
 | Healthcheck Railway | `/api/health` نجح من المحاولة الأولى | سجل النشر [1] |
-| Public Domain | `https://codiq-staging.up.railway.app` | Railway findings [1] |
+| Public Domain | `https://staging.<المضيف السابق>` | Railway findings [1] |
 | فحص CI العام | وظيفة `ci / staging healthcheck` بعد التكامل وغير حاجبة مؤقتاً | `.github/workflows/ci.yml` [3] |
 | توثيق التشغيل | `docs/DEPLOYMENT.md` يعكس المسار الفعلي وحدود production | هذه المرحلة [4] |
 | النشر إلى production | بقي Source Repo مرتبطاً؛ أكد المالك ظهور `Enable` بعد تعطيل auto-deploy | تأكيد المالك وتوثيق Railway [1] |
@@ -31,7 +31,7 @@
 | بناء التطبيق | `pnpm run build` نجح | Passed |
 | حالة Railway | Online / Active | Passed |
 | Railway healthcheck | `/api/health` نجح من المحاولة الأولى | Passed |
-| الفحص الخارجي | `GET https://codiq-staging.up.railway.app/api/health` أعاد 200 و`env: staging` | Passed |
+| الفحص الخارجي | `GET https://staging.<المضيف السابق>/api/health` أعاد 200 و`env: staging` | Passed |
 | `ci / integration` | PostgreSQL المؤقت، migrations، typecheck، build، واختبارات التكامل اجتازت | Passed |
 | `ci / staging healthcheck` | تحقّق `curl` من endpoint العام بعد التكامل | Passed / Non-blocking |
 | `ci / browser acceptance` | فشلت Browser — phase 6؛ الوظيفة ظاهرة وغير حاجبة وفق B-15 | Failed / Non-blocking |

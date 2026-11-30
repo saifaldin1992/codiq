@@ -7,8 +7,8 @@
  * database and rebuilds one realistic Iraqi store so every screen a prospect opens
  * — catalog, orders, analytics, finance, team, coupons — has meaningful content.
  * It is idempotent by construction: it truncates and rebuilds, so running it twice
- * leaves exactly the same dataset. It is scheduled nightly (see
- * docs/DEMO_ENVIRONMENT.md) so the demo returns clean every morning.
+ * leaves exactly the same dataset. It is meant to run nightly
+ * so the demo returns clean every morning.
  *
  * DEMO LOGINS (documented for prospects; safe to publish — this database holds
  * nothing but fabricated data and is wiped every night):

@@ -227,11 +227,11 @@ try {
     summary.defaultsRendered = true;
 
     // WITH the base URL: the line is absolute.
-    process.env.CODIQ_PUBLIC_BASE_URL = "https://codiqos.test";
+    process.env.CODIQ_PUBLIC_BASE_URL = "https://example.test";
     const withBase = await request(`${ordersA}/${orderE164.id}/whatsapp`, { token: tokenA });
     assert.ok(
       withBase.payload.templates[0].body.includes(
-        `https://codiqos.test/store/${storeA.slug}/track`
+        `https://example.test/store/${storeA.slug}/track`
       ),
       "absolute tracking URL present"
     );

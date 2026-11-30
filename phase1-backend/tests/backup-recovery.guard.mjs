@@ -14,7 +14,7 @@
  * So this one executes the real backup code. Every assertion below drives the
  * actual `backup-envelope.ts` and `backup-storage.ts` the scheduled job uses.
  * It needs no database, no bucket, no network and no production credential —
- * the whole point of `docs/DEPLOYMENT.md`'s «ممنوع Neon والإنتاج» is that CI
+ * the whole point of the rule «no production credentials in CI» is that CI
  * must be able to prove this much without holding anything.
  *
  * ============================================================================
@@ -261,7 +261,7 @@ const cron = backupCronExpression();
 
 const claims = [
   [`كل ${BACKUP_POLICY.intervalHours} ساعات`, "the backup cadence"],
-  [`\`${cron}\``, "the cron expression the Railway service must carry"],
+  [`\`${cron}\``, "the cron expression backup.yml must carry"],
   [`${BACKUP_POLICY.retentionDays} يوماً`, "the retention window"],
   [`${BACKUP_POLICY.minimumKeptCopies} نسخة`, "the pruner's floor"],
   [
@@ -289,8 +289,8 @@ if (drifted.length) {
 const workflow = readFileSync(path.join(root, ".github", "workflows", "ci.yml"), "utf8");
 assert.ok(
   !/backup:run/.test(workflow),
-  "ci.yml must never run `backup:run` — docs/DEPLOYMENT.md forbids Neon and production credentials in CI («ممنوع Neon والإنتاج»). " +
-    "The dump runs from Railway, where the credential already lives."
+  "ci.yml must never run `backup:run` — production credentials never enter the CI workflow; the dump runs from backup.yml, " +
+    "in the production environment, where the credential already lives."
 );
 
 // The connection string must reach pg_dump through libpq's environment, never

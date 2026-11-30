@@ -28,7 +28,7 @@ import { config } from "../config.js";
 /**
  * The seeded demo identities. `scripts/seed-demo.ts` creates exactly these, the
  * guest-entry endpoint signs in as exactly this merchant, and `assertDemoWritable`
- * protects exactly these rows. Documented for prospects in docs/DEMO_ENVIRONMENT.md.
+ * protects exactly these rows.
  */
 export const DEMO_MERCHANT_EMAIL = "demo@codiq.iq";
 export const DEMO_MERCHANT_PASSWORD = "CodiqDemo2026!";

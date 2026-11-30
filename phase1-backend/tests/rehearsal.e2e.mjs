@@ -37,7 +37,7 @@
  * It REFUSES to run against production unless `--i-know` is passed, and it
  * refuses silently to no one: the guard prints why.
  *
- * Run: pnpm rehearsal -- --base https://staging.codiqos.com
+ * Run: pnpm rehearsal -- --base https://staging.<your-domain>
  */
 import assert from "node:assert/strict";
 
@@ -48,8 +48,13 @@ const flag = (name, fallback = null) => {
     ? args[index + 1]
     : fallback;
 };
-const BASE = (flag("base") ?? "https://staging.codiqos.com").replace(/\/$/, "");
-if (BASE.includes("codiqos.com") && !BASE.includes("staging") && !args.includes("--i-know")) {
+// ق-253: no default host — the platform's domain is not known to the code. Name the target.
+const BASE = (flag("base") ?? "").replace(/\/$/, "");
+if (!/^https?:\/\//.test(BASE)) {
+  console.error("[rehearsal] --base https://staging.<your-domain> is required");
+  process.exit(2);
+}
+if (!BASE.includes("staging") && !args.includes("--i-know")) {
   console.error(
     `[rehearsal] refusing to write rehearsal rows into what looks like PRODUCTION (${BASE}).\n` +
       `[rehearsal] the gate this exists for names staging; pass --i-know only if you mean it.`
@@ -62,7 +67,9 @@ const STAMP = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const SLUG = `rehearsal-${STAMP.toLowerCase()
   .slice(5)
   .replace(/[^a-z0-9]/g, "")}`;
-const MERCHANT_EMAIL = `rehearsal+${STAMP}@codiqos.com`;
+// Addresses on the rehearsed host's own domain: mail to them reaches the platform's inbox, not a stranger.
+const MAIL_DOMAIN = new URL(BASE).hostname.replace(/^staging\./, "");
+const MERCHANT_EMAIL = `rehearsal+${STAMP}@${MAIL_DOMAIN}`;
 const CUSTOMER_PHONE = `0770${String(Date.now()).slice(-7)}`;
 const SECRET = `Rehearsal-${STAMP}-x9`;
 
@@ -209,7 +216,7 @@ const shopper = await call("a shopper registers", `/store/${SLUG}/account/regist
     fullName: "زبون البروفة",
     phone: CUSTOMER_PHONE,
     password: SECRET,
-    email: `shopper+${STAMP}@codiqos.com`,
+    email: `shopper+${STAMP}@${MAIL_DOMAIN}`,
   },
   expect: 201,
 });

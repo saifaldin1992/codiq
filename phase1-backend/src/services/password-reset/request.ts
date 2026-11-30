@@ -118,7 +118,7 @@ async function resolveIdentity(
  *
  * `defaultSubdomain` is deliberately NOT used to build a host: the platform has
  * no configured storefront root domain to append it to, and inventing one
- * (`{sub}.codiqos.com`) would mail links to a host nobody has verified resolves.
+ * (`{sub}.<the platform's domain>`) would mail links to a host nobody has verified resolves.
  * The path form is always correct; a guessed host is silently broken.
  */
 async function resetLinkFor(identity: ResolvedIdentity, token: string): Promise<string | null> {

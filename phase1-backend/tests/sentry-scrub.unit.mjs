@@ -75,7 +75,7 @@ const shopper = {
 const event = {
   message: `checkout failed for ${shopper.email} (${shopper.phone})`,
   request: {
-    url: `https://codiqos.com/api/store/x/checkout?email=${shopper.email}`,
+    url: `https://example.com/api/store/x/checkout?email=${shopper.email}`,
     query_string: `email=${shopper.email}`,
     data: { fullName: shopper.name, phone: shopper.phone, address: shopper.address },
     cookies: { codiq_customer_x: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.aaaaaaaaaaaa" },

@@ -25,7 +25,7 @@ process.env.DATABASE_URL = testDatabaseUrl;
 process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 // A marketing message without an unsubscribe link is refused outright, so the
 // worker needs a public base URL to render one.
-process.env.CODIQ_PUBLIC_BASE_URL = "https://demo.codiqos.test";
+process.env.CODIQ_PUBLIC_BASE_URL = "https://demo.example.test";
 
 const { prisma } = await import("../src/db/prisma.ts");
 const { processOutboxBatch } = await import("../src/notifications/outbox-worker.ts");

@@ -49,7 +49,7 @@
 
 ## بيئة staging
 
-نجح الفحص الخارجي المباشر لـ`https://codiq-staging.up.railway.app/api/health` وأعاد:
+نجح الفحص الخارجي المباشر لـ`https://staging.<المضيف السابق>/api/health` وأعاد:
 
 ```json
 {"status":"ok","env":"staging"}
