@@ -35,21 +35,23 @@ export function resolveCodiqDatabaseUrl(environment: DatabaseEnvironment = proce
  * same backend and the deploy passes, which is exactly how a broken
  * configuration survives review.
  *
- * Neon's convention is that the direct host is the pooled host minus the
- * `-pooler` suffix, so the correction is mechanical and needs no new secret.
- * Anything that is not a Neon pooled host passes through untouched.
+ * Supabase's convention (ق-252, 2026-11-30 — production left Railway + Neon): the pooler host
+ * serves TRANSACTION mode on 6543 and SESSION mode on 5432. Session mode keeps one backend per
+ * client, so the advisory lock holds; the correction is the port alone and needs no new secret.
+ * Anything that is not Supabase's transaction pooler passes through untouched.
  */
 export function resolveCodiqMigrationDatabaseUrl(
   environment: DatabaseEnvironment = process.env
 ): string {
   const candidate = environment.CODIQ_POSTGRES_URL_UNPOOLED ?? resolveCodiqDatabaseUrl(environment);
-  return withoutNeonPooler(candidate);
+  return withoutTransactionPooler(candidate);
 }
 
 /**
- * `ep-x-pooler.eu.aws.neon.tech` → `ep-x.eu.aws.neon.tech`. Everything else is returned as given.
+ * `….pooler.supabase.com:6543/…?pgbouncer=true` → `….pooler.supabase.com:5432/…` (session mode).
+ * Everything else is returned as given.
  */
-export function withoutNeonPooler(connectionString: string): string {
+export function withoutTransactionPooler(connectionString: string): string {
   let parsed: URL;
   try {
     parsed = new URL(connectionString);
@@ -57,15 +59,20 @@ export function withoutNeonPooler(connectionString: string): string {
     // A string this file cannot parse is a string it must not silently rewrite.
     return connectionString;
   }
-  if (!parsed.hostname.includes("-pooler.")) return connectionString;
-  parsed.hostname = parsed.hostname.replace("-pooler.", ".");
+  if (!parsed.hostname.endsWith(".pooler.supabase.com") || parsed.port !== "6543")
+    return connectionString;
+  parsed.port = "5432";
+  parsed.searchParams.delete("pgbouncer");
   return parsed.toString();
 }
 
-/** The host only — safe to print. Used by the migrate script's one log line. */
+/**
+ * The host and its port — safe to print. Used by the migrate script's one log line; the port is in
+ * it because on Supabase the pooled and the session connection differ by the port alone.
+ */
 export function databaseHost(connectionString: string): string {
   try {
-    return new URL(connectionString).hostname;
+    return new URL(connectionString).host;
   } catch {
     return "unparseable";
   }

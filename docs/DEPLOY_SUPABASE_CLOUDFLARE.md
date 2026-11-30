@@ -24,8 +24,9 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 1. أنشئ مشروعاً. اختر أقرب منطقة لمستخدميك (للعراق: أوروبا الوسطى عادةً هي الأقرب بين مناطق Supabase — راجع القائمة عند الإنشاء).
 2. **الخطّة:** Pro للإنتاج. المجانيّة تُوقف المشروع بعد أسبوع بلا نشاط.
 3. من **Connect** خذ رابطين:
-   - **Transaction pooler** (المنفذ `6543`) ← `CODIQ_POSTGRES_URL` — أضِف في آخره `?pgbouncer=true&connection_limit=5`
-   - **Direct / Session** (المنفذ `5432`) ← `CODIQ_POSTGRES_URL_UNPOOLED` وسرّ GitHub `SUPABASE_DB_URL_DIRECT`
+   - **Transaction pooler** (المنفذ `6543`) ← `CODIQ_POSTGRES_URL` — أضِف في آخره `?pgbouncer=true&connection_limit=5&sslmode=require`
+   - **Direct / Session** (المنفذ `5432`) ← `CODIQ_POSTGRES_URL_UNPOOLED` وسرّ GitHub `SUPABASE_DB_URL_DIRECT` — وفي آخره `?sslmode=require`
+     (بلا `sslmode` يعدّ فحص البيئة الاتّصالَ بلا تشفير ويُبلغ عنه)
 4. ⚠️ **لا تضع `?schema=public` في الرابطين.** Supabase يضع الإضافات (`pg_trgm`، `btree_gist`) في مخطّط `extensions`،
    و`schema=public` يُخفيها عن الهجرات فيفشل فهرس البحث. سكربت الهجرة يكتشف هذه الحالة الآن ويرفض بوضوح مع طريقة الإصلاح.
    *(اختُبر: نفس الإعداد بلا `schema` يهاجر كاملاً وتنجح اختبارات البحث العربيّ والعزل.)*

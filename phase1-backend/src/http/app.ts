@@ -16,7 +16,7 @@ import { asyncRoute } from "./shared.js";
 
 export function createApp() {
   const app = express();
-  // Railway terminates TLS at a single proxy hop; without this, request.ip is the
+  // TLS ends one proxy hop before the app (the Cloudflare Worker); without this, request.ip is the
   // proxy address and every IP-keyed rate-limit bucket collapses into one counter.
   app.set("trust proxy", 1);
   // 19-د (D-34): the three hand-set headers that used to sit below the health

@@ -77,7 +77,7 @@ export const architectureLayers: ArchitectureLayer[] = [
     label: "البيانات والعزل",
     shortLabel: "PostgreSQL",
     tone: "amber",
-    technologies: ["PostgreSQL", "Neon", "Prisma 6", "Composite FKs", "Triggers"],
+    technologies: ["PostgreSQL", "Supabase", "Prisma 6", "Composite FKs", "Triggers"],
     responsibility: "مصدر الحقيقة متعدد المستأجرين؛ store_id والعلاقات المركبة والقيود والمعاملات.",
     challenge:
       "هجرات additive-first، فهارس بحث واقعية، وسجل مالي append-only من دون تراجع في العزل.",

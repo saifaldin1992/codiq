@@ -176,7 +176,7 @@ const summary = { phase, demoMode: config.demoMode };
 
 try {
   // ---------- 0. the seed's two refusals (pure, no database access) ----------
-  const demoUrl = "postgresql://user:pass@ep-demo-branch.neon.tech:5432/codiq_demo";
+  const demoUrl = "postgresql://user:pass@db.demo.example.com:5432/codiq_demo";
   assert.throws(
     () => assertDemoSeedTarget({ CODIQ_DEMO_MODE: "false", CODIQ_POSTGRES_URL: demoUrl }),
     /CODIQ_DEMO_MODE/,

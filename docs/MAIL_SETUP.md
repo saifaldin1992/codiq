@@ -1,5 +1,11 @@
 # قناة البريد — لماذا تغيّرت، وكيف تُشغَّل
 
+> **⚠️ ق-252 (٢٠٢٦-١١-٣٠): الإنتاج انتقل من Railway + Neon إلى Cloudflare + Supabase.** ما يخصّ Railway وNeon في هذه
+> الوثيقة (أسماء الخدمات، المتغيّرات في لوحة Railway، فروع Neon، خدمة `codiq-backup`) وصفٌ للإنتاج **السابق** يُحفظ
+> للتاريخ ولا يُنفَّذ. الإعداد الحاليّ: [`DEPLOY_SUPABASE_CLOUDFLARE.md`](./DEPLOY_SUPABASE_CLOUDFLARE.md) — الأسرار في
+> GitHub (بيئة `production`) ويَنسخها النشر إلى Cloudflare.
+
+
 **التاريخ:** 2026-09-06 · **القرار:** ق-154
 
 ---

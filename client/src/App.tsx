@@ -46,7 +46,7 @@ const MarketApp = lazy(() => import("./market/MarketApp"));
 
 /**
  * Phase 17: a store subdomain or custom domain lands directly in its storefront.
- * The server resolves Host → store; app hosts (localhost, *.up.railway.app) skip
+ * The server resolves Host → store; app hosts (localhost, *.workers.dev) skip
  * the lookup. `?codiq_host=` forces a host for browser-test coverage.
  */
 function useHostStorefrontRedirect() {

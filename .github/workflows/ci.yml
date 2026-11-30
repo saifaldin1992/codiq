@@ -164,6 +164,9 @@ jobs:
       - name: "Guard — every setting the server reads reaches it on Cloudflare (ق-252)"
         run: pnpm cloudflare:passthrough
 
+      - name: "Unit — the Worker tells the container the scheme the visitor used (ق-252)"
+        run: pnpm cloudflare:forward
+
       - name: "Unit — what each notification says (review batch 15)"
         run: pnpm notification:render
 

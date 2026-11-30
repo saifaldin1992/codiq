@@ -21,46 +21,55 @@
  * pooler often reuses one backend and the deploy passes — which is precisely
  * how the misconfiguration survived every review it ever had.
  *
+ * 2026-11-30 (ق-252): production left Neon for Supabase, so the correction is Supabase's — its
+ * pooler host serves transaction mode on 6543 and session mode (which holds the lock) on 5432.
+ *
  * Run: pnpm db:url:test
  */
 import assert from "node:assert/strict";
 import {
   databaseHost,
   resolveCodiqMigrationDatabaseUrl,
-  withoutNeonPooler,
+  withoutTransactionPooler,
 } from "../src/db/database-url.ts";
 
-const POOLED =
-  "postgresql://user:secret@ep-red-mode-b1tc5e9d-pooler.c-5.eu-central-1.aws.neon.tech/neondb?sslmode=require";
-const DIRECT =
-  "postgresql://user:secret@ep-red-mode-b1tc5e9d.c-5.eu-central-1.aws.neon.tech/neondb?sslmode=require";
+const HOST = "aws-0-eu-central-1.pooler.supabase.com";
+const POOLED = `postgresql://postgres.ref:secret@${HOST}:6543/postgres?pgbouncer=true&sslmode=require`;
+const DIRECT = `postgresql://postgres.ref:secret@${HOST}:5432/postgres?sslmode=require`;
 
-// 1. The rewrite itself: host only, everything else byte-for-byte.
-const corrected = withoutNeonPooler(POOLED);
+// 1. The rewrite itself: the port, and the pgbouncer flag, nothing else.
+const corrected = withoutTransactionPooler(POOLED);
+assert.equal(corrected, DIRECT, "transaction mode (6543) becomes session mode (5432)");
 assert.equal(
   databaseHost(corrected),
-  "ep-red-mode-b1tc5e9d.c-5.eu-central-1.aws.neon.tech",
-  "the -pooler suffix is removed from the HOST"
+  `${HOST}:5432`,
+  "the host is kept; the log line shows the port"
 );
-assert.ok(corrected.includes("user:secret@"), "credentials survive untouched");
-assert.ok(corrected.includes("sslmode=require"), "query parameters survive untouched");
-assert.ok(!corrected.includes("-pooler"), "…and no trace of the pooler remains");
+assert.notEqual(databaseHost(POOLED), databaseHost(corrected), "so the migrate log says it moved");
+assert.ok(corrected.includes("postgres.ref:secret@"), "credentials survive untouched");
+assert.ok(corrected.includes("sslmode=require"), "other query parameters survive untouched");
 
 // 2. An already-direct url is returned unchanged. A rewrite that fires on the
 //    correct case is a rewrite that will eventually corrupt one.
-assert.equal(withoutNeonPooler(DIRECT), DIRECT, "a direct url passes through identically");
+assert.equal(withoutTransactionPooler(DIRECT), DIRECT, "a direct url passes through identically");
 
-// 3. Nothing outside Neon is touched. `-pooler.` is Neon's convention, not a
-//    universal one, and guessing at another vendor's hostname breaks it.
+// 3. Nothing outside Supabase's pooler is touched — guessing at another vendor's hostname breaks
+//    it; a database of our own on 6543 is not a pooler.
 const OTHER = "postgresql://u:p@db.internal.example.com:5432/app";
-assert.equal(withoutNeonPooler(OTHER), OTHER, "a non-Neon host is left alone");
+assert.equal(withoutTransactionPooler(OTHER), OTHER, "another host is left alone");
+const OWN_PORT = "postgresql://u:p@db.internal.example.com:6543/app";
+assert.equal(withoutTransactionPooler(OWN_PORT), OWN_PORT, "port 6543 elsewhere is left alone");
 const LOCAL = "postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public";
-assert.equal(withoutNeonPooler(LOCAL), LOCAL, "localhost is left alone — this runs in CI too");
+assert.equal(
+  withoutTransactionPooler(LOCAL),
+  LOCAL,
+  "localhost is left alone — this runs in CI too"
+);
 
 // 4. A string that will not parse must NOT be rewritten. Silently mangling an
 //    unrecognised connection string is worse than passing it through.
 assert.equal(
-  withoutNeonPooler("not a url at all"),
+  withoutTransactionPooler("not a url at all"),
   "not a url at all",
   "an unparseable value is returned as given"
 );
@@ -78,8 +87,9 @@ const staging = {
   CODIQ_POSTGRES_URL: POOLED,
   DATABASE_URL: POOLED,
 };
-assert.ok(
-  !resolveCodiqMigrationDatabaseUrl(staging).includes("-pooler"),
+assert.equal(
+  resolveCodiqMigrationDatabaseUrl(staging),
+  DIRECT,
   "a variable NAMED unpooled that holds a pooled url must not reach `prisma migrate deploy`"
 );
 
@@ -94,8 +104,9 @@ assert.equal(
 );
 
 // …and with no dedicated variable at all it falls back and still corrects.
-assert.ok(
-  !resolveCodiqMigrationDatabaseUrl({ CODIQ_POSTGRES_URL: POOLED }).includes("-pooler"),
+assert.equal(
+  resolveCodiqMigrationDatabaseUrl({ CODIQ_POSTGRES_URL: POOLED }),
+  DIRECT,
   "the fallback path is corrected too — an environment with only one variable is the common case"
 );
 
@@ -105,8 +116,8 @@ console.log(
       suite: "database-url",
       status: "passed",
       summary: {
-        rewrites: "neon -pooler hosts only",
-        untouched: ["already-direct", "non-neon", "localhost", "unparseable"],
+        rewrites: "supabase transaction pooler (6543) only",
+        untouched: ["already-direct", "other hosts", "localhost", "unparseable"],
         guarantees: "prisma migrate deploy never receives a transaction-pooled connection",
       },
     },

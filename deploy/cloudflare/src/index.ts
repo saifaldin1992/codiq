@@ -11,6 +11,7 @@
  * the boundary, so a binding added to the Worker never leaks into the app.
  */
 import { Container, getContainer, getRandom } from "@cloudflare/containers";
+import { forContainer } from "./forward";
 
 /** Every variable the app reads (see .env.example). */
 const PASSTHROUGH = [
@@ -118,7 +119,7 @@ function instanceCount(env: Env): number {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const instance = await getRandom(env.PLATFORM, instanceCount(env));
-    return instance.fetch(request);
+    return instance.fetch(forContainer(request));
   },
 
   /**

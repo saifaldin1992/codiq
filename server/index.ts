@@ -116,7 +116,7 @@ async function startServer() {
     logger.info("sentry.enabled", { environment: process.env.NODE_ENV ?? "unknown" });
   const app = express();
   const server = createServer(app);
-  // 19-د (D-34): Railway terminates TLS at a single proxy hop, so `req.secure`
+  // 19-د (D-34): TLS ends one proxy hop before the app (the Worker), so `req.secure`
   // is false on every real request unless this is set — and HSTS is emitted on
   // https only. The API app has said the same line since phase 1; this is the
   // OUTER app, which serves every HTML document and had never been told.

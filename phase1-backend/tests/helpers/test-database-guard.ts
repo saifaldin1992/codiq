@@ -1,4 +1,3 @@
-const DEVELOPMENT_HOST = "ep-bold-band-b1gy3zvi-pooler.c-5.eu-central-1.aws.neon.tech";
 const TEST_MARKER = /development|test|phase/i;
 
 export function assertSafeTestDatabaseUrl(
@@ -34,10 +33,11 @@ export function assertSafeTestDatabaseUrl(
     }
   }
 
-  const isApprovedDevelopmentHost = testUrl.hostname === DEVELOPMENT_HOST;
-  if (!isApprovedDevelopmentHost && !TEST_MARKER.test(databaseUrl)) {
+  // ق-252: the old Neon development host was an exception here; with Neon gone, every test
+  // database names itself as one.
+  if (!TEST_MARKER.test(databaseUrl)) {
     throw new Error(
-      "Refusing database access: CODIQ_TEST_DATABASE_URL must contain development, test, or phase, or use the approved Neon development host."
+      "Refusing database access: CODIQ_TEST_DATABASE_URL must contain development, test, or phase."
     );
   }
 
