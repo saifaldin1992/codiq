@@ -68,6 +68,8 @@ model Merchant {
   // 20260905140000: Prisma cannot express a partial index, exactly as with
   // phone_normalized above. Do not add it here.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "merchants_created_id_idx")
+  placement     MerchantPlacement?
+
   @@index([businessName, id], map: "merchants_business_name_id_idx")
   @@map("merchants")
 }
@@ -3107,6 +3109,7 @@ model DataCell {
   createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
   placements    StorePlacement[]
+  merchants     MerchantPlacement[]
 
   @@map("data_cells")
 }
@@ -3124,4 +3127,17 @@ model StorePlacement {
 
   @@index([cellId], map: "store_placements_cell_idx")
   @@map("store_placements")
+}
+
+/// ق-255 / ADR-007: a SEPARATED merchant's home cell — every store he has or creates lives there
+/// (`store_placements_guard`, `codiq_place_new_store`). No row: the merchant is in the shared cell.
+model MerchantPlacement {
+  merchantId String   @id @map("merchant_id") @db.Uuid
+  cellId     String   @map("cell_id") @db.Uuid
+  placedAt   DateTime @default(now()) @map("placed_at") @db.Timestamptz(6)
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  cell       DataCell @relation(fields: [cellId], references: [id], onDelete: Restrict)
+
+  @@index([cellId], map: "merchant_placements_cell_idx")
+  @@map("merchant_placements")
 }

@@ -38,8 +38,23 @@ assert.deepEqual(answer(new Error("CODIQ_EMAIL_CONFLICT: taken")), [
   "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
   true,
 ]);
-assert.deepEqual(answer(new Error("CODIQ_RESERVED_STORE_SLUG")), [422, "RESERVED_STORE_SLUG", true]);
+assert.deepEqual(answer(new Error("CODIQ_RESERVED_STORE_SLUG")), [
+  422,
+  "RESERVED_STORE_SLUG",
+  true,
+]);
 assert.deepEqual(answer(new Error("at most 8 internal tags")), [409, "ORDER_TAGS_CONFLICT", true]);
+// ق-255: the separation rules the database holds
+assert.deepEqual(answer(new Error("CODIQ_STORE_SEPARATED: x")), [
+  409,
+  "STORE_SEPARATED_FROM_MARKET",
+  true,
+]);
+assert.deepEqual(answer(new Error("CODIQ_MERCHANT_CELL_SPLIT: x")), [
+  409,
+  "MERCHANT_CELL_SPLIT",
+  true,
+]);
 
 // an upload over its ceiling: the code names WHAT was uploaded, by where it was sent
 const tooBig = () => new multer.MulterError("LIMIT_FILE_SIZE");

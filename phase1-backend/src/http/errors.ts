@@ -219,12 +219,17 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused."
     );
   }
-  // 19-د: the reserved-slug trigger is the LAST line, not the first — the three
-  // application checks answer before it in every ordinary flow. It still needs a
-  // sentence of its own: reaching a merchant as a bare 500 would tell him his
-  // store failed to be created and not why, and «اختر رابطاً آخر» is the whole
-  // actionable content. Matched on the trigger's own message text, exactly as
-  // the category-cycle guard below is.
+  // ق-255 (ADR-007): a separated store is not part of the market; a separated merchant's stores
+  // stay in his environment. The database refuses both; the caller reads why.
+  if (message.includes("CODIQ_STORE_SEPARATED"))
+    return conflict(
+      "STORE_SEPARATED_FROM_MARKET",
+      "هذا المتجر في بيئة مستقلّة ولا يُدرج في Codiq ماركت."
+    );
+  if (message.includes("CODIQ_MERCHANT_CELL_SPLIT"))
+    return conflict("MERCHANT_CELL_SPLIT", "متاجر هذا التاجر تبقى معاً في بيئته المستقلّة.");
+  // 19-د: the reserved-slug trigger is the LAST line — application checks answer before it — but a
+  // bare 500 would not tell the merchant why; matched on the trigger's text like the cycle guard.
   if (message.includes("CODIQ_RESERVED_STORE_SLUG")) {
     return {
       status: 422,
@@ -319,20 +324,10 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
     );
   }
-  // 19-د: P2023 «Inconsistent column data» is Prisma refusing to coerce a value
-  // into a typed column — in practice, a uuid column handed something that is
-  // not a uuid. It matched NOTHING here: not an HttpError, not a MulterError,
-  // not P2002, and neither `isCheckViolation` (23514) nor `isForeignKeyViolation`
-  // (P2003/23503) recognises its code or its message. So it fell through to the
-  // bare `console.error` + 500 INTERNAL_ERROR at the bottom of this function,
-  // and `?cursor=abc` on any keyset list was an unhandled server error a signed-
-  // in shopper could produce at will.
-  //
-  // The cursor validator in services/keyset-cursor.ts is the real fix and
-  // answers first, with a message about the actual parameter. This is the floor
-  // under it: a malformed id is the CALLER'S mistake, and a 400 says so. It must
-  // stay a 4xx and never a 500 — a 500 is a page in the error budget and a
-  // wake-up call about a fault the server does not have.
+  // 19-د: P2023 «Inconsistent column data» — a uuid column handed something that is not one —
+  // matched nothing here and fell through to a bare 500, so `?cursor=abc` on any keyset list was a
+  // server error a shopper could produce at will. The cursor validator answers first; this is
+  // the floor under it: a malformed id is the CALLER'S mistake, a 400, never a 500.
   const malformed = malformedIdentifier(error);
   if (malformed) return malformed;
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

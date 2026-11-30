@@ -13,6 +13,9 @@
  *   4. THE OWNER SEES IT, AND ONLY THE OWNER'S AUDIENCE: the cells with their store counts, each
  *      store's placement on his store list, the NAME of a cell's setting and never its value; a merchant and a
  *      signed-out caller are refused.
+ *   5. THE OWNER'S TWO ANSWERS (ق-255): a store placed in a dedicated cell leaves Codiq market and
+ *      cannot be listed there; a separated merchant's new store is born in his cell, and his stores
+ *      are never split across environments.
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
@@ -209,12 +212,67 @@ try {
   assert.equal((await request("/platform/data-cells")).status, 401);
   summary.ownerView = true;
 
+  // ── 5. the owner's two answers (ق-255), held by the database ────────────
+  // a separated store leaves Codiq market, and cannot come back while it lives apart
+  await prisma.storePlacement.update({ where: { storeId: store.id }, data: { cellId: shared.id } });
+  await prisma.store.update({
+    where: { id: store.id },
+    data: { marketStatus: "listed", marketStatusAt: new Date(), marketListedAt: new Date() },
+  });
+  await prisma.storePlacement.update({
+    where: { storeId: store.id },
+    data: { cellId: dedicated.id },
+  });
+  const afterMove = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+  assert.equal(
+    afterMove.marketStatus,
+    "delisted",
+    "placed in a dedicated cell, the store left the market"
+  );
+  for (const status of ["listed", "pending"])
+    await assert.rejects(
+      prisma.store.update({ where: { id: store.id }, data: { marketStatus: status } }),
+      /CODIQ_STORE_SEPARATED/,
+      `a separated store cannot be «${status}»`
+    );
+  // the unit of separation is the merchant: his next store is born in his cell, and none leaves it
+  await dbRefuses(
+    `INSERT INTO merchant_placements (merchant_id, cell_id) VALUES ('${store.merchantId}', '${shared.id}')`,
+    "a merchant «placed» in the shared cell — that is the absence of a row"
+  );
+  await prisma.merchantPlacement.create({
+    data: { merchantId: store.merchantId, cellId: dedicated.id },
+  });
+  const second = await prisma.store.create({
+    data: {
+      merchantId: store.merchantId,
+      name: `فرع ${testId}`,
+      slug: `${testId}-b`,
+      defaultSubdomain: `${testId}-b`,
+    },
+  });
+  const born = await prisma.storePlacement.findUniqueOrThrow({ where: { storeId: second.id } });
+  assert.equal(born.cellId, dedicated.id, "a separated merchant's new store is born in his cell");
+  await assert.rejects(
+    prisma.storePlacement.update({ where: { storeId: second.id }, data: { cellId: shared.id } }),
+    /CODIQ_MERCHANT_CELL_SPLIT/,
+    "a separated merchant's stores are not split across environments"
+  );
+  summary.ownerDecisions = ["separated store leaves the market", "the merchant moves whole"];
+
   console.log(JSON.stringify({ suite: "data-cells", status: "passed", summary }, null, 2));
 } finally {
   if (store) {
+    // back to the shared cell: the merchant's home first, then every store he has
     const shared = await prisma.dataCell.findFirst({ where: { kind: "shared" } });
+    await prisma.merchantPlacement
+      .deleteMany({ where: { merchantId: store.merchantId } })
+      .catch(() => undefined);
     await prisma.storePlacement
-      .update({ where: { storeId: store.id }, data: { cellId: shared.id, state: "serving" } })
+      .updateMany({
+        where: { store: { merchantId: store.merchantId } },
+        data: { cellId: shared.id, state: "serving" },
+      })
       .catch(() => undefined);
   }
   await prisma.dataCell
