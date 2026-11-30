@@ -16,8 +16,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Before the first deploy there is no database to back up, and a run every six hours that fails
+  # on «no database address» is noise that teaches everyone to ignore this job. It is skipped ONLY
+  # while nothing is deployed: no vars.CODIQ_PUBLIC_BASE_URL (the address the deploy's smoke test
+  # and the CI probe read) AND no database secret. Once either exists, a missing secret fails the
+  # run, loudly, as a lost backup must (ق-252).
+  deployed:
+    name: backup / is anything deployed?
+    runs-on: ubuntu-24.04
+    environment: production
+    outputs:
+      yes: ${{ steps.look.outputs.yes }}
+    steps:
+      - id: look
+        env:
+          PUBLIC_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
+          DB: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+        run: |
+          if [ -z "$PUBLIC_URL" ] && [ -z "$DB" ]; then
+            echo "::notice::nothing deployed yet (no CODIQ_PUBLIC_BASE_URL, no database secret) — no backup to take"
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+
   backup:
     name: backup / production
+    needs: deployed
+    if: needs.deployed.outputs.yes == 'true'
     runs-on: ubuntu-24.04
     environment: production
     env:
