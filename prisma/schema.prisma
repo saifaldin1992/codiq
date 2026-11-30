@@ -328,6 +328,7 @@ model Store {
   availabilityOverrides AvailabilityOverride[]
   featureFlagRules   FeatureFlagRule[]
   maintenanceWindows MaintenanceWindow[]
+  placement          StorePlacement?
 }
 
 /**
@@ -3090,4 +3091,37 @@ model CheckoutToken {
 
   @@index([shopperId, createdAt(sort: Desc)], map: "checkout_tokens_shopper_idx")
   @@map("checkout_tokens")
+}
+
+/// ق-254 / ADR-007: an environment store data can live in. One `shared` cell (the platform's own
+/// database) today; a `dedicated` one names the environment variable holding its connection
+/// string — the secret itself never enters the database.
+model DataCell {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code          String           @unique @db.Text
+  kind          String           @db.Text
+  status        String           @default("active") @db.Text
+  connectionEnv String?          @map("connection_env") @db.Text
+  region        String?          @db.Text
+  note          String?          @db.Text
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  placements    StorePlacement[]
+
+  @@map("data_cells")
+}
+
+/// ق-254 / ADR-007: which cell serves a store. Written by the database when the store is created
+/// (`stores_place_in_shared_cell`); read by `tenant-router.ts`.
+model StorePlacement {
+  storeId   String   @id @map("store_id") @db.Uuid
+  cellId    String   @map("cell_id") @db.Uuid
+  state     String   @default("serving") @db.Text
+  placedAt  DateTime @default(now()) @map("placed_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  cell      DataCell @relation(fields: [cellId], references: [id], onDelete: Restrict)
+
+  @@index([cellId], map: "store_placements_cell_idx")
+  @@map("store_placements")
 }

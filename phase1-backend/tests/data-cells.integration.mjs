@@ -1,0 +1,225 @@
+/**
+ * ق-254 / ADR-007 phase A — where each store's data lives, kept by the control plane.
+ *
+ *   1. THE DATABASE PLACES EVERY STORE. A store created by any path is placed in the one shared
+ *      cell by a trigger; no code can forget.
+ *   2. THE REGISTRY REFUSES WHAT WOULD BREAK ROUTING: a second shared cell, a dedicated cell with
+ *      no connection setting, a setting name that is not CODIQ_CELL_<NAME>_URL, an unknown state,
+ *      and deleting a cell that still serves a store.
+ *   3. THE ROUTER ANSWERS FROM THE ROW, NOT FROM AN ASSUMPTION: a shared store gets the platform's
+ *      client; a store placed in a dedicated cell gets that cell's client; a cell whose setting is
+ *      missing is 503 — NEVER a silent fall back to the shared database; a read-only store reads
+ *      and refuses writes.
+ *   4. THE OWNER SEES IT, AND ONLY THE OWNER'S AUDIENCE: the cells with their store counts, each
+ *      store's placement on his store list, the NAME of a cell's setting and never its value; a merchant and a
+ *      signed-out caller are refused.
+ */
+import assert from "node:assert/strict";
+import { registerMerchantDirect } from "./helpers/register-merchant.js";
+
+process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
+const testId = `cells-${Date.now()}`;
+const suffix = String(Date.now()).slice(-8);
+const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
+const testUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+
+const { createApp } = await import("../src/http/app.ts");
+const { prisma } = await import("../src/db/prisma.ts");
+const { dbForStore, dbForStoreWrite, forgetPlacement, placementOf } = await import(
+  "../src/db/tenant-router.ts"
+);
+await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+
+const server = createApp().listen(0);
+await new Promise((resolve) => server.once("listening", resolve));
+const base = `http://127.0.0.1:${server.address().port}`;
+/** One JSON call as a browser would make it, the owner's or the merchant's bearer attached. */
+const request = (path, { method = "GET", body, token } = {}) =>
+  fetch(`${base}${path}`, {
+    method,
+    headers: Object.assign(
+      { "content-type": "application/json", origin: base },
+      token && { authorization: `Bearer ${token}` }
+    ),
+    body: body && JSON.stringify(body),
+  }).then(async (answer) => ({
+    status: answer.status,
+    payload: await answer.json().catch(() => null),
+  }));
+const refusedBy = async (promise, code) =>
+  assert.rejects(promise, (error) => error.status === 503 && error.code === code, code);
+const dbRefuses = (sql, label) =>
+  assert.rejects(prisma.$executeRawUnsafe(sql), undefined, `the database refuses: ${label}`);
+
+const cellCode = `dedicated-${suffix}`;
+const SETTING = `CODIQ_CELL_T${suffix}_URL`;
+const summary = {};
+let store;
+try {
+  // ── 1. the database places every store ─────────────────────────────────
+  const merchant = await registerMerchantDirect({
+    ownerName: "تاجر البيئات",
+    businessName: "متجر البيئات",
+    phone: `+96475${suffix}`,
+    email: `${testId}.merchant@codiq.test`,
+    password: "DataCellsMerchant!2026",
+  });
+  assert.equal(merchant.status, 201, JSON.stringify(merchant.payload));
+  store = await prisma.store.create({
+    data: {
+      merchantId: merchant.payload.account.id,
+      name: `متجر ${testId}`,
+      slug: testId,
+      defaultSubdomain: testId,
+    },
+  });
+  const placed = await prisma.storePlacement.findUnique({
+    where: { storeId: store.id },
+    include: { cell: true },
+  });
+  assert.equal(placed?.cell.kind, "shared", "a new store is placed in the shared cell by itself");
+  assert.equal(placed.state, "serving");
+  const unplaced = await prisma.$queryRawUnsafe(
+    "SELECT count(*)::int AS n FROM stores s LEFT JOIN store_placements p ON p.store_id = s.id WHERE p.store_id IS NULL"
+  );
+  assert.equal(unplaced[0].n, 0, "no store anywhere is without a placement");
+  summary.placedByDatabase = true;
+
+  // ── 2. the registry refuses what would break routing ───────────────────
+  await dbRefuses(
+    "INSERT INTO data_cells (code, kind) VALUES ('second-shared', 'shared')",
+    "two shared cells"
+  );
+  await dbRefuses(
+    `INSERT INTO data_cells (code, kind) VALUES ('${cellCode}-x', 'dedicated')`,
+    "a dedicated cell with nowhere to connect"
+  );
+  await dbRefuses(
+    `INSERT INTO data_cells (code, kind, connection_env) VALUES ('${cellCode}-y', 'dedicated', 'postgres://user:secret@host/db')`,
+    "a connection string where the setting NAME belongs"
+  );
+  await dbRefuses(
+    `UPDATE store_placements SET state = 'moving' WHERE store_id = '${store.id}'`,
+    "an unknown state"
+  );
+  const dedicated = await prisma.dataCell.create({
+    data: { code: cellCode, kind: "dedicated", connectionEnv: SETTING, note: "اختبار" },
+  });
+  await prisma.storePlacement.update({
+    where: { storeId: store.id },
+    data: { cellId: dedicated.id },
+  });
+  await dbRefuses(
+    `DELETE FROM data_cells WHERE id = '${dedicated.id}'`,
+    "deleting a cell that serves a store"
+  );
+  summary.registryRefuses = 5;
+
+  // ── 3. the router answers from the row ──────────────────────────────────
+  forgetPlacement(store.id);
+  delete process.env[SETTING];
+  await refusedBy(dbForStore(store.id), "STORE_ENVIRONMENT_UNAVAILABLE");
+  process.env[SETTING] = testUrl;
+  const cellClient = await dbForStore(store.id);
+  assert.notEqual(cellClient, prisma, "a dedicated store is served by its own cell's client");
+  assert.equal(
+    await cellClient.store.count({ where: { id: store.id } }),
+    1,
+    "and that client reads"
+  );
+  assert.equal(await dbForStore(store.id), cellClient, "one client per cell, reused");
+  assert.equal((await placementOf(store.id)).cell.code, cellCode);
+
+  await prisma.storePlacement.update({
+    where: { storeId: store.id },
+    data: { state: "read_only" },
+  });
+  forgetPlacement(store.id);
+  assert.ok(await dbForStore(store.id), "a store being copied still reads");
+  await refusedBy(dbForStoreWrite(store.id), "STORE_TEMPORARILY_READ_ONLY");
+
+  const shared = await prisma.dataCell.findFirstOrThrow({ where: { kind: "shared" } });
+  await prisma.storePlacement.update({
+    where: { storeId: store.id },
+    data: { cellId: shared.id, state: "serving" },
+  });
+  forgetPlacement(store.id);
+  assert.equal(
+    await dbForStoreWrite(store.id),
+    prisma,
+    "back in the shared cell: the platform's client"
+  );
+  await cellClient.$disconnect();
+  await assert.rejects(
+    dbForStore("00000000-0000-4000-8000-000000000000"),
+    (error) => error.status === 404 && error.code === "STORE_NOT_FOUND",
+    "a store with no placement is not found — never routed by guess"
+  );
+  summary.router = ["shared", "dedicated", "missing setting → 503", "read_only refuses writes"];
+
+  // ── 4. the owner sees it; nobody else does ──────────────────────────────
+  await prisma.storePlacement.update({
+    where: { storeId: store.id },
+    data: { cellId: dedicated.id },
+  });
+  const ownerEmail = `${testId}.owner@codiq.test`;
+  const ownerPassword = "DataCellsOwner!2026";
+  await request("/auth/platform/register", {
+    method: "POST",
+    body: { email: ownerEmail, password: ownerPassword, displayName: "مالك البيئات" },
+  });
+  const ownerToken = (
+    await request("/auth/platform/login", {
+      method: "POST",
+      body: { email: ownerEmail, password: ownerPassword },
+    })
+  ).payload.accessToken;
+  const cells = await request("/platform/data-cells", { token: ownerToken });
+  assert.equal(cells.status, 200, JSON.stringify(cells.payload));
+  const mine = cells.payload.cells.find((cell) => cell.code === cellCode);
+  assert.deepEqual(
+    [mine.kindLabel, mine.connectionSetting, mine.stores],
+    ["مستقلّة", SETTING, 1],
+    "the owner sees the cell, the NAME of its setting and its store count"
+  );
+  assert.ok(
+    cells.payload.cells.some((cell) => cell.kind === "shared" && cell.kindLabel === "مشتركة")
+  );
+  assert.ok(
+    !JSON.stringify(cells.payload).includes(testUrl),
+    "the connection string itself never leaves the server"
+  );
+  const listed = await request("/platform/stores?limit=100", { token: ownerToken });
+  const row = listed.payload.stores.find((entry) => entry.slug === testId);
+  assert.deepEqual(
+    [row.placement.cell.code, row.placement.cell.kind, row.placement.state],
+    [cellCode, "dedicated", "serving"],
+    "the owner's store list says where each store's data lives"
+  );
+
+  const merchantToken = (
+    await request("/auth/merchant/login", {
+      method: "POST",
+      body: { identifier: `${testId}.merchant@codiq.test`, password: "DataCellsMerchant!2026" },
+    })
+  ).payload.accessToken;
+  assert.ok(
+    [401, 403].includes((await request("/platform/data-cells", { token: merchantToken })).status)
+  );
+  assert.equal((await request("/platform/data-cells")).status, 401);
+  summary.ownerView = true;
+
+  console.log(JSON.stringify({ suite: "data-cells", status: "passed", summary }, null, 2));
+} finally {
+  if (store) {
+    const shared = await prisma.dataCell.findFirst({ where: { kind: "shared" } });
+    await prisma.storePlacement
+      .update({ where: { storeId: store.id }, data: { cellId: shared.id, state: "serving" } })
+      .catch(() => undefined);
+  }
+  await prisma.dataCell
+    .deleteMany({ where: { code: { startsWith: "dedicated-" } } })
+    .catch(() => undefined);
+  server.close();
+  await prisma.$disconnect();
+}

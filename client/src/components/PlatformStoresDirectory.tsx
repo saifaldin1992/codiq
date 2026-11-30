@@ -1,7 +1,4 @@
-/**
- * codiq menus pass A — owner platform-wide stores list («المتاجر») over the new
- * read-only GET /platform/stores endpoint.
- */
+/** The owner's platform-wide stores list («المتاجر»), over GET /platform/stores. */
 import { StoreVerificationPanel } from "@/components/StoreVerificationPanel";
 import { StoreMessagingCapsPanel } from "@/components/StoreMessagingCapsPanel";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -30,6 +27,7 @@ type StoreRow = {
   /** MD-6: null unless the platform owner granted the badge. */
   verifiedAt: string | null;
   merchant: { businessName: string; email: string };
+  placement: { state: string; cell: { code: string; kind: string } } | null;
 };
 
 type StoreStatus = "active" | "paused" | "maintenance" | "suspended" | "closed";
@@ -59,8 +57,7 @@ export function PlatformStoresDirectory() {
   const [search, setSearch] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  // ق-249: the platform's suspension of ONE store — a written message the
-  // shopper and the merchant both read; the merchant cannot lift it.
+  // ق-249: suspending ONE store — a message shopper and merchant read; only the platform lifts it.
   const [suspendingSlug, setSuspendingSlug] = useState<string | null>(null);
   const [suspendMessage, setSuspendMessage] = useState("");
   const [busySlug, setBusySlug] = useState<string | null>(null);
@@ -213,7 +210,10 @@ export function PlatformStoresDirectory() {
               </div>
               <p className="mt-1 truncate text-xs text-[var(--codiq-text-muted)]">
                 <span dir="ltr">/store/{store.slug}</span> · {store.merchant.businessName} ·{" "}
-                <span dir="ltr">{store.merchant.email}</span>
+                <span dir="ltr">{store.merchant.email}</span> ·{" "}
+                <span data-testid="platform-store-environment">
+                  {store.placement?.cell.kind === "dedicated" ? "بيئة مستقلّة" : "بيئة مشتركة"}
+                </span>
               </p>
               {store.status !== "active" && store.statusMessage ? (
                 <p className="mt-1 text-xs text-[var(--codiq-text-secondary)]">
@@ -313,8 +313,7 @@ export function PlatformStoresDirectory() {
                 </div>
               </div>
             ) : null}
-            {/* MD-6: opened per store rather than listed for all — the criteria are
-                computed live, so rendering them for every row would be a query per row. */}
+            {/* MD-6: per store — the criteria are computed live, a query per row otherwise. */}
             {openSlug === store.slug ? (
               <div className="w-full">
                 <StoreVerificationPanel storeSlug={store.slug} />

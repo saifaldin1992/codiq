@@ -7,5 +7,5 @@
   "security/detect-non-literal-fs-filename": 4,
   "security/detect-non-literal-regexp": 46,
   "security/detect-possible-timing-attacks": 1,
-  "security/detect-unsafe-regex": 28
+  "security/detect-unsafe-regex": 27
 }

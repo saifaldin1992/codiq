@@ -528,5 +528,14 @@
         "reason": "NOT A LIST — one payment and its order."
       }
     ]
+  },
+  "modules/data-cells/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/data-cells",
+        "reason": "BOUNDED — the environments store data lives in: one shared cell, and a dedicated one only for a store the owner explicitly separated (ADR-007). A handful of rows by design, read by the owner's «الوحدات» screen whole."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

@@ -53,6 +53,7 @@ pnpm market:cart                               # اختبار واحد
 | الجزء | الاختبارات |
 |---|---|
 | `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm merchant:home`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `modules/data-cells` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser`، `pnpm market:campaigns`، `pnpm market:cart`، `pnpm market:help`، `pnpm market:orders`، `pnpm market:partner`، `pnpm market:payments`، `pnpm market:reels`، `pnpm market:rewards`، `pnpm market:support`، `pnpm market:wheel` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser` |
@@ -82,7 +83,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (438)
+## ٥. فهرس رموز الأخطاء (440)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -477,13 +478,15 @@ pnpm market:cart                               # اختبار واحد
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | This staff account has no active membership in the requested store. | auth/auth.service.ts |
 | `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |
 | `STORE_BOUNDARY_DENIED` | 403 | Customer does not belong to this store. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |
+| `STORE_ENVIRONMENT_UNAVAILABLE` | 503 | بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | Store was not found. | auth/auth.service.ts، auth/staff-permissions.ts، http/routes/platform-services.ts و17 غيرها |
+| `STORE_NOT_FOUND` | 404، 422 | Store was not found. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و18 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |
 | `STORE_SUSPENDED` | 409 | المتجر موقوف من المنصّة — تواصل مع الدعم. | services/availability/store-status.ts |
+| `STORE_TEMPORARILY_READ_ONLY` | 503 | المتجر في صيانة قصيرة ولا يقبل التعديل الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `SUSPENSION_REASON_REQUIRED` | 422 | اكتب سبب الإيقاف — يُقرأ لاحقاً في سجلّ التدقيق وعند رفع الإيقاف. | services/merchant-suspension.service.ts |
 | `TICKET_ALREADY_OPEN` | 409 | لديك تذكرة مفتوحة لهذا الطلب. | modules/market-support/tickets.service.ts |
 | `TICKET_ATTACHMENTS_FULL` | 409 | — | modules/market-support/tickets.service.ts |

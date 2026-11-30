@@ -167,6 +167,9 @@ jobs:
       - name: "Unit — the Worker tells the container the scheme the visitor used (ق-252)"
         run: pnpm cloudflare:forward
 
+      - name: "Guard — store data does not bypass the tenant router in more places than before (ق-254)"
+        run: pnpm tenant:routing
+
       - name: "Unit — what each notification says (review batch 15)"
         run: pnpm notification:render
 
@@ -335,6 +338,9 @@ jobs:
 
       - name: Integration — phase 1
         run: pnpm phase1:test
+
+      - name: "Integration — where each store's data lives: placement, routing, the owner's view (ق-254)"
+        run: pnpm data:cells
 
       - name: Integration — phase 5 tenancy
         run: pnpm phase5:test

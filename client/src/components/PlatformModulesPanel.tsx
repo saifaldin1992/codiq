@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Boxes, CircleAlert, LoaderCircle, Radio } from "lucide-react";
+import { DataCellsPanel } from "./DataCellsPanel";
 
 type InstalledModule = {
   id: string;
@@ -99,6 +100,7 @@ export function PlatformModulesPanel() {
           </div>
         </section>
       ))}
+      <DataCellsPanel />
     </div>
   );
 }

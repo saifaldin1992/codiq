@@ -189,6 +189,8 @@
     "cursor:date": "tsx phase1-backend/tests/cursor-date.unit.mjs",
     "cloudflare:passthrough": "node phase1-backend/tests/cloudflare-passthrough.guard.mjs",
     "cloudflare:forward": "tsx phase1-backend/tests/cloudflare-forward.unit.mjs",
+    "tenant:routing": "node phase1-backend/tests/tenant-routing.guard.mjs",
+    "data:cells": "tsx phase1-backend/tests/data-cells.integration.mjs",
     "notification:render": "tsx phase1-backend/tests/notification-render.unit.mjs",
     "https:only": "tsx phase1-backend/tests/https-only.unit.mjs",
     "backup:storage": "tsx phase1-backend/tests/backup-storage.unit.mjs",

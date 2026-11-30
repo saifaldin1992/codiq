@@ -365,6 +365,14 @@ try {
   const ownerContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const ownerPage = await ownerContext.newPage();
   await browserLogin(ownerPage, "platform", { email: ownerEmail, password: ownerPassword });
+  // ق-254: «الوحدات» shows where store data lives — every store in the shared environment
+  await ownerPage.goto(`${base}/platform/dashboard/modules`);
+  await ownerPage.getByTestId("platform-data-cell-shared").waitFor();
+  assert.match(
+    await ownerPage.getByTestId("platform-data-cell-shared").innerText(),
+    /مشتركة[\s\S]*متجر/,
+    "the shared environment, with its store count"
+  );
   // platform review: the shell's session probe read only the status and left its body
   // unread, holding a connection open — no owner page ever went quiet
   await ownerPage.goto(`${base}/platform/dashboard/orders`, {

@@ -54,6 +54,7 @@ export const UNITS = {
   "phase1-backend/src/modules/market-visual": "السوق — البحث بالصورة",
   "phase1-backend/src/modules/market-wheel": "السوق — عجلة الجوائز",
   "phase1-backend/src/modules/platform-modules": "تشغيل الوحدات وإيقافها من لوحة المالك",
+  "phase1-backend/src/modules/data-cells": "بيئات البيانات ومكان كلّ متجر (ADR-007)",
   "phase1-backend/src/auth": "الهويّات الخمس وجلساتها والصلاحيّات وكلمات المرور والعامل الثاني",
   "phase1-backend/src/notifications": "الإشعارات: صندوق الإرسال والعامل والمزوّدون",
   "phase1-backend/src/jobs": "النبض الواحد لكلّ المهامّ المجدولة",

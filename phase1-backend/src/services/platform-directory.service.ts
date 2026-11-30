@@ -28,6 +28,8 @@ type PlatformStoreRow = {
   /** MD-6: null unless the platform owner granted the badge. */
   verifiedAt: Date | null;
   merchant: { businessName: string; email: string };
+  /** ق-254: the environment its data lives in — the control plane's record (ADR-007). */
+  placement: { state: string; cell: { code: string; kind: string } } | null;
 };
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
@@ -60,6 +62,7 @@ export async function listPlatformStores(
       createdAt: true,
       verifiedAt: true,
       merchant: { select: { businessName: true, email: true } },
+      placement: { select: { state: true, cell: { select: { code: true, kind: true } } } },
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
