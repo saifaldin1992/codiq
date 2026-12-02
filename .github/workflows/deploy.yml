@@ -25,7 +25,8 @@ concurrency:
 
 jobs:
   deploy:
-    name: deploy / ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'release' && 'production' || 'staging' }}
+    # a static name: an expression here is shown unevaluated whenever the job is skipped
+    name: deploy
     # ق-257: `branches: [release]` matches a run's head branch NAME — a pull request from a fork
     # whose branch is called `release` would match, and its code would run here with the
     # production secrets. Only a push to this repository's own `release` or `main` deploys, and a
