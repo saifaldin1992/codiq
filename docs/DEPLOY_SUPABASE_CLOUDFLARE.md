@@ -72,6 +72,22 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 
 ## ٤. GitHub
 
+### نسختان: تجريبيّة ورئيسيّة (ق-259)
+
+| | التجريبيّة (staging) | الرئيسيّة (production) |
+|---|---|---|
+| الفرع | `main` — كلّ تعديل يصلها أوّلاً | `release` — ما وافق عليه المالك فقط |
+| بيئة GitHub | `staging` | `production` |
+| Supabase | مشروع `codiq-staging` (المجّانيّة تكفي) | مشروع `codiq` |
+| Worker | `codiq-staging` (حاوية واحدة) | `codiq` |
+| النسخ الاحتياطيّ | لا | كلّ ٦ ساعات |
+
+**الموافقة = دمج `main` في `release`.** لا شيء يصل الرئيسيّة إلّا هكذا، والحارس `deploy:gates` يُفشل CI إن وصلها فرع آخر.
+البيئتان تحملان **أسماء الأسرار نفسها** في الجدول أدناه بقيم مختلفة (مشروع Supabase لكلٍّ، ومفاتيح لكلٍّ — لا تشارك
+`CODIQ_ENCRYPTION_KEY` ولا `SESSION_JWT_SECRET` بينهما). بيئة بلا أسرارها تُتخطّى ولا تُفشل.
+
+### الأسرار
+
 | النوع | الاسم | القيمة |
 |---|---|---|
 | Secret | `SUPABASE_DB_URL_DIRECT` | رابط Supabase المباشر (5432) — للهجرات والنسخ، ويُنسخ إلى الـWorker كـ`CODIQ_POSTGRES_URL_UNPOOLED` |
@@ -88,9 +104,9 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 | Variable | `CODIQ_PUBLIC_BASE_URL` | `https://example.com` — لفحص ما بعد النشر |
 | Variable | `PG_MAJOR` | إصدار Postgres في Supabase (افتراضيّ `17`) |
 
-- ضعها في **Environment** اسمه `production`، وفعّل عليه «Required reviewers» إن أردت موافقة يدويّة قبل كلّ نشر.
+- ضعها في كلّ من البيئتين `staging` و`production`. «Required reviewers» على `production` تضيف موافقة ثانية قبل كلّ نشر إن أردت.
 - **حماية الفروع:** `main` و`release` — طلب دمج إلزاميّ، و`ci / integration` فحص حاجب، ولا دفع قسريّ.
-- **المسار:** دمج في `main` ← CI · دمج `main` في `release` ← CI ثمّ `deploy` تلقائياً (هجرات ← بناء الصورة ← نشر ← فحص `/api/ready`).
+- **المسار:** دفع إلى `main` ← CI ← نشر التجريبيّة · الموافقة: دمج `main` في `release` ← CI ← نشر الرئيسيّة (هجرات ← بناء الصورة ← نشر ← فحص `/api/ready`).
 - **قالب:** Settings → General → ✓ *Template repository*.
 
 ## ٥. أوّل تشغيل

@@ -10,6 +10,10 @@
  *      failure there left it so. They travel with the version (`--secrets-file`).
  * And the backup's pg_dump and a deploy's migration share one queue, so an ALTER TABLE never waits
  * behind the dump's locks with every checkout queued behind it.
+ *
+ * ق-259 — two copies: `main` deploys STAGING, `release` deploys PRODUCTION, and nothing else does.
+ * Production is reached only from `release`, with the production environment, the production
+ * Worker and the backup's queue; every other branch name falls to staging, never the reverse.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -30,17 +34,37 @@ assert.match(
 );
 assert.match(
   gate,
-  /workflow_dispatch' && github\.ref == 'refs\/heads\/release'/,
-  "a hand dispatch deploys release, never another branch"
+  /workflow_dispatch' &&\s+\(github\.ref == 'refs\/heads\/release' \|\| github\.ref == 'refs\/heads\/main'\)/,
+  "a hand dispatch deploys release or main, never another branch"
 );
-assert.match(deploy, /wrangler deploy --secrets-file/, "the secrets travel with the version");
+assert.match(
+  gate,
+  /head_branch == 'release' \|\| github\.event\.workflow_run\.head_branch == 'main'\)/,
+  "CI on any other branch deploys nothing"
+);
+const TARGET = "(github.event.workflow_run.head_branch || github.ref_name) == 'release'";
+for (const [what, line] of [
+  ["environment", `environment: \${{ ${TARGET} && 'production' || 'staging' }}`],
+  ["Worker", `WORKER: \${{ ${TARGET} && 'codiq' || 'codiq-staging' }}`],
+  ["queue", `group: \${{ ${TARGET} && 'production-database' || 'staging-database' }}`],
+])
+  assert.ok(deploy.includes(line), `production's ${what} is reached from release alone`);
+assert.match(deploy, /wrangler deploy --name "\$WORKER"/, "the Worker deployed is the target's");
+assert.match(
+  deploy,
+  /wrangler deploy --name "\$WORKER" --secrets-file/,
+  "the secrets travel with the version"
+);
 assert.doesNotMatch(
   deploy,
   /wrangler secret bulk/,
   "no second step that puts a version live without them"
 );
 assert.match(deploy, /RELEASE: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
-const group = (source) => /\nconcurrency:\n\s+group: ([\w-]+)/.exec(source)?.[1];
-assert.ok(group(deploy) && group(deploy) === group(backup), "deploy and backup share one queue");
+assert.match(
+  backup,
+  /\nconcurrency:\n\s+group: production-database\n/,
+  "production deploys and backups share one queue"
+);
 
 console.log(JSON.stringify({ suite: "deploy-gates", status: "passed" }));
