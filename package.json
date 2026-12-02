@@ -192,6 +192,7 @@
     "tenant:routing": "node phase1-backend/tests/tenant-routing.guard.mjs",
     "deploy:gates": "node phase1-backend/tests/deploy-gates.guard.mjs",
     "data:cells": "tsx phase1-backend/tests/data-cells.integration.mjs",
+    "supabase:data-api": "tsx phase1-backend/tests/supabase-data-api.integration.mjs",
     "notification:render": "tsx phase1-backend/tests/notification-render.unit.mjs",
     "https:only": "tsx phase1-backend/tests/https-only.unit.mjs",
     "backup:storage": "tsx phase1-backend/tests/backup-storage.unit.mjs",

@@ -345,6 +345,9 @@ jobs:
       - name: "Integration — where each store's data lives: placement, routing, the owner's view (ق-254)"
         run: pnpm data:cells
 
+      - name: "Integration — Supabase's Data API reaches no table (ق-258)"
+        run: pnpm supabase:data-api
+
       - name: Integration — phase 5 tenancy
         run: pnpm phase5:test
 
