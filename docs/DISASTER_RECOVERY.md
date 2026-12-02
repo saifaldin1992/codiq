@@ -55,7 +55,7 @@ pnpm backup:restore --key latest \
 
 1. مشروع جديد، ونصّ **Session pooler** (المنفذ 5432) في `SUPABASE_DB_URL_DIRECT`، ونصّ المعاملات في `SUPABASE_DB_URL_POOLED`.
 2. `pnpm backup:restore --key latest --target <الجديد> --confirm-overwrite <المضيف>/postgres`.
-3. نشر جديد (`release`) — يطبّق ما فات من الهجرات وينسخ الأسرار الجديدة إلى الـWorker.
+3. نشر جديد (`release`) — يطبّق ما فات من الهجرات ويرفع الأسرار الجديدة مع الإصدار.
 
 ## ٥. ما يحرسه CI
 

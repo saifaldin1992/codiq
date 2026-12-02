@@ -43,8 +43,8 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 - يتطلّب خطّة **Workers Paid**.
 - الإعداد في `deploy/cloudflare/wrangler.jsonc`: نوع النسخة `basic` (¼ vCPU، 1 GiB)، حتى ٤ نسخ، والطلبات موزّعة على `INSTANCES=2`.
   ارفع إلى `standard-1` (½ vCPU، 4 GiB) حين يكبر الحمل.
-- **الأسرار** تُضبط في **GitHub وحده** (ق-252): خطوة «Copy runtime secrets to the Worker» في `deploy.yml` تنسخ إلى
-  الـWorker في كلّ نشر كلَّ سرٍّ مضبوط من جدول §٤، فلا حاجة إلى جهاز ولا إلى `wrangler secret put`. السرّ غير المضبوط
+- **الأسرار** تُضبط في **GitHub وحده** (ق-252): خطوة النشر في `deploy.yml` ترفع كلَّ سرٍّ مضبوط من جدول §٤ مع الإصدار
+  نفسه (`wrangler deploy --secrets-file`، ق-257)، فلا حاجة إلى جهاز ولا إلى `wrangler secret put`. السرّ غير المضبوط
   لا يُرسَل، والمضبوط سابقاً يبقى.
   الـWorker يمرّر إلى الحاوية **فقط** الأسماء المدرجة في `PASSTHROUGH` داخل `src/index.ts`، وحارس
   `cloudflare:passthrough` في CI يُفشل البناء إن قرأ الخادم إعداداً لا تمرّره القائمة.
