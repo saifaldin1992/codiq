@@ -349,9 +349,8 @@ export function requireKind(expectedKind: IdentityKind) {
 
 export async function requirePlatformOwner(request: Request) {
   const claims = await verifyTypedSession(bearerToken(request), "platform_owner");
-  // Phase 19: records that this session was used, and from what browser, so its
-  // owner can recognise it in his own list. Fire-and-forget by design — a
-  // bookkeeping write must never fail the request that triggered it.
+  // Phase 19: records that this session was used, and from what browser — fire-and-forget:
+  // a bookkeeping write must never fail the request that triggered it.
   touchSession(claims, request);
   return claims;
 }
@@ -424,6 +423,7 @@ export async function requireStorefrontCustomer(request: Request) {
       "STORE_BOUNDARY_DENIED",
       "This customer session does not belong to the requested store."
     );
+  touchSession(claims, request); // the shopper's session list reads device and last use
   return { claims, store, customer };
 }
 

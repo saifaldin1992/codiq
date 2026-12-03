@@ -273,6 +273,8 @@ export async function requireStoreStaff(
   if (!store.merchant.isActive) {
     throw new HttpError(403, "MERCHANT_DISABLED", "This merchant account is disabled.");
   }
+  // Phase 19: the employee's own «جلساتي» list shows each session's device and last use.
+  touchSession(claims, request);
   return {
     claims,
     store,
