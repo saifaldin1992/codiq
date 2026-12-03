@@ -11,7 +11,11 @@
  */
 export { PLAN_FEATURE_CODES, activePlanForMerchant } from "./entitlement/plans.js";
 export type { PlanFeatureCode } from "./entitlement/plans.js";
-export { merchantUsage, assertWithinPlanLimit } from "./entitlement/usage.js";
+export {
+  merchantUsage,
+  assertWithinPlanLimit,
+  assertImageReplacementAllowed,
+} from "./entitlement/usage.js";
 export {
   DEFAULT_PLAN_CODE,
   TRIAL_PLAN_CODE,

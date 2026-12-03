@@ -38,7 +38,7 @@ import { resolveSetting } from "./config.service.js";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
-import { assertWithinPlanLimit } from "./entitlement.service.js";
+import { assertImageReplacementAllowed } from "./entitlement.service.js";
 import { deleteStoreLogoObjects, putStoreLogo } from "./product-image-storage.service.js";
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
 import {
@@ -348,13 +348,8 @@ export async function setStoreLogo(
   const current = await loadStore(storeId);
   // Charged BEFORE the bytes are stored, exactly as product images and slides
   // are — and the merchant who owns the store pays, whoever the actor is.
-  await assertWithinPlanLimit(
-    prisma,
-    merchantId,
-    "max_image_storage_mb",
-    Math.max(1, Math.ceil(file.size / (1024 * 1024))),
-    "لرفع شعار المتجر"
-  );
+  const replaced = current.logoObjectKey ? current.logoByteSize : null;
+  await assertImageReplacementAllowed(merchantId, file.size, replaced, "لرفع شعار المتجر");
   const stored = await putStoreLogo(storeId, file);
   let updated: StoreRow;
   try {

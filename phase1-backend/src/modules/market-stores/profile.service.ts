@@ -10,7 +10,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { assertWithinPlanLimit } from "../../services/entitlement.service.js";
+import { assertImageReplacementAllowed } from "../../services/entitlement.service.js";
 import { governorateLabel, toGovernorateKey } from "../../services/governorates.js";
 import {
   deleteStoreCoverObjects,
@@ -229,15 +229,10 @@ export async function setStoreCover(
   if (!file) throw new HttpError(422, "INVALID_COVER_IMAGE", "صورة الغلاف مطلوبة.");
   const current = await prisma.store.findUniqueOrThrow({
     where: { id: storeId },
-    select: { coverObjectKey: true },
+    select: { coverObjectKey: true, coverByteSize: true },
   });
-  await assertWithinPlanLimit(
-    prisma,
-    merchantId,
-    "max_image_storage_mb",
-    Math.max(1, Math.ceil(file.size / (1024 * 1024))),
-    "لرفع صورة الغلاف"
-  );
+  const replaced = current.coverObjectKey ? current.coverByteSize : null;
+  await assertImageReplacementAllowed(merchantId, file.size, replaced, "لرفع صورة الغلاف");
   const stored = await putStoreCover(storeId, file);
   try {
     await prisma.store.update({

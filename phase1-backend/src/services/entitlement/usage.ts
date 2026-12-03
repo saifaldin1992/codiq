@@ -3,6 +3,7 @@
  * entitlement.service.ts (review batch 4, ت-٢);
  * entitlement.service.ts re-exports what it always exported.
  */
+import { prisma } from "../../db/prisma.js";
 import { LIVE } from "../soft-delete/constants.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
@@ -145,4 +146,23 @@ export async function assertWithinPlanLimit(
       `وصلت إلى حد «${FEATURE_LABELS[feature]}» في خطة «${plan.name}» (${limit}). قم بالترقية ${action}.`
     );
   }
+}
+
+/**
+ * Charges an image upload that may REPLACE one already stored (a logo, a cover): only the new
+ * picture less the old one counts, since the old one is deleted on success. Counting the whole
+ * new file left a merchant at their limit unable to swap a logo for one the same size.
+ */
+export async function assertImageReplacementAllowed(
+  merchantId: string,
+  newBytes: number,
+  replacedBytes: number | null,
+  action: string
+): Promise<void> {
+  const mb = 1024 * 1024;
+  const added = replacedBytes
+    ? Math.max(0, Math.ceil((newBytes - replacedBytes) / mb))
+    : Math.max(1, Math.ceil(newBytes / mb));
+  if (added > 0)
+    await assertWithinPlanLimit(prisma, merchantId, "max_image_storage_mb", added, action);
 }

@@ -405,8 +405,21 @@ try {
       select: { logoObjectKey: true },
     })
   ).logoObjectKey;
-  const replaced = await uploadLogo(storeA.slug, tokenA);
-  assert.equal(replaced.status, 200);
+  // A merchant AT their storage limit can still swap the logo for one the same size: the old one
+  // is deleted on success, so the replacement adds only the difference (it used to count whole).
+  const atLimit = (await merchantUsage(prisma, merchantA.payload.account.id)).max_image_storage_mb;
+  await prisma.platformSetting.upsert({
+    where: { key: "config.storage.image_mb_max" },
+    create: { key: "config.storage.image_mb_max", value: JSON.stringify(atLimit) },
+    update: { value: JSON.stringify(atLimit) },
+  });
+  let replaced;
+  try {
+    replaced = await uploadLogo(storeA.slug, tokenA);
+  } finally {
+    await prisma.platformSetting.delete({ where: { key: "config.storage.image_mb_max" } });
+  }
+  assert.equal(replaced.status, 200, JSON.stringify(replaced.payload));
   assert.notEqual(
     (
       await prisma.store.findUniqueOrThrow({
