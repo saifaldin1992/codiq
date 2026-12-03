@@ -14,6 +14,7 @@ import { useMarketList } from "../use-market-list";
 import { StoreListRow } from "../components/StoreCards";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
+import { PendingPointsNote, type Points } from "../points-view";
 
 type Coupon = {
   id: string;
@@ -387,24 +388,6 @@ export function MarketCouponPage() {
   );
 }
 
-type Points = {
-  balance: number;
-  owed: number;
-  yearPoints: number;
-  tier: { code: string; label: string; multiplierPct: number };
-  next: { code: string; label: string; minPoints: number; toNext: number } | null;
-  tiers: { code: string; label: string; minPoints: number; multiplierPct: number }[];
-  earnRule: { iqdPerPoint: number };
-  history: {
-    id: string;
-    delta: number;
-    label: string;
-    orderId: string | null;
-    createdAt: string;
-  }[];
-  nextCursor: string | null;
-};
-
 export function MarketPointsPage() {
   const { status, shopper } = useShopper();
   const [points, setPoints] = useState<Points | null>(null);
@@ -468,6 +451,7 @@ export function MarketPointsPage() {
         <p className="text-3xl font-black" data-testid="market-points-balance">
           {points.balance.toLocaleString("ar-IQ")} <span className="text-sm font-bold">نقطة</span>
         </p>
+        <PendingPointsNote points={points} />
         {points.owed ? (
           <p className="text-xs">
             عليك {points.owed.toLocaleString("ar-IQ")} نقطة من طلب مُرجع، تُخصم من نقاطك القادمة.
@@ -519,7 +503,7 @@ export function MarketPointsPage() {
               action={
                 <button
                   type="button"
-                  disabled={points.balance < coupon.pointsCost}
+                  disabled={points.spendable < coupon.pointsCost}
                   onClick={() => void redeem(coupon)}
                   className="rounded-full bg-[var(--codiq-accent)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-surface)] disabled:opacity-50"
                   data-testid={`market-points-redeem-${coupon.code}`}

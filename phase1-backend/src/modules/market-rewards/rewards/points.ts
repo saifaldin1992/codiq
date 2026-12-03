@@ -10,13 +10,14 @@ import {
   encodeListCursor,
 } from "../../../services/list-page.js";
 import {
-  pointsBalance,
+  spendablePoints,
   yearPoints,
   tierFor,
   POINT_TIERS,
   IQD_PER_POINT,
 } from "../../../services/platform-rewards.service.js";
 import { prisma } from "../../../db/prisma.js";
+import { RETURN_REVERSAL_WINDOW_DAYS } from "../../../services/finance/ledger.js";
 
 // ── «نقاطي» ────────────────────────────────────────────────────────────────
 
@@ -33,8 +34,8 @@ export async function pointsPage(shopperId: string, rawCursor: unknown, rawLimit
   const limit = parseListLimit(rawLimit, 50, 20);
   const cursor = decodeListCursor(POINTS_KIND, rawCursor);
   const at = cursor ? cursorDate(cursor) : null;
-  const [balance, year, rows] = await Promise.all([
-    pointsBalance(prisma, shopperId),
+  const [{ balance, pending, spendable, nextReleaseAt }, year, rows] = await Promise.all([
+    spendablePoints(prisma, shopperId),
     yearPoints(prisma, shopperId),
     prisma.shopperPointsEntry.findMany({
       where: {
@@ -65,6 +66,11 @@ export async function pointsPage(shopperId: string, rawCursor: unknown, rawLimit
     tier: { code: tier.code, label: tier.label, multiplierPct: tier.multiplierPct },
     next: next ? { code: next.code, label: next.label, minPoints: next.minPoints, toNext } : null,
     yearPoints: year,
+    // «قيد التأكيد»: earned on orders still inside their return window; spendable once it closes.
+    spendable,
+    pending,
+    pendingReleaseAt: nextReleaseAt,
+    holdDays: RETURN_REVERSAL_WINDOW_DAYS,
     tiers: POINT_TIERS,
     earnRule: { iqdPerPoint: IQD_PER_POINT },
     history: page.map((row) => ({

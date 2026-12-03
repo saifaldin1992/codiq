@@ -11,46 +11,13 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
-
-type Totals = {
-  completedOrders: number;
-  reversedOrders: number;
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  loyaltyDiscountIqd: number;
-  commissionIqd: number;
-};
-type MerchantRow = {
-  merchantId: string;
-  email: string;
-  businessName: string;
-  totals: Totals;
-  deliveryToSubtotalBps: number | null;
-};
-type Report = { period: { from: string; to: string }; totals: Totals; merchants: MerchantRow[] };
-type Settlement = {
-  id: string;
-  periodFrom: string;
-  periodTo: string;
-  ordersCount: number;
-  commissionIqd: number;
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  loyaltyDiscountIqd: number | null;
-  netPayoutIqd: number | null;
-  note: string | null;
-  createdAt: string;
-};
-type SettlementPreview = {
-  periodFrom: string;
-  periodTo: string;
-  ordersCount: number;
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  loyaltyDiscountIqd: number;
-  commissionIqd: number;
-  netPayoutIqd: number;
-};
+import type {
+  Totals,
+  MerchantRow,
+  Report,
+  Settlement,
+  SettlementPreview,
+} from "./finance-center-types";
 
 /**
  * Audit 17-ب: what the platform owes — the merchant wallet's `netPayout` formula. The four
@@ -395,6 +362,15 @@ export function FinanceCenter() {
                           {money.format(preview.commissionIqd)} ·{" "}
                           {money.format(preview.ordersCount)} طلب
                         </p>
+                        {preview.platformDiscountIqd ? (
+                          <p
+                            data-testid="finance-settle-platform-coupons"
+                            className="mt-1 text-[11px] leading-6 text-[var(--codiq-accent)]"
+                          >
+                            منها {money.format(preview.platformDiscountIqd)} د.ع كوبونات السوق:
+                            دفعها المتسوّقون أقلّ، وتتحمّلها المنصّة للتاجر.
+                          </p>
+                        ) : null}
                       </div>
                     ) : (
                       <p className="text-xs text-[var(--codiq-text-muted)]">

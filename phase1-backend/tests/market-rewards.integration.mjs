@@ -17,6 +17,7 @@
  *   7. Tiers: enough points in a year lift the tier and its multiplier.
  *   8. The owner's report: the programme's cost.
  */
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
@@ -215,6 +216,13 @@ try {
     pointsCost: 100,
     totalLimit: 3,
   });
+  const cheap = await make({
+    code: `Q${tag}`,
+    title: "١٠٠٠ دينار بالنقاط",
+    kind: "fixed",
+    amountOffIqd: 1000,
+    pointsCost: 250,
+  });
   summary.owner = true;
 
   // ── 2. claiming ──────────────────────────────────────────────────────────
@@ -366,6 +374,27 @@ try {
     [36, "bronze"],
     "one point per 1,000 paid in money for goods (36,000)"
   );
+  // The settlement says what the platform pays: the payout exceeds the cash collected by this.
+  const settleFrom = new Date(entry.createdAt.valueOf() - 60_000).toISOString();
+  const settleTo = new Date(Date.now() + 60_000).toISOString();
+  const settlePreview = (
+    await owner.request(
+      `/platform/finance/settlements/${A.merchantId}/preview?periodFrom=${encodeURIComponent(settleFrom)}&periodTo=${encodeURIComponent(settleTo)}`
+    )
+  ).payload.preview;
+  assert.equal(
+    settlePreview.platformDiscountIqd,
+    4000,
+    "the settlement states the platform's coupon cost"
+  );
+  assert.equal(
+    settlePreview.netPayoutIqd,
+    settlePreview.subtotalIqd +
+      settlePreview.deliveryFeeIqd -
+      settlePreview.loyaltyDiscountIqd -
+      settlePreview.commissionIqd,
+    "…and it is not a term of the payout"
+  );
   summary.completion = true;
 
   // ── 5. cancelled / returned ──────────────────────────────────────────────
@@ -452,6 +481,44 @@ try {
     (await prisma.platformCoupon.findUniqueOrThrow({ where: { id: forPoints.id } })).issuedCount,
     3
   );
+
+  // Points an order earned wait out its return window before they can be spent
+  // («قيد التأكيد»): buy → spend the points → return the order kept the coupon.
+  const holder = others[0];
+  const fresh = await prisma.shopperPointsEntry.create({
+    data: { shopperId: holder.id, delta: 300, reason: "earned", orderId: randomUUID() },
+  });
+  const holding = (await holder.shopper.request("/market/me/points")).payload;
+  assert.equal(holding.pending, 300, "an order's fresh points are pending");
+  assert.ok(
+    holding.spendable < 300 && holding.balance >= 300,
+    "…counted in the balance, not yet spendable"
+  );
+  assert.ok(holding.pendingReleaseAt, "…with the day they become spendable");
+  const redeemCheap = () =>
+    holder.shopper.request("/market/points/redeem", {
+      method: "POST",
+      body: { couponId: cheap.id },
+    });
+  const tooSoon = await redeemCheap();
+  assert.equal(tooSoon.payload.error.code, "POINTS_NOT_ENOUGH", "pending points buy nothing");
+  assert.match(tooSoon.payload.error.message, /قيد التأكيد/, "…and the refusal says why");
+  // The window closes: the same points are spendable.
+  await prisma.shopperPointsEntry.update({
+    where: { id: fresh.id },
+    data: { createdAt: new Date(Date.now() - 16 * 86_400_000) },
+  });
+  assert.equal((await holder.shopper.request("/market/me/points")).payload.pending, 0);
+  assert.equal((await redeemCheap()).status, 201, "after the return window, they spend");
+  // A clawed-back order is not pending: its points are gone, not waiting.
+  const clawed = randomUUID();
+  await prisma.shopperPointsEntry.createMany({
+    data: [
+      { shopperId: holder.id, delta: 80, reason: "earned", orderId: clawed },
+      { shopperId: holder.id, delta: -80, reason: "clawback", orderId: clawed },
+    ],
+  });
+  assert.equal((await holder.shopper.request("/market/me/points")).payload.pending, 0);
   summary.points = true;
 
   // ── 7. tiers ─────────────────────────────────────────────────────────────

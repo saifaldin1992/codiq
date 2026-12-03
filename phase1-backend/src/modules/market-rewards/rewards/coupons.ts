@@ -7,7 +7,7 @@ import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { marketStoreCardsByIds } from "../../market-stores/directory.service.js";
 import {
-  pointsBalance,
+  spendablePoints,
   platformCouponRefusal,
   platformDiscountFor,
 } from "../../../services/platform-rewards.service.js";
@@ -138,13 +138,16 @@ export async function redeemPoints(shopperId: string, couponId: string, now = ne
     });
     if (!coupon || coupon.pointsCost <= 0)
       throw new HttpError(404, "COUPON_NOT_FOUND", "هذا الكوبون لا يُستبدل بالنقاط.");
-    const balance = await pointsBalance(tx, shopperId);
-    if (balance < coupon.pointsCost)
+    // Only the points no return can still take back: an order's points wait out its return window.
+    const { spendable, pending } = await spendablePoints(tx, shopperId, now);
+    if (spendable < coupon.pointsCost) {
+      const held = pending > 0 ? ` (و${pending.toLocaleString("en-US")} نقطة قيد التأكيد)` : "";
       throw new HttpError(
         409,
         "POINTS_NOT_ENOUGH",
-        `تحتاج ${coupon.pointsCost.toLocaleString("en-US")} نقطة، ورصيدك ${Math.max(0, balance).toLocaleString("en-US")}.`
+        `تحتاج ${coupon.pointsCost.toLocaleString("en-US")} نقطة، والمتاح لك ${spendable.toLocaleString("en-US")}${held}.`
       );
+    }
     await issueCoupon(tx, coupon.id, now);
     await tx.shopperPointsEntry.create({
       data: { shopperId, delta: -coupon.pointsCost, reason: "spent", couponId: coupon.id },
@@ -153,7 +156,7 @@ export async function redeemPoints(shopperId: string, couponId: string, now = ne
       data: { shopperId, couponId: coupon.id, source: "points" },
       select: { id: true },
     });
-    return { walletId: held.id, balance: balance - coupon.pointsCost };
+    return { walletId: held.id, balance: spendable - coupon.pointsCost };
   });
 }
 

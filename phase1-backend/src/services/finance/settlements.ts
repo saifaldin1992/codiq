@@ -154,6 +154,7 @@ async function draftSettlement(
     deliveryFeeIqd: true,
     loyaltyDiscountIqd: true,
     commissionIqd: true,
+    platformDiscountIqd: true,
   } as const;
   const [added, subtracted] = await Promise.all([
     tx.ledgerEntry.aggregate({
@@ -175,6 +176,11 @@ async function draftSettlement(
     loyaltyDiscountIqd:
       (added._sum.loyaltyDiscountIqd ?? 0) - (subtracted._sum.loyaltyDiscountIqd ?? 0),
     commissionIqd: (added._sum.commissionIqd ?? 0) - (subtracted._sum.commissionIqd ?? 0),
+    // Marketplace M8b: market coupons the PLATFORM paid in this period. Not a term of the payout
+    // (the store is paid as if the shopper had paid it): stated so the merchant sees why the
+    // payout is more than the cash his courier collected, and the owner what his coupons cost.
+    platformDiscountIqd:
+      (added._sum.platformDiscountIqd ?? 0) - (subtracted._sum.platformDiscountIqd ?? 0),
   };
   const netPayoutIqd =
     totals.subtotalIqd + totals.deliveryFeeIqd - totals.loyaltyDiscountIqd - totals.commissionIqd;
@@ -206,6 +212,7 @@ export async function previewSettlement(body: Record<string, unknown>) {
     deliveryFeeIqd: totals.deliveryFeeIqd,
     loyaltyDiscountIqd: totals.loyaltyDiscountIqd,
     commissionIqd: totals.commissionIqd,
+    platformDiscountIqd: totals.platformDiscountIqd,
     netPayoutIqd,
   };
 }
