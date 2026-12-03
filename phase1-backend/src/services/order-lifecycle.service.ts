@@ -27,7 +27,8 @@ import {
 } from "../notifications/notification-outbox.service.js";
 import { recordOrderCompletion, recordOrderReturn } from "./finance.service.js";
 import { settleStorefrontReservations } from "./storefront.service.js";
-import { domainEvents } from "../events/domain-events.js";
+import { announceOrderTransition } from "./order-transition-events.js";
+export { announceOrderTransition };
 
 export const ORDER_STATUSES = [
   "new",
@@ -404,17 +405,21 @@ export type OrderTransitionActor = {
   id: string;
 };
 
+type OrderTransitionInput = {
+  toStatus?: unknown;
+  expectedVersion?: unknown;
+  note?: unknown;
+  courierName?: unknown;
+  trackingNumber?: unknown;
+};
+
+/** `within`: a caller's transaction (the return decision), which announces after ITS commit. */
 export async function transitionOrderStatus(
   storeId: string,
   actor: OrderTransitionActor,
   orderId: string,
-  input: {
-    toStatus?: unknown;
-    expectedVersion?: unknown;
-    note?: unknown;
-    courierName?: unknown;
-    trackingNumber?: unknown;
-  }
+  input: OrderTransitionInput,
+  within?: Prisma.TransactionClient
 ) {
   // ق-246: the «قيد التوصيل» click is the handover — the one moment the
   // merchant knows which courier has the parcel. The fields ride the same
@@ -432,7 +437,7 @@ export async function transitionOrderStatus(
     );
   const note = orderTransitionNote(input.note);
   let fromStatusForEvent = "";
-  const payload = await prisma.$transaction(async (tx) => {
+  const work = async (tx: Prisma.TransactionClient) => {
     const current = await tx.storeOrder.findFirst({
       where: { id: orderId, storeId },
       select: {
@@ -664,16 +669,9 @@ export async function transitionOrderStatus(
         "Order transition could not be completed."
       );
     return orderPayload(updated);
-  });
-  // After commit: extension modules react without the state machine knowing them.
-  domainEvents.emit("order.status_changed", {
-    storeId,
-    orderId,
-    orderNumber: payload.orderNumber,
-    from: fromStatusForEvent,
-    to: toStatus,
-    actorKind: actor.kind,
-  });
+  };
+  const payload = within ? await work(within) : await prisma.$transaction(work);
+  if (!within) announceOrderTransition(storeId, actor, payload, fromStatusForEvent);
   return payload;
 }
 
