@@ -15267,7 +15267,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `CUSTOMER_DISABLED` · `IDENTITY_BOUNDARY_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15277,7 +15277,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "CUSTOMER_DISABLED",
               "IDENTITY_BOUNDARY_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -65415,7 +65414,7 @@
             ]
           },
           "409": {
-            "description": "`CUSTOMER_PHONE_UNVERIFIED`",
+            "description": "`CUSTOMER_PHONE_UNVERIFIED` · `DUPLICATE_CUSTOMER_PHONE`",
             "content": {
               "application/json": {
                 "schema": {
@@ -65424,7 +65423,8 @@
               }
             },
             "x-codiq-error-codes": [
-              "CUSTOMER_PHONE_UNVERIFIED"
+              "CUSTOMER_PHONE_UNVERIFIED",
+              "DUPLICATE_CUSTOMER_PHONE"
             ]
           },
           "413": {
@@ -71763,7 +71763,8 @@
         409
       ],
       "messages": [
-        "This phone is already registered in this store."
+        "This phone is already registered in this store.",
+        "هذا الرقم يطلب من هذا المتجر عبر السوق — سجّل الدخول من السوق برقمك لتجد طلباتك."
       ]
     },
     "DUPLICATE_IDENTITY": {

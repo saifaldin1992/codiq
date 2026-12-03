@@ -4,6 +4,7 @@ import { prisma } from "../db/prisma.js";
 import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
 import { subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
 import { HttpError } from "./auth.errors.js";
+import { refusePhoneHeldWithoutProof } from "./customer-phone-holder.js";
 import {
   ABSENT_IDENTITY_HASH,
   createPasswordHash,
@@ -409,38 +410,7 @@ export async function registerCustomer(input: {
     phoneNormalized: true,
     isGuest: true,
   } as const;
-  // ق-201 let a shopper who bought here as a GUEST register with the same phone
-  // and receive HIS row — orders, addresses and points included. The intent was
-  // right: one person must not become two identities. The mechanism was not:
-  // nothing proved the phone was his, so anyone who knew a shopper's number
-  // could set a password on that shopper's row and own everything on it.
-  //
-  // ق-232: a guest row is never claimed by typing its number. The row's owner
-  // has two doors that prove something — the password he sets from his own
-  // first order (`setGuestPassword`, on the session minted when the row was
-  // created), and password recovery by the email the row already holds. The
-  // refusal names whichever applies, so the honest shopper is sent somewhere
-  // and the stranger is sent nowhere. (ق-212's hand-added customer is the same
-  // case: the address the shop recorded is not the stranger's to read.)
-  // Only the GUEST row is decided here. A number that already belongs to an
-  // ACCOUNT keeps the answer it has always had — `customers_store_phone_present_uq`
-  // rejects the insert below and `errors.ts` maps it to DUPLICATE_CUSTOMER_PHONE.
-  // Naming that case a second time from here would be a new code for a refusal
-  // the platform already names, and `phase1:test` pins the old one: one rule,
-  // one code, and the database is where this one lives.
-  const guest = await prisma.customer.findFirst({
-    where: { storeId: store.id, phoneNormalized, isGuest: true, passwordHash: null },
-    select: { email: true },
-  });
-  if (guest) {
-    throw new HttpError(
-      409,
-      "CUSTOMER_PHONE_UNVERIFIED",
-      guest.email
-        ? "هذا الرقم اشترى من هنا سابقاً. لحماية طلباته لا نفتح حساباً عليه بالرقم وحده — استعمل «نسيت كلمة المرور» بالبريد المسجّل لديك، أو اطلب من المتجر ربط حسابك."
-        : "هذا الرقم اشترى من هنا سابقاً. لحماية طلباته لا نفتح حساباً عليه بالرقم وحده — اطلب من المتجر ربط حسابك."
-    );
-  }
+  await refusePhoneHeldWithoutProof(store.id, phoneNormalized);
   const customer = await prisma.customer.create({
     data: { storeId: store.id, ...data, phoneNormalized },
     select,
