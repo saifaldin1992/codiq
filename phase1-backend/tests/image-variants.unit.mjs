@@ -152,9 +152,15 @@ summary.exifRotation = "400x800 + orientation:6 → " + turned.width + "x" + tur
 const located = await sharp(await photo(900, 600))
   .withExif({
     IFD0: { Copyright: "codiq-test" },
-    GPS: { GPSLatitudeRef: "N", GPSLongitudeRef: "E" },
+    // IFD3 is libvips' GPS directory. The key used to be «GPS», which sharp ignored until 0.35.6
+    // refused it — so the fixture carried no location at all. Proven present below.
+    IFD3: { GPSLatitudeRef: "N", GPSLatitude: "33/1 18/1 0/1", GPSLongitudeRef: "E" },
   })
   .toBuffer();
+assert.ok(
+  (await sharp(located).metadata()).exif,
+  "the fixture really carries an EXIF block (its GPS position included)"
+);
 const scrubbed = await renderProductImageVariants(located);
 for (const variant of scrubbed.variants) {
   const meta = await sharp(variant.body).metadata();
