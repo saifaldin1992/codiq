@@ -134,12 +134,23 @@ export interface RenderedImageSet {
  * slots rather than a blurred 1600 — upscaling invents detail and costs bytes to
  * do it, and the honest answer to a small source is a small picture.
  */
+/**
+ * THE PIXEL CEILING — what a byte limit cannot see. A 15 MB upload can declare a
+ * canvas far larger than its bytes (a flat PNG compresses 20,000² to almost
+ * nothing), and decoding costs width × height × 4 bytes, three times over, with
+ * eight files per request; sharp's own 268 MP default still lets one image take
+ * about a gigabyte. 100 MP covers every phone camera on sale and caps one decode
+ * near 400 MB; the dimensions come from the HEADER, refused before any inflate.
+ */
+export const MAX_INPUT_PIXELS = 100_000_000;
+const SHARP_INPUT = { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS } as const;
+
 export async function renderProductImageVariants(source: Buffer): Promise<RenderedImageSet> {
   const sharp = await loadSharp();
   let base: Sharp;
   let meta: Metadata;
   try {
-    base = sharp(source, { failOn: "error" }).rotate();
+    base = sharp(source, SHARP_INPUT).rotate();
     meta = await base.metadata();
   } catch {
     // The magic-byte check upstream already said this is a JPEG/PNG/WebP, so a
@@ -161,6 +172,13 @@ export async function renderProductImageVariants(source: Buffer): Promise<Render
       "تعذّرت قراءة أبعاد الصورة. جرّب صورةً أخرى."
     );
   }
+  if (sourceWidth * sourceHeight > MAX_INPUT_PIXELS) {
+    throw new HttpError(
+      422,
+      "INVALID_PRODUCT_IMAGE",
+      "أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها."
+    );
+  }
 
   // THE DECODE FAILS HERE, NOT ABOVE — and that cost a 500 before it was found.
   //
@@ -179,7 +197,7 @@ export async function renderProductImageVariants(source: Buffer): Promise<Render
   try {
     for (const variant of VARIANT_NAMES) {
       const spec = IMAGE_VARIANTS[variant];
-      const body = await sharp(source, { failOn: "error" })
+      const body = await sharp(source, SHARP_INPUT)
         .rotate()
         .resize({ width: spec.width, withoutEnlargement: true })
         .webp({ quality: spec.quality })
