@@ -52,6 +52,11 @@ function ledger({ reversed = false, reversedKind = "order_returned" } = {}) {
       },
       create: async ({ data }) => written.push(data),
     },
+    // A ledger write stamps itself from the database clock under its merchant's lock (f5ffcab):
+    // the stand-in answers with the merchant, a lock that never waits, and the current time.
+    store: { findUnique: async () => ({ merchantId: "m" }) },
+    $executeRaw: async () => 1,
+    $queryRaw: async () => [{ now: new Date() }],
   };
   return { tx, written };
 }
