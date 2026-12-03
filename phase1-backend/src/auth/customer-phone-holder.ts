@@ -2,8 +2,8 @@
  * Storefront registration with a phone this store already knows. Which door the refusal names
  * depends on who holds the number; registering never takes over a row by typing its number.
  */
-import { prisma } from "../db/prisma.js";
 import { HttpError } from "./auth.errors.js";
+import { dbForStore } from "../db/tenant-router.js";
 
 export async function refusePhoneHeldWithoutProof(storeId: string, phoneNormalized: string | null) {
   // ق-201 let a shopper who bought here as a GUEST register with the same phone
@@ -22,7 +22,9 @@ export async function refusePhoneHeldWithoutProof(storeId: string, phoneNormaliz
   // A number that already belongs to an ACCOUNT is refused by `customers_store_phone_present_uq`
   // (DUPLICATE_CUSTOMER_PHONE in `errors.ts`); a market shopper's row gets the same code with
   // the door that is his: his orders live on that row and he signs in at the market.
-  const holder = await prisma.customer.findFirst({
+  const holder = await (
+    await dbForStore(storeId)
+  ).customer.findFirst({
     where: { storeId: storeId, phoneNormalized },
     select: { email: true, isGuest: true, passwordHash: true, shopperId: true },
   });

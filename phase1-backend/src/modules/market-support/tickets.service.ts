@@ -212,7 +212,7 @@ export async function shopperTicket(shopperId: string, ticketId: string) {
     where: { ticketId: ticket.id, authorKind: "shopper" },
   });
   return {
-    ticket: await ticketDetail(ticket.id),
+    ticket: await ticketDetail(ticket.id, ticket.storeId),
     canReply: shopperMayReply(ticket),
     replyHint:
       ticket.status === "closed"
@@ -362,7 +362,7 @@ export async function supportTicket(
     },
   });
   return {
-    ticket: { ...(await ticketDetail(ticket.id)), description: ticket.description },
+    ticket: { ...(await ticketDetail(ticket.id, ticket.storeId)), description: ticket.description },
     order,
     canReply: ticket.status !== "closed",
   };

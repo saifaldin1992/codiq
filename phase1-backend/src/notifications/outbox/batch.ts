@@ -19,6 +19,7 @@ import {
   unsubscribeUrl,
 } from "../messaging-compliance.service.js";
 import { renderMessage, replyToFor, withStockForecast } from "./render.js";
+import type { NotificationOutbox } from "@prisma/client";
 
 export const OUTBOX_MAX_ATTEMPTS = 5;
 
@@ -163,7 +164,7 @@ export async function processOutboxBatch(
   return result;
 }
 
-type ClaimedRow = Awaited<ReturnType<typeof prisma.notificationOutbox.findMany>>[number];
+type ClaimedRow = NotificationOutbox;
 
 /** One claimed row: gated, rendered, sent, and settled — every exit releases the claim. */
 async function processClaimedRow(

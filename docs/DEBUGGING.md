@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm merchant:home`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm merchant:home`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/data-cells` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser`، `pnpm market:campaigns`، `pnpm market:cart`، `pnpm market:help`، `pnpm market:orders`، `pnpm market:partner`، `pnpm market:payments`، `pnpm market:reels`، `pnpm market:rewards`، `pnpm market:support`، `pnpm market:wheel` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
@@ -74,16 +74,16 @@ pnpm market:cart                               # اختبار واحد
 | `notifications` | `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test` |
-| `services/entitlement` | `pnpm config:test`، `pnpm market:stores`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
+| `services/entitlement` | `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm phase17:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
 | `services/password-reset` | `pnpm pr1:test` |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
-| `services/storefront` | `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
+| `services/storefront` | `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (444)
+## ٥. فهرس رموز الأخطاء (447)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -91,6 +91,7 @@ pnpm market:cart                               # اختبار واحد
 | `ACCOUNT_HAS_PASSWORD` | 409 | هذا الحساب يملك كلمة مرور بالفعل. | auth/auth.service.ts |
 | `ADDON_NOT_FOUND` | 422 | إحدى الإضافات ليست من إضافات هذا المنتج. | modules/market-catalog/merchant.service.ts |
 | `ADDON_UNAVAILABLE` | 422 | إحدى الإضافات المختارة غير متاحة لهذا المنتج. | modules/market-cart/cart/rules.ts، services/storefront/checkout.ts |
+| `ADDRESS_BOOK_FULL` | 422 | — | services/storefront/addresses.ts |
 | `ADDRESS_NOT_FOUND` | 404 | العنوان غير موجود. | modules/market-account/account.service.ts، modules/market-cart/checkout/customer.ts، modules/market-wheel/wheel/wins.ts |
 | `ADDRESS_PHONE_UNVERIFIED` | 422 | أكّد رقم الهاتف برمز التحقق المرسل إليه. | modules/market-account/account.service.ts |
 | `ADDRESS_REQUIRED` | 422 | اختر العنوان الذي نوصل إليه جائزتك. | modules/market-wheel/wheel/wins.ts |
@@ -136,6 +137,7 @@ pnpm market:cart                               # اختبار واحد
 | `COUPON_CUSTOMER_LIMIT_REACHED` | 422 | This customer has reached the coupon usage limit. | services/coupon.service.ts |
 | `COUPON_EXHAUSTED` | 409، 422 | This coupon has reached its total usage limit. | modules/market-rewards/rewards/coupons.ts، services/coupon.service.ts |
 | `COUPON_EXPIRED` | 422 | This coupon is outside its validity window. | services/coupon.service.ts |
+| `COUPON_HELD_BY_SHOPPERS` | 409 | — | modules/market-rewards/rewards/owner.ts |
 | `COUPON_INVALID` | 422 | This coupon is not valid for this store. | services/coupon.service.ts |
 | `COUPON_LIMIT_BELOW_ISSUED` | 422 | — | modules/market-rewards/rewards/owner.ts |
 | `COUPON_MIN_SUBTOTAL_NOT_MET` | 422 | The cart subtotal is below this coupon's minimum. | services/coupon.service.ts |
@@ -151,7 +153,7 @@ pnpm market:cart                               # اختبار واحد
 | `CUSTOMER_ACCOUNT_EXISTS` | 409 | هذا الرقم مسجّل لدينا — سجّل الدخول لإتمام الطلب. | services/guest-checkout.service.ts |
 | `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
 | `CUSTOMER_PHONE_TAKEN` | 409 | — | services/manual-provisioning.service.ts |
-| `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/auth.service.ts |
+| `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/customer-phone-holder.ts |
 | `CUSTOMER_SESSION_REQUIRED` | 401 | A customer session is required. | http/shared.ts |
 | `DATA_CELL_NOT_ACTIVE` | 409 | — | http/separation-refusals.ts |
 | `DEAL_CHANGED` | 409 | تغيّر هذا العرض للتوّ — حدّث القائمة. | modules/market-campaigns/campaigns/deals.ts |
@@ -175,7 +177,7 @@ pnpm market:cart                               # اختبار واحد
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
 | `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon.service.ts |
-| `DUPLICATE_CUSTOMER_PHONE` | 409 | This phone is already registered in this store. | http/errors.ts |
+| `DUPLICATE_CUSTOMER_PHONE` | 409 | This phone is already registered in this store. | auth/customer-phone-holder.ts، http/errors.ts |
 | `DUPLICATE_IDENTITY` | 409 | An account with this identity already exists in this permitted scope. | http/errors.ts |
 | `DUPLICATE_MERCHANT_PHONE` | 409 | رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة. | auth/auth.service.ts، http/errors.ts |
 | `DUPLICATE_OVERRIDE` | 422 | Each permission code may appear at most once. | services/platform-staff.service.ts، services/staff.service.ts |
@@ -258,6 +260,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_HOST` | 400 | host مطلوب. | services/registration.service.ts |
 | `INVALID_IDEMPOTENCY_KEY` | 400 | Idempotency-Key must contain 16 to 200 characters. | services/storefront/shared.ts |
 | `INVALID_IDENTIFIER` | 400 | أحد المعرّفات في الطلب غير صالح. | http/malformed-identifier.ts |
+| `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
 | `INVALID_INPUT` | 422 | At least one of amountIqd or isEnabled is required. | services/abandoned-cart.service.ts، services/coupon.service.ts، services/delivery-rates.service.ts و15 غيرها |
@@ -432,7 +435,7 @@ pnpm market:cart                               # اختبار واحد
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
 | `REEL_CHANGED` | 409 | تغيّر هذا المقطع للتوّ — حدّث القائمة. | modules/market-reels/reels.service.ts |
 | `REEL_NOT_FOUND` | 404 | المقطع غير موجود. | modules/market-reels/reels.service.ts |
-| `REEL_QUEUE_FULL` | 409 | — | modules/market-reels/reels.service.ts |
+| `REEL_QUEUE_FULL` | 409 | — | modules/market-reels/reel-quota.ts |
 | `REEL_REJECTION_NOTE_REQUIRED` | 422 | اكتب سبب الرفض — يراه المتجر. | modules/market-reels/reels.service.ts |
 | `REEL_TOO_LARGE` | 413 | المقطع أكبر من ٣٠ ميغابايت. | services/storage/reels.ts |
 | `REEL_TYPE_NOT_ALLOWED` | 422 | المقطع يجب أن يكون فيديو MP4 أو MOV أو WebM. | services/storage/reels.ts |
@@ -441,7 +444,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | No prescription has been uploaded for this order. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و61 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | No prescription has been uploaded for this order. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و62 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -514,7 +517,7 @@ pnpm market:cart                               # اختبار واحد
 | `VARIANT_IN_USE` | 409 | A variant present in shopping carts cannot be deleted. | services/product-catalog.service.ts |
 | `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos.service.ts |
 | `VARIANT_REFERENCED_BY_ORDER` | 409 | A variant referenced by an order cannot be deleted. | services/product-catalog.service.ts |
-| `VARIANT_TRASHED` | 409 | الصنف في سلة المحذوفات — استرجعه أولاً ثم أرجِع مخزونه. | services/return-inspection.service.ts |
+| `VARIANT_TRASHED` | 409 | أحد أصناف هذه البيعة في سلة المحذوفات — استرجعه أولاً ثم أرجِع البيعة. | services/pos-returns.service.ts، services/return-inspection.service.ts |
 | `WALLET_NUMBER_REQUIRED` | 422 | — | services/payment-methods.service.ts |
 | `WEAK_PASSWORD` | 400 | — | auth/password-policy.ts |
 | `WEBHOOK_NOT_CONFIGURED` | 503 | CODIQ_RESEND_WEBHOOK_SECRET is not set; the Resend webhook is disabled. | http/routes/webhooks.ts |

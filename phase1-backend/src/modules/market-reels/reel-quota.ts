@@ -5,13 +5,15 @@
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { assertWithinPlanLimit } from "../../services/entitlement.service.js";
+import { dbForStore } from "../../db/tenant-router.js";
 
 const MAX_PENDING_PER_STORE = 10;
 
 export async function assertReelUploadAllowed(storeId: string, totalBytes: number) {
   if (
-    (await prisma.marketReel.count({ where: { storeId, status: "pending" } })) >=
-    MAX_PENDING_PER_STORE
+    (await (
+      await dbForStore(storeId)
+    ).marketReel.count({ where: { storeId, status: "pending" } })) >= MAX_PENDING_PER_STORE
   ) {
     throw new HttpError(
       409,

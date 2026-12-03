@@ -14,6 +14,7 @@ import {
   parseListLimit,
   readListCursor,
 } from "./list-page.js";
+import { dbForStore, dbForStoreWrite } from "../db/tenant-router.js";
 
 // ---------------------------------------------------------------- price deviations
 
@@ -126,7 +127,9 @@ export async function listPosPriceDeviations(
 ) {
   const limit = parseListLimit(rawLimit);
   const cursor = await readListCursor(PRICE_DEVIATIONS_KIND, rawCursor);
-  const rows = await prisma.posPriceDeviation.findMany({
+  const rows = await (
+    await dbForStore(storeId)
+  ).posPriceDeviation.findMany({
     where: { storeId, reviewedAt: null, ...keysetWhere("createdAt", "desc", cursor) },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
@@ -178,12 +181,16 @@ export async function listPosPriceDeviations(
 }
 
 export async function reviewPosPriceDeviation(storeId: string, deviationId: string) {
-  const result = await prisma.posPriceDeviation.updateMany({
+  const result = await (
+    await dbForStoreWrite(storeId)
+  ).posPriceDeviation.updateMany({
     where: { id: deviationId, storeId, reviewedAt: null },
     data: { reviewedAt: new Date() },
   });
   if (result.count === 0) {
-    const exists = await prisma.posPriceDeviation.findFirst({
+    const exists = await (
+      await dbForStore(storeId)
+    ).posPriceDeviation.findFirst({
       where: { id: deviationId, storeId },
       select: { id: true },
     });
@@ -223,7 +230,9 @@ const SHORTFALLS_KIND = "merchant.pos.shortfalls";
 export async function listPosShortfalls(storeId: string, rawLimit?: unknown, rawCursor?: unknown) {
   const limit = parseListLimit(rawLimit);
   const cursor = await readListCursor(SHORTFALLS_KIND, rawCursor);
-  const rows = await prisma.posTicketShortfall.findMany({
+  const rows = await (
+    await dbForStore(storeId)
+  ).posTicketShortfall.findMany({
     where: { storeId, reviewedAt: null, ...keysetWhere("createdAt", "desc", cursor) },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
@@ -244,12 +253,16 @@ export async function listPosShortfalls(storeId: string, rawLimit?: unknown, raw
 }
 
 export async function reviewPosShortfall(storeId: string, shortfallId: string) {
-  const result = await prisma.posTicketShortfall.updateMany({
+  const result = await (
+    await dbForStoreWrite(storeId)
+  ).posTicketShortfall.updateMany({
     where: { id: shortfallId, storeId, reviewedAt: null },
     data: { reviewedAt: new Date() },
   });
   if (result.count === 0) {
-    const exists = await prisma.posTicketShortfall.findFirst({
+    const exists = await (
+      await dbForStore(storeId)
+    ).posTicketShortfall.findFirst({
       where: { id: shortfallId, storeId },
       select: { id: true },
     });

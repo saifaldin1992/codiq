@@ -2,7 +2,7 @@
  * How a support ticket reads on every screen: its type and status labels, the card in a list,
  * and the full page with its conversation.
  */
-import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 
 /** Pictures per side of one ticket. */
 export const TICKET_ATTACHMENTS_PER_SIDE = 3;
@@ -76,8 +76,10 @@ export const CARD_SELECT = {
   store: { select: { slug: true, name: true } },
 } as const;
 
-export async function ticketDetail(ticketId: string) {
-  const ticket = await prisma.supportTicket.findUniqueOrThrow({
+export async function ticketDetail(ticketId: string, storeId: string) {
+  const ticket = await (
+    await dbForStore(storeId)
+  ).supportTicket.findUniqueOrThrow({
     where: { id: ticketId },
     select: {
       ...CARD_SELECT,

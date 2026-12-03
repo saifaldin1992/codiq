@@ -22,9 +22,9 @@
 - `POST /platform/market/reels/:reelId/decision`
 - `GET /platform/market/reels/:reelId/video`
 
-## الجداول (4)
+## الجداول (5)
 
-`market_reel_likes`، `market_reel_views`، `market_reels`، `products`
+`market_reel_likes`، `market_reel_views`، `market_reels`، `products`، `stores`
 
 ## الاختبارات
 

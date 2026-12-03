@@ -18,6 +18,7 @@ import {
   loyaltySettings,
   type LoyaltyLot,
 } from "./loyalty.service.js";
+import { dbForStore } from "../db/tenant-router.js";
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
 const LOYALTY_ENTRIES_KIND = "storefront.account.loyalty";
@@ -58,7 +59,7 @@ export async function loyaltyStatement(
   const [balance, holding, entries] = await Promise.all([
     loyaltyBalance(prisma, storeId, customerId),
     loyaltyHolding(prisma, storeId, customerId, settings),
-    prisma.loyaltyEntry.findMany({
+    (await dbForStore(storeId)).loyaltyEntry.findMany({
       where: { storeId, customerId, ...keysetWhere("createdAt", "desc", cursor) },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: limit + 1,
