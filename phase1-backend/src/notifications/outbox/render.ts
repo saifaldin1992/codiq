@@ -7,7 +7,8 @@ import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
 import { courierDispatchedMessage } from "../courier-message.js";
 import { openSecret } from "../../auth/secret-box.js";
 import { MAINTENANCE_NOTICE_EVENTS, maintenanceMessage } from "../maintenance-message.js";
-import { supportReplyToFromEnv } from "../notification-provider.js";
+import { supportReplyTo, supportReplyToFromEnv } from "../notification-provider.js";
+import { storeSupportReplyTo } from "../../services/storefront-config.service.js";
 import { stockForecastFor } from "../../services/stock-forecast.service.js";
 
 interface RenderedMessage {
@@ -227,4 +228,19 @@ export async function withStockForecast<
   } catch {
     return row;
   }
+}
+
+/**
+ * ق-184 + ق-199: who a reply to this message should reach. The platform's own
+ * audiences answer to the platform; a store's customer answers to the store,
+ * when the store has a support address — and to nobody otherwise, which is the
+ * deliberate «no path is better than the wrong path» of ق-184.
+ */
+export async function replyToFor(row: {
+  recipientKind: string;
+  storeId: string | null;
+}): Promise<string | undefined> {
+  if (row.recipientKind === "customer")
+    return row.storeId ? storeSupportReplyTo(row.storeId) : undefined;
+  return supportReplyTo(row.recipientKind);
 }
