@@ -27,6 +27,7 @@ import {
 } from "../notifications/notification-outbox.service.js";
 import { recordOrderCompletion, recordOrderReturn } from "./finance.service.js";
 import { settleStorefrontReservations } from "./storefront.service.js";
+import { restockPosReturn } from "./pos-returns.service.js";
 import { announceOrderTransition } from "./order-transition-events.js";
 export { announceOrderTransition };
 
@@ -625,6 +626,8 @@ export async function transitionOrderStatus(
         paidGoodsIqd,
       });
     } else if (toStatus === "returned") {
+      // A counter sale comes back to the counter: its units return to the shelf now.
+      if (current.source === "pos") await restockPosReturn(tx, storeId, orderId);
       await recordOrderReturn(tx, { storeId, orderId });
       // CD-5: both sides. Without the clawback, buy → return prints points;
       // without the refund, points spent on a returned order are simply kept.
