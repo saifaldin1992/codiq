@@ -1041,6 +1041,40 @@ try {
     accumulates: stapleLine.quantity,
   };
 
+  // The address book: an address typed again at checkout reuses the row on file (it used to add
+  // one per order), and the book holds at most 20.
+  const booker = await registerCustomer(storeA.slug, "زبونة الدفتر", `${testId}.book@codiq.test`);
+  const { addressForCheckout } = await import("../src/services/storefront/addresses.ts");
+  const typed = {
+    recipientName: "زبونة الدفتر",
+    fullAddress: "شارع الربيع 9",
+    city: "Baghdad",
+    governorate: "Baghdad",
+    phoneContact: booker.phone,
+  };
+  const typedTwice = await prisma.$transaction(async (tx) => [
+    await addressForCheckout(tx, storeA.id, booker.account.id, { address: typed }),
+    await addressForCheckout(tx, storeA.id, booker.account.id, { address: typed }),
+  ]);
+  assert.equal(typedTwice[0].id, typedTwice[1].id, "the same address typed twice is one row");
+  const bookCount = () =>
+    prisma.customerAddress.count({ where: { storeId: storeA.id, customerId: booker.account.id } });
+  for (let filled = await bookCount(); filled < 20; filled += 1) {
+    const added = await request(`/store/${storeA.slug}/account/addresses`, {
+      method: "POST",
+      token: booker.token,
+      body: { ...typed, fullAddress: `شارع ${filled}` },
+    });
+    assert.equal(added.status, 201, JSON.stringify(added.payload));
+  }
+  const overflow = await request(`/store/${storeA.slug}/account/addresses`, {
+    method: "POST",
+    token: booker.token,
+    body: { ...typed, fullAddress: "شارع الحادي والعشرين" },
+  });
+  assert.deepEqual([overflow.status, overflow.payload.error?.code], [422, "ADDRESS_BOOK_FULL"]);
+  summary.addressBook = { reused: true, max: await bookCount() };
+
   console.log(JSON.stringify(summary, null, 2));
 } finally {
   await new Promise((resolve) => server.close(resolve));

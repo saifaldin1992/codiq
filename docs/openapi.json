@@ -232,6 +232,7 @@
                   "ACCOUNT_HAS_PASSWORD",
                   "ADDON_NOT_FOUND",
                   "ADDON_UNAVAILABLE",
+                  "ADDRESS_BOOK_FULL",
                   "ADDRESS_NOT_FOUND",
                   "ADDRESS_PHONE_UNVERIFIED",
                   "ADDRESS_REQUIRED",
@@ -17047,7 +17048,7 @@
             ]
           },
           "422": {
-            "description": "`ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
+            "description": "`ADDRESS_BOOK_FULL` · `ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -17056,6 +17057,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "ADDRESS_BOOK_FULL",
               "ADDRESS_PHONE_UNVERIFIED",
               "ALT_PHONE_SAME",
               "DISTRICT_NOT_IN_GOVERNORATE",
@@ -25772,7 +25774,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY`",
+            "description": "`INVALID_ADDRESS` · `INVALID_JSON_BODY` · `INVALID_PHONE`",
             "content": {
               "application/json": {
                 "schema": {
@@ -25781,7 +25783,9 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_JSON_BODY"
+              "INVALID_ADDRESS",
+              "INVALID_JSON_BODY",
+              "INVALID_PHONE"
             ]
           },
           "401": {
@@ -25855,7 +25859,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `REEL_TYPE_NOT_ALLOWED` · `REEL_VIDEO_REQUIRED` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `REEL_TYPE_NOT_ALLOWED` · `REEL_VIDEO_REQUIRED` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -25865,6 +25869,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "INVALID_INPUT",
               "REEL_TYPE_NOT_ALLOWED",
               "REEL_VIDEO_REQUIRED",
               "VALIDATION_FAILED"
@@ -44843,7 +44848,7 @@
             ]
           },
           "422": {
-            "description": "`ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
+            "description": "`ADDRESS_BOOK_FULL` · `ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -44852,6 +44857,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "ADDRESS_BOOK_FULL",
               "ADDRESS_PHONE_UNVERIFIED",
               "ALT_PHONE_SAME",
               "DISTRICT_NOT_IN_GOVERNORATE",
@@ -71106,6 +71112,12 @@
         "إحدى الإضافات المختارة غير متاحة لهذا المنتج.",
         "لم تعد بعض الإضافات المختارة متاحة. عدّل خياراتك ثم أكّد الطلب."
       ]
+    },
+    "ADDRESS_BOOK_FULL": {
+      "statuses": [
+        422
+      ],
+      "messages": []
     },
     "ADDRESS_NOT_FOUND": {
       "statuses": [

@@ -9,6 +9,9 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { GOVERNORATE_KEYS, governorateLabel, toGovernorateKey } from "../governorates.js";
 import { requiredText, type CheckoutInput } from "./shared.js";
 
+/** The most addresses one customer keeps in one store's book. */
+const MAX_SAVED_ADDRESSES = 20;
+
 export async function listAddresses(storeId: string, customerId: string) {
   return prisma.customerAddress.findMany({
     where: { storeId, customerId },
@@ -38,12 +41,19 @@ export async function createAddress(
   const phoneContactNormalized = normalizePhone(body.phoneContact);
   const isDefault = body.isDefault === true;
   return prisma.$transaction(async (tx) => {
+    const hasAddress = await tx.customerAddress.count({ where: { storeId, customerId } });
+    // A book, not a log: the same ceiling the market's address book keeps.
+    if (hasAddress >= MAX_SAVED_ADDRESSES)
+      throw new HttpError(
+        422,
+        "ADDRESS_BOOK_FULL",
+        `لديك ${MAX_SAVED_ADDRESSES} عنواناً محفوظاً — احذف واحداً قبل إضافة آخر.`
+      );
     if (isDefault)
       await tx.customerAddress.updateMany({
         where: { storeId, customerId, isDefault: true },
         data: { isDefault: false },
       });
-    const hasAddress = await tx.customerAddress.count({ where: { storeId, customerId } });
     return tx.customerAddress.create({
       data: {
         storeId,
@@ -121,18 +131,17 @@ export async function addressForCheckout(
   if (!input.address || typeof input.address !== "object")
     throw new HttpError(400, "INVALID_ADDRESS", "A saved address or address payload is required.");
   const address = input.address as Record<string, unknown>;
-  return tx.customerAddress.create({
-    data: {
-      storeId,
-      customerId,
-      recipientName: requiredText(address.recipientName, "recipientName", 240),
-      fullAddress: requiredText(address.fullAddress, "fullAddress", 1000),
-      city: requiredText(address.city, "city", 120),
-      governorate: requiredText(address.governorate, "governorate", 120),
-      phoneContactNormalized: normalizePhone(address.phoneContact),
-      isDefault: false,
-    },
-  });
+  const fields = {
+    recipientName: requiredText(address.recipientName, "recipientName", 240),
+    fullAddress: requiredText(address.fullAddress, "fullAddress", 1000),
+    city: requiredText(address.city, "city", 120),
+    governorate: requiredText(address.governorate, "governorate", 120),
+    phoneContactNormalized: normalizePhone(address.phoneContact),
+  };
+  // The same address typed again reuses the row on file: every order used to add one more.
+  const same = await tx.customerAddress.findFirst({ where: { storeId, customerId, ...fields } });
+  if (same) return same;
+  return tx.customerAddress.create({ data: { storeId, customerId, ...fields, isDefault: false } });
 }
 
 /**
