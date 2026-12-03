@@ -35,9 +35,12 @@ type VariantFacts = {
     maxPerOrder: number | null;
     isPreorder: boolean;
     name: string;
-    store: { marketStatus: string; isActive: boolean };
+    store: { marketStatus: string; isActive: boolean; status: string };
   };
 };
+
+/** A suspended or closed store is out of the market, whatever its listing says. */
+export const CLOSED_STORE_STATUSES = new Set(["suspended", "closed"]);
 
 export const VARIANT_FACTS = {
   id: true,
@@ -53,7 +56,7 @@ export const VARIANT_FACTS = {
       maxPerOrder: true,
       isPreorder: true,
       name: true,
-      store: { select: { marketStatus: true, isActive: true } },
+      store: { select: { marketStatus: true, isActive: true, status: true } },
     },
   },
 } as const;
@@ -78,7 +81,8 @@ export function assertSellable(variant: VariantFacts | null): asserts variant is
     !variant.product.isActive ||
     variant.product.deletedAt ||
     variant.product.store.marketStatus !== "listed" ||
-    !variant.product.store.isActive
+    !variant.product.store.isActive ||
+    CLOSED_STORE_STATUSES.has(variant.product.store.status)
   ) {
     throw new HttpError(404, "PRODUCT_NOT_FOUND", "هذا المنتج غير متوفّر حالياً.");
   }

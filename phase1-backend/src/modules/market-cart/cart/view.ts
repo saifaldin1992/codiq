@@ -4,7 +4,7 @@
  */
 import { prisma } from "../../../db/prisma.js";
 import { livePrices } from "../../../services/live-price.js";
-import { cartFor, MAX_LINES } from "./rules.js";
+import { CLOSED_STORE_STATUSES, cartFor, MAX_LINES } from "./rules.js";
 
 const logoUrl = (slug: string, key: string | null) =>
   key
@@ -56,6 +56,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
                   logoObjectKey: true,
                   marketStatus: true,
                   isActive: true,
+                  status: true,
                   pickupEnabled: true,
                 },
               },
@@ -95,7 +96,8 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       product.isActive &&
       !product.deletedAt &&
       store.marketStatus === "listed" &&
-      store.isActive;
+      store.isActive &&
+      !CLOSED_STORE_STATUSES.has(store.status);
     const addonById = new Map(product.addons.map((addon) => [addon.id, addon]));
     const addons = line.addonIds
       .map((id) => addonById.get(id))

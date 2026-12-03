@@ -125,7 +125,7 @@ export async function setStoreStatusByMerchant(
     if (!current) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر المطلوب غير موجود.");
     if (current.status === "suspended")
       throw new HttpError(409, "STORE_SUSPENDED", "المتجر موقوف من المنصّة — تواصل مع الدعم.");
-    const data: Prisma.StoreUpdateInput = {
+    const data: Prisma.StoreUpdateManyMutationInput = {
       status,
       maintenanceUntil: status === "maintenance" ? until : null,
     };
@@ -133,9 +133,16 @@ export async function setStoreStatusByMerchant(
       data.statusMessage = message;
       data.vacationMessage = message;
     }
-    const store = await tx.store.update({
-      where: { id: storeId },
+    // Guarded: a platform suspension landing between the read above and this write must not be
+    // overwritten by the merchant's «active», so the predicate re-checks it at the write.
+    const written = await tx.store.updateMany({
+      where: { id: storeId, status: { not: "suspended" } },
       data,
+    });
+    if (written.count !== 1)
+      throw new HttpError(409, "STORE_SUSPENDED", "المتجر موقوف من المنصّة — تواصل مع الدعم.");
+    const store = await tx.store.findUniqueOrThrow({
+      where: { id: storeId },
       select: { status: true, statusMessage: true, maintenanceUntil: true },
     });
     return {
@@ -218,12 +225,13 @@ interface PublicStoreAvailability {
   until?: string;
 }
 
-export function publicStoreAvailability(store: {
-  status: string;
-  statusMessage: string | null;
-  maintenanceUntil: Date | null;
-}): PublicStoreAvailability {
-  const status = store.status as StoreStatus;
+export function publicStoreAvailability(
+  store: { status: string; statusMessage: string | null; maintenanceUntil: Date | null },
+  now: Date = new Date()
+): PublicStoreAvailability {
+  // The clock effectiveStoreState reads: maintenance whose «until» has passed is over.
+  const over = store.maintenanceUntil !== null && store.maintenanceUntil <= now;
+  const status = (store.status === "maintenance" && over ? "active" : store.status) as StoreStatus;
   if (status === "maintenance")
     return {
       status,

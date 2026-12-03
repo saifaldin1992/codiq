@@ -584,6 +584,28 @@ try {
   }
   await prisma.store.update({ where: { id: hidden.id }, data: { status: hidden.status } });
   assert.equal((await request(`/market/stores/${hidden.slug}`)).status, 200, "and comes back");
+  // A paused store, or one under maintenance until a time still ahead, stays browsable but its
+  // page says it takes no orders — the checkout refuses both. Maintenance whose «until» passed
+  // is over. (The note used to read only the vacation switch.)
+  const noteOf = async () =>
+    (await request(`/market/stores/${hidden.slug}`)).payload.store.closedForOrders;
+  const inAnHour = new Date(Date.now() + 3600_000);
+  await prisma.store.update({ where: { id: hidden.id }, data: { status: "paused" } });
+  assert.ok(await noteOf(), "a paused store says it takes no orders");
+  await prisma.store.update({
+    where: { id: hidden.id },
+    data: { status: "maintenance", maintenanceUntil: inAnHour },
+  });
+  assert.ok(await noteOf(), "a store under maintenance says it takes no orders");
+  await prisma.store.update({
+    where: { id: hidden.id },
+    data: { maintenanceUntil: new Date(Date.now() - 60_000) },
+  });
+  assert.equal(await noteOf(), null, "maintenance that has ended is over");
+  await prisma.store.update({
+    where: { id: hidden.id },
+    data: { status: hidden.status, maintenanceUntil: null },
+  });
   summary.suspendedUnlisted = true;
 
   console.log(JSON.stringify({ suite: "market-stores", ok: true, summary }, null, 2));

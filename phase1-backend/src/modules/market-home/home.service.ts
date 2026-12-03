@@ -10,6 +10,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { marketCategoryTree } from "../market-catalog/categories.service.js";
+import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
 
 const live = (now: Date) => ({
   isActive: true,
@@ -103,7 +104,7 @@ async function activeMalls() {
       JOIN stores st ON st.id = ms.store_id
       JOIN merchants m_acc ON m_acc.id = st.merchant_id
      WHERE ms.mall_id = ANY(${malls.map((mall) => mall.id)}::uuid[])
-       AND st.market_status = 'listed' AND st.is_active AND m_acc.is_active
+       AND st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE}
      ORDER BY ms.mall_id, ms.sort_order, st.name`;
   return malls.map((mall) => {
     const stores = members.filter((row) => row.mall_id === mall.id);
@@ -215,7 +216,7 @@ export async function mallPage(slug: string) {
       FROM market_mall_stores ms
       JOIN stores st ON st.id = ms.store_id
       JOIN merchants m_acc ON m_acc.id = st.merchant_id
-     WHERE ms.mall_id = ${mall.id}::uuid AND st.market_status = 'listed' AND st.is_active AND m_acc.is_active
+     WHERE ms.mall_id = ${mall.id}::uuid AND st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE}
      ORDER BY ms.sort_order, st.name`;
   return {
     mall: { slug: mall.slug, name: mall.name, description: mall.description },

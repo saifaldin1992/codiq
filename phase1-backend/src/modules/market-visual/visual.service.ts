@@ -26,6 +26,7 @@ import { getProductImageBytes } from "../../services/product-image-storage.servi
 import { variantObjectKey } from "../../services/image-variants.service.js";
 import { listMarketProducts } from "../market-catalog/products.service.js";
 import type { MarketProductQuery } from "../market-catalog/schema.js";
+import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
 
 /**
  * Below this, «looks like» is a stretch — the calibration in tests/image-embedding.unit.mjs puts
@@ -36,7 +37,7 @@ const SEARCH_LIMIT = 40;
 const LOOK_ALIKE_LIMIT = 12;
 
 /** Products a shopper can see — the same rule as the market's product list. */
-const VISIBLE = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND p.is_active AND p.deleted_at IS NULL`;
+const VISIBLE = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE} AND p.is_active AND p.deleted_at IS NULL`;
 
 type MainImage = {
   product_id: string;

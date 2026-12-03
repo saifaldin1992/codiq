@@ -2,7 +2,7 @@
  * The shopper's side of the stores directory: the paged list behind every shelf
  * and filter, one store's page, its reviews, and its cover bytes.
  *
- * VISIBILITY, in one place (`LISTED`): a store is in the market when the owner
+ * VISIBILITY, in one place (`LISTED_STORE`): a store is in the market when the owner
  * listed it AND the store and its merchant are active. A delisted, suspended or
  * closed store answers 404 here exactly as if it never existed.
  *
@@ -35,8 +35,8 @@ import {
   TIER_LABELS,
 } from "./presentation.js";
 import type { MarketStoreQuery, MarketStoreSort } from "./schema.js";
+import { closedForOrdersNote, LISTED_STORE, ORDERING_STATE_SELECT } from "./closed-for-orders.js";
 
-const LISTED = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_acc.is_active`;
 const DIRECTORY_LIMIT_MAX = 50;
 
 /** Distance in km from (lat, lng), haversine on a 6371 km sphere. */
@@ -165,7 +165,7 @@ export async function listMarketStores(query: MarketStoreQuery) {
     throw new HttpError(400, "INVALID_CURSOR", "مؤشّر الصفحة غير صالح.");
 
   const key = sortKeySql(query.sort, query);
-  const filters: Prisma.Sql[] = [LISTED];
+  const filters: Prisma.Sql[] = [LISTED_STORE];
   if (query.governorate) filters.push(Prisma.sql`st.governorate_key = ${query.governorate}`);
   if (query.district) filters.push(Prisma.sql`st.district_id = ${query.district}`);
   if (query.type) filters.push(Prisma.sql`st.business_type = ${query.type}`);
@@ -205,7 +205,7 @@ export async function marketStoreCardsByIds(ids: string[]) {
   const rows = await prisma.$queryRaw<DirectoryRow[]>`
     SELECT ${SELECT_CARD}, NULL::float8 AS distance_km, 0::float8 AS sort_key
     ${FROM_LISTED}
-    WHERE ${LISTED} AND st.id = ANY(${ids}::uuid[])`;
+    WHERE ${LISTED_STORE} AND st.id = ANY(${ids}::uuid[])`;
   const now = new Date();
   const byId = new Map(rows.map((row) => [row.id, cardOf(row, now)]));
   return ids
@@ -217,7 +217,7 @@ async function listedStoreRow(slug: string): Promise<DirectoryRow> {
   const [row] = await prisma.$queryRaw<DirectoryRow[]>`
     SELECT ${SELECT_CARD}, NULL::float8 AS distance_km, 0::float8 AS sort_key
     ${FROM_LISTED}
-    WHERE ${LISTED} AND st.slug = ${slug}
+    WHERE ${LISTED_STORE} AND st.slug = ${slug}
     LIMIT 1`;
   if (!row) throw new HttpError(404, "STORE_NOT_FOUND", "هذا المتجر غير موجود في السوق.");
   return row;
@@ -253,8 +253,7 @@ export async function marketStorePage(slug: string) {
         supportPhone: true,
         addressLine: true,
         createdAt: true,
-        vacationMode: true,
-        vacationMessage: true,
+        ...ORDERING_STATE_SELECT,
       },
     }),
     prisma.storeOpeningHour.findMany({
@@ -282,9 +281,7 @@ export async function marketStorePage(slug: string) {
       whatsapp: store.supportWhatsapp,
       phone: store.supportPhone,
       joinedAt: store.createdAt,
-      closedForOrders: store.vacationMode
-        ? store.vacationMessage?.trim() || "المتجر لا يستقبل طلبات حالياً."
-        : null,
+      closedForOrders: closedForOrdersNote(store, now),
       storefrontPath: `/store/${encodeURIComponent(row.slug)}`,
     },
     reputation: {
@@ -405,7 +402,7 @@ export async function marketStoresInBox(box: {
   const rows = await prisma.$queryRaw<MapPinRow[]>`
     SELECT st.slug, st.name, st.business_type, st.logo_object_key, st.latitude, st.longitude, st.verified_at, st.pickup_enabled, m.rating_avg, m.rating_count, m.tier
     ${FROM_LISTED}
-    WHERE ${LISTED} AND st.latitude IS NOT NULL AND st.longitude IS NOT NULL
+    WHERE ${LISTED_STORE} AND st.latitude IS NOT NULL AND st.longitude IS NOT NULL
       AND st.latitude BETWEEN ${box.south}::float8 AND ${box.north}::float8
       AND st.longitude BETWEEN ${box.west}::float8 AND ${box.east}::float8
     ORDER BY (COALESCE(m.score, 0)::float8 + CASE WHEN st.boosted_until > now() THEN 1000 ELSE 0 END) DESC, st.id DESC
@@ -484,7 +481,7 @@ export async function marketStoresOnRoute(input: {
         ${t} * ${routeKm}::float8 AS along_km,
         0::float8 AS sort_key
       ${FROM_LISTED}
-      WHERE ${LISTED} AND st.latitude IS NOT NULL AND st.longitude IS NOT NULL
+      WHERE ${LISTED_STORE} AND st.latitude IS NOT NULL AND st.longitude IS NOT NULL
         AND st.latitude BETWEEN ${south}::float8 AND ${north}::float8
         AND st.longitude BETWEEN ${west}::float8 AND ${east}::float8
     ) candidates
