@@ -51,7 +51,7 @@ jobs:
 
       - if: env.CONFIGURED == 'true'
         name: Checkout the commit CI approved
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
@@ -61,11 +61,11 @@ jobs:
 
       - if: env.CONFIGURED == 'true'
         name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - if: env.CONFIGURED == 'true'
         name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
