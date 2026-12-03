@@ -6,37 +6,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-type Card = {
-  id: string;
-  number: number;
-  typeLabel: string;
-  subject: string | null;
-  status: string;
-  statusLabel: string;
-  escalated: boolean;
-  createdAt: string;
-  updatedAt: string;
-  order: { id: string; orderNumber: string };
-  store: { slug: string; name: string };
-};
-type Detail = Card & {
-  description: string;
-  comments: { id: string; authorKind: string; side: string; body: string; createdAt: string }[];
-  attachments: { id: string; authorKind: string; contentType: string }[];
-};
-type View = {
-  ticket: Detail;
-  order: {
-    orderNumber: string;
-    totalIqd: number;
-    customerName: string;
-    recipientPhone: string | null;
-    status: string;
-    items: { productName: string; quantity: number }[];
-  };
-  canReply: boolean;
-};
+import { TicketEarlierNote } from "./TicketEarlierNote";
+import type { Card, View } from "./support-ticket-types";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -350,6 +321,7 @@ function TicketDetail({
       </section>
       <section className={card}>
         <h3 className="font-bold text-[var(--codiq-text)]">المحادثة</h3>
+        <TicketEarlierNote shown={ticket.earlierComments} />
         {ticket.comments.length === 0 ? (
           <p className="text-sm text-[var(--codiq-text-muted)]">
             لا ردود بعد. الزبون ينتظر ردّك الأوّل.

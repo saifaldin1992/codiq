@@ -12,6 +12,13 @@
  * he answers «هل حُلّت مشكلتك؟»: yes closes it, «ليس بعد» sends it back.
  */
 import { prisma } from "../../db/prisma.js";
+import {
+  CARD_SELECT,
+  TICKET_ATTACHMENTS_PER_SIDE,
+  cardOf,
+  ticketDetail,
+  type TicketType,
+} from "./ticket-view.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
@@ -27,29 +34,10 @@ import {
   putMarketImage,
 } from "../../services/product-image-storage.service.js";
 
-export const TICKET_TYPES = [
-  { code: "damaged", label: "منتج تالف" },
-  { code: "missing_item", label: "منتج ناقص من الطلب" },
-  { code: "wrong_item", label: "منتج غير الذي طلبته" },
-  { code: "not_as_described", label: "لا يطابق الوصف" },
-  { code: "late_delivery", label: "مشكلة في التوصيل" },
-  { code: "payment", label: "مشكلة في الدفع أو المبلغ" },
-  { code: "other", label: "مشكلة أخرى" },
-] as const;
-type TicketType = (typeof TICKET_TYPES)[number]["code"];
-type TicketStatus = "open" | "in_progress" | "awaiting_customer" | "resolved" | "closed";
-export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
-  open: "فُتحت",
-  in_progress: "قيد المعالجة",
-  awaiting_customer: "بانتظار ردّك",
-  resolved: "حُلّت",
-  closed: "مغلقة",
-};
-
 /** How long after delivery a ticket may still be opened. */
 export const TICKET_WINDOW_HOURS = 24;
-/** Pictures per side of one ticket. */
-export const TICKET_ATTACHMENTS_PER_SIDE = 3;
+/** A shopper's replies across his tickets, per hour. */
+const TICKET_REPLIES_PER_HOUR = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type SupportActor = { kind: "merchant" | "staff" | "platform"; id: string };
@@ -71,54 +59,6 @@ async function ticketIn(scope: Scope, ticketId: string) {
   if (!ticket) throw new HttpError(404, "TICKET_NOT_FOUND", "التذكرة غير موجودة.");
   return ticket;
 }
-
-const typeLabel = (code: string) =>
-  TICKET_TYPES.find((entry) => entry.code === code)?.label ?? code;
-
-function cardOf(row: {
-  id: string;
-  number: number;
-  type: string;
-  subject: string | null;
-  status: string;
-  escalatedAt: Date | null;
-  lastSupportAt: Date | null;
-  shopperReadAt: Date;
-  createdAt: Date;
-  updatedAt: Date;
-  order: { id: string; orderNumber: string };
-  store: { slug: string; name: string };
-}) {
-  return {
-    id: row.id,
-    number: row.number,
-    type: row.type,
-    typeLabel: typeLabel(row.type),
-    subject: row.subject,
-    status: row.status,
-    statusLabel: TICKET_STATUS_LABELS[row.status as TicketStatus] ?? row.status,
-    escalated: Boolean(row.escalatedAt),
-    newReplies: Boolean(row.lastSupportAt && row.lastSupportAt > row.shopperReadAt),
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    order: row.order,
-    store: row.store,
-  };
-}
-const CARD_SELECT = {
-  id: true,
-  number: true,
-  type: true,
-  subject: true,
-  status: true,
-  escalatedAt: true,
-  lastSupportAt: true,
-  shopperReadAt: true,
-  createdAt: true,
-  updatedAt: true,
-  order: { select: { id: true, orderNumber: true } },
-  store: { select: { slug: true, name: true } },
-} as const;
 
 // ── the shopper ────────────────────────────────────────────────────────────
 
@@ -254,39 +194,6 @@ export async function shopperTickets(
   };
 }
 
-async function detail(ticketId: string) {
-  const ticket = await prisma.supportTicket.findUniqueOrThrow({
-    where: { id: ticketId },
-    select: {
-      ...CARD_SELECT,
-      description: true,
-      resolvedAt: true,
-      closedAt: true,
-      comments: {
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        take: 200,
-        select: { id: true, authorKind: true, body: true, createdAt: true },
-      },
-      attachments: {
-        orderBy: { createdAt: "asc" },
-        take: 2 * TICKET_ATTACHMENTS_PER_SIDE,
-        select: { id: true, authorKind: true, contentType: true, byteSize: true, createdAt: true },
-      },
-    },
-  });
-  return {
-    ...cardOf(ticket),
-    description: ticket.description,
-    resolvedAt: ticket.resolvedAt,
-    closedAt: ticket.closedAt,
-    comments: ticket.comments.map((comment) => ({
-      ...comment,
-      side: comment.authorKind === "shopper" ? "shopper" : "support",
-    })),
-    attachments: ticket.attachments,
-  };
-}
-
 function shopperMayReply(ticket: { status: string; lastSupportAt: Date | null }) {
   return (
     ticket.status !== "closed" && ticket.status !== "resolved" && Boolean(ticket.lastSupportAt)
@@ -303,7 +210,7 @@ export async function shopperTicket(shopperId: string, ticketId: string) {
     where: { ticketId: ticket.id, authorKind: "shopper" },
   });
   return {
-    ticket: await detail(ticket.id),
+    ticket: await ticketDetail(ticket.id),
     canReply: shopperMayReply(ticket),
     replyHint:
       ticket.status === "closed"
@@ -324,6 +231,14 @@ export async function shopperReply(shopperId: string, ticketId: string, body: st
     throw new HttpError(409, "TICKET_AWAITING_SUPPORT", "انتظر ردّ فريق الدعم أوّلاً.");
   if (ticket.status === "resolved")
     throw new HttpError(409, "TICKET_RESOLVED", "أخبرنا أوّلاً: هل حُلّت مشكلتك؟");
+  // Opening is capped (five a day); replying was not, so one ticket could take replies without
+  // end, each one a row on the store's and the owner's screen.
+  await consumeStorefrontRateLimit({
+    scope: "market_ticket_reply",
+    rawKey: shopperId,
+    limit: TICKET_REPLIES_PER_HOUR,
+    windowMs: 60 * 60 * 1000,
+  });
   await prisma.$transaction([
     prisma.supportTicketComment.create({
       data: { ticketId: ticket.id, authorKind: "shopper", authorId: shopperId, body: body.trim() },
@@ -445,7 +360,7 @@ export async function supportTicket(
     },
   });
   return {
-    ticket: { ...(await detail(ticket.id)), description: ticket.description },
+    ticket: { ...(await ticketDetail(ticket.id)), description: ticket.description },
     order,
     canReply: ticket.status !== "closed",
   };

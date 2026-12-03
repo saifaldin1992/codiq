@@ -9,35 +9,8 @@ import { accountCall, useShopper } from "../market-shopper";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
-
-type TicketCard = {
-  id: string;
-  number: number;
-  typeLabel: string;
-  subject: string | null;
-  status: string;
-  statusLabel: string;
-  newReplies: boolean;
-  updatedAt: string;
-  order: { id: string; orderNumber: string };
-  store: { slug: string; name: string };
-};
-type TicketView = {
-  ticket: TicketCard & {
-    description: string;
-    comments: { id: string; side: "shopper" | "support"; body: string; createdAt: string }[];
-    attachments: { id: string; authorKind: string }[];
-  };
-  canReply: boolean;
-  replyHint: string | null;
-  askResolved: boolean;
-  canAttach: boolean;
-};
-type Options = {
-  types: { code: string; label: string }[];
-  windowHours: number;
-  attachmentsPerSide: number;
-};
+import { TicketEarlierNote } from "../../components/TicketEarlierNote";
+import type { TicketCard, TicketView, Options } from "../ticket-types";
 
 const card = "space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm";
 const input =
@@ -497,6 +470,7 @@ export function MarketTicketPage() {
         ) : null}
       </section>
       <section className="space-y-2" data-testid="market-ticket-thread">
+        <TicketEarlierNote shown={ticket.earlierComments} />
         {ticket.comments.map((comment) => (
           <div
             key={comment.id}

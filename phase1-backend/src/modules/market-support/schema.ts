@@ -1,6 +1,6 @@
 /** zod shapes for support tickets. */
 import { z } from "zod";
-import { TICKET_TYPES } from "./tickets.service.js";
+import { TICKET_TYPES } from "./ticket-view.js";
 
 const types = TICKET_TYPES.map((entry) => entry.code) as unknown as [string, ...string[]];
 

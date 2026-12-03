@@ -19,10 +19,8 @@ import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import { storeImageConstraints } from "../../services/product-image-storage.service.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
+import { TICKET_ATTACHMENTS_PER_SIDE, TICKET_STATUS_LABELS, TICKET_TYPES } from "./ticket-view.js";
 import {
-  TICKET_ATTACHMENTS_PER_SIDE,
-  TICKET_STATUS_LABELS,
-  TICKET_TYPES,
   TICKET_WINDOW_HOURS,
   attachToTicket,
   attachmentBytes,
@@ -76,14 +74,12 @@ export function registerMarketSupportRoutes(app: Express) {
   app.get(
     "/market/tickets/options",
     asyncRoute(async (_request, response) => {
-      response
-        .status(200)
-        .json({
-          types: TICKET_TYPES,
-          statuses: TICKET_STATUS_LABELS,
-          windowHours: TICKET_WINDOW_HOURS,
-          attachmentsPerSide: TICKET_ATTACHMENTS_PER_SIDE,
-        });
+      response.status(200).json({
+        types: TICKET_TYPES,
+        statuses: TICKET_STATUS_LABELS,
+        windowHours: TICKET_WINDOW_HOURS,
+        attachmentsPerSide: TICKET_ATTACHMENTS_PER_SIDE,
+      });
     })
   );
 
@@ -93,14 +89,12 @@ export function registerMarketSupportRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { shopper } = await requireShopper(request);
       const result = await ticketEligibility(shopper.id, request.params.orderId);
-      response
-        .status(200)
-        .json({
-          allowed: result.allowed,
-          reason: result.reason,
-          ticketId: result.ticketId,
-          until: result.until,
-        });
+      response.status(200).json({
+        allowed: result.allowed,
+        reason: result.reason,
+        ticketId: result.ticketId,
+        until: result.until,
+      });
     })
   );
   app.post(
@@ -207,12 +201,10 @@ export function registerMarketSupportRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       const query = parseOrThrow(supportListQuerySchema, request.query ?? {});
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await supportTickets({ storeId: store.id }, query, query.cursor, query.limit)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await supportTickets({ storeId: store.id }, query, query.cursor, query.limit)),
+      });
     })
   );
   app.get(
