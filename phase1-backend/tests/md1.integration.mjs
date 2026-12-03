@@ -2172,6 +2172,40 @@ try {
     emptyMonthAchievements: emptyMonth.achievements.length,
   };
 
+  // A good month for a large shop passes 2.1 billion dinars. SUM(int) is bigint
+  // in Postgres, and the series and best-sellers used to cast it back to int —
+  // «integer out of range», a 500, on exactly the month worth looking at.
+  // A month two years out, derived from the clock (ق-169) so no other section's data is in it.
+  const bigYear = new Date().getUTCFullYear() + 2;
+  const bigMonthStart = new Date(Date.UTC(bigYear, 0, 10, 12));
+  const bigRange = `from=${new Date(Date.UTC(bigYear, 0, 1)).toISOString()}&to=${new Date(Date.UTC(bigYear, 1, 1)).toISOString()}`;
+  const seriesPath = `/merchant/stores/${storeA.slug}/marketing/analytics/sales-series?${bigRange}`;
+  await md7Order(bigMonthStart, 1_500_000_000);
+  await md7Order(new Date(bigMonthStart.valueOf() + 60_000), 1_500_000_000);
+  const bigSeries = await request(`${seriesPath}&interval=month`, { token: tokenA });
+  assert.equal(
+    bigSeries.status,
+    200,
+    `a month past the int range still answers · ${JSON.stringify(bigSeries.payload)}`
+  );
+  assert.equal(
+    bigSeries.payload.series.reduce((sum, bucket) => sum + bucket.totalIqd, 0),
+    3_000_000_000,
+    "…with the exact total"
+  );
+  // BAGHDAD days: an order at 01:00 on the 11th in Baghdad (22:00 UTC on the 10th) is
+  // drawn on the 11th's bar, not on the 10th's.
+  await md7Order(new Date(Date.UTC(bigYear, 0, 10, 22)), 1000);
+  const daySeries = await request(`${seriesPath}&interval=day`, { token: tokenA });
+  assert.equal(daySeries.status, 200, JSON.stringify(daySeries.payload));
+  const lateBucket = daySeries.payload.series.find((bucket) => bucket.totalIqd === 1000);
+  assert.equal(
+    new Date(lateBucket.bucketStart).valueOf(),
+    Date.UTC(bigYear, 0, 10, 21),
+    "a 01:00 Baghdad sale is on its own Baghdad day"
+  );
+  summary.bigMonthTotal = 3_000_000_000;
+
   console.log(JSON.stringify(summary, null, 2));
 } finally {
   await new Promise((resolve) => server.close(resolve));

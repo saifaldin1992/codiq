@@ -164,13 +164,15 @@ export async function salesSeries(storeId: string, query: Record<string, unknown
   const { from, to } = parseRange(query);
   const interval = parseInterval(query.interval);
   // `interval` is validated against the closed SERIES_INTERVALS allowlist above
-  // and still travels as a bound parameter, never interpolated SQL.
+  // and still travels as a bound parameter, never interpolated SQL. BAGHDAD days,
+  // weeks and months (a UTC cut drew every 00:00–03:00 sale on the previous day's
+  // bar), and BIGINT sums: casting SUM back to int was a 500 past 2.1 billion IQD.
   const rows = await prisma.$queryRaw<
-    Array<{ bucket: Date; orders_count: number; total_iqd: number }>
+    Array<{ bucket: Date; orders_count: number; total_iqd: bigint }>
   >(Prisma.sql`
-    SELECT date_trunc(${interval}, created_at) AS bucket,
+    SELECT date_trunc(${interval}, created_at, 'Asia/Baghdad') AS bucket,
            COUNT(*)::int AS orders_count,
-           COALESCE(SUM(total_iqd), 0)::int AS total_iqd
+           COALESCE(SUM(total_iqd), 0)::bigint AS total_iqd
     FROM store_orders
     WHERE store_id = ${storeId}::uuid
       AND created_at >= ${from} AND created_at <= ${to}
@@ -187,7 +189,7 @@ export async function salesSeries(storeId: string, query: Record<string, unknown
     series: rows.map((row) => ({
       bucketStart: row.bucket,
       ordersCount: row.orders_count,
-      totalIqd: row.total_iqd,
+      totalIqd: Number(row.total_iqd),
     })),
   };
 }
@@ -214,16 +216,16 @@ export async function topProducts(storeId: string, query: Record<string, unknown
       product_name: string;
       variant_name: string | null;
       sku: string | null;
-      units: number;
-      revenue_iqd: number;
+      units: bigint;
+      revenue_iqd: bigint;
     }>
   >(Prisma.sql`
     SELECT oi.product_id, oi.variant_id,
            MAX(oi.product_name) AS product_name,
            MAX(oi.variant_name) AS variant_name,
            MAX(oi.sku) AS sku,
-           SUM(oi.quantity)::int AS units,
-           SUM(oi.line_total_iqd)::int AS revenue_iqd
+           SUM(oi.quantity)::bigint AS units,
+           SUM(oi.line_total_iqd)::bigint AS revenue_iqd
     FROM order_items oi
     JOIN store_orders o ON o.id = oi.order_id
     WHERE o.store_id = ${storeId}::uuid
@@ -246,8 +248,8 @@ export async function topProducts(storeId: string, query: Record<string, unknown
       productName: row.product_name,
       variantName: row.variant_name,
       sku: row.sku,
-      units: row.units,
-      revenueIqd: row.revenue_iqd,
+      units: Number(row.units),
+      revenueIqd: Number(row.revenue_iqd),
     })),
   };
 }
