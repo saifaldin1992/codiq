@@ -16,7 +16,11 @@ import { MAX_DELIVERY_RATE_IQD } from "../src/services/delivery-rates.service.js
 import { prisma } from "../src/db/prisma.js";
 import { createApp } from "../src/http/app.js";
 import { assignMerchantSubscription } from "../src/services/entitlement.service.js";
-import { recordOrderReturn, RETURN_REVERSAL_WINDOW_DAYS } from "../src/services/finance.service.js";
+import {
+  recordOrderCompletion,
+  recordOrderReturn,
+  RETURN_REVERSAL_WINDOW_DAYS,
+} from "../src/services/finance.service.js";
 import { createStoreFoundation } from "../src/services/store-bootstrap.service.js";
 import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.js";
 
@@ -1346,6 +1350,66 @@ try {
     emptyCursor: emptyCursor.status,
     foreignCursor: foreignCursor.status,
   };
+
+  // =========================================================================
+  // THE RACE: a completion is mid-transaction (stamped, not committed) when a
+  // settlement runs. The settlement must wait for it and include it — or the
+  // entry falls between two immutable settlements and is paid never.
+  // =========================================================================
+  const settleNow = (periodFrom: string) =>
+    request("/platform/finance/settlements", {
+      method: "POST",
+      headers: bearer(tokenOwner),
+      body: JSON.stringify({
+        merchantId,
+        periodFrom,
+        periodTo: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      }),
+    });
+  const cleared = await settleNow((await walletNow()).lastSettlement.periodTo);
+  assert.equal(cleared.status, 201, JSON.stringify(cleared.body));
+  const raceOrder = await makeOrder(7000, 0);
+  let markStamped!: () => void;
+  const stamped = new Promise<void>((resolve) => {
+    markStamped = resolve;
+  });
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const inFlight = prisma.$transaction(
+    async (tx) => {
+      await recordOrderCompletion(tx, {
+        storeId,
+        orderId: raceOrder.id,
+        subtotalIqd: 7000,
+        deliveryFeeIqd: 0,
+        loyaltyDiscountIqd: 0,
+      });
+      markStamped();
+      await released;
+    },
+    { timeout: 30_000 }
+  );
+  await stamped;
+  const racing = settleNow(cleared.body.settlement.periodTo);
+  await new Promise((resolve) => setTimeout(resolve, 500)); // the settlement has read the ledger, had it not waited
+  release();
+  await inFlight;
+  const raced = await racing;
+  assert.equal(raced.status, 201, JSON.stringify(raced.body));
+  const afterRace = await walletNow();
+  assert.equal(
+    raced.body.settlement.subtotalIqd + afterRace.pending.subtotalIqd,
+    7000,
+    "an entry in flight during a settlement is paid exactly once: in it, or still pending"
+  );
+  assert.equal(
+    raced.body.settlement.subtotalIqd,
+    7000,
+    "the settlement waits for the entry already in flight and includes it"
+  );
+  summary.settlementRace = { racedIncluded: raced.body.settlement.subtotalIqd };
 
   console.log(JSON.stringify(summary, null, 2));
 } finally {

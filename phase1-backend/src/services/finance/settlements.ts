@@ -9,6 +9,7 @@ import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { platformActorLabelFor, recordPlatformAuditEvent } from "../platform-audit.service.js";
 import { domainEvents } from "../../events/domain-events.js";
 import { parseReportRange } from "./reports.js";
+import { ledgerClock } from "./ledger.js";
 
 /**
  * 19-د — A SETTLEMENT PERIOD MAY NOT REACH INTO THE FUTURE.
@@ -36,6 +37,15 @@ function settlementPeriod(body: Record<string, unknown>, now: Date) {
   if (to <= from)
     throw new HttpError(400, "INVALID_DATE_FILTER", "لا يمكن تسوية فترة لم تبدأ بعد.");
   return { from, to };
+}
+
+/** The settlement's half of `ledgerClock`: the exclusive gate first, THEN «now». */
+async function lockedSettlementPeriod(
+  tx: Prisma.TransactionClient,
+  merchantId: string,
+  body: Record<string, unknown>
+) {
+  return settlementPeriod(body, await ledgerClock(tx, merchantId, "settle"));
 }
 
 /**
@@ -175,15 +185,17 @@ async function draftSettlement(
 export async function previewSettlement(body: Record<string, unknown>) {
   if (typeof body.merchantId !== "string")
     throw new HttpError(422, "INVALID_INPUT", "merchantId مطلوب.");
-  const { from, to } = settlementPeriod(body, new Date());
+  // Validated before any lock is taken, so a malformed range costs nothing.
+  settlementPeriod(body, new Date());
   const merchant = await prisma.merchant.findUnique({
     where: { id: body.merchantId },
     select: { id: true },
   });
   if (!merchant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "التاجر غير موجود.");
-  const { totals, netPayoutIqd } = await prisma.$transaction((tx) =>
-    draftSettlement(tx, merchant, from, to)
-  );
+  const { from, to, totals, netPayoutIqd } = await prisma.$transaction(async (tx) => {
+    const period = await lockedSettlementPeriod(tx, merchant.id, body);
+    return { ...period, ...(await draftSettlement(tx, merchant, period.from, period.to)) };
+  });
   return {
     // `periodTo` is the CLAMPED instant: the confirm must send this exact value
     // back, so the write settles the same period the operator was shown.
@@ -201,7 +213,7 @@ export async function previewSettlement(body: Record<string, unknown>) {
 export async function createSettlement(actor: PlatformActor, body: Record<string, unknown>) {
   if (typeof body.merchantId !== "string")
     throw new HttpError(422, "INVALID_INPUT", "merchantId مطلوب.");
-  const { from, to } = settlementPeriod(body, new Date());
+  settlementPeriod(body, new Date());
   const merchant = await prisma.merchant.findUnique({
     where: { id: body.merchantId },
     select: { id: true, businessName: true, email: true },
@@ -210,6 +222,7 @@ export async function createSettlement(actor: PlatformActor, body: Record<string
   const note =
     typeof body.note === "string" && body.note.trim() ? body.note.trim().slice(0, 500) : null;
   const settlement = await prisma.$transaction(async (tx) => {
+    const { from, to } = await lockedSettlementPeriod(tx, merchant.id, body);
     const { totals, netPayoutIqd } = await draftSettlement(tx, merchant, from, to);
     // Audit 17-ب: the operator confirms an AMOUNT, not a date range. If the
     // ledger moved between the preview he read and this write (a completion or

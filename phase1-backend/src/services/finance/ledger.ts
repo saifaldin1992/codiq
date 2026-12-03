@@ -20,6 +20,48 @@ export function commissionFor(subtotalIqd: number, commissionBps: number): numbe
 }
 
 /**
+ * ONE CLOCK AND ONE GATE FOR EVERY LEDGER ENTRY AND EVERY SETTLEMENT.
+ *
+ * A ledger entry used to take its `createdAt` before its transaction committed,
+ * so a settlement that read the ledger in between and closed at «now» missed
+ * it — and so did the next settlement (it opens after that «now») and the
+ * wallet. Settlements are immutable: the money was on no screen, forever.
+ *
+ * Every ledger write takes a SHARED advisory lock on its merchant before
+ * stamping; every settlement (preview included) takes the EXCLUSIVE one before
+ * reading the clock. Writers never wait for each other; a settlement waits for
+ * writers already in flight (so it sees them), and writers arriving after it
+ * wait for it and stamp later. Both stamps come from the DATABASE clock, so two
+ * app instances whose clocks disagree cannot reopen the hole. Truncated to the
+ * millisecond, all a JS Date carries, so `periodTo` round-trips exactly.
+ *
+ * Periods are `(previous.periodTo, to]` (review batch 2, م-١١), so a settlement
+ * closes ONE millisecond before its gate opened: a writer released by it may
+ * stamp that same millisecond, and must land in the next period, not between.
+ * The key differs from `codiq_settlement:` (the contiguity trigger's lock).
+ */
+export async function ledgerClock(
+  tx: DbClient,
+  merchantId: string,
+  mode: "write" | "settle"
+): Promise<Date> {
+  const key = `codiq_ledger:${merchantId}`;
+  if (mode === "write") await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${key}))`;
+  else await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
+  const rows = await tx.$queryRaw<Array<{ now: Date }>>`
+    SELECT date_trunc('milliseconds', clock_timestamp()) AS now`;
+  const now = rows[0]!.now;
+  return mode === "write" ? now : new Date(now.valueOf() - 1);
+}
+
+/** `ledgerClock` for a write that knows only the store. */
+async function stampForStore(tx: DbClient, storeId: string): Promise<Date> {
+  const store = await tx.store.findUnique({ where: { id: storeId }, select: { merchantId: true } });
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  return ledgerClock(tx, store.merchantId, "write");
+}
+
+/**
  * 19-د: `loyaltyDiscountIqd` is REQUIRED, not optional with a zero default.
  *
  * The defect this closes was exactly an omission — the caller had the number in
@@ -60,8 +102,10 @@ export async function recordOrderCompletion(
   if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
   const plan = await activePlanForMerchant(tx, store.merchantId);
   const bps = plan.commissionBps;
+  const createdAt = await ledgerClock(tx, store.merchantId, "write");
   await tx.ledgerEntry.create({
     data: {
+      createdAt,
       storeId: input.storeId,
       orderId: input.orderId,
       entryType: "order_completed",
@@ -98,8 +142,10 @@ export async function recordOrderReturn(
   const now = input.now ?? new Date();
   const windowMs = RETURN_REVERSAL_WINDOW_DAYS * 24 * 60 * 60 * 1000;
   if (now.valueOf() - completion.createdAt.valueOf() > windowMs) return "outside_window";
+  const createdAt = await stampForStore(tx, completion.storeId);
   await tx.ledgerEntry.create({
     data: {
+      createdAt,
       storeId: completion.storeId,
       orderId: completion.orderId,
       entryType: "order_returned",
@@ -148,6 +194,7 @@ export async function createManualReturnAdjustment(
       throw new HttpError(422, "ORDER_NOT_RETURNED", "التسوية اليدوية متاحة للطلبات المرتجعة فقط.");
     const entry = await tx.ledgerEntry.create({
       data: {
+        createdAt: await stampForStore(tx, completion.storeId),
         storeId: completion.storeId,
         orderId: completion.orderId,
         entryType: "manual_adjustment",
