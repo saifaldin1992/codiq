@@ -340,15 +340,12 @@ export function registerPlatformRoutes(app: Express) {
     "/platform/stores/:storeSlug/messaging-caps",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await requirePlatformOwner(request);
+      const owner = await requirePlatformOwner(request);
+      const input = parseOrThrow(messagingCapsSchema, request.body ?? {});
+      const actor = { kind: "platform_owner" as const, id: owner.subjectId };
       response
         .status(200)
-        .json(
-          await updateStoreMessagingCaps(
-            request.params.storeSlug,
-            parseOrThrow(messagingCapsSchema, request.body ?? {})
-          )
-        );
+        .json(await updateStoreMessagingCaps(request.params.storeSlug, input, actor));
     })
   );
 
