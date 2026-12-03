@@ -22,6 +22,7 @@ export function useMarketList<T>(url: string | null, key: string) {
     const controller = new AbortController();
     setItems(null);
     setFailure(null);
+    setNextCursor(null);
     marketGet<Record<string, unknown>>(url, { signal: controller.signal })
       .then((page) => {
         if (mine === generation.current) {

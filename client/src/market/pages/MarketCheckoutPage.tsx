@@ -4,18 +4,15 @@
  * idempotency key lives for the page, so a double tap or a retry after a
  * dropped connection is the same order, never two.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { CircleAlert, LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
-import { refreshCart, type CartLine } from "../market-cart";
+import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
-import {
-  InstalmentChooser,
-  type InstalmentOffer,
-  type InstalmentPlan,
-} from "../components/InstalmentChooser";
+import { useCheckoutSummary } from "../use-checkout-summary";
+import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 
 type Address = {
@@ -27,35 +24,6 @@ type Address = {
   district: { name: string };
   addressLine: string;
   isDefault: boolean;
-};
-type Summary = {
-  storeSlug: string;
-  store: {
-    name: string;
-    pickupEnabled: boolean;
-    location: { latitude: number; longitude: number; addressLine: string | null } | null;
-  };
-  lines: CartLine[];
-  ready: boolean;
-  subtotalIqd: number;
-  delivery: { available: boolean; amountIqd: number | null; reason: string | null };
-  coupon: { code: string; discountIqd: number; freeShipping: boolean } | { error: string } | null;
-  discountIqd: number;
-  /** Marketplace M8b: the market coupons he holds, and the one chosen. The platform pays them. */
-  platformCoupons: {
-    walletId: string;
-    code: string;
-    title: string;
-    usable: boolean;
-    reason: string | null;
-    discountIqd: number;
-  }[];
-  platformCoupon: { walletId: string; discountIqd: number } | null;
-  platformDiscountIqd: number;
-  totalIqd: number;
-  paymentMethods: { code: string; displayName: string; kind: string }[];
-  /** Marketplace M13a: the market's online methods, when a provider is on. */
-  online: { card: { id: string; name: string } | null; instalments: InstalmentOffer | null };
 };
 
 const newKey = () =>
@@ -75,7 +43,6 @@ export function MarketCheckoutPage() {
   const [platformCoupon, setPlatformCoupon] = useState("");
   const [payment, setPayment] = useState("cod");
   const [note, setNote] = useState("");
-  const [summary, setSummary] = useState<Summary | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [key, setKey] = useState(newKey);
@@ -105,19 +72,11 @@ export function MarketCheckoutPage() {
       .catch((error: Error) => setFailure(error.message));
   }, [shopper]);
 
-  const load = useCallback(async () => {
-    const params = new URLSearchParams({ fulfilment });
-    if (addressId) params.set("addressId", addressId);
-    if (coupon) params.set("coupon", coupon);
-    if (platformCoupon) params.set("platformCoupon", platformCoupon);
-    try {
-      setSummary(
-        await accountCall<Summary>(`/api/market/checkout/${encodeURIComponent(slug)}?${params}`)
-      );
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, [slug, addressId, fulfilment, coupon, platformCoupon]);
+  const { summary, shown, load } = useCheckoutSummary(
+    slug,
+    { fulfilment, addressId, coupon, platformCoupon },
+    setFailure
+  );
   useEffect(() => {
     if (shopper && addresses) void load();
   }, [shopper, addresses, load]);
@@ -203,10 +162,10 @@ export function MarketCheckoutPage() {
         ← السلة
       </Link>
       <h1 className="text-xl font-black text-[var(--codiq-text)]">
-        إتمام الطلب {summary ? `من ${summary.store.name}` : ""}
+        إتمام الطلب {shown ? `من ${shown.store.name}` : ""}
       </h1>
 
-      {summary?.store.pickupEnabled ? (
+      {shown?.store.pickupEnabled ? (
         <section className="grid grid-cols-2 gap-2" data-testid="market-checkout-fulfilment">
           {(
             [
@@ -227,15 +186,15 @@ export function MarketCheckoutPage() {
           ))}
         </section>
       ) : null}
-      {fulfilment === "pickup" && summary?.store.location ? (
+      {fulfilment === "pickup" && shown?.store.location ? (
         <a
-          href={`https://www.openstreetmap.org/?mlat=${summary.store.location.latitude}&mlon=${summary.store.location.longitude}#map=17/${summary.store.location.latitude}/${summary.store.location.longitude}`}
+          href={`https://www.openstreetmap.org/?mlat=${shown.store.location.latitude}&mlon=${shown.store.location.longitude}#map=17/${shown.store.location.latitude}/${shown.store.location.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface)] p-3 text-xs font-semibold text-[var(--codiq-accent)] shadow-sm"
         >
           <MapPin className="h-4 w-4" /> موقع المتجر
-          {summary.store.location.addressLine ? `: ${summary.store.location.addressLine}` : ""} —
+          {shown.store.location.addressLine ? `: ${shown.store.location.addressLine}` : ""} —
           الاتجاهات
         </a>
       ) : null}
@@ -282,10 +241,10 @@ export function MarketCheckoutPage() {
 
       <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
         <p className="text-sm font-black text-[var(--codiq-text)]">
-          منتجات الطلب {summary ? `(${summary.lines.length.toLocaleString("ar-IQ")})` : ""}
+          منتجات الطلب {shown ? `(${shown.lines.length.toLocaleString("ar-IQ")})` : ""}
         </p>
         <ul className="space-y-2">
-          {summary?.lines.map((line) => (
+          {shown?.lines.map((line) => (
             <li key={line.id} className="flex items-center gap-2 text-xs">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--codiq-surface-sunken)]">
                 {line.product.imageUrl ? (
@@ -313,8 +272,8 @@ export function MarketCheckoutPage() {
         data-testid="market-checkout-payment"
       >
         <p className="text-sm font-black text-[var(--codiq-text)]">طريقة الدفع</p>
-        {(summary?.paymentMethods.length
-          ? summary.paymentMethods
+        {(shown?.paymentMethods.length
+          ? shown.paymentMethods
           : [{ code: "cod", displayName: "الدفع عند الاستلام", kind: "cash" }]
         ).map((method) => (
           <label

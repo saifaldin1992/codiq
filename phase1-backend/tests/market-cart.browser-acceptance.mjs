@@ -219,7 +219,23 @@ try {
   // ── pay store B with pick-up ────────────────────────────────────────────────
   await page.getByTestId("market-tab-cart").click();
   await page.getByTestId(`market-cart-checkout-${B.slug}`).click();
+  await page.getByTestId("market-checkout-totals").waitFor();
+  // Summaries do not come back in order. Hold every DELIVERY summary back from
+  // here on, then go pick-up → delivery → pick-up: the slow delivery answer
+  // lands last and must not paint its 18,000 (15,000 + 3,000) under pick-up.
+  const deliverySummaryOfB = (url) =>
+    url.pathname === `/api/market/checkout/${B.slug}` &&
+    url.searchParams.get("fulfilment") === "delivery";
+  await page.route(deliverySummaryOfB, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
   await page.getByTestId("market-checkout-pickup").click();
+  await page.waitForTimeout(300);
+  await page.getByTestId("market-checkout-delivery").click();
+  await page.waitForTimeout(200);
+  await page.getByTestId("market-checkout-pickup").click();
+  await page.waitForTimeout(3200); // past the held-back delivery summary
   // The label flips on the click; the TOTAL waits for the server's new summary — wait for the
   // total itself (review batch 2: the label-only wait read the old total one run in two).
   await page.waitForFunction(() => {
@@ -232,6 +248,7 @@ try {
     /١٥٬٠٠٠|15,000/,
     "no delivery fee for a pick-up"
   );
+  await page.unroute(deliverySummaryOfB);
   await page.getByTestId("market-checkout-place").click();
   await page.getByTestId("market-order-placed").waitFor();
   assert.equal(await page.getByTestId("market-cart-badge").count(), 0, "the basket is empty");

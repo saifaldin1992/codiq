@@ -24,12 +24,14 @@ export function useMarketStores(url: string | null) {
   useEffect(() => {
     if (!url) {
       setStores(null);
+      setNextCursor(null);
       return;
     }
     const mine = ++generation.current;
     const controller = new AbortController();
     setStores(null);
     setFailure(null);
+    setNextCursor(null);
     marketGet<MarketStoresPage>(url, { signal: controller.signal })
       .then((page) => {
         if (mine === generation.current) {
