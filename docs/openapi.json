@@ -277,6 +277,7 @@
                   "COUPON_CUSTOMER_LIMIT_REACHED",
                   "COUPON_EXHAUSTED",
                   "COUPON_EXPIRED",
+                  "COUPON_HELD_BY_SHOPPERS",
                   "COUPON_INVALID",
                   "COUPON_LIMIT_BELOW_ISSUED",
                   "COUPON_MIN_SUBTOTAL_NOT_MET",
@@ -10443,7 +10444,7 @@
             ]
           },
           "409": {
-            "description": "`COUPON_ALREADY_ISSUED` · `DUPLICATE_COUPON_CODE`",
+            "description": "`COUPON_ALREADY_ISSUED` · `COUPON_HELD_BY_SHOPPERS` · `DUPLICATE_COUPON_CODE`",
             "content": {
               "application/json": {
                 "schema": {
@@ -10453,6 +10454,7 @@
             },
             "x-codiq-error-codes": [
               "COUPON_ALREADY_ISSUED",
+              "COUPON_HELD_BY_SHOPPERS",
               "DUPLICATE_COUPON_CODE"
             ]
           },
@@ -69590,7 +69592,7 @@
             ]
           },
           "409": {
-            "description": "`COUPON_ALREADY_ISSUED` · `DUPLICATE_COUPON_CODE`",
+            "description": "`COUPON_ALREADY_ISSUED` · `COUPON_HELD_BY_SHOPPERS` · `DUPLICATE_COUPON_CODE`",
             "content": {
               "application/json": {
                 "schema": {
@@ -69600,6 +69602,7 @@
             },
             "x-codiq-error-codes": [
               "COUPON_ALREADY_ISSUED",
+              "COUPON_HELD_BY_SHOPPERS",
               "DUPLICATE_COUPON_CODE"
             ]
           },
@@ -71462,6 +71465,12 @@
       "messages": [
         "This coupon is outside its validity window."
       ]
+    },
+    "COUPON_HELD_BY_SHOPPERS": {
+      "statuses": [
+        409
+      ],
+      "messages": []
     },
     "COUPON_INVALID": {
       "statuses": [

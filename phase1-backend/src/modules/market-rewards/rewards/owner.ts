@@ -5,6 +5,27 @@
 import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { COUPON_VIEW } from "./view.js";
+import type { PlatformActor } from "../../../auth/platform-permissions.js";
+import { recordPlatformAuditEvent } from "../../../services/platform-audit.service.js";
+import type { Prisma } from "@prisma/client";
+
+/** The owner's market coupons are platform money: every change is in the platform audit log. */
+function auditCoupon(
+  tx: Prisma.TransactionClient,
+  actor: PlatformActor,
+  coupon: { id: string; code: string; title: string },
+  action: "platform_coupon_created" | "platform_coupon_updated" | "platform_coupon_stores_changed",
+  metadata: Prisma.InputJsonValue
+) {
+  return recordPlatformAuditEvent(tx, {
+    entityType: "platform_coupon",
+    entityId: coupon.id,
+    entityLabel: `${coupon.code} — ${coupon.title}`,
+    action,
+    actor,
+    metadata,
+  });
+}
 
 // ── the owner ──────────────────────────────────────────────────────────────
 
@@ -64,7 +85,7 @@ export async function ownerCoupons() {
   };
 }
 
-export async function createCoupon(input: CouponInput) {
+export async function createCoupon(actor: PlatformActor, input: CouponInput) {
   if (
     await prisma.platformCoupon.findUnique({
       where: { code: input.code.toUpperCase() },
@@ -72,16 +93,21 @@ export async function createCoupon(input: CouponInput) {
     })
   )
     throw new HttpError(409, "COUPON_CODE_TAKEN", "يوجد كوبون بهذا الرمز.");
-  return {
-    coupon: await prisma.platformCoupon.create({ data: couponData(input), select: COUPON_VIEW }),
-  };
+  return prisma.$transaction(async (tx) => {
+    const coupon = await tx.platformCoupon.create({ data: couponData(input), select: COUPON_VIEW });
+    await auditCoupon(tx, actor, coupon, "platform_coupon_created", {
+      code: coupon.code,
+      pointsCost: coupon.pointsCost,
+    });
+    return { coupon };
+  });
 }
 
 /**
  * Once handed out, what a coupon is worth no longer changes — only its dates, its limit upward, and
  * whether it is offered.
  */
-export async function updateCoupon(id: string, input: CouponInput) {
+export async function updateCoupon(actor: PlatformActor, id: string, input: CouponInput) {
   const coupon = await prisma.platformCoupon.findUnique({ where: { id } });
   if (!coupon) throw new HttpError(404, "COUPON_NOT_FOUND", "الكوبون غير موجود.");
   const data = couponData(input);
@@ -112,16 +138,53 @@ export async function updateCoupon(id: string, input: CouponInput) {
         "COUPON_LIMIT_BELOW_ISSUED",
         `وُزّع ${coupon.issuedCount} منه بالفعل.`
       );
+    await refuseTakingBackHeldCopies(coupon, data);
   }
-  return {
-    coupon: await prisma.platformCoupon.update({ where: { id }, data, select: COUPON_VIEW }),
-  };
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.platformCoupon.update({ where: { id }, data, select: COUPON_VIEW });
+    const terms = (row: { isActive: boolean; endsAt: Date; totalLimit: number | null }) => ({
+      isActive: row.isActive,
+      endsAt: row.endsAt.toISOString(),
+      totalLimit: row.totalLimit,
+    });
+    await auditCoupon(tx, actor, updated, "platform_coupon_updated", {
+      before: terms(coupon),
+      after: terms(updated),
+    });
+    return { coupon: updated };
+  });
 }
 
-export async function setCouponStores(id: string, storeSlugs: string[]) {
+/**
+ * A copy a shopper holds (often one he paid points for) must stay usable for as long as it was
+ * promised. Ending the coupon early, starting it later or switching it off would take back what
+ * was given. To stop NEW copies, lower the total limit to what was issued: held ones keep working.
+ */
+async function refuseTakingBackHeldCopies(
+  coupon: { id: string; issuedCount: number; isActive: boolean; startsAt: Date; endsAt: Date },
+  data: { isActive: boolean; startsAt: Date; endsAt: Date }
+) {
+  const shortens =
+    data.endsAt < coupon.endsAt ||
+    data.startsAt > coupon.startsAt ||
+    (coupon.isActive && !data.isActive);
+  if (!shortens) return;
+  const held = await prisma.shopperCoupon.count({
+    where: { couponId: coupon.id, usedOrderId: null },
+  });
+  if (held > 0)
+    throw new HttpError(
+      409,
+      "COUPON_HELD_BY_SHOPPERS",
+      `في محافظ المتسوّقين ${held} نسخة غير مستعملة من هذا الكوبون، فلا يُقصَّر ولا يُوقف. لإيقاف توزيعه اجعل الحدّ الأقصى ${coupon.issuedCount}.`,
+      { held }
+    );
+}
+
+export async function setCouponStores(actor: PlatformActor, id: string, storeSlugs: string[]) {
   const coupon = await prisma.platformCoupon.findUnique({
     where: { id },
-    select: { id: true, issuedCount: true },
+    select: { id: true, code: true, title: true, issuedCount: true },
   });
   if (!coupon) throw new HttpError(404, "COUPON_NOT_FOUND", "الكوبون غير موجود.");
   const stores = await prisma.store.findMany({
@@ -146,12 +209,20 @@ export async function setCouponStores(id: string, storeSlugs: string[]) {
         "وُزّع هذا الكوبون؛ يمكن إضافة متاجر إليه لا حذفها. أنشئ كوبوناً جديداً."
       );
   }
-  await prisma.$transaction([
-    prisma.platformCouponStore.deleteMany({ where: { couponId: id } }),
-    prisma.platformCouponStore.createMany({
+  await prisma.$transaction(async (tx) => {
+    const before = await tx.platformCouponStore.findMany({
+      where: { couponId: id },
+      select: { store: { select: { slug: true } } },
+    });
+    await tx.platformCouponStore.deleteMany({ where: { couponId: id } });
+    await tx.platformCouponStore.createMany({
       data: stores.map((store) => ({ couponId: id, storeId: store.id })),
-    }),
-  ]);
+    });
+    await auditCoupon(tx, actor, coupon, "platform_coupon_stores_changed", {
+      before: before.map((row) => row.store.slug),
+      after: stores.map((store) => store.slug),
+    });
+  });
   return { couponId: id, storeSlugs: stores.map((store) => store.slug) };
 }
 

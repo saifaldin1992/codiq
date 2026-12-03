@@ -566,6 +566,43 @@ try {
     "COUPON_ALREADY_ISSUED",
     "a handed-out coupon's worth does not change"
   );
+  // A shopper still holds an unused copy of free20 (it came back from the door refusal): the
+  // coupon may not be ended early or switched off under him; extending it is fine.
+  const free20Terms = {
+    code: free20.code,
+    title: free20.title,
+    kind: "percent",
+    percentOff: 20,
+    maxDiscountIqd: 6000,
+  };
+  const editFree20 = (body) =>
+    owner.request(`/platform/market/coupons/${free20.id}`, {
+      method: "PUT",
+      body: { ...window, ...free20Terms, ...body },
+    });
+  const endedEarly = await editFree20({ endsAt: new Date(Date.now() + DAY).toISOString() });
+  assert.equal(
+    endedEarly.payload.error?.code,
+    "COUPON_HELD_BY_SHOPPERS",
+    `a coupon shoppers hold is not ended early — ${JSON.stringify(endedEarly.payload)}`
+  );
+  assert.equal(
+    (await editFree20({ isActive: false })).payload.error?.code,
+    "COUPON_HELD_BY_SHOPPERS",
+    "…nor switched off"
+  );
+  const extended = await editFree20({ endsAt: new Date(Date.now() + 60 * DAY).toISOString() });
+  assert.equal(extended.status, 200, JSON.stringify(extended.payload));
+  // Every change the owner made to his coupons is in the platform audit log.
+  const couponAudit = await prisma.platformAuditEvent.findMany({
+    where: { entityType: "platform_coupon", entityId: { in: [free20.id, onlyB.id] } },
+    select: { action: true, entityId: true, actorKind: true },
+  });
+  const auditedAs = (id, action) =>
+    couponAudit.some((row) => row.entityId === id && row.action === action);
+  assert.ok(auditedAs(free20.id, "platform_coupon_created"), "creating is audited");
+  assert.ok(auditedAs(free20.id, "platform_coupon_updated"), "…editing");
+  assert.ok(auditedAs(onlyB.id, "platform_coupon_stores_changed"), "…and its stores");
   summary.report = true;
 
   console.log(JSON.stringify({ suite: "market-rewards", ok: true, summary }, null, 2));
