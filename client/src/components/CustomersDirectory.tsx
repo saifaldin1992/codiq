@@ -1,9 +1,6 @@
 /**
- * codiq menus pass A — store customers directory, shared by the merchant
- * dashboard and the staff dashboard (permission customers.view is enforced by
- * the server on every request). Segments are the owner-approved definitions:
- * الجدد = سجّلوا خلال ٣٠ يوماً، النشطون = لديهم طلب واحد فأكثر،
- * المحتملون = سجّلوا ولم يطلبوا بعد.
+ * codiq menus pass A — store customers (merchant and staff; the server enforces customers.view).
+ * Segments: الجدد = سجّلوا خلال ٣٠ يوماً، النشطون = لديهم طلب، المحتملون = لم يطلبوا بعد.
  */
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -17,6 +14,9 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLatestOnly } from "@/hooks/useLatestRequest";
+
+type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
 
 type CustomerRow = {
   id: string;
@@ -62,6 +62,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  const latest = useLatestOnly();
   const load = useCallback(
     async (cursor?: string) => {
       if (!storeSlug) return;
@@ -71,9 +72,8 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         if (segment) params.set("segment", segment);
         if (appliedSearch.trim()) params.set("q", appliedSearch.trim());
         if (cursor) params.set("cursor", cursor);
-        const result = await api<{ customers: CustomerRow[]; nextCursor: string | null }>(
-          `/api/merchant/stores/${encodeURIComponent(storeSlug)}/customers?${params.toString()}`
-        );
+        const path = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/customers`;
+        const result = await latest(api<CustomerPage>(`${path}?${params.toString()}`));
         setCustomers((current) =>
           cursor ? [...(current ?? []), ...result.customers] : result.customers
         );
@@ -86,7 +86,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         setLoadingMore(false);
       }
     },
-    [storeSlug, segment, appliedSearch]
+    [latest, storeSlug, segment, appliedSearch]
   );
   useEffect(() => {
     void load();

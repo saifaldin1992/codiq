@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Banknote, CircleAlert, LoaderCircle, RefreshCw, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { Input } from "@/components/ui/input";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
@@ -52,9 +53,8 @@ type SettlementPreview = {
 };
 
 /**
- * Audit 17-ب: what the platform owes — the same formula as the merchant's wallet
- * (`netPayout` in merchant-wallet.service.ts). The four cards alone invited
- * «sales + delivery − commission», which overstates it by the redeemed points.
+ * Audit 17-ب: what the platform owes — the merchant wallet's `netPayout` formula. The four
+ * cards alone invited «sales + delivery − commission», overstating it by redeemed points.
  */
 const netDue = (totals: Totals) =>
   totals.subtotalIqd + totals.deliveryFeeIqd - totals.loyaltyDiscountIqd - totals.commissionIqd;
@@ -96,8 +96,7 @@ function TotalsCards({ totals }: { totals: Totals }) {
 }
 
 export function FinanceCenter() {
-  // Review batch 7, ت-١: Baghdad's month and days — a UTC boundary dropped the first three
-  // hours of every Baghdad day from the report.
+  // Review batch 7, ت-١: Baghdad's days — a UTC boundary dropped each one's first 3 hours.
   const { from, setFrom, to, setTo } = useMonthToDate();
   const [report, setReport] = useState<Report | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -114,10 +113,11 @@ export function FinanceCenter() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [adjustOrderId, setAdjustOrderId] = useState("");
 
+  const latest = useLatestOnly();
   const load = useCallback(async () => {
     try {
-      const result = await api<Report>(
-        `/api/platform/finance/report?from=${dayStartIso(from)}&to=${dayEndIso(to)}`
+      const result = await latest(
+        api<Report>(`/api/platform/finance/report?from=${dayStartIso(from)}&to=${dayEndIso(to)}`)
       );
       setReport(result);
       setFailure(null);
@@ -125,7 +125,7 @@ export function FinanceCenter() {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
       setReport(null);
     }
-  }, [from, to]);
+  }, [latest, from, to]);
   useEffect(() => {
     void load();
   }, [load]);
