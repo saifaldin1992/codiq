@@ -89,7 +89,7 @@
       "index": "settlements_merchant_created_idx"
     },
     {
-      "key": "services/loyalty.service.ts#loyaltyStatement",
+      "key": "services/loyalty-statement.ts#loyaltyStatement",
       "model": "LoyaltyEntry",
       "column": "created_at",
       "index": "loyalty_entries_customer_idx"

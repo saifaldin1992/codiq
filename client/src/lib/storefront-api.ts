@@ -528,17 +528,12 @@ export const storefrontApi = {
     storefrontRequest<void>(path(slug, "reviews", reviewId), { method: "DELETE" }),
   // CD-4 — public. `minOrdersTogether` travels with the list so the screen can
   // state the rule rather than leaving a shopper to wonder why it is empty.
-  // CD-5 — his own points. `balanceValueIqd` travels too: «300 نقطة» means
-  // nothing to a shopper until it is «3000 دينار».
-  //
-  // LOY-1 — and `lots` travels with it, oldest first, because that figure is no
-  // longer `balance × pointValueIqd`. Each lot keeps the rate it was earned at,
-  // so pricing a redemption means walking the queue rather than multiplying; the
-  // screen does the same walk the server does and therefore shows him the money
-  // he will actually get, not an estimate of it.
-  // 20-2: `entries` is a keyset PAGE, so `cursor` travels here exactly as it
-  // does on `orders`. The balance, the rate and the lots are computed over the
-  // whole ledger and are the same on every page — only the log is paged.
+  // CD-5 — his own points, with `balanceValueIqd`: «300 نقطة» means nothing until it is «3000
+  // دينار». LOY-1 — `lots` travels too, oldest first: each lot keeps its own rate, so the screen
+  // walks the queue the server walks and shows the money he will actually get.
+  // LOY-2 — spendable now vs. held until each order's return window closes.
+  // 20-2: `entries` is a keyset PAGE (`cursor` as on `orders`); the balance, rate and lots are
+  // computed over the whole ledger and are the same on every page.
   loyalty: (slug: string, cursor?: string | null) =>
     storefrontRequest<{
       enabled: boolean;
@@ -547,6 +542,11 @@ export const storefrontApi = {
       balance: number;
       balanceValueIqd: number;
       lots: { points: number; pointValueIqd: number; earnedAt: string }[];
+      spendable: number;
+      pending: number;
+      pendingReleaseAt: string | null;
+      holdDays: number;
+      spendableLots: { points: number; pointValueIqd: number; earnedAt: string }[];
       entries: {
         id: string;
         kind: string;

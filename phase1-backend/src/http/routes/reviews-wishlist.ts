@@ -45,11 +45,8 @@ import {
   removeFromWishlist,
 } from "../../services/wishlist.service.js";
 import { boughtTogether, relatedByCategory } from "../../services/recommendation.service.js";
-import {
-  loyaltySettings,
-  loyaltyStatement,
-  updateLoyaltySettings,
-} from "../../services/loyalty.service.js";
+import { loyaltySettings, updateLoyaltySettings } from "../../services/loyalty.service.js";
+import { loyaltyStatement } from "../../services/loyalty-statement.js";
 import { prisma } from "../../db/prisma.js";
 
 export function registerReviewAndWishlistRoutes(app: Express) {
@@ -88,14 +85,12 @@ export function registerReviewAndWishlistRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       cachePublicStorefront(response);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await boughtTogether(store.id, request.params.productId, {
-            limit: Number(request.query.limit) || undefined,
-          })),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await boughtTogether(store.id, request.params.productId, {
+          limit: Number(request.query.limit) || undefined,
+        })),
+      });
     })
   );
   // ق-200: same-category siblings — «عناصر قد تعجبك», a separate rail that
@@ -105,14 +100,12 @@ export function registerReviewAndWishlistRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       cachePublicStorefront(response);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await relatedByCategory(store.id, request.params.productId, {
-            limit: Number(request.query.limit) || undefined,
-          })),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await relatedByCategory(store.id, request.params.productId, {
+          limit: Number(request.query.limit) || undefined,
+        })),
+      });
     })
   );
   // ق-200: the front page's «آراء العملاء» — store-wide, shopper-visible rows only.
@@ -121,12 +114,10 @@ export function registerReviewAndWishlistRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       cachePublicStorefront(response);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await publicStoreReviews(store.id, request.query.limit)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await publicStoreReviews(store.id, request.query.limit)),
+      });
     })
   );
 
@@ -142,11 +133,9 @@ export function registerReviewAndWishlistRoutes(app: Express) {
       // merchant's queue has to be read through.
       await limitStorefrontWrite(request, "review_write", `customer:${customer.id}`, 30);
       const input = parseOrThrow(reviewUpsertSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          review: await upsertProductReview(store.id, customer.id, request.params.productId, input),
-        });
+      response.status(200).json({
+        review: await upsertProductReview(store.id, customer.id, request.params.productId, input),
+      });
     })
   );
 
@@ -167,12 +156,10 @@ export function registerReviewAndWishlistRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store, customer } = await requireStorefrontCustomer(request);
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await loyaltyStatement(store.id, customer.id, limit, cursor)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await loyaltyStatement(store.id, customer.id, limit, cursor)),
+      });
     })
   );
 
@@ -203,12 +190,10 @@ export function registerReviewAndWishlistRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store, customer } = await requireStorefrontCustomer(request);
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listWishlist(store.id, customer.id, limit, cursor)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listWishlist(store.id, customer.id, limit, cursor)),
+      });
     })
   );
 
@@ -239,12 +224,10 @@ export function registerReviewAndWishlistRoutes(app: Express) {
     "/merchant/stores/:storeSlug/reviews",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "catalog.products.view");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listStoreReviews(store.id, request.query as Record<string, unknown>)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listStoreReviews(store.id, request.query as Record<string, unknown>)),
+      });
     })
   );
 
@@ -254,11 +237,9 @@ export function registerReviewAndWishlistRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "catalog.products.update");
       const decision = parseOrThrow(reviewHiddenSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          review: await setReviewHidden(store.id, actor, request.params.reviewId, decision),
-        });
+      response.status(200).json({
+        review: await setReviewHidden(store.id, actor, request.params.reviewId, decision),
+      });
     })
   );
 }

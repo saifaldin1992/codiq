@@ -46,6 +46,11 @@ const { pointsForSubtotal, LOYALTY_EARN_PER_1000_MAX, LOYALTY_POINT_VALUE_MAX } 
   "../src/services/loyalty.service.ts"
 );
 const { merchantWallet } = await import("../src/services/merchant-wallet.service.ts");
+// LOY-2 holds fresh points for the return window. Section 4 proves the hold on the real 15 days;
+// everything after it spends points minutes old, so the suite then runs with no hold rather than
+// waiting two weeks.
+const { loyaltyHoldHooks } = await import("../src/services/loyalty-hold.ts");
+
 
 // The award is an EXACT integer floor, not a binary fraction. `(570 / 1000) * 100`
 // is 56.99999999999999 and used to floor to 56. Swept against BigInt arithmetic
@@ -394,6 +399,37 @@ try {
     statement.payload.balanceValueIqd,
     3000,
     "CD-5: stated in money too — «300 نقطة» means nothing until it is «3000 دينار»"
+  );
+  // LOY-2: those 300 points come from an order that can still be returned.
+  assert.equal(loyaltyHoldHooks.holdDays, 15, "LOY-2: the hold is the return window");
+  assert.deepEqual(
+    {
+      spendable: statement.payload.spendable,
+      pending: statement.payload.pending,
+      holdDays: statement.payload.holdDays,
+    },
+    { spendable: 0, pending: 300, holdDays: 15 },
+    "LOY-2: points from an order still inside its return window are held, not spendable"
+  );
+  assert.ok(statement.payload.pendingReleaseAt, "LOY-2: …and the statement says when");
+  const held = await buy({ loyaltyPoints: 100, expect: 422 });
+  assert.equal(
+    held.payload.error.code,
+    "INSUFFICIENT_LOYALTY_POINTS",
+    "LOY-2: buy, spend the points, return the order — refused at the till"
+  );
+  assert.equal(held.payload.error.pending, 300);
+  // A refused checkout leaves its line in the cart; this probe is not one of the purchases the
+  // sections below count, so it takes its line back out.
+  await prisma.cartItem.deleteMany({
+    where: { storeId: store.id, cart: { customerId: customer.id } },
+  });
+  loyaltyHoldHooks.holdDays = 0;
+  const released = await request(`/store/${store.slug}/account/loyalty`, { token: shopper });
+  assert.deepEqual(
+    { spendable: released.payload.spendable, pending: released.payload.pending },
+    { spendable: 300, pending: 0 },
+    "LOY-2: once the window has passed they are his to spend"
   );
 
   // ============================================================

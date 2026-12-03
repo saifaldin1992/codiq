@@ -31,18 +31,17 @@
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import {
-  encodeListCursor,
-  keysetWhere,
-  pageOf,
-  parseListLimit,
-  readListCursor,
-} from "./list-page.js";
+import { spendableHolding } from "./loyalty-hold.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
 /** How each kind moves a balance. The single source of the sign. */
-const SIGN: Record<string, number> = { earned: 1, refunded_spend: 1, spent: -1, reversed_earn: -1 };
+export const SIGN: Record<string, number> = {
+  earned: 1,
+  refunded_spend: 1,
+  spent: -1,
+  reversed_earn: -1,
+};
 
 /**
  * Programme bounds, owned here and imported by the HTTP schema. They mirror
@@ -99,7 +98,11 @@ export async function loyaltySettings(tx: DbClient, storeId: string): Promise<Lo
   };
 }
 
-async function loyaltyBalance(tx: DbClient, storeId: string, customerId: string): Promise<number> {
+export async function loyaltyBalance(
+  tx: DbClient,
+  storeId: string,
+  customerId: string
+): Promise<number> {
   const groups = await tx.loyaltyEntry.groupBy({
     by: ["kind"],
     where: { storeId, customerId },
@@ -116,7 +119,7 @@ async function loyaltyBalance(tx: DbClient, storeId: string, customerId: string)
  *
  * `points` is what is LEFT of the lot, not what it started as.
  */
-interface LoyaltyLot {
+export interface LoyaltyLot {
   earnEntryId: string;
   orderId: string;
   pointValueIqd: number;
@@ -282,7 +285,7 @@ function foldLoyaltyLots(
 }
 
 /** What the shopper is holding, lot by lot, oldest first. */
-async function loyaltyHolding(
+export async function loyaltyHolding(
   tx: DbClient,
   storeId: string,
   customerId: string,
@@ -464,12 +467,19 @@ export async function previewLoyaltyRedemption(
   if (!settings.enabled)
     throw new HttpError(422, "LOYALTY_DISABLED", "برنامج النقاط غير مفعّل في هذا المتجر.");
 
-  const holding = await loyaltyHolding(tx, input.storeId, input.customerId, settings);
-  if (requested > holding.points) {
+  // LOY-2: only the points no return can still take back.
+  const holding = spendableHolding(
+    await loyaltyHolding(tx, input.storeId, input.customerId, settings)
+  );
+  if (requested > holding.spendable) {
+    const held = holding.pending
+      ? ` و${holding.pending} نقطة قيد التأكيد حتى تنتهي مهلة الإرجاع.`
+      : "";
     throw new HttpError(
       422,
       "INSUFFICIENT_LOYALTY_POINTS",
-      `رصيدك ${holding.points} نقطة، ولا يكفي لصرف ${requested}.`
+      `المتاح لك للصرف ${holding.spendable} نقطة، ولا يكفي لصرف ${requested}.${held}`,
+      { spendable: holding.spendable, pending: holding.pending }
     );
   }
 
@@ -513,78 +523,6 @@ export async function commitLoyaltyRedemption(
       valueIqd: input.redemption.discountIqd,
     },
   });
-}
-
-/** The cursor's list kind. One per list, so a cursor cannot cross lists. */
-const LOYALTY_ENTRIES_KIND = "storefront.account.loyalty";
-
-/**
- * The shopper's own statement: his balance and where it came from.
- * D-18: `entries` was a fixed 50 rows with no page 2, so a shopper who has been
- * earning points for a year could not see where the older ones came from —
- * which is the only question this statement answers.
- */
-export async function loyaltyStatement(
-  storeId: string,
-  customerId: string,
-  rawLimit?: unknown,
-  rawCursor?: unknown
-) {
-  const limit = parseListLimit(rawLimit, 100, 50);
-  const cursor = await readListCursor(LOYALTY_ENTRIES_KIND, rawCursor);
-  const settings = await loyaltySettings(prisma, storeId);
-  const [balance, holding, entries] = await Promise.all([
-    loyaltyBalance(prisma, storeId, customerId),
-    loyaltyHolding(prisma, storeId, customerId, settings),
-    prisma.loyaltyEntry.findMany({
-      where: { storeId, customerId, ...keysetWhere("createdAt", "desc", cursor) },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      select: {
-        id: true,
-        kind: true,
-        points: true,
-        valueIqd: true,
-        pointValueIqd: true,
-        createdAt: true,
-        order: { select: { id: true, orderNumber: true } },
-      },
-    }),
-  ]);
-  return {
-    enabled: settings.enabled,
-    pointValueIqd: settings.pointValueIqd,
-    earnPer1000: settings.earnPer1000,
-    // Two computations of the same number: the signed sum of the log, and the
-    // fold that produces the lots. They are asserted equal in cd5 rather than
-    // trusted, because the day they disagree the shopper is being shown a lie
-    // and only one of them can be the reason.
-    balance,
-    // LOY-1: EXACT, not an estimate. Every remaining point priced at the rate it
-    // was earned at, so this is the figure redemption will actually give him —
-    // it used to be `balance × today's rate`, which a rate cut made a promise
-    // the checkout would then break.
-    balanceValueIqd: holding.valueIqd,
-    // The lots themselves travel, oldest first, so a screen can price ANY
-    // redemption he is considering without asking the server to guess for him.
-    lots: holding.lots.map((lot) => ({
-      points: lot.points,
-      pointValueIqd: lot.pointValueIqd,
-      earnedAt: lot.earnedAt,
-    })),
-    ...(() => {
-      const { page, nextCursor } = pageOf(entries, limit, (last) =>
-        encodeListCursor(LOYALTY_ENTRIES_KIND, last.createdAt, last.id)
-      );
-      return {
-        entries: page.map((entry) => ({
-          ...entry,
-          signedPoints: (SIGN[entry.kind] ?? 0) * entry.points,
-        })),
-        nextCursor,
-      };
-    })(),
-  };
 }
 
 /**
