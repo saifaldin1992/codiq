@@ -12,6 +12,8 @@
  * he answers «هل حُلّت مشكلتك؟»: yes closes it, «ليس بعد» sends it back.
  */
 import { prisma } from "../../db/prisma.js";
+import type { PlatformActor } from "../../auth/platform-permissions.js";
+import { auditTicket } from "./ticket-audit.js";
 import {
   CARD_SELECT,
   TICKET_ATTACHMENTS_PER_SIDE,
@@ -366,33 +368,39 @@ export async function supportTicket(
   };
 }
 
+/** A reply from the store or the platform; a platform reply also names its owner or staff. */
 export async function supportReply(
   scope: { storeId: string } | { platform: true },
   actor: SupportActor,
   ticketId: string,
-  input: { body: string; resolve?: boolean }
+  input: { body: string; resolve?: boolean },
+  platformActor?: PlatformActor
 ) {
   const ticket = await ticketIn(scope, ticketId);
   if (ticket.status === "closed") throw new HttpError(409, "TICKET_CLOSED", "التذكرة مغلقة.");
   const now = new Date();
-  await prisma.$transaction([
-    prisma.supportTicketComment.create({
+  await prisma.$transaction(async (tx) => {
+    await tx.supportTicketComment.create({
       data: {
         ticketId: ticket.id,
         authorKind: actor.kind,
         authorId: actor.id,
         body: input.body.trim(),
       },
-    }),
-    prisma.supportTicket.update({
+    });
+    await tx.supportTicket.update({
       where: { id: ticket.id },
       data: {
         status: input.resolve ? "resolved" : "awaiting_customer",
         lastSupportAt: now,
         ...(input.resolve ? { resolvedAt: now } : {}),
       },
-    }),
-  ]);
+    });
+    if (platformActor)
+      await auditTicket(tx, platformActor, ticket, "support_ticket_replied", {
+        resolved: Boolean(input.resolve),
+      });
+  });
   return supportTicket(scope, ticket.id);
 }
 
@@ -417,23 +425,34 @@ export async function setTicketStatus(
 }
 
 /** The owner takes a ticket over, and only the owner closes without the shopper. */
-export async function escalateTicket(ticketId: string) {
+export async function escalateTicket(ticketId: string, platformActor: PlatformActor) {
   const ticket = await ticketIn({ platform: true }, ticketId);
   if (ticket.status === "closed") throw new HttpError(409, "TICKET_CLOSED", "التذكرة مغلقة.");
-  await prisma.supportTicket.update({
-    where: { id: ticket.id },
-    data: { escalatedAt: ticket.escalatedAt ?? new Date() },
-  });
+  if (!ticket.escalatedAt)
+    await prisma.$transaction(async (tx) => {
+      await tx.supportTicket.update({
+        where: { id: ticket.id },
+        data: { escalatedAt: new Date() },
+      });
+      await auditTicket(tx, platformActor, ticket, "support_ticket_escalated");
+    });
   return supportTicket({ platform: true }, ticket.id);
 }
 
-export async function closeTicket(ticketId: string) {
+export async function closeTicket(ticketId: string, platformActor: PlatformActor) {
   const ticket = await ticketIn({ platform: true }, ticketId);
-  if (ticket.status === "closed")
-    throw new HttpError(409, "TICKET_CLOSED", "التذكرة مغلقة مسبقاً.");
-  await prisma.supportTicket.update({
-    where: { id: ticket.id },
-    data: { status: "closed", closedAt: new Date() },
+  const alreadyClosed = () => new HttpError(409, "TICKET_CLOSED", "التذكرة مغلقة مسبقاً.");
+  if (ticket.status === "closed") throw alreadyClosed();
+  await prisma.$transaction(async (tx) => {
+    // The status test in the WHERE: a close racing another close writes one row, not two.
+    const closed = await tx.supportTicket.updateMany({
+      where: { id: ticket.id, status: { not: "closed" } },
+      data: { status: "closed", closedAt: new Date() },
+    });
+    if (closed.count !== 1) throw alreadyClosed();
+    await auditTicket(tx, platformActor, ticket, "support_ticket_closed", {
+      previousStatus: ticket.status,
+    });
   });
   return supportTicket({ platform: true }, ticket.id);
 }

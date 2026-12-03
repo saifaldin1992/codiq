@@ -50,6 +50,8 @@ const PLATFORM_AUDIT_ENTITY_TYPES = [
   "incident",
   // ق-251
   "setting",
+  // Marketplace M7b: the owner's actions on a shopper's support ticket.
+  "support_ticket",
 ] as const;
 type PlatformAuditEntityType = (typeof PLATFORM_AUDIT_ENTITY_TYPES)[number];
 
@@ -94,6 +96,10 @@ const PLATFORM_AUDIT_ACTIONS = [
   "incident_resolved",
   // ق-251
   "setting_changed",
+  // Marketplace M7b
+  "support_ticket_replied",
+  "support_ticket_escalated",
+  "support_ticket_closed",
 ] as const;
 type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];
 

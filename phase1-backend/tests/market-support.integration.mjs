@@ -523,6 +523,31 @@ try {
       .payload.ticket.status,
     "closed"
   );
+  // Every hand the owner puts on a ticket is in the platform audit log, with who did it.
+  const ticketAudit = await prisma.platformAuditEvent.findMany({
+    where: { entityType: "support_ticket", entityId: second.id },
+    orderBy: { createdAt: "asc" },
+  });
+  const audited = (action) => ticketAudit.filter((row) => row.action === action);
+  assert.equal(audited("support_ticket_escalated").length, 1, "the escalation is audited");
+  assert.equal(audited("support_ticket_replied").length, 1, "…the owner's reply");
+  assert.ok(
+    audited("support_ticket_closed").some((row) => row.actorKind === "platform_owner"),
+    "…and the close, with its actor"
+  );
+  assert.equal(
+    (await owner.request(`/platform/market/support-tickets/${second.id}/close`, { method: "POST" }))
+      .status,
+    409,
+    "a closed ticket is not closed twice"
+  );
+  assert.equal(
+    await prisma.platformAuditEvent.count({
+      where: { entityType: "support_ticket", entityId: second.id, action: "support_ticket_closed" },
+    }),
+    1,
+    "…nor audited twice"
+  );
   summary.owner = true;
 
   // ── 6. tabs ──────────────────────────────────────────────────────────────
