@@ -54,7 +54,11 @@ if (!/^https?:\/\//.test(BASE)) {
   console.error("[rehearsal] --base https://staging.<your-domain> is required");
   process.exit(2);
 }
-if (!BASE.includes("staging") && !args.includes("--i-know")) {
+// The HOST decides, not a substring of the URL: `https://codiqos.com/?staging` contains the
+// word and used to walk straight past this gate into production. A label of the host must
+// name staging (staging.<domain>, codiq-staging.<account>.workers.dev).
+const baseHost = new URL(BASE).hostname.toLowerCase();
+if (!baseHost.split(".").some((label) => label.includes("staging")) && !args.includes("--i-know")) {
   console.error(
     `[rehearsal] refusing to write rehearsal rows into what looks like PRODUCTION (${BASE}).\n` +
       `[rehearsal] the gate this exists for names staging; pass --i-know only if you mean it.`
