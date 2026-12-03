@@ -12,6 +12,7 @@ import {
   activePlanForMerchant,
   FEATURE_LABELS,
 } from "./plans.js";
+import { effectiveLimit } from "./platform-cap.js";
 
 function monthStartUtc(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -135,7 +136,7 @@ export async function assertWithinPlanLimit(
     await client.$queryRaw`SELECT id FROM merchants WHERE id = ${merchantId}::uuid FOR UPDATE`;
   }
   const plan = await activePlanForMerchant(client, merchantId);
-  const limit = plan.limits[feature];
+  const limit = await effectiveLimit(client, plan, feature);
   const usage = await merchantUsage(client, merchantId);
   if (usage[feature] + increment > limit) {
     throw new HttpError(

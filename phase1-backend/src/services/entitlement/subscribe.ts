@@ -12,6 +12,7 @@ import {
   FEATURE_LABELS,
 } from "./plans.js";
 import { merchantUsage } from "./usage.js";
+import { effectiveLimit } from "./platform-cap.js";
 
 /**
  * The plan auto-assigned to every new merchant; archiving it is refused (DEFAULT_PLAN_PROTECTED).
@@ -126,11 +127,13 @@ export async function merchantEntitlementsView(merchantId: string) {
       version: plan.version,
     },
     subscription: subscriptionSummary(row),
-    entitlements: PLAN_FEATURE_CODES.map((code) => ({
-      feature: code,
-      label: FEATURE_LABELS[code],
-      limit: plan.limits[code],
-      used: usage[code],
-    })),
+    entitlements: await Promise.all(
+      PLAN_FEATURE_CODES.map(async (code) => ({
+        feature: code,
+        label: FEATURE_LABELS[code],
+        limit: await effectiveLimit(prisma, plan, code),
+        used: usage[code],
+      }))
+    ),
   };
 }

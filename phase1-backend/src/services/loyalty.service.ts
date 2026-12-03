@@ -31,6 +31,7 @@
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { loyaltyAllowedAboveStore } from "./loyalty-allowed.js";
 import { spendableHolding } from "./loyalty-hold.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -88,11 +89,16 @@ interface LoyaltySettings {
 export async function loyaltySettings(tx: DbClient, storeId: string): Promise<LoyaltySettings> {
   const store = await tx.store.findUnique({
     where: { id: storeId },
-    select: { loyaltyEnabled: true, loyaltyEarnPer1000: true, loyaltyPointValueIqd: true },
+    select: {
+      merchantId: true,
+      loyaltyEnabled: true,
+      loyaltyEarnPer1000: true,
+      loyaltyPointValueIqd: true,
+    },
   });
   if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   return {
-    enabled: store.loyaltyEnabled,
+    enabled: store.loyaltyEnabled && (await loyaltyAllowedAboveStore(tx, store.merchantId)),
     earnPer1000: store.loyaltyEarnPer1000,
     pointValueIqd: store.loyaltyPointValueIqd,
   };

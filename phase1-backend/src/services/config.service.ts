@@ -290,8 +290,8 @@ async function planLevel(client: DbClient, merchantId: string): Promise<Map<stri
   for (const definition of SETTINGS) {
     if (!("planFeature" in definition) || !definition.planFeature) continue;
     const limit = plan.limits[definition.planFeature];
-    // A plan that names no limit (0) has no opinion — it is not «zero allowed».
-    if (Number.isInteger(limit) && limit > 0) values.set(definition.code, limit);
+    // As entitlement enforces it: 0 refuses the first one, so the screen says 0.
+    if (Number.isInteger(limit) && limit >= 0) values.set(definition.code, limit);
   }
   return values;
 }
