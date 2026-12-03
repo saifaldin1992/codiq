@@ -13,7 +13,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 2 | 333 | components، components/ui، contexts، lib، pages | — |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 133 | 36305 | components/ui، config، hooks، lib | client/src، dashboard، lib، market، pages |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 133 | 36347 | components/ui، config، hooks، lib | client/src، dashboard، lib، market، pages |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 15 | 1380 | hooks، lib | client/src، components، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 2 | 900 | — | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 13 | — | client/src |
@@ -52,7 +52,7 @@
 | `phase1-backend/src/services/availability` | حالة المتجر والخدمات والصيانة | 5 | 1072 | auth، db، services | services |
 | `phase1-backend/src/services/delivery` | التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية | 4 | 516 | auth، db، services | notifications، services |
 | `phase1-backend/src/services/entitlement` | الخطط وحدودها ونسخها، والاشتراكات | 6 | 1142 | auth، db، events، services، services/soft-delete | services، phase1-backend/tests |
-| `phase1-backend/src/services/finance` | دفتر القيود والتسويات والتقارير الماليّة | 3 | 695 | auth، db، events، services | modules/market-rewards، services |
+| `phase1-backend/src/services/finance` | دفتر القيود والتسويات والتقارير الماليّة | 3 | 704 | auth، db، events، services | modules/market-rewards، services |
 | `phase1-backend/src/services/orders` | تصفية تصدير الطلبات | 1 | 50 | auth، services | services |
 | `phase1-backend/src/services/password-reset` | استعادة كلمة المرور | 3 | 620 | auth، db، notifications، services | services |
 | `phase1-backend/src/services/search` | البحث العربيّ في القاعدة | 3 | 596 | phase1-backend/src، db | http، modules/market-catalog، modules/market-help، services، services/storefront |
@@ -89,8 +89,8 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4910 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 243 | 81172 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete | — |
-| `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 117 | 10225 | — | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 243 | 81195 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete | — |
+| `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 118 | 10233 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 426 | events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 1 | 193 | — | market، pages |
 | `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 13 | 1715 | — | — |

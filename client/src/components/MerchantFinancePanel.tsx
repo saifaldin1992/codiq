@@ -55,7 +55,12 @@ export function MerchantFinancePanel() {
   // Review batch 7, ت-١: Baghdad's month and days — a UTC boundary dropped the first three
   // hours of every Baghdad day from the report.
   const { from, setFrom, to, setTo } = useMonthToDate();
-  const [report, setReport] = useState<{ totals: Totals; entries: Entry[] } | null>(null);
+  const [report, setReport] = useState<{
+    totals: Totals;
+    entries: Entry[];
+    nextCursor?: string | null;
+  } | null>(null);
+  const [loadingEntries, setLoadingEntries] = useState(false);
   const [settlements, setSettlements] = useState<Settlement[] | null>(null);
   // 20-2: settlements were capped at 100 with no page 2, so a merchant in his
   // third year could not reach his first year's payouts — on the screen that
@@ -88,6 +93,33 @@ export function MerchantFinancePanel() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // The entries are a page of the period; older ones follow the cursor.
+  async function loadMoreEntries(cursor: string) {
+    setLoadingEntries(true);
+    try {
+      const range = `from=${dayStartIso(from)}&to=${dayEndIso(to)}`;
+      const response = await fetch(
+        `/api/merchant/finance/report?${range}&cursor=${encodeURIComponent(cursor)}`,
+        { credentials: "same-origin" }
+      );
+      const body = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل المزيد من القيود.");
+      setReport((current) =>
+        current
+          ? {
+              ...current,
+              entries: [...current.entries, ...body.entries],
+              nextCursor: body.nextCursor,
+            }
+          : body
+      );
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+    } finally {
+      setLoadingEntries(false);
+    }
+  }
 
   async function loadMoreSettlements(cursor: string) {
     setLoadingMore(true);
@@ -217,6 +249,17 @@ export function MerchantFinancePanel() {
                 );
               })}
             </div>
+            {report.nextCursor ? (
+              <button
+                type="button"
+                data-testid="merchant-finance-more"
+                disabled={loadingEntries}
+                onClick={() => void loadMoreEntries(report.nextCursor!)}
+                className="mt-3 rounded-xl px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)] hover:underline disabled:opacity-60"
+              >
+                {loadingEntries ? "جارٍ التحميل…" : "عرض قيود أقدم"}
+              </button>
+            ) : null}
           </div>
           <div className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
             <p className="mb-3 text-sm font-bold text-[#30435F]">التسويات المسجلة</p>

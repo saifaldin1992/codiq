@@ -83,6 +83,12 @@
       "index": "incidents_created_id_idx"
     },
     {
+      "key": "services/finance/reports.ts#merchantFinanceReport",
+      "model": "LedgerEntry",
+      "column": "created_at",
+      "index": "ledger_entries_store_created_idx"
+    },
+    {
       "key": "services/finance/reports.ts#merchantSettlements",
       "model": "Settlement",
       "column": "created_at",

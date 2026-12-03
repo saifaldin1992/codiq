@@ -183,10 +183,6 @@
         "reason": "BOUNDED — the platform's plan catalogue, created by the owner one plan at a time. The management grid compares them side by side, so all of them must be present."
       },
       {
-        "route": "GET /merchant/finance/report",
-        "reason": "AGGREGATE — the merchant's ledger totals over the requested period, computed in the database."
-      },
-      {
         "route": "GET /merchant/finance/wallet",
         "reason": "AGGREGATE — a balance folded from the append-only ledger, never a list of its entries."
       },

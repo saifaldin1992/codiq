@@ -81,14 +81,21 @@ function deliveryShareBps(totals: { subtotalIqd: number; deliveryFeeIqd: number 
   return Math.round((totals.deliveryFeeIqd * 10000) / totals.subtotalIqd);
 }
 
+/** The cursor's list kind for the report's entries page. */
+const FINANCE_ENTRIES_KIND = "finance.report.entries";
+
 export async function merchantFinanceReport(merchantId: string, query: Record<string, unknown>) {
   const { from, to } = parseReportRange(query);
   const where = { store: { merchantId }, createdAt: { gte: from, lte: to } };
-  const [entries, groups] = await Promise.all([
+  // The totals are exact over the whole period; the entries are a PAGE of it. They used to stop
+  // at the newest 200 with no way on, so a busy month showed its last days only.
+  const limit = parseListLimit(query.limit, 200, 200);
+  const cursor = await readListCursor(FINANCE_ENTRIES_KIND, query.cursor);
+  const [rows, groups] = await Promise.all([
     prisma.ledgerEntry.findMany({
-      where,
+      where: { ...where, ...keysetWhere("createdAt", "desc", cursor) },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: 200,
+      take: limit + 1,
       select: {
         id: true,
         storeId: true,
@@ -118,7 +125,10 @@ export async function merchantFinanceReport(merchantId: string, query: Record<st
       },
     }),
   ]);
-  return { period: { from, to }, totals: totalsFromGroups(groups), entries };
+  const { page: entries, nextCursor } = pageOf(rows, limit, (last) =>
+    encodeListCursor(FINANCE_ENTRIES_KIND, last.createdAt, last.id)
+  );
+  return { period: { from, to }, totals: totalsFromGroups(groups), entries, nextCursor };
 }
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */

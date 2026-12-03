@@ -395,6 +395,30 @@ try {
   );
   summary.settlementAmount = { previewed: 51000, staleRefused: 409, stored: 51000 };
 
+  // The finance report's entries are a PAGE with a way on: they used to stop at the newest 200,
+  // so a busy month showed its last days only. One entry a page walks every entry, once.
+  const reportRange = new URLSearchParams({
+    from: "2026-01-01T00:00:00Z",
+    to: new Date().toISOString(),
+  });
+  const firstPage = await call(`/merchant/finance/report?${reportRange}&limit=1`, { token });
+  assert.equal(firstPage.status, 200, JSON.stringify(firstPage.payload));
+  assert.equal(firstPage.payload.entries.length, 1);
+  assert.ok(firstPage.payload.nextCursor, "more entries than one page: a cursor to the next");
+  const seen = new Set(firstPage.payload.entries.map((entry) => entry.id));
+  let cursor = firstPage.payload.nextCursor;
+  while (cursor) {
+    const next = await call(
+      `/merchant/finance/report?${reportRange}&limit=1&cursor=${encodeURIComponent(cursor)}`,
+      { token }
+    );
+    for (const entry of next.payload.entries) seen.add(entry.id);
+    cursor = next.payload.nextCursor;
+  }
+  const ledgerCount = await prisma.ledgerEntry.count({ where: { store: { merchantId } } });
+  assert.equal(seen.size, ledgerCount, "every entry in the period, each once");
+  summary.financeEntriesPaged = seen.size;
+
   // ── 6. plan versions (phase 30) ───────────────────────────────────────────
   assert.equal((await activePlanForMerchant(prisma, merchantId)).limits.max_staff, 1);
   const raised = await call(`/platform/plans/${plan.id}`, {

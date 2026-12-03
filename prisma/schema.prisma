@@ -1460,7 +1460,7 @@ model LedgerEntry {
   commissionBps Int        @map("commission_bps")
   planCode      String     @map("plan_code") @db.Text
   note          String?    @db.Text
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   store         Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
   order         StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
