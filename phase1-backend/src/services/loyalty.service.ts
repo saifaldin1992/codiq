@@ -310,9 +310,9 @@ async function loyaltyHolding(
 /** Points awarded for a given commissionable subtotal, at the store's rate. */
 export function pointsForSubtotal(subtotalIqd: number, settings: LoyaltySettings): number {
   if (!settings.enabled || settings.earnPer1000 <= 0 || subtotalIqd <= 0) return 0;
-  // Floor: a shopper who spent 1,999 earns one thousand's worth, not two. Being
-  // generous by rounding up would make the number impossible to predict.
-  return Math.floor((subtotalIqd / 1000) * settings.earnPer1000);
+  // Floor (1,999 earns one thousand's worth), multiplying FIRST: dividing first made
+  // `(570 / 1000) * 100` 56.99999999999999, floored a point short.
+  return Math.floor((subtotalIqd * settings.earnPer1000) / 1000);
 }
 
 /**
