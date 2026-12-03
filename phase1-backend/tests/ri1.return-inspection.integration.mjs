@@ -738,6 +738,20 @@ try {
     summary.trashedVariant = true;
   }
 
+  // The service refuses a negative split itself, whoever calls it: 3 restocked and −1 written off
+  // «adds up» to 2 and would mint a unit. Refused before any row is read.
+  const { resolveReturnInspection } = await import("../src/services/return-inspection.service.ts");
+  await assert.rejects(
+    resolveReturnInspection(
+      storeA.id,
+      { kind: "merchant", id: storeA.merchantId },
+      "00000000-0000-4000-8000-000000000000",
+      { restockQty: 3, writeOffQty: -1 }
+    ),
+    (error) => error.status === 422 && error.code === "INVALID_INPUT"
+  );
+  summary.negativeSplitRefused = true;
+
   console.log(JSON.stringify({ suite: "ri1.return-inspection", summary }, null, 2));
 } finally {
   await sql.end();

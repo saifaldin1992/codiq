@@ -162,6 +162,10 @@ export async function resolveReturnInspection(
   body: { restockQty: number; writeOffQty: number; note?: string }
 ) {
   const { restockQty, writeOffQty } = body;
+  // The HTTP schema checks this too; the service repeats it so no other caller can hand it a
+  // negative split (3 restocked and −1 written off «adds up» to 2, and MINTS a unit of stock).
+  if (![restockQty, writeOffQty].every((qty) => Number.isInteger(qty) && qty >= 0))
+    throw new HttpError(422, "INVALID_INPUT", "الكميات أعداد صحيحة غير سالبة.");
   const note = typeof body.note === "string" && body.note.trim() ? body.note.trim() : null;
   if (note && note.length > RETURN_INSPECTION_NOTE_MAX) {
     throw new HttpError(

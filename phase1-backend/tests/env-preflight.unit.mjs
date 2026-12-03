@@ -48,6 +48,7 @@ const COMPLETE = {
   CODIQ_PAYMENTS_PROVIDER: "provider-x",
   CODIQ_PAYMENTS_WEBHOOK_SECRET: "a-webhook-signing-secret-of-48-characters-length",
   CODIQ_PARTNER_APP_SECRET: "a-partner-app-shared-secret-of-48-characters-ok",
+  PRODUCT_S3_ENDPOINT: "https://s3.example",
   PRODUCT_S3_REGION: "r",
   PRODUCT_S3_ACCESS_KEY_ID: "id",
   PRODUCT_S3_SECRET_ACCESS_KEY: "secret",
@@ -158,9 +159,13 @@ assert.equal(
   "…and it fails even in development, where absence is otherwise tolerated"
 );
 assert.ok(
-  storage.missing.includes("PRODUCT_S3_REGION") &&
+  storage.missing.includes("PRODUCT_S3_ENDPOINT") &&
     storage.missing.includes("PRODUCT_S3_SECRET_ACCESS_KEY"),
-  "every missing member is named"
+  "every missing member is named — the endpoint among them, since uploads cannot run without it"
+);
+assert.ok(
+  !storage.missing.includes("PRODUCT_S3_REGION"),
+  "the region defaults to us-east-1 and is not required"
 );
 summary.incompleteAlwaysFails =
   "a half-configured group fails in every environment, development included";
