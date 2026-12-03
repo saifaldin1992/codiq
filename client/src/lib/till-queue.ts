@@ -20,6 +20,8 @@
  *   ENQUEUE write is not — the caller must show the hard failure to the cashier.
  */
 
+import { idbDelete, idbGet, idbGetAll, idbPut, idbPutDurable, openTillDb } from "./till-idb";
+
 type QueueShortfall = { variantId: string; shortfallQty: number };
 type QueueResult = { orderNumber: string; replayed: boolean; shortfalls: QueueShortfall[] };
 type QueueLineLabel = { variantId: string; label: string };
@@ -38,6 +40,14 @@ export type QueueRecord = {
   totalIqd: number;
   changeDue: number;
   result: QueueResult | null;
+  /**
+   * WHO RANG IT — `"<kind>:<id>"` of the session signed in at the counter. The
+   * server credits a sale to the session that SENDS it, so a sale queued offline
+   * by one cashier and flushed after the next signed in was credited to the
+   * second — and the owner's price-deviation queue names the seller. A record is
+   * sent only under its own owner's session. Absent on older records: anyone's.
+   */
+  ownerKey?: string | null;
 };
 
 /** revoked/gone halt everything for the CURRENT device; session pauses until re-login. */
@@ -52,6 +62,8 @@ type QueueSnapshot = {
   flushing: boolean;
   offline: boolean;
   halt: QueueHalt;
+  /** Pending sales rung under ANOTHER user, waiting for them to sign in here. */
+  waitingForOthers: number;
 };
 
 type ConfirmOutcome =
@@ -66,79 +78,10 @@ type AttemptOutcome =
   | { kind: "network" }
   | { kind: "http"; status: number; code: string; message: string };
 
-const DB_VERSION = 1;
 const FETCH_TIMEOUT_MS = 4000;
 const CONFIRM_WAIT_MS = 4200;
 const BACKOFF_MS = [5000, 10000, 30000, 60000];
 const CONFIRMED_KEPT = 50;
-
-// ------------------------------------------------------------------ IndexedDB
-// Hand-rolled wrapper: the repo carries no idb/dexie/localforage and a
-// one-route queue does not earn the dependency.
-
-function requestPromise<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("idb request failed"));
-  });
-}
-
-function openTillDb(slug: string): Promise<IDBDatabase> {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    if (typeof indexedDB === "undefined") {
-      reject(new Error("indexedDB unavailable"));
-      return;
-    }
-    const open = indexedDB.open(`codiq-till:${slug}`, DB_VERSION);
-    open.onupgradeneeded = () => {
-      const db = open.result;
-      if (!db.objectStoreNames.contains("queue"))
-        db.createObjectStore("queue", { keyPath: "ticketId" });
-      if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
-    };
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error ?? new Error("idb open failed"));
-    open.onblocked = () => reject(new Error("idb open blocked"));
-  });
-}
-
-function idbPut(db: IDBDatabase, store: string, value: unknown, key?: string): Promise<void> {
-  const tx = db.transaction(store, "readwrite");
-  const request =
-    key === undefined ? tx.objectStore(store).put(value) : tx.objectStore(store).put(value, key);
-  return requestPromise(request).then(() => undefined);
-}
-
-/**
- * MONEY writes resolve at transaction COMMIT, not request success: IndexedDB
- * can still abort after onsuccess (quota or I/O surfacing at commit), and a
- * sale reported saved on a write that never hit disk dies silently on the
- * next reload — the exact failure the hard red banner exists for. The kv
- * conveniences keep the cheaper request idiom.
- */
-function idbPutDurable(db: IDBDatabase, store: string, value: unknown): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(store, "readwrite");
-    tx.objectStore(store).put(value);
-    tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(tx.error ?? new Error("idb tx aborted"));
-    tx.onerror = () => reject(tx.error ?? new Error("idb tx failed"));
-  });
-}
-
-function idbGet(db: IDBDatabase, store: string, key: string): Promise<unknown> {
-  return requestPromise(db.transaction(store, "readonly").objectStore(store).get(key));
-}
-
-function idbGetAll(db: IDBDatabase, store: string): Promise<unknown[]> {
-  return requestPromise(db.transaction(store, "readonly").objectStore(store).getAll());
-}
-
-function idbDelete(db: IDBDatabase, store: string, key: string): Promise<void> {
-  return requestPromise(db.transaction(store, "readwrite").objectStore(store).delete(key)).then(
-    () => undefined
-  );
-}
 
 // -------------------------------------------------------------- classification
 
@@ -191,6 +134,8 @@ class TillQueue {
   private offline = false;
   private halt: QueueHalt = null;
   private activeDeviceId: string | null = null;
+  /** The signed-in user (`"<kind>:<id>"`); null until the till has learned it. */
+  private activeOwner: string | null = null;
   private backoffStep = 0;
   private timer: number | null = null;
   private snapshot: QueueSnapshot;
@@ -206,6 +151,7 @@ class TillQueue {
       flushing: false,
       offline: false,
       halt: null,
+      waitingForOthers: 0,
     };
     if (typeof window !== "undefined") {
       window.addEventListener("online", () => {
@@ -250,6 +196,24 @@ class TillQueue {
   }
 
   /** Clears a revoked/gone halt after the cashier re-pairs («تحديث الأجهزة»). */
+  /** The signed-in user; a change re-runs the flush for that user's own sales. */
+  setActiveOwner(ownerKey: string | null): void {
+    if (this.activeOwner === ownerKey) return;
+    this.activeOwner = ownerKey;
+    this.emit();
+    this.triggerFlush();
+  }
+
+  /** Stamped on every record rung from now on. */
+  activeOwnerKey(): string | null {
+    return this.activeOwner;
+  }
+
+  /** A record goes out only under the session that rang it (legacy records: anyone's). */
+  private sendable(record: QueueRecord): boolean {
+    return !record.ownerKey || record.ownerKey === this.activeOwner;
+  }
+
   resetHalt(): void {
     if (this.halt === null) return;
     this.halt = null;
@@ -266,7 +230,8 @@ class TillQueue {
   async confirmEnqueue(record: QueueRecord): Promise<ConfirmOutcome> {
     await this.init();
     const otherPending = this.records.filter(
-      (entry) => entry.ticketId !== record.ticketId && entry.state === "pending"
+      (entry) =>
+        entry.ticketId !== record.ticketId && entry.state === "pending" && this.sendable(entry)
     ).length;
     const saved = await this.enqueue(record);
     if (!saved) return { kind: "unsaved" };
@@ -391,20 +356,30 @@ class TillQueue {
     }
   }
 
-  async saveDevice<D>(device: D): Promise<void> {
+  /** The last signed-in user, so an OFFLINE reboot still knows whose sales it holds. */
+  async saveOwner(ownerKey: string): Promise<void> {
+    await this.saveDevice(ownerKey, "owner");
+  }
+
+  async loadOwner(): Promise<string | null> {
+    const value = await this.loadDevice<unknown>("owner");
+    return typeof value === "string" ? value : null;
+  }
+
+  async saveDevice<D>(device: D, key = "device"): Promise<void> {
     try {
       await this.init();
-      if (this.db) await idbPut(this.db, "kv", device, "device");
+      if (this.db) await idbPut(this.db, "kv", device, key);
     } catch {
       /* convenience — pairing stays online-only on first boot */
     }
   }
 
-  async loadDevice<D>(): Promise<D | null> {
+  async loadDevice<D>(key = "device"): Promise<D | null> {
     try {
       await this.init();
       if (!this.db) return null;
-      const value = (await idbGet(this.db, "kv", "device")) as D | undefined;
+      const value = (await idbGet(this.db, "kv", key)) as D | undefined;
       return value ?? null;
     } catch {
       return null;
@@ -653,7 +628,7 @@ class TillQueue {
 
   private nextPending(): QueueRecord | null {
     for (const record of this.records) {
-      if (record.state === "pending") return record;
+      if (record.state === "pending" && this.sendable(record)) return record;
     }
     return null;
   }
@@ -666,7 +641,9 @@ class TillQueue {
     let pending = 0;
     let failed = 0;
     let confirmed = 0;
+    let waitingForOthers = 0;
     for (const record of this.records) {
+      if (record.state === "pending" && !this.sendable(record)) waitingForOthers += 1;
       if (record.state === "pending") pending += 1;
       else if (record.state === "failed") failed += 1;
       else confirmed += 1;
@@ -679,6 +656,7 @@ class TillQueue {
       flushing: this.flushing,
       offline: this.offline,
       halt: this.halt,
+      waitingForOthers,
     };
     for (const listener of this.listeners.slice()) listener();
   }

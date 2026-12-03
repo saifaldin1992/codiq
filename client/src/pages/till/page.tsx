@@ -58,6 +58,9 @@ import {
   timeFormat,
   piecesPhrase,
   failureHint,
+  adoptSeller,
+  OthersWaitingBanner,
+  type DevicesReply,
 } from "./shared";
 
 export default function TillPage() {
@@ -92,15 +95,10 @@ export default function TillPage() {
   const ticketRef = useRef<string | null>(null);
   const scanRef = useRef<HTMLInputElement>(null);
 
-  // ق-142: the scan box takes focus back on the NEXT FRAME, and a frame is long
-  // enough for a modal to open inside it. A cashier who rings an item and
-  // reaches for F2 in the same breath opens the payment panel — and then this
-  // focus, scheduled by addLine BEFORE that panel existed, pulls him back to the
-  // catalog filter. His first digits go into the search box, `payment.received`
-  // never moves, and «تم — سجّل البيعة» sits disabled with nothing on screen
-  // saying why. The frame may only land while the scan box is still the screen
-  // he is on; whoever opened a panel over it owns focus until it closes, and
-  // every close path calls focusScan again.
+  // ق-142: the scan box takes focus back on the NEXT FRAME — long enough for F2 to open the
+  // payment panel, whose first digits this focus would then steal into the search box. The
+  // frame lands only while the scan box is still the screen; a panel owns focus until it
+  // closes, and every close path calls focusScan again.
   const modalOwnsFocusRef = useRef(false);
   const focusScan = useCallback(() => {
     requestAnimationFrame(() => {
@@ -121,10 +119,8 @@ export default function TillPage() {
     snapshotRef.current = catalogFromSnapshot;
   }, [catalogFromSnapshot]);
 
-  // A LAYOUT effect, not a passive one, and that is the whole point: a
-  // requestAnimationFrame callback runs BEFORE the browser paints and a passive
-  // effect runs after it, so a passive update would tell the pending frame the
-  // truth one frame too late — which is exactly the frame that does the damage.
+  // A LAYOUT effect: a rAF callback runs BEFORE paint and a passive effect after it, so a
+  // passive update would reach the pending frame one frame too late — the damaging one.
   useLayoutEffect(() => {
     modalOwnsFocusRef.current = Boolean(payment || done || revoked || choosing || queueOpen);
   });
@@ -171,7 +167,8 @@ export default function TillPage() {
     setDevicesError(null);
     setDevices(null);
     try {
-      const data = await api<{ devices: PosDevice[] }>(`${base}/pos/devices`);
+      const data = await api<DevicesReply>(`${base}/pos/devices`);
+      adoptSeller(queue, data.seller);
       const active = data.devices.filter((entry) => !entry.revokedAt);
       setDevices(active);
       if (active.length === 1) {
@@ -198,6 +195,7 @@ export default function TillPage() {
     } catch (error) {
       // Offline boot: the device OBJECT cached after the first successful load
       // restores a sellable till; pairing itself stays online-only.
+      queue.setActiveOwner(await queue.loadOwner());
       const cached = await queue.loadDevice<PosDevice>();
       if (cached) {
         setDevices([cached]);
@@ -491,6 +489,7 @@ export default function TillPage() {
         totalIqd: total,
         changeDue: Math.max(0, parseIqd(payment.received) - total),
         result: null,
+        ownerKey: queue.activeOwnerKey(),
       };
       const outcome = await queue.confirmEnqueue(record);
       if (outcome.kind === "unsaved") {
@@ -772,6 +771,7 @@ export default function TillPage() {
 
       {/* Session-family refusals PAUSE the queue — re-login drains it. Never a
           dead-letter: the sales behind this banner are real money. */}
+      <OthersWaitingBanner count={queueState.waitingForOthers} />
       {queueState.halt === "session" && (
         <div
           data-testid="till-queue-session"

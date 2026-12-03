@@ -7,7 +7,7 @@
 // function and fails on the first byte of difference, so the offline answer and
 // the online answer fold «قميص» the same way. Never write a second normalizer.
 import { normalizeArabicV1 } from "@shared/search/arabic-normalize";
-import type { QueueRecord } from "@/lib/till-queue";
+import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
 
 export type PosDevice = {
   id: string;
@@ -17,6 +17,9 @@ export type PosDevice = {
   lastSeenAt: string | null;
   createdAt: string;
 };
+
+/** GET …/pos/devices — the devices, and who this session is (`seller`). */
+export type DevicesReply = { devices: PosDevice[]; seller?: { kind: string; id: string } };
 
 export type CatalogVariant = {
   id: string;
@@ -176,4 +179,31 @@ export function failureHint(record: QueueRecord): string {
   if (record.lastError?.code === "VARIANT_NOT_FOUND")
     return "صنف محذوف من الكتالوج — أعد المنتج من سلة المحذوفات ثم أعد المحاولة.";
   return record.lastError?.message ?? "تعذر إتمام العملية.";
+}
+
+/**
+ * Whoever is signed in owns the sales rung from now on, and only their own
+ * queued sales are sent under this session (till-queue `ownerKey`).
+ */
+export function adoptSeller(
+  queue: ReturnType<typeof getTillQueue>,
+  seller: { kind: string; id: string } | undefined
+) {
+  if (!seller) return;
+  const ownerKey = `${seller.kind}:${seller.id}`;
+  queue.setActiveOwner(ownerKey);
+  void queue.saveOwner(ownerKey);
+}
+
+/** Sales another user rang on this device wait for that user, and the cashier is told so. */
+export function OthersWaitingBanner({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <div
+      data-testid="till-queue-others"
+      className="border-b border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-2.5 text-center text-sm font-bold text-[var(--codiq-text-secondary)]"
+    >
+      يحفظ هذا الجهاز {salesPhrase(count)} سجّلها مستخدم آخر — تُرسَل باسمه حين يسجّل دخوله هنا.
+    </div>
+  );
 }

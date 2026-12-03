@@ -64,9 +64,11 @@ export function registerPosRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const actor = await requireStoreActor(request, "pos.sell");
       await assertCapabilityAvailable("pos.devices", actor.store);
-      response
-        .status(200)
-        .json({ storeSlug: actor.store.slug, ...(await listPosDevices(actor.store.id)) });
+      // `seller` is who this session is: the till stamps it on every sale it
+      // queues and sends a queued sale only under the session that rang it.
+      const seller = { kind: actor.actor.kind, id: actor.actor.id };
+      const devices = await listPosDevices(actor.store.id);
+      response.status(200).json({ storeSlug: actor.store.slug, seller, ...devices });
     })
   );
 
