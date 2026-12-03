@@ -422,7 +422,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // lower the isolation level. No coupon sent → this line is a no-op and
             // the transaction is byte-identical to 20A.
             const coupon = couponCodeNormalized
-              ? await lockCouponForCheckout(tx, storeId, customerId, couponCodeNormalized)
+              ? await lockCouponForCheckout(tx, storeId, customerId, couponCodeNormalized, address)
               : null;
             // Phase 20A: stock, price, and the FOR UPDATE lock live on the variant. The
             // JOIN locks the variant AND its parent product together (FOR UPDATE OF v, p)

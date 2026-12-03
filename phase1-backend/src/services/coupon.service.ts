@@ -1,18 +1,14 @@
 /**
- * codiq phase 20B-1 — coupons engine (D-08).
+ * codiq phase 20B-1 — coupons engine (D-08). Merchant management
+ * (settings.manage, §8.5) + checkout helpers. The ONLY authority on whether a
+ * coupon applies is the checkout transaction: `lockCouponForCheckout` locks the
+ * coupon FOR UPDATE, and the caller MUST invoke it BEFORE the ordered variant
+ * locks (coupon -> variants: no deadlock, a deterministic usage count). The
+ * public preview endpoint is advisory only.
  *
- * Merchant management (settings.manage, decision §8.5) + the checkout-side
- * helpers. The ONLY authority on whether a coupon applies is the checkout
- * transaction: `lockCouponForCheckout` takes the coupon row FOR UPDATE — and the
- * caller MUST invoke it BEFORE the ordered variant locks (fixed global lock
- * order: coupon -> variants, so no deadlock and the usage count is
- * deterministic under the lock). The public preview endpoint is advisory only.
- *
- * PG-2 replaced «there is no DELETE anywhere» with a SOFT delete: a coupon can
- * be moved to the trash bin (`deleted_at`) and restored within 30 days, while
- * redemptions and orders keep referencing it forever — the purge is refused by
- * the foreign-key wall for any coupon that was ever redeemed. Every read below
- * therefore carries `LIVE`.
+ * PG-2: a coupon is SOFT-deleted (`deleted_at`, restorable for 30 days);
+ * redemptions and orders reference it forever, and the purge is refused by the
+ * foreign-key wall for any coupon ever redeemed. Every read carries `LIVE`.
  */
 import { Prisma, type Coupon } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
@@ -31,8 +27,7 @@ import { restore, softDelete } from "./soft-delete/soft-delete.service.js";
 export const COUPON_KINDS = ["percent", "fixed", "free_shipping"] as const;
 type CouponKind = (typeof COUPON_KINDS)[number];
 
-// Runtime-constructed so the root (frontend) tsconfig's ES5 target does not
-// reject the `u` flag literal; the backend runs on Node 22 where this is native.
+// Runtime-constructed: the root tsconfig's ES5 target rejects a `u` flag literal.
 const CODE_PATTERN = new RegExp("^[\\p{L}\\p{N}_-]{2,40}$", "u");
 
 /** Uppercased trimmed form — the identity used by UNIQUE(store_id, code_normalized). */
@@ -74,13 +69,9 @@ function assertCouponWindowAndActive(
 
 async function assertCouponUsageWithinLimits(
   tx: Prisma.TransactionClient | typeof prisma,
-  coupon: {
-    id: string;
-    storeId: string;
-    maxUsesTotal: number | null;
-    maxUsesPerCustomer: number | null;
-  },
-  customerId: string | undefined
+  coupon: Pick<CouponRow, "id" | "maxUsesTotal" | "maxUsesPerCustomer"> & { storeId: string },
+  customerId: string | undefined,
+  recipientPhone?: string | null
 ) {
   // Owner policy: cancelled/rejected orders never shipped, so their redemptions
   // do not consume uses (rows stay append-only; counting is status-filtered).
@@ -100,8 +91,13 @@ async function assertCouponUsageWithinLimits(
       );
   }
   if (coupon.maxUsesPerCustomer !== null && customerId) {
+    // Per PERSON: a guest mints a row per typed number, so also count orders delivered
+    // to the phone the courier calls — the one number a COD order cannot fake.
+    const who = recipientPhone
+      ? { OR: [{ customerId }, { order: { recipientPhone } }] }
+      : { customerId };
     const used = await tx.couponRedemption.count({
-      where: { storeId: coupon.storeId, couponId: coupon.id, customerId, order: consumingOrder },
+      where: { storeId: coupon.storeId, couponId: coupon.id, order: consumingOrder, ...who },
     });
     if (used >= coupon.maxUsesPerCustomer)
       throw new HttpError(
@@ -130,7 +126,8 @@ export async function lockCouponForCheckout(
   tx: Prisma.TransactionClient,
   storeId: string,
   customerId: string,
-  codeNormalized: string
+  codeNormalized: string,
+  delivery?: { phoneContactNormalized: string | null }
 ): Promise<CouponRow> {
   const rows = await tx.$queryRaw<
     Array<{
@@ -176,7 +173,8 @@ export async function lockCouponForCheckout(
       maxUsesTotal: coupon.maxUsesTotal,
       maxUsesPerCustomer: coupon.maxUsesPerCustomer,
     },
-    customerId
+    customerId,
+    delivery?.phoneContactNormalized
   );
   return coupon;
 }
