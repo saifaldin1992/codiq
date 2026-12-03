@@ -400,6 +400,7 @@
                   "INVALID_HOST",
                   "INVALID_IDEMPOTENCY_KEY",
                   "INVALID_IDENTIFIER",
+                  "INVALID_IMAGE",
                   "INVALID_INBOX_KEY",
                   "INVALID_INCIDENT",
                   "INVALID_INPUT",
@@ -72445,6 +72446,14 @@
       ],
       "messages": [
         "أحد المعرّفات في الطلب غير صالح."
+      ]
+    },
+    "INVALID_IMAGE": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "تعذّرت قراءة الصورة. جرّب صورةً أخرى."
       ]
     },
     "INVALID_INBOX_KEY": {

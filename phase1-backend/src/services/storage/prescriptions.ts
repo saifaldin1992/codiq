@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { HttpError } from "../../auth/auth.errors.js";
 import { validatePrescriptionImage } from "./validate.js";
+import { stripImageMetadata } from "../image-variants.service.js";
 import { s3Config, client, deleteStoredObjects } from "./bucket.js";
 
 export async function putPrescriptionImage(
@@ -15,18 +16,21 @@ export async function putPrescriptionImage(
   file: Express.Multer.File
 ) {
   const detected = validatePrescriptionImage(file);
+  // A prescription photographed at home carries where the patient lives in its EXIF: store the
+  // pixels only, as every other upload already is.
+  const body = await stripImageMetadata(file.buffer, detected.contentType);
   const config = s3Config();
   const objectKey = `prescriptions/${storeId}/${orderId}/${randomUUID()}.${detected.extension}`;
   await client(config).send(
     new PutObjectCommand({
       Bucket: config.bucket,
       Key: objectKey,
-      Body: file.buffer,
+      Body: body,
       ContentType: detected.contentType,
-      ContentLength: file.size,
+      ContentLength: body.length,
     })
   );
-  return { objectKey, contentType: detected.contentType, byteSize: file.size };
+  return { objectKey, contentType: detected.contentType, byteSize: body.length };
 }
 
 /**

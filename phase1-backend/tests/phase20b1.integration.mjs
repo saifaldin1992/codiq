@@ -42,6 +42,15 @@ const png = Buffer.from(
   "89504e470d0a1a0a0000000d494844520000000200000002080600000072b60d240000000970485973000003e8000003e801b57b526b000000114944415408d763e0d10bfb0fc20c300600322c063d26facb460000000049454e44ae426082",
   "hex"
 );
+// The prescription a phone photographs at home: its EXIF names the device and where it was taken.
+const { default: sharp } = await import("sharp");
+const rxPhoto = await sharp(png)
+  .png()
+  .withExif({
+    IFD0: { Make: "PhoneCo", Model: "Phone 9" },
+    IFD3: { GPSLatitudeRef: "N", GPSLatitude: "33/1 18/1 0/1" },
+  })
+  .toBuffer();
 process.env.SESSION_JWT_SECRET = "phase20b1-test-secret-only-not-for-production";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
@@ -208,7 +217,7 @@ async function doCheckout(slug, customer, cart, { couponCode, key } = {}) {
 
 function pngForm() {
   const form = new FormData();
-  form.append("prescription", new Blob([png], { type: "image/png" }), "prescription.png");
+  form.append("prescription", new Blob([rxPhoto], { type: "image/png" }), "prescription.png");
   return form;
 }
 
@@ -923,14 +932,21 @@ try {
     { token: customerRx.token }
   );
   assert.equal(ownerStream.status, 200);
-  assert.ok(ownerStream.bytes.equals(png), "the owner streams the exact uploaded bytes");
+  // Stored re-encoded: the same picture, with no EXIF — no GPS position, no device.
+  const storedRx = await sharp(ownerStream.bytes).metadata();
+  assert.deepEqual([storedRx.width, storedRx.height], [2, 2], "the owner streams the same picture");
+  assert.equal(storedRx.exif, undefined, "…with no EXIF block");
+  assert.ok(!ownerStream.bytes.includes(Buffer.from("PhoneCo")), "…and no device name");
   assert.ok(ownerStream.contentType.includes("image/png"));
   const merchantStream = await request(
     `/merchant/stores/${storeA.slug}/orders/${rxOrder.id}/prescription`,
     { token: tokenA }
   );
   assert.equal(merchantStream.status, 200);
-  assert.ok(merchantStream.bytes.equals(png), "orders.view streams the exact uploaded bytes");
+  assert.ok(
+    merchantStream.bytes.equals(ownerStream.bytes),
+    "orders.view streams the same stored bytes"
+  );
   const strangerStream = await request(
     `/store/${storeA.slug}/account/orders/${rxOrder.id}/prescription`,
     { token: customer8.token }

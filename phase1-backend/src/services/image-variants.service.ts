@@ -231,7 +231,13 @@ export async function renderProductImageVariants(source: Buffer): Promise<Render
 export async function stripImageMetadata(bytes: Buffer, contentType: string): Promise<Buffer> {
   const sharp = await loadSharp();
   const image = sharp(bytes, { failOn: "error" }).rotate();
-  if (contentType === "image/jpeg") return image.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-  if (contentType === "image/png") return image.png().toBuffer();
-  return image.webp({ quality: 90 }).toBuffer();
+  try {
+    if (contentType === "image/jpeg")
+      return await image.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+    if (contentType === "image/png") return await image.png().toBuffer();
+    return await image.webp({ quality: 90 }).toBuffer();
+  } catch {
+    // Right magic bytes, broken body: the shopper's mistake (422), not the server's (500).
+    throw new HttpError(422, "INVALID_IMAGE", "تعذّرت قراءة الصورة. جرّب صورةً أخرى.");
+  }
 }
