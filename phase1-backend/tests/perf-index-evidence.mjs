@@ -167,7 +167,7 @@ const LISTS = [
 
   {
     id: "merchant.pos.shortfalls",
-    src: "pos.service.ts:466",
+    src: "pos-review-queues.service.ts#listPosShortfalls",
     model: "posTicketShortfall",
     table: "pos_ticket_shortfalls",
     where: { storeId: bigStore, reviewedAt: null },
@@ -176,6 +176,16 @@ const LISTS = [
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   },
 
+  {
+    id: "merchant.pos.price-deviations",
+    src: "pos-review-queues.service.ts#listPosPriceDeviations",
+    model: "posPriceDeviation",
+    table: "pos_price_deviations",
+    where: { storeId: bigStore, reviewedAt: null },
+    field: "createdAt",
+    dir: "desc",
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  },
   {
     id: "merchant.abandoned-carts",
     src: "abandoned-cart.service.ts:124",

@@ -21,6 +21,11 @@
  * only `pos.sell`, pairing/revoking need `settings.manage`, the shortfall
  * queue needs `inventory.update`. This panel computes nothing locally — a 403
  * arrives with an Arabic message and is shown where the refused act happened.
+ *
+ * THE THIRD CARD IS THE OWNER'S: prices the till charged that differ from the
+ * catalog, and ticket discounts (`settings.manage`). A cashier whose session
+ * cannot read it does not see the card at all — it is not an error he caused,
+ * and an empty red box would only tell him there is something he may not see.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -35,6 +40,8 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
+import { count, formatWhen, readError, ReviewedButton, useReviewQueue } from "./pos-review-queue";
 
 type PosDevice = {
   id: string;
@@ -54,15 +61,6 @@ type Shortfall = {
   variant: { sku: string; name: string; product: { name: string } } | null;
   ticket: { order: { orderNumber: string } | null } | null;
 };
-
-const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
-const count = new Intl.NumberFormat("ar-IQ");
-
-function formatWhen(value: string | null): string {
-  if (!value) return "—";
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.valueOf()) ? "—" : when.format(parsed);
-}
 
 /**
  * Arabic counts change the noun with the number — one and two have their own
@@ -84,11 +82,6 @@ function piecesPhrase(total: number): string {
   return `${count.format(total)} قطعة`;
 }
 
-async function readError(response: Response): Promise<string> {
-  const body = await response.json().catch(() => null);
-  return body?.error?.message ?? `فشل الطلب (${response.status})`;
-}
-
 export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     // The same guard StoreTeamManager renders: this panel must never guess a
@@ -104,6 +97,7 @@ export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
     <div className="max-w-[900px] space-y-5">
       <DevicesCard storeSlug={storeSlug} />
       <ShortfallsCard storeSlug={storeSlug} />
+      <PriceDeviationsCard storeSlug={storeSlug} />
     </div>
   );
 }
@@ -354,65 +348,8 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
 }
 
 function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
-  const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/pos`;
-  const [shortfalls, setShortfalls] = useState<Shortfall[] | null>(null);
-  // 20-2: the reconciliation queue was capped at 200 with no page 2, so a till
-  // oversold through a bad week buried its own oldest discrepancies.
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const load = useCallback(
-    async (cursor?: string) => {
-      if (cursor) setLoadingMore(true);
-      try {
-        const query = new URLSearchParams({ limit: "50" });
-        if (cursor) query.set("cursor", cursor);
-        const response = await fetch(`${base}/shortfalls?${query.toString()}`, {
-          credentials: "same-origin",
-        });
-        if (!response.ok) throw new Error(await readError(response));
-        const body = await response.json();
-        setShortfalls((current) =>
-          cursor
-            ? [...(current ?? []), ...((body.shortfalls ?? []) as Shortfall[])]
-            : ((body.shortfalls ?? []) as Shortfall[])
-        );
-        setNextCursor(body.nextCursor ?? null);
-        setFailure(null);
-      } catch (error) {
-        if (!cursor) setShortfalls(null);
-        setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      } finally {
-        setLoadingMore(false);
-      }
-    },
-    [base]
-  );
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function review(shortfallId: string) {
-    setBusy(shortfallId);
-    setFailure(null);
-    try {
-      const response = await fetch(`${base}/shortfalls/${encodeURIComponent(shortfallId)}/review`, {
-        method: "POST",
-        credentials: "same-origin",
-      });
-      if (!response.ok) throw new Error(await readError(response));
-      // The row leaves the list because the SERVER says so: reload rather than
-      // splice, so the screen always shows what the queue actually holds.
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(null);
-    }
-  }
+  const queue = useReviewQueue<Shortfall>(storeSlug, "shortfalls", "shortfalls");
+  const { rows: shortfalls, failure, busy, review } = queue;
 
   return (
     <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
@@ -481,31 +418,17 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
                     <span>{formatWhen(row.createdAt)}</span>
                   </p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy === row.id}
-                  data-testid={`pos-shortfall-review-${row.id}`}
-                  className="shrink-0 rounded-xl"
+                <ReviewedButton
+                  busy={busy === row.id}
+                  testId={`pos-shortfall-review-${row.id}`}
                   onClick={() => void review(row.id)}
-                >
-                  {busy === row.id ? (
-                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                  ) : (
-                    "علّمه مُراجَعاً"
-                  )}
-                </Button>
+                />
               </div>
             </li>
           ))}
         </ul>
       )}
-      <LoadMoreButton
-        cursor={nextCursor}
-        busy={loadingMore}
-        onLoad={(cursor) => void load(cursor)}
-        testId="pos-shortfalls-more"
-      />
+      <LoadMoreButton {...queue.more} testId="pos-shortfalls-more" />
     </div>
   );
 }

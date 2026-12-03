@@ -7,7 +7,9 @@
  * order editing. Managing devices and reconciling shortfalls are MANAGEMENT
  * acts (`settings.manage`, `inventory.update`): pairing a till decides who can
  * write sales into this store, and a shortfall review rewrites what the shelf
- * count means.
+ * count means. The price-deviation queue is the OWNER's (`settings.manage`):
+ * it is how he checks what his cashiers charged, so a cashier — whose default
+ * role holds `inventory.update` — must not be the one to clear it.
  *
  * KNOWN LIMIT — devices are NAMED, not AUTHENTICATED. Any pos.sell holder
  * in the store can submit tickets under any of the store's device ids, so
@@ -35,10 +37,14 @@ import {
   createPosDevice,
   ingestPosTicket,
   listPosDevices,
-  listPosShortfalls,
-  reviewPosShortfall,
   revokePosDevice,
 } from "../../services/pos.service.js";
+import {
+  listPosPriceDeviations,
+  listPosShortfalls,
+  reviewPosPriceDeviation,
+  reviewPosShortfall,
+} from "../../services/pos-review-queues.service.js";
 
 export function registerPosRoutes(app: Express) {
   // ---- devices: pairing is management, listing is any till operator ----
@@ -95,12 +101,10 @@ export function registerPosRoutes(app: Express) {
         q: request.query.q,
         limit: request.query.limit,
       });
-      response
-        .status(200)
-        .json({
-          storeSlug: actor.store.slug,
-          ...(await searchPosProducts(actor.store.id, q, limit)),
-        });
+      response.status(200).json({
+        storeSlug: actor.store.slug,
+        ...(await searchPosProducts(actor.store.id, q, limit)),
+      });
     })
   );
 
@@ -129,12 +133,10 @@ export function registerPosRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const actor = await requireStoreActor(request, "inventory.update");
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response
-        .status(200)
-        .json({
-          storeSlug: actor.store.slug,
-          ...(await listPosShortfalls(actor.store.id, limit, cursor)),
-        });
+      response.status(200).json({
+        storeSlug: actor.store.slug,
+        ...(await listPosShortfalls(actor.store.id, limit, cursor)),
+      });
     })
   );
 
@@ -144,6 +146,29 @@ export function registerPosRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const actor = await requireStoreActor(request, "inventory.update");
       await reviewPosShortfall(actor.store.id, request.params.shortfallId);
+      response.status(204).end();
+    })
+  );
+
+  // ---- price deviations: what the till charged against the catalog ----
+  app.get(
+    "/merchant/stores/:storeSlug/pos/price-deviations",
+    asyncRoute(async (request, response) => {
+      const actor = await requireStoreActor(request, "settings.manage");
+      const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
+      response.status(200).json({
+        storeSlug: actor.store.slug,
+        ...(await listPosPriceDeviations(actor.store.id, limit, cursor)),
+      });
+    })
+  );
+
+  app.post(
+    "/merchant/stores/:storeSlug/pos/price-deviations/:deviationId/review",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const actor = await requireStoreActor(request, "settings.manage");
+      await reviewPosPriceDeviation(actor.store.id, request.params.deviationId);
       response.status(204).end();
     })
   );

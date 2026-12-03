@@ -66,16 +66,10 @@ import {
 } from "../db/serializable-retry.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import {
-  encodeListCursor,
-  keysetWhere,
-  pageOf,
-  parseListLimit,
-  readListCursor,
-} from "./list-page.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { domainEvents } from "../events/domain-events.js";
+import { recordPriceDeviations } from "./pos-review-queues.service.js";
 
 const hash = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
 
@@ -391,6 +385,7 @@ export async function ingestPosTicket(
                 sku: true,
                 name: true,
                 isDefault: true,
+                priceIqd: true,
                 stockQuantity: true,
                 lowStockThreshold: true,
                 product: { select: { name: true, isActive: true } },
@@ -575,6 +570,9 @@ export async function ingestPosTicket(
               shortfalls.push({ variantId, shortfallQty: quantity - available });
             }
 
+            // ---- price deviations: the till's prices beside the catalog's ----
+            await recordPriceDeviations(tx, { storeId, ticket, input, variantById, discountIqd });
+
             // NO LEDGER ENTRY — deliberate, load-bearing, ق-135. See the header.
 
             await tx.posTicket.update({
@@ -618,52 +616,5 @@ export async function ingestPosTicket(
         .updateMany({ where: { id: deviceId, storeId }, data: { lastSeenAt: new Date() } })
         .catch(() => {});
     }
-  }
-}
-
-// ---------------------------------------------------------------- shortfalls
-
-/** The cursor's list kind. One per list, so a cursor cannot cross lists. */
-const SHORTFALLS_KIND = "merchant.pos.shortfalls";
-
-/**
- * D-18: capped at 200 unreviewed shortfalls with no page 2. A till that has
- * been oversold through a bad week buries its own oldest discrepancies —
- * which are the ones whose stock count is furthest from the truth.
- */
-export async function listPosShortfalls(storeId: string, rawLimit?: unknown, rawCursor?: unknown) {
-  const limit = parseListLimit(rawLimit);
-  const cursor = await readListCursor(SHORTFALLS_KIND, rawCursor);
-  const rows = await prisma.posTicketShortfall.findMany({
-    where: { storeId, reviewedAt: null, ...keysetWhere("createdAt", "desc", cursor) },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit + 1,
-    select: {
-      id: true,
-      soldQty: true,
-      availableQty: true,
-      shortfallQty: true,
-      createdAt: true,
-      variant: { select: { sku: true, name: true, product: { select: { name: true } } } },
-      ticket: { select: { order: { select: { orderNumber: true } } } },
-    },
-  });
-  const { page, nextCursor } = pageOf(rows, limit, (last) =>
-    encodeListCursor(SHORTFALLS_KIND, last.createdAt, last.id)
-  );
-  return { shortfalls: page, nextCursor };
-}
-
-export async function reviewPosShortfall(storeId: string, shortfallId: string) {
-  const result = await prisma.posTicketShortfall.updateMany({
-    where: { id: shortfallId, storeId, reviewedAt: null },
-    data: { reviewedAt: new Date() },
-  });
-  if (result.count === 0) {
-    const exists = await prisma.posTicketShortfall.findFirst({
-      where: { id: shortfallId, storeId },
-      select: { id: true },
-    });
-    if (!exists) throw new HttpError(404, "RESOURCE_NOT_FOUND", "السجل غير موجود.");
   }
 }

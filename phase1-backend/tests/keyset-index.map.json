@@ -132,10 +132,16 @@
       "index": "stores_created_id_idx"
     },
     {
-      "key": "services/pos.service.ts#listPosShortfalls",
+      "key": "services/pos-review-queues.service.ts#listPosShortfalls",
       "model": "PosTicketShortfall",
       "column": "created_at",
       "index": "pos_ticket_shortfalls_open_created_id_idx"
+    },
+    {
+      "key": "services/pos-review-queues.service.ts#listPosPriceDeviations",
+      "model": "PosPriceDeviation",
+      "column": "created_at",
+      "index": "pos_price_deviations_open_created_id_idx"
     },
     {
       "key": "services/product-catalog.service.ts#listProducts",
