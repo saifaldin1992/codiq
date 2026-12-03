@@ -16,6 +16,8 @@ import { governorateLabel } from "../../services/governorates.js";
 import { recomputeMarketMetrics } from "./metrics.service.js";
 import { storeLogoUrl } from "./presentation.js";
 import { MARKET_QUEUE_FILTERS } from "./schema.js";
+import { recordPlatformAuditEvent } from "../../services/platform-audit.service.js";
+import type { PlatformActor } from "../../auth/platform-permissions.js";
 
 type QueueStatus = (typeof MARKET_QUEUE_FILTERS)[number];
 
@@ -111,64 +113,106 @@ const RESULT: Record<"list" | "reject" | "delist", string> = {
   delist: "delisted",
 };
 
+/**
+ * Listing, rejecting or delisting a store is a decision about a merchant's business, so it is
+ * written to the platform audit log in the same transaction as the status change: «who
+ * delisted this store, and why» is answered from the log months later, or not at all.
+ */
 export async function decideMarketListing(
   storeId: string,
-  input: { decision: "list" | "reject" | "delist"; note?: string }
+  input: { decision: "list" | "reject" | "delist"; note?: string },
+  actor: PlatformActor
 ) {
   const store = await prisma.store.findUnique({
     where: { id: storeId },
-    select: { id: true, marketStatus: true, marketListedAt: true },
+    select: { id: true, name: true, slug: true, marketStatus: true, marketListedAt: true },
   });
   if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   const now = new Date();
-  // The status test sits in the WHERE so two owners deciding at once cannot both win.
-  const moved = await prisma.store.updateMany({
-    where: { id: storeId, marketStatus: { in: ALLOWED_FROM[input.decision] } },
-    data: {
-      marketStatus: RESULT[input.decision],
-      marketStatusAt: now,
-      marketStatusNote: input.decision === "list" ? null : (input.note ?? null),
-      // The first listing date survives a delist and relist: «جديد» means new to the market, once.
-      ...(input.decision === "list" && !store.marketListedAt ? { marketListedAt: now } : {}),
-    },
+  await prisma.$transaction(async (tx) => {
+    // The status test sits in the WHERE so two owners deciding at once cannot both win.
+    const moved = await tx.store.updateMany({
+      where: { id: storeId, marketStatus: { in: ALLOWED_FROM[input.decision] } },
+      data: {
+        marketStatus: RESULT[input.decision],
+        marketStatusAt: now,
+        marketStatusNote: input.decision === "list" ? null : (input.note ?? null),
+        // The first listing date survives a delist and relist: «جديد» means new to the market.
+        ...(input.decision === "list" && !store.marketListedAt ? { marketListedAt: now } : {}),
+      },
+    });
+    if (moved.count === 0)
+      throw new HttpError(
+        409,
+        "MARKET_DECISION_NOT_ALLOWED",
+        "لا يمكن اتّخاذ هذا القرار على حالة المتجر الحاليّة.",
+        { status: store.marketStatus }
+      );
+    await recordPlatformAuditEvent(tx, {
+      entityType: "store",
+      entityId: storeId,
+      entityLabel: `${store.name} (${store.slug})`,
+      action: "store_status_changed",
+      actor,
+      metadata: {
+        scope: "market_listing",
+        decision: input.decision,
+        before: store.marketStatus,
+        after: RESULT[input.decision],
+        note: input.note ?? null,
+      },
+    });
   });
-  if (moved.count === 0)
-    throw new HttpError(
-      409,
-      "MARKET_DECISION_NOT_ALLOWED",
-      "لا يمكن اتّخاذ هذا القرار على حالة المتجر الحاليّة.",
-      { status: store.marketStatus }
-    );
   if (input.decision === "list") await recomputeMarketMetrics([storeId]);
   return { storeId, status: RESULT[input.decision] };
 }
 
+type MarketMarks = { isBrand: boolean; boostedUntil: Date | null; ambassadorUntil: Date | null };
+const marksView = (row: MarketMarks) => ({
+  isBrand: row.isBrand,
+  boostedUntil: row.boostedUntil?.toISOString() ?? null,
+  ambassadorUntil: row.ambassadorUntil?.toISOString() ?? null,
+});
+const instantOrNull = (value: string | null) => (value === null ? null : new Date(value));
+
+/** The platform's marks move a store up the market, so each change is audited, before and after. */
 export async function setMarketFlags(
   storeId: string,
-  input: { isBrand?: boolean; boostedUntil?: string | null; ambassadorUntil?: string | null }
+  input: { isBrand?: boolean; boostedUntil?: string | null; ambassadorUntil?: string | null },
+  actor: PlatformActor
 ) {
-  const exists = await prisma.store.findUnique({ where: { id: storeId }, select: { id: true } });
-  if (!exists) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-  const updated = await prisma.store.update({
-    where: { id: storeId },
-    data: {
-      ...(input.isBrand !== undefined ? { isBrand: input.isBrand } : {}),
-      ...(input.boostedUntil !== undefined
-        ? { boostedUntil: input.boostedUntil === null ? null : new Date(input.boostedUntil) }
-        : {}),
-      ...(input.ambassadorUntil !== undefined
-        ? {
-            ambassadorUntil:
-              input.ambassadorUntil === null ? null : new Date(input.ambassadorUntil),
-          }
-        : {}),
-    },
-    select: { id: true, isBrand: true, boostedUntil: true, ambassadorUntil: true },
+  return prisma.$transaction(async (tx) => {
+    const before = await tx.store.findUnique({
+      where: { id: storeId },
+      select: { name: true, slug: true, isBrand: true, boostedUntil: true, ambassadorUntil: true },
+    });
+    if (!before) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
+    const updated = await tx.store.update({
+      where: { id: storeId },
+      data: {
+        ...(input.isBrand !== undefined ? { isBrand: input.isBrand } : {}),
+        ...(input.boostedUntil !== undefined
+          ? { boostedUntil: instantOrNull(input.boostedUntil) }
+          : {}),
+        ...(input.ambassadorUntil !== undefined
+          ? { ambassadorUntil: instantOrNull(input.ambassadorUntil) }
+          : {}),
+      },
+      select: { id: true, isBrand: true, boostedUntil: true, ambassadorUntil: true },
+    });
+    await recordPlatformAuditEvent(tx, {
+      entityType: "store",
+      entityId: storeId,
+      entityLabel: `${before.name} (${before.slug})`,
+      action: "setting_changed",
+      actor,
+      metadata: { setting: "market_flags", before: marksView(before), after: marksView(updated) },
+    });
+    return {
+      storeId: updated.id,
+      ...marksView(updated),
+      boostedUntil: updated.boostedUntil,
+      ambassadorUntil: updated.ambassadorUntil,
+    };
   });
-  return {
-    storeId: updated.id,
-    isBrand: updated.isBrand,
-    boostedUntil: updated.boostedUntil,
-    ambassadorUntil: updated.ambassadorUntil,
-  };
 }
