@@ -3,7 +3,7 @@ import { config } from "../config.js";
 import { prisma } from "../db/prisma.js";
 import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
 import { subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
-import { HttpError } from "./auth.errors.js";
+import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "./auth.errors.js";
 import { refusePhoneHeldWithoutProof } from "./customer-phone-holder.js";
 import {
   ABSENT_IDENTITY_HASH,
@@ -79,18 +79,16 @@ export async function registerMerchant(input: {
   const ownerName = normalizeOwnerName(input.ownerName);
   const phone = normalizeIraqiMobile(input.phone);
   const email = normalizeEmail(input.email);
+  // Hashed BEFORE the owner lookup and refused with the platform's ONE «email taken» sentence:
+  // registration is public, and a separate (or faster) answer for the owner's address would let
+  // anyone find the platform's highest-value account by trying addresses one at a time.
+  const passwordHash = await createPasswordHash(input.password);
   const existingOwner = await prisma.platformOwner.findUnique({
     where: { email },
     select: { id: true },
   });
-  if (existingOwner) {
-    throw new HttpError(
-      409,
-      "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-      "This email already belongs to a platform owner and cannot be registered as a merchant."
-    );
-  }
-  const passwordHash = await createPasswordHash(input.password);
+  if (existingOwner)
+    throw new HttpError(409, "EMAIL_RESERVED_FOR_PLATFORM_OWNER", EMAIL_TAKEN_ON_PLATFORM);
   const businessName = input.businessName.trim();
   await assertPhoneIsFree(phone);
   // Phase 16: every merchant starts on the free plan within the same transaction.

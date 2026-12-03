@@ -11,7 +11,7 @@ import {
 
 /** Marketplace M12: the search photo's ceiling (modules/market-visual/routes.ts keeps the same number). */
 const SEARCH_PHOTO_MAX_BYTES = 8 * 1024 * 1024;
-import { HttpError } from "../auth/auth.errors.js";
+import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "../auth/auth.errors.js";
 import { currentCorrelationId, currentLogContext, newCorrelationId } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
 import { redactKey } from "../logging/redact.js";
@@ -215,10 +215,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
     // 19-ب: the CODE stays (tests and clients name it); the MESSAGE no longer
     // claims the holder is specifically a platform owner or the claimant a
     // merchant — the trigger fires for any of the four identity tables.
-    return conflict(
-      "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-      "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused."
-    );
+    return conflict("EMAIL_RESERVED_FOR_PLATFORM_OWNER", EMAIL_TAKEN_ON_PLATFORM);
   }
   // ق-255 / ق-256 (ADR-007): the database's separation rules, each a sentence of its own.
   const separation = SEPARATION_REFUSALS.find((refusal) => message.includes(refusal.marker));
@@ -341,10 +338,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
         model === "Staff" ||
         model === "PlatformStaff"
       ) {
-        return conflict(
-          "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-          "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused."
-        );
+        return conflict("EMAIL_RESERVED_FOR_PLATFORM_OWNER", EMAIL_TAKEN_ON_PLATFORM);
       }
     }
     // Review of batches 11-13: the one-reversal-per-order index (migration 20261129100000) is the

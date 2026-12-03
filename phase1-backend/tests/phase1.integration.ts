@@ -472,6 +472,12 @@ async function run() {
     });
     assert.equal(blockedConflict.response.status, 409);
     assert.equal(blockedConflict.body.error.code, "EMAIL_RESERVED_FOR_PLATFORM_OWNER");
+    // The public door must not say WHICH identity holds an address: the owner's email gets the
+    // one «email taken» sentence every identity shares.
+    assert.equal(
+      blockedConflict.body.error.message,
+      "هذا البريد مستخدم لحساب آخر على المنصّة ولا يمكن استعماله هنا. استعمل بريداً آخر."
+    );
 
     // =====================================================================
     // 19-د (ATTACK-SURFACE) — the CLOCK must not say what the status code

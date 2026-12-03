@@ -71854,9 +71854,7 @@
         409
       ],
       "messages": [
-        "This email already belongs to a platform owner and cannot be registered as a merchant.",
-        "This email already belongs to another identity on the platform (owner, platform staff, merchant, or store staff) and cannot be reused.",
-        "هذا البريد محجوز لهوية أخرى في المنصة."
+        "This email already belongs to a platform owner and cannot be registered as a merchant."
       ]
     },
     "EMAIL_TAKEN": {

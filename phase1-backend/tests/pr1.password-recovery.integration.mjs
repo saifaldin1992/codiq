@@ -1078,6 +1078,17 @@ try {
     "unavailable",
     "PR-1: no base URL means no working link, and a link-less recovery mail is not sent"
   );
+  // …and a stranger's address gets the SAME answer: whether a link can be built is a property of
+  // the platform, asked before the lookup, so «unavailable» does not mean «this address exists».
+  const linklessStranger = await request("/auth/password/reset/request", {
+    method: "POST",
+    body: { kind: "merchant", email: "nobody.pr1@codiq.test" },
+  });
+  assert.equal(
+    linklessStranger.payload.delivery,
+    "unavailable",
+    "PR-1: without a link the answer does not depend on whether the address exists"
+  );
   process.env.CODIQ_PUBLIC_BASE_URL = publicBase;
 
   // ==========================================================================

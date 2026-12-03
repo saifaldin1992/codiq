@@ -6,7 +6,7 @@
  * inactive until the platform owner approves.
  */
 import { assertPhoneIsFree } from "../auth/auth.service.js";
-import { HttpError } from "../auth/auth.errors.js";
+import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "../auth/auth.errors.js";
 import {
   createPasswordHash,
   normalizeEmail,
@@ -115,17 +115,14 @@ export async function registerMerchantWithStore(input: {
   const ownerName = normalizeOwnerName(input.ownerName);
   const phone = normalizeIraqiMobile(input.phone);
   await assertPhoneIsFree(phone);
+  // Hashed first: the owner's address must cost the same time as any other (no fast refusal).
+  const passwordHash = await createPasswordHash(input.password);
   const existingOwner = await prisma.platformOwner.findUnique({
     where: { email },
     select: { id: true },
   });
   if (existingOwner)
-    throw new HttpError(
-      409,
-      "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-      "هذا البريد محجوز لهوية أخرى في المنصة."
-    );
-  const passwordHash = await createPasswordHash(input.password);
+    throw new HttpError(409, "EMAIL_RESERVED_FOR_PLATFORM_OWNER", EMAIL_TAKEN_ON_PLATFORM);
   const mode = await selfRegistrationMode();
   const approved = mode === "auto";
   const slug = input.storeSlug;
