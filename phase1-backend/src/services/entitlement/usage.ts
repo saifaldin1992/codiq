@@ -30,6 +30,7 @@ export async function merchantUsage(
     prescriptionStorage,
     bannerStorage,
     logoStorage,
+    reelStorage,
   ] = await Promise.all([
     client.store.count({ where: { merchantId } }),
     // PG-2: a product in the trash bin does NOT spend the plan quota — otherwise a
@@ -90,6 +91,12 @@ export async function merchantUsage(
       where: { merchantId },
       _sum: { logoByteSize: true, coverByteSize: true },
     }),
+    // Marketplace M10: the store's reels (up to 30 MB each) sit in the same bucket. Pending,
+    // approved and rejected ones are all still stored; only a removed reel's video is deleted.
+    client.marketReel.aggregate({
+      where: { store: { merchantId }, status: { not: "removed" } },
+      _sum: { videoByteSize: true },
+    }),
   ]);
   return {
     max_stores: stores,
@@ -101,7 +108,8 @@ export async function merchantUsage(
         (prescriptionStorage._sum.byteSize ?? 0) +
         (bannerStorage._sum.byteSize ?? 0) +
         (logoStorage._sum.logoByteSize ?? 0) +
-        (logoStorage._sum.coverByteSize ?? 0)) /
+        (logoStorage._sum.coverByteSize ?? 0) +
+        (reelStorage._sum.videoByteSize ?? 0)) /
         (1024 * 1024)
     ),
   };

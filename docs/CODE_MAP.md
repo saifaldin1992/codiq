@@ -51,7 +51,7 @@
 | `phase1-backend/src/services` | منطق المنصّة: الطلبات والمخزون والمال والمتجر والفريق — تحت المسارات والوحدات | 86 | 19846 | auth، db، demo، events، http/schemas، logging، notifications، services/availability، services/delivery، services/entitlement، services/finance، services/orders، services/password-reset، services/search، services/soft-delete، services/storage، services/storefront | phase1-backend/scripts، auth، http، http/routes، http/schemas، modules/market-account، modules/market-campaigns، modules/market-cart، modules/market-catalog، modules/market-geo، modules/market-help، modules/market-home، modules/market-orders، modules/market-partner، modules/market-payments، modules/market-reels، modules/market-rewards، modules/market-stores، modules/market-support، modules/market-visual، modules/market-wheel، notifications، services/availability، services/delivery، services/entitlement، services/finance، services/orders، services/password-reset، services/soft-delete، services/storage، services/storefront، phase1-backend/tests، server |
 | `phase1-backend/src/services/availability` | حالة المتجر والخدمات والصيانة | 5 | 1064 | auth، db، services | services |
 | `phase1-backend/src/services/delivery` | التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية | 4 | 516 | auth، db، services | notifications، services |
-| `phase1-backend/src/services/entitlement` | الخطط وحدودها ونسخها، والاشتراكات | 5 | 1075 | auth، db، events، services، services/soft-delete | services، phase1-backend/tests |
+| `phase1-backend/src/services/entitlement` | الخطط وحدودها ونسخها، والاشتراكات | 5 | 1083 | auth، db، events، services، services/soft-delete | services، phase1-backend/tests |
 | `phase1-backend/src/services/finance` | دفتر القيود والتسويات والتقارير الماليّة | 3 | 688 | auth، db، events، services | services |
 | `phase1-backend/src/services/orders` | تصفية تصدير الطلبات | 1 | 50 | auth، services | services |
 | `phase1-backend/src/services/password-reset` | استعادة كلمة المرور | 3 | 606 | auth، db، notifications، services | services |
@@ -76,7 +76,7 @@
 | `phase1-backend/src/modules/market-orders` | السوق — ما بعد البيع: المراحل والإلغاء والإرجاع والتقييم | 8 | 868 | auth، db، http، modules، modules/market-account، services | modules، modules/market-cart |
 | `phase1-backend/src/modules/market-partner` | السوق — دخول التطبيق الشريك وروابط الدفع | 7 | 616 | auth، db، http، logging، modules، modules/market-account، modules/market-cart، modules/market-payments، modules/market-stores، services | modules |
 | `phase1-backend/src/modules/market-payments` | السوق — الدفع بالبطاقة والتقسيط | 12 | 1118 | auth، db، http، logging، modules، modules/market-account، services | phase1-backend/scripts، modules، modules/market-cart، modules/market-catalog، modules/market-partner |
-| `phase1-backend/src/modules/market-reels` | السوق — المقاطع القصيرة | 4 | 672 | auth، db، http، modules، modules/market-account، modules/market-catalog، services | modules |
+| `phase1-backend/src/modules/market-reels` | السوق — المقاطع القصيرة | 5 | 689 | auth، db، http، modules، modules/market-account، modules/market-catalog، services | modules |
 | `phase1-backend/src/modules/market-rewards` | السوق — الكوبونات والنقاط والمستويات | 8 | 749 | auth، db، http، modules، modules/market-account، modules/market-stores، services | modules، modules/market-cart، modules/market-wheel |
 | `phase1-backend/src/modules/market-stores` | السوق — دليل المتاجر وصفحة المتجر وترتيبه | 10 | 2026 | auth، db، http، modules، modules/market-catalog، services | modules، modules/market-account، modules/market-campaigns، modules/market-cart، modules/market-catalog، modules/market-help، modules/market-partner، modules/market-rewards، notifications |
 | `phase1-backend/src/modules/market-support` | السوق — تذاكر الدعم ومرفقاتها | 5 | 910 | auth، db، http، modules، modules/market-account، services | modules |
@@ -89,7 +89,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4910 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 243 | 80782 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 243 | 80839 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 115 | 10173 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 426 | events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 1 | 193 | — | market، pages |

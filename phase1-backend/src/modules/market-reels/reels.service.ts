@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
+import { assertReelUploadAllowed } from "./reel-quota.js";
 import {
   cursorDate,
   decodeListCursor,
@@ -31,7 +32,6 @@ import { listMarketProducts } from "../market-catalog/products.service.js";
 import type { MarketProductQuery } from "../market-catalog/schema.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_PENDING_PER_STORE = 10;
 const VISIBLE = { status: "approved", store: { marketStatus: "listed", isActive: true } } as const;
 
 const videoUrl = (id: string) => `/api/market/reels/${id}/video`;
@@ -230,16 +230,7 @@ export async function uploadReel(
   files: { video?: Express.Multer.File; poster?: Express.Multer.File }
 ) {
   if (!files.video) throw new HttpError(422, "REEL_VIDEO_REQUIRED", "اختر المقطع.");
-  if (
-    (await prisma.marketReel.count({ where: { storeId, status: "pending" } })) >=
-    MAX_PENDING_PER_STORE
-  ) {
-    throw new HttpError(
-      409,
-      "REEL_QUEUE_FULL",
-      `لديك ${MAX_PENDING_PER_STORE} مقاطع بانتظار المراجعة. انتظر قرار المراجعة أوّلاً.`
-    );
-  }
+  await assertReelUploadAllowed(storeId, files.video.size + (files.poster?.size ?? 0));
   if (
     input.productId &&
     !(await prisma.product.findFirst({

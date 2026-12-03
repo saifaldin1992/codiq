@@ -134,14 +134,12 @@ export function registerMarketReelsRoutes(app: Express) {
         limit: 600,
         windowMs: 10 * 60 * 1000,
       });
-      response
-        .status(200)
-        .json(
-          await recordView(request.params.reelId, {
-            shopperId: shopper?.id ?? null,
-            ip: clientIp(request),
-          })
-        );
+      response.status(200).json(
+        await recordView(request.params.reelId, {
+          shopperId: shopper?.id ?? null,
+          ip: clientIp(request),
+        })
+      );
     })
   );
   app.put(
@@ -174,26 +172,22 @@ export function registerMarketReelsRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
       const files = (request.files ?? {}) as Record<string, Express.Multer.File[]>;
-      response
-        .status(201)
-        .json(
-          await uploadReel(store.id, parseOrThrow(reelUploadSchema, request.body ?? {}), {
-            video: files.video?.[0],
-            poster: files.poster?.[0],
-          })
-        );
+      response.status(201).json(
+        await uploadReel(store.id, parseOrThrow(reelUploadSchema, request.body ?? {}), {
+          video: files.video?.[0],
+          poster: files.poster?.[0],
+        })
+      );
     })
   );
   app.get(
     "/merchant/stores/:storeSlug/market-reels",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "catalog.products.update");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await storeReels(store.id, request.query.cursor, request.query.limit)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await storeReels(store.id, request.query.cursor, request.query.limit)),
+      });
     })
   );
   app.get(
