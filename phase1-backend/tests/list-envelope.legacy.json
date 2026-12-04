@@ -533,5 +533,13 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/platform-legal/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/legal",
+        "reason": "BOUNDED — exactly three documents (terms, privacy, merchant terms), each with its twenty most recent versions (take: 20); older versions stay readable one by one at /legal/:kind?version=N."
+      }
+    ]
   }
 }

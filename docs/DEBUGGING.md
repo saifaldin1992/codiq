@@ -70,6 +70,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-support` | `pnpm market:support`، `pnpm market:support:browser` |
 | `modules/market-visual` | `pnpm market:visual`، `pnpm market:visual:browser` |
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |
+| `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
 | `notifications` | `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
@@ -83,7 +84,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (447)
+## ٥. فهرس رموز الأخطاء (449)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -337,6 +338,8 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |
 | `LAST_TEAM_MANAGER` | 409 | لا يمكن إزالة آخر عضوية تملك صلاحية إدارة الفريق — أضف مديراً آخر أولاً. | services/soft-delete/soft-delete.service.ts |
+| `LEGAL_VERSION_CONFLICT` | 409 | حُفظت نسخة أحدث للتوّ، أعد التحميل | modules/platform-legal/service.ts |
+| `LEGAL_VERSION_NOT_FOUND` | 404 | هذه النسخة غير موجودة | modules/platform-legal/service.ts |
 | `LOYALTY_DISABLED` | 422 | برنامج النقاط غير مفعّل في هذا المتجر. | services/loyalty.service.ts |
 | `MAINTENANCE_WINDOW_NOT_FOUND` | 404 | لا نافذة بهذا المعرّف في هذا المتجر. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_NOT_LIVE` | 409 | هذه النافذة انتهت أو أُلغيت من قبل. | services/maintenance.service.ts |

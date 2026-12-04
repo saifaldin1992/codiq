@@ -27,6 +27,7 @@ export const SHARED_TABLES = [
   "services",
   "service_dependencies",
   "market_categories",
+  "legal_documents",
 ] as const;
 
 /**

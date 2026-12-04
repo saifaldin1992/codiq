@@ -3,6 +3,7 @@
  * the delivery addresses. Everything else a shopper keeps (orders, tickets,
  * coupons, favourites) joins this menu in the phases that build it.
  */
+import { LegalConsentNote, LegalLinks } from "@/components/legal/LegalLinks";
 import { PartnerLinkCard } from "./MarketPartnerPages";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -149,6 +150,7 @@ export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }
             {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} أرسل رمز
             التحقق
           </button>
+          <LegalConsentNote />
         </form>
       ) : (
         <form
@@ -339,6 +341,7 @@ export function MarketAccountPage() {
           testId="market-account-feedback-link"
         />
       </nav>
+      <LegalLinks className="justify-center text-xs text-[var(--codiq-text-muted)]" />
       <button
         type="button"
         onClick={() => void signOut()}
@@ -376,10 +379,7 @@ function MenuLink({
   );
 }
 
-function useSignedIn() {
-  const current = useShopper();
-  return current;
-}
+const useSignedIn = useShopper;
 
 function Back({ href, label }: { href: string; label: string }) {
   return (

@@ -491,6 +491,9 @@ jobs:
       - name: Integration — marketplace M7a (favourites, derived inbox, help search, contact, app feedback)
         run: pnpm market:help
 
+      - name: Integration — platform legal pages (Iraqi defaults, owner versions, audit, refusals)
+        run: pnpm platform:legal
+
       - name: Integration — marketplace M7b (support tickets from a delivered order, pictures, store and owner)
         run: pnpm market:support
 

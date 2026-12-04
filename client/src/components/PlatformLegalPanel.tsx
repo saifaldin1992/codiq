@@ -1,0 +1,258 @@
+/**
+ * «الشروط والخصوصية» — the owner edits the platform's terms of use, privacy policy and
+ * merchant terms. Each save publishes a NEW version (the old ones stay readable at
+ * /legal/<page>?version=N) and lands in the platform audit log. brand.manage.
+ */
+import { useCallback, useEffect, useState } from "react";
+import { ExternalLink, Eye, LoaderCircle, PencilLine, RotateCcw, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { LegalText } from "@/components/legal/LegalText";
+import { LEGAL_PAGES, legalPath, type LegalDocument, type LegalKind } from "@/lib/legal-pages";
+
+type Version = {
+  id: string;
+  version: number;
+  title: string;
+  authorLabel: string;
+  publishedAt: string;
+};
+type Slug = (typeof LEGAL_PAGES)[number]["slug"];
+type AdminDoc = {
+  current: LegalDocument;
+  defaultText: { title: string; body: string };
+  versions: Version[];
+};
+
+const field =
+  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] " +
+  "px-3 py-2 text-sm " +
+  "outline-none focus:border-[var(--codiq-accent)]";
+const INTRO = [
+  "نصوص مبدئية مكتوبة للعراق. املأ ما بين [ ] (اسم الشركة، رقم التسجيل، المحافظة،",
+  "وسائل التواصل) ويُستحسن أن يراجعها محامٍ قبل الإطلاق.",
+  "كل حفظ ينشر نسخة جديدة وتبقى السابقة محفوظة.",
+].join(" ");
+const statusRow =
+  "flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--codiq-text-secondary)]";
+const box = "max-h-[560px] overflow-y-auto rounded-xl border border-[var(--codiq-border)] p-4";
+const dateText = (iso: string) =>
+  new Date(iso).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+
+export function PlatformLegalPanel() {
+  const [docs, setDocs] = useState<AdminDoc[] | null>(null);
+  const [kind, setKind] = useState<LegalKind>("terms");
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setDocs((await dashboardApi<{ documents: AdminDoc[] }>("/api/platform/legal")).documents);
+    } catch (caught) {
+      setError((caught as Error).message);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const doc = docs?.find((entry) => entry.current.kind === kind);
+  return (
+    <div className="max-w-[1030px] space-y-4" data-testid="platform-legal">
+      <header>
+        <h1 className="text-xl font-bold text-[var(--codiq-text)]">الشروط والخصوصية</h1>
+        <p className="mt-1 text-sm leading-7 text-[var(--codiq-text-secondary)]">{INTRO}</p>
+      </header>
+      <nav className="flex flex-wrap gap-2">
+        {LEGAL_PAGES.map((page) => (
+          <button
+            key={page.kind}
+            type="button"
+            onClick={() => setKind(page.kind)}
+            data-testid={`legal-tab-${page.slug}`}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${
+              kind === page.kind
+                ? "bg-[var(--codiq-accent)] text-white"
+                : "bg-[var(--codiq-surface)] text-[var(--codiq-text)] shadow-sm"
+            }`}
+          >
+            {page.label}
+          </button>
+        ))}
+      </nav>
+      {error ? <p className="text-sm text-[var(--codiq-danger)]">{error}</p> : null}
+      {!docs ? (
+        <LoaderCircle className="h-6 w-6 animate-spin text-[var(--codiq-text-muted)]" />
+      ) : doc ? (
+        <LegalEditor key={kind} doc={doc} onPublished={load} />
+      ) : null}
+    </div>
+  );
+}
+
+function LegalEditor({ doc, onPublished }: { doc: AdminDoc; onPublished: () => Promise<void> }) {
+  const page = LEGAL_PAGES.find((entry) => entry.kind === doc.current.kind)!;
+  const [title, setTitle] = useState(doc.current.title);
+  const [body, setBody] = useState(doc.current.body);
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const changed = title !== doc.current.title || body !== doc.current.body;
+
+  async function publish() {
+    if (!window.confirm(`نشر نسخة جديدة من «${title}»؟ ستظهر للجميع فوراً.`)) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const saved = await dashboardApi<LegalDocument>(`/api/platform/legal/${page.kind}`, {
+        method: "PUT",
+        body: JSON.stringify({ title, body }),
+      });
+      setNotice({ ok: true, text: `نُشرت النسخة ${saved.version}.` });
+      await onPublished();
+    } catch (caught) {
+      setNotice({ ok: false, text: (caught as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <section className="space-y-3 rounded-3xl bg-[var(--codiq-surface)] p-5 shadow-sm">
+        <EditorStatus current={doc.current} slug={page.slug} />
+        <input
+          className={field}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          aria-label="العنوان"
+          data-testid="legal-title"
+        />
+        <BodyField body={body} preview={preview} onChange={setBody} />
+        <Notice notice={notice} />
+        <EditorActions
+          busy={busy}
+          canPublish={changed || doc.current.isDefault}
+          preview={preview}
+          onPublish={() => void publish()}
+          onTogglePreview={() => setPreview(!preview)}
+          onRestore={() => {
+            setTitle(doc.defaultText.title);
+            setBody(doc.defaultText.body);
+          }}
+        />
+      </section>
+      <VersionList slug={page.slug} versions={doc.versions} />
+    </div>
+  );
+}
+
+function VersionList({ slug, versions }: { slug: string; versions: Version[] }) {
+  return (
+    <aside
+      className="rounded-3xl bg-[var(--codiq-surface)] p-5 shadow-sm"
+      data-testid="legal-versions"
+    >
+      <h2 className="text-sm font-bold text-[var(--codiq-text)]">النسخ المنشورة</h2>
+      {versions.length ? (
+        <ul className="mt-3 space-y-2 text-xs text-[var(--codiq-text-secondary)]">
+          {versions.map((row) => (
+            <li key={row.id} className="rounded-xl bg-[var(--codiq-canvas)] p-2.5">
+              <a
+                href={`/legal/${slug}?version=${row.version}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[var(--codiq-accent)]"
+              >
+                النسخة {row.version}
+              </a>
+              <p className="mt-0.5">{dateText(row.publishedAt)}</p>
+              <p>{row.authorLabel}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-xs text-[var(--codiq-text-muted)]">
+          لا نسخ بعد — يُعرض النص المبدئي.
+        </p>
+      )}
+    </aside>
+  );
+}
+
+function EditorStatus({ current, slug }: { current: LegalDocument; slug: Slug }) {
+  return (
+    <div className={statusRow}>
+      <span>
+        {current.isDefault
+          ? "يُعرض الآن النص المبدئي — لم تُنشر أي نسخة بعد."
+          : `المنشور الآن: النسخة ${current.version}`}
+      </span>
+      <a
+        href={legalPath(slug)}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 font-bold text-[var(--codiq-accent)]"
+      >
+        الصفحة العامة <ExternalLink className="h-3.5 w-3.5" />
+      </a>
+    </div>
+  );
+}
+
+function EditorActions(props: {
+  busy: boolean;
+  canPublish: boolean;
+  preview: boolean;
+  onPublish: () => void;
+  onTogglePreview: () => void;
+  onRestore: () => void;
+}) {
+  const { busy, canPublish, preview, onPublish, onTogglePreview, onRestore } = props;
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button onClick={onPublish} disabled={busy || !canPublish} data-testid="legal-publish">
+        {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+        نشر نسخة جديدة
+      </Button>
+      <Button variant="outline" onClick={onTogglePreview}>
+        {preview ? <PencilLine className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+        {preview ? "تحرير" : "معاينة"}
+      </Button>
+      <Button variant="ghost" onClick={onRestore}>
+        <RotateCcw className="h-4 w-4" /> استرجاع النص المبدئي
+      </Button>
+    </div>
+  );
+}
+
+function BodyField(props: { body: string; preview: boolean; onChange: (body: string) => void }) {
+  const { body, preview, onChange } = props;
+  const unfilled = (body.match(/\[[^\]\n]{2,60}\]/g) ?? []).length;
+  return (
+    <>
+      {preview ? (
+        <div className={box}>
+          <LegalText text={body} />
+        </div>
+      ) : (
+        <textarea
+          className={`${field} min-h-[460px] font-[inherit] leading-7`}
+          value={body}
+          onChange={(event) => onChange(event.target.value)}
+          aria-label="النص"
+          data-testid="legal-body"
+        />
+      )}
+      <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
+        سطر يبدأ بـ «## » عنوان قسم، و«- » بند في قائمة، والنص بين ** ** يظهر عريضاً.
+        {unfilled ? ` بقي ${unfilled} موضعاً بين [ ] لم يُملأ.` : ""}
+      </p>
+    </>
+  );
+}
+
+function Notice({ notice }: { notice: { ok: boolean; text: string } | null }) {
+  if (!notice) return null;
+  const tone = notice.ok ? "text-[var(--codiq-success)]" : "text-[var(--codiq-danger)]";
+  return <p className={`text-sm ${tone}`}>{notice.text}</p>;
+}

@@ -49,6 +49,8 @@ import { PlatformServicesPanel } from "@/components/PlatformServicesPanel";
 import { PlatformModulesPanel } from "@/components/PlatformModulesPanel";
 import { PlatformMarketPanel } from "@/components/PlatformMarketPanel";
 import { PlatformMarketContentPanel } from "@/components/PlatformMarketContentPanel";
+import { PlatformLegalPanel } from "@/components/PlatformLegalPanel";
+import { OWNER_WIRED_PAGES } from "./owner-wired-pages";
 import { PlatformMarketSupportPanel } from "@/components/PlatformMarketSupportPanel";
 import { PlatformMarketCampaignsPanel } from "@/components/PlatformMarketCampaignsPanel";
 import { PlatformMarketCouponsPanel } from "@/components/PlatformMarketCouponsPanel";
@@ -328,27 +330,7 @@ export default function OwnerDashboard() {
             backPath: "/platform/dashboard/orders",
           }
       : null;
-  const wiredPage =
-    location === "/platform/dashboard/account/security" ||
-    location === "/platform/dashboard/account/contact" ||
-    location === "/platform/dashboard/account/sessions-devices" ||
-    location === dashboardPath ||
-    location === "/platform/dashboard/merchants" ||
-    location === "/platform/dashboard/stores" ||
-    location === "/platform/dashboard/platform-settings" ||
-    location === "/platform/dashboard/upgrade-requests" ||
-    location === "/platform/dashboard/platform-staff" ||
-    location === "/platform/dashboard/services" ||
-    location === "/platform/dashboard/modules" ||
-    location === "/platform/dashboard/market" ||
-    location === "/platform/dashboard/market-content" ||
-    location === "/platform/dashboard/market-support" ||
-    location === "/platform/dashboard/market-campaigns" ||
-    location === "/platform/dashboard/market-coupons" ||
-    location === "/platform/dashboard/market-wheel" ||
-    location === "/platform/dashboard/market-reels" ||
-    location === "/platform/dashboard/market-image-index" ||
-    location === "/platform/dashboard/market-payments";
+  const wiredPage = location === dashboardPath || OWNER_WIRED_PAGES.has(location);
 
   if (gate === "checking") {
     return (
@@ -473,6 +455,8 @@ export default function OwnerDashboard() {
             <PlatformMarketPanel />
           ) : location === "/platform/dashboard/market-content" ? (
             <PlatformMarketContentPanel />
+          ) : location === "/platform/dashboard/legal" ? (
+            <PlatformLegalPanel />
           ) : location === "/platform/dashboard/market-support" ? (
             <PlatformMarketSupportPanel />
           ) : location === "/platform/dashboard/market-campaigns" ? (

@@ -1433,6 +1433,19 @@ model NotificationComplaint {
   @@map("notification_complaints")
 }
 
+model LegalDocument {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind        String   @db.Text
+  version     Int
+  title       String   @db.Text
+  body        String   @db.Text
+  authorLabel String   @map("author_label") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([kind, version], map: "legal_documents_kind_version")
+  @@map("legal_documents")
+}
+
 model PlatformSetting {
   key       String   @id @db.Text
   value     String   @db.Text

@@ -32,6 +32,7 @@ const TillPage = lazy(() => import("./pages/TillPage"));
 const DashboardLogin = lazy(() => import("./pages/DashboardLogin"));
 const DemoEntryPage = lazy(() => import("./pages/DemoEntryPage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
 /* PR-1: lazy like every other non-landing surface — ق-137's budget is measured
    on the entry chunk, and account recovery must not be paid for by the
    marketing page every visitor loads. */
@@ -125,6 +126,7 @@ function Router() {
           <Route path={"/"} component={Home} />
           {/* PG-3: reached from a link in an email — no session, and never inside a store shell. */}
           <Route path={"/unsubscribe/:token"} component={UnsubscribePage} />
+          <Route path={"/legal/:slug"} component={LegalPage} />
           {/* PR-1 «استعادة كلمة السر». Four mount points, two components.
           The reset pages are session-less by nature — a person who cannot sign
           in must not meet a screen that assumes he did — so they sit outside

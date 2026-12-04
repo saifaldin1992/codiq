@@ -54,6 +54,8 @@ const PLATFORM_AUDIT_ENTITY_TYPES = [
   "support_ticket",
   // The owner's market coupons: platform money.
   "platform_coupon",
+  // The platform's legal pages (terms, privacy, merchant terms).
+  "legal_document",
 ] as const;
 type PlatformAuditEntityType = (typeof PLATFORM_AUDIT_ENTITY_TYPES)[number];
 
@@ -105,6 +107,7 @@ const PLATFORM_AUDIT_ACTIONS = [
   "platform_coupon_created",
   "platform_coupon_updated",
   "platform_coupon_stores_changed",
+  "legal_document_published",
 ] as const;
 type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];
 

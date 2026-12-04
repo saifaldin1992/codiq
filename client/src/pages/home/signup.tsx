@@ -2,6 +2,7 @@
  * The landing page — signup. Split verbatim from Home.tsx (review batch 8, ت-٢);
  * Home.tsx re-exports what it always exported.
  */
+import { LegalConsentNote } from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useDemoMode } from "@/components/DemoBanner";
@@ -282,6 +283,9 @@ export function SignupForm({
             </>
           )}
         </Button>
+        <div className="mt-3">
+          <LegalConsentNote merchant />
+        </div>
       </div>
     </form>
   );

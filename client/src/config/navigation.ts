@@ -182,14 +182,14 @@ export const ownerNavGroups: NavGroup[] = [
     label: "المنصة",
     icon: Layers3,
     entries: [
-      // The six site-builder entries collapsed into one honest placeholder (pass A);
-      // 20B closed without it — the site builder rides the phase-21+ content work.
+      // Six site-builder entries → one placeholder (pass A); it rides the phase-21+ content work.
       { label: "الموقع التعريفي", path: "/platform/dashboard/site", status: { phase: "21+" } },
       {
         label: "إعدادات المنصة",
         path: "/platform/dashboard/platform-settings",
         status: "implemented",
       },
+      { label: "الشروط والخصوصية", path: "/platform/dashboard/legal", status: "implemented" },
       // ق-249 (المرحلة 29): what the platform offers, whether it is on, and for whom.
       { label: "الخدمات والإتاحة", path: "/platform/dashboard/services", status: "implemented" },
       // The platform's modules and the domain events each one listens to (modules/registry.ts).

@@ -43,6 +43,7 @@ import {
 import { CapabilityMarquee, StatCounter } from "./showcase";
 import { PricingSection } from "./pricing";
 import { SignupForm } from "./signup";
+import { FooterBottom } from "./footer-bottom";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -730,9 +731,7 @@ export default function Home() {
               ) : null}
             </div>
           </div>
-          <p className="mt-7 border-t border-[var(--codiq-neutral-soft)] pt-5 text-center text-xs text-[#63718A]">
-            جميع الحقوق محفوظة © <span dir="ltr">{copyrightYears}</span> Codiq
-          </p>
+          <FooterBottom copyrightYears={copyrightYears} />
         </div>
       </footer>
     </div>

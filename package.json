@@ -246,6 +246,7 @@
     "market:orders": "tsx phase1-backend/tests/market-orders.integration.mjs",
     "market:orders:browser": "pnpm build && node --import tsx phase1-backend/tests/market-orders.browser-acceptance.mjs",
     "market:help": "tsx phase1-backend/tests/market-help.integration.mjs",
+    "platform:legal": "tsx phase1-backend/tests/platform-legal.integration.mjs",
     "market:help:browser": "pnpm build && node --import tsx phase1-backend/tests/market-help.browser-acceptance.mjs",
     "market:support": "tsx phase1-backend/tests/market-support.integration.mjs",
     "market:support:browser": "pnpm build && node --import tsx phase1-backend/tests/market-support.browser-acceptance.mjs",
