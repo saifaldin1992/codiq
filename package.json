@@ -188,6 +188,7 @@
     "shape:exception": "node phase1-backend/tests/code-shape-exception.unit.mjs",
     "error:mapping": "tsx phase1-backend/tests/error-mapping.unit.mjs",
     "cursor:date": "tsx phase1-backend/tests/cursor-date.unit.mjs",
+    "sr:labels": "tsx phase1-backend/tests/screen-reader-labels.unit.mjs",
     "cloudflare:passthrough": "node phase1-backend/tests/cloudflare-passthrough.guard.mjs",
     "cloudflare:forward": "tsx phase1-backend/tests/cloudflare-forward.unit.mjs",
     "tenant:routing": "node phase1-backend/tests/tenant-routing.guard.mjs",

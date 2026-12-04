@@ -161,6 +161,9 @@ jobs:
       - name: "Unit — a page cursor that is not a date is a bad cursor, not a server error (platform review 3)"
         run: pnpm cursor:date
 
+      - name: "Unit — what a screen reader says is Arabic (platform review, second walk)"
+        run: pnpm sr:labels
+
       - name: "Guard — every setting the server reads reaches it on Cloudflare (ق-252)"
         run: pnpm cloudflare:passthrough
 
