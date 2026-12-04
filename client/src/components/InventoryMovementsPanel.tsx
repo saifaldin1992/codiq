@@ -25,6 +25,17 @@ type Movement = {
   createdAt: string;
 };
 
+/** The reasons the platform writes; a merchant's own adjustment note is shown as he typed it. */
+const REASON_TEXT: Record<string, string> = {
+  initial_stock: "رصيد افتتاحي",
+  pos_sale: "بيع من نقطة البيع",
+  pos_returned_restored: "مرتجع نقطة البيع أُعيد إلى المخزون",
+  storefront_cod_completed: "طلب من المتجر اكتمل",
+  storefront_returned_restored: "مرتجع من المتجر أُعيد إلى المخزون",
+  storefront_returned_written_off: "مرتجع من المتجر شُطب (تالف)",
+  storefront_reservation_expired: "انتهى حجز طلب لم يكتمل",
+};
+
 const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const numberFormat = new Intl.NumberFormat("ar-IQ", { signDisplay: "always" });
 
@@ -172,7 +183,7 @@ export function InventoryMovementsPanel({
                   </span>
                 </p>
                 <p className="mt-0.5 text-xs leading-5 text-[var(--codiq-text-secondary)]">
-                  {row.reason}
+                  {REASON_TEXT[row.reason] ?? row.reason}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--codiq-text-muted)]">
                   {dateTime.format(new Date(row.createdAt))}

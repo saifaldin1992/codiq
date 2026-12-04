@@ -125,14 +125,8 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                 data-testid={`config-${setting.code}`}
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[var(--codiq-text)]">
-                    {setting.label}{" "}
-                    <span
-                      className="mr-1 text-xs font-semibold text-[var(--codiq-text-muted)]"
-                      dir="ltr"
-                    >
-                      {setting.code}
-                    </span>
+                  <p className="text-sm font-bold text-[var(--codiq-text)]" title={setting.code}>
+                    {setting.label}
                   </p>
                   <p className="mt-0.5 text-xs leading-5 text-[var(--codiq-text-muted)]">
                     {setting.description}

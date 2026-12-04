@@ -119,6 +119,55 @@ try {
   }
   assert.deepEqual(emptyStore, [], "no request names an empty store");
 
+  // Platform review, second walk (2026-12-04): what a merchant read that was ours, not his.
+  const product = await prisma.product.create({
+    data: { storeId: store.id, sku: `${runId}-P`, name: "منتج", priceIqd: 1000, stockQuantity: 5 },
+  });
+  await prisma.inventoryMovement.create({
+    data: { storeId: store.id, productId: product.id, delta: 5, reason: "initial_stock" },
+  });
+  const words = async (screen, testId) => {
+    await page.goto(`${base}/merchant/stores/${runId}/dashboard/${screen}`);
+    if (testId) await page.getByTestId(testId).first().waitFor({ timeout: 15000 });
+    await page.waitForLoadState("networkidle");
+    return page.locator("body").innerText();
+  };
+  const movements = await words("products/inventory");
+  assert.match(movements, /رصيد افتتاحي/, "inventory: the opening stock says so in Arabic");
+  assert.doesNotMatch(movements, /initial_stock/, "inventory: no reason code");
+  assert.doesNotMatch(
+    await words("settings/config", "config-stores.max"),
+    /stores\.max|orders\.monthly_max|checkout\.guest_allowed/,
+    "config: the setting names, not their keys"
+  );
+  assert.doesNotMatch(
+    await words("settings/store"),
+    /vector|مكتبة توليد/,
+    "store settings: no note to ourselves"
+  );
+  // the best sellers' table ran 60px past a phone: a grid item grows to its table's min width
+  await page.route("**/analytics/top-products?**", (route) =>
+    route.fulfill({
+      json: {
+        products: Array.from({ length: 5 }, (_, i) => ({
+          productId: null,
+          variantId: null,
+          productName: `ساعة ذكية فيت ${i} بحزام جلد طبيعي`,
+          variantName: "حزام جلد طبيعي",
+          sku: `WCH-FIT3-LTH-${i}`,
+          units: 3,
+          revenueIqd: 1_980_000,
+        })),
+      },
+    })
+  );
+  await page.goto(`${base}/merchant/stores/${runId}/dashboard/orders/reports`);
+  await page.getByText(`WCH-FIT3-LTH-4`).waitFor({ timeout: 15000 });
+  const reportsPast = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  );
+  assert.ok(reportsPast <= 1, `reports: ${reportsPast}px past a phone's width`);
+
   console.log(
     JSON.stringify({ suite: "merchant-scoped-path", status: "passed", screens: SCREENS.length })
   );

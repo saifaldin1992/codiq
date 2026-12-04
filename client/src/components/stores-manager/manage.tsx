@@ -136,7 +136,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
               />
             </label>
             <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
-              تُعاد التسمية فوراً؛ رابط المتجر (slug) هوية عامة ولا يتغير.
+              تُعاد التسمية فوراً؛ رابط المتجر ثابت لا يتغيّر.
             </p>
             <Button
               type="submit"
@@ -187,8 +187,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
               </a>
             </div>
             <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
-              يُنسخ الرابط الكامل بنطاق المنصة الحالي. رمز QR للرابط مؤجل لدفعة لاحقة (يتطلب مكتبة
-              توليد، والتزامنا الحالي أيقونات vector فقط).
+              انسخ رابط متجرك وشاركه مع زبائنك.
             </p>
           </div>
 
