@@ -13,10 +13,14 @@ function blocksOf(text: string): Block[] {
     const line = raw.trim();
     const last = blocks.at(-1);
     if (!line) blocks.push({ kind: "p", lines: [] });
-    else if (line.startsWith("## ")) blocks.push({ kind: "h", lines: [line.slice(3)] });
-    else if (line.startsWith("- ")) {
-      if (last?.kind === "ul") last.lines.push(line.slice(2));
-      else blocks.push({ kind: "ul", lines: [line.slice(2)] });
+    // Each line is trimmed first, so «## » typed alone arrives as «##»: an empty head, not text.
+    else if (/^##(\s|$)/.test(line)) {
+      if (line.slice(2).trim()) blocks.push({ kind: "h", lines: [line.slice(2).trim()] });
+    } else if (/^-(\s|$)/.test(line)) {
+      const item = line.slice(1).trim();
+      if (!item) continue;
+      if (last?.kind === "ul") last.lines.push(item);
+      else blocks.push({ kind: "ul", lines: [item] });
     } else if (last?.kind === "p") last.lines.push(line);
     else blocks.push({ kind: "p", lines: [line] });
   }

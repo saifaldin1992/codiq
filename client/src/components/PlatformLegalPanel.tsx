@@ -3,7 +3,7 @@
  * merchant terms. Each save publishes a NEW version (the old ones stay readable at
  * /legal/<page>?version=N) and lands in the platform audit log. brand.manage.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Eye, LoaderCircle, PencilLine, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/lib/dashboard-api";
@@ -36,6 +36,7 @@ const INTRO = [
 const statusRow =
   "flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--codiq-text-secondary)]";
 const box = "max-h-[560px] overflow-y-auto rounded-xl border border-[var(--codiq-border)] p-4";
+const LEAVE_UNSAVED = "في هذه الصفحة تعديلات لم تُنشر، وتضيع إن انتقلت. أتنتقل؟";
 const dateText = (iso: string) =>
   new Date(iso).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
@@ -43,10 +44,16 @@ export function PlatformLegalPanel() {
   const [docs, setDocs] = useState<AdminDoc[] | null>(null);
   const [kind, setKind] = useState<LegalKind>("terms");
   const [error, setError] = useState<string | null>(null);
+  // Unsaved edits in the open tab: switching tabs remounts the editor and drops them.
+  const dirty = useRef(false);
+  const markDirty = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
 
   const load = useCallback(async () => {
     try {
       setDocs((await dashboardApi<{ documents: AdminDoc[] }>("/api/platform/legal")).documents);
+      setError(null);
     } catch (caught) {
       setError((caught as Error).message);
     }
@@ -62,41 +69,63 @@ export function PlatformLegalPanel() {
         <h1 className="text-xl font-bold text-[var(--codiq-text)]">الشروط والخصوصية</h1>
         <p className="mt-1 text-sm leading-7 text-[var(--codiq-text-secondary)]">{INTRO}</p>
       </header>
-      <nav className="flex flex-wrap gap-2">
-        {LEGAL_PAGES.map((page) => (
-          <button
-            key={page.kind}
-            type="button"
-            onClick={() => setKind(page.kind)}
-            data-testid={`legal-tab-${page.slug}`}
-            className={`rounded-full px-4 py-2 text-sm font-bold ${
-              kind === page.kind
-                ? "bg-[var(--codiq-accent)] text-white"
-                : "bg-[var(--codiq-surface)] text-[var(--codiq-text)] shadow-sm"
-            }`}
-          >
-            {page.label}
-          </button>
-        ))}
-      </nav>
+      <LegalTabs
+        kind={kind}
+        onPick={(next) => {
+          if (dirty.current && !window.confirm(LEAVE_UNSAVED)) return;
+          dirty.current = false;
+          setKind(next);
+        }}
+      />
       {error ? <p className="text-sm text-[var(--codiq-danger)]">{error}</p> : null}
       {!docs ? (
-        <LoaderCircle className="h-6 w-6 animate-spin text-[var(--codiq-text-muted)]" />
+        error ? null : (
+          <LoaderCircle className="h-6 w-6 animate-spin text-[var(--codiq-text-muted)]" />
+        )
       ) : doc ? (
-        <LegalEditor key={kind} doc={doc} onPublished={load} />
+        <LegalEditor key={kind} doc={doc} onPublished={load} onDirty={markDirty} />
       ) : null}
     </div>
   );
 }
 
-function LegalEditor({ doc, onPublished }: { doc: AdminDoc; onPublished: () => Promise<void> }) {
+function LegalTabs({ kind, onPick }: { kind: LegalKind; onPick: (kind: LegalKind) => void }) {
+  return (
+    <nav className="flex flex-wrap gap-2">
+      {LEGAL_PAGES.map((page) => (
+        <button
+          key={page.kind}
+          type="button"
+          onClick={() => page.kind !== kind && onPick(page.kind)}
+          data-testid={`legal-tab-${page.slug}`}
+          className={`rounded-full px-4 py-2 text-sm font-bold ${
+            kind === page.kind
+              ? "bg-[var(--codiq-accent)] text-white"
+              : "bg-[var(--codiq-surface)] text-[var(--codiq-text)] shadow-sm"
+          }`}
+        >
+          {page.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function LegalEditor(props: {
+  doc: AdminDoc;
+  onPublished: () => Promise<void>;
+  onDirty: (dirty: boolean) => void;
+}) {
+  const { doc, onPublished, onDirty } = props;
   const page = LEGAL_PAGES.find((entry) => entry.kind === doc.current.kind)!;
   const [title, setTitle] = useState(doc.current.title);
   const [body, setBody] = useState(doc.current.body);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
-  const changed = title !== doc.current.title || body !== doc.current.body;
+  // The server trims what it stores, so an untrimmed copy is not a change.
+  const changed = title.trim() !== doc.current.title || body.trim() !== doc.current.body;
+  useEffect(() => onDirty(changed), [changed, onDirty]);
 
   async function publish() {
     if (!window.confirm(`نشر نسخة جديدة من «${title}»؟ ستظهر للجميع فوراً.`)) return;

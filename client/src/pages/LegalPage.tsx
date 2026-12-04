@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useParams, useSearch } from "wouter";
 import { LoaderCircle } from "lucide-react";
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument } from "@/lib/legal-pages";
@@ -15,23 +15,35 @@ export default function LegalPage() {
   const [doc, setDoc] = useState<LegalDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // `?version=N` is part of the page: a link to the same page without it shows the latest.
+  const version = new URLSearchParams(useSearch()).get("version");
+
   useEffect(() => {
     if (!page) return;
+    let alive = true;
     setDoc(null);
     setError(null);
-    const version = new URLSearchParams(window.location.search).get("version");
     const query = version ? `?version=${encodeURIComponent(version)}` : "";
     fetch(`/api/legal/${page.kind}${query}`)
       .then(async (response) => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر تحميل الصفحة.");
-        setDoc(payload as LegalDocument);
-        document.title = (payload as LegalDocument).title;
+        const payload = (await response.json().catch(() => null)) as LegalDocument | null;
+        if (!alive) return;
+        if (!response.ok || !payload?.body) {
+          setError(
+            (payload as { error?: { message?: string } } | null)?.error?.message ??
+              "تعذّر تحميل الصفحة."
+          );
+          return;
+        }
+        setDoc(payload);
+        document.title = payload.title;
       })
-      .catch((caught) =>
-        setError(caught instanceof TypeError ? "تعذّر الاتصال بالخادم." : String(caught.message))
-      );
-  }, [page]);
+      .catch(() => alive && setError("تعذّر الاتصال بالخادم."));
+    // A late answer for the page he left must not replace the one he is on.
+    return () => {
+      alive = false;
+    };
+  }, [page, version]);
 
   if (!page) return <Shell>هذه الصفحة غير موجودة.</Shell>;
   return (

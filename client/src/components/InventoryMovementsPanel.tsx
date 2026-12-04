@@ -183,7 +183,7 @@ export function InventoryMovementsPanel({
                   </span>
                 </p>
                 <p className="mt-0.5 text-xs leading-5 text-[var(--codiq-text-secondary)]">
-                  {REASON_TEXT[row.reason] ?? row.reason}
+                  {Object.hasOwn(REASON_TEXT, row.reason) ? REASON_TEXT[row.reason] : row.reason}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--codiq-text-muted)]">
                   {dateTime.format(new Date(row.createdAt))}

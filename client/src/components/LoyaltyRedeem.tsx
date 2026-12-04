@@ -81,6 +81,8 @@ export function LoyaltyRedeem({
     void storefrontApi
       .loyalty(slug)
       .then((data) => {
+        // Points still inside a return window are his but not yet spendable: with none
+        // spendable there is nothing to offer, only the note of what is coming.
         if (!alive || !data.enabled || data.balance <= 0) return;
         const lots = data.spendableLots ?? data.lots;
         setState({
@@ -118,15 +120,21 @@ export function LoyaltyRedeem({
     onChange(bounded);
   }
 
+  const spendable = state.balance > 0;
   return (
-    <section className="rounded-2xl bg-[var(--storefront-surface)] px-4 py-3.5">
+    <section
+      className="rounded-2xl bg-[var(--storefront-surface)] px-4 py-3.5"
+      data-testid="loyalty-redeem"
+    >
       <p className="flex items-center gap-2 text-sm font-bold text-[var(--storefront-text)]">
         <Sparkles className="h-4 w-4 text-[var(--storefront-accent)]" aria-hidden="true" /> نقاطك
       </p>
-      <p className="mt-0.5 text-[13px] text-[var(--storefront-muted)]">
-        لديك <b className="font-bold">{money.format(state.balance)}</b> نقطة، تساوي{" "}
-        <b className="font-bold">{money.format(state.balanceValueIqd)}</b> دينار.
-      </p>
+      {spendable ? (
+        <p className="mt-0.5 text-[13px] text-[var(--storefront-muted)]">
+          لديك <b className="font-bold">{money.format(state.balance)}</b> نقطة، تساوي{" "}
+          <b className="font-bold">{money.format(state.balanceValueIqd)}</b> دينار.
+        </p>
+      ) : null}
       {state.pending > 0 ? (
         <p
           className="mt-0.5 text-[12px] text-[var(--storefront-muted)]"
@@ -139,27 +147,31 @@ export function LoyaltyRedeem({
           .
         </p>
       ) : null}
-      <label className="mt-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--storefront-text)]">
-        <span>اصرف</span>
-        <input
-          type="number"
-          min={0}
-          max={state.balance}
-          step={1}
-          value={points}
-          onChange={(event) => apply(Number(event.target.value))}
-          className="w-28 rounded-xl border border-[var(--storefront-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-sm tabular-nums outline-none focus:border-[var(--storefront-accent)]"
-          aria-label={`النقاط المصروفة، بحد أقصى ${state.balance}`}
-        />
-        <span>نقطة</span>
-        <button
-          type="button"
-          onClick={() => apply(state.balance)}
-          className="rounded-xl px-2 py-1 text-[12px] font-bold text-[var(--storefront-accent)] hover:underline"
-        >
-          اصرفها كلها
-        </button>
-      </label>
+      {spendable ? (
+        <>
+          <label className="mt-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--storefront-text)]">
+            <span>اصرف</span>
+            <input
+              type="number"
+              min={0}
+              max={state.balance}
+              step={1}
+              value={points}
+              onChange={(event) => apply(Number(event.target.value))}
+              className="w-28 rounded-xl border border-[var(--storefront-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-sm tabular-nums outline-none focus:border-[var(--storefront-accent)]"
+              aria-label={`النقاط المصروفة، بحد أقصى ${state.balance}`}
+            />
+            <span>نقطة</span>
+            <button
+              type="button"
+              onClick={() => apply(state.balance)}
+              className="rounded-xl px-2 py-1 text-[12px] font-bold text-[var(--storefront-accent)] hover:underline"
+            >
+              اصرفها كلها
+            </button>
+          </label>
+        </>
+      ) : null}
       {applied.discountIqd > 0 ? (
         <p className="mt-1.5 text-[13px] font-bold text-[var(--codiq-success)]">
           خصم {money.format(applied.discountIqd)} دينار على قيمة المنتجات

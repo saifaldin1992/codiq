@@ -236,6 +236,7 @@
     "market:stores": "tsx phase1-backend/tests/market-stores.integration.mjs",
     "market:stores:browser": "pnpm build && node --import tsx phase1-backend/tests/market-stores.browser-acceptance.mjs",
     "merchant:scoped:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-scoped-path.browser-acceptance.mjs",
+    "client:review:browser": "pnpm build && node --import tsx phase1-backend/tests/client-review.browser-acceptance.mjs",
     "market:catalog": "tsx phase1-backend/tests/market-catalog.integration.mjs",
     "market:catalog:browser": "pnpm build && node --import tsx phase1-backend/tests/market-catalog.browser-acceptance.mjs",
     "market:home": "tsx phase1-backend/tests/market-home.integration.mjs",

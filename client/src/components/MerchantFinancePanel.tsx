@@ -59,7 +59,10 @@ export function MerchantFinancePanel() {
     totals: Totals;
     entries: Entry[];
     nextCursor?: string | null;
+    /** The period this report is for: a page of another period is never merged into it. */
+    range: string;
   } | null>(null);
+  const range = `from=${dayStartIso(from)}&to=${dayEndIso(to)}`;
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [settlements, setSettlements] = useState<Settlement[] | null>(null);
   // 20-2: settlements were capped at 100 with no page 2, so a merchant in his
@@ -72,9 +75,7 @@ export function MerchantFinancePanel() {
   const load = useCallback(async () => {
     try {
       const [reportResponse, settlementsResponse] = await Promise.all([
-        fetch(`/api/merchant/finance/report?from=${dayStartIso(from)}&to=${dayEndIso(to)}`, {
-          credentials: "same-origin",
-        }),
+        fetch(`/api/merchant/finance/report?${range}`, { credentials: "same-origin" }),
         fetch("/api/merchant/finance/settlements?limit=50", { credentials: "same-origin" }),
       ]);
       const reportBody = await reportResponse.json().catch(() => null);
@@ -82,37 +83,37 @@ export function MerchantFinancePanel() {
       if (!reportResponse.ok) throw new Error(reportBody?.error?.message ?? "تعذر تحميل التقرير.");
       if (!settlementsResponse.ok)
         throw new Error(settlementsBody?.error?.message ?? "تعذر تحميل التسويات.");
-      setReport(reportBody);
+      setReport({ ...reportBody, range });
       setSettlements(settlementsBody.settlements);
       setSettlementsCursor(settlementsBody.nextCursor ?? null);
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
     }
-  }, [from, to]);
+  }, [range]);
   useEffect(() => {
     void load();
   }, [load]);
 
   // The entries are a page of the period; older ones follow the cursor.
-  async function loadMoreEntries(cursor: string) {
+  async function loadMoreEntries(cursor: string, pageRange: string) {
     setLoadingEntries(true);
     try {
-      const range = `from=${dayStartIso(from)}&to=${dayEndIso(to)}`;
       const response = await fetch(
-        `/api/merchant/finance/report?${range}&cursor=${encodeURIComponent(cursor)}`,
+        `/api/merchant/finance/report?${pageRange}&cursor=${encodeURIComponent(cursor)}`,
         { credentials: "same-origin" }
       );
       const body = await response.json().catch(() => null);
       if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل المزيد من القيود.");
+      // The period changed while this page was on its way: it belongs to a report gone.
       setReport((current) =>
-        current
+        current?.range === pageRange
           ? {
               ...current,
               entries: [...current.entries, ...body.entries],
               nextCursor: body.nextCursor,
             }
-          : body
+          : current
       );
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -249,12 +250,12 @@ export function MerchantFinancePanel() {
                 );
               })}
             </div>
-            {report.nextCursor ? (
+            {report.nextCursor && report.range === range ? (
               <button
                 type="button"
                 data-testid="merchant-finance-more"
                 disabled={loadingEntries}
-                onClick={() => void loadMoreEntries(report.nextCursor!)}
+                onClick={() => void loadMoreEntries(report.nextCursor!, report.range)}
                 className="mt-3 rounded-xl px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)] hover:underline disabled:opacity-60"
               >
                 {loadingEntries ? "جارٍ التحميل…" : "عرض قيود أقدم"}
