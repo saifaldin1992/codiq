@@ -2,7 +2,7 @@
  * codiq phase 17 — merchant finance view: period totals from the append-only
  * ledger, recent entries, and the settlements the platform recorded.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Banknote, CircleAlert, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,35 +10,7 @@ import { MerchantWalletCard } from "@/components/MerchantWalletCard";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
-
-type Totals = {
-  completedOrders: number;
-  reversedOrders: number;
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  commissionIqd: number;
-};
-type Entry = {
-  id: string;
-  entryType: string;
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  commissionIqd: number;
-  commissionBps: number;
-  createdAt: string;
-  store: { slug: string; name: string };
-  order: { orderNumber: string };
-};
-type Settlement = {
-  id: string;
-  periodFrom: string;
-  periodTo: string;
-  ordersCount: number;
-  commissionIqd: number;
-  netPayoutIqd: number | null;
-  note: string | null;
-  createdAt: string;
-};
+import type { Entry, Settlement, Totals } from "@/lib/merchant-finance-types";
 
 const money = new Intl.NumberFormat("ar-IQ");
 const percent = new Intl.NumberFormat("ar-IQ", { style: "percent", maximumFractionDigits: 2 });
@@ -59,10 +31,13 @@ export function MerchantFinancePanel() {
     totals: Totals;
     entries: Entry[];
     nextCursor?: string | null;
-    /** The period this report is for: a page of another period is never merged into it. */
+    /** Which load this is: a page or answer of an older load is never merged into it. */
     range: string;
+    load: number;
   } | null>(null);
-  const range = `from=${dayStartIso(from)}&to=${dayEndIso(to)}`;
+  // A cleared date field is "" — no period to ask for, and dayStartIso("") throws.
+  const range = from && to ? `from=${dayStartIso(from)}&to=${dayEndIso(to)}` : null;
+  const latest = useRef(0);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [settlements, setSettlements] = useState<Settlement[] | null>(null);
   // 20-2: settlements were capped at 100 with no page 2, so a merchant in his
@@ -73,6 +48,8 @@ export function MerchantFinancePanel() {
   const [failure, setFailure] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    const id = ++latest.current;
+    if (!range) return setFailure("اختر تاريخ البداية والنهاية.");
     try {
       const [reportResponse, settlementsResponse] = await Promise.all([
         fetch(`/api/merchant/finance/report?${range}`, { credentials: "same-origin" }),
@@ -81,14 +58,16 @@ export function MerchantFinancePanel() {
       const reportBody = await reportResponse.json().catch(() => null);
       const settlementsBody = await settlementsResponse.json().catch(() => null);
       if (!reportResponse.ok) throw new Error(reportBody?.error?.message ?? "تعذر تحميل التقرير.");
+      if (id !== latest.current) return;
       if (!settlementsResponse.ok)
         throw new Error(settlementsBody?.error?.message ?? "تعذر تحميل التسويات.");
-      setReport({ ...reportBody, range });
+      setReport({ ...reportBody, range, load: id });
       setSettlements(settlementsBody.settlements);
       setSettlementsCursor(settlementsBody.nextCursor ?? null);
       setFailure(null);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      if (id === latest.current)
+        setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
     }
   }, [range]);
   useEffect(() => {
@@ -96,18 +75,18 @@ export function MerchantFinancePanel() {
   }, [load]);
 
   // The entries are a page of the period; older ones follow the cursor.
-  async function loadMoreEntries(cursor: string, pageRange: string) {
+  async function loadMoreEntries(cursor: string, page: { range: string; load: number }) {
     setLoadingEntries(true);
     try {
       const response = await fetch(
-        `/api/merchant/finance/report?${pageRange}&cursor=${encodeURIComponent(cursor)}`,
+        `/api/merchant/finance/report?${page.range}&cursor=${encodeURIComponent(cursor)}`,
         { credentials: "same-origin" }
       );
       const body = await response.json().catch(() => null);
       if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل المزيد من القيود.");
-      // The period changed while this page was on its way: it belongs to a report gone.
+      // The report was reloaded while this page was on its way: it belongs to a report gone.
       setReport((current) =>
-        current?.range === pageRange
+        current?.load === page.load
           ? {
               ...current,
               entries: [...current.entries, ...body.entries],
@@ -116,7 +95,7 @@ export function MerchantFinancePanel() {
           : current
       );
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      if (page.load === latest.current) setFailure((error as Error).message ?? "خطأ غير متوقع.");
     } finally {
       setLoadingEntries(false);
     }
@@ -172,6 +151,7 @@ export function MerchantFinancePanel() {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
+            aria-label="تحديث"
             className="rounded-xl text-[var(--codiq-text-secondary)]"
           >
             <RefreshCw className="h-4 w-4" />
@@ -255,7 +235,7 @@ export function MerchantFinancePanel() {
                 type="button"
                 data-testid="merchant-finance-more"
                 disabled={loadingEntries}
-                onClick={() => void loadMoreEntries(report.nextCursor!, report.range)}
+                onClick={() => void loadMoreEntries(report.nextCursor!, report)}
                 className="mt-3 rounded-xl px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)] hover:underline disabled:opacity-60"
               >
                 {loadingEntries ? "جارٍ التحميل…" : "عرض قيود أقدم"}

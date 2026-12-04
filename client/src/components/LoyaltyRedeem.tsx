@@ -140,7 +140,8 @@ export function LoyaltyRedeem({
           className="mt-0.5 text-[12px] text-[var(--storefront-muted)]"
           data-testid="loyalty-pending"
         >
-          و{money.format(state.pending)} نقطة قيد التأكيد حتى تنتهي مهلة إرجاع طلباتها
+          {spendable ? "و" : "لديك "}
+          {money.format(state.pending)} نقطة قيد التأكيد حتى تنتهي مهلة إرجاع طلباتها
           {state.pendingReleaseAt
             ? ` — تُتاح ابتداءً من ${new Date(state.pendingReleaseAt).toLocaleDateString("ar-IQ")}`
             : ""}

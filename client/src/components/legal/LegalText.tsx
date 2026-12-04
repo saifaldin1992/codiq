@@ -15,11 +15,16 @@ function blocksOf(text: string): Block[] {
     if (!line) blocks.push({ kind: "p", lines: [] });
     // Each line is trimmed first, so «## » typed alone arrives as «##»: an empty head, not text.
     else if (/^##(\s|$)/.test(line)) {
-      if (line.slice(2).trim()) blocks.push({ kind: "h", lines: [line.slice(2).trim()] });
+      // ...still a break: the text either side of it is not one paragraph.
+      blocks.push(
+        line.slice(2).trim()
+          ? { kind: "h", lines: [line.slice(2).trim()] }
+          : { kind: "p", lines: [] }
+      );
     } else if (/^-(\s|$)/.test(line)) {
       const item = line.slice(1).trim();
-      if (!item) continue;
-      if (last?.kind === "ul") last.lines.push(item);
+      if (!item) blocks.push({ kind: "p", lines: [] });
+      else if (last?.kind === "ul") last.lines.push(item);
       else blocks.push({ kind: "ul", lines: [item] });
     } else if (last?.kind === "p") last.lines.push(line);
     else blocks.push({ kind: "p", lines: [line] });

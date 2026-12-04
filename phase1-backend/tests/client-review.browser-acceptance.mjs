@@ -61,12 +61,16 @@ try {
     orderBy: { version: "desc" },
   });
   const v = (latest?.version ?? 0) + 1;
-  const author = { kind: "terms", title: "شروط الاستخدام", authorLabel: "اختبار" };
+  const author = { kind: "terms", title: `شروط ${runId}`, authorLabel: "اختبار" };
   await prisma.legalDocument.create({
     data: { ...author, version: v, body: `النسخة القديمة ${runId}` },
   });
   await prisma.legalDocument.create({
-    data: { ...author, version: v + 1, body: `النسخة الجديدة ${runId}\n\n##\n- \nسطر أخير` },
+    data: {
+      ...author,
+      version: v + 1,
+      body: `النسخة الجديدة ${runId}\n\n##\n- \nسطر أخير\n\nقبل الفاصل\n##\nبعد الفاصل`,
+    },
   });
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(`${base}/legal/terms?version=${v}`);
@@ -75,6 +79,14 @@ try {
   await visitor.getByText(`النسخة الجديدة ${runId}`).waitFor({ timeout: 10000 });
   const lines = (await visitor.locator("article").innerText()).split("\n").map((l) => l.trim());
   assert.ok(!lines.includes("##") && !lines.includes("-"), "an empty head or bullet is not text");
+  assert.ok(lines.includes("قبل الفاصل"), "an empty head still ends the paragraph before it");
+  // A version that does not exist, reached in-app: the tab must not keep the last one's title.
+  await visitor.evaluate(() => {
+    history.pushState(null, "", "/legal/terms?version=99999");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await visitor.getByText(/غير موجودة|تعذّر/).waitFor();
+  assert.equal(await visitor.title(), "شروط الاستخدام", "the tab names the page, not v+1");
 
   // ── 2. the owner's legal editor ──────────────────────────────────────────
   const ownerEmail = `${runId}.owner@codiq.test`;
@@ -97,6 +109,16 @@ try {
     await owner.getByTestId("legal-publish").isDisabled(),
     "after publishing, nothing is left to publish"
   );
+  // Published, but the reload after it failed: still nothing left to publish.
+  await owner.route("**/api/platform/legal", (route) =>
+    route.request().method() === "GET" ? route.fulfill({ status: 503, json: {} }) : route.fallback()
+  );
+  await body.fill(`نسخة ثانية ${runId} بطول كافٍ للنشر.`);
+  await owner.getByTestId("legal-publish").click();
+  await owner.getByText(/نُشرت النسخة/).waitFor();
+  await owner.waitForTimeout(300);
+  assert.ok(await owner.getByTestId("legal-publish").isDisabled(), "no second identical version");
+  await owner.unroute("**/api/platform/legal");
   await body.fill(`مسودة لم تُنشر ${runId}`);
   owner.removeAllListeners("dialog");
   let asked = null;
@@ -108,6 +130,13 @@ try {
   await owner.waitForTimeout(300);
   assert.match(asked ?? "", /لم تُنشر/, "switching tabs with unsaved edits asks first");
   assert.equal(await body.inputValue(), `مسودة لم تُنشر ${runId}`, "the draft is still there");
+  const leaving = new Promise((resolve) => owner.once("dialog", (d) => resolve(d.type())));
+  await owner.close({ runBeforeUnload: true });
+  assert.equal(
+    await Promise.race([leaving, new Promise((r) => setTimeout(() => r("none"), 3000))]),
+    "beforeunload",
+    "closing the tab with unsaved edits asks first"
+  );
 
   // ── 3–5. the merchant and his shopper ────────────────────────────────────
   const email = `${runId}@codiq.test`;
@@ -160,34 +189,66 @@ try {
     order: { orderNumber },
   });
   const totals = { ordersCount: 1, subtotalIqd: 1000, deliveryFeeIqd: 0, commissionIqd: 20 };
-  let releaseOlder;
-  const olderHeld = new Promise((resolve) => (releaseOlder = resolve));
+  const held = new Map();
+  const hold = (key) => new Promise((resolve) => held.set(key, resolve));
+  const release = (key) => held.get(key)?.();
+  let holdNext = false;
   await merchant.route("**/api/merchant/finance/report?**", async (route) => {
     const url = new URL(route.request().url());
+    const from = url.searchParams.get("from");
     if (url.searchParams.get("cursor")) {
-      await olderHeld;
+      await hold("older");
       return route.fulfill({ json: { totals, entries: [entry("e-old", "OLD-PAGE")] } });
     }
-    const from = url.searchParams.get("from");
+    if (holdNext) {
+      holdNext = false;
+      await hold("slow");
+    }
     return route.fulfill({
       json: { totals, entries: [entry(`e-${from}`, `FIRST-${from}`)], nextCursor: "page-2" },
     });
   });
+  const crashCount = crashes.length;
   await merchant.goto(`${base}/merchant/stores/${runId}/dashboard/orders/settlements`);
-  await merchant.getByTestId("merchant-finance-more").click();
-  const from = merchant.locator('input[type="date"]').first();
-  const current = await from.inputValue();
-  const earlier = new Date(`${current}T12:00:00Z`);
-  earlier.setUTCDate(earlier.getUTCDate() - 3);
-  await from.fill(earlier.toISOString().slice(0, 10));
+  const more = merchant.getByTestId("merchant-finance-more");
+  const dayBefore = (day, n) => {
+    const date = new Date(`${day}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - n);
+    return date.toISOString().slice(0, 10);
+  };
+  const fromField = merchant.locator('input[type="date"]').first();
+  const today = await fromField.inputValue();
+
+  // 5a. an older page asked for, then the same period refreshed: the page is not appended twice
+  await more.click();
+  await merchant.getByRole("button", { name: "تحديث" }).click();
+  await merchant.waitForTimeout(500);
+  release("older");
   await merchant.waitForTimeout(800);
-  releaseOlder();
+  assert.equal(await merchant.getByText("OLD-PAGE").count(), 0, "a page of a reloaded report");
+
+  // 5b. a page asked for, then the period changed
+  await more.click();
+  await fromField.fill(dayBefore(today, 3));
   await merchant.waitForTimeout(800);
-  assert.equal(
-    await merchant.getByText("OLD-PAGE").count(),
-    0,
-    "a page of the previous period is not merged into the new one"
-  );
+  release("older");
+  await merchant.waitForTimeout(800);
+  assert.equal(await merchant.getByText("OLD-PAGE").count(), 0, "a page of the previous period");
+
+  // 5c. two period changes, the first answering last
+  holdNext = true;
+  await fromField.fill(dayBefore(today, 5));
+  await merchant.waitForTimeout(300);
+  await fromField.fill(dayBefore(today, 40));
+  await merchant.waitForTimeout(800);
+  release("slow");
+  await merchant.waitForTimeout(800);
+  assert.equal(await more.count(), 1, "the newer period's report stands, with its more button");
+
+  // 5d. a cleared date field
+  await fromField.fill("");
+  await merchant.getByText("اختر تاريخ البداية والنهاية.").waitFor();
+  assert.equal(crashes.length, crashCount, "clearing a date does not crash the dashboard");
 
   // 4. points all inside their return window
   const shopper = await (await browser.newContext()).newPage();
@@ -223,7 +284,9 @@ try {
     })
   );
   await shopper.goto(`${base}/store/${runId}/checkout`);
-  await shopper.getByTestId("loyalty-pending").waitFor({ timeout: 15000 });
+  const pendingNote = shopper.getByTestId("loyalty-pending");
+  await pendingNote.waitFor({ timeout: 15000 });
+  assert.match((await pendingNote.innerText()).trim(), /^لديك/, "the note is a whole sentence");
   assert.equal(
     await shopper.getByLabel(/النقاط المصروفة/).count(),
     0,

@@ -4,25 +4,20 @@ import { LoaderCircle } from "lucide-react";
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument } from "@/lib/legal-pages";
 
-/**
- * The platform's terms of use, privacy policy and merchant terms — public, session-less,
- * outside every shell. The text is the owner's latest published version (or the built-in
- * default before his first); `?version=N` shows an earlier one.
- */
-export default function LegalPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const page = LEGAL_PAGES.find((entry) => entry.slug === slug);
+type LegalPageEntry = (typeof LEGAL_PAGES)[number];
+
+/** The version asked for of one page; a late answer for a page he left is dropped. */
+function useLegalDocument(page: LegalPageEntry | undefined, version: string | null) {
   const [doc, setDoc] = useState<LegalDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  // `?version=N` is part of the page: a link to the same page without it shows the latest.
-  const version = new URLSearchParams(useSearch()).get("version");
 
   useEffect(() => {
     if (!page) return;
     let alive = true;
     setDoc(null);
     setError(null);
+    // Until this version answers, the tab names the page — not the version shown before it.
+    document.title = page.label;
     const query = version ? `?version=${encodeURIComponent(version)}` : "";
     fetch(`/api/legal/${page.kind}${query}`)
       .then(async (response) => {
@@ -44,6 +39,20 @@ export default function LegalPage() {
       alive = false;
     };
   }, [page, version]);
+  return { doc, error };
+}
+
+/**
+ * The platform's terms of use, privacy policy and merchant terms — public, session-less,
+ * outside every shell. The text is the owner's latest published version (or the built-in
+ * default before his first); `?version=N` shows an earlier one.
+ */
+export default function LegalPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const page = LEGAL_PAGES.find((entry) => entry.slug === slug);
+  // `?version=N` is part of the page: a link to the same page without it shows the latest.
+  const version = new URLSearchParams(useSearch()).get("version");
+  const { doc, error } = useLegalDocument(page, version);
 
   if (!page) return <Shell>هذه الصفحة غير موجودة.</Shell>;
   return (

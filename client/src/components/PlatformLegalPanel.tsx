@@ -40,15 +40,26 @@ const LEAVE_UNSAVED = "في هذه الصفحة تعديلات لم تُنشر،
 const dateText = (iso: string) =>
   new Date(iso).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
+/** Whether the open editor holds unpublished edits; a reload or a closed tab asks first. */
+function useUnsavedGuard() {
+  const dirty = useRef(false);
+  const markDirty = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
+  useEffect(() => {
+    const ask = (event: BeforeUnloadEvent) => dirty.current && event.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, []);
+  return { dirty, markDirty };
+}
+
 export function PlatformLegalPanel() {
   const [docs, setDocs] = useState<AdminDoc[] | null>(null);
   const [kind, setKind] = useState<LegalKind>("terms");
   const [error, setError] = useState<string | null>(null);
   // Unsaved edits in the open tab: switching tabs remounts the editor and drops them.
-  const dirty = useRef(false);
-  const markDirty = useCallback((value: boolean) => {
-    dirty.current = value;
-  }, []);
+  const { dirty, markDirty } = useUnsavedGuard();
 
   const load = useCallback(async () => {
     try {
@@ -111,6 +122,32 @@ function LegalTabs({ kind, onPick }: { kind: LegalKind; onPick: (kind: LegalKind
   );
 }
 
+/** Publishes a new version; what was published stays known even if the reload after it fails. */
+function usePublish(kind: LegalKind, onPublished: () => Promise<void>) {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [published, setPublished] = useState<LegalDocument | null>(null);
+  async function publish(title: string, body: string) {
+    if (!window.confirm(`نشر نسخة جديدة من «${title}»؟ ستظهر للجميع فوراً.`)) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const saved = await dashboardApi<LegalDocument>(`/api/platform/legal/${kind}`, {
+        method: "PUT",
+        body: JSON.stringify({ title, body }),
+      });
+      setPublished(saved);
+      setNotice({ ok: true, text: `نُشرت النسخة ${saved.version}.` });
+      await onPublished();
+    } catch (caught) {
+      setNotice({ ok: false, text: (caught as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { busy, notice, published, publish };
+}
+
 function LegalEditor(props: {
   doc: AdminDoc;
   onPublished: () => Promise<void>;
@@ -121,29 +158,12 @@ function LegalEditor(props: {
   const [title, setTitle] = useState(doc.current.title);
   const [body, setBody] = useState(doc.current.body);
   const [preview, setPreview] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const { busy, notice, published, publish } = usePublish(page.kind, onPublished);
+  // What was just published is the baseline even if the reload after it failed.
+  const base = published ?? doc.current;
   // The server trims what it stores, so an untrimmed copy is not a change.
-  const changed = title.trim() !== doc.current.title || body.trim() !== doc.current.body;
+  const changed = title.trim() !== base.title || body.trim() !== base.body;
   useEffect(() => onDirty(changed), [changed, onDirty]);
-
-  async function publish() {
-    if (!window.confirm(`نشر نسخة جديدة من «${title}»؟ ستظهر للجميع فوراً.`)) return;
-    setBusy(true);
-    setNotice(null);
-    try {
-      const saved = await dashboardApi<LegalDocument>(`/api/platform/legal/${page.kind}`, {
-        method: "PUT",
-        body: JSON.stringify({ title, body }),
-      });
-      setNotice({ ok: true, text: `نُشرت النسخة ${saved.version}.` });
-      await onPublished();
-    } catch (caught) {
-      setNotice({ ok: false, text: (caught as Error).message });
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
@@ -160,9 +180,9 @@ function LegalEditor(props: {
         <Notice notice={notice} />
         <EditorActions
           busy={busy}
-          canPublish={changed || doc.current.isDefault}
+          canPublish={changed || (doc.current.isDefault && !published)}
           preview={preview}
-          onPublish={() => void publish()}
+          onPublish={() => void publish(title, body)}
           onTogglePreview={() => setPreview(!preview)}
           onRestore={() => {
             setTitle(doc.defaultText.title);
