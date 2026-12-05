@@ -2,7 +2,7 @@
  * Review 3, ٣٧ — the storefront ranking, reduced to what the page may show, BEFORE it is sliced.
  * A page cut first and filtered after came back short, with no cursor, and later matches were lost.
  */
-import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 
 /**
  * `size` ids from `offset` of `rankedIds`, in rank order, counting only the active products in the
@@ -16,7 +16,9 @@ export async function rankedPage(
   size: number
 ) {
   if (!rankedIds) return undefined;
-  const rows = await prisma.product.findMany({
+  const rows = await (
+    await dbForStore(storeId)
+  ).product.findMany({
     where: {
       storeId,
       isActive: true,

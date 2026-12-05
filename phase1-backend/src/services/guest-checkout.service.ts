@@ -29,6 +29,7 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
+import { dbForStore } from "../db/tenant-router.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { normalizeOptionalEmail, normalizePhone } from "../auth/identity.js";
 import {
@@ -207,7 +208,9 @@ export async function guestCheckout(
 type CartLines = Map<string, { quantity: number; priceSnapshotIqd: number }>;
 
 async function activeCartLines(storeId: string, customerId: string): Promise<CartLines> {
-  const items = await prisma.cartItem.findMany({
+  const items = await (
+    await dbForStore(storeId)
+  ).cartItem.findMany({
     where: { cart: { storeId, customerId, ownerKind: "customer", status: "active" } },
     select: { variantId: true, quantity: true, priceSnapshotIqd: true },
   });
