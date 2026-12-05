@@ -441,6 +441,10 @@ jobs:
       - name: "Integration — buying without an account (ق-201)"
         run: pnpm guest:checkout
 
+      # Platform review 3, part 4: the store-side backend findings (rows ٣٦–٤٢).
+      - name: "Integration — store backend review fixes"
+        run: pnpm backend:review
+
       # ق-200. The front page's rails are orderings of one list: best-selling
       # from real orders, top-rated from live reviews, own cursor kinds, a
       # shopper-safe review feed, same-category siblings, and the star summary

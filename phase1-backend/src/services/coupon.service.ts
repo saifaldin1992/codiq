@@ -412,7 +412,9 @@ export async function updateCoupon(
   if (body.code !== undefined) {
     if (typeof body.code !== "string")
       throw new HttpError(422, "INVALID_INPUT", "code must be a string.");
-    const codeNormalized = normalizeCouponCode(body.code)!;
+    const codeNormalized = normalizeCouponCode(body.code);
+    // Review 3, ٤١: without this an empty code matched every coupon as «already exists».
+    if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "code is required.");
     if (codeNormalized !== existing.codeNormalized) {
       const duplicate = await prisma.coupon.findFirst({
         where: { storeId, codeNormalized, ...LIVE },

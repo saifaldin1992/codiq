@@ -37,6 +37,7 @@ import {
   priorSucceededCheckout,
 } from "./storefront.service.js";
 import { guestCheckoutAllowed } from "./storefront-config.service.js";
+import { hash } from "./storefront/shared.js";
 
 interface GuestIdentityInput {
   fullName?: unknown;
@@ -181,16 +182,62 @@ export async function guestCheckout(
 ) {
   const prior = await priorSucceededCheckout(storeId, customer.id, input.idempotencyKey);
   if (prior) return { replayed: true as const, order: prior };
+  const before = await activeCartLines(storeId, customer.id);
   const cart = await mergeGuestCartIntoCustomer(storeId, customer.id, guestToken);
   if (cart.id === null || cart.items.length === 0)
     throw new HttpError(422, "CART_EMPTY", "سلتك فارغة.");
-  return checkout(storeId, customer.id, {
-    idempotencyKey: input.idempotencyKey,
-    cartVersion: cart.version,
-    address: input.address,
-    paymentMethodCode: input.paymentMethodCode,
-    couponCode: input.couponCode,
-    note: input.note,
-    loyaltyPoints: undefined,
+  try {
+    return await checkout(storeId, customer.id, {
+      idempotencyKey: input.idempotencyKey,
+      cartVersion: cart.version,
+      address: input.address,
+      paymentMethodCode: input.paymentMethodCode,
+      couponCode: input.couponCode,
+      note: input.note,
+      loyaltyPoints: undefined,
+    });
+  } catch (error) {
+    // Review 3, ٣٦: a returning guest gets no session, so the merged cart is out of his sight —
+    // and it would ride into his next order. A refused checkout puts both carts back.
+    if (guestToken) await undoGuestMerge(storeId, guestToken, before);
+    throw error;
+  }
+}
+
+type CartLines = Map<string, { quantity: number; priceSnapshotIqd: number }>;
+
+async function activeCartLines(storeId: string, customerId: string): Promise<CartLines> {
+  const items = await prisma.cartItem.findMany({
+    where: { cart: { storeId, customerId, ownerKind: "customer", status: "active" } },
+    select: { variantId: true, quantity: true, priceSnapshotIqd: true },
+  });
+  return new Map(items.map(({ variantId, ...line }) => [variantId, line]));
+}
+
+/** The guest cart becomes active again; the shadow cart holds exactly what it held before. */
+async function undoGuestMerge(storeId: string, guestToken: string, before: CartLines) {
+  await prisma.$transaction(async (tx) => {
+    const guest = await tx.shoppingCart.findFirst({
+      where: { storeId, ownerKind: "guest", sessionTokenHash: hash(guestToken), status: "merged" },
+      select: { id: true, mergedIntoCartId: true },
+    });
+    if (!guest?.mergedIntoCartId) return;
+    const items = await tx.cartItem.findMany({
+      where: { cartId: guest.mergedIntoCartId },
+      select: { id: true, variantId: true },
+    });
+    for (const item of items) {
+      const line = before.get(item.variantId);
+      if (line) await tx.cartItem.update({ where: { id: item.id }, data: line });
+      else await tx.cartItem.delete({ where: { id: item.id } });
+    }
+    await tx.shoppingCart.update({
+      where: { id: guest.mergedIntoCartId },
+      data: { version: { increment: 1 } },
+    });
+    await tx.shoppingCart.update({
+      where: { id: guest.id },
+      data: { status: "active", mergedIntoCartId: null, version: { increment: 1 } },
+    });
   });
 }

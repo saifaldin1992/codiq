@@ -141,6 +141,9 @@ export async function addressForCheckout(
   // The same address typed again reuses the row on file: every order used to add one more.
   const same = await tx.customerAddress.findFirst({ where: { storeId, customerId, ...fields } });
   if (same) return same;
+  // Review 3, ٣٩: a full book is not grown from checkout — the address serves this order only.
+  const saved = await tx.customerAddress.count({ where: { storeId, customerId } });
+  if (saved >= MAX_SAVED_ADDRESSES) return fields;
   return tx.customerAddress.create({ data: { storeId, customerId, ...fields, isDefault: false } });
 }
 

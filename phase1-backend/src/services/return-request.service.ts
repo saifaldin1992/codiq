@@ -22,6 +22,7 @@
  * merchant, so approving late is a visible cost rather than a silent one.
  */
 import { HttpError } from "../auth/auth.errors.js";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import {
   encodeListCursor,
@@ -105,13 +106,22 @@ export async function requestReturn(
     where: { storeId, orderId: order.id, status: "requested" },
     select: { id: true },
   });
-  if (open)
-    throw new HttpError(409, "RETURN_ALREADY_REQUESTED", "لديك طلب إرجاع مفتوح لهذا الطلب.");
+  const alreadyOpen = () =>
+    new HttpError(409, "RETURN_ALREADY_REQUESTED", "لديك طلب إرجاع مفتوح لهذا الطلب.");
+  if (open) throw alreadyOpen();
 
-  return prisma.returnRequest.create({
-    data: { storeId, orderId: order.id, customerId, reason, reversalDeadline: deadline },
-    select: { id: true, status: true, reason: true, reversalDeadline: true, createdAt: true },
-  });
+  try {
+    return await prisma.returnRequest.create({
+      data: { storeId, orderId: order.id, customerId, reason, reversalDeadline: deadline },
+      select: { id: true, status: true, reason: true, reversalDeadline: true, createdAt: true },
+    });
+  } catch (error) {
+    // Review 3, ٤٠: a double tap — both passed the check above; the open-request index lets
+    // one through, and the other is told what happened instead of answering 500.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
+      throw alreadyOpen();
+    throw error;
+  }
 }
 
 /** The shopper may withdraw while it is still open — never after an answer. */

@@ -20,6 +20,7 @@ import {
 import { livePrices } from "../live-price.js";
 import { searchEngine } from "../search/index.js";
 import { isAvailable } from "./shared.js";
+import { rankedPage } from "./ranked-filter.js";
 
 /**
  * PG-6 / owner decision 6: the public storefront search gets the SAME
@@ -236,9 +237,8 @@ export async function publicProducts(
   // 8,013 products, migration 20260827190000 lines 33-40) — and NAME OUTRANKS
   // DESCRIPTION: a shopper who types a product's name must get that product
   // first, not a different one that happens to mention the word in its blurb.
-  // The search takes the WHOLE ranked list up to the cap, then serves the slice
-  // this cursor asks for. Recomputing it per page is one indexed statement pair
-  // and is what lets the answer stay in relevance order across pages.
+  // The WHOLE ranked list up to the cap, filtered to what the page may show (review 3, ٣٧),
+  // then the cursor's slice: one indexed statement pair per page, relevance order kept.
   const rankedIds = query
     ? await storefrontSearchIds(storeId, query, STOREFRONT_SEARCH_CAP)
     : sort === "best_selling"
@@ -247,7 +247,7 @@ export async function publicProducts(
         ? await topRatedIds(storeId, categoryIds, PUBLIC_RAIL_CAP)
         : undefined;
   const offset = rankedIds ? searchOffset(cursor) : 0;
-  const searchIds = rankedIds?.slice(offset, offset + limit + 1);
+  const searchIds = await rankedPage(storeId, rankedIds, categoryIds, offset, limit + 1);
   const where: Prisma.ProductWhereInput = {
     storeId,
     isActive: true,

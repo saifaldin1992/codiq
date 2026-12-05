@@ -13,6 +13,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 
 const testId = `guest-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -29,47 +30,7 @@ const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-/** One browser: a cookie jar that absorbs Set-Cookie and sends what it holds. */
-function browser() {
-  const jar = new Map();
-  const absorb = (response) => {
-    for (const line of response.headers.getSetCookie?.() ?? []) {
-      const [pair, ...attrs] = line.split(";");
-      const eq = pair.indexOf("=");
-      const name = pair.slice(0, eq).trim();
-      const value = pair.slice(eq + 1);
-      const gone = attrs.some((attr) => /^\s*(max-age=0|expires=thu, 01 jan 1970)/i.test(attr));
-      if (gone) jar.delete(name);
-      else jar.set(name, value);
-    }
-  };
-  return {
-    has: (name) => jar.has(name),
-    async request(path, { method = "GET", body, headers = {} } = {}) {
-      const response = await fetch(`${base}${path}`, {
-        method,
-        headers: {
-          ...(body ? { "content-type": "application/json" } : {}),
-          origin: base,
-          ...(jar.size
-            ? { cookie: [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ") }
-            : {}),
-          ...headers,
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      absorb(response);
-      const text = await response.text();
-      let payload = null;
-      try {
-        payload = text ? JSON.parse(text) : null;
-      } catch {
-        payload = text;
-      }
-      return { status: response.status, payload };
-    },
-  };
-}
+const browser = () => cookieBrowser(base);
 
 const summary = {};
 try {

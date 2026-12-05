@@ -227,6 +227,7 @@
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",
     "storefront:config": "node --import tsx phase1-backend/tests/storefront-config.integration.mjs",
     "guest:checkout": "node --import tsx phase1-backend/tests/guest-checkout.integration.mjs",
+    "backend:review": "node --import tsx phase1-backend/tests/backend-review.integration.mjs",
     "public:rails": "node --import tsx phase1-backend/tests/public-rails.integration.mjs",
     "payments:methods": "node --import tsx phase1-backend/tests/payment-methods.integration.mjs",
     "merchant:home": "node --import tsx phase1-backend/tests/merchant-home.integration.mjs",

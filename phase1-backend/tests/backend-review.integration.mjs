@@ -1,0 +1,259 @@
+/**
+ * Platform review 3, part 4 — the store-side backend. One section per finding (rows ٣٦–٤٢ in
+ * docs/review/platform-review-3-bugs.md); each was seen failing before its fix.
+ *
+ * Run: pnpm backend:review
+ */
+import assert from "node:assert/strict";
+import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { cookieBrowser } from "./helpers/cookie-browser.mjs";
+
+const testId = `bkrev-${Date.now()}`;
+const suffix = String(Date.now()).slice(-8);
+process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
+const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
+assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+
+const { createApp } = await import("../src/http/app.ts");
+const { prisma } = await import("../src/db/prisma.ts");
+const { publicProducts } = await import("../src/services/storefront.service.ts");
+const { bulkTransitionOrderStatus } = await import("../src/services/order-bulk.service.ts");
+const { orderTransitionNote } = await import("../src/services/order-lifecycle.service.ts");
+const { requestReturn, withdrawReturnRequest } =
+  await import("../src/services/return-request.service.ts");
+const { createCoupon, updateCoupon } = await import("../src/services/coupon.service.ts");
+await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+
+const app = createApp();
+const server = app.listen(0);
+await new Promise((resolve) => server.once("listening", resolve));
+const base = `http://127.0.0.1:${server.address().port}`;
+const summary = {};
+
+/** The status and error code of a service call that is expected to throw. */
+async function outcome(call) {
+  try {
+    await call();
+    return "ok";
+  } catch (error) {
+    return error?.code && error?.status ? `${error.status} ${error.code}` : `crash ${error}`;
+  }
+}
+
+try {
+  const merchant = await registerMerchantDirect({
+    ownerName: "صاحب المتجر",
+    businessName: "متجر المراجعة",
+    phone: `+96476${suffix}`,
+    email: `${testId}.merchant@codiq.test`,
+    password: "ReviewMerchant!2026",
+  });
+  assert.equal(merchant.status, 201, JSON.stringify(merchant.payload));
+  const store = await prisma.store.create({
+    data: {
+      merchantId: merchant.payload.account.id,
+      name: "متجر المراجعة",
+      slug: `${testId}-s`,
+      defaultSubdomain: `${testId}-s`,
+    },
+  });
+  await prisma.deliveryRate.create({
+    data: { storeId: store.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
+  });
+  const product = (sku, name, extra = {}) =>
+    prisma.product.create({
+      data: {
+        storeId: store.id,
+        sku,
+        name,
+        priceIqd: 10000,
+        stockQuantity: 50,
+        lowStockThreshold: 0,
+        ...extra,
+      },
+    });
+  const perfume = await product("REV-1", "عطر المراجعة");
+  const slug = store.slug;
+  const address = (line) => ({
+    recipientName: "ضيف المراجعة",
+    fullAddress: line,
+    city: "بغداد",
+    governorate: "Baghdad",
+    phoneContact: "07798765432",
+  });
+  const guestOrder = async (shopper, key, body = {}) =>
+    shopper.request(`/store/${slug}/checkout/guest`, {
+      method: "POST",
+      headers: { "idempotency-key": `${testId}-${key}` },
+      body: {
+        fullName: "ضيف المراجعة",
+        phone: "07798765432",
+        address: address("حي المراجعة، دار ١"),
+        paymentMethodCode: "cod",
+        ...body,
+      },
+    });
+  const addToCart = (shopper, quantity) =>
+    shopper.request(`/store/${slug}/cart/items`, {
+      method: "POST",
+      body: { productId: perfume.id, quantity },
+    });
+
+  // ── ٣٦. a returning guest whose checkout fails keeps his cart, and it does not leak ──────
+  const firstVisit = cookieBrowser(base);
+  await addToCart(firstVisit, 1);
+  const opened = await guestOrder(firstVisit, "first");
+  assert.equal(opened.status, 201, JSON.stringify(opened.payload));
+  const shadowId = opened.payload.account.id;
+  const returning = cookieBrowser(base);
+  await addToCart(returning, 2);
+  const refused = await guestOrder(returning, "bad-coupon", { couponCode: "NO-SUCH-CODE" });
+  assert.ok(refused.status >= 400 && refused.status < 500, JSON.stringify(refused.payload));
+  const kept = await returning.request(`/store/${slug}/cart`);
+  assert.deepEqual(
+    (kept.payload.cart?.items ?? []).map((item) => item.quantity),
+    [2],
+    "٣٦: the cart he was looking at is still his after the refusal"
+  );
+  const shadowCart = await prisma.cartItem.count({
+    where: { cart: { customerId: shadowId, status: "active" } },
+  });
+  assert.equal(shadowCart, 0, "٣٦: nothing was left behind on the shared guest row");
+  const retried = await guestOrder(returning, "after-fix");
+  assert.equal(retried.status, 201, JSON.stringify(retried.payload));
+  assert.equal(retried.payload.order.totalIqd, 2 * 10000 + 3000, "٣٦: exactly what he had");
+  const later = cookieBrowser(base);
+  await addToCart(later, 1);
+  const next = await guestOrder(later, "next");
+  assert.equal(next.status, 201, JSON.stringify(next.payload));
+  assert.equal(next.payload.order.totalIqd, 10000 + 3000, "٣٦: his next order holds no leftovers");
+  summary.returningGuest = "cart kept, nothing leaked";
+
+  // ── ٣٧. a search inside a category pages to the end ─────────────────────────────────────
+  const shirts = await prisma.productCategory.create({
+    data: { storeId: store.id, name: "قمصان", normalizedName: `قمصان-${testId}` },
+  });
+  for (let index = 0; index < 12; index += 1) await product(`REV-OUT-${index}`, `قميص ${index}`);
+  for (let index = 0; index < 4; index += 1)
+    await product(`REV-IN-${index}`, `قميص قطني طويل الأكمام ${index}`, {
+      categoryId: shirts.id,
+    });
+  const found = [];
+  let cursor;
+  for (let page = 0; page < 10; page += 1) {
+    const result = await publicProducts(store.id, 2, cursor, shirts.id, "قميص");
+    found.push(...result.products.map((row) => row.id));
+    cursor = result.nextCursor;
+    if (!cursor) break;
+  }
+  assert.equal(found.length, 4, `٣٧: all four shirts in the category, got ${found.length}`);
+  assert.equal(new Set(found).size, 4, "٣٧: no shirt twice");
+  summary.categorySearch = found.length;
+
+  // ── ٣٨. a crash on one order of a bulk move is that order's failure, not the batch's ─────
+  const orders = [retried.payload.order, next.payload.order];
+  const actor = { kind: "merchant", id: merchant.payload.account.id };
+  const move = (toStatus, list = orders) =>
+    bulkTransitionOrderStatus(store.id, actor, {
+      toStatus,
+      orders: list.map((order) => ({ orderId: order.id })),
+    });
+  for (const status of ["processing", "preparation", "out_for_delivery"]) await move(status);
+  const trigger = `${testId.replace(/-/g, "_")}_boom`;
+  await prisma.$executeRawUnsafe(
+    `CREATE FUNCTION ${trigger}() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'boom'; END $$ LANGUAGE plpgsql`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE TRIGGER ${trigger} BEFORE UPDATE ON store_orders FOR EACH ROW ` +
+      `WHEN (NEW.id = '${next.payload.order.id}') EXECUTE FUNCTION ${trigger}()`
+  );
+  let bulk;
+  try {
+    bulk = await move("completed");
+  } catch (error) {
+    bulk = { crashed: String(error) };
+  } finally {
+    await prisma.$executeRawUnsafe(`DROP TRIGGER ${trigger} ON store_orders`);
+    await prisma.$executeRawUnsafe(`DROP FUNCTION ${trigger}()`);
+  }
+  assert.deepEqual(
+    bulk.results?.map((row) => [row.ok, row.code]),
+    [
+      [true, "OK"],
+      [false, "INTERNAL_ERROR"],
+    ],
+    `٣٨: the first order is reported moved and the second failed — ${JSON.stringify(bulk)}`
+  );
+  summary.bulk = "per-order failure";
+
+  // ── ٣٩. a checkout address past the book's limit is used, not saved ──────────────────────
+  await prisma.customerAddress.deleteMany({ where: { customerId: shadowId } });
+  await prisma.customerAddress.createMany({
+    data: Array.from({ length: 20 }, (_, index) => ({
+      storeId: store.id,
+      customerId: shadowId,
+      recipientName: "ضيف المراجعة",
+      fullAddress: `عنوان محفوظ ${index}`,
+      city: "بغداد",
+      governorate: "Baghdad",
+      phoneContactNormalized: "+9647798765432",
+    })),
+  });
+  const full = cookieBrowser(base);
+  await addToCart(full, 1);
+  const overLimit = await guestOrder(full, "address-21", { address: address("عنوان جديد ٢١") });
+  assert.equal(overLimit.status, 201, JSON.stringify(overLimit.payload));
+  assert.equal(overLimit.payload.order.shippingAddressLine1, "عنوان جديد ٢١");
+  assert.equal(
+    await prisma.customerAddress.count({ where: { customerId: shadowId } }),
+    20,
+    "٣٩: the book stays at its limit"
+  );
+  summary.addressLimit = 20;
+
+  // ── ٤٠. two return requests at once: one is made, the other is told so ───────────────────
+  const returnable = retried.payload.order.id;
+  const seen = new Set();
+  for (let round = 0; round < 6; round += 1) {
+    const answers = await Promise.all(
+      [1, 2].map(() =>
+        outcome(() => requestReturn(store.id, shadowId, returnable, { reason: "مقاس غير مناسب" }))
+      )
+    );
+    for (const answer of answers) seen.add(answer);
+    assert.deepEqual(
+      answers.sort(),
+      ["409 RETURN_ALREADY_REQUESTED", "ok"],
+      `٤٠: round ${round} — ${answers.join(" / ")}`
+    );
+    const open = await prisma.returnRequest.findFirstOrThrow({
+      where: { orderId: returnable, status: "requested" },
+    });
+    await withdrawReturnRequest(store.id, shadowId, open.id);
+  }
+  summary.returnRace = [...seen];
+
+  // ── ٤١. an empty coupon code is a validation error, not «already exists» ────────────────
+  const coupon = await createCoupon(store.id, {
+    code: `REV${suffix}`,
+    kind: "percent",
+    percentOff: 10,
+  });
+  assert.equal(
+    await outcome(() => updateCoupon(store.id, coupon.id, { code: "" })),
+    "422 INVALID_INPUT",
+    "٤١"
+  );
+  summary.couponCode = "422";
+
+  // ── ٤٢. a blank note is no note; an explicit null is no note ────────────────────────────
+  assert.equal(orderTransitionNote("   "), null, "٤٢: spaces only");
+  assert.equal(orderTransitionNote(null), null, "٤٢: null");
+  assert.equal(orderTransitionNote("  جاهز  "), "جاهز");
+  summary.note = "null";
+
+  console.log(JSON.stringify({ suite: "backend-review", status: "passed", summary }));
+} finally {
+  server.close();
+  await prisma.$disconnect();
+}

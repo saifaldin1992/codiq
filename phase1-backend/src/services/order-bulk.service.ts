@@ -18,6 +18,7 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { logger } from "../logging/logger.js";
 import {
   ORDER_STATUSES,
   orderTransitionNote,
@@ -98,6 +99,12 @@ function requestedOrders(
   return items;
 }
 
+function bulkItemFailure(orderId: string, error: unknown) {
+  if (error instanceof HttpError) return error;
+  logger.error("orders.bulk_item_failed", { orderId, err: error });
+  return { code: "INTERNAL_ERROR", message: "تعذّر تحديث هذا الطلب — أعد المحاولة." };
+}
+
 export async function bulkTransitionOrderStatus(
   storeId: string,
   actor: OrderTransitionActor,
@@ -152,8 +159,9 @@ export async function bulkTransitionOrderStatus(
         orderNumber: order.orderNumber,
       });
     } catch (error) {
-      const failure = error instanceof HttpError ? error : null;
-      if (!failure) throw error;
+      // Review 3, ٣٨: an unexpected error is this order's failure. Rethrowing it answered 500
+      // for a batch whose earlier orders had already moved, and the merchant retried them.
+      const failure = bulkItemFailure(orderId, error);
       results.push({
         orderId,
         ok: false,

@@ -79,10 +79,10 @@ function orderStatus(value: unknown, code = "INVALID_ORDER_STATUS"): OrderStatus
  * fifty identical failures.
  */
 export function orderTransitionNote(value: unknown): string | null {
-  if (value === undefined || value === "") return null;
+  if (value === undefined || value === null) return null;
   if (typeof value !== "string" || value.length > 1000)
     throw new HttpError(400, "INVALID_ORDER_NOTE", "note must contain at most 1000 characters.");
-  return value.trim();
+  return value.trim() || null; // Review 3, ٤٢: spaces only are no note.
 }
 
 function parseDate(value: unknown, field: string): Date | undefined {

@@ -1,7 +1,7 @@
 {
   "@typescript-eslint/no-explicit-any": 8,
   "@typescript-eslint/no-unused-vars": 81,
-  "no-useless-assignment": 31,
+  "no-useless-assignment": 30,
   "prefer-const": 2,
   "react-hooks/exhaustive-deps": 9,
   "security/detect-non-literal-fs-filename": 4,
