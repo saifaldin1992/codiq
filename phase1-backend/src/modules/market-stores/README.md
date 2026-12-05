@@ -34,7 +34,7 @@
 
 ## الاختبارات
 
-`pnpm market:map`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser`
+`pnpm backend:review`، `pnpm market:map`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 
