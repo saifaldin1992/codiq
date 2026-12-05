@@ -42,6 +42,7 @@ import { DeliveryToMe } from "../components/DeliveryToMe";
 import { useShopper } from "../market-shopper";
 import { cartWrite } from "../market-cart";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { ModalOverlay } from "../components/ModalOverlay";
 
 const day = (value: string | null) =>
   value
@@ -570,12 +571,10 @@ export function MarketProductPage() {
       />
 
       {zoom ? (
-        <div
+        <ModalOverlay
+          label="تكبير الصورة"
+          onClose={() => setZoom(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--codiq-text)]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="تكبير الصورة"
-          onClick={() => setZoom(null)}
         >
           <img src={zoom} alt="" className="max-h-full max-w-full object-contain" />
           <button
@@ -585,7 +584,7 @@ export function MarketProductPage() {
           >
             <X className="h-5 w-5" />
           </button>
-        </div>
+        </ModalOverlay>
       ) : null}
     </div>
   );

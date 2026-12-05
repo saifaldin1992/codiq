@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { marketErrorText } from "./market-error";
+import { marketFetch, NETWORK_TEXT } from "./market-api";
 
 export type Shopper = {
   id: string;
@@ -27,21 +28,33 @@ function publish(next: State) {
   listeners.forEach((listener) => listener(state));
 }
 
+/** The state on screen now (tests, and code outside React). */
+export const shopperNow = () => state;
+
 export function setShopper(shopper: Shopper | null) {
   publish(shopper ? { status: "signed-in", shopper } : { status: "signed-out", shopper: null });
 }
 
-async function load() {
+/**
+ * Only the server's «no session» signs him out. A dropped connection or a 5xx is tried again
+ * (still «loading»); if it keeps failing he is shown the door, and the next screen asks again.
+ */
+export async function loadShopper(attempt = 0): Promise<void> {
   try {
     const response = await fetch("/api/market/me", { credentials: "same-origin" });
-    if (!response.ok) {
-      setShopper(null);
+    if (response.status < 500) {
+      setShopper(response.ok ? ((await response.json()).shopper ?? null) : null);
       return;
     }
-    setShopper((await response.json()).shopper ?? null);
   } catch {
-    setShopper(null);
+    // retried below
   }
+  if (attempt < 2) {
+    await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+    return loadShopper(attempt + 1);
+  }
+  requested = false;
+  setShopper(null);
 }
 
 export function useShopper(): State {
@@ -50,7 +63,7 @@ export function useShopper(): State {
     listeners.add(setCurrent);
     if (!requested) {
       requested = true;
-      void load();
+      void loadShopper();
     }
     setCurrent(state);
     return () => {
@@ -65,7 +78,7 @@ export function useShopper(): State {
  * failure.
  */
 export async function accountCall<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await marketFetch(url, {
     credentials: "same-origin",
     ...init,
     headers:
@@ -77,13 +90,10 @@ export async function accountCall<T>(url: string, init?: RequestInit): Promise<T
   if (response.status === 401) setShopper(null);
   if (!response.ok)
     throw Object.assign(
-      new Error(
-        body
-          ? marketErrorText(body.error?.code, body.error?.message)
-          : "تعذّر الاتصال بالخادم، حاول مرة أخرى"
-      ),
+      new Error(body ? marketErrorText(body.error?.code, body.error?.message) : NETWORK_TEXT),
       {
         code: body?.error?.code as string | undefined,
+        status: response.status,
         details: body?.error,
       }
     );

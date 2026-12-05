@@ -11,6 +11,9 @@ export function useMarketList<T>(url: string | null, key: string) {
   const [failure, setFailure] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const generation = useRef(0);
+  // Set before the first await: a second tap (or scroll trigger) before React re-renders saw the
+  // old `loadingMore` and fetched the same cursor twice, so a page showed up twice.
+  const busy = useRef(false);
 
   useEffect(() => {
     if (!url) {
@@ -37,24 +40,34 @@ export function useMarketList<T>(url: string | null, key: string) {
   }, [url, key]);
 
   const loadMore = useCallback(async () => {
-    if (!url || !nextCursor || loadingMore) return;
+    if (!url || !nextCursor || busy.current) return;
     const mine = generation.current;
+    busy.current = true;
     setLoadingMore(true);
     try {
       const page = await marketGet<Record<string, unknown>>(
         `${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(nextCursor)}`
       );
       if (mine !== generation.current) return;
-      setItems((current) => [...(current ?? []), ...((page[key] as T[]) ?? [])]);
+      setItems((current) => appendNew(current ?? [], (page[key] as T[]) ?? []));
       setNextCursor((page.nextCursor as string | null) ?? null);
-    } catch (error) {
-      setFailure((error as Error).message);
+    } catch {
+      // The list he has stays on screen (some screens show `failure` in its place); the button
+      // stays, so another tap retries.
     } finally {
+      busy.current = false;
       setLoadingMore(false);
     }
-  }, [url, key, nextCursor, loadingMore]);
+  }, [url, key, nextCursor]);
 
   return { items, nextCursor, failure, loadMore, loadingMore };
+}
+
+/** A page that overlaps the one before (a row moved between requests) does not repeat it. */
+export function appendNew<T>(current: T[], page: T[]): T[] {
+  const idOf = (item: T) => (item as { id?: unknown })?.id;
+  const seen = new Set<unknown>(current.map(idOf).filter((id) => id !== undefined));
+  return [...current, ...page.filter((item) => idOf(item) === undefined || !seen.has(idOf(item)))];
 }
 
 export function queryString(params: Record<string, string | number | boolean | undefined | null>) {

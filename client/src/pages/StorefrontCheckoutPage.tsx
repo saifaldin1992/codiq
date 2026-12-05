@@ -57,6 +57,13 @@ const POLICY_LABELS = {
   delivery: "سياسة التوصيل",
 } as const;
 
+const REFRESH_AND_RETRY: string[] = [
+  "CART_VERSION_CONFLICT",
+  "CART_ALREADY_CHECKED_OUT",
+  "CART_PRICE_CHANGED",
+  "IDEMPOTENCY_KEY_REUSED",
+];
+
 export default function StorefrontCheckoutPage() {
   const {
     slug,
@@ -65,6 +72,7 @@ export default function StorefrontCheckoutPage() {
     config,
     loading: storefrontLoading,
     refreshCart,
+    refreshAll,
     setNotice,
     setCustomer,
   } = useStorefront();
@@ -233,7 +241,8 @@ export default function StorefrontCheckoutPage() {
       />
     );
   }
-  if (!cart || !cart.items.length)
+  if (!cart) return <ErrorState message="تعذّر تحميل السلة." retry={() => void refreshAll()} />;
+  if (!cart.items.length)
     return (
       <EmptyState
         title="سلتك فارغة"
@@ -369,22 +378,13 @@ export default function StorefrontCheckoutPage() {
       await refreshCart();
       afterOrder(result.order, result.replayed);
     } catch (error) {
-      // 19-د: CART_PRICE_CHANGED belongs with these two — the server has already
-      // written the live prices onto the cart, so refreshing shows the shopper
-      // what he will actually pay and the next tap goes through. A stale
-      // idempotency key would otherwise answer IDEMPOTENCY_KEY_REUSED on that
-      // second tap, because the corrected cart carries a new version.
-      if (
-        error instanceof StorefrontApiError &&
-        ["CART_VERSION_CONFLICT", "CART_ALREADY_CHECKED_OUT", "CART_PRICE_CHANGED"].includes(
-          error.code
-        )
-      ) {
+      // 19-د: the server wrote the live cart (prices included); refresh and retry under a new
+      // key. A key the server already answered (lost reply, then an edit) needs the same.
+      if (error instanceof StorefrontApiError && REFRESH_AND_RETRY.includes(error.code)) {
         await refreshCart().catch(() => undefined);
         setIdempotencyKey(newAttemptKey());
       }
-      // The transaction refused the coupon: drop the advisory preview so the
-      // customer retries without it (or with a corrected code) under a new key.
+      // The transaction refused the coupon: drop the preview; he retries under a new key.
       if (error instanceof StorefrontApiError && error.code.startsWith("COUPON")) {
         setAppliedCoupon(null);
         setCouponError(errorMessage(error));

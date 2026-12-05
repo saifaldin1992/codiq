@@ -5,6 +5,7 @@ import {
   Customer,
   errorMessage,
   StorefrontCategory,
+  StorefrontApiError,
   StorefrontConfig,
   storefrontApi,
 } from "@/lib/storefront-api";
@@ -59,16 +60,26 @@ export function StorefrontProvider({
     setCart(data.cart);
     return data.cart;
   }, [slug]);
-  const refreshAccount = useCallback(async () => {
-    try {
-      const data = await storefrontApi.account(slug);
-      setCustomer(data.customer);
-      return data.customer;
-    } catch {
-      setCustomer(null);
-      return null;
-    }
-  }, [slug]);
+  const refreshAccount = useCallback(
+    async (attempt = 0): Promise<Customer | null> => {
+      try {
+        const data = await storefrontApi.account(slug);
+        setCustomer(data.customer);
+        return data.customer;
+      } catch (error) {
+        // The server refusing the session signs him out. A dropped connection or a 5xx is tried
+        // again: sign-in answers only a token, so this read is what tells the page who he is.
+        if (error instanceof StorefrontApiError && error.status < 500) {
+          setCustomer(null);
+          return null;
+        }
+        if (attempt >= 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+        return refreshAccount(attempt + 1);
+      }
+    },
+    [slug]
+  );
   const refreshAll = useCallback(async () => {
     setLoading(true);
     try {

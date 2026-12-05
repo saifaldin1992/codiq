@@ -13,8 +13,21 @@ export class MarketApiError extends Error {
   }
 }
 
+/** The market never shows English: a dropped connection is «Failed to fetch» in Chrome. */
+export const NETWORK_TEXT = "تعذّر الاتصال بالخادم، حاول مرة أخرى";
+
+/** `fetch`, with a failed connection turned into the Arabic message (an abort passes through). */
+export async function marketFetch(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if ((error as Error)?.name === "AbortError") throw error;
+    throw new MarketApiError(NETWORK_TEXT, 0, "NETWORK");
+  }
+}
+
 export async function marketGet<T>(url: string, init?: { signal?: AbortSignal }): Promise<T> {
-  const response = await fetch(url, {
+  const response = await marketFetch(url, {
     credentials: "same-origin",
     signal: init?.signal,
     headers: { accept: "application/json" },
@@ -22,9 +35,7 @@ export async function marketGet<T>(url: string, init?: { signal?: AbortSignal })
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     throw new MarketApiError(
-      body
-        ? marketErrorText(body.error?.code, body.error?.message)
-        : "تعذّر الاتصال بالخادم، حاول مرة أخرى",
+      body ? marketErrorText(body.error?.code, body.error?.message) : NETWORK_TEXT,
       response.status,
       body?.error?.code ?? null
     );

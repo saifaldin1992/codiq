@@ -4,6 +4,7 @@
  * Approved addition (2026-08-26): plan creation and archive-instead-of-delete
  * (the default plan is server-protected against archiving).
  */
+import { requireWhole } from "@/lib/whole-number";
 import { useCallback, useEffect, useState } from "react";
 import {
   Archive,
@@ -41,6 +42,8 @@ const LIMIT_LABELS: Record<string, string> = {
   max_monthly_orders: "طلبات الشهر",
   max_image_storage_mb: "التخزين (MB)",
 };
+const wholeLimits = (limits: Record<string, string>) =>
+  Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, requireWhole(v, LIMIT_LABELS[k])]));
 const money = new Intl.NumberFormat("ar-IQ");
 
 const api = dashboardApi;
@@ -74,11 +77,9 @@ function PlanCard({
         {
           method: "PATCH",
           body: JSON.stringify({
-            monthlyPriceIqd: Number(price),
-            commissionBps: Number(commission),
-            limits: Object.fromEntries(
-              Object.entries(limits).map(([key, value]) => [key, Number(value)])
-            ),
+            monthlyPriceIqd: requireWhole(price, "السعر الشهري"),
+            commissionBps: requireWhole(commission, "العمولة"),
+            limits: wholeLimits(limits),
           }),
         }
       );
@@ -327,12 +328,10 @@ function CreatePlanForm({
         body: JSON.stringify({
           code: draft.code.trim(),
           name: draft.name.trim(),
-          monthlyPriceIqd: Number(draft.price),
-          commissionBps: Number(draft.commission),
-          sortOrder: Number(draft.sortOrder),
-          limits: Object.fromEntries(
-            Object.entries(draft.limits).map(([key, value]) => [key, Number(value)])
-          ),
+          monthlyPriceIqd: requireWhole(draft.price, "السعر الشهري"),
+          commissionBps: requireWhole(draft.commission, "العمولة"),
+          sortOrder: requireWhole(draft.sortOrder, "الترتيب"),
+          limits: wholeLimits(draft.limits),
         }),
       });
       setNotice("أُنشئت الخطة الجديدة وظهرت فوراً في قائمة الأسعار.");

@@ -1,0 +1,46 @@
+/** Signing in through the real form, and a platform owner to sign in as — for browser suites. */
+import assert from "node:assert/strict";
+
+export async function signInPage(browser, base, { path, email, password, landing, viewport }) {
+  const context = await browser.newContext({ viewport: viewport ?? { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${base}${path}`);
+  await page.locator('input[name="identifier"], input[type="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(password);
+  await page.keyboard.press("Enter");
+  await page.waitForURL(landing, { timeout: 20000 });
+  return page;
+}
+
+/** A fresh platform owner (the server must run with CODIQ_ALLOW_OWNER_REGISTRATION=true). */
+export async function registerOwner(base, email, password) {
+  const registered = await fetch(`${base}/api/auth/platform/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify({ email, password, displayName: "مالك" }),
+  });
+  assert.ok([200, 201].includes(registered.status), `owner register ${registered.status}`);
+}
+
+/** A merchant with one empty store whose slug is `runId`; returns his sign-in and the store. */
+export async function merchantWithStore(prisma, registerMerchantDirect, { runId, phone }) {
+  const email = `${runId}@codiq.test`;
+  const password = "ClientReview!2026Strong";
+  const reg = await registerMerchantDirect({
+    ownerName: "تاجر",
+    businessName: "متجر",
+    phone,
+    email,
+    password,
+  });
+  assert.equal(reg.status, 201, JSON.stringify(reg.payload));
+  const store = await prisma.store.create({
+    data: {
+      merchantId: reg.payload.account.id,
+      name: `متجر ${runId}`,
+      slug: runId,
+      defaultSubdomain: runId,
+    },
+  });
+  return { email, password, store };
+}

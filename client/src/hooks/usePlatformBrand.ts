@@ -37,21 +37,31 @@ async function loadBrand(): Promise<PlatformBrand> {
   return inFlight;
 }
 
+/** Every mounted mark, so a change reaches the headers already on screen, not only new ones. */
+const listeners = new Set<(brand: PlatformBrand) => void>();
+export function subscribePlatformBrand(listener: (brand: PlatformBrand) => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 /** Call after an upload or a revert so the running page shows the change. */
 export function invalidatePlatformBrand() {
   cached = null;
   inFlight = null;
+  void loadBrand().then((next) => listeners.forEach((listener) => listener(next)));
 }
 
 export function usePlatformBrand(): PlatformBrand {
   const [brand, setBrand] = useState<PlatformBrand>(cached ?? DEFAULT_BRAND);
   useEffect(() => {
     let alive = true;
+    const unsubscribe = subscribePlatformBrand(setBrand);
     void loadBrand().then((next) => {
       if (alive) setBrand(next);
     });
     return () => {
       alive = false;
+      unsubscribe();
     };
   }, []);
   return brand;

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useShopper } from "../market-shopper";
 import { cartWrite, PROBLEM_TEXT, useMarketCart, type CartLine } from "../market-cart";
+import { CartLoadFailed, useMarketCartFailed } from "../components/CartLoadFailed";
 import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -24,6 +25,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 export function MarketCartPage() {
   const { status, shopper } = useShopper();
   const cart = useMarketCart();
+  const failed = useMarketCartFailed();
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -37,6 +39,7 @@ export function MarketCartPage() {
         <MarketSignIn />
       </div>
     );
+  if (!cart && failed) return <CartLoadFailed />;
   if (!cart)
     return (
       <p

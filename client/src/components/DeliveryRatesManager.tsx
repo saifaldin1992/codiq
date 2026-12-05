@@ -3,6 +3,7 @@
  * The 18 governorate rows are seeded disabled at store creation; a store can
  * only receive checkout orders for governorates enabled here with a price.
  */
+import { wholeNumber } from "@/lib/whole-number";
 import { useCallback, useEffect, useState } from "react";
 import { governorateLabel } from "@/lib/governorates";
 import { CircleAlert, LoaderCircle, Truck } from "lucide-react";
@@ -98,8 +99,11 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
 
   function submitAmount(rate: Rate) {
     const draft = (drafts[rate.governorate] ?? "").trim();
-    const amount = Number(draft);
-    if (!Number.isInteger(amount) || amount < 0) {
+    // Emptied to type a new price, then left: that is no price, not free delivery.
+    if (!draft)
+      return setDrafts((current) => ({ ...current, [rate.governorate]: String(rate.amountIqd) }));
+    const amount = wholeNumber(draft);
+    if (amount === null) {
       setFailure("سعر التوصيل يجب أن يكون رقمًا صحيحًا غير سالب بالدينار العراقي.");
       return;
     }

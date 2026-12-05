@@ -37,25 +37,66 @@ type CartStore = {
 type MarketCart = { version: number; count: number; stores: CartStore[] };
 
 let cart: MarketCart | null = null;
+/** The last refresh failed and there is no cart to show: the cart page offers a retry. */
+let failed = false;
 const listeners = new Set<(next: MarketCart | null) => void>();
+const failureListeners = new Set<(next: boolean) => void>();
 function publish(next: MarketCart | null) {
   cart = next;
   listeners.forEach((listener) => listener(cart));
 }
+function setFailed(next: boolean) {
+  failed = next;
+  failureListeners.forEach((listener) => listener(failed));
+}
+
+/**
+ * Answers arrive out of order: a refresh begun before an add can land after it and publish the
+ * cart without the new line. Each request is numbered; an answer older than the one on screen
+ * is dropped.
+ */
+let issued = 0;
+let shown = 0;
+async function inOrder(request: Promise<MarketCart>): Promise<MarketCart> {
+  const seq = ++issued;
+  const next = await request;
+  if (seq > shown) {
+    shown = seq;
+    setFailed(false);
+    publish(next);
+  }
+  return next;
+}
 
 export async function refreshCart() {
+  const seq = issued + 1;
   try {
-    publish(await accountCall<MarketCart>("/api/market/cart"));
+    await inOrder(accountCall<MarketCart>("/api/market/cart"));
   } catch {
-    publish(null);
+    // A failed refresh keeps the cart he has; with none, the page says so instead of spinning.
+    if (seq > shown && !cart) setFailed(true);
   }
 }
 
 /** Every cart write answers with the whole cart; publishing it keeps every screen in step. */
-export async function cartWrite(url: string, init: RequestInit) {
-  const next = await accountCall<MarketCart>(url, init);
-  publish(next);
-  return next;
+export function cartWrite(url: string, init: RequestInit) {
+  return inOrder(accountCall<MarketCart>(url, init));
+}
+
+/** The cart on screen now (tests, and code outside React). */
+export const marketCartNow = () => cart;
+export const marketCartFailedNow = () => failed;
+
+export function useMarketCartFailed() {
+  const [current, setCurrent] = useState(failed);
+  useEffect(() => {
+    failureListeners.add(setCurrent);
+    setCurrent(failed);
+    return () => {
+      failureListeners.delete(setCurrent);
+    };
+  }, []);
+  return current;
 }
 
 export function useMarketCart() {
@@ -69,7 +110,10 @@ export function useMarketCart() {
   }, []);
   useEffect(() => {
     if (shopper) void refreshCart();
-    else publish(null);
+    else {
+      shown = ++issued; // a signed-out cart is final: nothing in flight may repaint it
+      publish(null);
+    }
   }, [shopper?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return current;
 }

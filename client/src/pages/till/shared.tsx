@@ -6,6 +6,7 @@
 // `pnpm search:mirror` runs 76 strings through this file and through the SQL
 // function and fails on the first byte of difference, so the offline answer and
 // the online answer fold «قميص» the same way. Never write a second normalizer.
+import { integerPart } from "@/lib/whole-number";
 import { normalizeArabicV1 } from "@shared/search/arabic-normalize";
 import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
 
@@ -113,10 +114,8 @@ export { dashboardFetch as api } from "@/lib/dashboard-api";
 
 /** Digits only, accepting Arabic-Indic keyboards (٠١٢٣٤٥٦٧٨٩ / ۰-۹). */
 export function parseIqd(text: string): number {
-  const ascii = text
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/\D/g, "");
+  // A typed «.» or «٫» starts a fraction: «5000.00» is 5000, not 500000.
+  const ascii = integerPart(text).replace(/\D/g, "");
   if (!ascii) return 0;
   const value = Number(ascii);
   return Number.isSafeInteger(value) ? value : 0;

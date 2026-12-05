@@ -37,6 +37,7 @@ import {
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ProductShelf } from "../components/ProductShelf";
 import { ReelsShelf } from "./MarketReelsPage";
+import { ModalOverlay } from "../components/ModalOverlay";
 
 type Review = {
   id: string;
@@ -506,13 +507,11 @@ function BadgeSheet({
   onClose: () => void;
 }) {
   return (
-    <div
+    <ModalOverlay
+      label="شارات المتجر"
+      onClose={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--codiq-text)]/40"
-      role="dialog"
-      aria-modal="true"
-      aria-label="شارات المتجر"
-      onClick={onClose}
-      data-testid="market-badge-sheet"
+      testId="market-badge-sheet"
     >
       <div
         className="max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-t-[28px] bg-[var(--codiq-surface)] p-5"
@@ -569,6 +568,6 @@ function BadgeSheet({
           })}
         </ul>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

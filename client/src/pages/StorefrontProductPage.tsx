@@ -1,10 +1,7 @@
 /**
- * ق-203 — the product page in the reference's arrangement: breadcrumb, a
- * gallery with thumbnails, the name with its star row, the price, whether it
- * is in stock, the variant picker, quantity, «أضف إلى السلة» and «اشتري
- * الآن», then «تفاصيل المنتج» with the merchant's typed attributes, the
- * evidence-based «يُشترى معه عادة», the same-category «عناصر قد تعجبك», and
- * the reviews.
+ * ق-203 — the product page: breadcrumb, gallery, name, stars, price, stock, variants,
+ * quantity, «أضف إلى السلة» and «اشتري الآن», then «تفاصيل المنتج»,
+ * «يُشترى معه عادة», «عناصر قد تعجبك» (same category), and the reviews.
  */
 import { BoughtTogether } from "@/components/BoughtTogether";
 import { WishlistButton } from "@/components/WishlistButton";
@@ -25,10 +22,10 @@ import {
   RelatedProduct,
   storefrontApi,
 } from "@/lib/storefront-api";
+import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { trackAddToCart } from "@/lib/storefront-pixels";
 
-// Phase 20A: preselect the default variant when it is available, otherwise the
-// first available variant, otherwise the default (page renders as sold out).
+// Phase 20A: the available default, else the first available, else the default (sold out).
 function initialVariantId(variants: ProductVariantOption[]) {
   if (variants.length <= 1) return null;
   const picked =
@@ -106,11 +103,13 @@ export default function StorefrontProductPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"cart" | "buy" | null>(null);
+  const latest = useLatestOnly(); // product A's late answer must not paint product B's page
   async function load() {
     setLoading(true);
     setError(null);
+    setQuantity(1);
     try {
-      const data = await storefrontApi.product(storeSlug, productId);
+      const data = await latest(storefrontApi.product(storeSlug, productId));
       setProduct(data.product);
       setSelectedVariantId(initialVariantId(data.product.variants ?? []));
       setImageId(data.product.images[0]?.id ?? null);
@@ -124,15 +123,15 @@ export default function StorefrontProductPage() {
     void load();
   }, [storeSlug, productId]);
   const variants = product?.variants ?? [];
-  // With a single (default-only) variant no picker exists and every value below
-  // falls back to the product-level fields. A lone non-default variant must be
-  // sent explicitly: the server's legacy resolution requires an active default.
+  // A single variant has no picker. A lone non-default one is sent explicitly (the server's legacy
+  // resolution requires an active default); a deal's live price is on the variant either way.
   const selectedVariant =
     variants.length > 1
       ? (variants.find((variant) => variant.id === selectedVariantId) ?? null)
       : variants[0] && !variants[0].isDefault
         ? variants[0]
         : null;
+  const priced = selectedVariant ?? (variants.length === 1 ? variants[0] : null);
   // ق-203: options render for a SINGLE-variant product too — a perfume with one
   // size still has مقدمة/قلب/قاعدة typed on it, and until now they showed nowhere.
   const optionRows = useMemo(
@@ -157,7 +156,7 @@ export default function StorefrontProductPage() {
         selectedVariant?.id
       );
       setCart(data.cart);
-      trackAddToCart((selectedVariant?.priceIqd ?? product.priceIqd) * quantity);
+      trackAddToCart((priced?.priceIqd ?? product.priceIqd) * quantity);
       return true;
     } catch (caught) {
       setNotice(errorMessage(caught));
@@ -187,7 +186,7 @@ export default function StorefrontProductPage() {
   if (error || !product)
     return <ErrorState message={error ?? "المنتج غير متاح."} retry={() => void load()} />;
   const shown = product.images.find((image) => image.id === imageId) ?? product.images[0];
-  const displayPriceIqd = selectedVariant ? selectedVariant.priceIqd : product.priceIqd;
+  const displayPriceIqd = priced?.priceIqd ?? product.priceIqd;
   const available = selectedVariant ? selectedVariant.isAvailable : product.isAvailable;
   const rating = product.rating ?? { average: null, count: 0 };
   const attributes = product.attributes ?? [];

@@ -4,6 +4,7 @@
  * before an address is chosen, and the summary says so), and «إتمام الطلب» —
  * which a guest may press when the merchant allows buying without an account.
  */
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,15 +15,22 @@ import { errorMessage, formatIqd, storefrontApi } from "@/lib/storefront-api";
 export default function StorefrontCartPage() {
   const { slug, cart, customer, config, loading, notice, setCart, setNotice, refreshCart } =
     useStorefront();
+  const { refreshAll } = useStorefront();
   const [, navigate] = useLocation();
+  // One change per line at a time: a second tap before the first answers would send the same
+  // quantity again (and two answers can land out of order).
+  const [changing, setChanging] = useState<string | null>(null);
   async function change(itemId: string, quantity: number) {
-    if (quantity < 1) return;
+    if (quantity < 1 || changing) return;
+    setChanging(itemId);
     try {
       const data = await storefrontApi.updateCartItem(slug, itemId, quantity);
       setCart(data.cart);
     } catch (error) {
       setNotice(errorMessage(error));
-      await refreshCart();
+      await refreshCart().catch(() => undefined);
+    } finally {
+      setChanging(null);
     }
   }
   async function remove(itemId: string) {
@@ -34,7 +42,9 @@ export default function StorefrontCartPage() {
       setNotice(errorMessage(error));
     }
   }
-  if (loading || !cart) return <LoadingState label="جارٍ تحميل السلة…" />;
+  if (loading) return <LoadingState label="جارٍ تحميل السلة…" />;
+  if (!cart)
+    return <ErrorState message={notice ?? "تعذّر تحميل السلة."} retry={() => void refreshAll()} />;
   if (notice && !cart.items.length && cart.status !== "empty" && cart.status !== "expired")
     return <ErrorState message={notice} retry={() => void refreshCart()} />;
   if (!cart.items.length)
@@ -128,7 +138,7 @@ export default function StorefrontCartPage() {
                       size="icon"
                       variant="ghost"
                       aria-label="إنقاص الكمية"
-                      disabled={item.quantity <= 1}
+                      disabled={item.quantity <= 1 || changing !== null}
                       onClick={() => void change(item.id, item.quantity - 1)}
                     >
                       <Minus className="h-4 w-4" />
@@ -139,7 +149,7 @@ export default function StorefrontCartPage() {
                       size="icon"
                       variant="ghost"
                       aria-label="زيادة الكمية"
-                      disabled={item.quantity >= 99}
+                      disabled={item.quantity >= 99 || changing !== null}
                       onClick={() => void change(item.id, item.quantity + 1)}
                     >
                       <Plus className="h-4 w-4" />

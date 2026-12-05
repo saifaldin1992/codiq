@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { marketGet } from "../market-api";
+import { ModalOverlay } from "./ModalOverlay";
 
 type Ranking = {
   criteria: { code: string; title: string; weight: number }[];
@@ -20,13 +21,11 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
       .catch(() => undefined);
   }, []);
   return (
-    <div
+    <ModalOverlay
+      label="كيف نرتّب المتاجر؟"
+      onClose={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--codiq-text)]/40"
-      role="dialog"
-      aria-modal="true"
-      aria-label="كيف نرتّب المتاجر؟"
-      onClick={onClose}
-      data-testid="market-ranking-sheet"
+      testId="market-ranking-sheet"
     >
       <div
         className="max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-t-[28px] bg-[var(--codiq-surface)] p-5"
@@ -64,6 +63,6 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
           المستويات: برونزي من ٤٠، فضّي من ٥٥، ذهبي من ٧٠، بلاتيني من ٨٥.
         </p>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

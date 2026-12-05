@@ -11,6 +11,7 @@ import { queryString, useMarketList } from "../use-market-list";
 import type { MarketProductCard } from "../market-products";
 import { ProductCard } from "./ProductCard";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { ModalOverlay } from "./ModalOverlay";
 
 type Sort =
   | "relevance"
@@ -215,13 +216,11 @@ function FilterSheet({
         ? "أقل سعر أكبر من أعلى سعر"
         : null;
   return (
-    <div
+    <ModalOverlay
+      label="الفلاتر"
+      onClose={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--codiq-text)]/40"
-      role="dialog"
-      aria-modal="true"
-      aria-label="الفلاتر"
-      onClick={onClose}
-      data-testid="market-filter-sheet"
+      testId="market-filter-sheet"
     >
       <div
         className="max-h-[88vh] w-full max-w-[560px] space-y-5 overflow-y-auto rounded-t-[28px] bg-[var(--codiq-surface)] p-5"
@@ -349,7 +348,7 @@ function FilterSheet({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }
 

@@ -286,7 +286,7 @@ function RequestReturnPanel({
       setDone(true);
       setOpen(false);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "تعذر إرسال الطلب.");
+      setError(errorMessage(caught));
     } finally {
       setBusy(false);
     }

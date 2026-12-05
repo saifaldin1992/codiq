@@ -4,7 +4,7 @@
  */
 import { useParams, useSearch, Link } from "wouter";
 import { useState, useCallback, useEffect } from "react";
-import { Package, LoaderCircle, CheckCircle2, Truck, Store, MessageCircle } from "lucide-react";
+import { LoaderCircle, CheckCircle2, Truck, Store, MessageCircle } from "lucide-react";
 import { useShopper, accountCall } from "../../market-shopper";
 import {
   type AfterSales,
@@ -15,10 +15,10 @@ import {
   CancelOrder,
 } from "../../components/OrderAfterSales";
 import { MarketSignIn } from "../MarketAccountPages";
-import { MarketEmptyState } from "../../MarketEmptyState";
 import { iqd } from "../../market-products";
 import { OrderTicketLink } from "../MarketTicketsPages";
 import { OnlinePaymentCard, OrderTotals } from "./parts";
+import { OrderLoadFailed } from "./OrderLoadFailed";
 
 export type OrderDetail = {
   id: string;
@@ -92,7 +92,8 @@ export function MarketOrderPage() {
   const { status, shopper } = useShopper();
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [afterSales, setAfterSales] = useState<AfterSales | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  // «Not found» only when the server says so; a dropped connection offers a retry instead.
+  const [failure, setFailure] = useState<{ text: string; missing: boolean } | null>(null);
   const load = useCallback(
     () =>
       accountCall<{ order: OrderDetail; afterSales: AfterSales }>(
@@ -101,8 +102,11 @@ export function MarketOrderPage() {
         .then((body) => {
           setOrder(body.order);
           setAfterSales(body.afterSales);
+          setFailure(null);
         })
-        .catch((error: Error) => setFailure(error.message)),
+        .catch((error: Error & { status?: number }) =>
+          setFailure({ text: error.message, missing: error.status === 404 })
+        ),
     [id]
   );
   useEffect(() => {
@@ -110,22 +114,7 @@ export function MarketOrderPage() {
   }, [shopper, load]);
   if (status === "loading") return null;
   if (!shopper) return <MarketSignIn />;
-  if (failure)
-    return (
-      <MarketEmptyState
-        icon={Package}
-        title="الطلب غير موجود"
-        body={failure}
-        action={
-          <Link
-            href="/orders"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
-          >
-            طلباتي
-          </Link>
-        }
-      />
-    );
+  if (failure) return <OrderLoadFailed {...failure} retry={() => void load()} />;
   if (!order || !afterSales)
     return (
       <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">

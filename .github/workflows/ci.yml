@@ -128,6 +128,9 @@ jobs:
       - name: "Unit — the storefront card shows the price at checkout, a deal's included (review batch 2, م-٢)"
         run: pnpm price:label
 
+      - name: "Client — typed money, market cart order, Arabic network errors (platform review 3)"
+        run: pnpm client:numbers
+
       - name: "Guard — every day and hour a person types or reads is Baghdad's (review batch 7, ت-١)"
         run: pnpm baghdad:time
 
@@ -1235,6 +1238,9 @@ jobs:
 
       - name: "Browser — client review fixes (legal page and editor, stock notes, points, finance pages)"
         run: node --import tsx phase1-backend/tests/client-review.browser-acceptance.mjs
+
+      - name: "Browser — whole-client review (prices, carts, checkout key, orders, sheets)"
+        run: node --import tsx phase1-backend/tests/client-review-2.browser-acceptance.mjs
 
       - name: Browser — marketplace catalog (merchant market details, categories, search, filters, product page)
         run: node --import tsx phase1-backend/tests/market-catalog.browser-acceptance.mjs

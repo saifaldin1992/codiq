@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { ordersExportHref } from "@/lib/order-export";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -85,12 +86,12 @@ export function OrderList({
   // MD-2: printing reads the SAME selection the bulk bar acts on, so what is
   // printed is exactly what was chosen — no second, divergent notion of "these".
   const [printKind, setPrintKind] = useState<PrintKind | null>(null);
-  // Every tag the STORE uses, straight from the server — not only the tags that
-  // happen to sit on the loaded page.
+  // Every tag the STORE uses, from the server — not only the tags on the loaded page.
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   // Confirmation gate for irreversible bulk targets (see TERMINAL_STATUSES).
   const [confirmTerminal, setConfirmTerminal] = useState<OrderStatus | null>(null);
   const ordersApiPath = basePath(scope); // the same two paths, written once in shared
+  const latest = useLatestOnly(); // a slow answer for the previous filter never paints this one
 
   const load = useCallback(
     async (cursorMap?: Record<string, string>, append = false) => {
@@ -100,38 +101,37 @@ export function OrderList({
         const statusKeys: readonly string[] =
           applied.status === "action-needed" ? ACTION_NEEDED_STATUSES : [applied.status];
         const targets = append ? statusKeys.filter((key) => cursorMap?.[key]) : statusKeys;
-        const results = await Promise.all(
-          targets.map(async (statusKey) => {
-            const params = new URLSearchParams({ limit: "25" });
-            if (applied.q.trim()) params.set("q", applied.q.trim());
-            if (applied.from) params.set("from", dayStartIso(applied.from));
-            if (applied.to) params.set("to", dayEndIso(applied.to));
-            if (statusKey) params.set("status", statusKey);
-            // MD-1 review fix: the tag filter is applied by the SERVER across the
-            // whole store, so the rows on screen — and therefore the rows a bulk
-            // action would touch — are the real matches, not the subset that
-            // happened to land on the current page.
-            if (scope.kind === "merchant" && applied.tag) params.set("tag", applied.tag);
-            if (scope.kind === "platform" && applied.storeSlug.trim())
-              params.set("storeSlug", applied.storeSlug.trim());
-            if (scope.kind === "platform" && applied.merchantId.trim())
-              params.set("merchantId", applied.merchantId.trim());
-            if (append && cursorMap?.[statusKey]) params.set("cursor", cursorMap[statusKey]);
-            return {
-              statusKey,
-              page: await api<{
-                orders: Order[];
-                nextCursor: string | null;
-                availableTags?: string[];
-              }>(`${ordersApiPath}?${params.toString()}`),
-            };
-          })
+        const results = await latest(
+          Promise.all(
+            targets.map(async (statusKey) => {
+              const params = new URLSearchParams({ limit: "25" });
+              if (applied.q.trim()) params.set("q", applied.q.trim());
+              if (applied.from) params.set("from", dayStartIso(applied.from));
+              if (applied.to) params.set("to", dayEndIso(applied.to));
+              if (statusKey) params.set("status", statusKey);
+              // MD-1 review fix: the SERVER filters by tag across the whole store, so the rows on
+              // screen (the rows a bulk action touches) are the real matches, not a page's subset.
+              if (scope.kind === "merchant" && applied.tag) params.set("tag", applied.tag);
+              if (scope.kind === "platform" && applied.storeSlug.trim())
+                params.set("storeSlug", applied.storeSlug.trim());
+              if (scope.kind === "platform" && applied.merchantId.trim())
+                params.set("merchantId", applied.merchantId.trim());
+              if (append && cursorMap?.[statusKey]) params.set("cursor", cursorMap[statusKey]);
+              return {
+                statusKey,
+                page: await api<{
+                  orders: Order[];
+                  nextCursor: string | null;
+                  availableTags?: string[];
+                }>(`${ordersApiPath}?${params.toString()}`),
+              };
+            })
+          )
         );
         const fetched = results.flatMap((result) => result.page.orders);
         const facets = results.find((result) => result.page.availableTags)?.page.availableTags;
         if (facets) setAvailableTags(facets);
-        // A fresh (non-append) page invalidates the current selection: the rows it
-        // pointed at may no longer be listed.
+        // A fresh page invalidates the selection: the rows it pointed at may no longer be listed.
         if (!append) setSelected([]);
         setOrders((current) => sortOrdersDesc(append ? [...current, ...fetched] : fetched));
         setCursors((current) => {
@@ -151,7 +151,7 @@ export function OrderList({
         setLoadingMore(false);
       }
     },
-    [applied, ordersApiPath, scope.kind]
+    [applied, ordersApiPath, scope.kind, latest]
   );
 
   useEffect(() => {

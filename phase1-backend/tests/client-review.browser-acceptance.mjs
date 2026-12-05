@@ -19,6 +19,7 @@ import { chromium } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
+import { merchantWithStore, registerOwner, signInPage } from "./helpers/browser-session.mjs";
 
 const port = 3298;
 const base = `http://127.0.0.1:${port}`;
@@ -37,17 +38,8 @@ const legalBefore = (await prisma.legalDocument.findMany({ select: { id: true } 
 const storeIds = [];
 let browser;
 
-async function signedInPage(path, email, password, landing) {
-  const page = await (
-    await browser.newContext({ viewport: { width: 1280, height: 900 } })
-  ).newPage();
-  await page.goto(`${base}${path}`);
-  await page.locator('input[name="identifier"], input[type="email"]').first().fill(email);
-  await page.locator('input[type="password"]').first().fill(password);
-  await page.keyboard.press("Enter");
-  await page.waitForURL(landing, { timeout: 20000 });
-  return page;
-}
+const signedInPage = (path, email, password, landing) =>
+  signInPage(browser, base, { path, email, password, landing });
 
 try {
   await waitUntilUp(`${base}/api/health`);
@@ -91,12 +83,7 @@ try {
   // ── 2. the owner's legal editor ──────────────────────────────────────────
   const ownerEmail = `${runId}.owner@codiq.test`;
   const ownerPassword = "OwnerReview123!Strong";
-  const registered = await fetch(`${base}/api/auth/platform/register`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin: base },
-    body: JSON.stringify({ email: ownerEmail, password: ownerPassword, displayName: "مالك" }),
-  });
-  assert.ok([200, 201].includes(registered.status), `owner register ${registered.status}`);
+  await registerOwner(base, ownerEmail, ownerPassword);
   const owner = await signedInPage("/platform/login", ownerEmail, ownerPassword, /dashboard/);
   owner.on("dialog", (dialog) => void dialog.accept());
   await owner.goto(`${base}/platform/dashboard/legal`);
@@ -139,23 +126,9 @@ try {
   );
 
   // ── 3–5. the merchant and his shopper ────────────────────────────────────
-  const email = `${runId}@codiq.test`;
-  const password = "ClientReview!2026Strong";
-  const reg = await registerMerchantDirect({
-    ownerName: "تاجر",
-    businessName: "متجر",
+  const { email, password, store } = await merchantWithStore(prisma, registerMerchantDirect, {
+    runId,
     phone: `+96478${digits}2`.slice(0, 14),
-    email,
-    password,
-  });
-  assert.equal(reg.status, 201, JSON.stringify(reg.payload));
-  const store = await prisma.store.create({
-    data: {
-      merchantId: reg.payload.account.id,
-      name: `متجر ${runId}`,
-      slug: runId,
-      defaultSubdomain: runId,
-    },
   });
   storeIds.push(store.id);
   const product = await prisma.product.create({
