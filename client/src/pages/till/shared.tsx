@@ -6,6 +6,8 @@
 // `pnpm search:mirror` runs 76 strings through this file and through the SQL
 // function and fails on the first byte of difference, so the offline answer and
 // the online answer fold «قميص» the same way. Never write a second normalizer.
+import { useRef, type ReactNode } from "react";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { integerPart } from "@/lib/whole-number";
 import { normalizeArabicV1 } from "@shared/search/arabic-normalize";
 import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
@@ -203,6 +205,46 @@ export function OthersWaitingBanner({ count }: { count: number }) {
       className="border-b border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-2.5 text-center text-sm font-bold text-[var(--codiq-text-secondary)]"
     >
       يحفظ هذا الجهاز {salesPhrase(count)} سجّلها مستخدم آخر — تُرسَل باسمه حين يسجّل دخوله هنا.
+    </div>
+  );
+}
+
+const CARD = "w-full rounded-[26px] bg-[var(--codiq-surface)]";
+/** Each dialog's box, as it was when the five were written by hand. */
+const PANELS = {
+  chooser: `${CARD} max-w-[420px] p-7`,
+  cash: `${CARD} max-w-[440px] p-7`,
+  revoked: `${CARD} max-w-[420px] p-8 text-center`,
+  done: `${CARD} max-w-[460px] p-8 text-center`,
+  queue:
+    "flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-[26px] bg-[var(--codiq-surface)] p-6",
+} as const;
+
+/**
+ * The till's five dialogs, one shell (review 3): Tab used to walk out of an open panel to the scan
+ * box and the cart behind the overlay. Escape and where focus returns stay with the page's own
+ * key handler — it knows which panel may be dismissed and puts focus back in the scan box.
+ */
+export function TillDialog(props: {
+  label: string;
+  panel: keyof typeof PANELS;
+  testId?: string;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box);
+  return (
+    <div
+      ref={box}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 outline-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label={props.label}
+    >
+      <div className={PANELS[props.panel]} data-testid={props.testId}>
+        {props.children}
+      </div>
     </div>
   );
 }

@@ -61,6 +61,7 @@ import {
   adoptSeller,
   OthersWaitingBanner,
   type DevicesReply,
+  TillDialog,
 } from "./shared";
 
 export default function TillPage() {
@@ -1129,381 +1130,343 @@ export default function TillPage() {
 
       {/* -------- device chooser (one-time, remembered per store) -------- */}
       {choosing && (devices?.length ?? 0) > 1 && !done && !revoked && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="اختيار جهاز الكاشير"
-        >
-          <div className="w-full max-w-[420px] rounded-[26px] bg-[var(--codiq-surface)] p-7">
-            <h2 className="mb-1 text-lg font-bold">أي جهاز هذا؟</h2>
-            <p className="mb-5 text-sm leading-6 text-[var(--codiq-text-muted)]">
-              يُحفظ اختيارك على هذا المتصفح، وتغيّره لاحقاً من أعلى الشاشة.
-            </p>
-            <div className="space-y-2">
-              {devices!.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  data-testid={`till-device-${entry.id}`}
-                  onClick={() => chooseDevice(entry)}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] px-4 py-4 text-start transition hover:border-[var(--codiq-accent)] focus-visible:border-[var(--codiq-accent)] focus-visible:outline-none"
+        <TillDialog label="اختيار جهاز الكاشير" panel="chooser">
+          <h2 className="mb-1 text-lg font-bold">أي جهاز هذا؟</h2>
+          <p className="mb-5 text-sm leading-6 text-[var(--codiq-text-muted)]">
+            يُحفظ اختيارك على هذا المتصفح، وتغيّره لاحقاً من أعلى الشاشة.
+          </p>
+          <div className="space-y-2">
+            {devices!.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                data-testid={`till-device-${entry.id}`}
+                onClick={() => chooseDevice(entry)}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] px-4 py-4 text-start transition hover:border-[var(--codiq-accent)] focus-visible:border-[var(--codiq-accent)] focus-visible:outline-none"
+              >
+                <span className="text-sm font-bold">{entry.label}</span>
+                <span
+                  className="rounded-lg bg-[var(--codiq-accent-soft)] px-2 py-1 text-xs font-bold tracking-widest text-[var(--codiq-accent-on-soft)]"
+                  dir="ltr"
                 >
-                  <span className="text-sm font-bold">{entry.label}</span>
-                  <span
-                    className="rounded-lg bg-[var(--codiq-accent-soft)] px-2 py-1 text-xs font-bold tracking-widest text-[var(--codiq-accent-on-soft)]"
-                    dir="ltr"
-                  >
-                    {entry.deviceShort}
-                  </span>
-                </button>
-              ))}
-            </div>
+                  {entry.deviceShort}
+                </span>
+              </button>
+            ))}
           </div>
-        </div>
+        </TillDialog>
       )}
 
       {/* -------- the cash panel -------- */}
       {payment && !done && !revoked && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="تحصيل المبلغ"
-        >
-          <div className="w-full max-w-[440px] rounded-[26px] bg-[var(--codiq-surface)] p-7">
-            <div className="mb-5 text-center">
-              <p className="mb-1 text-xs font-bold text-[var(--codiq-text-muted)]">المطلوب</p>
-              <p className="text-4xl font-bold tabular-nums text-[var(--codiq-accent-strong)]">
-                {money.format(total)} <span className="text-lg">د.ع</span>
-              </p>
-            </div>
+        <TillDialog label="تحصيل المبلغ" panel="cash">
+          <div className="mb-5 text-center">
+            <p className="mb-1 text-xs font-bold text-[var(--codiq-text-muted)]">المطلوب</p>
+            <p className="text-4xl font-bold tabular-nums text-[var(--codiq-accent-strong)]">
+              {money.format(total)} <span className="text-lg">د.ع</span>
+            </p>
+          </div>
 
-            <label
-              htmlFor="till-received"
-              className="mb-1.5 block text-sm font-semibold text-[var(--codiq-text-secondary)]"
+          <label
+            htmlFor="till-received"
+            className="mb-1.5 block text-sm font-semibold text-[var(--codiq-text-secondary)]"
+          >
+            المبلغ المستلم
+          </label>
+          <Input
+            id="till-received"
+            data-testid="till-received"
+            autoFocus
+            inputMode="numeric"
+            value={payment.received}
+            onChange={(event) => setPayment({ received: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && received >= total && !submitting) {
+                event.preventDefault();
+                void confirmSale();
+              }
+            }}
+            placeholder="0"
+            className="h-14 rounded-2xl text-center text-2xl font-bold tabular-nums"
+            autoComplete="off"
+          />
+
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              data-testid="till-quick-exact"
+              className="rounded-xl font-bold"
+              onClick={() => setPayment({ received: String(total) })}
             >
-              المبلغ المستلم
-            </label>
-            <Input
-              id="till-received"
-              data-testid="till-received"
-              autoFocus
-              inputMode="numeric"
-              value={payment.received}
-              onChange={(event) => setPayment({ received: event.target.value })}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && received >= total && !submitting) {
-                  event.preventDefault();
-                  void confirmSale();
-                }
-              }}
-              placeholder="0"
-              className="h-14 rounded-2xl text-center text-2xl font-bold tabular-nums"
-              autoComplete="off"
-            />
-
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              مبلغ مضبوط
+            </Button>
+            {QUICK_NOTES.map((note) => (
               <Button
+                key={note}
                 variant="outline"
                 size="sm"
-                data-testid="till-quick-exact"
-                className="rounded-xl font-bold"
-                onClick={() => setPayment({ received: String(total) })}
+                data-testid={`till-quick-${note}`}
+                className="rounded-xl font-bold tabular-nums"
+                onClick={() =>
+                  setPayment((prev) => ({
+                    received: String(parseIqd(prev?.received ?? "") + note),
+                  }))
+                }
               >
-                مبلغ مضبوط
+                +{money.format(note)}
               </Button>
-              {QUICK_NOTES.map((note) => (
-                <Button
-                  key={note}
-                  variant="outline"
-                  size="sm"
-                  data-testid={`till-quick-${note}`}
-                  className="rounded-xl font-bold tabular-nums"
-                  onClick={() =>
-                    setPayment((prev) => ({
-                      received: String(parseIqd(prev?.received ?? "") + note),
-                    }))
-                  }
-                >
-                  +{money.format(note)}
-                </Button>
-              ))}
-            </div>
-
-            <div
-              className={`mt-4 flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold ${shortChange < 0 ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
-            >
-              <span>{shortChange < 0 ? "المتبقي على الزبون" : "الباقي للزبون"}</span>
-              <span className="tabular-nums">{money.format(Math.abs(shortChange))} د.ع</span>
-            </div>
-
-            {payError && (
-              <p
-                data-testid="till-pay-error"
-                className="mt-3 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
-              >
-                <CircleAlert className="h-4 w-4 shrink-0" /> {payError}
-              </p>
-            )}
-
-            {/* A failed ENQUEUE write is money that dies with a reload — a hard
-                failure, never the silent-degrade pattern conveniences use. */}
-            {saveFailed && (
-              <p
-                data-testid="till-queue-save-failed"
-                className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-[var(--codiq-danger)] bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-bold leading-6 text-[var(--codiq-danger)]"
-              >
-                <TriangleAlert className="h-5 w-5 shrink-0" /> تعذر حفظ البيعة على هذا الجهاز —
-                سجّلها ورقياً. السلة والإجمالي باقيان على الشاشة.
-              </p>
-            )}
-
-            <Button
-              data-testid="till-confirm"
-              disabled={submitting || received < total}
-              onClick={() => void confirmSale()}
-              className="mt-4 w-full rounded-2xl py-6 text-base font-bold"
-            >
-              {submitting ? (
-                <LoaderCircle className="h-5 w-5 animate-spin" />
-              ) : payError ? (
-                "إعادة المحاولة"
-              ) : (
-                "تم — سجّل البيعة"
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              data-testid="till-close-payment"
-              disabled={submitting}
-              className="mt-2 w-full rounded-xl text-xs font-bold text-[var(--codiq-text-muted)]"
-              onClick={closePayment}
-            >
-              إغلاق (Esc)
-            </Button>
+            ))}
           </div>
-        </div>
+
+          <div
+            className={`mt-4 flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold ${shortChange < 0 ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+          >
+            <span>{shortChange < 0 ? "المتبقي على الزبون" : "الباقي للزبون"}</span>
+            <span className="tabular-nums">{money.format(Math.abs(shortChange))} د.ع</span>
+          </div>
+
+          {payError && (
+            <p
+              data-testid="till-pay-error"
+              className="mt-3 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+            >
+              <CircleAlert className="h-4 w-4 shrink-0" /> {payError}
+            </p>
+          )}
+
+          {/* A failed ENQUEUE write is money that dies with a reload — a hard
+                failure, never the silent-degrade pattern conveniences use. */}
+          {saveFailed && (
+            <p
+              data-testid="till-queue-save-failed"
+              className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-[var(--codiq-danger)] bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-bold leading-6 text-[var(--codiq-danger)]"
+            >
+              <TriangleAlert className="h-5 w-5 shrink-0" /> تعذر حفظ البيعة على هذا الجهاز — سجّلها
+              ورقياً. السلة والإجمالي باقيان على الشاشة.
+            </p>
+          )}
+
+          <Button
+            data-testid="till-confirm"
+            disabled={submitting || received < total}
+            onClick={() => void confirmSale()}
+            className="mt-4 w-full rounded-2xl py-6 text-base font-bold"
+          >
+            {submitting ? (
+              <LoaderCircle className="h-5 w-5 animate-spin" />
+            ) : payError ? (
+              "إعادة المحاولة"
+            ) : (
+              "تم — سجّل البيعة"
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            data-testid="till-close-payment"
+            disabled={submitting}
+            className="mt-2 w-full rounded-xl text-xs font-bold text-[var(--codiq-text-muted)]"
+            onClick={closePayment}
+          >
+            إغلاق (Esc)
+          </Button>
+        </TillDialog>
       )}
 
       {/* -------- revoked: its own state, not an error toast -------- */}
       {revoked && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="الجهاز ملغى"
-        >
-          <div className="w-full max-w-[420px] rounded-[26px] bg-[var(--codiq-surface)] p-8 text-center">
-            <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-[var(--codiq-danger)]" />
-            <h2 className="mb-2 text-lg font-bold">هذا الجهاز أُلغي ربطه</h2>
-            {queueState.pending + queueState.failed > 0 && (
-              <p
-                data-testid="till-queue-revoked-count"
-                className="mb-4 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm font-bold leading-6 text-[var(--codiq-warning)]"
-              >
-                {salesPhrase(queueState.pending + queueState.failed)} لم تُسجَّل بعد — تفاصيلها
-                محفوظة في سجل المزامنة على هذا الجهاز.
-              </p>
-            )}
-            <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
-              نادِ المدير: البيعة لم تُسجَّل، والسلة محفوظة كما هي. بعد ربط جهاز جديد من الإعدادات
-              اضغط «تحديث الأجهزة» وأكمل من حيث توقفت.
-            </p>
-            <Button
-              data-testid="till-revoked-reload"
-              className="w-full rounded-xl font-bold"
-              onClick={reloadAfterRevoke}
+        <TillDialog label="الجهاز ملغى" panel="revoked">
+          <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-[var(--codiq-danger)]" />
+          <h2 className="mb-2 text-lg font-bold">هذا الجهاز أُلغي ربطه</h2>
+          {queueState.pending + queueState.failed > 0 && (
+            <p
+              data-testid="till-queue-revoked-count"
+              className="mb-4 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm font-bold leading-6 text-[var(--codiq-warning)]"
             >
-              <RefreshCw className="h-4 w-4" /> تحديث الأجهزة
-            </Button>
-          </div>
-        </div>
+              {salesPhrase(queueState.pending + queueState.failed)} لم تُسجَّل بعد — تفاصيلها
+              محفوظة في سجل المزامنة على هذا الجهاز.
+            </p>
+          )}
+          <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+            نادِ المدير: البيعة لم تُسجَّل، والسلة محفوظة كما هي. بعد ربط جهاز جديد من الإعدادات
+            اضغط «تحديث الأجهزة» وأكمل من حيث توقفت.
+          </p>
+          <Button
+            data-testid="till-revoked-reload"
+            className="w-full rounded-xl font-bold"
+            onClick={reloadAfterRevoke}
+          >
+            <RefreshCw className="h-4 w-4" /> تحديث الأجهزة
+          </Button>
+        </TillDialog>
       )}
 
       {/* -------- done: the receipt number, big -------- */}
       {done && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="تم تسجيل البيعة"
-        >
-          <div className="w-full max-w-[460px] rounded-[26px] bg-[var(--codiq-surface)] p-8 text-center">
-            <CircleCheck className="mx-auto mb-3 h-12 w-12 text-[var(--codiq-success)]" />
-            <h2 className="mb-1 text-lg font-bold">تم تسجيل البيعة</h2>
-            {/* The screen never claims more than the server confirmed: a queued
+        <TillDialog label="تم تسجيل البيعة" panel="done">
+          <CircleCheck className="mx-auto mb-3 h-12 w-12 text-[var(--codiq-success)]" />
+          <h2 className="mb-1 text-lg font-bold">تم تسجيل البيعة</h2>
+          {/* The screen never claims more than the server confirmed: a queued
                 sale gets the chip and its local time, never an order number. */}
-            {done.queuedAt !== null ? (
-              <div
-                className="mb-4 flex items-center justify-center gap-2"
-                data-testid="till-queue-pending-chip"
-              >
-                <span className="rounded-full bg-[var(--codiq-warning-soft)] px-3 py-1.5 text-sm font-bold text-[var(--codiq-warning)]">
-                  بانتظار المزامنة
-                </span>
-                <span
-                  className="text-sm font-bold tabular-nums text-[var(--codiq-text-muted)]"
-                  dir="ltr"
-                >
-                  {timeFormat.format(done.queuedAt)}
-                </span>
-              </div>
-            ) : (
-              <p
-                className="mb-4 text-3xl font-bold tabular-nums tracking-wide text-[var(--codiq-accent-strong)]"
-                dir="ltr"
-                data-testid="till-order-number"
-              >
-                {done.orderNumber}
-              </p>
-            )}
-
-            {done.replayed && (
-              <p className="mb-3 rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-accent-on-soft)]">
-                كانت هذه البيعة مسجلة سابقاً — لم تُسجَّل مرتين.
-              </p>
-            )}
-
-            {done.shortfalls.length > 0 && (
-              <div
-                className="mb-3 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-start text-sm font-semibold text-[var(--codiq-warning)]"
-                data-testid="till-shortfalls"
-              >
-                <p className="mb-1 flex items-center gap-2 font-bold">
-                  <TriangleAlert className="h-4 w-4 shrink-0" /> بيع فوق المخزون
-                </p>
-                {done.shortfalls.map((entry) => (
-                  <p key={entry.variantId} className="leading-6">
-                    سُجّل عجز {piecesPhrase(entry.shortfallQty)} — {entry.label}
-                  </p>
-                ))}
-              </div>
-            )}
-
-            <div className="mb-5 space-y-1.5 rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3 text-sm">
-              <div className="flex items-center justify-between text-[var(--codiq-text-secondary)]">
-                <span>الإجمالي</span>
-                <span className="font-bold tabular-nums">{money.format(done.totalIqd)} د.ع</span>
-              </div>
-              <div className="flex items-center justify-between font-bold text-[var(--codiq-success)]">
-                <span>الباقي للزبون</span>
-                <span className="tabular-nums">{money.format(done.changeDue)} د.ع</span>
-              </div>
-            </div>
-
-            <Button
-              data-testid="till-new-sale"
-              autoFocus
-              className="w-full rounded-2xl py-6 text-base font-bold"
-              onClick={newSale}
+          {done.queuedAt !== null ? (
+            <div
+              className="mb-4 flex items-center justify-center gap-2"
+              data-testid="till-queue-pending-chip"
             >
-              بيعة جديدة
-            </Button>
+              <span className="rounded-full bg-[var(--codiq-warning-soft)] px-3 py-1.5 text-sm font-bold text-[var(--codiq-warning)]">
+                بانتظار المزامنة
+              </span>
+              <span
+                className="text-sm font-bold tabular-nums text-[var(--codiq-text-muted)]"
+                dir="ltr"
+              >
+                {timeFormat.format(done.queuedAt)}
+              </span>
+            </div>
+          ) : (
+            <p
+              className="mb-4 text-3xl font-bold tabular-nums tracking-wide text-[var(--codiq-accent-strong)]"
+              dir="ltr"
+              data-testid="till-order-number"
+            >
+              {done.orderNumber}
+            </p>
+          )}
+
+          {done.replayed && (
+            <p className="mb-3 rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-accent-on-soft)]">
+              كانت هذه البيعة مسجلة سابقاً — لم تُسجَّل مرتين.
+            </p>
+          )}
+
+          {done.shortfalls.length > 0 && (
+            <div
+              className="mb-3 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-start text-sm font-semibold text-[var(--codiq-warning)]"
+              data-testid="till-shortfalls"
+            >
+              <p className="mb-1 flex items-center gap-2 font-bold">
+                <TriangleAlert className="h-4 w-4 shrink-0" /> بيع فوق المخزون
+              </p>
+              {done.shortfalls.map((entry) => (
+                <p key={entry.variantId} className="leading-6">
+                  سُجّل عجز {piecesPhrase(entry.shortfallQty)} — {entry.label}
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className="mb-5 space-y-1.5 rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3 text-sm">
+            <div className="flex items-center justify-between text-[var(--codiq-text-secondary)]">
+              <span>الإجمالي</span>
+              <span className="font-bold tabular-nums">{money.format(done.totalIqd)} د.ع</span>
+            </div>
+            <div className="flex items-center justify-between font-bold text-[var(--codiq-success)]">
+              <span>الباقي للزبون</span>
+              <span className="tabular-nums">{money.format(done.changeDue)} د.ع</span>
+            </div>
           </div>
-        </div>
+
+          <Button
+            data-testid="till-new-sale"
+            autoFocus
+            className="w-full rounded-2xl py-6 text-base font-bold"
+            onClick={newSale}
+          >
+            بيعة جديدة
+          </Button>
+        </TillDialog>
       )}
 
       {/* -------- the queue drawer: every ticket, its state, its receipt -------- */}
       {queueOpen && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="سجل المزامنة"
-        >
-          <div
-            className="flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-[26px] bg-[var(--codiq-surface)] p-6"
-            data-testid="till-queue-drawer"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">سجل المزامنة</h2>
-              <Button
-                variant="ghost"
-                size="sm"
-                data-testid="till-queue-close"
-                className="text-xs font-bold text-[var(--codiq-text-muted)]"
-                onClick={() => {
-                  setQueueOpen(false);
-                  focusScan();
-                }}
-              >
-                إغلاق (Esc)
-              </Button>
-            </div>
-            {queueState.records.length === 0 ? (
-              <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-6 text-center text-xs leading-6 text-[var(--codiq-text-muted)]">
-                لا بيعات في السجل بعد.
-              </p>
-            ) : (
-              <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto pe-1">
-                {queueState.records
-                  .slice()
-                  .reverse()
-                  .map((record) => (
-                    <li
-                      key={record.ticketId}
-                      data-testid={`till-queue-row-${record.ticketId}`}
-                      className="rounded-2xl border border-[var(--codiq-border)] px-3 py-2.5"
-                    >
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <TillDialog label="سجل المزامنة" testId="till-queue-drawer" panel="queue">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold">سجل المزامنة</h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-testid="till-queue-close"
+              className="text-xs font-bold text-[var(--codiq-text-muted)]"
+              onClick={() => {
+                setQueueOpen(false);
+                focusScan();
+              }}
+            >
+              إغلاق (Esc)
+            </Button>
+          </div>
+          {queueState.records.length === 0 ? (
+            <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-6 text-center text-xs leading-6 text-[var(--codiq-text-muted)]">
+              لا بيعات في السجل بعد.
+            </p>
+          ) : (
+            <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto pe-1">
+              {queueState.records
+                .slice()
+                .reverse()
+                .map((record) => (
+                  <li
+                    key={record.ticketId}
+                    data-testid={`till-queue-row-${record.ticketId}`}
+                    className="rounded-2xl border border-[var(--codiq-border)] px-3 py-2.5"
+                  >
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span
+                        className="text-[11px] font-semibold tabular-nums text-[var(--codiq-text-muted)]"
+                        dir="ltr"
+                      >
+                        {timeFormat.format(record.createdAt)}
+                      </span>
+                      {record.state === "confirmed" && record.result ? (
                         <span
-                          className="text-[11px] font-semibold tabular-nums text-[var(--codiq-text-muted)]"
+                          className="rounded-full bg-[var(--codiq-success-soft)] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[var(--codiq-success)]"
                           dir="ltr"
                         >
-                          {timeFormat.format(record.createdAt)}
+                          {record.result.orderNumber}
                         </span>
-                        {record.state === "confirmed" && record.result ? (
-                          <span
-                            className="rounded-full bg-[var(--codiq-success-soft)] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[var(--codiq-success)]"
-                            dir="ltr"
-                          >
-                            {record.result.orderNumber}
-                          </span>
-                        ) : record.state === "pending" ? (
-                          <span className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-warning)]">
-                            بانتظار المزامنة
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-danger)]">
-                            فشلت
-                          </span>
-                        )}
-                      </div>
-                      <p className="mb-1.5 text-xs font-semibold leading-5">
-                        {record.labels.map((entry) => entry.label).join("، ")}
-                      </p>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold tabular-nums">
-                          {money.format(record.totalIqd)} د.ع
+                      ) : record.state === "pending" ? (
+                        <span className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-warning)]">
+                          بانتظار المزامنة
                         </span>
-                        {record.state === "failed" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            data-testid={`till-queue-retry-${record.ticketId}`}
-                            className="gap-1.5 rounded-xl text-xs font-bold"
-                            onClick={() => void queue.retryTicket(record.ticketId)}
-                          >
-                            <RefreshCw className="h-3.5 w-3.5" /> إعادة المحاولة
-                          </Button>
-                        )}
-                      </div>
-                      {record.state === "failed" && (
-                        <p className="mt-1.5 text-[11px] font-semibold leading-5 text-[var(--codiq-danger)]">
-                          {failureHint(record)}
-                        </p>
+                      ) : (
+                        <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-danger)]">
+                          فشلت
+                        </span>
                       )}
-                    </li>
-                  ))}
-              </ul>
-            )}
-            <p className="mt-3 text-center text-[11px] leading-5 text-[var(--codiq-text-muted)]">
-              يحفظ هذا الجهاز نسخة من الكتالوج حتى {money.format(500)} منتج كحدّ أقصى — ما بعدها لا
-              يظهر في البيع دون اتصال.
-            </p>
-          </div>
-        </div>
+                    </div>
+                    <p className="mb-1.5 text-xs font-semibold leading-5">
+                      {record.labels.map((entry) => entry.label).join("، ")}
+                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold tabular-nums">
+                        {money.format(record.totalIqd)} د.ع
+                      </span>
+                      {record.state === "failed" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          data-testid={`till-queue-retry-${record.ticketId}`}
+                          className="gap-1.5 rounded-xl text-xs font-bold"
+                          onClick={() => void queue.retryTicket(record.ticketId)}
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" /> إعادة المحاولة
+                        </Button>
+                      )}
+                    </div>
+                    {record.state === "failed" && (
+                      <p className="mt-1.5 text-[11px] font-semibold leading-5 text-[var(--codiq-danger)]">
+                        {failureHint(record)}
+                      </p>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          )}
+          <p className="mt-3 text-center text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+            يحفظ هذا الجهاز نسخة من الكتالوج حتى {money.format(500)} منتج كحدّ أقصى — ما بعدها لا
+            يظهر في البيع دون اتصال.
+          </p>
+        </TillDialog>
       )}
     </div>
   );

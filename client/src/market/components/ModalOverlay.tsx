@@ -5,9 +5,7 @@
  * stuck behind his own sheet.
  */
 import { useEffect, useRef, type ReactNode } from "react";
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 export function ModalOverlay(props: {
   label: string;
@@ -17,37 +15,10 @@ export function ModalOverlay(props: {
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const close = useRef(props.onClose);
-  close.current = props.onClose;
-
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const node = box.current;
-    (node?.querySelector<HTMLElement>(FOCUSABLE) ?? node)?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close.current();
-        return;
-      }
-      if (event.key !== "Tab" || !node) return;
-      const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (!items.length) return event.preventDefault();
-      const [first, last] = [items[0], items[items.length - 1]];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      opener?.focus?.();
-    };
-  }, []);
+  useFocusTrap(box, props.onClose);
+  // Back to what opened it: captured at the first render, before the trap moves focus inside.
+  const opener = useRef(typeof document === "undefined" ? null : document.activeElement);
+  useEffect(() => () => (opener.current as HTMLElement | null)?.focus?.(), []);
 
   return (
     <div

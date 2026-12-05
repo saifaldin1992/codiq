@@ -274,6 +274,17 @@ try {
   // ------------------------------------------------- 5: F2 → cash → change
   await page.keyboard.press("F2");
   await page.getByTestId("till-received").waitFor();
+  // Review 3: Tab stays inside the open panel. It used to walk out to the scan box and the cart
+  // behind the overlay, where a scanned code then landed out of sight.
+  const escaped = [];
+  for (let press = 0; press < 20; press += 1) {
+    await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() =>
+      Boolean(document.activeElement?.closest('[aria-label="تحصيل المبلغ"]'))
+    );
+    if (!inside) escaped.push(press);
+  }
+  assert.deepEqual(escaped, [], "Tab never leaves the cash panel");
   await page.getByTestId("till-received").fill("100000");
   // Change = 100,000 − 45,000 = 55,000, in the tabular value span next to
   // «الباقي للزبون» — asserted digit-for-digit after normalising ar-IQ digits.
