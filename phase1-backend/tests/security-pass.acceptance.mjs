@@ -17,6 +17,7 @@
  *   coupons      guessing store coupon codes through the market is rate limited
  *   hashing      passwords are stored as bcrypt (cost 12), never in clear
  *   database     a remote database URL without TLS fails the preflight
+ *   boot         a production server with a test switch on refuses to start unless told it is a test
  */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -53,6 +54,8 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_NOTIFICATIONS_WORKER: "off",
     CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
+    // This server IS a test, and says so: without it the switches above refuse the boot.
+    CODIQ_ALLOW_TEST_SWITCHES: "true",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
@@ -559,6 +562,38 @@ try {
       "a private network says so explicitly"
     );
     summary.database = true;
+  }
+
+  // ── boot ─────────────────────────────────────────────────────────────────
+  // Owner's decision (2026-12-05): a test switch left on in production is a refusal to start,
+  // not a warning in a log nobody reads. Only an explicit CODIQ_ALLOW_TEST_SWITCHES=true — a
+  // staging box, a test like this one — lets it boot.
+  {
+    const refused = spawn("node", ["dist/index.js"], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        PORT: String(port + 1),
+        DATABASE_URL: dbUrl,
+        CODIQ_POSTGRES_URL: dbUrl,
+        CODIQ_NOTIFICATIONS_WORKER: "off",
+        CODIQ_OTP_PROVIDER: "insecure-log",
+        CODIQ_ALLOW_TEST_SWITCHES: "",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let said = "";
+    refused.stdout.on("data", (chunk) => (said += chunk));
+    refused.stderr.on("data", (chunk) => (said += chunk));
+    const exitCode = await Promise.race([
+      new Promise((resolve) => refused.once("exit", (code) => resolve(code))),
+      new Promise((resolve) => setTimeout(() => resolve("still running"), 15_000)),
+    ]);
+    if (exitCode === "still running") await killTree(refused);
+    assert.equal(exitCode, 1, "boot: a production server with a test switch on does not start");
+    assert.match(said, /CODIQ_OTP_PROVIDER/, "boot: …and names the switch");
+    summary.boot = "refused";
   }
 
   console.log(JSON.stringify({ suite: "security-pass", status: "passed", summary }, null, 2));

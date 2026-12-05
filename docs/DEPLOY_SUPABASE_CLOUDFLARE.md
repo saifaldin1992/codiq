@@ -105,6 +105,7 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |
 | Secret | `CODIQ_BACKUP_ENCRYPTION_KEY` | مفتاح النسخ — **احفظ نسخة خارج GitHub**؛ بدونه لا استعادة |
 | Secret | `CODIQ_BACKUP_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للنسخ |
+| Secret (التجريبيّة فقط) | `CODIQ_ALLOW_TEST_SWITCHES` | `true` فقط إن أردت على التجريبيّة مفتاح اختبار (`CODIQ_PAYMENTS_PROVIDER=fake` مثلاً): الخادم **يرفض الإقلاع** بمفتاح اختبار في الإنتاج بدونه. لا تضعه في `production` أبداً |
 | Variable | `CODIQ_PUBLIC_BASE_URL` | `https://example.com` — لفحص ما بعد النشر |
 | Variable | `PG_MAJOR` | إصدار Postgres في Supabase (افتراضيّ `17`) |
 

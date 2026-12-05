@@ -28,6 +28,8 @@ env:
   CODIQ_ENCRYPTION_KEY: codiq-ci-encryption-root-for-tests-only-0123456789
   # Owner registration is closed in every deployed environment; tests bootstrap owners freely.
   CODIQ_ALLOW_OWNER_REGISTRATION: "true"
+  # Every server CI starts is a test: production refuses to boot with the switches above unless told.
+  CODIQ_ALLOW_TEST_SWITCHES: "true"
 
 jobs:
   integration:

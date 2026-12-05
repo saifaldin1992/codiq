@@ -22,9 +22,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const { ENVIRONMENT_GROUPS, reportEnvironment, readinessSummary } = await import(
-  "../src/config/environment-report.ts"
-);
+const { ENVIRONMENT_GROUPS, reportEnvironment, readinessSummary } =
+  await import("../src/config/environment-report.ts");
 
 const summary = {};
 /** A fully-configured deployed environment, used as the baseline to break. */
@@ -471,5 +470,22 @@ assert.deepEqual(
 assert.match(bothWeak.consequence, /مفاتيح اختبار/, "…with the switch's consequence");
 assert.match(bothWeak.consequence, /SESSION_JWT_SECRET_PREVIOUS/, "…and the key's");
 summary.bothWeaknesses = "named together";
+
+// Owner's decision (2026-12-05): production refuses to boot with a test switch on, unless told.
+const { testSwitchBootRefusal } = await import("../src/config/session-weakness.ts");
+const prodWithSwitch = { NODE_ENV: "production", CODIQ_PAYMENTS_PROVIDER: "fake" };
+assert.match(testSwitchBootRefusal(prodWithSwitch) ?? "", /CODIQ_PAYMENTS_PROVIDER/, "refused");
+assert.equal(
+  testSwitchBootRefusal({ ...prodWithSwitch, CODIQ_ALLOW_TEST_SWITCHES: "true" }),
+  null,
+  "a server that says it is a test boots"
+);
+assert.equal(testSwitchBootRefusal({ NODE_ENV: "production" }), null, "no switch, no refusal");
+assert.equal(
+  testSwitchBootRefusal({ CODIQ_OTP_PROVIDER: "insecure-log" }),
+  null,
+  "outside production the report warns; the boot is not refused"
+);
+summary.bootRefusal = "production refuses test switches unless CODIQ_ALLOW_TEST_SWITCHES=true";
 
 console.log(JSON.stringify({ suite: "env-preflight", status: "passed", summary }, null, 2));

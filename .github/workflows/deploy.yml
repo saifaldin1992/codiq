@@ -124,6 +124,8 @@ jobs:
           CODIQ_PARTNER_APP_SECRET: ${{ secrets.CODIQ_PARTNER_APP_SECRET }}
           CODIQ_MAP_TILE_URL: ${{ secrets.CODIQ_MAP_TILE_URL }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # Staging only, and only to use a test switch: production refuses to boot with one on.
+          CODIQ_ALLOW_TEST_SWITCHES: ${{ secrets.CODIQ_ALLOW_TEST_SWITCHES }}
         run: |
           node -e '
             const names = process.argv.slice(1);
@@ -134,7 +136,8 @@ jobs:
             CODIQ_ENCRYPTION_KEY CODIQ_ENCRYPTION_KEY_PREVIOUS PRODUCT_S3_ENDPOINT PRODUCT_S3_BUCKET \
             PRODUCT_S3_ACCESS_KEY_ID PRODUCT_S3_SECRET_ACCESS_KEY CODIQ_RESEND_API_KEY \
             CODIQ_RESEND_WEBHOOK_SECRET CODIQ_MAIL_FROM CODIQ_PAYMENTS_PROVIDER \
-            CODIQ_PAYMENTS_WEBHOOK_SECRET CODIQ_PARTNER_APP_SECRET CODIQ_MAP_TILE_URL SENTRY_DSN
+            CODIQ_PAYMENTS_WEBHOOK_SECRET CODIQ_PARTNER_APP_SECRET CODIQ_MAP_TILE_URL SENTRY_DSN \
+            CODIQ_ALLOW_TEST_SWITCHES
           trap 'rm -f secrets.json' EXIT
           # staging is tried by one person at a time: one container, not production's spread of two
           SPREAD=$([ "$WORKER" = codiq ] || echo "--var INSTANCES:1")

@@ -8,6 +8,7 @@ export CODIQ_POSTGRES_URL_UNPOOLED="$DATABASE_URL"
 export CODIQ_TEST_DATABASE_URL="$DATABASE_URL"
 export SESSION_JWT_SECRET="codiq-local-repro-secret-not-for-production"
 export CODIQ_ALLOW_OWNER_REGISTRATION=true
+export CODIQ_ALLOW_TEST_SWITCHES=true
 export CODIQ_PRODUCTION_DATABASE_URL="postgresql://x:x@production-forbidden.invalid:5432/x"
 export CODIQ_ENCRYPTION_KEY="local-verification-key-not-a-secret-0123456789abcdef0123456789abcdef"
 

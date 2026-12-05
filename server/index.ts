@@ -19,6 +19,7 @@ import { httpsOnly } from "../phase1-backend/src/http/https-only.js";
 import { correlationMiddleware } from "../phase1-backend/src/http/correlation.js";
 import { securityHeaders } from "../phase1-backend/src/http/security-headers.js";
 import { logger } from "../phase1-backend/src/logging/logger.js";
+import { testSwitchBootRefusal } from "../phase1-backend/src/config/session-weakness.js";
 import { initSentry } from "../phase1-backend/src/observability/sentry.js";
 import {
   OUTBOX_SIGNAL_MESSAGE,
@@ -107,6 +108,13 @@ function startOutboxWorkerProcess(): () => void {
 }
 
 async function startServer() {
+  // Owner's decision (2026-12-05): a test switch in production stops the boot, before anything
+  // listens. session-weakness.ts says why and how a staging box opts in.
+  const refusal = testSwitchBootRefusal(process.env);
+  if (refusal) {
+    logger.error("config.test_switches_refused", { message: refusal });
+    process.exit(1);
+  }
   // ق-235: FIRST, before any route exists. Sentry's handlers wrap what is
   // registered after them, and an error thrown while the app is still being
   // assembled is exactly the class of fault nobody is watching for. Returns
