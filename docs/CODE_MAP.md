@@ -58,7 +58,7 @@
 | `phase1-backend/src/services/search` | البحث العربيّ في القاعدة | 3 | 596 | phase1-backend/src، db | http، modules/market-catalog، modules/market-help، services، services/storefront |
 | `phase1-backend/src/services/soft-delete` | سلّة المحذوفات: الحذف والاسترجاع والتفريغ وسجلّ التدقيق | 6 | 2251 | auth، db، demo، logging، services | http، http/routes، notifications، services، services/entitlement، services/storefront، phase1-backend/tests |
 | `phase1-backend/src/services/storage` | تخزين الملفّات (الصور والوصفات والمرفقات) على S3 | 6 | 562 | auth، logging، services | services |
-| `phase1-backend/src/services/storefront` | واجهة المتجر: السلّة والدفع والطلبات والزبون | 9 | 2637 | auth، db، events، notifications، services، services/search، services/soft-delete | services |
+| `phase1-backend/src/services/storefront` | واجهة المتجر: السلّة والدفع والطلبات والزبون | 9 | 2639 | auth، db، events، notifications، services، services/search، services/soft-delete | services |
 
 ## الوحدات
 

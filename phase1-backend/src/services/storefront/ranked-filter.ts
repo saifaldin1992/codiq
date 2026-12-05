@@ -3,6 +3,7 @@
  * A page cut first and filtered after came back short, with no cursor, and later matches were lost.
  */
 import { dbForStore } from "../../db/tenant-router.js";
+import { LIVE } from "../soft-delete/constants.js";
 
 /**
  * `size` ids from `offset` of `rankedIds`, in rank order, counting only the active products in the
@@ -22,6 +23,7 @@ export async function rankedPage(
     where: {
       storeId,
       isActive: true,
+      ...LIVE,
       id: { in: rankedIds },
       ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
     },
