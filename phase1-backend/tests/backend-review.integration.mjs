@@ -1,5 +1,5 @@
 /**
- * Platform review 3, part 4 — the store-side backend. One section per finding (rows ٣٦–٤٢ in
+ * Platform review 3, part 4 — the store-side backend. One section per finding (rows ٣٦–٤٩ in
  * docs/review/platform-review-3-bugs.md); each was seen failing before its fix.
  *
  * Run: pnpm backend:review
@@ -25,6 +25,7 @@ const { requestReturn, withdrawReturnRequest } =
 const { createCoupon, updateCoupon } = await import("../src/services/coupon.service.ts");
 const { touchSession } = await import("../src/services/session.service.ts");
 const { merchantUsage } = await import("../src/services/entitlement/usage.ts");
+const { marketStorePage } = await import("../src/modules/market-stores/directory.service.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
 const app = createApp();
@@ -371,6 +372,32 @@ try {
     "٤٨: the manager is still removed"
   );
   summary.restoreOutranking = restoreAnswers[0];
+
+  // ── ٤٩. the market's store page says a store's maintenance window has closed it ──────────
+  await prisma.merchant.update({
+    where: { id: merchantId },
+    data: { isActive: true, approvalStatus: "approved" },
+  });
+  await prisma.store.update({
+    where: { id: store.id },
+    data: { marketStatus: "listed", marketStatusAt: new Date(), marketListedAt: new Date() },
+  });
+  assert.equal((await marketStorePage(slug)).store.closedForOrders, null, "٤٩: open before");
+  const window = await prisma.maintenanceWindow.create({
+    data: {
+      scope: "store",
+      storeId: store.id,
+      startsAt: new Date(Date.now() - 60_000),
+      endsAt: new Date(Date.now() + 3_600_000),
+      messageAr: "صيانة المراجعة حتى المساء",
+      createdByKind: "platform_owner",
+      createdById: merchantId,
+    },
+  });
+  const duringWindow = (await marketStorePage(slug)).store.closedForOrders;
+  await prisma.maintenanceWindow.delete({ where: { id: window.id } });
+  assert.equal(duringWindow, "صيانة المراجعة حتى المساء", "٤٩: the page says what checkout says");
+  summary.marketWindow = "closed";
 
   console.log(JSON.stringify({ suite: "backend-review", status: "passed", summary }));
 } finally {

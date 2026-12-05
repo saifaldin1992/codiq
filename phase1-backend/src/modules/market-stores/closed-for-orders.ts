@@ -3,7 +3,8 @@ import { Prisma } from "@prisma/client";
 /**
  * What the market's store page says about ordering. A store on vacation or paused is browsable but
  * takes no orders, and one under maintenance takes none until its «until» passes: the checkout
- * refuses all three, so the page says it first.
+ * refuses all three, so the page says it first. A maintenance window scheduled on the store is the
+ * fourth (review 3): checkout reads it through `effectiveStoreState`, so the page reads it too.
  */
 export function closedForOrdersNote(
   store: {
@@ -13,7 +14,8 @@ export function closedForOrdersNote(
     statusMessage: string | null;
     maintenanceUntil: Date | null;
   },
-  now: Date
+  now: Date,
+  window: { messageAr: string } | null = null
 ): string | null {
   if (store.vacationMode || store.status === "paused")
     return (
@@ -21,6 +23,7 @@ export function closedForOrdersNote(
       store.statusMessage?.trim() ||
       "المتجر لا يستقبل طلبات حالياً."
     );
+  if (window && store.status !== "maintenance") return window.messageAr;
   const maintenanceOver = store.maintenanceUntil !== null && store.maintenanceUntil <= now;
   if (store.status === "maintenance" && !maintenanceOver)
     return store.statusMessage?.trim() || "المتجر مغلق للصيانة.";

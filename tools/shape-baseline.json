@@ -6,14 +6,14 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 298,
+  "longLines": 297,
   "oversizeFiles": 100,
   "longFunctions": 434
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
    "longLines": 0,
-   "oversize": 97,
+   "oversize": 65,
    "longFunctions": 1
   },
   "phase1-backend/src/auth/identity.ts": {
@@ -48,7 +48,7 @@
   },
   "phase1-backend/src/config/environment-report.ts": {
    "longLines": 1,
-   "oversize": 10,
+   "oversize": 8,
    "longFunctions": 0
   },
   "phase1-backend/src/http/app.ts": {
@@ -58,7 +58,7 @@
   },
   "phase1-backend/src/http/errors.ts": {
    "longLines": 2,
-   "oversize": 118,
+   "oversize": 112,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/account-security.ts": {
@@ -108,7 +108,7 @@
   },
   "phase1-backend/src/http/routes/platform.ts": {
    "longLines": 0,
-   "oversize": 216,
+   "oversize": 213,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/pos.ts": {
@@ -338,7 +338,7 @@
   },
   "phase1-backend/src/modules/market-stores/directory.service.ts": {
    "longLines": 16,
-   "oversize": 79,
+   "oversize": 78,
    "longFunctions": 1
   },
   "phase1-backend/src/modules/market-stores/metrics.service.ts": {
@@ -363,7 +363,7 @@
   },
   "phase1-backend/src/modules/market-support/tickets.service.ts": {
    "longLines": 1,
-   "oversize": 96,
+   "oversize": 34,
    "longFunctions": 0
   },
   "phase1-backend/src/modules/market-visual/routes.ts": {
@@ -518,7 +518,7 @@
   },
   "phase1-backend/src/services/loyalty.service.ts": {
    "longLines": 0,
-   "oversize": 218,
+   "oversize": 164,
    "longFunctions": 1
   },
   "phase1-backend/src/services/maintenance.service.ts": {
@@ -608,7 +608,7 @@
   },
   "phase1-backend/src/services/pos.service.ts": {
    "longLines": 0,
-   "oversize": 243,
+   "oversize": 197,
    "longFunctions": 2
   },
   "phase1-backend/src/services/prescription.service.ts": {
@@ -708,7 +708,7 @@
   },
   "phase1-backend/src/services/storefront-config.service.ts": {
    "longLines": 2,
-   "oversize": 140,
+   "oversize": 135,
    "longFunctions": 1
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {
@@ -753,7 +753,7 @@
   },
   "client/src/components/CustomersDirectory.tsx": {
    "longLines": 0,
-   "oversize": 20,
+   "oversize": 19,
    "longFunctions": 2
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
@@ -778,7 +778,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 0,
-   "oversize": 185,
+   "oversize": 162,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {
@@ -923,7 +923,7 @@
   },
   "client/src/components/PlansManager.tsx": {
    "longLines": 0,
-   "oversize": 189,
+   "oversize": 188,
    "longFunctions": 2
   },
   "client/src/components/PlatformConfigPanel.tsx": {
@@ -1008,7 +1008,7 @@
   },
   "client/src/components/PosDevicesPanel.tsx": {
    "longLines": 0,
-   "oversize": 182,
+   "oversize": 111,
    "longFunctions": 2
   },
   "client/src/components/ProductCard.tsx": {
@@ -1103,7 +1103,7 @@
   },
   "client/src/components/SupportTicketsWorkspace.tsx": {
    "longLines": 0,
-   "oversize": 166,
+   "oversize": 139,
    "longFunctions": 2
   },
   "client/src/components/TrashBin.tsx": {
@@ -1258,7 +1258,7 @@
   },
   "client/src/lib/till-queue.ts": {
    "longLines": 1,
-   "oversize": 342,
+   "oversize": 322,
    "longFunctions": 2
   },
   "client/src/market/LocationPicker.tsx": {
@@ -1292,8 +1292,8 @@
    "longFunctions": 3
   },
   "client/src/market/components/ProductBrowser.tsx": {
-   "longLines": 1,
-   "oversize": 106,
+   "longLines": 0,
+   "oversize": 95,
    "longFunctions": 2
   },
   "client/src/market/components/ProductCard.tsx": {
@@ -1328,12 +1328,12 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 3,
-   "oversize": 265,
+   "oversize": 224,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {
    "longLines": 1,
-   "oversize": 426,
+   "oversize": 418,
    "longFunctions": 5
   },
   "client/src/market/pages/MarketHomePage.tsx": {
@@ -1363,17 +1363,17 @@
   },
   "client/src/market/pages/MarketProductPage.tsx": {
    "longLines": 1,
-   "oversize": 294,
+   "oversize": 293,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketReelsPage.tsx": {
    "longLines": 0,
-   "oversize": 66,
+   "oversize": 65,
    "longFunctions": 2
   },
   "client/src/market/pages/MarketRewardsPages.tsx": {
    "longLines": 1,
-   "oversize": 273,
+   "oversize": 251,
    "longFunctions": 3
   },
   "client/src/market/pages/MarketSearchPage.tsx": {
@@ -1388,7 +1388,7 @@
   },
   "client/src/market/pages/MarketStorePage.tsx": {
    "longLines": 2,
-   "oversize": 253,
+   "oversize": 252,
    "longFunctions": 2
   },
   "client/src/market/pages/MarketStoreReviewsPage.tsx": {
@@ -1403,12 +1403,12 @@
   },
   "client/src/market/pages/MarketTicketsPages.tsx": {
    "longLines": 2,
-   "oversize": 289,
+   "oversize": 261,
    "longFunctions": 3
   },
   "client/src/market/pages/MarketWheelPage.tsx": {
    "longLines": 0,
-   "oversize": 294,
+   "oversize": 279,
    "longFunctions": 3
   },
   "client/src/market/pages/orders/detail.tsx": {
@@ -1483,7 +1483,7 @@
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 238,
+   "oversize": 222,
    "longFunctions": 2
   },
   "client/src/pages/PasswordResetConsume.tsx": {
@@ -1518,7 +1518,7 @@
   },
   "client/src/pages/StorefrontCheckoutPage.tsx": {
    "longLines": 2,
-   "oversize": 589,
+   "oversize": 588,
    "longFunctions": 2
   },
   "client/src/pages/StorefrontHomePage.tsx": {
@@ -1528,7 +1528,7 @@
   },
   "client/src/pages/StorefrontProductPage.tsx": {
    "longLines": 0,
-   "oversize": 169,
+   "oversize": 168,
    "longFunctions": 1
   },
   "client/src/pages/StorefrontTrackOrderPage.tsx": {
@@ -1543,7 +1543,7 @@
   },
   "client/src/pages/home/page.tsx": {
    "longLines": 1,
-   "oversize": 414,
+   "oversize": 413,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {
@@ -1558,7 +1558,7 @@
   },
   "client/src/pages/till/page.tsx": {
    "longLines": 1,
-   "oversize": 1136,
+   "oversize": 1099,
    "longFunctions": 3
   },
   "shared/search/arabic-normalize.ts": {
