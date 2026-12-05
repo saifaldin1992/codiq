@@ -41,12 +41,6 @@ export type MarketStoreSort =
   | "newest"
   | "nearest";
 
-export type MarketStoresPage = {
-  stores: MarketStoreCard[];
-  nextCursor: string | null;
-  sort: MarketStoreSort;
-};
-
 export type BadgeView = {
   code: BadgeCode;
   title: string;

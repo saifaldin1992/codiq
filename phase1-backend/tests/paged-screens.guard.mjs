@@ -10,7 +10,8 @@
  *
  * The test: every client file that calls a GET the API document marks as a paged list follows
  * the cursor — it reads `nextCursor` itself, or uses client/src/lib/paged-list.ts (a «load
- * more», a reload that keeps the pages shown, or every page for a picker). A file that reads
+ * more», a reload that keeps the pages shown, or every page for a picker), or renders the
+ * market's «عرض المزيد» (client/src/market/components/MoreButton.tsx). A file that reads
  * page one on purpose says so in `INTENTIONAL_FIRST_PAGE`, with why. Per file, not per call:
  * a file that pages one list and forgets another is the known blind spot.
  */
@@ -136,7 +137,8 @@ for (const file of files) {
   const source = fs.readFileSync(file, "utf8");
   const relative = path.relative(ROOT, file);
   if (INTENTIONAL_FIRST_PAGE.has(relative)) continue;
-  if (source.includes("nextCursor") || source.includes("@/lib/paged-list")) continue;
+  const follows = ["nextCursor", "@/lib/paged-list", "components/MoreButton"];
+  if (follows.some((mark) => source.includes(mark))) continue;
   for (const called of calledPaths(source)) {
     const parts = called.split("/");
     const hit = paged.find(

@@ -15,6 +15,7 @@ import { StoreListRow } from "../components/StoreCards";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { PendingPointsNote, type Points } from "../points-view";
+import { MoreButton } from "../components/MoreButton";
 
 type Coupon = {
   id: string;
@@ -265,15 +266,7 @@ export function MarketCouponsPage() {
               />
             ))}
           </div>
-          {held.nextCursor ? (
-            <button
-              type="button"
-              onClick={() => void held.loadMore()}
-              className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-            >
-              عرض المزيد
-            </button>
-          ) : null}
+          <MoreButton list={held} />
         </>
       )}
     </div>

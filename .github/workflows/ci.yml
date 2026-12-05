@@ -1246,6 +1246,9 @@ jobs:
       - name: "Browser — whole-client review (prices, carts, checkout key, orders, sheets)"
         run: node --import tsx phase1-backend/tests/client-review-2.browser-acceptance.mjs
 
+      - name: "Browser — client review leftovers (a failed «عرض المزيد» says so; stores page once)"
+        run: node --import tsx phase1-backend/tests/client-review-3.browser-acceptance.mjs
+
       - name: Browser — marketplace catalog (merchant market details, categories, search, filters, product page)
         run: node --import tsx phase1-backend/tests/market-catalog.browser-acceptance.mjs
 

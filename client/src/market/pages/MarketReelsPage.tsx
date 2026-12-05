@@ -22,6 +22,7 @@ import { marketGet } from "../market-api";
 import { iqd, type MarketProductCard } from "../market-products";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { MoreOnScroll } from "../components/MoreButton";
 
 type MarketReel = {
   id: string;
@@ -285,9 +286,7 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
           />
         ))}
         <div ref={end} aria-hidden="true" />
-        {list.loadingMore ? (
-          <p className="py-4 text-center text-xs text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
-        ) : null}
+        <MoreOnScroll list={list} />
       </div>
     </div>
   );

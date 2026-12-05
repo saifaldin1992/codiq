@@ -32,6 +32,7 @@ import { StoreListRow } from "../components/StoreCards";
 import { Stars } from "../components/OrderAfterSales";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
+import { MoreButton } from "../components/MoreButton";
 
 const tabClass = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`;
@@ -44,15 +45,6 @@ const loading = (
   <p className="text-center text-sm text-[var(--codiq-text-muted)]">
     <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
   </p>
-);
-const more = (load: () => Promise<void>) => (
-  <button
-    type="button"
-    onClick={() => void load()}
-    className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-  >
-    عرض المزيد
-  </button>
 );
 
 function Failure({ text }: { text: string | null }) {
@@ -151,7 +143,7 @@ export function MarketFavouritesPage() {
           ))}
         </div>
       )}
-      {list.nextCursor ? more(list.loadMore) : null}
+      <MoreButton list={list} />
     </div>
   );
 }
@@ -283,7 +275,7 @@ export function MarketNotificationsPage() {
           </li>
         ))}
       </ul>
-      {list.nextCursor ? more(list.loadMore) : null}
+      <MoreButton list={list} />
     </div>
   );
 }

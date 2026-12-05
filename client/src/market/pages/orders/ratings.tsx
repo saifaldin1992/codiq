@@ -10,6 +10,7 @@ import { useMarketList } from "../../use-market-list";
 import { MarketSignIn } from "../MarketAccountPages";
 import { MarketEmptyState } from "../../MarketEmptyState";
 import { Stars } from "../../components/OrderAfterSales";
+import { MoreButton } from "../../components/MoreButton";
 
 // ── تقييماتي ─────────────────────────────────────────────────────────────────
 
@@ -134,15 +135,7 @@ export function MarketRatingsPage() {
               </li>
             ))}
       </ul>
-      {list.nextCursor ? (
-        <button
-          type="button"
-          onClick={() => void list.loadMore()}
-          className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-        >
-          عرض المزيد
-        </button>
-      ) : null}
+      <MoreButton list={list} />
     </div>
   );
 }

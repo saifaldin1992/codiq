@@ -12,6 +12,7 @@ import { useMarketList } from "../use-market-list";
 import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
+import { MoreButton } from "../components/MoreButton";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -478,15 +479,7 @@ function WheelPrizes() {
           ) : null}
         </div>
       ))}
-      {list.nextCursor ? (
-        <button
-          type="button"
-          onClick={() => void list.loadMore()}
-          className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-        >
-          عرض المزيد
-        </button>
-      ) : null}
+      <MoreButton list={list} />
     </div>
   );
 }
@@ -590,15 +583,7 @@ export function MarketWheelLogPage() {
           ))}
         </ul>
       )}
-      {list.nextCursor ? (
-        <button
-          type="button"
-          onClick={() => void list.loadMore()}
-          className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-        >
-          عرض المزيد
-        </button>
-      ) : null}
+      <MoreButton list={list} />
     </div>
   );
 }

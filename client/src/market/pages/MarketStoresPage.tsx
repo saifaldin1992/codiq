@@ -22,6 +22,7 @@ import { StoreShelf } from "../components/StoreShelf";
 import { StoreListRow } from "../components/StoreCards";
 import { RankingSheet } from "../components/RankingSheet";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { MoreButton } from "../components/MoreButton";
 
 const SORTS: { value: Exclude<MarketStoreSort, "nearest">; label: string }[] = [
   { value: "recommended", label: "المقترحة" },
@@ -258,20 +259,7 @@ export function MarketStoresPage() {
             <StoreListRow key={store.slug} store={store} />
           ))}
         </div>
-        {list.nextCursor ? (
-          <button
-            type="button"
-            onClick={() => void list.loadMore()}
-            disabled={list.loadingMore}
-            className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-            data-testid="market-stores-more"
-          >
-            {list.loadingMore ? (
-              <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" />
-            ) : null}{" "}
-            عرض المزيد
-          </button>
-        ) : null}
+        <MoreButton list={list} testId="market-stores-more" />
       </section>
       {explaining ? <RankingSheet onClose={() => setExplaining(false)} /> : null}
     </div>

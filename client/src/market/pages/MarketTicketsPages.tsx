@@ -11,6 +11,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { TicketEarlierNote } from "../../components/TicketEarlierNote";
 import type { TicketCard, TicketView, Options } from "../ticket-types";
+import { MoreButton } from "../components/MoreButton";
 
 const card = "space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm";
 const input =
@@ -169,11 +170,7 @@ export function MarketTicketsPage() {
           </li>
         ))}
       </ul>
-      {list.nextCursor ? (
-        <button type="button" onClick={() => void list.loadMore()} className={secondary}>
-          عرض المزيد
-        </button>
-      ) : null}
+      <MoreButton list={list} className={secondary} />
     </div>
   );
 }

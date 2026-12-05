@@ -10,6 +10,7 @@ export function useMarketList<T>(url: string | null, key: string) {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailure, setMoreFailure] = useState<string | null>(null);
   const generation = useRef(0);
   // Set before the first await: a second tap (or scroll trigger) before React re-renders saw the
   // old `loadingMore` and fetched the same cursor twice, so a page showed up twice.
@@ -25,6 +26,7 @@ export function useMarketList<T>(url: string | null, key: string) {
     const controller = new AbortController();
     setItems(null);
     setFailure(null);
+    setMoreFailure(null);
     setNextCursor(null);
     marketGet<Record<string, unknown>>(url, { signal: controller.signal })
       .then((page) => {
@@ -45,23 +47,25 @@ export function useMarketList<T>(url: string | null, key: string) {
     busy.current = true;
     setLoadingMore(true);
     try {
-      const page = await marketGet<Record<string, unknown>>(
-        `${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(nextCursor)}`
-      );
+      const page = await marketGet<Record<string, unknown>>(withCursor(url, nextCursor));
       if (mine !== generation.current) return;
       setItems((current) => appendNew(current ?? [], (page[key] as T[]) ?? []));
       setNextCursor((page.nextCursor as string | null) ?? null);
-    } catch {
-      // The list he has stays on screen (some screens show `failure` in its place); the button
-      // stays, so another tap retries.
+      setMoreFailure(null);
+    } catch (error) {
+      // The list stays and the button retries; MoreButton shows why (owner's call, review 3).
+      if (mine === generation.current) setMoreFailure((error as Error).message);
     } finally {
       busy.current = false;
       setLoadingMore(false);
     }
   }, [url, key, nextCursor]);
 
-  return { items, nextCursor, failure, loadMore, loadingMore };
+  return { items, nextCursor, failure, moreFailure, loadMore, loadingMore };
 }
+
+const withCursor = (url: string, cursor: string) =>
+  `${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}`;
 
 /** A page that overlaps the one before (a row moved between requests) does not repeat it. */
 export function appendNew<T>(current: T[], page: T[]): T[] {

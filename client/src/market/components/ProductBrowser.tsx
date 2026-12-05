@@ -12,6 +12,7 @@ import type { MarketProductCard } from "../market-products";
 import { ProductCard } from "./ProductCard";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "./ModalOverlay";
+import { MoreButton } from "./MoreButton";
 
 type Sort =
   | "relevance"
@@ -164,18 +165,7 @@ export function ProductBrowser({
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
-      {list.nextCursor ? (
-        <button
-          type="button"
-          onClick={() => void list.loadMore()}
-          disabled={list.loadingMore}
-          className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
-          data-testid={`${testId}-more`}
-        >
-          {list.loadingMore ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null}{" "}
-          عرض المزيد
-        </button>
-      ) : null}
+      <MoreButton list={list} testId={`${testId}-more`} />
       {sheet ? (
         <FilterSheet
           filters={filters}
