@@ -23,6 +23,7 @@ const { requestReturn, withdrawReturnRequest } =
   await import("../src/services/return-request.service.ts");
 const { createCoupon, updateCoupon } = await import("../src/services/coupon.service.ts");
 const { touchSession } = await import("../src/services/session.service.ts");
+const { merchantUsage } = await import("../src/services/entitlement/usage.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
 const app = createApp();
@@ -276,6 +277,22 @@ try {
   const second = await stampAt(new Date(Date.now() + 125_000));
   assert.equal(second.valueOf(), first.valueOf(), "٤٣: five seconds later is not a new write");
   summary.bareTouch = "throttled";
+
+  // ── ٤٧. the month of the order quota is Baghdad's month ─────────────────────────────────
+  const baghdadNow = new Date(Date.now() + 3 * 3_600_000);
+  const baghdadMonthStart =
+    Date.UTC(baghdadNow.getUTCFullYear(), baghdadNow.getUTCMonth(), 1) - 3 * 3_600_000;
+  const countedBefore = (await merchantUsage(prisma, merchantId)).max_monthly_orders;
+  await prisma.storeOrder.update({
+    where: { id: retried.payload.order.id },
+    data: { createdAt: new Date(baghdadMonthStart + 30 * 60_000) },
+  });
+  assert.equal(
+    (await merchantUsage(prisma, merchantId)).max_monthly_orders,
+    countedBefore,
+    "٤٧: an order at 00:30 Baghdad on the 1st is this month's"
+  );
+  summary.quotaMonth = "baghdad";
 
   console.log(JSON.stringify({ suite: "backend-review", status: "passed", summary }));
 } finally {

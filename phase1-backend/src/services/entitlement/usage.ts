@@ -14,9 +14,13 @@ import {
   FEATURE_LABELS,
 } from "./plans.js";
 import { effectiveLimit } from "./platform-cap.js";
+import { BAGHDAD_OFFSET_MS } from "../store-traffic.service.js";
 
-function monthStartUtc(now = new Date()): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+function monthStartBaghdad(now = new Date()): Date {
+  // Review 3, ٤٧: Baghdad's month, as on every merchant screen — a UTC month began at 03:00
+  // on the 1st, so a store at its limit stayed shut three hours into the new month.
+  const local = new Date(now.valueOf() + BAGHDAD_OFFSET_MS);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - BAGHDAD_OFFSET_MS);
 }
 
 export async function merchantUsage(
@@ -66,7 +70,7 @@ export async function merchantUsage(
     client.storeOrder.count({
       where: {
         store: { merchantId },
-        createdAt: { gte: monthStartUtc() },
+        createdAt: { gte: monthStartBaghdad() },
         source: { not: "pos" },
         status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
       },
