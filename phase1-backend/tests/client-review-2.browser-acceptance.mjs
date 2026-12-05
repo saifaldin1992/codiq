@@ -15,6 +15,7 @@
  *  10. Merchant orders: a slow answer for the previous search replaced the list for this one.
  *  11. Merchant order: any re-render of the dashboard reloaded the open order and dropped the
  *      internal note being typed.
+ *  12. Store order: a refused return request showed the server's raw text, not the Arabic one.
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -362,6 +363,24 @@ try {
   assert.equal(orderReads, readsBefore, "opening the menu does not reload the order");
   await merchant.keyboard.press("Escape");
   assert.equal(await note.inputValue(), `ملاحظة قيد الكتابة ${runId}`, "the note is still there");
+
+  // ── 12. a refused return request reads in Arabic ─────────────────────────
+  await prisma.storeOrder.update({ where: { id: first.id }, data: { status: "completed" } });
+  await shopper.route(`**/api/store/${runId}/account/orders/${first.id}/returns`, (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({
+          status: 429,
+          json: { error: { code: "RATE_LIMITED", message: "Too many requests" } },
+        })
+      : route.fallback()
+  );
+  await shopper.goto(`${base}/store/${runId}/account/orders/${first.id}`);
+  await shopper.getByTestId("request-return-open").click({ timeout: 15000 });
+  await shopper.getByTestId("return-reason").fill("المقاس غير مناسب");
+  await shopper.getByTestId("request-return-confirm").click();
+  const refusal = shopper.getByTestId("request-return-error");
+  await refusal.waitFor({ timeout: 10000 });
+  assert.match(await refusal.innerText(), /كثرت المحاولات/, "12: the Arabic text, not the raw one");
 
   assert.deepEqual(crashes, [], "no screen crashed");
   console.log(JSON.stringify({ suite: "client-review-2", status: "passed" }));
