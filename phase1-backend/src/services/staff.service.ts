@@ -353,11 +353,14 @@ export function assertCanDelegate(
  */
 export async function assertMayActOn(
   context: Pick<StoreActorContext, "actor" | "permissions" | "store">,
-  membershipId: string
+  membershipId: string,
+  // Review 3, ٤٨: restoring is acting on a REMOVED colleague — read past the trash, or a
+  // staff member could bring back the manager the merchant had just removed.
+  options: { removed?: boolean } = {}
 ) {
   if (context.actor.kind !== "staff") return;
   const target = await prisma.storeStaffMembership.findFirst({
-    where: { id: membershipId, storeId: context.store.id, ...LIVE },
+    where: { id: membershipId, storeId: context.store.id, ...(options.removed ? {} : LIVE) },
     select: {
       roleCode: true,
       permissionOverrides: { select: { permissionCode: true, effect: true } },

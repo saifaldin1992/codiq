@@ -29,6 +29,7 @@
  */
 import type { Express } from "express";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
+import { assertMayActOn } from "../../services/staff.service.js";
 import { listAuditEvents } from "../../services/soft-delete/audit-log.service.js";
 import {
   DELETE_PREVIEW_PERMISSION,
@@ -86,12 +87,12 @@ export function registerTrashRoutes(app: Express) {
     "/merchant/stores/:storeSlug/trash/:entityType/:id/restore",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { store, actor, permissions } = await requireStoreActor(
-        request,
-        "catalog.trash.restore"
-      );
+      const context = await requireStoreActor(request, "catalog.trash.restore");
+      const { store, actor, permissions } = context;
       const entityType = assertTrashEntityType(request.params.entityType);
       assertMayTouchTrashEntity(entityType, permissions);
+      if (entityType === "staff_membership")
+        await assertMayActOn(context, request.params.id, { removed: true });
       // 19-ج: the overrides that resolve a 409 in the same call. The entityType
       // above keeps its own 404 — see the schema header for why it is not modelled.
       const overrides = parseOrThrow(restoreTrashSchema, request.body ?? {});

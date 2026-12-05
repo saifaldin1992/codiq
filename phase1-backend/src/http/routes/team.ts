@@ -121,8 +121,10 @@ export function registerTeamRoutes(app: Express) {
     "/merchant/stores/:storeSlug/team/:membershipId/restore",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { store, actor } = await requireStoreActor(request, "team.manage");
+      const context = await requireStoreActor(request, "team.manage");
+      const { store, actor } = context;
       await assertCapabilityAvailable("team.staff", store);
+      await assertMayActOn(context, request.params.membershipId, { removed: true });
       response.status(200).json({
         membership: await restoreStoreMembership(store.id, request.params.membershipId, actor),
       });

@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
+import { ownStaffPassword } from "./helpers/own-staff-password.ts";
 
 const testId = `bkrev-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -293,6 +294,83 @@ try {
     "٤٧: an order at 00:30 Baghdad on the 1st is this month's"
   );
   summary.quotaMonth = "baghdad";
+
+  // ── ٤٨. a staff member who runs the team cannot bring back a manager the merchant removed ─
+  const call = async (path, { token, method = "GET", body } = {}) => {
+    const response = await fetch(`${base}${path}`, {
+      method,
+      headers: {
+        origin: base,
+        "content-type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const merchantLogin = await call("/auth/merchant/login", {
+    method: "POST",
+    body: { identifier: `${testId}.merchant@codiq.test`, password: "ReviewMerchant!2026" },
+  });
+  assert.equal(merchantLogin.status, 200, JSON.stringify(merchantLogin.body));
+  const owner = merchantLogin.body.accessToken;
+  const team = `/merchant/stores/${slug}/team`;
+  const hire = async (who, roleCode) => {
+    const made = await call(team, {
+      token: owner,
+      method: "POST",
+      body: {
+        email: `${testId}.${who}@codiq.test`,
+        displayName: who,
+        temporaryPassword: "ReviewStaff!2026",
+        roleCode,
+      },
+    });
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    return made.body.membership.id;
+  };
+  const manager = await hire("manager", "store_manager");
+  const clerk = await hire("clerk", "store_staff");
+  const allowed = await call(`${team}/${clerk}/overrides`, {
+    token: owner,
+    method: "PUT",
+    body: {
+      overrides: ["team.manage", "catalog.trash.restore"].map((permissionCode) => ({
+        permissionCode,
+        effect: "allow",
+      })),
+    },
+  });
+  assert.equal(allowed.status, 200, JSON.stringify(allowed.body));
+  const removed = await call(`${team}/${manager}`, { token: owner, method: "DELETE" });
+  assert.equal(removed.status, 200, JSON.stringify(removed.body));
+  await ownStaffPassword(base, slug, `${testId}.clerk@codiq.test`, "ReviewStaff!2026");
+  const clerkLogin = await call(`/auth/staff/stores/${slug}/login`, {
+    method: "POST",
+    body: { email: `${testId}.clerk@codiq.test`, password: "ReviewStaff!2026" },
+  });
+  assert.equal(clerkLogin.status, 200, JSON.stringify(clerkLogin.body));
+  const clerkToken = clerkLogin.body.accessToken;
+  const restoreAnswers = [
+    await call(`/merchant/stores/${slug}/trash/staff_membership/${manager}/restore`, {
+      token: clerkToken,
+      method: "POST",
+      body: {},
+    }),
+    await call(`${team}/${manager}/restore`, { token: clerkToken, method: "POST" }),
+  ].map((answer) => `${answer.status} ${answer.body?.error?.code ?? "ok"}`);
+  assert.deepEqual(
+    restoreAnswers,
+    ["403 MEMBERSHIP_OUTRANKS_YOU", "403 MEMBERSHIP_OUTRANKS_YOU"],
+    "٤٨: neither door brings the manager back"
+  );
+  assert.ok(
+    await prisma.storeStaffMembership.findFirst({
+      where: { id: manager, deletedAt: { not: null } },
+    }),
+    "٤٨: the manager is still removed"
+  );
+  summary.restoreOutranking = restoreAnswers[0];
 
   console.log(JSON.stringify({ suite: "backend-review", status: "passed", summary }));
 } finally {

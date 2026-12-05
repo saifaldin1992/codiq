@@ -58878,7 +58878,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MEMBERSHIP_OUTRANKS_YOU` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -58889,6 +58889,7 @@
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
+              "MEMBERSHIP_OUTRANKS_YOU",
               "MERCHANT_DISABLED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
@@ -59023,7 +59024,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MEMBERSHIP_OUTRANKS_YOU` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -59034,6 +59035,7 @@
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
+              "MEMBERSHIP_OUTRANKS_YOU",
               "MERCHANT_DISABLED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
