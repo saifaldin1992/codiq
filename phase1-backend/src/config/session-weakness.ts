@@ -1,0 +1,52 @@
+/**
+ * The «session» group's two findings, split from environment-report.ts (review 3): a test switch
+ * left on in a deployed environment, and a session key shorter than the floor. Both are named when
+ * both hold — the first alone used to hide the second until the next run.
+ */
+/** Security pass 2026-11 — the test switches that must never stay on outside development. */
+function testSwitchesLeftOn(
+  environment: NodeJS.ProcessEnv
+): { names: string[]; consequence: string } | null {
+  if ((environment.NODE_ENV ?? "") === "development") return null;
+  const names: string[] = [];
+  if (environment.CODIQ_OTP_PROVIDER?.trim() === "insecure-log") names.push("CODIQ_OTP_PROVIDER");
+  if (environment.CODIQ_ALLOW_OWNER_REGISTRATION?.trim() === "true")
+    names.push("CODIQ_ALLOW_OWNER_REGISTRATION");
+  // Marketplace M13a: the test payment providers approve whatever the shopper clicks.
+  if (environment.CODIQ_PAYMENTS_PROVIDER?.trim() === "fake") names.push("CODIQ_PAYMENTS_PROVIDER");
+  if (!names.length) return null;
+  return {
+    names,
+    consequence: `مفاتيح اختبار مفعّلة في بيئة منشورة: ${names.join("، ")}. رموز الدخول تُكتب في السجلّ، أو يستطيع أيّ أحد التسجيل مالكاً للمنصّة، أو يُعتمد «الدفع» بضغطة زرّ من مزوّد تجريبيّ. أزلها بعد الاستعمال.`,
+  };
+}
+
+type Weakness = { names: string[]; consequence: string } | null;
+
+/** Two findings under one group, named together. */
+function bothWeaknesses(first: Weakness, second: Weakness): Weakness {
+  if (!first || !second) return first ?? second;
+  return {
+    names: [...first.names, ...second.names],
+    consequence: `${first.consequence} ${second.consequence}`,
+  };
+}
+
+/** ق-231: present is not adequate — a short session key is reported as incomplete. */
+function weakSessionSecret(
+  environment: NodeJS.ProcessEnv,
+  minBytes: number
+): { names: string[]; consequence: string } | null {
+  const value = environment.SESSION_JWT_SECRET ?? "";
+  const bytes = Buffer.byteLength(value, "utf8");
+  if (!value || bytes >= minBytes) return null;
+  return {
+    names: ["SESSION_JWT_SECRET"],
+    consequence: `مفتاح توقيع الجلسات ${bytes} بايت — والحدّ ${minBytes} (ASVS 2.10). مفتاحٌ قصير يُكسَر خارج الخادم من رمزٍ واحد ملتقَط، ومن كسره يسكّ جلسةً لأيّ تاجر أو مالك أو زبون. دوّره مع SESSION_JWT_SECRET_PREVIOUS كي لا يخرج أحد: openssl rand -base64 48`,
+  };
+}
+
+/** What the «session» group reports beyond presence; null when all is well. */
+export function sessionWeakness(environment: NodeJS.ProcessEnv, minBytes: number): Weakness {
+  return bothWeaknesses(testSwitchesLeftOn(environment), weakSessionSecret(environment, minBytes));
+}

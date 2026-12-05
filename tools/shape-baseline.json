@@ -7,7 +7,7 @@
  },
  "totals": {
   "longLines": 297,
-  "oversizeFiles": 100,
+  "oversizeFiles": 99,
   "longFunctions": 434
  },
  "files": {
@@ -48,7 +48,7 @@
   },
   "phase1-backend/src/config/environment-report.ts": {
    "longLines": 1,
-   "oversize": 8,
+   "oversize": 0,
    "longFunctions": 0
   },
   "phase1-backend/src/http/app.ts": {

@@ -456,4 +456,20 @@ assert.equal(
 summary.backupIsolation =
   "absent is reported and tolerated; half-configured fails the preflight, because that is the state that lies";
 
+// Review 3: two weaknesses in one group are both named — a test switch left on used to hide a
+// short session key, so the operator fixed one, re-ran, and only then met the other.
+const bothWeak = reportEnvironment({
+  ...COMPLETE,
+  SESSION_JWT_SECRET: "s3cr3t",
+  CODIQ_OTP_PROVIDER: "insecure-log",
+}).groups.find((g) => g.key === "session");
+assert.deepEqual(
+  bothWeak.missing,
+  ["CODIQ_OTP_PROVIDER", "SESSION_JWT_SECRET"],
+  "a test switch and a short key are both reported"
+);
+assert.match(bothWeak.consequence, /مفاتيح اختبار/, "…with the switch's consequence");
+assert.match(bothWeak.consequence, /SESSION_JWT_SECRET_PREVIOUS/, "…and the key's");
+summary.bothWeaknesses = "named together";
+
 console.log(JSON.stringify({ suite: "env-preflight", status: "passed", summary }, null, 2));

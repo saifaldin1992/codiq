@@ -30,6 +30,7 @@
  * It reports names and booleans — NEVER a value, and never a host. `/ready` is
  * unauthenticated, and the existing `mail: { configured }` field set that rule.
  */
+import { sessionWeakness } from "./session-weakness.js";
 
 type GroupVerdict = "ok" | "incomplete" | "absent";
 
@@ -102,7 +103,8 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     // Security pass 2026-11: the test switches that open sign-in (codes in the
     // log, anyone an owner) are an authentication failure too, so they are
     // reported under this group when left on in a deployed environment.
-    weakWhen: (environment) => testSwitchesLeftOn(environment) ?? weakSessionSecret(environment),
+    // Review 3: both, when both — the first alone hid the second until the next run.
+    weakWhen: (environment) => sessionWeakness(environment, SESSION_SECRET_MIN_BYTES),
   },
   {
     key: "encryption",
@@ -204,8 +206,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
       (env.CODIQ_PAYMENTS_WEBHOOK_SECRET?.trim().length ?? 0) < 32
         ? {
             names: ["CODIQ_PAYMENTS_WEBHOOK_SECRET"],
-            consequence:
-              "مفتاح توقيع إشعارات الدفع أقصر من ٣٢ حرفاً — يمكن تزوير إشعار «تمّ الدفع».",
+            consequence: "مفتاح توقيع إشعارات الدفع أقصر من ٣٢ حرفاً — يمكن تزوير إشعار «تمّ الدفع».",
           }
         : null,
     requiredInDeployment: false,
@@ -386,36 +387,5 @@ export function databaseTlsWeakness(
     names: weak,
     consequence:
       "اتّصال قاعدة البيانات عبر الشبكة بلا TLS — كلمات السرّ المشفّرة والعناوين والطلبات تمرّ نصّاً مقروءاً. أضف sslmode=require إلى العنوان، أو CODIQ_DATABASE_PLAINTEXT_OK=true لشبكة خاصّة فقط.",
-  };
-}
-
-/** Security pass 2026-11 — the test switches that must never stay on outside development. */
-function testSwitchesLeftOn(
-  environment: NodeJS.ProcessEnv
-): { names: string[]; consequence: string } | null {
-  if ((environment.NODE_ENV ?? "") === "development") return null;
-  const names: string[] = [];
-  if (environment.CODIQ_OTP_PROVIDER?.trim() === "insecure-log") names.push("CODIQ_OTP_PROVIDER");
-  if (environment.CODIQ_ALLOW_OWNER_REGISTRATION?.trim() === "true")
-    names.push("CODIQ_ALLOW_OWNER_REGISTRATION");
-  // Marketplace M13a: the test payment providers approve whatever the shopper clicks.
-  if (environment.CODIQ_PAYMENTS_PROVIDER?.trim() === "fake") names.push("CODIQ_PAYMENTS_PROVIDER");
-  if (!names.length) return null;
-  return {
-    names,
-    consequence: `مفاتيح اختبار مفعّلة في بيئة منشورة: ${names.join("، ")}. رموز الدخول تُكتب في السجلّ، أو يستطيع أيّ أحد التسجيل مالكاً للمنصّة، أو يُعتمد «الدفع» بضغطة زرّ من مزوّد تجريبيّ. أزلها بعد الاستعمال.`,
-  };
-}
-
-/** ق-231: present is not adequate — a short session key is reported as incomplete. */
-function weakSessionSecret(
-  environment: NodeJS.ProcessEnv
-): { names: string[]; consequence: string } | null {
-  const value = environment.SESSION_JWT_SECRET ?? "";
-  const bytes = Buffer.byteLength(value, "utf8");
-  if (!value || bytes >= SESSION_SECRET_MIN_BYTES) return null;
-  return {
-    names: ["SESSION_JWT_SECRET"],
-    consequence: `مفتاح توقيع الجلسات ${bytes} بايت — والحدّ ${SESSION_SECRET_MIN_BYTES} (ASVS 2.10). مفتاحٌ قصير يُكسَر خارج الخادم من رمزٍ واحد ملتقَط، ومن كسره يسكّ جلسةً لأيّ تاجر أو مالك أو زبون. دوّره مع SESSION_JWT_SECRET_PREVIOUS كي لا يخرج أحد: openssl rand -base64 48`,
   };
 }
