@@ -22,6 +22,7 @@ const { orderTransitionNote } = await import("../src/services/order-lifecycle.se
 const { requestReturn, withdrawReturnRequest } =
   await import("../src/services/return-request.service.ts");
 const { createCoupon, updateCoupon } = await import("../src/services/coupon.service.ts");
+const { touchSession } = await import("../src/services/session.service.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
 const app = createApp();
@@ -251,6 +252,30 @@ try {
   assert.equal(orderTransitionNote(null), null, "٤٢: null");
   assert.equal(orderTransitionNote("  جاهز  "), "جاهز");
   summary.note = "null";
+
+  // ── ٤٣. a client that sends no User-Agent is stamped once a minute, not on every request ─
+  const merchantId = merchant.payload.account.id;
+  const signedIn = await prisma.merchantSession.create({
+    data: {
+      merchantId,
+      storeId: store.id,
+      tokenHash: `${testId}-touch`,
+      expiresAt: new Date(Date.now() + 3_600_000),
+      lastSeenAt: new Date(),
+    },
+  });
+  const claims = { identityKind: "merchant", subjectId: merchantId, sessionId: signedIn.id };
+  const bare = { header: () => undefined };
+  const stampAt = async (at) => {
+    touchSession(claims, bare, at);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return (await prisma.merchantSession.findUniqueOrThrow({ where: { id: signedIn.id } }))
+      .lastSeenAt;
+  };
+  const first = await stampAt(new Date(Date.now() + 120_000));
+  const second = await stampAt(new Date(Date.now() + 125_000));
+  assert.equal(second.valueOf(), first.valueOf(), "٤٣: five seconds later is not a new write");
+  summary.bareTouch = "throttled";
 
   console.log(JSON.stringify({ suite: "backend-review", status: "passed", summary }));
 } finally {

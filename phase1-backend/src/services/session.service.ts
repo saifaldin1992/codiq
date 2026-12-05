@@ -267,6 +267,7 @@ const TOUCH_INTERVAL_MS = 60_000;
 
 export function touchSession(claims: SessionClaims, request: Request, now = new Date()): void {
   const { model, owner } = tableFor(claims.identityKind);
+  const device = userAgentOf(request);
   void (model as { updateMany: (args: unknown) => Promise<unknown> })
     .updateMany({
       where: {
@@ -280,11 +281,13 @@ export function touchSession(claims: SessionClaims, request: Request, now = new 
           // the throttle. `createTypedSession` stamps `lastSeenAt` at birth, so
           // without this the throttle suppresses the first touch and the device
           // stays unknown for a minute — which is exactly the minute after
-          // signing in, when a person is most likely to look at the list.
-          { userAgent: null },
+          // signing in, when a person is most likely to look at the list. Only
+          // when there IS a device to record (review 3, ٤٣): a client that sends
+          // none would otherwise be written on every request.
+          ...(device ? [{ userAgent: null }] : []),
         ],
       },
-      data: { lastSeenAt: now, userAgent: userAgentOf(request) },
+      data: { lastSeenAt: now, userAgent: device },
     })
     .catch(() => {
       /* deliberately silent — see the note above */
