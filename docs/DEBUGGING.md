@@ -82,7 +82,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
-| `services/storefront` | `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
+| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
 ## ٥. فهرس رموز الأخطاء (449)
 
@@ -227,7 +227,7 @@ pnpm market:cart                               # اختبار واحد
 | `INSTALMENT_TERM_INVALID` | 422 | — | modules/market-payments/payments/instalments.ts |
 | `INSUFFICIENT_AVAILABLE_STOCK` | 422 | One or more products do not have enough available stock. | modules/market-cart/cart/rules.ts، services/return-inspection.service.ts، services/storefront/checkout.ts و1 غيرها |
 | `INSUFFICIENT_LOYALTY_POINTS` | 422 | — | services/loyalty.service.ts |
-| `INTERNAL_ERROR` | 500 | Unexpected server error. | http/errors.ts |
+| `INTERNAL_ERROR` | 500 | Unexpected server error. | http/errors.ts، services/order-bulk.service.ts |
 | `INVALID_ABANDONED_CART_WINDOW` | 422 | — | services/abandoned-cart.service.ts |
 | `INVALID_ADDRESS` | 400 | A saved address or address payload is required. | services/storefront/addresses.ts، services/storefront/shared.ts |
 | `INVALID_AVATAR_IMAGE` | 422 | اختر صورة PNG أو JPEG أو WebP. | modules/market-account/account.service.ts |
