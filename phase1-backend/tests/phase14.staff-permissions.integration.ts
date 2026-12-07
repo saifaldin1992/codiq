@@ -706,7 +706,34 @@ try {
     }),
   });
   assert.equal(secondMembership.status, 201, JSON.stringify(secondMembership.body));
-  assert.equal(secondMembership.body.created, "membership");
+  // Consent: the merchant's «yes» makes an INVITATION, not a member.
+  assert.equal(secondMembership.body.created, "invitation");
+  assert.equal(secondMembership.body.membership.isActive, false, "an invitation grants nothing yet");
+  assert.equal(secondMembership.body.membership.invitationPending, true);
+  assert.equal(
+    await prisma.notificationOutbox.count({ where: { eventType: "staff.invited", recipient: "staff.basic.phase14@codiq.test" } }),
+    1,
+    "the employee is told by mail"
+  );
+  const merchantForcesIt = await request(`${teamUrl("phase14-a-two")}/${secondMembership.body.membership.id}`, {
+    method: "PATCH",
+    headers: bearer(tokenMerchantA2),
+    body: JSON.stringify({ isActive: true }),
+  });
+  assert.equal(merchantForcesIt.status, 409, "the merchant cannot switch an invitation on for him");
+  assert.equal(merchantForcesIt.body.error.code, "STAFF_INVITATION_PENDING");
+  const notYet = await request("/auth/staff/stores/phase14-a-two/login", {
+    method: "POST",
+    body: JSON.stringify({ email: "staff.basic.phase14@codiq.test", password: "basic-temp-password-14" }),
+  });
+  assert.equal(notYet.status, 409, "his own sign-in asks him first");
+  assert.equal(notYet.body.error.code, "STAFF_INVITATION_PENDING");
+  assert.ok(!notYet.body.accessToken, "…and opens nothing until he answers");
+  const notHisPassword = await request("/auth/staff/stores/phase14-a-two/login", {
+    method: "POST",
+    body: JSON.stringify({ email: "staff.basic.phase14@codiq.test", password: "not-his-password-14", invitation: "accept" }),
+  });
+  assert.equal(notHisPassword.status, 401, "only his own password can accept");
   const duplicateMembership = await request(teamUrl("phase14-a-two"), {
     method: "POST",
     headers: bearer(tokenMerchantA2),
@@ -718,9 +745,26 @@ try {
     body: JSON.stringify({
       email: "staff.basic.phase14@codiq.test",
       password: "basic-temp-password-14",
+      invitation: "accept",
     }),
   });
-  assert.equal(basicLoginA2.status, 200);
+  assert.equal(basicLoginA2.status, 200, JSON.stringify(basicLoginA2.body));
+  const accepted = await prisma.storeStaffMembership.findUniqueOrThrow({ where: { id: secondMembership.body.membership.id } });
+  assert.deepEqual([accepted.isActive, accepted.invitedAt], [true, null], "accepting turns the membership on");
+  // …and a «no» removes it: invited, declined, nothing left behind.
+  const declineInvite = await request(teamUrl("phase14-a-two"), {
+    method: "POST",
+    headers: bearer(tokenMerchantA2),
+    body: JSON.stringify({ email: "staff.manager.phase14@codiq.test", roleCode: "store_staff", linkExisting: true }),
+  });
+  assert.equal(declineInvite.status, 201, JSON.stringify(declineInvite.body));
+  const declined = await request("/auth/staff/stores/phase14-a-two/login", {
+    method: "POST",
+    body: JSON.stringify({ email: "staff.manager.phase14@codiq.test", password: "manager-temp-password-14", invitation: "decline" }),
+  });
+  assert.equal(declined.status, 200, JSON.stringify(declined.body));
+  assert.deepEqual(declined.body, { declined: true }, "a declined invitation signs nobody in");
+  assert.equal(await prisma.storeStaffMembership.count({ where: { id: declineInvite.body.membership.id } }), 0, "…and leaves no membership behind");
   const tokenBasicA2: string = basicLoginA2.body.accessToken;
   const a2SessionOnA1 = await request("/staff/stores/phase14-a-one/session", {
     headers: bearer(tokenBasicA2),

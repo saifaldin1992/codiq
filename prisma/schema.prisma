@@ -1142,6 +1142,9 @@ model StoreStaffMembership {
   roleCode            String                              @map("role_code") @db.Text
   isActive            Boolean                             @default(true) @map("is_active")
   permissionVersion   Int                                 @default(1) @map("permission_version")
+  /// Set while the membership is an INVITATION the employee has not accepted:
+  /// inactive by CHECK, turned on only by his own sign-in to this store.
+  invitedAt           DateTime?                           @map("invited_at") @db.Timestamptz(6)
   createdAt           DateTime                            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime                            @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete. What is deleted is the MEMBERSHIP, never the Staff identity

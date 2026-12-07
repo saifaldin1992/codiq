@@ -36,7 +36,7 @@
 
 | المحور | الحالة الحالية |
 |---|---|
-| قاعدة البيانات | PostgreSQL 17 على Supabase مع Prisma · **١١٨ هجرة** في المستودع — آخرها `legal_documents` (تُطبَّق مع النشر التالي)، وقبلها `pos_price_deviations` و`support_ticket_audit` و`platform_coupon_audit` و`ledger_entries_cursor_precision` وما قبلها مطبّق على مشروع Supabase‏ `codiq` (ق-253، ق-258) |
+| قاعدة البيانات | PostgreSQL 17 على Supabase مع Prisma · **١١٩ هجرة** في المستودع — آخرها `staff_invitations` و`legal_documents` (تُطبَّقان مع النشر التالي)، وقبلها `pos_price_deviations` و`support_ticket_audit` و`platform_coupon_audit` و`ledger_entries_cursor_precision` وما قبلها مطبّق على مشروع Supabase‏ `codiq` (ق-253، ق-258) |
 | الهويات | **خمس هويات جلسات منفصلة**: `platform_owner` · `platform_staff` · `merchant` · `staff` · `customer` — وكل تبديل هوية يسقط إلى الزبون بصمت |
 | الخلفية | Express REST تحت `/api` · طبقة HTTP مفكَّكة إلى وحدات `routes/` · تسجيل مُهيكل بمعرّف ارتباط (D-41) · outbox بعامل مستقل بـrespawn تلقائي |
 | العزل | `requireStoreActor` و`requireMerchantStore` و`requireStorefrontCustomer` · قراءة مُنطّقة ثم 404 لكل IDOR · التعطيل وتغيير الدور يقطعان الجلسة فوراً |

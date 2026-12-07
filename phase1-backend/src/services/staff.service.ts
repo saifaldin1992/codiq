@@ -5,6 +5,7 @@
  * changes revoke the affected staff sessions immediately (D14-07).
  */
 import { prisma } from "../db/prisma.js";
+import { signalOutboxWork } from "../jobs/outbox-signal.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { createPasswordHash, normalizeEmail } from "../auth/identity.js";
 import { assertDemoWritable } from "../demo/demo-mode.js";
@@ -28,6 +29,7 @@ const membershipSelect = {
   roleCode: true,
   isActive: true,
   permissionVersion: true,
+  invitedAt: true,
   createdAt: true,
   staff: { select: { id: true, email: true, displayName: true, isActive: true } },
   permissionOverrides: {
@@ -41,6 +43,7 @@ function membershipPayload(membership: {
   roleCode: string;
   isActive: boolean;
   permissionVersion: number;
+  invitedAt?: Date | null;
   createdAt: Date;
   staff: { id: string; email: string; displayName: string; isActive: boolean };
   permissionOverrides: { permissionCode: string; effect: string }[];
@@ -49,6 +52,8 @@ function membershipPayload(membership: {
     id: membership.id,
     roleCode: membership.roleCode,
     isActive: membership.isActive,
+    /** An invitation the employee has not accepted yet — inactive until he does. */
+    invitationPending: Boolean(membership.invitedAt),
     permissionVersion: membership.permissionVersion,
     createdAt: membership.createdAt,
     staff: membership.staff,
@@ -169,14 +174,35 @@ export async function createStoreStaff(
     // The stored password is never replaced through the team endpoint, and this
     // branch does not even read one: sending it would be a merchant trying to set
     // another shop's employee's credentials.
+    //
+    // CONSENT. The merchant's confirmation says HE means it; it does not say the
+    // employee agrees. So the membership is an INVITATION: created switched off
+    // with `invitedAt` set (a CHECK keeps the two together), mailed to the
+    // employee, and turned on only by the employee himself — signing in to this
+    // store with his own password and accepting (auth.service loginStaff). Until
+    // then it grants nothing: every staff door requires an active membership.
     const membership = await prisma.$transaction(async (tx) => {
       await assertWithinPlanLimit(tx, store.merchantId, "max_staff");
-      return tx.storeStaffMembership.create({
-        data: { staffId: existingStaff.id, storeId, roleCode },
+      const created = await tx.storeStaffMembership.create({
+        data: { staffId: existingStaff.id, storeId, roleCode, isActive: false, invitedAt: new Date() },
         select: membershipSelect,
       });
+      const storeRow = await tx.store.findUniqueOrThrow({ where: { id: storeId }, select: { name: true, slug: true } });
+      await tx.notificationOutbox.create({
+        data: {
+          storeId,
+          eventType: "staff.invited",
+          recipientKind: "account",
+          channel: "email",
+          recipient: email,
+          dedupeKey: `staff.invited:${created.id}`,
+          payload: { storeName: storeRow.name, roleCode, loginPath: `/staff/login?store=${encodeURIComponent(storeRow.slug)}` },
+        },
+      });
+      return created;
     });
-    return { created: "membership" as const, membership: membershipPayload(membership) };
+    signalOutboxWork();
+    return { created: "invitation" as const, membership: membershipPayload(membership) };
   }
 
   if (typeof input.displayName !== "string" || input.displayName.trim().length < 2) {
@@ -213,7 +239,7 @@ export async function createStoreStaff(
 async function requireMembershipInStore(storeId: string, membershipId: string) {
   const membership = await prisma.storeStaffMembership.findFirst({
     where: { id: membershipId, storeId, ...LIVE },
-    select: { id: true, roleCode: true, isActive: true, staff: { select: { email: true } } },
+    select: { id: true, roleCode: true, isActive: true, invitedAt: true, staff: { select: { email: true } } },
   });
   if (!membership)
     throw new HttpError(
@@ -238,6 +264,10 @@ export async function updateStoreMembership(
   const nextActive = input.isActive === undefined ? undefined : input.isActive === true;
   if (nextRole === undefined && nextActive === undefined) {
     throw new HttpError(400, "EMPTY_MEMBERSHIP_UPDATE", "أرسل الدور أو الحالة.");
+  }
+  // Only the invited employee can turn an invitation on — by accepting it.
+  if (current.invitedAt && nextActive === true) {
+    throw new HttpError(409, "STAFF_INVITATION_PENDING", "هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك.");
   }
   const roleChanged = nextRole !== undefined && nextRole !== current.roleCode;
   const activeChanged = nextActive !== undefined && nextActive !== current.isActive;

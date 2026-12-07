@@ -31,6 +31,8 @@ type Membership = {
   id: string;
   roleCode: "store_manager" | "store_staff";
   isActive: boolean;
+  /** An invitation the employee has not accepted yet. */
+  invitationPending?: boolean;
   permissionVersion: number;
   staff: { id: string; email: string; displayName: string; isActive: boolean };
   overrides: Override[];
@@ -285,7 +287,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
     await run(async () => {
       await createMember(fields, true);
       setLinkCandidate(null);
-    }, "رُبط الموظّف بمتجرك — يدخل بكلمة مروره هو، ولم تتغيّر.");
+    }, "أُرسلت إليه دعوة للانضمام. يُضاف إلى فريقك حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك — بكلمة مروره هو.");
   }
 
   if (!storeSlug) {
@@ -391,8 +393,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
               <span dir="ltr" className="font-bold">
                 {linkCandidate.email}
               </span>{" "}
-              هو الشخص نفسه، اربطه بمتجرك: يدخل <strong>بكلمة مروره هو</strong> ولن تتغيّر، ولن ترى
-              أنت شيئاً من متاجره الأخرى. وإن لم يكن هو، اطلب منه بريداً يخصّه.
+              هو الشخص نفسه، ادعُه إلى متجرك: تصله دعوة، ولا يُضاف <strong>إلا إذا قبلها بنفسه</strong>{" "}
+              عند تسجيل دخوله بكلمة مروره هو. لن ترى شيئاً من متاجره الأخرى. وإن لم يكن هو، اطلب منه بريداً يخصّه.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
@@ -401,7 +403,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                 onClick={() => void confirmLink()}
                 className="rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
               >
-                {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "نعم، اربطه بمتجري"}
+                {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "نعم، أرسل له دعوة"}
               </Button>
               <Button
                 type="button"
@@ -494,6 +496,11 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
                     {membership.staff.email}
                   </p>
+                  {membership.invitationPending ? (
+                    <p data-testid="team-invitation-pending" className="mt-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                      دعوة بانتظار قبوله — لا يدخل متجرك قبل أن يقبل.
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
@@ -513,7 +520,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     <option value="store_staff">{ROLE_LABELS.store_staff}</option>
                     <option value="store_manager">{ROLE_LABELS.store_manager}</option>
                   </select>
-                  <Button
+                  {membership.invitationPending ? null : <Button
                     size="sm"
                     variant={membership.isActive ? "outline" : "default"}
                     disabled={busy}
@@ -538,7 +545,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     }
                   >
                     {membership.isActive ? "إيقاف" : "تفعيل"}
-                  </Button>
+                  </Button>}
                   <Button
                     size="sm"
                     variant="outline"

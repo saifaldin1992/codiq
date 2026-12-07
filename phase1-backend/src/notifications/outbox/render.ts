@@ -61,6 +61,15 @@ export function renderMessage(row: {
       body: `استلمنا طلبك من ${storeName}.\nرقم الطلب: ${orderNumber}\nالإجمالي: ${String(payload.totalIqd ?? "")} د.ع\nسنعلمك عند تغير حالة الطلب.`,
     };
   }
+  if (row.eventType === "staff.invited") {
+    const role = payload.roleCode === "store_manager" ? "مدير متجر" : "موظّف متجر";
+    return {
+      subject: `دعوة للانضمام إلى فريق ${storeName}`,
+      body: `دعاك ${storeName} للانضمام إلى فريقه بدور «${role}».`
+        + linkLine("للقبول أو الرفض، سجّل الدخول إلى المتجر من هنا بكلمة مرورك المعتادة:", payload.loginPath)
+        + `\n\nلن تُضاف إلى الفريق إلا إذا قبلت بنفسك. إن لم تكن تعرف هذا المتجر فتجاهل الرسالة أو ارفض الدعوة.`,
+    };
+  }
   if (row.eventType === "order.status_changed") {
     const orderNumber = String(payload.orderNumber ?? "");
     return {

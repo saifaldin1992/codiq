@@ -60,4 +60,6 @@ export const loginMerchantSchema = z.object({
 export const loginStaffSchema = z.object({
   email: z.string(),
   password: z.string(),
+  /** The employee's answer to a store's invitation, sent with his own password. */
+  invitation: z.enum(["accept", "decline"]).optional(),
 });
