@@ -77,5 +77,5 @@ export async function consumeStorefrontRateLimit(input: {
     RETURNING attempt_count
   `);
   if ((rows[0]?.attempt_count ?? input.limit + 1) > input.limit)
-    throw new HttpError(429, "RATE_LIMITED", "Too many requests. Please try again later.");
+    throw new HttpError(429, "RATE_LIMITED", "محاولات كثيرة. حاول مرة أخرى بعد قليل.");
 }

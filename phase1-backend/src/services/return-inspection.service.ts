@@ -203,7 +203,7 @@ export async function resolveReturnInspection(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested return was not found in this store."
+        "طلب الإرجاع غير موجود في هذا المتجر."
       );
     if (reservation.returnDisposition !== "pending_inspection") {
       throw new HttpError(

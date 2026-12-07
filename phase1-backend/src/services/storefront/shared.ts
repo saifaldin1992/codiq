@@ -3,6 +3,7 @@
  * storefront.service.ts re-exports what it always exported.
  */
 import crypto from "node:crypto";
+import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
 
 const GUEST_CART_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -42,7 +43,7 @@ export function nowPlusGuestLifetime() {
 
 export function requiredText(value: unknown, field: string, max = 500) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max)
-    throw new HttpError(400, "INVALID_ADDRESS", `${field} is invalid.`);
+    throw new HttpError(400, "INVALID_ADDRESS", `${fieldLabel(field)}: اكتبه كاملاً.`);
   return value.trim();
 }
 
@@ -52,7 +53,7 @@ export function quantity(value: unknown) {
     throw new HttpError(
       422,
       "INVALID_CART_QUANTITY",
-      `quantity must be an integer between 1 and ${MAX_CART_QUANTITY}.`
+      `الكمية عدد صحيح من 1 إلى ${MAX_CART_QUANTITY}.`
     );
   return parsed;
 }
@@ -60,7 +61,7 @@ export function quantity(value: unknown) {
 export function expectedCartVersion(value: unknown) {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 1)
-    throw new HttpError(400, "INVALID_CART_VERSION", "cartVersion must be a positive integer.");
+    throw new HttpError(400, "INVALID_CART_VERSION", "نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة.");
   return parsed;
 }
 
@@ -69,7 +70,7 @@ export function idempotencyKey(value: unknown) {
     throw new HttpError(
       400,
       "INVALID_IDEMPOTENCY_KEY",
-      "Idempotency-Key must contain 16 to 200 characters."
+      "مفتاح الطلب (Idempotency-Key) بين 16 و200 حرف."
     );
   return value;
 }

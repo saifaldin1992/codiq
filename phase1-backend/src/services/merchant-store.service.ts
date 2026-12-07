@@ -78,7 +78,7 @@ export async function merchantSessionView(merchantId: string, storeId: string) {
   });
   if (!merchant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الحساب غير موجود.");
   if (!merchant.isActive)
-    throw new HttpError(403, "MERCHANT_DISABLED", "This merchant account is disabled.");
+    throw new HttpError(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");
   const store = await prisma.store.findFirst({
     where: { id: storeId, merchantId },
     select: { id: true, name: true, slug: true, isActive: true },

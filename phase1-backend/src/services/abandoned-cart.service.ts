@@ -86,7 +86,7 @@ export async function abandonedCartSettingsView(storeId: string) {
  */
 export async function updateAbandonedCartSettings(storeId: string, body: Record<string, unknown>) {
   if (body.enabled !== undefined && typeof body.enabled !== "boolean") {
-    throw new HttpError(422, "INVALID_INPUT", "enabled must be boolean.");
+    throw new HttpError(422, "INVALID_INPUT", "التفعيل نعم أو لا.");
   }
   if (body.windowHours !== undefined) {
     const window =
@@ -99,7 +99,7 @@ export async function updateAbandonedCartSettings(storeId: string, body: Record<
       throw new HttpError(
         422,
         "INVALID_ABANDONED_CART_WINDOW",
-        `windowHours must be an integer between ${ABANDONED_CART_MIN_WINDOW_HOURS} and ${ABANDONED_CART_MAX_WINDOW_HOURS}.`
+        `مهلة السلة المتروكة عدد صحيح من ${ABANDONED_CART_MIN_WINDOW_HOURS} إلى ${ABANDONED_CART_MAX_WINDOW_HOURS} ساعة.`
       );
     }
   }
@@ -112,7 +112,7 @@ export async function updateAbandonedCartSettings(storeId: string, body: Record<
       throw new HttpError(
         422,
         "INVALID_RECOVERY_COUPON",
-        "recoveryCouponId must be a coupon id or null."
+        "كوبون الاسترجاع غير صالح."
       );
     const coupon = await prisma.coupon.findFirst({
       where: { id: body.recoveryCouponId, storeId, ...LIVE },
@@ -122,7 +122,7 @@ export async function updateAbandonedCartSettings(storeId: string, body: Record<
       throw new HttpError(
         422,
         "INVALID_RECOVERY_COUPON",
-        "recoveryCouponId must reference an active coupon of this store."
+        "كوبون الاسترجاع يجب أن يكون كوبوناً فعّالاً من هذا المتجر."
       );
   }
 

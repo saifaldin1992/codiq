@@ -384,7 +384,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
         return conflict("DUPLICATE_MERCHANT_PHONE", "رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة.");
       return conflict(
         "DUPLICATE_CUSTOMER_PHONE",
-        "This phone is already registered in this store."
+        "هذا الرقم مسجّل في هذا المتجر — سجّل الدخول به."
       );
     }
     if (target.includes("plan_upgrade_requests"))
@@ -394,7 +394,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       );
     return conflict(
       "DUPLICATE_IDENTITY",
-      "An account with this identity already exists in this permitted scope."
+      "هذا العنصر موجود بالفعل — لا يمكن تكراره."
     );
   }
   // PG-2: the category tree is guarded in TWO layers — the service walks it in
@@ -506,7 +506,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   }
   return {
     status: 500,
-    error: { code: "INTERNAL_ERROR", message: "Unexpected server error." },
+    error: { code: "INTERNAL_ERROR", message: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل." },
     mapped: false,
   };
 }

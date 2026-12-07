@@ -108,7 +108,7 @@ async function productPreview(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   // Four independent counts, all store-scoped. `inventoryMovements` is the one
   // the sheet promises to preserve; `orders` is what will later block the purge
@@ -166,7 +166,7 @@ async function categoryPreview(storeId: string, id: string): Promise<DeletePrevi
     throw new HttpError(
       404,
       "CATEGORY_NOT_FOUND",
-      "The requested category was not found in this store."
+      "التصنيف غير موجود في هذا المتجر."
     );
   const [liveProducts, liveChildren] = await Promise.all([
     prisma.product.count({ where: { categoryId: category.id, storeId, ...LIVE } }),
@@ -191,7 +191,7 @@ async function couponPreview(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested coupon was not found in this store."
+      "الكوبون غير موجود في هذا المتجر."
     );
   const [redemptions, onOrders] = await Promise.all([
     prisma.couponRedemption.count({ where: { couponId: coupon.id, storeId } }),
@@ -219,7 +219,7 @@ async function membershipPreview(storeId: string, id: string): Promise<DeletePre
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested team membership was not found in this store."
+      "العضوية غير موجودة في فريق هذا المتجر."
     );
   // ع-4: «open» means a session that would actually be ACCEPTED — identity.ts
   // requires expiresAt > now on every request. Counting only `revokedAt: null`

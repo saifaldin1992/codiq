@@ -21,6 +21,7 @@
  * silent rename — a SKU is the merchant's key (labels, supplier, CSV).
  */
 import { Prisma } from "@prisma/client";
+import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { resolvePermissionSet, type PermissionCode } from "../../auth/staff-permissions.js";
 import { prisma } from "../../db/prisma.js";
@@ -72,7 +73,7 @@ export function assertTrashEntityType(value: unknown): TrashEntityType {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested trash entity type does not exist."
+      "نوع العنصر المحذوف غير معروف."
     );
   }
   return value as TrashEntityType;
@@ -84,7 +85,7 @@ function overrideText(value: unknown, field: string, maxLength: number): string 
     throw new HttpError(
       422,
       "INVALID_INPUT",
-      `${field} must be a non-empty string within ${maxLength} characters.`
+      `${fieldLabel(field)}: نص غير فارغ حتى ${maxLength} حرف.`
     );
   }
   return value.trim();
@@ -174,7 +175,7 @@ async function softDeleteProduct(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested product was not found in this store."
+        "المنتج غير موجود في هذا المتجر."
       );
 
     // The two guards that survive owner decision (ب): both protect an operation
@@ -301,7 +302,7 @@ async function softDeleteCategory(
       throw new HttpError(
         404,
         "CATEGORY_NOT_FOUND",
-        "The requested category was not found in this store."
+        "التصنيف غير موجود في هذا المتجر."
       );
     const childCount = await tx.productCategory.count({
       where: { parentCategoryId: category.id, storeId, ...LIVE },
@@ -358,7 +359,7 @@ async function softDeleteCoupon(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested coupon was not found in this store."
+        "الكوبون غير موجود في هذا المتجر."
       );
     const eventId = await recordAuditEvent(tx, {
       storeId,
@@ -408,7 +409,7 @@ async function softDeleteMembership(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested team membership was not found in this store."
+        "العضوية غير موجودة في فريق هذا المتجر."
       );
     assertDemoWritable("demo_staff", membership.staff.email);
 
@@ -553,7 +554,7 @@ async function lockTrashedRow(
 /** The store's owner, needed to re-charge a restore against the plan (ح-1). */
 async function merchantIdForStore(tx: Prisma.TransactionClient, storeId: string): Promise<string> {
   const store = await tx.store.findUnique({ where: { id: storeId }, select: { merchantId: true } });
-  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested store was not found.");
+  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المتجر غير موجود.");
   return store.merchantId;
 }
 
@@ -645,7 +646,7 @@ async function restoreProduct(
       throw new HttpError(
         422,
         "INVALID_INPUT",
-        "variantSkus must be an object keyed by variant id."
+        "رموز الخيارات غير صالحة."
       );
     }
     for (const [variantId, value] of Object.entries(
@@ -661,13 +662,13 @@ async function restoreProduct(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested product was not found in the trash of this store."
+        "المنتج غير موجود في سلة المحذوفات."
       );
     if (!(await lockTrashedRow(tx, "products", product.id, storeId))) {
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested product was not found in the trash of this store."
+        "المنتج غير موجود في سلة المحذوفات."
       );
     }
     // ح-1: deleting RELEASES the quota (a merchant at his cap must be able to
@@ -718,6 +719,19 @@ async function restoreProduct(
           liveName: holder.name,
         });
     }
+    // Two variants of THIS restore given the same SKU collide with each other,
+    // not with a live row — named here instead of falling to the unique index's
+    // generic answer.
+    const skuOwner = new Map<string, string>();
+    for (const [variantId, sku] of Array.from(nextVariantSkus.entries())) {
+      const first = skuOwner.get(sku);
+      if (first) {
+        throw new HttpError(422, "DUPLICATE_SKU_IN_RESTORE", `الرمز «${sku}» مُعطى لخيارين من المنتج نفسه. اختر رمزاً مختلفاً لكل خيار.`, {
+          conflicts: [{ scope: "variant", variantId: first, sku }, { scope: "variant", variantId, sku }],
+        });
+      }
+      skuOwner.set(sku, variantId);
+    }
     if (conflicts.length) throw skuConflictError(conflicts);
 
     // Category: an explicit override wins; otherwise the product's own category
@@ -727,7 +741,7 @@ async function restoreProduct(
       if (requestedCategoryRaw === null || requestedCategoryRaw === "") categoryId = null;
       else {
         if (typeof requestedCategoryRaw !== "string")
-          throw new HttpError(422, "INVALID_INPUT", "categoryId is invalid.");
+          throw new HttpError(422, "INVALID_INPUT", "التصنيف غير صالح.");
         const target = await tx.productCategory.findFirst({
           where: { id: requestedCategoryRaw, storeId, ...LIVE },
           select: { id: true },
@@ -736,7 +750,7 @@ async function restoreProduct(
           throw new HttpError(
             404,
             "CATEGORY_NOT_FOUND",
-            "The requested category was not found in this store."
+            "التصنيف غير موجود في هذا المتجر."
           );
         categoryId = target.id;
       }
@@ -798,13 +812,13 @@ async function restoreCategory(storeId: string, id: string, actor: AuditActor) {
       throw new HttpError(
         404,
         "CATEGORY_NOT_FOUND",
-        "The requested category was not found in the trash of this store."
+        "التصنيف غير موجود في سلة المحذوفات."
       );
     if (!(await lockTrashedRow(tx, "product_categories", category.id, storeId))) {
       throw new HttpError(
         404,
         "CATEGORY_NOT_FOUND",
-        "The requested category was not found in the trash of this store."
+        "التصنيف غير موجود في سلة المحذوفات."
       );
     }
     await reviveCategoryChain(tx, storeId, category.id, actor);
@@ -825,13 +839,13 @@ async function restoreCoupon(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested coupon was not found in the trash of this store."
+        "الكوبون غير موجود في سلة المحذوفات."
       );
     if (!(await lockTrashedRow(tx, "coupons", coupon.id, storeId))) {
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested coupon was not found in the trash of this store."
+        "الكوبون غير موجود في سلة المحذوفات."
       );
     }
     const code = requestedCode ?? coupon.code;
@@ -888,13 +902,13 @@ async function restoreMembership(storeId: string, id: string, actor: AuditActor)
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested team membership was not found in the trash of this store."
+        "العضوية غير موجودة في سلة المحذوفات."
       );
     if (!(await lockTrashedRow(tx, "store_staff_memberships", membership.id, storeId))) {
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested team membership was not found in the trash of this store."
+        "العضوية غير موجودة في سلة المحذوفات."
       );
     }
     // ح-1 on the seat count — but ONLY when the seat comes back OCCUPIED.
@@ -1062,7 +1076,7 @@ export function assertMayTouchTrashEntity(
     throw new HttpError(
       403,
       "STAFF_PERMISSION_DENIED",
-      `This staff membership lacks the ${governing} permission.`
+      `ليست لديك صلاحية ${governing}.`
     );
   }
 }

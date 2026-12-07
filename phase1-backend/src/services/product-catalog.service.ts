@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { fieldLabel } from "./field-labels.js";
 import type { ProductVariant } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
@@ -51,7 +52,7 @@ function requiredText(value: unknown, field: string, maxLength = 240) {
     throw new HttpError(
       422,
       "INVALID_INPUT",
-      `${field} is required and must be within ${maxLength} characters.`
+      `${fieldLabel(field)} مطلوب، حتى ${maxLength} حرف.`
     );
   return value.trim();
 }
@@ -60,14 +61,14 @@ function optionalText(value: unknown, field: string, maxLength = 4000) {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
   if (typeof value !== "string" || value.trim().length > maxLength)
-    throw new HttpError(422, "INVALID_INPUT", `${field} must be within ${maxLength} characters.`);
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: حتى ${maxLength} حرف.`);
   return value.trim();
 }
 
 function nonNegativeInteger(value: unknown, field: string) {
   const number = typeof value === "number" ? value : Number(value);
   if (!Number.isInteger(number) || number < 0)
-    throw new HttpError(422, "INVALID_INPUT", `${field} must be a non-negative integer.`);
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: عدد صحيح غير سالب.`);
   return number;
 }
 
@@ -91,7 +92,7 @@ async function scopedProduct(storeId: string, productId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   return product;
 }
@@ -104,7 +105,7 @@ async function scopedCategory(storeId: string, categoryId: string) {
     throw new HttpError(
       404,
       "CATEGORY_NOT_FOUND",
-      "The requested category was not found in this store."
+      "التصنيف غير موجود في هذا المتجر."
     );
   return category;
 }
@@ -113,7 +114,7 @@ async function categoryIdForStore(storeId: string, value: unknown) {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
   if (typeof value !== "string")
-    throw new HttpError(422, "INVALID_INPUT", "categoryId is invalid.");
+    throw new HttpError(422, "INVALID_INPUT", "التصنيف غير صالح.");
   await scopedCategory(storeId, value);
   return value;
 }
@@ -295,7 +296,7 @@ export async function createCategory(storeId: string, body: Record<string, unkno
     throw new HttpError(
       409,
       "DUPLICATE_CATEGORY",
-      "A category with this name already exists in this store."
+      "يوجد تصنيف بهذا الاسم في المتجر."
     );
   return prisma.productCategory.create({
     data: { storeId, name, normalizedName, parentCategoryId: parentCategoryId ?? null },
@@ -492,7 +493,7 @@ export async function createProduct(storeId: string, body: Record<string, unknow
       where: { id: storeId },
       select: { merchantId: true },
     });
-    if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+    if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
     await assertWithinPlanLimit(tx, store.merchantId, "max_products");
     // Phase 20A: the products_create_default_variant trigger materializes the
     // implicit default variant (inheriting sku/price/stock/threshold) inside this
@@ -551,12 +552,12 @@ export async function updateProduct(
   if (lowStockThreshold !== undefined) data.lowStockThreshold = lowStockThreshold;
   if (body.isActive !== undefined) {
     if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "isActive must be boolean.");
+      throw new HttpError(422, "INVALID_INPUT", "الحالة نعم أو لا.");
     data.isActive = body.isActive;
   }
   if (body.requiresPrescription !== undefined) {
     if (typeof body.requiresPrescription !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "requiresPrescription must be boolean.");
+      throw new HttpError(422, "INVALID_INPUT", "حاجة المنتج إلى وصفة: نعم أو لا.");
     data.requiresPrescription = body.requiresPrescription;
   }
   const attributes = parseProductAttributes(body.attributes);
@@ -650,7 +651,7 @@ async function applyVariantInventory(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested product variant was not found in this store."
+        "خيار المنتج غير موجود في هذا المتجر."
       );
     if (expectedStockQuantity !== undefined && expectedStockQuantity !== current) {
       throw new HttpError(
@@ -697,7 +698,7 @@ export async function adjustInventory(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   await applyVariantInventory(storeId, existing.id, defaultVariant, body);
   const product = await prisma.product.findFirst({
@@ -708,7 +709,7 @@ export async function adjustInventory(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   return productPayload(product);
 }
@@ -741,7 +742,7 @@ async function scopedVariant(storeId: string, productId: string, variantId: stri
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product variant was not found in this store."
+      "خيار المنتج غير موجود في هذا المتجر."
     );
   return variant;
 }
@@ -749,9 +750,9 @@ async function scopedVariant(storeId: string, productId: string, variantId: stri
 function variantOptions(value: unknown) {
   if (value === undefined) return undefined;
   if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new HttpError(422, "INVALID_INPUT", "options must be an object.");
+    throw new HttpError(422, "INVALID_INPUT", "خصائص الخيار غير صالحة.");
   if (JSON.stringify(value).length > 2000)
-    throw new HttpError(422, "INVALID_INPUT", "options must be within 2000 characters.");
+    throw new HttpError(422, "INVALID_INPUT", "خصائص الخيار حتى 2000 حرف.");
   return value as Prisma.InputJsonObject;
 }
 
@@ -766,7 +767,7 @@ async function assertVariantSkuAvailable(storeId: string, sku: string, exceptVar
     throw new HttpError(
       409,
       "DUPLICATE_VARIANT_SKU",
-      "A variant with this SKU already exists in this store."
+      "يوجد خيار بهذا الرمز (SKU) في المتجر."
     );
 }
 
@@ -839,7 +840,7 @@ export async function updateVariant(
     data.lowStockThreshold = nonNegativeInteger(body.lowStockThreshold, "lowStockThreshold");
   if (body.isActive !== undefined) {
     if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "isActive must be boolean.");
+      throw new HttpError(422, "INVALID_INPUT", "الحالة نعم أو لا.");
     data.isActive = body.isActive;
   }
   if (body.position !== undefined) data.position = nonNegativeInteger(body.position, "position");
@@ -875,7 +876,7 @@ export async function deleteVariant(storeId: string, productId: string, variantI
     throw new HttpError(
       409,
       "DEFAULT_VARIANT_PROTECTED",
-      "The default variant of a product cannot be deleted."
+      "الخيار الأساسي للمنتج لا يُحذف."
     );
   const usedInOrders = await prisma.orderItem.count({ where: { variantId: variant.id } });
   const usedInReservations = await prisma.inventoryReservation.count({
@@ -885,14 +886,14 @@ export async function deleteVariant(storeId: string, productId: string, variantI
     throw new HttpError(
       409,
       "VARIANT_REFERENCED_BY_ORDER",
-      "A variant referenced by an order cannot be deleted."
+      "هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
   const usedInCarts = await prisma.cartItem.count({ where: { variantId: variant.id } });
   if (usedInCarts > 0)
     throw new HttpError(
       409,
       "VARIANT_IN_USE",
-      "A variant present in shopping carts cannot be deleted."
+      "هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
   await prisma.productVariant.delete({ where: { id: variant.id } });
 }
@@ -972,7 +973,7 @@ export async function duplicateProduct(storeId: string, productId: string) {
       where: { id: storeId },
       select: { merchantId: true },
     });
-    if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+    if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
     await assertWithinPlanLimit(tx, store.merchantId, "max_products", 1);
     const sku = await allocateCopySku(tx, storeId, source.sku, "product");
     const name = `${source.name} (نسخة)`.slice(0, 240);
@@ -1051,7 +1052,7 @@ export async function addProductImages(
     where: { id: storeId },
     select: { merchantId: true },
   });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   // ق-238 — RENDER FIRST, THEN ASK THE METER, THEN UPLOAD.
   //
   // The meter used to be charged `file.size`: what the merchant SENT. Since the
@@ -1159,7 +1160,7 @@ export async function productImageForStore(storeId: string, productId: string, i
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product image was not found in this store."
+      "صورة المنتج غير موجودة في هذا المتجر."
     );
   return image;
 }

@@ -260,7 +260,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 throw new HttpError(
                   409,
                   "IDEMPOTENCY_KEY_REUSED",
-                  "This idempotency key was used with different checkout data."
+                  "استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة."
                 );
               return { replayed: true, order: prior.order };
             }
@@ -307,12 +307,12 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 { until: gate.until?.toISOString() ?? null }
               );
             if (gate && gate.status !== "active")
-              throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+              throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
             if (prior && prior.requestFingerprint !== fingerprint)
               throw new HttpError(
                 409,
                 "IDEMPOTENCY_KEY_REUSED",
-                "This idempotency key was used with different checkout data."
+                "استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة."
               );
             const request =
               prior ??
@@ -333,15 +333,15 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw new HttpError(
                 409,
                 "CART_ALREADY_CHECKED_OUT",
-                "No active customer cart is available for checkout."
+                "لا توجد سلة جاهزة لإتمام الطلب — ربما أُتمّ الطلب للتو."
               );
             if (cart.version !== cartVersion)
               throw new HttpError(
                 409,
                 "CART_VERSION_CONFLICT",
-                "The cart was changed by another request."
+                "تغيّرت السلة من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
               );
-            if (!cart.items.length) throw new HttpError(422, "CART_EMPTY", "Cart is empty.");
+            if (!cart.items.length) throw new HttpError(422, "CART_EMPTY", "السلة فارغة.");
             // Phase 16: monthly order volume is a plan entitlement enforced server-side.
             //
             // ق-222 — CHECKED HERE, BEFORE ANY LOCK IS TAKEN. This used to run AFTER the
@@ -354,7 +354,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // check belongs before the write locks, the same discipline the coupon
             // lock-order comment below applies to itself.
             if (!gateRow)
-              throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+              throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
             // ق-216 — THE SHOPPER MUST NOT BE HANDED THE MERCHANT'S INVOICE.
             //
             // `assertWithinPlanLimit` throws 403 PLAN_LIMIT_EXCEEDED with a sentence
@@ -505,7 +505,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw new HttpError(
                 422,
                 "PRODUCT_UNAVAILABLE",
-                "One or more cart products are unavailable.",
+                "منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة.",
                 {
                   lines: unavailable.map((item) =>
                     refusedLine(item, variantById.get(item.variantId), "unavailable", 0)
@@ -542,7 +542,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw new HttpError(
                 422,
                 "INSUFFICIENT_AVAILABLE_STOCK",
-                "One or more products do not have enough available stock.",
+                "الكمية المطلوبة من منتج أو أكثر غير متوفرة. راجع السلة.",
                 { lines: short }
               );
             }
@@ -568,7 +568,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw new HttpError(
                 422,
                 "ORDER_LIMIT_EXCEEDED",
-                "One or more products exceed the quantity allowed per order.",
+                "منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد.",
                 { lines: overCap }
               );
             }
@@ -680,7 +680,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw new HttpError(
                 403,
                 "STORE_BOUNDARY_DENIED",
-                "Customer does not belong to this store."
+                "هذا الزبون ليس من زبائن هذا المتجر."
               );
             // Marketplace M8b: a PLATFORM coupon, on what is left after the store's own
             // coupon and points. The platform's cost — kept out of `discountIqd`, so it
@@ -831,7 +831,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw new HttpError(
                 409,
                 "CART_VERSION_CONFLICT",
-                "The cart was changed by another request."
+                "تغيّرت السلة من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
               );
             await tx.checkoutRequest.update({
               where: { id: request.id },

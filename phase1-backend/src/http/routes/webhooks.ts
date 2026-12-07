@@ -30,7 +30,7 @@ export function registerWebhookRoutes(app: Express) {
         throw new HttpError(
           503,
           "WEBHOOK_NOT_CONFIGURED",
-          "CODIQ_RESEND_WEBHOOK_SECRET is not set; the Resend webhook is disabled."
+          "لم يُضبط سرّ رابط Resend (CODIQ_RESEND_WEBHOOK_SECRET)، فالرابط معطّل."
         );
       const raw = (request as RawBodyRequest).rawBody;
       const id = request.header("svix-id") ?? "";
@@ -46,7 +46,7 @@ export function registerWebhookRoutes(app: Express) {
         throw new HttpError(
           401,
           "WEBHOOK_SIGNATURE_INVALID",
-          "The webhook signature did not verify."
+          "توقيع الرابط غير صحيح."
         );
       }
       const body = parseOrThrow(resendEventSchema, request.body ?? {});

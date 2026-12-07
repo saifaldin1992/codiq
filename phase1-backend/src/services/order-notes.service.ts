@@ -43,7 +43,7 @@ async function scopedOrderId(storeId: string, orderId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested order was not found in this store."
+      "الطلب غير موجود في هذا المتجر."
     );
   return order.id;
 }
@@ -239,7 +239,7 @@ export async function replaceOrderTags(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested order was not found in this store."
+        "الطلب غير موجود في هذا المتجر."
       );
     await tx.orderTag.deleteMany({ where: { storeId, orderId } });
     if (tags.length) {

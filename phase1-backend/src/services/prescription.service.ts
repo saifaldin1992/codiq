@@ -46,7 +46,7 @@ async function ownedOrder(storeId: string, customerId: string, orderId: string) 
     where: { id: orderId, storeId, customerId },
     select: { id: true, prescriptionStatus: true },
   });
-  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested order was not found.");
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
   return order;
 }
 
@@ -62,20 +62,20 @@ export async function uploadOrderPrescription(
     throw new HttpError(
       422,
       "PRESCRIPTION_NOT_REQUIRED",
-      "This order does not require a prescription."
+      "هذا الطلب لا يحتاج وصفة."
     );
   if (order.prescriptionStatus !== "pending_upload" && order.prescriptionStatus !== "rejected") {
     throw new HttpError(
       422,
       "PRESCRIPTION_ALREADY_SUBMITTED",
-      "A prescription for this order is already under review or approved."
+      "وصفة هذا الطلب قيد المراجعة أو مقبولة بالفعل."
     );
   }
   if (!file)
     throw new HttpError(
       422,
       "INVALID_PRESCRIPTION_IMAGE",
-      "A prescription image file is required."
+      "أرفق صورة الوصفة."
     );
   // 19-د (ATTACK-SURFACE): the bytes are charged to a PLAN before they are
   // stored, exactly as `addProductImages` charges them. Prescriptions ride the
@@ -87,7 +87,7 @@ export async function uploadOrderPrescription(
     where: { id: storeId },
     select: { merchantId: true },
   });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   await assertWithinPlanLimit(
     prisma,
     store.merchantId,
@@ -114,7 +114,7 @@ export async function uploadOrderPrescription(
         throw new HttpError(
           409,
           "PRESCRIPTION_ALREADY_SUBMITTED",
-          "A prescription for this order is already under review or approved."
+          "وصفة هذا الطلب قيد المراجعة أو مقبولة بالفعل."
         );
       return created;
     });
@@ -147,7 +147,7 @@ async function latestPrescriptionRow(storeId: string, orderId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "No prescription has been uploaded for this order."
+      "لم تُرفع وصفة لهذا الطلب بعد."
     );
   return row;
 }
@@ -173,7 +173,7 @@ export async function merchantPrescriptionFile(storeId: string, orderId: string)
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested order was not found in this store."
+      "الطلب غير موجود في هذا المتجر."
     );
   const row = await latestPrescriptionRow(storeId, orderId);
   return { contentType: row.contentType, bytes: await getPrescriptionBytes(row.objectKey) };
@@ -193,7 +193,7 @@ export async function reviewOrderPrescription(
     throw new HttpError(
       422,
       "INVALID_PRESCRIPTION_DECISION",
-      "decision must be approved or rejected."
+      "القرار: قبول أو رفض."
     );
   }
   const decision = rawDecision;
@@ -206,13 +206,13 @@ export async function reviewOrderPrescription(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested order was not found in this store."
+        "الطلب غير موجود في هذا المتجر."
       );
     if (order.prescriptionStatus !== "pending_review") {
       throw new HttpError(
         422,
         "PRESCRIPTION_NOT_REVIEWABLE",
-        "Only a prescription pending review can be approved or rejected."
+        "تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط."
       );
     }
     // Batch 4, ت-٦: the decision is CLAIMED first, conditionally — of two reviewers deciding at
@@ -225,7 +225,7 @@ export async function reviewOrderPrescription(
       throw new HttpError(
         422,
         "PRESCRIPTION_NOT_REVIEWABLE",
-        "Only a prescription pending review can be approved or rejected."
+        "تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط."
       );
     const latest = await tx.orderPrescription.findFirst({
       where: { storeId, orderId },

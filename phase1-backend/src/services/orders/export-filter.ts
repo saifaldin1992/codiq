@@ -8,16 +8,17 @@
  * answer the same question.
  */
 import type { Prisma } from "@prisma/client";
+import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { ORDER_STATUSES, orderSearchIds, orderTagFilter } from "../order-lifecycle.service.js";
 
 function exportDate(value: unknown, field: string): Date | undefined {
   if (value === undefined || value === "") return undefined;
   if (typeof value !== "string")
-    throw new HttpError(400, "INVALID_DATE_FILTER", `${field} must be an ISO date.`);
+    throw new HttpError(400, "INVALID_DATE_FILTER", `${fieldLabel(field)}: تاريخ غير صالح.`);
   const parsed = new Date(value);
   if (Number.isNaN(parsed.valueOf()))
-    throw new HttpError(400, "INVALID_DATE_FILTER", `${field} must be an ISO date.`);
+    throw new HttpError(400, "INVALID_DATE_FILTER", `${fieldLabel(field)}: تاريخ غير صالح.`);
   return parsed;
 }
 
@@ -28,7 +29,7 @@ function exportStatuses(value: unknown): string[] | undefined {
     !list.length ||
     list.some((status) => !(ORDER_STATUSES as readonly string[]).includes(status))
   )
-    throw new HttpError(422, "INVALID_ORDER_STATUS_FILTER", "Order status is not supported.");
+    throw new HttpError(422, "INVALID_ORDER_STATUS_FILTER", "حالة الطلب غير معروفة.");
   return list;
 }
 

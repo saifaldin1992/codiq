@@ -443,9 +443,12 @@ function compact<T extends Record<string, string | undefined>>(entries: T): T | 
 export async function publicStorefrontConfig(storeId: string): Promise<PublicStorefrontConfig> {
   // ق-209: the methods the merchant switched on, with what a wallet transfer
   // needs the shopper to know — never a decorative logo row.
-  const [row, methods] = await Promise.all([
+  // The guest option is shown exactly when checkout will accept it: the
+  // store's switch AND the merchant's and the platform's word («allow»).
+  const [row, methods, guestCheckout] = await Promise.all([
     loadStore(storeId),
     enabledPaymentMethods(prisma, storeId),
+    guestCheckoutAllowed(storeId),
   ]);
   const contact = compact({
     email: row.supportEmail ?? undefined,
@@ -485,7 +488,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(policies.length ? { policies } : {}),
     ...(pages.length ? { pages } : {}),
     paymentMethods: methods,
-    guestCheckout: row.guestCheckoutEnabled,
+    guestCheckout,
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),
   };
 }

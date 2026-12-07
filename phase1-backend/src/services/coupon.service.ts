@@ -11,6 +11,7 @@
  * foreign-key wall for any coupon ever redeemed. Every read carries `LIVE`.
  */
 import { Prisma, type Coupon } from "@prisma/client";
+import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import {
@@ -34,13 +35,13 @@ const CODE_PATTERN = new RegExp("^[\\p{L}\\p{N}_-]{2,40}$", "u");
 export function normalizeCouponCode(value: unknown): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string")
-    throw new HttpError(400, "INVALID_COUPON_CODE", "couponCode must be a string.");
+    throw new HttpError(400, "INVALID_COUPON_CODE", "رمز الكوبون نص.");
   const normalized = value.trim().toUpperCase();
   if (!CODE_PATTERN.test(normalized))
     throw new HttpError(
       400,
       "INVALID_COUPON_CODE",
-      "couponCode must be 2-40 letters, digits, '-' or '_'."
+      "رمز الكوبون من 2 إلى 40 حرفاً إنجليزياً أو رقماً أو - أو _."
     );
   return normalized;
 }
@@ -61,9 +62,9 @@ function assertCouponWindowAndActive(
   now: Date
 ) {
   if (!coupon.isActive)
-    throw new HttpError(422, "COUPON_INVALID", "This coupon is not valid for this store.");
+    throw new HttpError(422, "COUPON_INVALID", "هذا الكوبون غير صالح في هذا المتجر.");
   if ((coupon.startsAt && coupon.startsAt > now) || (coupon.endsAt && coupon.endsAt < now)) {
-    throw new HttpError(422, "COUPON_EXPIRED", "This coupon is outside its validity window.");
+    throw new HttpError(422, "COUPON_EXPIRED", "هذا الكوبون خارج مدة صلاحيته.");
   }
 }
 
@@ -87,7 +88,7 @@ async function assertCouponUsageWithinLimits(
       throw new HttpError(
         422,
         "COUPON_EXHAUSTED",
-        "This coupon has reached its total usage limit."
+        "نفدت مرات استعمال هذا الكوبون."
       );
   }
   if (coupon.maxUsesPerCustomer !== null && customerId) {
@@ -103,7 +104,7 @@ async function assertCouponUsageWithinLimits(
       throw new HttpError(
         422,
         "COUPON_CUSTOMER_LIMIT_REACHED",
-        "This customer has reached the coupon usage limit."
+        "استعملت هذا الكوبون الحد الأقصى من المرات."
       );
   }
 }
@@ -150,7 +151,7 @@ export async function lockCouponForCheckout(
     FOR UPDATE
   `);
   const row = rows[0];
-  if (!row) throw new HttpError(422, "COUPON_INVALID", "This coupon is not valid for this store.");
+  if (!row) throw new HttpError(422, "COUPON_INVALID", "هذا الكوبون غير صالح في هذا المتجر.");
   assertCouponWindowAndActive(
     { isActive: row.is_active, startsAt: row.starts_at, endsAt: row.ends_at },
     new Date()
@@ -193,7 +194,7 @@ export function computeCouponDiscount(
     throw new HttpError(
       422,
       "COUPON_MIN_SUBTOTAL_NOT_MET",
-      "The cart subtotal is below this coupon's minimum."
+      "قيمة السلة أقل من الحد الأدنى لهذا الكوبون."
     );
   if (coupon.kind === "percent")
     return {
@@ -217,13 +218,13 @@ export async function previewCoupon(
   subtotalIqd: number
 ) {
   const codeNormalized = normalizeCouponCode(rawCode);
-  if (!codeNormalized) throw new HttpError(400, "INVALID_COUPON_CODE", "couponCode is required.");
+  if (!codeNormalized) throw new HttpError(400, "INVALID_COUPON_CODE", "رمز الكوبون مطلوب.");
   // PG-2: findUnique({ storeId_codeNormalized }) no longer exists — the full
   // unique constraint became the partial index coupons_store_code_live_key, and
   // the compiler forced this into a LIVE-filtered findFirst.
   const coupon = await prisma.coupon.findFirst({ where: { storeId, codeNormalized, ...LIVE } });
   if (!coupon)
-    throw new HttpError(422, "COUPON_INVALID", "This coupon is not valid for this store.");
+    throw new HttpError(422, "COUPON_INVALID", "هذا الكوبون غير صالح في هذا المتجر.");
   assertCouponWindowAndActive(coupon, new Date());
   await assertCouponUsageWithinLimits(prisma, coupon, customerId);
   const { discountIqd, freeShipping } = computeCouponDiscount(
@@ -265,7 +266,7 @@ function couponPayload(coupon: Coupon & { _count?: { redemptions: number } }) {
 function positiveInteger(value: unknown, field: string, max = 1_000_000_000) {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > max)
-    throw new HttpError(422, "INVALID_INPUT", `${field} must be a positive integer.`);
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: عدد صحيح موجب.`);
   return parsed;
 }
 
@@ -280,7 +281,7 @@ function nonNegativeInteger(value: unknown, field: string) {
     throw new HttpError(
       422,
       "INVALID_INPUT",
-      `${field} must be a non-negative integer up to 1,000,000,000.`
+      `${fieldLabel(field)}: عدد صحيح غير سالب حتى مليار.`
     );
   return parsed;
 }
@@ -288,16 +289,16 @@ function nonNegativeInteger(value: unknown, field: string) {
 function optionalDate(value: unknown, field: string) {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string")
-    throw new HttpError(422, "INVALID_INPUT", `${field} must be an ISO date.`);
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: تاريخ غير صالح.`);
   const parsed = new Date(value);
   if (Number.isNaN(parsed.valueOf()))
-    throw new HttpError(422, "INVALID_INPUT", `${field} must be an ISO date.`);
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: تاريخ غير صالح.`);
   return parsed;
 }
 
 function couponKind(value: unknown): CouponKind {
   if (typeof value !== "string" || !COUPON_KINDS.includes(value as CouponKind))
-    throw new HttpError(422, "INVALID_INPUT", "kind must be percent, fixed, or free_shipping.");
+    throw new HttpError(422, "INVALID_INPUT", "نوع الكوبون: نسبة أو مبلغ ثابت أو توصيل مجاني.");
   return value as CouponKind;
 }
 
@@ -355,14 +356,14 @@ export async function restoreCoupon(
 }
 
 export async function createCoupon(storeId: string, body: Record<string, unknown>) {
-  if (typeof body.code !== "string") throw new HttpError(422, "INVALID_INPUT", "code is required.");
+  if (typeof body.code !== "string") throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
   const codeNormalized = normalizeCouponCode(body.code);
-  if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "code is required.");
+  if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
   const kind = couponKind(body.kind);
   const startsAt = optionalDate(body.startsAt, "startsAt");
   const endsAt = optionalDate(body.endsAt, "endsAt");
   if (startsAt && endsAt && endsAt <= startsAt)
-    throw new HttpError(422, "INVALID_INPUT", "endsAt must be after startsAt.");
+    throw new HttpError(422, "INVALID_INPUT", "تاريخ النهاية بعد تاريخ البداية.");
   // PG-2: LIVE only — a code held by a trashed coupon is free to reuse, exactly
   // as the partial unique index coupons_store_code_live_key allows.
   const existing = await prisma.coupon.findFirst({
@@ -373,7 +374,7 @@ export async function createCoupon(storeId: string, body: Record<string, unknown
     throw new HttpError(
       409,
       "DUPLICATE_COUPON_CODE",
-      "A coupon with this code already exists in this store."
+      "يوجد كوبون بهذا الرمز في المتجر."
     );
   const coupon = await prisma.coupon.create({
     data: {
@@ -406,15 +407,15 @@ export async function updateCoupon(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested coupon was not found in this store."
+      "الكوبون غير موجود في هذا المتجر."
     );
   const data: Prisma.CouponUncheckedUpdateInput = {};
   if (body.code !== undefined) {
     if (typeof body.code !== "string")
-      throw new HttpError(422, "INVALID_INPUT", "code must be a string.");
+      throw new HttpError(422, "INVALID_INPUT", "الرمز نص.");
     const codeNormalized = normalizeCouponCode(body.code);
     // Review 3, ٤١: without this an empty code matched every coupon as «already exists».
-    if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "code is required.");
+    if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
     if (codeNormalized !== existing.codeNormalized) {
       const duplicate = await prisma.coupon.findFirst({
         where: { storeId, codeNormalized, ...LIVE },
@@ -424,7 +425,7 @@ export async function updateCoupon(
         throw new HttpError(
           409,
           "DUPLICATE_COUPON_CODE",
-          "A coupon with this code already exists in this store."
+          "يوجد كوبون بهذا الرمز في المتجر."
         );
     }
     data.code = body.code.trim();
@@ -451,14 +452,14 @@ export async function updateCoupon(
   if (body.endsAt !== undefined) data.endsAt = optionalDate(body.endsAt, "endsAt");
   if (body.isActive !== undefined) {
     if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "isActive must be boolean.");
+      throw new HttpError(422, "INVALID_INPUT", "الحالة نعم أو لا.");
     data.isActive = body.isActive;
   }
   const nextStartsAt =
     body.startsAt !== undefined ? (data.startsAt as Date | null) : existing.startsAt;
   const nextEndsAt = body.endsAt !== undefined ? (data.endsAt as Date | null) : existing.endsAt;
   if (nextStartsAt && nextEndsAt && nextEndsAt <= nextStartsAt)
-    throw new HttpError(422, "INVALID_INPUT", "endsAt must be after startsAt.");
+    throw new HttpError(422, "INVALID_INPUT", "تاريخ النهاية بعد تاريخ البداية.");
   const coupon = await prisma.coupon.update({
     where: { id: existing.id },
     data,

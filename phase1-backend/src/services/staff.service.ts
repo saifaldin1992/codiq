@@ -121,7 +121,7 @@ export async function createStoreStaff(
     where: { id: storeId },
     select: { merchantId: true },
   });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   await assertWithinPlanLimit(prisma, store.merchantId, "max_staff");
   // ق-227: the LIVING only. An identity whose last membership was removed has
   // released its address, and a new employee typing the same one is a NEW person
@@ -183,7 +183,7 @@ export async function createStoreStaff(
     throw new HttpError(
       400,
       "INVALID_DISPLAY_NAME",
-      "Display name must contain at least 2 characters."
+      "اسم العرض حرفان على الأقل."
     );
   }
   const passwordHash = await createPasswordHash(input.temporaryPassword);
@@ -219,7 +219,7 @@ async function requireMembershipInStore(storeId: string, membershipId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested team membership was not found in this store."
+      "العضوية غير موجودة في فريق هذا المتجر."
     );
   return membership;
 }
@@ -237,7 +237,7 @@ export async function updateStoreMembership(
   const nextRole = input.roleCode === undefined ? undefined : assertStaffRoleCode(input.roleCode);
   const nextActive = input.isActive === undefined ? undefined : input.isActive === true;
   if (nextRole === undefined && nextActive === undefined) {
-    throw new HttpError(400, "EMPTY_MEMBERSHIP_UPDATE", "roleCode or isActive is required.");
+    throw new HttpError(400, "EMPTY_MEMBERSHIP_UPDATE", "أرسل الدور أو الحالة.");
   }
   const roleChanged = nextRole !== undefined && nextRole !== current.roleCode;
   const activeChanged = nextActive !== undefined && nextActive !== current.isActive;
@@ -284,20 +284,20 @@ export async function setMembershipOverrides(
     throw new HttpError(
       400,
       "INVALID_OVERRIDES",
-      "overrides must be an array with at most one entry per permission code."
+      "قائمة التجاوزات غير صالحة: كل صلاحية مرة واحدة."
     );
   }
   const seen = new Set<string>();
   const entries = input.overrides.map((entry: any) => {
     const permissionCode = assertPermissionCode(entry?.permissionCode);
     if (entry?.effect !== "allow" && entry?.effect !== "deny") {
-      throw new HttpError(422, "INVALID_OVERRIDE_EFFECT", "Override effect must be allow or deny.");
+      throw new HttpError(422, "INVALID_OVERRIDE_EFFECT", "أثر التجاوز: سماح أو منع.");
     }
     if (seen.has(permissionCode))
       throw new HttpError(
         422,
         "DUPLICATE_OVERRIDE",
-        "Each permission code may appear at most once."
+        "كل صلاحية تُذكر مرة واحدة فقط."
       );
     seen.add(permissionCode);
     return { permissionCode, effect: entry.effect as "allow" | "deny" };

@@ -33,7 +33,7 @@ export async function registerPlatformOwner(input: {
     throw new HttpError(
       400,
       "INVALID_DISPLAY_NAME",
-      "Display name must contain at least 2 characters."
+      "اسم العرض حرفان على الأقل."
     );
   }
   const email = normalizeEmail(input.email);
@@ -45,7 +45,7 @@ export async function registerPlatformOwner(input: {
     throw new HttpError(
       409,
       "EMAIL_RESERVED_FOR_MERCHANT",
-      "This email already belongs to a merchant and cannot be registered as a platform owner."
+      EMAIL_TAKEN_ON_PLATFORM
     );
   }
   return prisma.platformOwner.create({
@@ -69,7 +69,7 @@ export async function registerMerchant(input: {
     throw new HttpError(
       400,
       "INVALID_BUSINESS_NAME",
-      "Business name must contain at least 2 characters."
+      "اسم النشاط حرفان على الأقل."
     );
   }
   // P27-12 (ق-100). «متجر النور» does not answer a phone, and a cash-on-delivery
@@ -168,7 +168,7 @@ export async function loginPlatformOwner(input: {
     throw new HttpError(
       401,
       "INVALID_PLATFORM_OWNER_CREDENTIALS",
-      "Invalid platform owner credentials."
+      "بيانات الدخول غير صحيحة."
     );
   }
   if (owner.totpEnabledAt) {
@@ -313,7 +313,7 @@ export async function loginMerchant(input: { identifier: unknown; password: unkn
  */
 export async function loginDemoMerchantGuest() {
   if (!config.demoMode)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested resource was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنصر المطلوب غير موجود.");
   const merchant = await prisma.merchant.findUnique({
     where: { email: DEMO_MERCHANT_EMAIL },
     select: { id: true, isActive: true, approvalStatus: true },
@@ -351,7 +351,7 @@ export async function loginStaff(input: { email: unknown; password: unknown; sto
     staff?.passwordHash ?? ABSENT_IDENTITY_HASH
   );
   if (!staff || !staff.isActive || !passwordOk) {
-    throw new HttpError(401, "INVALID_STAFF_CREDENTIALS", "Invalid staff credentials.");
+    throw new HttpError(401, "INVALID_STAFF_CREDENTIALS", "بيانات الدخول غير صحيحة.");
   }
   const membership = await prisma.storeStaffMembership.findFirst({
     // PG-2: sign-in must never see a membership that was removed from the team.
@@ -367,7 +367,7 @@ export async function loginStaff(input: { email: unknown; password: unknown; sto
     throw new HttpError(
       404,
       "STAFF_STORE_CONTEXT_NOT_FOUND",
-      "This staff account has no active membership in the requested store."
+      "ليس لك عضوية نشطة في هذا المتجر."
     );
   // Audit 14-ب: like ق-218 for merchants — the session is real, but the only door
   // open while the password is the merchant's choice is «change my password».
@@ -390,9 +390,9 @@ export async function registerCustomer(input: {
 }) {
   const store = await prisma.store.findUnique({ where: { slug: input.storeSlug } });
   if (!store || !store.isActive)
-    throw new HttpError(404, "STORE_NOT_FOUND", "Store was not found.");
+    throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   if (typeof input.fullName !== "string" || input.fullName.trim().length < 2)
-    throw new HttpError(400, "INVALID_FULL_NAME", "Full name must contain at least 2 characters.");
+    throw new HttpError(400, "INVALID_FULL_NAME", "الاسم الكامل حرفان على الأقل.");
   const phoneNormalized = normalizePhone(input.phone);
   const data = {
     email: normalizeOptionalEmail(input.email),
@@ -451,7 +451,7 @@ export async function loginCustomer(input: {
 }) {
   const store = await prisma.store.findUnique({ where: { slug: input.storeSlug } });
   if (!store || !store.isActive)
-    throw new HttpError(404, "STORE_NOT_FOUND", "Store was not found.");
+    throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   const customer = await prisma.customer.findFirst({
     where: { storeId: store.id, phoneNormalized: normalizePhone(input.phone) },
   });
@@ -468,7 +468,7 @@ export async function loginCustomer(input: {
     throw new HttpError(
       401,
       "INVALID_CUSTOMER_CREDENTIALS",
-      "Invalid customer credentials for this store."
+      "رقم الهاتف أو كلمة المرور غير صحيحة."
     );
   }
   return { accessToken: await createTypedSession("customer", customer.id) };

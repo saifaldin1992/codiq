@@ -538,7 +538,7 @@ export async function commitProductsImport(storeId: string, validation: ImportVa
         select: { merchantId: true },
       });
       if (!store)
-        throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+        throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
       await assertWithinPlanLimit(tx, store.merchantId, "max_products", validation.newProducts);
       const categoryIds = new Map(validation.existingCategoryIds);
       for (const node of validation.categoryPlan) {

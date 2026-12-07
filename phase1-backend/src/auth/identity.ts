@@ -32,10 +32,10 @@ export interface SessionClaims {
 }
 
 export function normalizeEmail(value: unknown): string {
-  if (typeof value !== "string") throw new HttpError(400, "INVALID_EMAIL", "Email is required.");
+  if (typeof value !== "string") throw new HttpError(400, "INVALID_EMAIL", "البريد الإلكتروني مطلوب.");
   const email = value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new HttpError(400, "INVALID_EMAIL", "Email format is invalid.");
+    throw new HttpError(400, "INVALID_EMAIL", "صيغة البريد الإلكتروني غير صحيحة.");
   }
   return email;
 }
@@ -244,14 +244,14 @@ export async function createTypedSession(
     throw new HttpError(
       500,
       "MISSING_MERCHANT_STORE_CONTEXT",
-      "Merchant sessions must be bound to a store."
+      "جلسة التاجر غير مرتبطة بمتجر — سجّل الدخول من جديد."
     );
   }
   if (identityKind === "staff" && (!storeId || !membershipId)) {
     throw new HttpError(
       500,
       "MISSING_STAFF_MEMBERSHIP_CONTEXT",
-      "Staff sessions must be bound to one store membership."
+      "جلسة الموظف غير مرتبطة بمتجر — سجّل الدخول من جديد."
     );
   }
   // A market shopper stays signed in on his phone for a month, as in any shopping
@@ -366,7 +366,7 @@ export function readSessionClaims(accessToken: string): SessionClaims {
     });
     return claims;
   }
-  throw new HttpError(401, "INVALID_SESSION", "The session token is invalid or expired.");
+  throw new HttpError(401, "INVALID_SESSION", "انتهت الجلسة — سجّل الدخول من جديد.");
 }
 
 /**
@@ -398,10 +398,10 @@ export async function verifyTypedSession(
     );
   }
   if (expectedKind === "merchant" && !claims.storeId) {
-    throw new HttpError(401, "INVALID_SESSION", "The merchant session lacks a store context.");
+    throw new HttpError(401, "INVALID_SESSION", "جلسة التاجر غير مرتبطة بمتجر — سجّل الدخول من جديد.");
   }
   if (expectedKind === "staff" && (!claims.storeId || !claims.membershipId)) {
-    throw new HttpError(401, "INVALID_SESSION", "The staff session lacks a membership context.");
+    throw new HttpError(401, "INVALID_SESSION", "جلسة الموظف غير مرتبطة بمتجر — سجّل الدخول من جديد.");
   }
 
   const tokenHash = sha256(accessToken);
@@ -472,6 +472,6 @@ export async function verifyTypedSession(
                   },
                 });
 
-  if (!isValid) throw new HttpError(401, "INVALID_SESSION", "The session is no longer valid.");
+  if (!isValid) throw new HttpError(401, "INVALID_SESSION", "انتهت الجلسة — سجّل الدخول من جديد.");
   return claims;
 }

@@ -178,16 +178,16 @@ export async function codReconciliation(storeId: string, query: Record<string, u
 export async function markCodCollected(storeId: string, body: Record<string, unknown>) {
   const raw = Array.isArray(body.orderIds) ? body.orderIds : null;
   if (!raw || raw.length === 0)
-    throw new HttpError(422, "INVALID_COD_BATCH", "orderIds must be a non-empty array.");
+    throw new HttpError(422, "INVALID_COD_BATCH", "اختر طلباً واحداً على الأقل.");
   if (raw.length > COD_COLLECT_BATCH_LIMIT)
     throw new HttpError(
       422,
       "INVALID_COD_BATCH",
-      `At most ${COD_COLLECT_BATCH_LIMIT} orders per request.`
+      `حتى ${COD_COLLECT_BATCH_LIMIT} طلباً في المرة.`
     );
   const orderIds = raw.map((id) => {
     if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id))
-      throw new HttpError(422, "INVALID_COD_BATCH", "Every orderId must be a uuid.");
+      throw new HttpError(422, "INVALID_COD_BATCH", "أحد الطلبات المختارة غير صالح.");
     return id;
   });
   const result = await prisma.storeOrder.updateMany({

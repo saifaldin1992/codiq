@@ -83,7 +83,7 @@ export async function customerOrder(storeId: string, customerId: string, orderId
       },
     },
   });
-  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested order was not found.");
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
   return order;
 }
 
@@ -188,7 +188,7 @@ export async function settleStorefrontReservations(
       throw new HttpError(
         422,
         "INSUFFICIENT_AVAILABLE_STOCK",
-        "Reserved stock is no longer available for completion."
+        "المخزون المحجوز لهذا الطلب لم يعد متوفراً."
       );
     await tx.inventoryMovement.create({
       data: {

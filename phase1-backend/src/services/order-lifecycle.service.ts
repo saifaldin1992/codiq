@@ -1,4 +1,5 @@
 import { parseDeliveryFields } from "./delivery.service.js";
+import { fieldLabel, orderStatusLabel } from "./field-labels.js";
 import {
   awardPlatformPoints,
   clawbackPlatformPoints,
@@ -81,17 +82,17 @@ function orderStatus(value: unknown, code = "INVALID_ORDER_STATUS"): OrderStatus
 export function orderTransitionNote(value: unknown): string | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== "string" || value.length > 1000)
-    throw new HttpError(400, "INVALID_ORDER_NOTE", "note must contain at most 1000 characters.");
+    throw new HttpError(400, "INVALID_ORDER_NOTE", "الملاحظة حتى 1000 حرف.");
   return value.trim() || null; // Review 3, ٤٢: spaces only are no note.
 }
 
 function parseDate(value: unknown, field: string): Date | undefined {
   if (value === undefined || value === "") return undefined;
   if (typeof value !== "string")
-    throw new HttpError(400, "INVALID_DATE_FILTER", `${field} must be an ISO date.`);
+    throw new HttpError(400, "INVALID_DATE_FILTER", `${fieldLabel(field)}: تاريخ غير صالح.`);
   const parsed = new Date(value);
   if (Number.isNaN(parsed.valueOf()))
-    throw new HttpError(400, "INVALID_DATE_FILTER", `${field} must be an ISO date.`);
+    throw new HttpError(400, "INVALID_DATE_FILTER", `${fieldLabel(field)}: تاريخ غير صالح.`);
   return parsed;
 }
 
@@ -374,7 +375,7 @@ export async function orderForStore(storeId: string, orderId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested order was not found in this store."
+      "الطلب غير موجود في هذا المتجر."
     );
   return orderPayload(order);
 }
@@ -388,7 +389,7 @@ export async function orderHistoryForStore(storeId: string, orderId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested order was not found in this store."
+      "الطلب غير موجود في هذا المتجر."
     );
   return prisma.orderStatusEvent.findMany({
     where: { storeId, orderId },
@@ -434,7 +435,7 @@ export async function transitionOrderStatus(
     throw new HttpError(
       400,
       "INVALID_ORDER_VERSION",
-      "expectedVersion must be a positive integer."
+      "نسخة الطلب غير صالحة. حدّث الصفحة ثم أعد المحاولة."
     );
   const note = orderTransitionNote(input.note);
   let fromStatusForEvent = "";
@@ -463,13 +464,13 @@ export async function transitionOrderStatus(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested order was not found in this store."
+        "الطلب غير موجود في هذا المتجر."
       );
     if (current.version !== expectedVersion)
       throw new HttpError(
         409,
         "ORDER_VERSION_CONFLICT",
-        "The order was changed by another request."
+        "تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
       );
     const fromStatus = orderStatus(current.status);
     fromStatusForEvent = fromStatus;
@@ -477,7 +478,7 @@ export async function transitionOrderStatus(
       throw new HttpError(
         422,
         "INVALID_ORDER_TRANSITION",
-        `${fromStatus} cannot transition to ${toStatus}.`
+        `لا يمكن نقل الطلب من «${orderStatusLabel(fromStatus)}» إلى «${orderStatusLabel(toStatus)}».`
       );
     // Phase 20B-1: prescription gate — sits EXACTLY after edge validation. Only
     // the new→processing edge is blocked until the prescription is approved;
@@ -492,7 +493,7 @@ export async function transitionOrderStatus(
       throw new HttpError(
         422,
         "PRESCRIPTION_NOT_APPROVED",
-        "This order requires an approved prescription before processing."
+        "هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه."
       );
     }
     // Marketplace M13: an order paid online is not accepted before the money arrives —
@@ -528,7 +529,7 @@ export async function transitionOrderStatus(
       throw new HttpError(
         409,
         "ORDER_VERSION_CONFLICT",
-        "The order was changed by another request."
+        "تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
       );
     await tx.orderStatusEvent.create({
       data: {
@@ -669,7 +670,7 @@ export async function transitionOrderStatus(
       throw new HttpError(
         500,
         "ORDER_TRANSITION_FAILED",
-        "Order transition could not be completed."
+        "تعذّر تغيير حالة الطلب. حاول مرة أخرى."
       );
     return orderPayload(updated);
   };
@@ -731,6 +732,6 @@ export async function platformOrder(orderId: string) {
     where: { id: orderId },
     include: orderInclude,
   });
-  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested order was not found.");
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
   return orderPayload(order);
 }

@@ -44,12 +44,12 @@ export function parsePrintIds(raw: unknown): string[] {
     )
   );
   if (ids.length === 0)
-    throw new HttpError(400, "INVALID_PRINT_SELECTION", "Select at least one order to print.");
+    throw new HttpError(400, "INVALID_PRINT_SELECTION", "اختر طلباً واحداً على الأقل للطباعة.");
   if (ids.length > PRINT_BATCH_LIMIT)
     throw new HttpError(
       400,
       "PRINT_BATCH_TOO_LARGE",
-      `A print run covers at most ${PRINT_BATCH_LIMIT} orders.`
+      `الطباعة حتى ${PRINT_BATCH_LIMIT} طلباً في المرة.`
     );
   return ids;
 }
@@ -106,14 +106,14 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
       },
     }),
   ]);
-  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The store was not found.");
+  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المتجر غير موجود.");
   if (orders.length !== ids.length) {
     const found = new Set(orders.map((order) => order.id));
     const missing = ids.filter((id) => !found.has(id)).length;
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      `${missing} of ${ids.length} selected orders are not in this store.`
+      `${missing} من ${ids.length} طلبات مختارة ليست في هذا المتجر.`
     );
   }
 

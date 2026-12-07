@@ -102,17 +102,17 @@ export function normalizeWhatsappTemplates(
  */
 export function validateWhatsappTemplatesInput(raw: unknown): Record<string, string> {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-    throw new HttpError(422, "INVALID_INPUT", "whatsappTemplates must be an object.");
+    throw new HttpError(422, "INVALID_INPUT", "قوالب واتساب غير صالحة.");
   }
   const entries = raw as Record<string, unknown>;
   const stored: Record<string, string> = {};
   for (const key of Object.keys(entries)) {
     if (!WHATSAPP_TEMPLATE_KEYS.includes(key as WhatsappTemplateKey)) {
-      throw new HttpError(422, "INVALID_INPUT", `Unknown whatsappTemplates key: ${key}`);
+      throw new HttpError(422, "INVALID_INPUT", `قالب واتساب غير معروف: ${key}`);
     }
     const value = entries[key];
     if (typeof value !== "string")
-      throw new HttpError(422, "INVALID_INPUT", `${key} must be a string.`);
+      throw new HttpError(422, "INVALID_INPUT", `قالب واتساب «${key}» يجب أن يكون نصاً.`);
     const trimmed = value.trim();
     if (!trimmed) continue; // revert-to-default
     if (trimmed.length > WHATSAPP_TEMPLATE_MAX_LENGTH) {
@@ -208,7 +208,7 @@ async function scopedOrder(storeId: string, orderId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested order was not found in this store."
+      "الطلب غير موجود في هذا المتجر."
     );
   return order;
 }
@@ -218,7 +218,7 @@ async function storeContext(storeId: string) {
     where: { id: storeId },
     select: { name: true, slug: true },
   });
-  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "Store not found.");
+  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المتجر غير موجود.");
   return store;
 }
 
@@ -331,7 +331,7 @@ export async function recordWhatsappSend(
     throw new HttpError(
       422,
       "INVALID_INPUT",
-      "templateKey must be one of the known WhatsApp templates."
+      "قالب واتساب غير معروف."
     );
   }
   const templateKey = key as WhatsappTemplateKey;

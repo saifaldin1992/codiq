@@ -57,6 +57,6 @@ export async function getPrescriptionBytes(objectKey: string) {
     new GetObjectCommand({ Bucket: config.bucket, Key: objectKey })
   );
   if (!object.Body || !("transformToByteArray" in object.Body))
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested prescription could not be read.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "تعذّرت قراءة الوصفة.");
   return Buffer.from(await object.Body.transformToByteArray());
 }

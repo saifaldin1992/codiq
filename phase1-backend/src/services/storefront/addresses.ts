@@ -79,7 +79,7 @@ export async function updateAddress(
     where: { id: addressId, storeId, customerId },
   });
   if (!existing)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested address was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
   const data: Record<string, unknown> = {};
   if (body.recipientName !== undefined)
     data.recipientName = requiredText(body.recipientName, "recipientName", 240);
@@ -110,7 +110,7 @@ export async function deleteAddress(storeId: string, customerId: string, address
     where: { id: addressId, storeId, customerId },
   });
   if (!existing)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested address was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
   await prisma.customerAddress.delete({ where: { id: existing.id } });
 }
 
@@ -125,11 +125,11 @@ export async function addressForCheckout(
       where: { id: input.addressId, storeId, customerId },
     });
     if (!address)
-      throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested address was not found.");
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
     return address;
   }
   if (!input.address || typeof input.address !== "object")
-    throw new HttpError(400, "INVALID_ADDRESS", "A saved address or address payload is required.");
+    throw new HttpError(400, "INVALID_ADDRESS", "اختر عنواناً محفوظاً أو اكتب عنوان التوصيل.");
   const address = input.address as Record<string, unknown>;
   const fields = {
     recipientName: requiredText(address.recipientName, "recipientName", 240),
@@ -211,6 +211,6 @@ export async function deliveryQuote(storeId: string, customerId: string, address
     select: { governorate: true },
   });
   if (!address)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested address was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
   return deliveryRateForGovernorate(prisma, storeId, address.governorate);
 }

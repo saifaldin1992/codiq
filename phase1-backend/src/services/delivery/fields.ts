@@ -3,6 +3,7 @@
  * (review batch 4, ت-٥); delivery.service.ts re-exports what it always exported.
  */
 import { HttpError } from "../../auth/auth.errors.js";
+import { fieldLabel } from "../field-labels.js";
 
 const COURIER_NAME_MAX_LENGTH = 120;
 
@@ -27,14 +28,14 @@ function optionalDeliveryText(
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
   if (typeof value !== "string")
-    throw new HttpError(422, "INVALID_DELIVERY_FIELD", `${field} must be text.`);
+    throw new HttpError(422, "INVALID_DELIVERY_FIELD", `${fieldLabel(field)}: نص.`);
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (trimmed.length > max)
     throw new HttpError(
       422,
       "INVALID_DELIVERY_FIELD",
-      `${field} must contain at most ${max} characters.`
+      `${fieldLabel(field)}: حتى ${max} حرف.`
     );
   return trimmed;
 }
@@ -73,10 +74,10 @@ export function windowFrom(query: Record<string, unknown>): {
   const parse = (value: unknown, field: string): Date | null => {
     if (value === undefined || value === "") return null;
     if (typeof value !== "string")
-      throw new HttpError(422, "INVALID_DELIVERY_WINDOW", `${field} must be an ISO-8601 date.`);
+      throw new HttpError(422, "INVALID_DELIVERY_WINDOW", `${fieldLabel(field)}: تاريخ غير صالح.`);
     const parsed = new Date(value);
     if (Number.isNaN(parsed.valueOf()))
-      throw new HttpError(422, "INVALID_DELIVERY_WINDOW", `${field} must be an ISO-8601 date.`);
+      throw new HttpError(422, "INVALID_DELIVERY_WINDOW", `${fieldLabel(field)}: تاريخ غير صالح.`);
     return parsed;
   };
   const now = new Date();
@@ -84,12 +85,12 @@ export function windowFrom(query: Record<string, unknown>): {
   // Default: the day that just happened — the manifest a courier collects in
   // the morning is yesterday evening's parcels plus today's.
   const from = parse(query.from, "from") ?? new Date(to.getTime() - 86_400_000);
-  if (from > to) throw new HttpError(422, "INVALID_DELIVERY_WINDOW", "from must not be after to.");
+  if (from > to) throw new HttpError(422, "INVALID_DELIVERY_WINDOW", "تاريخ البداية قبل تاريخ النهاية.");
   if (to.getTime() - from.getTime() > DELIVERY_WINDOW_MAX_DAYS * 86_400_000) {
     throw new HttpError(
       422,
       "INVALID_DELIVERY_WINDOW",
-      `The window may span at most ${DELIVERY_WINDOW_MAX_DAYS} days.`
+      `الفترة حتى ${DELIVERY_WINDOW_MAX_DAYS} يوماً.`
     );
   }
   const courier = optionalDeliveryText(query.courier, "courier", COURIER_NAME_MAX_LENGTH) ?? null;

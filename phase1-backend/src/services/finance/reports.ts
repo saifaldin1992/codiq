@@ -17,13 +17,13 @@ export function parseReportRange(query: Record<string, unknown>) {
     if (value === undefined || value === "") return fallback;
     const parsed = new Date(String(value));
     if (Number.isNaN(parsed.valueOf()))
-      throw new HttpError(400, "INVALID_DATE_FILTER", "from/to must be ISO dates.");
+      throw new HttpError(400, "INVALID_DATE_FILTER", "التاريخان بصيغة صحيحة (ISO).");
     return parsed;
   };
   const now = new Date();
   const from = parse(query.from, new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
   const to = parse(query.to, now);
-  if (to <= from) throw new HttpError(400, "INVALID_DATE_FILTER", "to must be after from.");
+  if (to <= from) throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
   return { from, to };
 }
 

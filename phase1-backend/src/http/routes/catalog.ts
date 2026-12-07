@@ -201,7 +201,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
         throw new HttpError(
           404,
           "RESOURCE_NOT_FOUND",
-          "The requested product was not found in this store."
+          "المنتج غير موجود في هذا المتجر."
         );
       response.status(200).json({ product: productPayload(product) });
     })
@@ -352,7 +352,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
         throw new HttpError(
           422,
           "INVALID_PRODUCT_IMAGE",
-          "At least one product image is required."
+          "أرفق صورة واحدة على الأقل."
         );
       response
         .status(201)

@@ -33,7 +33,7 @@ function cancellationReason(value: unknown): string | undefined {
     throw new HttpError(
       400,
       "INVALID_CANCELLATION_REASON",
-      "reason must be a non-empty string when provided."
+      "السبب نص غير فارغ."
     );
   }
   const trimmed = value.trim();
@@ -41,7 +41,7 @@ function cancellationReason(value: unknown): string | undefined {
     throw new HttpError(
       400,
       "INVALID_CANCELLATION_REASON",
-      `reason must contain at most ${MAX_REASON_LENGTH} characters.`
+      `السبب حتى ${MAX_REASON_LENGTH} حرف.`
     );
   }
   return trimmed;
@@ -60,12 +60,12 @@ export async function cancelOwnOrder(
     where: { id: orderId, storeId, customerId },
     select: { id: true, status: true, version: true },
   });
-  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested order was not found.");
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
   if (order.status !== SELF_CANCELLABLE_STATUS) {
     throw new HttpError(
       409,
       "ORDER_NOT_CANCELLABLE",
-      "This order has already been accepted by the store and can no longer be cancelled here."
+      "قبل المتجر هذا الطلب، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر."
     );
   }
 
@@ -100,7 +100,7 @@ export async function cancelOwnOrder(
       throw new HttpError(
         409,
         "ORDER_NOT_CANCELLABLE",
-        "This order has already been accepted by the store and can no longer be cancelled here."
+        "قبل المتجر هذا الطلب، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر."
       );
     }
     throw error;

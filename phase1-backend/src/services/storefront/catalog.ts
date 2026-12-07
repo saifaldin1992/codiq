@@ -35,7 +35,7 @@ import { rankedPage } from "./ranked-filter.js";
 function optionalProductQuery(value: unknown) {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string" || value.trim().length > 120)
-    throw new HttpError(400, "INVALID_PRODUCT_FILTER", "Search query is invalid.");
+    throw new HttpError(400, "INVALID_PRODUCT_FILTER", "نص البحث غير صالح.");
   const trimmed = value.trim();
   if (!trimmed) return undefined;
   if (trimmed.length < 2)
@@ -46,7 +46,7 @@ function optionalProductQuery(value: unknown) {
 function optionalCategoryId(value: unknown) {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string" || !UUID_PATTERN.test(value))
-    throw new HttpError(400, "INVALID_PRODUCT_FILTER", "Category filter is invalid.");
+    throw new HttpError(400, "INVALID_PRODUCT_FILTER", "التصنيف المختار غير صالح.");
   return value;
 }
 
@@ -88,7 +88,7 @@ function optionalProductSort(raw: unknown): PublicProductSort {
   throw new HttpError(
     422,
     "INVALID_PRODUCT_SORT",
-    "sort must be newest, best_selling or top_rated."
+    "الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً."
   );
 }
 
@@ -410,7 +410,7 @@ export async function publicProduct(storeId: string, productId: string) {
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   // Phase 20A: each variant reports its own availability without exposing raw
   // stock quantities to the public storefront.

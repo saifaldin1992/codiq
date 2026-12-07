@@ -31,7 +31,7 @@ export function bearerToken(request: Request): string {
   if (header?.startsWith("Bearer ")) return header.slice("Bearer ".length);
   const sessionCookie = readWebSessionCookie(request);
   if (sessionCookie) return sessionCookie;
-  throw new HttpError(401, "MISSING_SESSION", "A session is required.");
+  throw new HttpError(401, "MISSING_SESSION", "سجّل الدخول لمتابعة هذه الخطوة.");
 }
 
 export function customerCookieName(storeSlug: string) {
@@ -49,7 +49,7 @@ export function customerToken(request: Request): string {
   if (header?.startsWith("Bearer ")) return header.slice("Bearer ".length);
   const token = cookieValue(request, customerCookieName(request.params.storeSlug));
   if (token) return decodeURIComponent(token);
-  throw new HttpError(401, "CUSTOMER_SESSION_REQUIRED", "A customer session is required.");
+  throw new HttpError(401, "CUSTOMER_SESSION_REQUIRED", "سجّل الدخول لمتابعة هذه الخطوة.");
 }
 
 export function guestCartToken(request: Request): string | undefined {
@@ -152,7 +152,7 @@ export function requireTrustedWriteOrigin(request: Request) {
       throw new HttpError(
         403,
         "CSRF_ORIGIN_DENIED",
-        "This write request did not originate from the trusted store origin."
+        "رُفض الطلب لأنه لم يصدر من صفحة المتجر نفسه. حدّث الصفحة ثم أعد المحاولة."
       );
     }
     return;
@@ -164,7 +164,7 @@ export function requireTrustedWriteOrigin(request: Request) {
     throw new HttpError(
       403,
       "CSRF_ORIGIN_DENIED",
-      "This write request did not originate from the trusted store origin."
+      "رُفض الطلب لأنه لم يصدر من صفحة المتجر نفسه. حدّث الصفحة ثم أعد المحاولة."
     );
   }
 }
@@ -369,7 +369,7 @@ export async function resolveStore(storeSlug: string) {
       merchant: { select: { isActive: true } },
     },
   });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   return store;
 }
 
@@ -383,7 +383,7 @@ export async function resolveStorefrontStore(
 ) {
   const store = await resolveStore(storeSlug);
   if (!store.isActive || !store.merchant.isActive)
-    throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+    throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   // ق-250: the clock decides — a scheduled window that began closes the shop; an «until» that passed reopens it.
   const state = await effectiveStoreState(store);
   const effective = {
@@ -421,7 +421,7 @@ export async function requireStorefrontCustomer(request: Request) {
     throw new HttpError(
       403,
       "STORE_BOUNDARY_DENIED",
-      "This customer session does not belong to the requested store."
+      "جلستك لمتجر آخر — سجّل الدخول في هذا المتجر."
     );
   touchSession(claims, request); // the shopper's session list reads device and last use
   return { claims, store, customer };
@@ -442,11 +442,11 @@ export async function requireMerchantStore(request: Request) {
     throw new HttpError(
       403,
       "STORE_BOUNDARY_DENIED",
-      "This merchant session is not authorized for the requested store."
+      "هذا المتجر ليس من متاجرك."
     );
   }
   if (!store.merchant.isActive) {
-    throw new HttpError(403, "MERCHANT_DISABLED", "This merchant account is disabled.");
+    throw new HttpError(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");
   }
   return store;
 }
@@ -461,7 +461,7 @@ export const requireCustomerStoreAccess = asyncRoute(async (request, response) =
     throw new HttpError(
       403,
       "STORE_BOUNDARY_DENIED",
-      "This customer session does not belong to the requested store."
+      "جلستك لمتجر آخر — سجّل الدخول في هذا المتجر."
     );
   }
   response

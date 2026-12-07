@@ -65,7 +65,7 @@ export function assertPermissionCode(value: unknown): PermissionCode {
     throw new HttpError(
       422,
       "INVALID_PERMISSION_CODE",
-      "The permission code is not part of the approved matrix."
+      "صلاحية غير معروفة."
     );
   }
   return value as PermissionCode;
@@ -76,7 +76,7 @@ export function assertStaffRoleCode(value: unknown): StaffRoleCode {
     throw new HttpError(
       422,
       "INVALID_STAFF_ROLE",
-      "Only store_manager and store_staff roles exist in this phase."
+      "الأدوار المتاحة: مدير متجر أو موظف متجر."
     );
   }
   return value as StaffRoleCode;
@@ -130,7 +130,7 @@ function bearerTokenFromRequest(request: Request): string {
   if (header?.startsWith("Bearer ")) return header.slice("Bearer ".length);
   const sessionCookie = readWebSessionCookie(request);
   if (sessionCookie) return sessionCookie;
-  throw new HttpError(401, "MISSING_SESSION", "A session is required.");
+  throw new HttpError(401, "MISSING_SESSION", "سجّل الدخول لمتابعة هذه الخطوة.");
 }
 
 /**
@@ -194,7 +194,7 @@ async function resolveStoreBySlug(storeSlug: string) {
       merchant: { select: { isActive: true, passwordSetByProvisionerAt: true } },
     },
   });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   return store;
 }
 
@@ -217,7 +217,7 @@ export async function requireStoreStaff(
     throw new HttpError(
       403,
       "STORE_BOUNDARY_DENIED",
-      "This staff session is not authorized for the requested store."
+      "هذا المتجر ليس ضمن عضوياتك."
     );
   }
   const membership = await prisma.storeStaffMembership.findFirst({
@@ -249,7 +249,7 @@ export async function requireStoreStaff(
     throw new HttpError(
       401,
       "STAFF_ACCESS_REVOKED",
-      "This staff membership is disabled and the session is no longer usable."
+      "عضويتك في هذا المتجر موقوفة — تواصل مع صاحب المتجر."
     );
   }
   const mustChangePassword = Boolean(membership.staff.passwordSetByProvisionerAt);
@@ -271,7 +271,7 @@ export async function requireStoreStaff(
   // it» is indefensible; whether that argument extends to his staff is a product
   // decision nobody has made. It is recorded as D-95 rather than decided here.
   if (!store.merchant.isActive) {
-    throw new HttpError(403, "MERCHANT_DISABLED", "This merchant account is disabled.");
+    throw new HttpError(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");
   }
   // Phase 19: the employee's own «جلساتي» list shows each session's device and last use.
   touchSession(claims, request);
@@ -334,7 +334,7 @@ async function resolveStoreActor(
       throw new HttpError(
         403,
         "STORE_BOUNDARY_DENIED",
-        "This merchant session is not authorized for the requested store."
+        "هذا المتجر ليس من متاجرك."
       );
     }
     // ق-192 — the platform disabled him and he kept working for up to eight hours.
@@ -350,7 +350,7 @@ async function resolveStoreActor(
     // The two guards disagreeing was the defect. They agree now, in wording and
     // in status, because a route's choice of guard must never change who may act.
     if (!store.merchant.isActive) {
-      throw new HttpError(403, "MERCHANT_DISABLED", "This merchant account is disabled.");
+      throw new HttpError(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");
     }
     // ق-218, and for the same reason ق-192 put `isActive` here: THIS is the guard
     // almost every store route actually uses, so a rule that lives only in

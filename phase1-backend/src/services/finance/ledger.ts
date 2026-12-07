@@ -57,7 +57,7 @@ export async function ledgerClock(
 /** `ledgerClock` for a write that knows only the store. */
 async function stampForStore(tx: DbClient, storeId: string): Promise<Date> {
   const store = await tx.store.findUnique({ where: { id: storeId }, select: { merchantId: true } });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   return ledgerClock(tx, store.merchantId, "write");
 }
 
@@ -99,7 +99,7 @@ export async function recordOrderCompletion(
     where: { id: input.storeId },
     select: { merchantId: true },
   });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "The requested store does not exist.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   const plan = await activePlanForMerchant(tx, store.merchantId);
   const bps = plan.commissionBps;
   const createdAt = await ledgerClock(tx, store.merchantId, "write");

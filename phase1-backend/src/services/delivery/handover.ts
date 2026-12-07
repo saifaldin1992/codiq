@@ -27,13 +27,13 @@ export async function updateOrderDelivery(
     throw new HttpError(
       400,
       "INVALID_ORDER_VERSION",
-      "expectedVersion must be a positive integer."
+      "نسخة الطلب غير صالحة. حدّث الصفحة ثم أعد المحاولة."
     );
   if (fields.courierName === undefined && fields.trackingNumber === undefined) {
     throw new HttpError(
       422,
       "INVALID_DELIVERY_FIELD",
-      "Nothing to update: send courierName or trackingNumber."
+      "لا شيء لتحديثه: أرسل اسم المندوب أو رقم الشحنة."
     );
   }
   return prisma.$transaction(async (tx) => {
@@ -45,13 +45,13 @@ export async function updateOrderDelivery(
       throw new HttpError(
         404,
         "RESOURCE_NOT_FOUND",
-        "The requested order was not found in this store."
+        "الطلب غير موجود في هذا المتجر."
       );
     if (current.version !== expectedVersion)
       throw new HttpError(
         409,
         "ORDER_VERSION_CONFLICT",
-        "The order was changed by another request."
+        "تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
       );
     if (["new", "processing", "cancelled", "rejected"].includes(current.status)) {
       throw new HttpError(422, "DELIVERY_NOT_APPLICABLE", "الطلب لم يصل مرحلة التسليم للناقل بعد.");
@@ -71,7 +71,7 @@ export async function updateOrderDelivery(
       throw new HttpError(
         409,
         "ORDER_VERSION_CONFLICT",
-        "The order was changed by another request."
+        "تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
       );
     const updated = await tx.storeOrder.findFirstOrThrow({
       where: { id: orderId, storeId },

@@ -198,7 +198,7 @@ export function registerStorefrontRoutes(app: Express) {
         throw new HttpError(
           404,
           "RESOURCE_NOT_FOUND",
-          "The requested product image was not found."
+          "صورة المنتج غير موجودة."
         );
       const variant = isVariantName(request.query.v) ? request.query.v : DEFAULT_SERVED_VARIANT;
       const objectKey = image.variantSet

@@ -53,7 +53,7 @@ export function httpsOnly(environment: NodeJS.ProcessEnv = process.env): Request
       .status(426)
       .setHeader("upgrade", "TLS/1.2, HTTP/1.1")
       .json({
-        error: { code: "HTTPS_REQUIRED", message: "This service is only available over HTTPS." },
+        error: { code: "HTTPS_REQUIRED", message: "هذه الخدمة متاحة عبر اتصال آمن (HTTPS) فقط." },
       });
   };
 }

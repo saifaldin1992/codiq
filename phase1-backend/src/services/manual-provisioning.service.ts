@@ -1,5 +1,5 @@
 import { assertPhoneIsFree } from "../auth/auth.service.js";
-import { HttpError } from "../auth/auth.errors.js";
+import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "../auth/auth.errors.js";
 import {
   createPasswordHash,
   normalizeEmail,
@@ -61,7 +61,7 @@ export async function createManualMerchant(
       throw new HttpError(
         409,
         "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-        "This email already belongs to a platform owner and cannot be registered as a merchant."
+        EMAIL_TAKEN_ON_PLATFORM
       );
     }
 

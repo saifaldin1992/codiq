@@ -219,7 +219,7 @@ export async function addCartItem(
   const requestedVariantId = typeof input.variantId === "string" ? input.variantId : undefined;
   const requestedProductId = typeof input.productId === "string" ? input.productId : undefined;
   if (!requestedVariantId && !requestedProductId)
-    throw new HttpError(400, "INVALID_PRODUCT", "productId or variantId is required.");
+    throw new HttpError(400, "INVALID_PRODUCT", "اختر المنتج.");
   const requestedQuantity = quantity(input.quantity);
   const variant = await prisma.productVariant.findFirst({
     where: requestedVariantId
@@ -242,10 +242,10 @@ export async function addCartItem(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   const { cart, issuedGuestToken } = await activeCartForContext(storeId, context, true);
-  if (!cart) throw new HttpError(500, "CART_CREATION_FAILED", "Cart could not be created.");
+  if (!cart) throw new HttpError(500, "CART_CREATION_FAILED", "تعذّر إنشاء السلة. حاول مرة أخرى.");
   const updated = await prisma.$transaction(async (tx) => {
     await assertWithinOrderLimit(tx, cart.id, variant.productId, requestedQuantity);
     // 19-د: adding to an existing line ALWAYS raises its quantity, so the line
@@ -274,7 +274,7 @@ export async function addCartItem(
       throw new HttpError(
         422,
         "INVALID_CART_QUANTITY",
-        `quantity cannot exceed ${MAX_CART_QUANTITY}.`
+        `الكمية لا تتجاوز ${MAX_CART_QUANTITY}.`
       );
     return tx.shoppingCart.update({
       where: { id: cart.id },
@@ -298,10 +298,10 @@ export async function updateCartItem(
   const requestedQuantity = quantity(rawQuantity);
   const { cart } = await activeCartForContext(storeId, context, false);
   if (!cart)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested cart item was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   const item = await prisma.cartItem.findFirst({ where: { id: itemId, cartId: cart.id, storeId } });
   if (!item)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested cart item was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   /**
    * 19-د — THE SNAPSHOT COVERS THE UNITS IT WAS TAKEN FOR.
    *
@@ -361,10 +361,10 @@ export async function updateCartItem(
 export async function removeCartItem(storeId: string, context: CartContext, itemId: string) {
   const { cart } = await activeCartForContext(storeId, context, false);
   if (!cart)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested cart item was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   const item = await prisma.cartItem.findFirst({ where: { id: itemId, cartId: cart.id, storeId } });
   if (!item)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested cart item was not found.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   await prisma.$transaction(async (tx) => {
     await tx.cartItem.delete({ where: { id: item.id } });
     await tx.shoppingCart.update({
@@ -448,7 +448,7 @@ export async function mergeGuestCartIntoCustomer(
               throw new HttpError(
                 422,
                 "INVALID_CART_QUANTITY",
-                `Merged quantity cannot exceed ${MAX_CART_QUANTITY}.`
+                `الكمية بعد الدمج لا تتجاوز ${MAX_CART_QUANTITY}.`
               );
             const snapshot =
               variant?.isActive && variant.product.isActive
@@ -544,7 +544,7 @@ export async function reorderIntoCart(storeId: string, customerId: string, order
       },
     },
   });
-  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "The requested order was not found.");
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
 
   const skipped: ReorderSkip[] = [];
   // Historical orders can, in principle, carry the same variant twice; merge
@@ -643,7 +643,7 @@ export async function reorderIntoCart(storeId: string, customerId: string, order
     return { cart: await currentCart(storeId, { customerId }), skipped, addedCount: 0 };
 
   const { cart } = await activeCartForContext(storeId, { customerId }, true);
-  if (!cart) throw new HttpError(500, "CART_CREATION_FAILED", "Cart could not be created.");
+  if (!cart) throw new HttpError(500, "CART_CREATION_FAILED", "تعذّر إنشاء السلة. حاول مرة أخرى.");
   const result = await prisma.$transaction(async (tx) => {
     const limitSkips: ReorderSkip[] = [];
     let addedCount = 0;

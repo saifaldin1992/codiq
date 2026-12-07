@@ -152,7 +152,7 @@ async function sendProductForStore(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested product was not found in this store."
+      "المنتج غير موجود في هذا المتجر."
     );
   response.status(200).json({ storeSlug: store.slug, product: productResponse(product) });
 }
@@ -222,7 +222,7 @@ async function sendOrderForStore(
     throw new HttpError(
       404,
       "RESOURCE_NOT_FOUND",
-      "The requested order was not found in this store."
+      "الطلب غير موجود في هذا المتجر."
     );
   response.status(200).json({ storeSlug: store.slug, order });
 }

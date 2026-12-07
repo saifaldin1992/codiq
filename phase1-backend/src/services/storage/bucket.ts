@@ -60,7 +60,7 @@ export function s3Config(): S3Config {
     throw new HttpError(
       503,
       "IMAGE_STORAGE_NOT_CONFIGURED",
-      "Product image storage is not configured."
+      "تخزين الصور غير مُعدّ على الخادم."
     );
   }
   return {
@@ -87,7 +87,7 @@ export async function getProductImageBytes(objectKey: string) {
     new GetObjectCommand({ Bucket: config.bucket, Key: objectKey })
   );
   if (!object.Body || !("transformToByteArray" in object.Body))
-    throw new HttpError(404, "IMAGE_NOT_FOUND", "The requested product image could not be read.");
+    throw new HttpError(404, "IMAGE_NOT_FOUND", "تعذّرت قراءة صورة المنتج.");
   return Buffer.from(await object.Body.transformToByteArray());
 }
 
