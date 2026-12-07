@@ -3,7 +3,7 @@
  * that came through `conversationFor` (access.ts), or creates one bound to a store and a shopper.
  */
 import { Prisma } from "@prisma/client";
-import { prisma } from "../../db/prisma.js";
+import { dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
@@ -27,13 +27,13 @@ type Patch = Prisma.ConversationUpdateInput;
  * in (created_at, id) order — equal times would shuffle the assistant's answer around.
  */
 async function append(
-  conversationId: string,
+  conversation: { id: string; storeId: string },
   entries: { author: Author; draft: Draft }[],
   patch: Patch = {}
 ) {
   const start = Date.now();
   const rows = entries.map(({ author, draft }, index) => ({
-    conversationId,
+    conversationId: conversation.id,
     authorKind: author.kind,
     authorId: author.kind === "assistant" ? null : author.id,
     kind: draft.kind,
@@ -44,12 +44,13 @@ async function append(
   const last = rows.at(-1)?.createdAt ?? new Date(start);
   const shopperAt = rows.filter((row) => row.authorKind === "shopper").at(-1)?.createdAt;
   const storeAt = rows.filter((row) => row.authorKind !== "shopper").at(-1)?.createdAt;
-  const created = await prisma.$transaction(async (tx) => {
+  const db = await dbForStoreWrite(conversation.storeId);
+  const created = await db.$transaction(async (tx) => {
     const out = [];
     for (const data of rows)
       out.push(await tx.conversationMessage.create({ data, select: MESSAGE_SELECT }));
     await tx.conversation.update({
-      where: { id: conversationId },
+      where: { id: conversation.id },
       data: {
         lastMessageAt: last,
         ...(shopperAt ? { shopperLastAt: shopperAt } : {}),
@@ -84,22 +85,22 @@ export async function shopperSend(
   const author: Author = { kind: "shopper", id: shopperId };
   const said: Draft = { kind: "text", body: input.body ?? ACTION_LABELS[input.action!] };
   if (!row.assistantActive) {
-    const { created, last } = await append(row.id, [{ author, draft: said }], {
+    const { created, last } = await append(row, [{ author, draft: said }], {
       status: "waiting_store",
     });
-    await markRead(party, row.id, last);
+    await markRead(party, row, last);
     return { messages: created.map((message) => messageView(party, message)) };
   }
   const turn = await assistantTurn({ storeId: row.storeId, shopperId }, input, row.assistantMisses);
   const assistant: Author = { kind: "assistant" };
   const { created, last } = await append(
-    row.id,
+    row,
     [{ author, draft: said }, ...turn.drafts.map((draft) => ({ author: assistant, draft }))],
     turn.handOver
       ? { assistantActive: false, assistantMisses: 0, status: "waiting_store" }
       : { assistantMisses: turn.misses }
   );
-  await markRead(party, row.id, last);
+  await markRead(party, row, last);
   return { messages: created.map((message) => messageView(party, message)) };
 }
 
@@ -114,12 +115,12 @@ export async function storeSend(
   const row = await conversationFor(party, conversationId);
   assertOpen(row);
   await limit("message_store", storeId, 600, 3_600_000);
-  const { created, last } = await append(row.id, [{ author, draft: { kind: "text", body } }], {
+  const { created, last } = await append(row, [{ author, draft: { kind: "text", body } }], {
     assistantActive: false,
     assistantMisses: 0,
     status: "waiting_customer",
   });
-  await markRead(party, row.id, last);
+  await markRead(party, row, last);
   return { messages: created.map((message) => messageView(party, message)) };
 }
 
@@ -129,7 +130,8 @@ export async function deleteMessage(party: Party, conversationId: string, messag
   const own = party.side === "shopper" ? ["shopper"] : (["merchant", "staff"] as string[]);
   const notFound = new HttpError(404, "MESSAGE_NOT_FOUND", "الرسالة غير موجودة.");
   if (!/^[0-9a-f-]{36}$/i.test(messageId)) throw notFound;
-  const done = await prisma.conversationMessage.updateMany({
+  const db = await dbForStoreWrite(row.storeId);
+  const done = await db.conversationMessage.updateMany({
     where: { id: messageId, conversationId: row.id, authorKind: { in: own }, kind: "text" },
     data: { deletedAt: new Date() },
   });
@@ -140,16 +142,17 @@ export async function deleteMessage(party: Party, conversationId: string, messag
 /** Blocking stops both directions. Only the side that blocked may lift it. */
 export async function setBlock(party: Party, conversationId: string, block: boolean) {
   const row = await conversationFor(party, conversationId);
+  const db = await dbForStoreWrite(row.storeId);
   if (block) {
     if (!row.blockedBy)
-      await prisma.conversation.update({
+      await db.conversation.update({
         where: { id: row.id },
         data: { blockedBy: party.side, blockedAt: new Date() },
       });
   } else if (row.blockedBy) {
     if (row.blockedBy !== party.side)
       throw new HttpError(403, "BLOCK_NOT_YOURS", "الطرف الآخر هو من حظر هذه المحادثة.");
-    await prisma.conversation.update({
+    await db.conversation.update({
       where: { id: row.id },
       data: { blockedBy: null, blockedAt: null },
     });

@@ -122,3 +122,13 @@ export async function dbForStoreWrite(storeId: string): Promise<PrismaClient> {
     );
   return clientForCell(placement);
 }
+
+/**
+ * The client for reads that cross stores in the MARKET: a shopper's own inbox, across the stores
+ * he talks to. Every listed store lives in the shared cell: a store moved to a dedicated cell
+ * leaves the market (ق-255), so the market is never split across cells and this is that cell.
+ * Never for one store's data — that is `dbForStore`, which follows the store wherever it goes.
+ */
+export function dbForMarket(): PrismaClient {
+  return prisma;
+}

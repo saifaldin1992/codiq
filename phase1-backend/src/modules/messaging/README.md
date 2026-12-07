@@ -23,9 +23,9 @@
 - `DELETE /merchant/stores/:storeSlug/messages/:conversationId/block`
 - `DELETE /merchant/stores/:storeSlug/messages/:conversationId/messages/:messageId`
 
-## الجداول (8)
+## الجداول (7)
 
-`conversation_messages`، `conversation_participants`، `conversations`، `delivery_rates`، `order_handover_codes`، `shopper_addresses`، `store_orders`، `stores`
+`conversation_messages`، `conversation_participants`، `conversations`، `delivery_rates`، `shopper_addresses`، `store_orders`، `stores`
 
 ## الاختبارات
 

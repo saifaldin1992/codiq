@@ -4,7 +4,7 @@
  * One conversation per store and shopper: the store's whole history with him in one place,
  * and the shopper who bought from two stores has two (spec §٢-١).
  */
-import { prisma } from "../../db/prisma.js";
+import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
   cursorDate,
@@ -23,6 +23,7 @@ import {
   messageView,
   partyKey,
   partyWhere,
+  readerFor,
   unreadCount,
   type Author,
   type ConversationRow,
@@ -42,7 +43,7 @@ export async function inbox(
   const max = parseListLimit(query.limit, 50, 20);
   const cursor = decodeListCursor(kind, query.cursor);
   const at = cursor ? cursorDate(cursor) : null;
-  const rows = await prisma.conversation.findMany({
+  const rows = await (await readerFor(party)).conversation.findMany({
     where: {
       ...partyWhere(party),
       ...(query.status ? { status: query.status } : {}),
@@ -87,9 +88,10 @@ export async function thread(
 ) {
   const row = await conversationFor(party, conversationId);
   if (query.after) return newerThan(party, row, query.after);
+  const db = await dbForStore(row.storeId);
   const cursor = decodeListCursor(THREAD_KIND, query.cursor);
   const at = cursor ? cursorDate(cursor) : null;
-  const rows = await prisma.conversationMessage.findMany({
+  const rows = await db.conversationMessage.findMany({
     where: {
       conversationId: row.id,
       ...(cursor && at
@@ -103,7 +105,7 @@ export async function thread(
   const { page, nextCursor } = pageOf(rows, THREAD_PAGE, (last) =>
     encodeListCursor(THREAD_KIND, last.createdAt, last.id)
   );
-  if (!cursor) await markRead(party, row.id, page[0]?.createdAt ?? new Date());
+  if (!cursor) await markRead(party, row, page[0]?.createdAt ?? new Date());
   return {
     conversation: conversationView(party, row, new Date(8.64e15)),
     messages: page.reverse().map((message) => messageView(party, message)),
@@ -112,12 +114,13 @@ export async function thread(
 }
 
 async function newerThan(party: Party, row: ConversationRow, after: string) {
-  const anchor = await prisma.conversationMessage.findFirst({
+  const db = await dbForStore(row.storeId);
+  const anchor = await db.conversationMessage.findFirst({
     where: { id: after, conversationId: row.id },
     select: { id: true, createdAt: true },
   });
   if (!anchor) throw new HttpError(404, "MESSAGE_NOT_FOUND", "الرسالة غير موجودة.");
-  const rows = await prisma.conversationMessage.findMany({
+  const rows = await db.conversationMessage.findMany({
     where: {
       conversationId: row.id,
       OR: [
@@ -129,7 +132,7 @@ async function newerThan(party: Party, row: ConversationRow, after: string) {
     take: THREAD_PAGE,
     select: MESSAGE_SELECT,
   });
-  if (rows.length) await markRead(party, row.id, rows.at(-1)!.createdAt);
+  if (rows.length) await markRead(party, row, rows.at(-1)!.createdAt);
   return {
     conversation: conversationView(party, row, new Date(8.64e15)),
     messages: rows.map((message) => messageView(party, message)),
@@ -139,9 +142,9 @@ async function newerThan(party: Party, row: ConversationRow, after: string) {
 }
 
 async function existing(storeId: string, shopperId: string) {
-  return prisma.conversation.findFirst({
+  return (await dbForStore(storeId)).conversation.findFirst({
     where: { kind: "store_customer", storeId, shopperId },
-    select: { id: true },
+    select: { id: true, storeId: true },
   });
 }
 
@@ -152,7 +155,7 @@ async function create(
   fromStore: boolean
 ) {
   try {
-    return await prisma.conversation.create({
+    return await (await dbForStoreWrite(storeId)).conversation.create({
       data: {
         kind: "store_customer",
         storeId,
@@ -167,7 +170,7 @@ async function create(
           ],
         },
       },
-      select: { id: true },
+      select: { id: true, storeId: true },
     });
   } catch (error) {
     // Two first messages at once: the unique index answers the second with the first's row.
@@ -186,8 +189,9 @@ export async function shopperOpen(
 ) {
   const party: Party = { side: "shopper", shopperId };
   const store = await listedStoreTenant(input.storeSlug);
+  const db = await dbForStore(store.id);
   if (input.orderId) {
-    const order = await prisma.storeOrder.findFirst({
+    const order = await db.storeOrder.findFirst({
       where: { id: input.orderId, storeId: store.id, customer: { shopperId } },
       select: { id: true },
     });
@@ -197,11 +201,11 @@ export async function shopperOpen(
   if (found) return { status: 200, ...(await thread(party, found.id)) };
   await limit("message_open", shopperId, 20, 86_400_000);
   const row = await create(store.id, shopperId, input.orderId ?? null, false);
-  const { name } = await prisma.store.findUniqueOrThrow({
+  const { name } = await db.store.findUniqueOrThrow({
     where: { id: store.id },
     select: { name: true },
   });
-  await append(row.id, [{ author: { kind: "assistant" }, draft: greeting(name) }]);
+  await append(row, [{ author: { kind: "assistant" }, draft: greeting(name) }]);
   return { status: 201, ...(await thread(party, row.id)) };
 }
 
@@ -212,7 +216,7 @@ export async function storeStart(
   input: { orderId: string; body: string }
 ) {
   const party: Party = { side: "store", storeId };
-  const order = await prisma.storeOrder.findFirst({
+  const order = await (await dbForStore(storeId)).storeOrder.findFirst({
     where: { id: input.orderId, storeId },
     select: { id: true, customer: { select: { shopperId: true } } },
   });
@@ -223,7 +227,7 @@ export async function storeStart(
   const row = found ?? (await create(storeId, shopperId, order.id, true));
   assertOpen(await conversationFor(party, row.id));
   await limit("message_store", storeId, 600, 3_600_000);
-  await append(row.id, [{ author, draft: { kind: "text", body: input.body } }], {
+  await append(row, [{ author, draft: { kind: "text", body: input.body } }], {
     assistantActive: false,
     assistantMisses: 0,
     status: "waiting_customer",

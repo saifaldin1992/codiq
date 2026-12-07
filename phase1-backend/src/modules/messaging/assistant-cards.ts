@@ -3,7 +3,7 @@
  * Every query here is confined by `storeId` and the shopper's id together: the assistant in a
  * store's conversation never sees an order he placed elsewhere.
  */
-import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
 import { governorateLabel } from "../../services/governorates.js";
 import { DELIVERY_STAGES, labelOf } from "../market-orders/reasons.js";
@@ -19,7 +19,7 @@ const iqd = (amount: number) => `${amount.toLocaleString("en-US")} د.ع`;
 type Scope = { storeId: string; shopperId: string };
 
 async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
-  const rows = await prisma.storeOrder.findMany({
+  const rows = await (await dbForStore(scope.storeId)).storeOrder.findMany({
     where: { storeId: scope.storeId, customer: { shopperId: scope.shopperId }, ...where },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 10,
@@ -41,7 +41,7 @@ type OrderRow = Awaited<ReturnType<typeof ordersIn>>[number];
 
 async function orderCard(storeId: string, order: OrderRow): Promise<Draft> {
   const handover = CODE_VISIBLE.has(order.status)
-    ? await prisma.orderHandoverCode.findFirst({
+    ? await (await dbForStore(storeId)).orderHandoverCode.findFirst({
         where: { orderId: order.id, storeId, usedAt: null },
         select: { code: true },
       })
@@ -128,7 +128,8 @@ export async function problemHelp(scope: Scope): Promise<Draft[]> {
 }
 
 export async function deliveryHelp(scope: Scope): Promise<Draft[]> {
-  const address = await prisma.shopperAddress.findFirst({
+  const db = await dbForStore(scope.storeId);
+  const address = await db.shopperAddress.findFirst({
     where: { shopperId: scope.shopperId },
     orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
     select: { governorateKey: true },
@@ -136,8 +137,8 @@ export async function deliveryHelp(scope: Scope): Promise<Draft[]> {
   if (!address)
     return [{ kind: "text", body: "أضف عنوانك من «حسابي ← عناويني» لأخبرك بأجرة التوصيل إليه." }];
   const [store, rate] = await Promise.all([
-    prisma.store.findUniqueOrThrow({ where: { id: scope.storeId }, select: { name: true } }),
-    prisma.deliveryRate.findUnique({
+    db.store.findUniqueOrThrow({ where: { id: scope.storeId }, select: { name: true } }),
+    db.deliveryRate.findUnique({
       where: {
         storeId_governorate: { storeId: scope.storeId, governorate: address.governorateKey },
       },

@@ -10,7 +10,7 @@
  * exists: a conversation outside the party is «not found», never «forbidden».
  */
 import { Prisma } from "@prisma/client";
-import { prisma } from "../../db/prisma.js";
+import { dbForMarket, dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
 
 export type Party = { side: "shopper"; shopperId: string } | { side: "store"; storeId: string };
@@ -25,6 +25,13 @@ export const partyKey = (party: Party) =>
   party.side === "shopper"
     ? { partyKind: "shopper", partyId: party.shopperId }
     : { partyKind: "store", partyId: party.storeId };
+
+/**
+ * Where this party's conversations are read: the store's own cell for a store; for a shopper, the
+ * market's (his conversations span stores, and every market store lives there — ق-255).
+ */
+export const readerFor = (party: Party) =>
+  party.side === "store" ? dbForStore(party.storeId) : Promise.resolve(dbForMarket());
 
 /** The where-clause that confines every query to the party's own conversations. */
 export const partyWhere = (party: Party) =>
@@ -54,7 +61,7 @@ export type ConversationRow = Prisma.ConversationGetPayload<{
 export async function conversationFor(party: Party, conversationId: string) {
   const notFound = new HttpError(404, "CONVERSATION_NOT_FOUND", "المحادثة غير موجودة.");
   if (!UUID.test(conversationId)) throw notFound;
-  const row = await prisma.conversation.findFirst({
+  const row = await (await readerFor(party)).conversation.findFirst({
     where: {
       id: conversationId,
       ...partyWhere(party),
@@ -86,7 +93,7 @@ export async function unreadCount(party: Party) {
       ? Prisma.sql`c.shopper_id = ${party.shopperId}::uuid AND c.store_last_at > p.last_read_at`
       : Prisma.sql`c.store_id = ${party.storeId}::uuid AND NOT c.assistant_active
           AND c.shopper_last_at > p.last_read_at`;
-  const [row] = await prisma.$queryRaw<{ count: bigint }[]>`
+  const [row] = await (await readerFor(party)).$queryRaw<{ count: bigint }[]>`
     SELECT count(*) AS count FROM conversations c
     JOIN conversation_participants p ON p.conversation_id = c.id
       AND p.party_kind = ${partyKind} AND p.party_id = ${partyId}::uuid AND p.left_at IS NULL
@@ -94,9 +101,13 @@ export async function unreadCount(party: Party) {
   return Number(row?.count ?? 0);
 }
 
-export async function markRead(party: Party, conversationId: string, at = new Date()) {
-  await prisma.conversationParticipant.updateMany({
-    where: { conversationId, ...partyKey(party), lastReadAt: { lt: at } },
+export async function markRead(
+  party: Party,
+  conversation: { id: string; storeId: string },
+  at = new Date()
+) {
+  await (await dbForStoreWrite(conversation.storeId)).conversationParticipant.updateMany({
+    where: { conversationId: conversation.id, ...partyKey(party), lastReadAt: { lt: at } },
     data: { lastReadAt: at },
   });
 }
