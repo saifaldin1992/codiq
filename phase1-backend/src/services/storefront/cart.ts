@@ -435,7 +435,7 @@ export async function mergeGuestCartIntoCustomer(
                 id: true,
                 isActive: true,
                 priceIqd: true,
-                product: { select: { isActive: true } },
+                product: { select: { isActive: true, maxPerOrder: true } },
               },
             });
             const existing = await tx.cartItem.findUnique({
@@ -443,7 +443,11 @@ export async function mergeGuestCartIntoCustomer(
                 cartId_variantId: { cartId: customerCart.id, variantId: guestItem.variantId },
               },
             });
-            const mergedQuantity = (existing?.quantity ?? 0) + guestItem.quantity;
+            // The product's per-order cap applies to the merged line too: a guest
+            // line plus the account's line used to sail past it here and be
+            // refused only at checkout, after the shopper had filled in everything.
+            const cap = variant?.product.maxPerOrder ?? null;
+            const mergedQuantity = Math.min((existing?.quantity ?? 0) + guestItem.quantity, cap ?? Number.MAX_SAFE_INTEGER);
             if (mergedQuantity > MAX_CART_QUANTITY)
               throw new HttpError(
                 422,
@@ -466,7 +470,7 @@ export async function mergeGuestCartIntoCustomer(
                   storeId,
                   productId: guestItem.productId,
                   variantId: guestItem.variantId,
-                  quantity: guestItem.quantity,
+                  quantity: mergedQuantity,
                   priceSnapshotIqd: snapshot,
                 },
               });

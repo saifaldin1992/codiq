@@ -21,7 +21,7 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import { transitionOrderStatus } from "./order-lifecycle.service.js";
+import { announceOrderTransition, transitionOrderStatus } from "./order-lifecycle.service.js";
 
 /** The only status a customer may cancel from. Past it, the store has committed work. */
 const SELF_CANCELLABLE_STATUS = "new";
@@ -51,7 +51,7 @@ export async function cancelOwnOrder(
   storeId: string,
   customerId: string,
   orderId: string,
-  body: { reason?: unknown }
+  body: { reason?: unknown; reasonCode?: string }
 ) {
   const reason = cancellationReason(body?.reason);
   // Ownership and store scope in one predicate: a miss on any of the three is
@@ -73,16 +73,15 @@ export async function cancelOwnOrder(
   // moves the order between these two statements, the optimistic check fails and
   // the customer is told the store already started — which is exactly true.
   try {
-    const transitioned = await transitionOrderStatus(
-      storeId,
-      { kind: "customer", id: customerId },
-      orderId,
-      {
-        toStatus: "cancelled",
-        expectedVersion: order.version,
-        note: reason,
-      }
-    );
+    // The market's coded reason is written IN the cancelling transaction, so an
+    // order is never cancelled without the reason the shopper chose.
+    const actor = { kind: "customer" as const, id: customerId };
+    const transitioned = await prisma.$transaction(async (tx) => {
+      const moved = await transitionOrderStatus(storeId, actor, orderId, { toStatus: "cancelled", expectedVersion: order.version, note: reason }, tx);
+      if (body.reasonCode) await tx.storeOrder.update({ where: { id: orderId }, data: { cancelReasonCode: body.reasonCode } });
+      return moved;
+    });
+    announceOrderTransition(storeId, actor, transitioned, order.status);
     // transitionOrderStatus answers with the MERCHANT projection — it carries the
     // merchant's business identity and the store's internal fields. A shopper
     // gets only what a shopper needs to see their own order change state.

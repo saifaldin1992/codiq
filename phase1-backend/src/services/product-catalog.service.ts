@@ -895,7 +895,14 @@ export async function deleteVariant(storeId: string, productId: string, variantI
       "VARIANT_IN_USE",
       "هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
-  await prisma.productVariant.delete({ where: { id: variant.id } });
+  // Market carts holding this variant lose the line by cascade; their version
+  // moves too, so a market checkout started on the old cart is refused rather
+  // than paying for a cart that changed under it.
+  await prisma.$transaction(async (tx) => {
+    const marketCarts = await tx.marketCartItem.findMany({ where: { variantId: variant.id }, select: { cartId: true }, distinct: ["cartId"] });
+    await tx.productVariant.delete({ where: { id: variant.id } });
+    if (marketCarts.length) await tx.marketCart.updateMany({ where: { id: { in: marketCarts.map((row) => row.cartId) } }, data: { version: { increment: 1 } } });
+  });
 }
 
 // ---------- MD-1: «نسخ منتج بنقرة» (one-click product duplicate) ----------

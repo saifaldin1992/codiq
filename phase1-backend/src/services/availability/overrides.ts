@@ -54,6 +54,11 @@ export async function setAvailabilityOverride(actor: PlatformActor, input: Overr
     throw new HttpError(422, "OVERRIDE_TARGET_REQUIRED", "تجاوزُ تاجرٍ يحتاج التاجر.");
   if (input.scope === "store" && !input.storeId)
     throw new HttpError(422, "OVERRIDE_TARGET_REQUIRED", "تجاوزُ متجرٍ يحتاج المتجر.");
+  // A target that does not exist is a named 404, not a foreign-key 500.
+  if (input.scope === "merchant" && !(await prisma.merchant.findUnique({ where: { id: input.merchantId! }, select: { id: true } })))
+    throw new HttpError(404, "MERCHANT_NOT_FOUND", "لا تاجر بهذا المعرّف.");
+  if (input.scope === "store" && !(await prisma.store.findUnique({ where: { id: input.storeId! }, select: { id: true } })))
+    throw new HttpError(404, "STORE_NOT_FOUND", "لا متجر بهذا المعرّف.");
   if (
     typeof input.state !== "string" ||
     !(OVERRIDE_STATES as readonly string[]).includes(input.state)

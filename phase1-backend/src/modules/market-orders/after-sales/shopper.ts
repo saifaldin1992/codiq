@@ -68,14 +68,10 @@ export async function cancelMarketOrder(
   const order = await ownedOrder(shopperId, orderId);
   const label = labelOf(CANCEL_REASONS, input.reasonCode) ?? "سبب آخر";
   try {
-    const result = await cancelOwnOrder(order.storeId, order.customerId, order.id, {
+    return await cancelOwnOrder(order.storeId, order.customerId, order.id, {
       reason: withDetails(label, input.details),
+      reasonCode: input.reasonCode,
     });
-    await prisma.storeOrder.update({
-      where: { id: order.id },
-      data: { cancelReasonCode: input.reasonCode },
-    });
-    return result;
   } catch (error) {
     if (error instanceof HttpError && error.code === "ORDER_NOT_CANCELLABLE") {
       throw new HttpError(

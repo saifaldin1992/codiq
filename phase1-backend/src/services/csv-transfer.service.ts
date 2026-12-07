@@ -724,6 +724,9 @@ const ORDER_CSV_COLUMNS = [
   "shipping_address_line1",
   "shipping_address_line2",
   "payment_status",
+  // Cash at the door or already transferred — the accountant cannot reconcile
+  // the courier's envelope without knowing which orders were never his to collect.
+  "payment_method",
   // ق-246: the accountant reconciling this file against the courier's envelope
   // needs to know which courier, which waybill, and when it left.
   "courier_name",
@@ -803,6 +806,7 @@ export async function exportOrdersCsv(
         shippingAddressLine1: true,
         shippingAddressLine2: true,
         paymentStatus: true,
+        paymentMethodCode: true,
         courierName: true,
         trackingNumber: true,
         handedOverAt: true,
@@ -844,6 +848,7 @@ export async function exportOrdersCsv(
             order.shippingAddressLine1 ?? "",
             order.shippingAddressLine2 ?? "",
             order.paymentStatus,
+            order.paymentMethodCode,
             order.courierName ?? "",
             order.trackingNumber ?? "",
             order.handedOverAt?.toISOString() ?? "",

@@ -294,11 +294,16 @@ async function resolveTarget(
   if (scope === "merchant") {
     if (!input.merchantId)
       throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذةُ تاجرٍ تحتاج بريد التاجر.");
+    // Checked here so an unknown merchant is a named 404, not a foreign-key 500.
+    if (!(await client.merchant.findUnique({ where: { id: input.merchantId }, select: { id: true } })))
+      throw new HttpError(404, "MERCHANT_NOT_FOUND", "لا تاجر بهذا المعرّف.");
     return { merchantId: input.merchantId };
   }
   if (scope === "store") {
     if (!input.storeId)
       throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذةُ متجرٍ تحتاج رابط المتجر.");
+    if (!(await client.store.findUnique({ where: { id: input.storeId }, select: { id: true } })))
+      throw new HttpError(404, "STORE_NOT_FOUND", "لا متجر بهذا المعرّف.");
     return { storeId: input.storeId };
   }
   return {};
