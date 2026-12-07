@@ -1,9 +1,9 @@
 /**
- * حسابي — signing in with a phone and a code, the account menu, «بياناتي» and
+ * حسابي — the account menu (signing in is MarketSignInPages.tsx), «بياناتي» and
  * the delivery addresses. Everything else a shopper keeps (orders, tickets,
  * coupons, favourites) joins this menu in the phases that build it.
  */
-import { LegalConsentNote, LegalLinks } from "@/components/legal/LegalLinks";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { PartnerLinkCard } from "./MarketPartnerPages";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -24,7 +24,6 @@ import {
   MapPin,
   MessageCircle,
   Package,
-  Phone,
   Plus,
   Star,
   ThumbsUp,
@@ -42,7 +41,7 @@ import {
 } from "../market-shopper";
 import { loadMarketGeography, marketGet, type MarketGeography } from "../market-api";
 import { writeMarketLocation } from "../market-location";
-import { CodeEntry } from "../components/CodeEntry";
+import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 
 const field =
   "w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)]";
@@ -60,146 +59,9 @@ function Problem({ text }: { text: string | null }) {
   ) : null;
 }
 
-// ── sign-in ──────────────────────────────────────────────────────────────────
+// ── sign-in: phone + password (MarketSignInPages.tsx) ─────────────────────────
 
-export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }) {
-  const [phone, setPhone] = useState("");
-  const [challenge, setChallenge] = useState<{ id: string; resendAt: number } | null>(null);
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-
-  const send = async () => {
-    setBusy(true);
-    setFailure(null);
-    try {
-      const result = await accountCall<{ challengeId: string; resendAfterSeconds: number }>(
-        "/api/market/auth/code",
-        { method: "POST", body: JSON.stringify({ phone }) }
-      );
-      setChallenge({
-        id: result.challengeId,
-        resendAt: Date.now() + result.resendAfterSeconds * 1000,
-      });
-      setCode("");
-    } catch (error) {
-      setFailure((error as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const verify = async (value = code) => {
-    if (!challenge || value.length !== 6) return;
-    setBusy(true);
-    setFailure(null);
-    try {
-      const result = await accountCall<{ shopper: Shopper }>("/api/market/auth/verify", {
-        method: "POST",
-        body: JSON.stringify({ challengeId: challenge.id, code: value }),
-      });
-      setShopper(result.shopper);
-      onDone?.(result.shopper);
-    } catch (error) {
-      setFailure((error as Error).message);
-      setCode("");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section
-      className="space-y-4 rounded-[26px] bg-[var(--codiq-surface)] p-5 shadow-sm"
-      data-testid="market-sign-in"
-    >
-      <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
-          <Phone className="h-6 w-6" />
-        </span>
-        <div>
-          <p className="text-base font-black text-[var(--codiq-text)]">تسجيل الدخول</p>
-          <p className="text-xs text-[var(--codiq-text-muted)]">برقم هاتفك — بلا كلمة سرّ</p>
-        </div>
-      </div>
-      {!challenge ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void send();
-          }}
-          className="space-y-3"
-        >
-          <input
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="07701234567"
-            dir="ltr"
-            className={`${field} text-center text-lg`}
-            data-testid="market-sign-in-phone"
-            aria-label="رقم الهاتف"
-          />
-          <Problem text={failure} />
-          <button
-            type="submit"
-            disabled={busy || phone.trim().length < 10}
-            className={primary}
-            data-testid="market-sign-in-send"
-          >
-            {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} أرسل رمز
-            التحقق
-          </button>
-          <LegalConsentNote />
-        </form>
-      ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void verify();
-          }}
-          className="space-y-3"
-        >
-          <p className="text-center text-sm text-[var(--codiq-text-secondary)]">
-            أدخل الرمز المرسل إلى{" "}
-            <span dir="ltr" className="font-bold">
-              {phone}
-            </span>
-          </p>
-          <CodeEntry
-            value={code}
-            onChange={(value) => {
-              setCode(value);
-              if (value.length === 6) void verify(value);
-            }}
-            resendAt={challenge.resendAt}
-            onResend={() => void send()}
-            testId="market-sign-in-code"
-          />
-          <Problem text={failure} />
-          <button
-            type="submit"
-            disabled={busy || code.length !== 6}
-            className={primary}
-            data-testid="market-sign-in-verify"
-          >
-            {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} تأكيد
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setChallenge(null);
-              setFailure(null);
-            }}
-            className="w-full text-xs font-bold text-[var(--codiq-accent)]"
-          >
-            تغيير الرقم
-          </button>
-        </form>
-      )}
-    </section>
-  );
-}
+export { MarketSignIn };
 
 // ── the account menu ─────────────────────────────────────────────────────────
 
@@ -257,6 +119,7 @@ export function MarketAccountPage() {
           <Copy className="h-3 w-3" /> {copied ? "نُسخ" : shopper.publicId}
         </button>
       </section>
+      <EmailConfirmBanner />
       <PartnerLinkCard />
       <nav className="divide-y divide-[var(--codiq-border)] overflow-hidden rounded-[26px] bg-[var(--codiq-surface)] shadow-sm">
         <MenuLink
@@ -758,13 +621,6 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
     longitude: null as number | null,
     isDefault: false,
   });
-  const [originalPhone, setOriginalPhone] = useState<string | null>(null);
-  const [challenge, setChallenge] = useState<{
-    id: string;
-    resendAt: number;
-    phone: string;
-  } | null>(null);
-  const [code, setCode] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -790,7 +646,6 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           navigate("/account/addresses");
           return;
         }
-        setOriginalPhone(found.phone);
         setDraft({
           label: found.label,
           recipientName: found.recipientName,
@@ -809,30 +664,10 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
   if (status === "loading") return null;
   if (!shopper) return <MarketSignIn />;
 
-  const e164 = (local: string) =>
-    local.trim().startsWith("0") ? `+964${local.trim().slice(1)}` : local.trim();
-  const phoneNeedsCode = e164(draft.phone) !== shopper.phone && e164(draft.phone) !== originalPhone;
   const districts =
     geo?.governorates.find((row) => row.key === draft.governorateKey)?.districts ?? [];
   const set = (patch: Partial<typeof draft>) => setDraft({ ...draft, ...patch });
 
-  const sendCode = async () => {
-    setFailure(null);
-    try {
-      const result = await accountCall<{ challengeId: string; resendAfterSeconds: number }>(
-        "/api/market/me/addresses/phone-code",
-        { method: "POST", body: JSON.stringify({ phone: draft.phone }) }
-      );
-      setChallenge({
-        id: result.challengeId,
-        resendAt: Date.now() + result.resendAfterSeconds * 1000,
-        phone: e164(draft.phone),
-      });
-      setCode("");
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  };
   const locate = () =>
     navigator.geolocation?.getCurrentPosition(
       (position) =>
@@ -857,7 +692,6 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
         latitude: draft.latitude,
         longitude: draft.longitude,
         isDefault: draft.isDefault,
-        phoneVerification: phoneNeedsCode && challenge ? { challengeId: challenge.id, code } : null,
       };
       const result = await accountCall<{ address: Address }>(
         editing ? `/api/market/me/addresses/${editing}` : "/api/market/me/addresses",
@@ -883,8 +717,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
     draft.phone.trim() &&
     draft.governorateKey &&
     draft.districtId &&
-    draft.addressLine.trim().length >= 5 &&
-    (!phoneNeedsCode || (challenge?.phone === e164(draft.phone) && code.length === 6));
+    draft.addressLine.trim().length >= 5;
 
   return (
     <div className="space-y-4" data-testid="market-address-form">
@@ -929,44 +762,13 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           رقم الهاتف
           <input
             value={draft.phone}
-            onChange={(event) => {
-              set({ phone: event.target.value });
-              setChallenge(null);
-            }}
+            onChange={(event) => set({ phone: event.target.value })}
             inputMode="tel"
             dir="ltr"
             className={field}
             data-testid="market-address-phone"
           />
         </label>
-        {phoneNeedsCode ? (
-          <div
-            className="space-y-2 rounded-2xl bg-[var(--codiq-surface-sunken)] p-3"
-            data-testid="market-address-phone-verify"
-          >
-            <p className="text-xs text-[var(--codiq-text-secondary)]">
-              هذا ليس رقم حسابك، فسنرسل إليه رمزاً لتأكيد أنّه يصل.
-            </p>
-            {challenge?.phone === e164(draft.phone) ? (
-              <CodeEntry
-                value={code}
-                onChange={setCode}
-                resendAt={challenge.resendAt}
-                onResend={() => void sendCode()}
-                testId="market-address-code"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => void sendCode()}
-                className="w-full rounded-full border border-[var(--codiq-accent)] py-2 text-xs font-bold text-[var(--codiq-accent)]"
-                data-testid="market-address-send-code"
-              >
-                أرسل رمز التحقق
-              </button>
-            )}
-          </div>
-        ) : null}
         <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
           رقم هاتف بديل (اختياريّ)
           <input

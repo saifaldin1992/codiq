@@ -7,6 +7,7 @@
  *   marks it solved. phone: «هل حُلّت مشكلتك؟ نعم» closes it. desktop: the
  *   owner finds it among the closed tickets.
  */
+import { signInThroughUi } from "./helpers/market-shopper.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -62,7 +63,6 @@ await new S3Client({
   credentials: { accessKeyId: "S3RVER", secretAccessKey: "S3RVER" },
 }).send(new CreateBucketCommand({ Bucket: bucket }));
 
-const codes = [];
 const web = spawn("node", ["dist/index.js"], {
   cwd: process.cwd(),
   env: {
@@ -74,28 +74,12 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_POSTGRES_URL: dbUrl,
     CODIQ_PUBLIC_BASE_URL: base,
     CODIQ_NOTIFICATIONS_WORKER: "off",
-    CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
-web.stdout.on("data", (chunk) => {
-  for (const line of String(chunk).split("\n")) {
-    if (!line.includes("otp.code_logged_not_sent")) continue;
-    try {
-      codes.push(JSON.parse(line).ctx.code);
-    } catch {
-      /* not JSON */
-    }
-  }
-});
-async function nextCode() {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (codes.length) return codes.pop();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error("no code logged");
-}
+// Read and dropped: a pipe nobody drains fills, and the server would stall on its own logging.
+web.stdout.resume();
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     try {
@@ -117,7 +101,7 @@ try {
   await prisma.storefrontRateLimit.deleteMany({
     where: {
       OR: [
-        { scope: { startsWith: "market_otp" } },
+        { scope: { startsWith: "market_register" } },
         { scope: { startsWith: "market_ticket" } },
         { scope: { startsWith: "ticket_upload" } },
       ],
@@ -175,9 +159,7 @@ try {
   page.on("pageerror", (error) => errors.push(String(error)));
 
   await page.goto(`${base}/market/account`);
-  await page.getByTestId("market-sign-in-phone").fill(phone);
-  await page.getByTestId("market-sign-in-send").click();
-  await page.getByTestId("market-sign-in-code").fill(await nextCode());
+  await signInThroughUi(page, prisma, phone);
   await page.getByTestId("market-account-name").waitFor();
   const shopper = await prisma.shopper.findUniqueOrThrow({
     where: { phoneNormalized: `+964${phone.slice(1)}` },
@@ -332,10 +314,7 @@ try {
   await owner.getByTestId("support-tickets-platform").waitFor();
   await owner.getByRole("button", { name: "مغلقة" }).click();
   await owner.getByTestId(`support-ticket-row-${ticket.id}`).click();
-  await owner
-    .getByTestId("support-ticket-detail")
-    .getByText("سنرسل لك عطراً بديلاً غداً.")
-    .waitFor();
+  await owner.getByTestId("support-ticket-detail").getByText("سنرسل لك عطراً بديلاً غداً.").waitFor();
   summary.owner = true;
 
   assert.deepEqual(errors, [], "no script errors");

@@ -80,8 +80,8 @@ summary.baseline = "a complete production environment passes with every group ok
   assert.deepEqual(plaintext.groups.find((group) => group.key === "database").missing, [
     "DATABASE_URL",
   ]);
-  const otpLog = reportEnvironment({ ...COMPLETE, CODIQ_OTP_PROVIDER: "insecure-log" });
-  assert.equal(otpLog.ok, false, "sign-in codes written to the log fail a deployed preflight");
+  const fakePay = reportEnvironment({ ...COMPLETE, CODIQ_PAYMENTS_PROVIDER: "fake" });
+  assert.equal(fakePay.ok, false, "a fake payment provider fails a deployed preflight");
   const ownerOpen = reportEnvironment({ ...COMPLETE, CODIQ_ALLOW_OWNER_REGISTRATION: "true" });
   assert.deepEqual(
     ownerOpen.groups.find((group) => group.key === "session").missing,
@@ -105,7 +105,6 @@ summary.baseline = "a complete production environment passes with every group ok
     reportEnvironment({
       ...COMPLETE,
       NODE_ENV: "development",
-      CODIQ_OTP_PROVIDER: "insecure-log",
       CODIQ_ALLOW_OWNER_REGISTRATION: "true",
     }).groups.find((group) => group.key === "session").verdict,
     "ok",
@@ -460,11 +459,11 @@ summary.backupIsolation =
 const bothWeak = reportEnvironment({
   ...COMPLETE,
   SESSION_JWT_SECRET: "s3cr3t",
-  CODIQ_OTP_PROVIDER: "insecure-log",
+  CODIQ_ALLOW_OWNER_REGISTRATION: "true",
 }).groups.find((g) => g.key === "session");
 assert.deepEqual(
   bothWeak.missing,
-  ["CODIQ_OTP_PROVIDER", "SESSION_JWT_SECRET"],
+  ["CODIQ_ALLOW_OWNER_REGISTRATION", "SESSION_JWT_SECRET"],
   "a test switch and a short key are both reported"
 );
 assert.match(bothWeak.consequence, /مفاتيح اختبار/, "…with the switch's consequence");
@@ -482,7 +481,7 @@ assert.equal(
 );
 assert.equal(testSwitchBootRefusal({ NODE_ENV: "production" }), null, "no switch, no refusal");
 assert.equal(
-  testSwitchBootRefusal({ CODIQ_OTP_PROVIDER: "insecure-log" }),
+  testSwitchBootRefusal({ CODIQ_ALLOW_OWNER_REGISTRATION: "true" }),
   null,
   "outside production the report warns; the boot is not refused"
 );

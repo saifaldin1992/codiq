@@ -26,17 +26,12 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
-await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_otp" } } });
-
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
+await prisma.storefrontRateLimit.deleteMany({
+  where: { scope: { startsWith: "market_register" } },
 });
+
 const testId = `m8r${Date.now().toString(36)}`;
 const tag = testId
   .slice(-6)
@@ -77,14 +72,8 @@ function client(bearer) {
 }
 async function signIn(phone) {
   const shopper = client();
-  const asked = await shopper.request("/market/auth/code", { method: "POST", body: { phone } });
-  assert.equal(asked.status, 200, JSON.stringify(asked.payload));
-  const verified = await shopper.request("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
-  assert.equal(verified.status, 200, JSON.stringify(verified.payload));
-  return { shopper, id: verified.payload.shopper.id };
+  const verified = await registerTestShopper(shopper.request, prisma, phone);
+  return { shopper, id: verified.shopper.id };
 }
 
 const created = { stores: [], coupons: [] };
@@ -453,7 +442,7 @@ try {
     )
   );
   assert.equal((await shopper.request("/market/me/points")).payload.balance, 50);
-  // Signed in one at a time — each reads the last code sent.
+  // Signed in one at a time.
   const others = [];
   for (const n of [1, 2, 3]) others.push(await signIn(`+9647${n}${digits}9`.slice(0, 14)));
   for (const other of others)
@@ -607,7 +596,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-rewards", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.platformCoupon
     .updateMany({ where: { id: { in: created.coupons } }, data: { isActive: false } })
     .catch(() => undefined);

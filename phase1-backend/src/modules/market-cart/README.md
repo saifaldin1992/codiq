@@ -26,7 +26,7 @@
 
 ## الاختبارات
 
-`pnpm market:cart`، `pnpm market:cart:browser`
+`pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

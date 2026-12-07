@@ -59,25 +59,18 @@ await new S3Client({
 
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
     OR: [
-      { scope: { startsWith: "market_otp" } },
+      { scope: { startsWith: "market_register" } },
       { scope: { startsWith: "market_ticket" } },
       { scope: { startsWith: "ticket_upload" } },
     ],
   },
 });
 
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
-});
 const server = createApp().listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -118,14 +111,8 @@ function client(bearer) {
 }
 async function signIn(phone) {
   const shopper = client();
-  const asked = await shopper.request("/market/auth/code", { method: "POST", body: { phone } });
-  assert.equal(asked.status, 200, JSON.stringify(asked.payload));
-  const verified = await shopper.request("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
-  assert.equal(verified.status, 200, JSON.stringify(verified.payload));
-  return { shopper, id: verified.payload.shopper.id };
+  const verified = await registerTestShopper(shopper.request, prisma, phone);
+  return { shopper, id: verified.shopper.id };
 }
 const image = () => {
   const form = new FormData();
@@ -587,7 +574,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-support", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.store
     .updateMany({
       where: { id: { in: created.stores } },

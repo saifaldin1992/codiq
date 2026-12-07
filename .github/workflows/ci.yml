@@ -491,8 +491,11 @@ jobs:
       - name: Integration — marketplace M3 (banners, collections, malls, front page, category tree)
         run: pnpm market:home
 
-      - name: Integration — marketplace M4 (shopper phone sign-in, one-time codes, profile, addresses)
+      - name: Integration — marketplace M4 (shopper profile and addresses)
         run: pnpm market:account
+
+      - name: Integration — market sign-in (phone + password, confirmed email, recovery)
+        run: pnpm market:password
 
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart

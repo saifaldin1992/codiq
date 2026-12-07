@@ -1,6 +1,6 @@
 /**
- * Marketplace M4 routes — the shopper's own account. Every route but the two
- * sign-in steps requires a shopper session; every write checks its origin.
+ * Marketplace M4 routes — the shopper's own account. Every route but sign-up, sign-in and the
+ * confirmation link requires a shopper session; every write checks its origin.
  */
 import multer from "multer";
 import type { Express, Request } from "express";
@@ -14,6 +14,10 @@ import {
 import { clientIp } from "../../http/client-ip.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { endCurrentSession } from "../../services/session.service.js";
+import {
+  consumeStorefrontRateLimit,
+  refundStorefrontRateLimit,
+} from "../../services/storefront/rate-limit.js";
 import { storeImageConstraints } from "../../services/product-image-storage.service.js";
 import {
   clearShopperCookie,
@@ -28,21 +32,24 @@ import {
   deliveryQuote,
   listAddresses,
   removeAvatar,
-  requestAddressPhoneCode,
-  requestLoginCode,
   setAvatar,
   setDefaultAddress,
   shopperView,
   updateAddress,
   updateProfile,
-  verifyLoginCode,
 } from "./account.service.js";
 import {
-  addressPhoneCodeSchema,
+  confirmShopperEmail,
+  loginShopper,
+  registerShopper,
+  resendEmailConfirmation,
+} from "./password-auth.js";
+import {
   addressSchema,
+  confirmEmailSchema,
+  loginSchema,
   profileSchema,
-  requestCodeSchema,
-  verifyCodeSchema,
+  registerSchema,
 } from "./schema.js";
 
 const avatarUpload = multer({
@@ -58,27 +65,71 @@ async function guardAvatarUpload(request: Request) {
 
 export function registerMarketAccountRoutes(app: Express) {
   // ── sign-in ───────────────────────────────────────────────────────────────
+  // Sign-up: bounded per address so one machine cannot mint accounts by the thousand — and wide,
+  // because on Iraqi mobile networks a whole neighbourhood shares one address.
   app.post(
-    "/market/auth/code",
+    "/market/auth/register",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const input = parseOrThrow(requestCodeSchema, request.body ?? {});
-      response.status(200).json(await requestLoginCode(input.phone, clientIp(request)));
+      await consumeStorefrontRateLimit({
+        scope: "market_register",
+        rawKey: clientIp(request),
+        limit: 30,
+        windowMs: 10 * 60 * 1000,
+      });
+      const input = parseOrThrow(registerSchema, request.body ?? {});
+      const result = await registerShopper(input);
+      setShopperCookie(response, result.token);
+      // The token is returned for an app that cannot hold cookies; the browser uses the HttpOnly
+      // cookie.
+      response.status(201).json({
+        shopper: shopperView(result.shopper),
+        confirmation: result.confirmation,
+        accessToken: result.token,
+      });
+    })
+  );
+
+  // The merchant door's rule: the budget slows guessing, so a correct sign-in gives its try back
+  // (one bucket per ADDRESS, and on Iraqi mobile networks many shoppers share one).
+  app.post(
+    "/market/auth/login",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const rateKey = { scope: "market_login", rawKey: clientIp(request) };
+      await consumeStorefrontRateLimit({ ...rateKey, limit: 30, windowMs: 10 * 60 * 1000 });
+      const input = parseOrThrow(loginSchema, request.body ?? {});
+      const result = await loginShopper(input);
+      await refundStorefrontRateLimit(rateKey);
+      setShopperCookie(response, result.token);
+      response
+        .status(200)
+        .json({ shopper: shopperView(result.shopper), accessToken: result.token });
+    })
+  );
+
+  // The link from the mail. The token travels in the BODY: a secret in a path lands in logs.
+  app.post(
+    "/market/auth/confirm-email",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      await consumeStorefrontRateLimit({
+        scope: "market_confirm_email",
+        rawKey: clientIp(request),
+        limit: 30,
+        windowMs: 10 * 60 * 1000,
+      });
+      const input = parseOrThrow(confirmEmailSchema, request.body ?? {});
+      response.status(200).json(await confirmShopperEmail(input.token));
     })
   );
 
   app.post(
-    "/market/auth/verify",
+    "/market/me/confirm-email/resend",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const input = parseOrThrow(verifyCodeSchema, request.body ?? {});
-      const result = await verifyLoginCode(input.challengeId, input.code);
-      setShopperCookie(response, result.token);
-      // The token is returned for an app that cannot hold cookies; the browser uses the HttpOnly
-      // cookie.
-      response
-        .status(200)
-        .json({ shopper: result.shopper, isNew: result.isNew, accessToken: result.token });
+      const { shopper } = await requireShopper(request);
+      response.status(200).json(await resendEmailConfirmation(shopper.id));
     })
   );
 
@@ -156,18 +207,6 @@ export function registerMarketAccountRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { shopper } = await requireShopper(request);
       response.status(200).json(await listAddresses(shopper.id));
-    })
-  );
-
-  app.post(
-    "/market/me/addresses/phone-code",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { shopper } = await requireShopper(request);
-      const input = parseOrThrow(addressPhoneCodeSchema, request.body ?? {});
-      response
-        .status(200)
-        .json(await requestAddressPhoneCode(shopper.id, input.phone, clientIp(request)));
     })
   );
 

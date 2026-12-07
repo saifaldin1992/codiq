@@ -9,7 +9,6 @@ function testSwitchesLeftOn(
 ): { names: string[]; consequence: string } | null {
   if ((environment.NODE_ENV ?? "") === "development") return null;
   const names: string[] = [];
-  if (environment.CODIQ_OTP_PROVIDER?.trim() === "insecure-log") names.push("CODIQ_OTP_PROVIDER");
   if (environment.CODIQ_ALLOW_OWNER_REGISTRATION?.trim() === "true")
     names.push("CODIQ_ALLOW_OWNER_REGISTRATION");
   // Marketplace M13a: the test payment providers approve whatever the shopper clicks.

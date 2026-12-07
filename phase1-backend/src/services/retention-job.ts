@@ -104,11 +104,11 @@ const SWEEPS: readonly Sweep[] = [
   },
   ...SESSION_TABLES.map(sessionSweep),
   {
-    table: "shopper_otp_challenges",
-    retentionDays: RETENTION_DAYS.shopperOtpChallenges,
+    table: "shopper_email_confirmations",
+    retentionDays: RETENTION_DAYS.shopperEmailConfirmations,
     deleteBatch: (cutoff, limit) => prisma.$executeRaw`
-      DELETE FROM shopper_otp_challenges WHERE id IN (
-        SELECT id FROM shopper_otp_challenges WHERE created_at <= ${cutoff} LIMIT ${limit}
+      DELETE FROM shopper_email_confirmations WHERE id IN (
+        SELECT id FROM shopper_email_confirmations WHERE created_at <= ${cutoff} LIMIT ${limit}
       )`,
   },
   {

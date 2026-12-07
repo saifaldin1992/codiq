@@ -246,6 +246,7 @@
     "market:home": "tsx phase1-backend/tests/market-home.integration.mjs",
     "market:home:browser": "pnpm build && node --import tsx phase1-backend/tests/market-home.browser-acceptance.mjs",
     "market:account": "tsx phase1-backend/tests/market-account.integration.mjs",
+    "market:password": "tsx phase1-backend/tests/market-password.integration.mjs",
     "market:account:browser": "pnpm build && node --import tsx phase1-backend/tests/market-account.browser-acceptance.mjs",
     "market:cart": "tsx phase1-backend/tests/market-cart.integration.mjs",
     "market:cart:browser": "pnpm build && node --import tsx phase1-backend/tests/market-cart.browser-acceptance.mjs",

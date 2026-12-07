@@ -1,11 +1,11 @@
 /**
- * The market shopper's account: sign-in by phone, the profile, the picture and
+ * The market shopper's account (sign-in itself is password-auth.ts): the profile, the picture and
  * the delivery addresses. Every read and write is scoped to the signed-in
  * shopper — an address id of someone else answers 404, the same as no address.
  */
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { createTypedSession, normalizeIraqiMobile } from "../../auth/identity.js";
+import { normalizeEmail, normalizeIraqiMobile } from "../../auth/identity.js";
 import { governorateLabel, toGovernorateKey } from "../../services/governorates.js";
 import {
   deleteMarketImageObjects,
@@ -14,7 +14,7 @@ import {
 } from "../../services/product-image-storage.service.js";
 import { marketCategoryExists } from "../market-catalog/categories.service.js";
 import { listedStoreTenant } from "../market-stores/directory.service.js";
-import { consumeOtp, issueOtp } from "./otp.service.js";
+import { sendEmailConfirmation } from "./password-auth.js";
 import type { AddressInput, ProfileInput } from "./schema.js";
 
 const MAX_ADDRESSES = 20;
@@ -36,6 +36,7 @@ type ShopperRow = {
   phoneNormalized: string;
   fullName: string | null;
   email: string | null;
+  emailVerifiedAt: Date | null;
   gender: string | null;
   interests: number[];
   avatarObjectKey: string | null;
@@ -50,6 +51,8 @@ export function shopperView(row: ShopperRow) {
     phone: row.phoneNormalized,
     fullName: row.fullName,
     email: row.email,
+    // False until the link in the mail is opened; buying waits for it.
+    emailVerified: row.emailVerifiedAt !== null,
     gender: row.gender,
     interests: row.interests,
     avatarUrl: row.avatarObjectKey
@@ -59,30 +62,6 @@ export function shopperView(row: ShopperRow) {
   };
 }
 
-// ── sign-in ──────────────────────────────────────────────────────────────────
-
-export async function requestLoginCode(rawPhone: string, ip: string) {
-  const phone = phoneOrThrow(rawPhone);
-  // Same answer whether or not an account exists: the code creates one on first use.
-  return issueOtp({ phone, purpose: "login", shopperId: null, ip });
-}
-
-export async function verifyLoginCode(challengeId: string, code: string) {
-  const phone = await consumeOtp({ challengeId, code, purpose: "login", shopperId: null });
-  const existing = await prisma.shopper.findUnique({ where: { phoneNormalized: phone } });
-  if (existing && !existing.isActive)
-    throw new HttpError(403, "SHOPPER_DISABLED", "هذا الحساب موقوف. تواصل مع الدعم.");
-  const shopper = existing
-    ? await prisma.shopper.update({ where: { id: existing.id }, data: { lastLoginAt: new Date() } })
-    : await prisma.shopper.upsert({
-        where: { phoneNormalized: phone },
-        update: { lastLoginAt: new Date() },
-        create: { phoneNormalized: phone, lastLoginAt: new Date() },
-      });
-  const token = await createTypedSession("shopper", shopper.id);
-  return { token, shopper: shopperView(shopper), isNew: !existing };
-}
-
 // ── profile ──────────────────────────────────────────────────────────────────
 
 export async function updateProfile(shopperId: string, input: ProfileInput) {
@@ -90,14 +69,37 @@ export async function updateProfile(shopperId: string, input: ProfileInput) {
     if (!(await marketCategoryExists(id)))
       throw new HttpError(422, "UNKNOWN_MARKET_CATEGORY", "فئة اهتمام غير موجودة.");
   }
-  const row = await prisma.shopper.update({
+  const current = await prisma.shopper.findUniqueOrThrow({
     where: { id: shopperId },
-    data: {
-      fullName: input.fullName,
-      email: input.email?.toLowerCase() ?? null,
-      gender: input.gender,
-      interests: input.interests,
-    },
+    select: { email: true, passwordHash: true },
+  });
+  const email = input.email ? normalizeEmail(input.email) : null;
+  // The address is how a password account recovers: it cannot be removed, only replaced.
+  if (!email && current.passwordHash)
+    throw new HttpError(422, "SHOPPER_EMAIL_REQUIRED", "البريد الإلكترونيّ مطلوب لاستعادة حسابك.");
+  const changedEmail = email !== current.email;
+  if (changedEmail && email) {
+    const holder = await prisma.shopper.findFirst({
+      where: { email, id: { not: shopperId } },
+      select: { id: true },
+    });
+    if (holder)
+      throw new HttpError(409, "SHOPPER_EMAIL_TAKEN", "هذا البريد مسجّل لحساب آخر في السوق.");
+  }
+  const row = await prisma.$transaction(async (tx) => {
+    const updated = await tx.shopper.update({
+      where: { id: shopperId },
+      data: {
+        fullName: input.fullName,
+        email,
+        // A new address is unconfirmed until its own link is opened.
+        ...(changedEmail ? { emailVerifiedAt: null } : {}),
+        gender: input.gender,
+        interests: input.interests,
+      },
+    });
+    if (changedEmail && email) await sendEmailConfirmation(shopperId, tx);
+    return updated;
   });
   return { shopper: shopperView(row) };
 }
@@ -219,34 +221,6 @@ export async function listAddresses(shopperId: string) {
   return { addresses: rows.map(addressView) };
 }
 
-export async function requestAddressPhoneCode(shopperId: string, rawPhone: string, ip: string) {
-  const phone = phoneOrThrow(rawPhone);
-  return issueOtp({ phone, purpose: "address_phone", shopperId, ip });
-}
-
-/** The address's phone is proven: the shopper's own number, or a code sent to it and read back. */
-async function proveAddressPhone(
-  shopper: { id: string; phoneNormalized: string },
-  phone: string,
-  verification: AddressInput["phoneVerification"]
-) {
-  if (phone === shopper.phoneNormalized) return;
-  if (!verification)
-    throw new HttpError(
-      422,
-      "ADDRESS_PHONE_UNVERIFIED",
-      "أكّد رقم الهاتف برمز التحقق المرسل إليه."
-    );
-  const proven = await consumeOtp({
-    challengeId: verification.challengeId,
-    code: verification.code,
-    purpose: "address_phone",
-    shopperId: shopper.id,
-  });
-  if (proven !== phone)
-    throw new HttpError(422, "ADDRESS_PHONE_UNVERIFIED", "الرمز أُرسل إلى رقم آخر.");
-}
-
 async function addressData(input: AddressInput) {
   const governorateKey = toGovernorateKey(input.governorateKey);
   if (!governorateKey) throw new HttpError(422, "UNKNOWN_GOVERNORATE", "المحافظة غير معروفة.");
@@ -289,7 +263,7 @@ export async function createAddress(
   if (count >= MAX_ADDRESSES)
     throw new HttpError(422, "TOO_MANY_ADDRESSES", `لا يمكن حفظ أكثر من ${MAX_ADDRESSES} عنواناً.`);
   const data = await addressData(input);
-  await proveAddressPhone(shopper, data.phoneNormalized, input.phoneVerification);
+  // Owner's decision 2026-12-07: an address's phone is saved as typed, not proven.
   const makeDefault = count === 0 || input.isDefault === true;
   const row = await prisma.$transaction(async (tx) => {
     if (makeDefault)
@@ -298,7 +272,7 @@ export async function createAddress(
         data: { isDefault: false },
       });
     return tx.shopperAddress.create({
-      data: { ...data, shopperId: shopper.id, phoneVerifiedAt: new Date(), isDefault: makeDefault },
+      data: { ...data, shopperId: shopper.id, phoneVerifiedAt: null, isDefault: makeDefault },
       select: ADDRESS_SELECT,
     });
   });
@@ -312,13 +286,10 @@ export async function updateAddress(
 ) {
   const current = await prisma.shopperAddress.findFirst({
     where: { id: addressId, shopperId: shopper.id },
-    select: { phoneNormalized: true, phoneVerifiedAt: true },
+    select: { id: true },
   });
   if (!current) throw new HttpError(404, "ADDRESS_NOT_FOUND", "العنوان غير موجود.");
   const data = await addressData(input);
-  // A changed phone is proven again; an unchanged one keeps its proof.
-  const changedPhone = data.phoneNormalized !== current.phoneNormalized;
-  if (changedPhone) await proveAddressPhone(shopper, data.phoneNormalized, input.phoneVerification);
   const row = await prisma.$transaction(async (tx) => {
     if (input.isDefault === true)
       await tx.shopperAddress.updateMany({
@@ -329,7 +300,6 @@ export async function updateAddress(
       where: { id: addressId },
       data: {
         ...data,
-        ...(changedPhone ? { phoneVerifiedAt: new Date() } : {}),
         ...(input.isDefault === true ? { isDefault: true } : {}),
       },
       select: ADDRESS_SELECT,

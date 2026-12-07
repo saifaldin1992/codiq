@@ -15,7 +15,7 @@
 import { z } from "zod";
 
 export const requestPasswordResetSchema = z.object({
-  kind: z.enum(["platform_owner", "platform_staff", "merchant", "staff"]),
+  kind: z.enum(["platform_owner", "platform_staff", "merchant", "staff", "shopper"]),
   email: z.string().min(1),
 });
 

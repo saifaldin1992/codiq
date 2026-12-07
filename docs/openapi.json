@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 504 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 505 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -237,7 +237,6 @@
                   "ADDON_UNAVAILABLE",
                   "ADDRESS_BOOK_FULL",
                   "ADDRESS_NOT_FOUND",
-                  "ADDRESS_PHONE_UNVERIFIED",
                   "ADDRESS_REQUIRED",
                   "ALREADY_DECIDED",
                   "ALREADY_REVERSED",
@@ -332,6 +331,7 @@
                   "DUPLICATE_STORE_SLUG",
                   "DUPLICATE_UPGRADE_REQUEST",
                   "DUPLICATE_VARIANT_SKU",
+                  "EMAIL_CONFIRM_LINK_INVALID",
                   "EMAIL_RESERVED_FOR_MERCHANT",
                   "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
                   "EMAIL_TAKEN",
@@ -465,6 +465,7 @@
                   "INVALID_SERVICE_STATE",
                   "INVALID_SESSION",
                   "INVALID_SETTING_VALUE",
+                  "INVALID_SHOPPER_CREDENTIALS",
                   "INVALID_STAFF_CREDENTIALS",
                   "INVALID_STAFF_ROLE",
                   "INVALID_STORE_IDENTIFIER",
@@ -522,12 +523,6 @@
                   "ORDER_TOTAL_TOO_LARGE",
                   "ORDER_TRANSITION_FAILED",
                   "ORDER_VERSION_CONFLICT",
-                  "OTP_DELIVERY_FAILED",
-                  "OTP_EXHAUSTED",
-                  "OTP_EXPIRED",
-                  "OTP_INVALID",
-                  "OTP_PROVIDER_NOT_CONFIGURED",
-                  "OTP_TOO_SOON",
                   "OVERRIDE_NOT_FOUND",
                   "OVERRIDE_TARGET_REQUIRED",
                   "OWNER_ONLY_FIELD",
@@ -535,6 +530,7 @@
                   "PARTNER_BODY_INVALID",
                   "PARTNER_NOT_LINKED",
                   "PARTNER_OFF",
+                  "PARTNER_PHONE_HAS_PASSWORD_ACCOUNT",
                   "PARTNER_PHONE_INVALID",
                   "PARTNER_PHONE_MISMATCH",
                   "PARTNER_SIGNATURE_INVALID",
@@ -615,7 +611,11 @@
                   "SETTLEMENT_PERIOD_GAP",
                   "SETTLEMENT_PERIOD_OVERLAP",
                   "SHOPPER_DISABLED",
+                  "SHOPPER_EMAIL_REQUIRED",
+                  "SHOPPER_EMAIL_TAKEN",
+                  "SHOPPER_EMAIL_UNCONFIRMED",
                   "SHOPPER_NOT_FOUND",
+                  "SHOPPER_PHONE_TAKEN",
                   "SHOPPER_SESSION_REQUIRED",
                   "SKU_TAKEN_BY_ACTIVE_PRODUCT",
                   "SLOT_NOT_FOUND",
@@ -1495,19 +1495,6 @@
           }
         }
       },
-      "modules.market-account.schema.addressPhoneCodeSchema": {
-        "type": "object",
-        "properties": {
-          "phone": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 20
-          }
-        },
-        "required": [
-          "phone"
-        ]
-      },
       "modules.market-account.schema.addressSchema": {
         "type": "object",
         "properties": {
@@ -1579,31 +1566,6 @@
           },
           "isDefault": {
             "type": "boolean"
-          },
-          "phoneVerification": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "challengeId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  }
-                },
-                "required": [
-                  "challengeId",
-                  "code"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "required": [
@@ -1616,6 +1578,38 @@
           "addressLine",
           "latitude",
           "longitude"
+        ]
+      },
+      "modules.market-account.schema.confirmEmailSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "modules.market-account.schema.loginSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 20
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "password"
         ]
       },
       "modules.market-account.schema.profileSchema": {
@@ -1677,35 +1671,36 @@
           "interests"
         ]
       },
-      "modules.market-account.schema.requestCodeSchema": {
+      "modules.market-account.schema.registerSchema": {
         "type": "object",
         "properties": {
           "phone": {
             "type": "string",
             "minLength": 8,
             "maxLength": 20
-          }
-        },
-        "required": [
-          "phone"
-        ]
-      },
-      "modules.market-account.schema.verifyCodeSchema": {
-        "type": "object",
-        "properties": {
-          "challengeId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "code": {
+          "fullName": {
             "type": "string",
-            "pattern": "^\\d{6}$"
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "required": [
-          "challengeId",
-          "code"
+          "phone",
+          "fullName",
+          "email",
+          "password"
         ]
       },
       "modules.market-campaigns.schema.campaignDaysSchema": {
@@ -4699,7 +4694,8 @@
               "platform_owner",
               "platform_staff",
               "merchant",
-              "staff"
+              "staff",
+              "shopper"
             ]
           },
           "email": {
@@ -7038,7 +7034,7 @@
             ]
           },
           "422": {
-            "description": "`ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
+            "description": "`ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -7047,7 +7043,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "ADDRESS_PHONE_UNVERIFIED",
               "ALT_PHONE_SAME",
               "DISTRICT_NOT_IN_GOVERNORATE",
               "INVALID_INCIDENT",
@@ -13872,7 +13867,7 @@
             ]
           },
           "422": {
-            "description": "`ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
+            "description": "`ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -13881,7 +13876,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "ADDRESS_PHONE_UNVERIFIED",
               "ALT_PHONE_SAME",
               "DISTRICT_NOT_IN_GOVERNORATE",
               "INVALID_INCIDENT",
@@ -15412,7 +15406,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `SHOPPER_EMAIL_UNCONFIRMED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15423,6 +15417,7 @@
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
+              "SHOPPER_EMAIL_UNCONFIRMED",
               "STORE_BOUNDARY_DENIED"
             ]
           },
@@ -16923,7 +16918,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY`",
+            "description": "`INVALID_EMAIL` · `INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -16932,6 +16927,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_EMAIL",
               "INVALID_JSON_BODY"
             ]
           },
@@ -16964,6 +16960,19 @@
               "IDENTITY_BOUNDARY_DENIED"
             ]
           },
+          "409": {
+            "description": "`SHOPPER_EMAIL_TAKEN`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SHOPPER_EMAIL_TAKEN"
+            ]
+          },
           "413": {
             "description": "`REQUEST_BODY_TOO_LARGE`",
             "content": {
@@ -16978,7 +16987,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `UNKNOWN_MARKET_CATEGORY` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `SHOPPER_EMAIL_REQUIRED` · `UNKNOWN_MARKET_CATEGORY` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -16988,6 +16997,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "SHOPPER_EMAIL_REQUIRED",
               "UNKNOWN_MARKET_CATEGORY",
               "VALIDATION_FAILED"
             ]
@@ -17189,7 +17199,7 @@
             ]
           },
           "422": {
-            "description": "`ADDRESS_BOOK_FULL` · `ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
+            "description": "`ADDRESS_BOOK_FULL` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -17199,7 +17209,6 @@
             },
             "x-codiq-error-codes": [
               "ADDRESS_BOOK_FULL",
-              "ADDRESS_PHONE_UNVERIFIED",
               "ALT_PHONE_SAME",
               "DISTRICT_NOT_IN_GOVERNORATE",
               "INVALID_INCIDENT",
@@ -45113,7 +45122,7 @@
             ]
           },
           "422": {
-            "description": "`ADDRESS_BOOK_FULL` · `ADDRESS_PHONE_UNVERIFIED` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
+            "description": "`ADDRESS_BOOK_FULL` · `ALT_PHONE_SAME` · `DISTRICT_NOT_IN_GOVERNORATE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `TOO_MANY_ADDRESSES` · `UNKNOWN_GOVERNORATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -45123,7 +45132,6 @@
             },
             "x-codiq-error-codes": [
               "ADDRESS_BOOK_FULL",
-              "ADDRESS_PHONE_UNVERIFIED",
               "ALT_PHONE_SAME",
               "DISTRICT_NOT_IN_GOVERNORATE",
               "INVALID_INCIDENT",
@@ -51293,13 +51301,13 @@
         }
       }
     },
-    "/market/auth/code": {
+    "/market/auth/confirm-email": {
       "post": {
-        "operationId": "postMarketAuthCode",
+        "operationId": "postMarketAuthConfirmEmail",
         "tags": [
           "market-account"
         ],
-        "summary": "POST /market/auth/code",
+        "summary": "POST /market/auth/confirm-email",
         "description": "**الباب**: مفتوح بلا جلسة.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
         "parameters": [],
         "responses": {
@@ -51315,7 +51323,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY`",
+            "description": "`EMAIL_CONFIRM_LINK_INVALID` · `INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51324,6 +51332,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "EMAIL_CONFIRM_LINK_INVALID",
               "INVALID_JSON_BODY"
             ]
           },
@@ -51354,7 +51363,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_PHONE` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51364,12 +51373,11 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
-              "INVALID_PHONE",
               "VALIDATION_FAILED"
             ]
           },
           "429": {
-            "description": "`OTP_TOO_SOON` · `RATE_LIMITED`",
+            "description": "`RATE_LIMITED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51378,38 +51386,11 @@
               }
             },
             "x-codiq-error-codes": [
-              "OTP_TOO_SOON",
               "RATE_LIMITED"
             ]
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
-          },
-          "502": {
-            "description": "`OTP_DELIVERY_FAILED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "OTP_DELIVERY_FAILED"
-            ]
-          },
-          "503": {
-            "description": "`OTP_PROVIDER_NOT_CONFIGURED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "OTP_PROVIDER_NOT_CONFIGURED"
-            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -51426,7 +51407,124 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/modules.market-account.schema.requestCodeSchema"
+                "$ref": "#/components/schemas/modules.market-account.schema.confirmEmailSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/auth/login": {
+      "post": {
+        "operationId": "postMarketAuthLogin",
+        "tags": [
+          "market-account"
+        ],
+        "summary": "POST /market/auth/login",
+        "description": "**الباب**: مفتوح بلا جلسة.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "shopper": {},
+                    "accessToken": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `SHOPPER_DISABLED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "SHOPPER_DISABLED"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `INVALID_MERCHANT_PHONE` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "INVALID_MERCHANT_PHONE",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "429": {
+            "description": "`RATE_LIMITED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RATE_LIMITED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "public"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/market-account/routes.ts",
+        "x-codiq-rate-limited": true,
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.market-account.schema.loginSchema"
               }
             }
           }
@@ -51525,17 +51623,17 @@
         ]
       }
     },
-    "/market/auth/verify": {
+    "/market/auth/register": {
       "post": {
-        "operationId": "postMarketAuthVerify",
+        "operationId": "postMarketAuthRegister",
         "tags": [
           "market-account"
         ],
-        "summary": "POST /market/auth/verify",
-        "description": "**الباب**: مفتوح بلا جلسة.",
+        "summary": "POST /market/auth/register",
+        "description": "**الباب**: مفتوح بلا جلسة.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
         "parameters": [],
         "responses": {
-          "200": {
+          "201": {
             "description": "استجابة ناجحة.",
             "content": {
               "application/json": {
@@ -51543,7 +51641,7 @@
                   "type": "object",
                   "properties": {
                     "shopper": {},
-                    "isNew": {},
+                    "confirmation": {},
                     "accessToken": {}
                   }
                 }
@@ -51551,7 +51649,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY`",
+            "description": "`INVALID_EMAIL` · `INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51560,11 +51658,12 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_EMAIL",
               "INVALID_JSON_BODY"
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `SHOPPER_DISABLED`",
+            "description": "`CSRF_ORIGIN_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51573,8 +51672,21 @@
               }
             },
             "x-codiq-error-codes": [
-              "CSRF_ORIGIN_DENIED",
-              "SHOPPER_DISABLED"
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "409": {
+            "description": "`SHOPPER_EMAIL_TAKEN` · `SHOPPER_PHONE_TAKEN`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SHOPPER_EMAIL_TAKEN",
+              "SHOPPER_PHONE_TAKEN"
             ]
           },
           "413": {
@@ -51591,7 +51703,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `OTP_EXPIRED` · `OTP_INVALID` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `INVALID_PHONE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51601,13 +51713,12 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
-              "OTP_EXPIRED",
-              "OTP_INVALID",
+              "INVALID_PHONE",
               "VALIDATION_FAILED"
             ]
           },
           "429": {
-            "description": "`OTP_EXHAUSTED`",
+            "description": "`RATE_LIMITED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51616,7 +51727,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "OTP_EXHAUSTED"
+              "RATE_LIMITED"
             ]
           },
           "500": {
@@ -51630,13 +51741,14 @@
           "public"
         ],
         "x-codiq-source": "phase1-backend/src/modules/market-account/routes.ts",
+        "x-codiq-rate-limited": true,
         "security": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/modules.market-account.schema.verifyCodeSchema"
+                "$ref": "#/components/schemas/modules.market-account.schema.registerSchema"
               }
             }
           }
@@ -53048,13 +53160,13 @@
         ]
       }
     },
-    "/market/me/addresses/phone-code": {
+    "/market/me/confirm-email/resend": {
       "post": {
-        "operationId": "postMarketMeAddressesPhoneCode",
+        "operationId": "postMarketMeConfirmEmailResend",
         "tags": [
           "market-account"
         ],
-        "summary": "POST /market/me/addresses/phone-code",
+        "summary": "POST /market/me/confirm-email/resend",
         "description": "**الباب**: shopper.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
         "parameters": [],
         "responses": {
@@ -53070,17 +53182,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_JSON_BODY"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`INVALID_SESSION` · `MISSING_SESSION` · `SHOPPER_SESSION_REQUIRED`",
@@ -53112,7 +53214,10 @@
             ]
           },
           "413": {
-            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -53121,26 +53226,11 @@
               }
             },
             "x-codiq-error-codes": [
-              "REQUEST_BODY_TOO_LARGE"
-            ]
-          },
-          "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_PHONE` · `VALIDATION_FAILED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationFailed"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_INCIDENT",
-              "INVALID_PHONE",
-              "VALIDATION_FAILED"
+              "INVALID_INCIDENT"
             ]
           },
           "429": {
-            "description": "`OTP_TOO_SOON` · `RATE_LIMITED`",
+            "description": "`RATE_LIMITED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -53149,38 +53239,11 @@
               }
             },
             "x-codiq-error-codes": [
-              "OTP_TOO_SOON",
               "RATE_LIMITED"
             ]
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
-          },
-          "502": {
-            "description": "`OTP_DELIVERY_FAILED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "OTP_DELIVERY_FAILED"
-            ]
-          },
-          "503": {
-            "description": "`OTP_PROVIDER_NOT_CONFIGURED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "OTP_PROVIDER_NOT_CONFIGURED"
-            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -53198,17 +53261,7 @@
           {
             "bearerSession": []
           }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/modules.market-account.schema.addressPhoneCodeSchema"
-              }
-            }
-          }
-        }
+        ]
       }
     },
     "/market/orders/{orderId}/cancel": {
@@ -53448,7 +53501,7 @@
             ]
           },
           "409": {
-            "description": "`PARTNER_ALREADY_LINKED` · `PARTNER_PHONE_MISMATCH`",
+            "description": "`PARTNER_ALREADY_LINKED` · `PARTNER_PHONE_HAS_PASSWORD_ACCOUNT` · `PARTNER_PHONE_MISMATCH`",
             "content": {
               "application/json": {
                 "schema": {
@@ -53458,6 +53511,7 @@
             },
             "x-codiq-error-codes": [
               "PARTNER_ALREADY_LINKED",
+              "PARTNER_PHONE_HAS_PASSWORD_ACCOUNT",
               "PARTNER_PHONE_MISMATCH"
             ]
           },
@@ -71555,15 +71609,6 @@
         "العنوان غير موجود."
       ]
     },
-    "ADDRESS_PHONE_UNVERIFIED": {
-      "statuses": [
-        422
-      ],
-      "messages": [
-        "أكّد رقم الهاتف برمز التحقق المرسل إليه.",
-        "الرمز أُرسل إلى رقم آخر."
-      ]
-    },
     "ADDRESS_REQUIRED": {
       "statuses": [
         422
@@ -72297,6 +72342,14 @@
       "messages": [
         "A variant with this SKU already exists in this store.",
         "يوجد خيار بهذا الرمز (SKU) في المتجر."
+      ]
+    },
+    "EMAIL_CONFIRM_LINK_INVALID": {
+      "statuses": [
+        400
+      ],
+      "messages": [
+        "رابط التأكيد غير صالح أو انتهى — اطلب رابطاً جديداً من صفحة حسابك."
       ]
     },
     "EMAIL_RESERVED_FOR_MERCHANT": {
@@ -73428,6 +73481,14 @@
       ],
       "messages": []
     },
+    "INVALID_SHOPPER_CREDENTIALS": {
+      "statuses": [
+        401
+      ],
+      "messages": [
+        "رقم الهاتف أو كلمة المرور غير صحيحة."
+      ]
+    },
     "INVALID_STAFF_CREDENTIALS": {
       "statuses": [
         401
@@ -73890,53 +73951,6 @@
         "تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
       ]
     },
-    "OTP_DELIVERY_FAILED": {
-      "statuses": [
-        502
-      ],
-      "messages": [
-        "تعذّر إرسال رمز التحقق، حاول مرة أخرى."
-      ]
-    },
-    "OTP_EXHAUSTED": {
-      "statuses": [
-        429
-      ],
-      "messages": [
-        "انتهت محاولات هذا الرمز. اطلب رمزاً جديداً."
-      ]
-    },
-    "OTP_EXPIRED": {
-      "statuses": [
-        422
-      ],
-      "messages": [
-        "انتهت صلاحية الرمز. اطلب رمزاً جديداً."
-      ]
-    },
-    "OTP_INVALID": {
-      "statuses": [
-        422
-      ],
-      "messages": [
-        "استُخدم هذا الرمز من قبل.",
-        "رمز التحقق غير صحيح."
-      ]
-    },
-    "OTP_PROVIDER_NOT_CONFIGURED": {
-      "statuses": [
-        503
-      ],
-      "messages": [
-        "إرسال رمز التحقق غير مفعّل بعد. حاول لاحقاً."
-      ]
-    },
-    "OTP_TOO_SOON": {
-      "statuses": [
-        429
-      ],
-      "messages": []
-    },
     "OVERRIDE_NOT_FOUND": {
       "statuses": [
         404
@@ -73995,6 +74009,14 @@
         "التطبيق الشريك غير مربوط."
       ]
     },
+    "PARTNER_PHONE_HAS_PASSWORD_ACCOUNT": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "هذا الرقم مسجّل في السوق بكلمة مرور — ادخل بها، أو تواصل مع الدعم إن لم تسجّله أنت."
+      ]
+    },
     "PARTNER_PHONE_INVALID": {
       "statuses": [
         422
@@ -74008,7 +74030,7 @@
         409
       ],
       "messages": [
-        "رقم هاتفك في التطبيق تغيّر — ادخل السوق برمز يصل إلى رقمك ثمّ اربط الحساب من جديد."
+        "رقم هاتفك في التطبيق تغيّر — ادخل السوق برقمك وكلمة المرور، أو تواصل مع الدعم."
       ]
     },
     "PARTNER_SIGNATURE_INVALID": {
@@ -74675,12 +74697,45 @@
         "هذا الحساب موقوف. تواصل مع الدعم."
       ]
     },
+    "SHOPPER_EMAIL_REQUIRED": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "البريد الإلكترونيّ مطلوب لاستعادة حسابك."
+      ]
+    },
+    "SHOPPER_EMAIL_TAKEN": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "هذا البريد مسجّل لحساب آخر في السوق."
+      ]
+    },
+    "SHOPPER_EMAIL_UNCONFIRMED": {
+      "statuses": [
+        403
+      ],
+      "messages": [
+        "أكّد بريدك الإلكترونيّ أوّلاً — افتح الرابط الذي أرسلناه إليك، أو اطلب رابطاً جديداً من صفحة حسابك."
+      ]
+    },
     "SHOPPER_NOT_FOUND": {
       "statuses": [
         404
       ],
       "messages": [
         "لا يوجد متسوّق بهذا الرقم."
+      ]
+    },
+    "SHOPPER_PHONE_TAKEN": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "هذا الرقم أو البريد مسجّل في السوق.",
+        "هذا الرقم مسجّل في السوق — سجّل الدخول، أو استعد كلمة المرور من «نسيت كلمة المرور»."
       ]
     },
     "SHOPPER_SESSION_REQUIRED": {
@@ -75218,8 +75273,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 503,
-    "operations": 504,
+    "routesInRoutingTable": 504,
+    "operations": 505,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

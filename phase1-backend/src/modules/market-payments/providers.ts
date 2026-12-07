@@ -123,8 +123,7 @@ const fakeCard: CardGateway = {
 };
 
 /**
- * The code a test lender «sends»: derived from the plan, logged like the market's OTP in
- * development.
+ * The code a test lender «sends»: derived from the plan, written to the log in development.
  */
 function fakeCode(planRef: string) {
   const digest = createHmac("sha256", secret()).update(`code:${planRef}`).digest();

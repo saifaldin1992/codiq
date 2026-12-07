@@ -32,10 +32,10 @@ export const RETENTION_DAYS = {
    */
   storefrontRateLimits: 7,
   /**
-   * Marketplace M4: one-time sign-in codes, counted from `created_at`. A code lives five minutes; a
-   * week keeps the rate-limit history readable.
+   * Market email-confirmation links, counted from `created_at`. A link lives 48 hours; a month
+   * keeps «why did my link not work» answerable.
    */
-  shopperOtpChallenges: 7,
+  shopperEmailConfirmations: 30,
   /**
    * Revoked or expired rows in ALL SIX session tables, counted from whichever of `revoked_at` /
    * `expires_at` came due.

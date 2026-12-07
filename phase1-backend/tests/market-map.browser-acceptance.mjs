@@ -8,6 +8,7 @@
  *   start, a tap on the map, then a saved address as the end; the stores near
  *   the line come back in order, a wider corridor takes in the one further off.
  */
+import { signInThroughUi } from "./helpers/market-shopper.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chromium, devices } from "playwright";
@@ -25,7 +26,6 @@ process.env.DATABASE_URL = dbUrl;
 process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 
-const codes = [];
 const web = spawn("node", ["dist/index.js"], {
   cwd: process.cwd(),
   env: {
@@ -37,28 +37,12 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_POSTGRES_URL: dbUrl,
     CODIQ_PUBLIC_BASE_URL: base,
     CODIQ_NOTIFICATIONS_WORKER: "off",
-    CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
-web.stdout.on("data", (chunk) => {
-  for (const line of String(chunk).split("\n")) {
-    if (!line.includes("otp.code_logged_not_sent")) continue;
-    try {
-      codes.push(JSON.parse(line).ctx.code);
-    } catch {
-      /* not JSON */
-    }
-  }
-});
-async function nextCode() {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (codes.length) return codes.pop();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error("no code logged");
-}
+// Read and dropped: a pipe nobody drains fills, and the server would stall on its own logging.
+web.stdout.resume();
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     try {
@@ -77,7 +61,9 @@ const storeIds = [];
 const summary = {};
 try {
   await waitFor(`${base}/api/health`);
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_otp" } } });
+  await prisma.storefrontRateLimit.deleteMany({
+    where: { scope: { startsWith: "market_register" } },
+  });
   const registered = await registerMerchantDirect({
     ownerName: "تاجر",
     businessName: "متجر",
@@ -148,9 +134,7 @@ try {
 
   // ── «على طريقك» ─────────────────────────────────────────────────────────────
   await page.goto(`${base}/market/account`);
-  await page.getByTestId("market-sign-in-phone").fill(phone);
-  await page.getByTestId("market-sign-in-send").click();
-  await page.getByTestId("market-sign-in-code").fill(await nextCode());
+  await signInThroughUi(page, prisma, phone);
   await page.getByTestId("market-account-name").waitFor();
   const shopper = await prisma.shopper.findUniqueOrThrow({
     where: { phoneNormalized: `+964${phone.slice(1)}` },

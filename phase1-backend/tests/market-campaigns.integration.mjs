@@ -28,16 +28,11 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
-await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_otp" } } });
-
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
+await prisma.storefrontRateLimit.deleteMany({
+  where: { scope: { startsWith: "market_register" } },
 });
+
 const testId = `m8${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-7);
 const server = createApp().listen(0);
@@ -364,11 +359,7 @@ try {
   );
   const phone = `+96477${digits}4`.slice(0, 14);
   const shopper = client();
-  const asked = await shopper.request("/market/auth/code", { method: "POST", body: { phone } });
-  await shopper.request("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
+  await registerTestShopper(shopper.request, prisma, phone);
   const district = await prisma.district.findFirstOrThrow({
     where: { governorateKey: "Baghdad", nameAr: "الكاظمية" },
   });
@@ -567,7 +558,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-campaigns", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.marketCampaign
     .deleteMany({ where: { id: { in: created.campaigns } } })
     .catch(() => undefined);

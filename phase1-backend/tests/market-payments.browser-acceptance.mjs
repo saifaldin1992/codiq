@@ -8,6 +8,7 @@
  *   the order page shows the plan and that delivery is paid in cash. The
  *   owner's «المدفوعات الإلكترونيّة» lists both and says test mode is on.
  */
+import { signInThroughUi } from "./helpers/market-shopper.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chromium, devices } from "playwright";
@@ -25,7 +26,6 @@ process.env.DATABASE_URL = dbUrl;
 process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 
-const codes = [];
 const lenderCodes = [];
 const web = spawn("node", ["dist/index.js"], {
   cwd: process.cwd(),
@@ -37,7 +37,6 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_POSTGRES_URL: dbUrl,
     CODIQ_PUBLIC_BASE_URL: base,
     CODIQ_NOTIFICATIONS_WORKER: "off",
-    CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
     CODIQ_PAYMENTS_PROVIDER: "fake",
     CODIQ_PAYMENTS_WEBHOOK_SECRET: "browser-test-webhook-secret-of-32-chars-or-more",
@@ -47,7 +46,6 @@ const web = spawn("node", ["dist/index.js"], {
 web.stdout.on("data", (chunk) => {
   for (const line of String(chunk).split("\n")) {
     try {
-      if (line.includes("otp.code_logged_not_sent")) codes.push(JSON.parse(line).ctx.code);
       if (line.includes("payments.fake_code_logged")) lenderCodes.push(JSON.parse(line).ctx.code);
     } catch {
       /* not JSON */
@@ -81,7 +79,10 @@ try {
   await waitFor(`${base}/api/health`);
   await prisma.storefrontRateLimit.deleteMany({
     where: {
-      OR: [{ scope: { startsWith: "market_otp" } }, { scope: { startsWith: "market_instalment" } }],
+      OR: [
+        { scope: { startsWith: "market_register" } },
+        { scope: { startsWith: "market_instalment" } },
+      ],
     },
   });
   const ownerEmail = `${runId}.owner@codiq.test`;
@@ -136,9 +137,7 @@ try {
   const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(`${base}/market/account`);
-  await page.getByTestId("market-sign-in-phone").fill(phone);
-  await page.getByTestId("market-sign-in-send").click();
-  await page.getByTestId("market-sign-in-code").fill(await waitForCode(codes));
+  await signInThroughUi(page, prisma, phone);
   await page.getByTestId("market-account-name").waitFor();
   const shopper = await prisma.shopper.findUniqueOrThrow({
     where: { phoneNormalized: `+964${phone.slice(1)}` },

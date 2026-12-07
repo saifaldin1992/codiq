@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 297,
+  "longLines": 296,
   "oversizeFiles": 99,
-  "longFunctions": 432
+  "longFunctions": 431
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -172,11 +172,6 @@
    "longFunctions": 1
   },
   "phase1-backend/src/logging/redact.ts": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 0
-  },
-  "phase1-backend/src/modules/market-account/otp.service.ts": {
    "longLines": 1,
    "oversize": 0,
    "longFunctions": 0
@@ -1303,8 +1298,8 @@
   },
   "client/src/market/pages/MarketAccountPages.tsx": {
    "longLines": 1,
-   "oversize": 760,
-   "longFunctions": 5
+   "oversize": 565,
+   "longFunctions": 4
   },
   "client/src/market/pages/MarketCampaignPage.tsx": {
    "longLines": 0,
@@ -1323,7 +1318,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 3,
-   "oversize": 224,
+   "oversize": 216,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

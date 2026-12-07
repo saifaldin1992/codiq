@@ -52,6 +52,7 @@ import {
   MarketAddressesPage,
   MarketAddressFormPage,
 } from "./pages/MarketAccountPages";
+import { MarketConfirmEmailPage } from "./pages/MarketSignInPages";
 import { MarketCategoriesPage } from "./pages/MarketCategoriesPage";
 import { MarketCategoryPage } from "./pages/MarketCategoryPage";
 import { MarketSearchPage } from "./pages/MarketSearchPage";
@@ -109,6 +110,7 @@ export default function MarketApp() {
         <Route path="/tickets" component={MarketTicketsPage} />
         <Route path="/tickets/new" component={MarketNewTicketPage} />
         <Route path="/tickets/:id" component={MarketTicketPage} />
+        <Route path="/confirm-email" component={MarketConfirmEmailPage} />
         <Route path="/account" component={MarketAccountPage} />
         <Route path="/account/info" component={MarketAccountInfoPage} />
         <Route path="/account/addresses" component={MarketAddressesPage} />

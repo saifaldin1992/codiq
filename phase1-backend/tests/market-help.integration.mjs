@@ -22,17 +22,10 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { submitFeedback } = await import("../src/modules/market-help/help.service.ts");
 
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
-});
 const testId = `m7${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-7);
 const server = createApp().listen(0);
@@ -68,14 +61,8 @@ function client(bearer) {
 }
 async function signIn(phone) {
   const shopper = client();
-  const asked = await shopper.request("/market/auth/code", { method: "POST", body: { phone } });
-  assert.equal(asked.status, 200, JSON.stringify(asked.payload));
-  const verified = await shopper.request("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
-  assert.equal(verified.status, 200, JSON.stringify(verified.payload));
-  return { shopper, id: verified.payload.shopper.id };
+  const verified = await registerTestShopper(shopper.request, prisma, phone);
+  return { shopper, id: verified.shopper.id };
 }
 
 const created = { stores: [], sections: [] };
@@ -607,7 +594,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-help", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.helpArticle
     .deleteMany({ where: { sectionId: { in: created.sections } } })
     .catch(() => undefined);

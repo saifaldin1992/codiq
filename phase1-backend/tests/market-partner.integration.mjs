@@ -22,22 +22,15 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { domainEvents } = await import("../src/events/domain-events.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
-    OR: [{ scope: { startsWith: "market_otp" } }, { scope: { startsWith: "market_partner" } }],
+    OR: [{ scope: { startsWith: "market_register" } }, { scope: { startsWith: "market_partner" } }],
   },
 });
 
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
-});
 const testId = `m13p${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-7);
 const server = createApp().listen(0);
@@ -185,8 +178,24 @@ try {
       )
     ).payload.error.code,
     "PARTNER_PHONE_MISMATCH",
-    "a changed phone needs his code again"
+    "a changed phone signs in again"
   );
+  // Owner's decision 2026-12-07: a market account made with a password was made by whoever typed
+  // the number. The partner does not attach to it — neither person gets the other's account.
+  const typedPhone = `+96476${digits}8`.slice(0, 14);
+  const typed = await registerTestShopper(client(), prisma, typedPhone);
+  const onto = await enter(
+    client(),
+    handoff({ partnerAccountId: `acct-${testId}-t`, phone: typedPhone })
+  );
+  assert.equal(onto.status, 409);
+  assert.equal(onto.payload.error.code, "PARTNER_PHONE_HAS_PASSWORD_ACCOUNT");
+  assert.equal(
+    await prisma.shopperPartnerLink.count({ where: { shopperId: typed.shopper.id } }),
+    0,
+    "nothing linked"
+  );
+  await prisma.shopper.delete({ where: { id: typed.shopper.id } });
   const me = (await shopper("/market/me/partner")).payload.partner;
   assert.equal(me.linked, true);
   assert.ok(new Date(me.lastSyncedAt) >= new Date(me.linkedAt), "«آخر مزامنة»");
@@ -436,14 +445,7 @@ try {
   );
   // an unlinked shopper gets no link
   const plain = client();
-  const asked = await plain("/market/auth/code", {
-    method: "POST",
-    body: { phone: `+96479${digits}3`.slice(0, 14) },
-  });
-  await plain("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
+  await registerTestShopper(plain, prisma, `+96479${digits}3`.slice(0, 14));
   assert.equal(
     (
       await plain(`/market/checkout/${store.slug}/partner-link`, {
@@ -491,7 +493,6 @@ try {
   console.log(JSON.stringify({ suite: "market-partner", ok: true, summary }, null, 2));
 } finally {
   delete process.env.CODIQ_PARTNER_APP_SECRET;
-  setOtpProviderForTests(null);
   await prisma.store
     .updateMany({
       where: { id: { in: storeIds } },

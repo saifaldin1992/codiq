@@ -18,6 +18,7 @@ import { ensureHandoverCode } from "../../market-orders/after-sales.service.js";
 import { repriceMarketLines } from "../cart.service.js";
 import { type ShopperRef, shopperAddress, customerForShopper } from "./customer.js";
 import { goodsToCover } from "./summary.js";
+import { assertShopperMayBuy } from "../../market-account/password-auth.js";
 
 export async function placeMarketOrder(
   shopper: ShopperRef,
@@ -35,6 +36,8 @@ export async function placeMarketOrder(
   idempotencyKey: unknown,
   options: { paidByPartner?: boolean } = {}
 ) {
+  // No order before the address is confirmed: the phone alone proves nothing now.
+  await assertShopperMayBuy(shopper.id);
   const store = await listedStoreTenant(storeSlug);
   // Marketplace M13a: an online method is the market's, not the store's.
   const marketPayment =

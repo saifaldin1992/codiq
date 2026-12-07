@@ -1,0 +1,76 @@
+/**
+ * A market shopper for tests, made the way a person makes one (owner's decision 2026-12-07):
+ * phone + password + email over HTTP. The confirmation link is short-circuited by writing
+ * `email_verified_at` directly, because the mail itself is proven in market-password.integration.
+ *
+ * `send(path, { method, body })` is the suite's own request function, so its cookie jar receives
+ * the session the sign-up sets. It answers `{ status, payload }`.
+ */
+export const SHOPPER_TEST_PASSWORD = "MarketShopper!2026Strong";
+
+export function shopperEmailFor(phone) {
+  return `shopper-${String(phone).replace(/\D/g, "")}-${Date.now().toString(36)}@codiq.test`;
+}
+
+export async function registerTestShopper(
+  send,
+  prisma,
+  phone,
+  { confirmed = true, fullName = "متسوّق تجريبي", email = shopperEmailFor(phone) } = {}
+) {
+  // Every suite signs up from 127.0.0.1: the per-address sign-up ceiling is the real one's, and a
+  // whole CI run is one address. Tests start each sign-up with that bucket empty.
+  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_register" } });
+  const made = await send("/market/auth/register", {
+    method: "POST",
+    body: { phone, fullName, email, password: SHOPPER_TEST_PASSWORD },
+  });
+  // The same phone again (a suite signing one person in twice): that is a sign-in.
+  if (made.status === 409 && made.payload?.error?.code === "SHOPPER_PHONE_TAKEN")
+    return { ...(await loginTestShopper(send, phone)), email: null };
+  if (made.status !== 201)
+    throw new Error(`shopper sign-up failed: ${made.status} ${JSON.stringify(made.payload)}`);
+  if (confirmed)
+    await prisma.shopper.update({
+      where: { id: made.payload.shopper.id },
+      data: { emailVerifiedAt: new Date() },
+    });
+  return { ...made.payload, email };
+}
+
+/** Sign an existing shopper in by phone + the test password. */
+export async function loginTestShopper(send, phone, password = SHOPPER_TEST_PASSWORD) {
+  const signed = await send("/market/auth/login", { method: "POST", body: { phone, password } });
+  if (signed.status !== 200)
+    throw new Error(`shopper sign-in failed: ${signed.status} ${JSON.stringify(signed.payload)}`);
+  return signed.payload;
+}
+
+/**
+ * Browser suites: the shopper exists (made directly, password and confirmed address), and the
+ * suite signs in through the real form — phone + password, as a person does.
+ */
+export async function seedTestShopper(prisma, phone, { confirmed = true } = {}) {
+  const { createPasswordHash, normalizeIraqiMobile } = await import("../../src/auth/identity.ts");
+  const phoneNormalized = normalizeIraqiMobile(phone);
+  const passwordHash = await createPasswordHash(SHOPPER_TEST_PASSWORD);
+  const emailVerifiedAt = confirmed ? new Date() : null;
+  return prisma.shopper.upsert({
+    where: { phoneNormalized },
+    update: { passwordHash, emailVerifiedAt },
+    create: {
+      phoneNormalized,
+      email: shopperEmailFor(phoneNormalized),
+      passwordHash,
+      emailVerifiedAt,
+    },
+  });
+}
+
+export async function signInThroughUi(page, prisma, phone, options) {
+  const shopper = await seedTestShopper(prisma, phone, options);
+  await page.getByTestId("market-sign-in-phone").fill(phone);
+  await page.getByTestId("market-sign-in-password").fill(SHOPPER_TEST_PASSWORD);
+  await page.getByTestId("market-sign-in-submit").click();
+  return shopper;
+}

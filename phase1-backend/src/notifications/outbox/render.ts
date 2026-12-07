@@ -124,6 +124,20 @@ export function renderMessage(row: {
         `\n\nإن لم تطلب هذا، فلا حاجة لأي إجراء — لم يتغير شيء في حسابك، والرابط ينتهي وحده.`,
     };
   }
+  // The market shopper confirms his address before his first purchase. Sealed
+  // for the same reason as the reset link: the table keeps only a hash.
+  if (row.eventType === "shopper.email_confirm") {
+    const hours = String(payload.expiresInHours ?? 48);
+    const link = openSecret("email-confirm-link", String(payload.confirmUrlSealed ?? ""));
+    return {
+      subject: "أكّد بريدك في سوق Codiq",
+      body:
+        `أنشأت حساباً في سوق Codiq بهذا البريد.` +
+        `\n\nافتح الرابط التالي لتأكيده، وبعدها تستطيع الشراء:\n${link}` +
+        `\n\nالرابط صالح لمدة ${hours} ساعة، ولمرة واحدة فقط.` +
+        `\n\nإن لم تنشئ هذا الحساب، فتجاهل الرسالة — لن يُستعمل بريدك.`,
+    };
+  }
   // ق-250: a maintenance window that touches this merchant (scheduled, ended, cancelled).
   if ((MAINTENANCE_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return maintenanceMessage(row.eventType, payload);

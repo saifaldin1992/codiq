@@ -53,20 +53,13 @@ await s3.send(new CreateBucketCommand({ Bucket: bucket }));
 
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
-    OR: [{ scope: { startsWith: "market_otp" } }, { scope: { startsWith: "market_reel" } }],
+    OR: [{ scope: { startsWith: "market_register" } }, { scope: { startsWith: "market_reel" } }],
   },
 });
 
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
-});
 const server = createApp().listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -322,14 +315,7 @@ try {
 
   // ── 5. counts ────────────────────────────────────────────────────────────
   const shopper = client();
-  const asked = await shopper.request("/market/auth/code", {
-    method: "POST",
-    body: { phone: `+96477${digits}4`.slice(0, 14) },
-  });
-  await shopper.request("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
+  await registerTestShopper(shopper.request, prisma, `+96477${digits}4`.slice(0, 14));
   assert.equal(
     (await shopper.request(`/market/reels/${reelId}/view`, { method: "POST" })).payload.counted,
     true
@@ -445,9 +431,8 @@ try {
   summary.takenDown = true;
 
   // ── 7. a reel is charged to the plan's storage, like the store's images ────
-  const { merchantUsage, activePlanForMerchant } = await import(
-    "../src/services/entitlement.service.ts"
-  );
+  const { merchantUsage, activePlanForMerchant } =
+    await import("../src/services/entitlement.service.ts");
   const { applyPlanTermsNow } = await import("./helpers/plan-terms.ts");
   const merchantB = B.store.merchantId;
   const usageBefore = (await merchantUsage(prisma, merchantB)).max_image_storage_mb;
@@ -504,7 +489,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-reels", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.store
     .updateMany({
       where: { id: { in: created.stores } },

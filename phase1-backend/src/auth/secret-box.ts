@@ -112,7 +112,8 @@ export type SecretPurpose =
   | "platform-staff-totp"
   | "notification-api-key"
   | "password-reset-link"
-  | "unsubscribe-link";
+  | "unsubscribe-link"
+  | "email-confirm-link";
 
 const FORMAT = "codiq1";
 const KEY_BYTES = 32;

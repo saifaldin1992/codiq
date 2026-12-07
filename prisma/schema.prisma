@@ -8,58 +8,59 @@ datasource db {
 }
 
 model PlatformOwner {
-  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email         String                 @unique @db.Text
-  passwordHash  String                 @map("password_hash") @db.Text
-  displayName   String                 @map("display_name") @db.Text
-  isActive      Boolean                @default(true) @map("is_active")
-  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
-  sessions      PlatformOwnerSession[]
-  settlements   Settlement[]
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                  String                 @unique @db.Text
+  passwordHash           String                 @map("password_hash") @db.Text
+  displayName            String                 @map("display_name") @db.Text
+  isActive               Boolean                @default(true) @map("is_active")
+  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions               PlatformOwnerSession[]
+  settlements            Settlement[]
   decidedUpgradeRequests PlanUpgradeRequest[]
 
   /// Phase 19 (ق-123): TOTP second factor. `totpLastStep` is what makes a code
   /// single-use — a code from a spent step is refused though its arithmetic
   /// still checks out. The secret is stored in clear; 19-د owes it encryption.
-  totpSecret    String?   @map("totp_secret") @db.Text
-  totpEnabledAt DateTime? @map("totp_enabled_at") @db.Timestamptz(6)
-  totpLastStep  BigInt?   @map("totp_last_step")
-  recoveryCodes PlatformOwnerRecoveryCode[]
-  verifiedStores Store[] @relation("StoreVerifiedByOwner")
+  totpSecret     String?                     @map("totp_secret") @db.Text
+  totpEnabledAt  DateTime?                   @map("totp_enabled_at") @db.Timestamptz(6)
+  totpLastStep   BigInt?                     @map("totp_last_step")
+  recoveryCodes  PlatformOwnerRecoveryCode[]
+  verifiedStores Store[]                     @relation("StoreVerifiedByOwner")
 
   @@map("platform_owners")
 }
 
 model Merchant {
-  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email         String            @unique @db.Text
-  passwordHash  String            @map("password_hash") @db.Text
-  businessName  String            @map("business_name") @db.Text
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                      String                 @unique @db.Text
+  passwordHash               String                 @map("password_hash") @db.Text
+  businessName               String                 @map("business_name") @db.Text
   // P27-12 (ق-100): the partial unique index on phone_normalized lives ONLY in
   // migration 20260829090000 — Prisma cannot express a partial index, and putting
   // @unique here would generate a second FULL unique index and create drift.
   // Do not add it.
-  ownerName       String?  @map("owner_name") @db.Text
-  phone           String?  @db.Text
-  phoneNormalized String?  @map("phone_normalized") @db.Text
-  isActive      Boolean           @default(true) @map("is_active")
-  approvalStatus String           @default("approved") @map("approval_status") @db.Text
+  ownerName                  String?                @map("owner_name") @db.Text
+  phone                      String?                @db.Text
+  phoneNormalized            String?                @map("phone_normalized") @db.Text
+  isActive                   Boolean                @default(true) @map("is_active")
+  approvalStatus             String                 @default("approved") @map("approval_status") @db.Text
   /// ق-218: set while this account's password is one a platform actor chose for
   /// it; cleared when the merchant sets his own. Every merchant surface except
   /// «change my password» is refused while it is set.
-  passwordSetByProvisionerAt DateTime? @map("password_set_by_provisioner_at") @db.Timestamptz(6)
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  stores        Store[]
-  sessions      MerchantSession[]
-  subscriptions MerchantSubscription[]
-  settlements   Settlement[]
-  planUpgradeRequests PlanUpgradeRequest[]
-  availabilityOverrides AvailabilityOverride[]
-  featureFlagRules FeatureFlagRule[]
-  maintenanceWindows MaintenanceWindow[]
-  settings MerchantSetting[]
+  passwordSetByProvisionerAt DateTime?              @map("password_set_by_provisioner_at") @db.Timestamptz(6)
+  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  stores                     Store[]
+  sessions                   MerchantSession[]
+  subscriptions              MerchantSubscription[]
+  settlements                Settlement[]
+  planUpgradeRequests        PlanUpgradeRequest[]
+  availabilityOverrides      AvailabilityOverride[]
+  featureFlagRules           FeatureFlagRule[]
+  maintenanceWindows         MaintenanceWindow[]
+  settings                   MerchantSetting[]
+  placement                  MerchantPlacement?
 
   // 20-3: the two platform lists over this table paged (createdAt, id) desc and
   // (businessName, id) asc across ALL tenants against a table that declared no
@@ -68,19 +69,17 @@ model Merchant {
   // 20260905140000: Prisma cannot express a partial index, exactly as with
   // phone_normalized above. Do not add it here.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "merchants_created_id_idx")
-  placement     MerchantPlacement?
-
   @@index([businessName, id], map: "merchants_business_name_id_idx")
   @@map("merchants")
 }
 
 model Plan {
-  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code            String                 @unique @db.Text
-  name            String                 @db.Text
-  monthlyPriceIqd Int                    @default(0) @map("monthly_price_iqd")
-  commissionBps   Int                    @default(0) @map("commission_bps")
-  isActive        Boolean                @default(true) @map("is_active")
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String                 @unique @db.Text
+  name             String                 @db.Text
+  monthlyPriceIqd  Int                    @default(0) @map("monthly_price_iqd")
+  commissionBps    Int                    @default(0) @map("commission_bps")
+  isActive         Boolean                @default(true) @map("is_active")
   /**
    * Owner-controlled «توصية المنصة» badge on the public pricing grid. At most one
    * plan may carry it: the service clears the others inside a transaction, and a
@@ -88,15 +87,15 @@ model Plan {
    * makes the invariant structural. Default false — no plan is recommended until
    * the owner says so, and then the pricing grid shows no badge at all.
    */
-  isRecommended   Boolean                @default(false) @map("is_recommended")
-  sortOrder       Int                    @default(0) @map("sort_order")
-  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
-  features        PlanFeature[]
+  isRecommended    Boolean                @default(false) @map("is_recommended")
+  sortOrder        Int                    @default(0) @map("sort_order")
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  features         PlanFeature[]
   /// Phase 30: published terms; a subscription is pinned to one (plan_versions is append-only).
-  versions        PlanVersion[]
-  subscriptions   MerchantSubscription[]
-  upgradeRequests PlanUpgradeRequest[]
+  versions         PlanVersion[]
+  subscriptions    MerchantSubscription[]
+  upgradeRequests  PlanUpgradeRequest[]
   featureFlagRules FeatureFlagRule[]
 
   @@map("plans")
@@ -135,20 +134,20 @@ model PlanVersion {
 }
 
 model MerchantSubscription {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId String    @map("merchant_id") @db.Uuid
-  planId     String    @map("plan_id") @db.Uuid
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId    String      @map("merchant_id") @db.Uuid
+  planId        String      @map("plan_id") @db.Uuid
   /// Phase 30: filled by the `merchant_subscriptions_pin_version` trigger with the
   /// plan's latest version when omitted. Never pass it from application code.
-  planVersionId String @default(dbgenerated()) @map("plan_version_id") @db.Uuid
-  status     String    @default("active") @db.Text
-  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
-  endsAt     DateTime? @map("ends_at") @db.Timestamptz(6)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  merchant   Merchant  @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  plan       Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
-  planVersion PlanVersion @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
+  planVersionId String      @default(dbgenerated()) @map("plan_version_id") @db.Uuid
+  status        String      @default("active") @db.Text
+  startedAt     DateTime    @default(now()) @map("started_at") @db.Timestamptz(6)
+  endsAt        DateTime?   @map("ends_at") @db.Timestamptz(6)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  merchant      Merchant    @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  plan          Plan        @relation(fields: [planId], references: [id], onDelete: Restrict)
+  planVersion   PlanVersion @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
 
   @@index([merchantId], map: "merchant_subscriptions_merchant_idx")
   @@index([planVersionId], map: "merchant_subscriptions_plan_version_idx")
@@ -157,22 +156,22 @@ model MerchantSubscription {
 }
 
 model PlanUpgradeRequest {
-  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId      String         @map("merchant_id") @db.Uuid
-  requestedPlanId String         @map("requested_plan_id") @db.Uuid
-  status          String         @default("pending") @db.Text
-  note            String?        @db.Text
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  decidedAt       DateTime?      @map("decided_at") @db.Timestamptz(6)
-  decidedById     String?        @map("decided_by") @db.Uuid
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId       String         @map("merchant_id") @db.Uuid
+  requestedPlanId  String         @map("requested_plan_id") @db.Uuid
+  status           String         @default("pending") @db.Text
+  note             String?        @db.Text
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt        DateTime?      @map("decided_at") @db.Timestamptz(6)
+  decidedById      String?        @map("decided_by") @db.Uuid
   /// 19-ب: the deciding platform-staff member, with a TEXT snapshot label —
   /// SetNull mirrors the owner column, the label is what survives.
-  decidedByStaffId String?       @map("decided_by_staff_id") @db.Uuid
-  decidedByLabel  String?        @map("decided_by_label") @db.Text
-  merchant        Merchant       @relation(fields: [merchantId], references: [id], onDelete: Cascade)
-  requestedPlan   Plan           @relation(fields: [requestedPlanId], references: [id], onDelete: Restrict)
-  decidedBy       PlatformOwner? @relation(fields: [decidedById], references: [id], onDelete: SetNull)
-  decidedByStaff  PlatformStaff? @relation("UpgradeRequestDecidedByStaff", fields: [decidedByStaffId], references: [id], onDelete: SetNull)
+  decidedByStaffId String?        @map("decided_by_staff_id") @db.Uuid
+  decidedByLabel   String?        @map("decided_by_label") @db.Text
+  merchant         Merchant       @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  requestedPlan    Plan           @relation(fields: [requestedPlanId], references: [id], onDelete: Restrict)
+  decidedBy        PlatformOwner? @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedByStaff   PlatformStaff? @relation("UpgradeRequestDecidedByStaff", fields: [decidedByStaffId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt], map: "plan_upgrade_requests_status_created_idx")
   @@index([merchantId], map: "plan_upgrade_requests_merchant_idx")
@@ -185,158 +184,158 @@ model PlanUpgradeRequest {
 }
 
 model Store {
-  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId           String                @map("merchant_id") @db.Uuid
-  name                 String                @db.Text
-  slug                 String                @unique @db.Text
-  customDomain         String?               @unique @map("custom_domain") @db.Text
-  defaultSubdomain     String                @unique @map("default_subdomain") @db.Text
-  isActive             Boolean               @default(true) @map("is_active")
+  id                       String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId               String                    @map("merchant_id") @db.Uuid
+  name                     String                    @db.Text
+  slug                     String                    @unique @db.Text
+  customDomain             String?                   @unique @map("custom_domain") @db.Text
+  defaultSubdomain         String                    @unique @map("default_subdomain") @db.Text
+  isActive                 Boolean                   @default(true) @map("is_active")
   // MD-1: temporary "closed for new orders" — browsing stays open, checkout is refused.
-  vacationMode         Boolean               @default(false) @map("vacation_mode")
-  vacationMessage      String?               @map("vacation_message") @db.Text
+  vacationMode             Boolean                   @default(false) @map("vacation_mode")
+  vacationMessage          String?                   @map("vacation_message") @db.Text
   /// ق-249: the ONE named store state; `is_active`/`vacation_mode` are a mirror kept by the
   /// `stores_status_sync` trigger. active | paused | maintenance | suspended | closed.
-  status               String                @default("active") @db.Text
-  statusMessage        String?               @map("status_message") @db.Text
-  maintenanceUntil     DateTime?             @map("maintenance_until") @db.Timestamptz(3)
+  status                   String                    @default("active") @db.Text
+  statusMessage            String?                   @map("status_message") @db.Text
+  maintenanceUntil         DateTime?                 @map("maintenance_until") @db.Timestamptz(3)
   /// ق-199: the storefront the merchant owns — identity, announcement strip,
   /// contact, social handles, written policies, guest checkout and the
   /// front-page sections. Every field here is edited from ONE screen
   /// («واجهة المتجر») and read by ONE public payload (`/store/:slug/public-config`);
   /// `storefront-config.guard.mjs` holds those two lists equal.
-  logoObjectKey        String?  @unique @map("logo_object_key") @db.Text
-  logoContentType      String?  @map("logo_content_type") @db.Text
-  logoByteSize         Int?     @map("logo_byte_size")
-  headline             String?  @db.Text
-  subline              String?  @db.Text
-  announcementEnabled  Boolean  @default(false) @map("announcement_enabled")
-  announcementText     String?  @map("announcement_text") @db.Text
-  supportEmail         String?  @map("support_email") @db.Text
-  supportPhone         String?  @map("support_phone") @db.Text
-  supportWhatsapp      String?  @map("support_whatsapp") @db.Text
-  addressLine          String?  @map("address_line") @db.Text
-  city                 String?  @db.Text
-  socialFacebook       String?  @map("social_facebook") @db.Text
-  socialInstagram      String?  @map("social_instagram") @db.Text
-  socialX              String?  @map("social_x") @db.Text
-  socialTiktok         String?  @map("social_tiktok") @db.Text
-  socialSnapchat       String?  @map("social_snapchat") @db.Text
-  socialYoutube        String?  @map("social_youtube") @db.Text
-  policyReturn         String?  @map("policy_return") @db.Text
-  policyPrivacy        String?  @map("policy_privacy") @db.Text
-  policyDelivery       String?  @map("policy_delivery") @db.Text
-  guestCheckoutEnabled Boolean  @default(true) @map("guest_checkout_enabled")
-  homeSections         Json     @default("[]") @map("home_sections") @db.JsonB
+  logoObjectKey            String?                   @unique @map("logo_object_key") @db.Text
+  logoContentType          String?                   @map("logo_content_type") @db.Text
+  logoByteSize             Int?                      @map("logo_byte_size")
+  headline                 String?                   @db.Text
+  subline                  String?                   @db.Text
+  announcementEnabled      Boolean                   @default(false) @map("announcement_enabled")
+  announcementText         String?                   @map("announcement_text") @db.Text
+  supportEmail             String?                   @map("support_email") @db.Text
+  supportPhone             String?                   @map("support_phone") @db.Text
+  supportWhatsapp          String?                   @map("support_whatsapp") @db.Text
+  addressLine              String?                   @map("address_line") @db.Text
+  city                     String?                   @db.Text
+  socialFacebook           String?                   @map("social_facebook") @db.Text
+  socialInstagram          String?                   @map("social_instagram") @db.Text
+  socialX                  String?                   @map("social_x") @db.Text
+  socialTiktok             String?                   @map("social_tiktok") @db.Text
+  socialSnapchat           String?                   @map("social_snapchat") @db.Text
+  socialYoutube            String?                   @map("social_youtube") @db.Text
+  policyReturn             String?                   @map("policy_return") @db.Text
+  policyPrivacy            String?                   @map("policy_privacy") @db.Text
+  policyDelivery           String?                   @map("policy_delivery") @db.Text
+  guestCheckoutEnabled     Boolean                   @default(true) @map("guest_checkout_enabled")
+  homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
-  customPages          Json     @default("[]") @map("custom_pages") @db.JsonB
-  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB
+  createdAt                DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// PG-8 (ق-76): the only two onboarding facts the data cannot derive.
   /// Every other step is read from reality — a product exists, a rate is on,
   /// the store is active — because a manual flag drifts the moment he deletes
   /// the product it claims he created.
-  onboardingPreviewSeenAt DateTime? @map("onboarding_preview_seen_at") @db.Timestamptz(6)
-  onboardingDismissedAt   DateTime? @map("onboarding_dismissed_at") @db.Timestamptz(6)
+  onboardingPreviewSeenAt  DateTime?                 @map("onboarding_preview_seen_at") @db.Timestamptz(6)
+  onboardingDismissedAt    DateTime?                 @map("onboarding_dismissed_at") @db.Timestamptz(6)
   /// MD-6: an owner-granted verification badge. Either both of the first two
   /// are set or neither -- a claim the platform makes to shoppers always names
   /// the owner who made it. History lives in store_audit_events.
-  verifiedAt           DateTime? @map("verified_at") @db.Timestamptz(6)
-  verifiedByOwnerId    String?   @map("verified_by_owner_id") @db.Uuid
-  verificationNote     String?   @map("verification_note") @db.Text
-  verifiedByOwner      PlatformOwner? @relation("StoreVerifiedByOwner", fields: [verifiedByOwnerId], references: [id], onDelete: Restrict)
+  verifiedAt               DateTime?                 @map("verified_at") @db.Timestamptz(6)
+  verifiedByOwnerId        String?                   @map("verified_by_owner_id") @db.Uuid
+  verificationNote         String?                   @map("verification_note") @db.Text
+  verifiedByOwner          PlatformOwner?            @relation("StoreVerifiedByOwner", fields: [verifiedByOwnerId], references: [id], onDelete: Restrict)
   /// Marketplace M0 (migration 20261121090000): what the market directory shows.
   /// `district` must lie inside `governorateKey` — a composite FK, not a promise.
-  businessType         String?   @map("business_type") @db.Text
-  coverObjectKey       String?   @unique @map("cover_object_key") @db.Text
-  coverContentType     String?   @map("cover_content_type") @db.Text
-  coverByteSize        Int?      @map("cover_byte_size")
-  governorateKey       String?   @map("governorate_key") @db.Text
-  districtId           Int?      @map("district_id")
-  latitude             Float?
-  longitude            Float?
-  pickupEnabled        Boolean   @default(false) @map("pickup_enabled")
-  district             District? @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
-  openingHours         StoreOpeningHour[]
+  businessType             String?                   @map("business_type") @db.Text
+  coverObjectKey           String?                   @unique @map("cover_object_key") @db.Text
+  coverContentType         String?                   @map("cover_content_type") @db.Text
+  coverByteSize            Int?                      @map("cover_byte_size")
+  governorateKey           String?                   @map("governorate_key") @db.Text
+  districtId               Int?                      @map("district_id")
+  latitude                 Float?
+  longitude                Float?
+  pickupEnabled            Boolean                   @default(false) @map("pickup_enabled")
+  district                 District?                 @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
+  openingHours             StoreOpeningHour[]
   /// Marketplace M1 (migration 20261121100000): listing request → owner decision.
   /// unlisted | pending | listed | rejected | delisted.
-  marketStatus         String    @default("unlisted") @map("market_status") @db.Text
-  marketStatusAt       DateTime? @map("market_status_at") @db.Timestamptz(6)
-  marketStatusNote     String?   @map("market_status_note") @db.Text
-  marketListedAt       DateTime? @map("market_listed_at") @db.Timestamptz(6)
-  isBrand              Boolean   @default(false) @map("is_brand")
-  boostedUntil         DateTime? @map("boosted_until") @db.Timestamptz(6)
-  ambassadorUntil      DateTime? @map("ambassador_until") @db.Timestamptz(6)
-  marketMetrics        StoreMarketMetrics?
-  mallMemberships      MarketMallStore[]
-  merchant             Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  customers            Customer[]
-  paymentMethods       PaymentMethod[]
-  notificationSettings NotificationSettings?
-  deliveryRates        DeliveryRate[]
-  merchantSessions     MerchantSession[]
-  products             Product[]
-  categories           ProductCategory[]
-  productImages        ProductImage[]
-  inventoryMovements   InventoryMovement[]
-  orders               StoreOrder[]
-  orderStatusEvents    OrderStatusEvent[]
-  shoppingCarts        ShoppingCart[]
-  customerAddresses    CustomerAddress[]
-  checkoutRequests     CheckoutRequest[]
-  posDevices           PosDevice[]
-  posTickets           PosTicket[]
-  posTicketShortfalls  PosTicketShortfall[]
-  posPriceDeviations   PosPriceDeviation[]
-  inventoryReservations InventoryReservation[]
-  staffMemberships     StoreStaffMembership[]
-  notificationOutbox   NotificationOutbox[]
+  marketStatus             String                    @default("unlisted") @map("market_status") @db.Text
+  marketStatusAt           DateTime?                 @map("market_status_at") @db.Timestamptz(6)
+  marketStatusNote         String?                   @map("market_status_note") @db.Text
+  marketListedAt           DateTime?                 @map("market_listed_at") @db.Timestamptz(6)
+  isBrand                  Boolean                   @default(false) @map("is_brand")
+  boostedUntil             DateTime?                 @map("boosted_until") @db.Timestamptz(6)
+  ambassadorUntil          DateTime?                 @map("ambassador_until") @db.Timestamptz(6)
+  marketMetrics            StoreMarketMetrics?
+  mallMemberships          MarketMallStore[]
+  merchant                 Merchant                  @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  customers                Customer[]
+  paymentMethods           PaymentMethod[]
+  notificationSettings     NotificationSettings?
+  deliveryRates            DeliveryRate[]
+  merchantSessions         MerchantSession[]
+  products                 Product[]
+  categories               ProductCategory[]
+  productImages            ProductImage[]
+  inventoryMovements       InventoryMovement[]
+  orders                   StoreOrder[]
+  orderStatusEvents        OrderStatusEvent[]
+  shoppingCarts            ShoppingCart[]
+  customerAddresses        CustomerAddress[]
+  checkoutRequests         CheckoutRequest[]
+  posDevices               PosDevice[]
+  posTickets               PosTicket[]
+  posTicketShortfalls      PosTicketShortfall[]
+  posPriceDeviations       PosPriceDeviation[]
+  inventoryReservations    InventoryReservation[]
+  staffMemberships         StoreStaffMembership[]
+  notificationOutbox       NotificationOutbox[]
   notificationUnsubscribes NotificationUnsubscribe[]
   notificationComplaints   NotificationComplaint[]
-  ledgerEntries        LedgerEntry[]
-  coupons              Coupon[]
-  couponRedemptions    CouponRedemption[]
-  orderPrescriptions   OrderPrescription[]
-  marketingSettings    StoreMarketingSettings?
-  orderNotes           OrderNote[]
-  orderTags            OrderTag[]
-  whatsappSends        OrderWhatsappSend[]
-  auditEvents          StoreAuditEvent[]
+  ledgerEntries            LedgerEntry[]
+  coupons                  Coupon[]
+  couponRedemptions        CouponRedemption[]
+  orderPrescriptions       OrderPrescription[]
+  marketingSettings        StoreMarketingSettings?
+  orderNotes               OrderNote[]
+  orderTags                OrderTag[]
+  whatsappSends            OrderWhatsappSend[]
+  auditEvents              StoreAuditEvent[]
   /// PR-1: customer reset tokens only — a storefront customer is keyed per store.
-  passwordResetTokens  PasswordResetToken[]
+  passwordResetTokens      PasswordResetToken[]
 
   productImageEmbeddings ProductImageEmbedding[]
   marketPayments         MarketPayment[]
   checkoutTokens         CheckoutToken[]
+  productReviews         ProductReview[]
+  wishlistItems          WishlistItem[]
+  marketFollowers        ShopperFollowedStore[]
+  supportTickets         SupportTicket[]
+  platformCouponStores   PlatformCouponStore[]
+  marketReels            MarketReel[]
+  returnRequests         ReturnRequest[]
+  /// CD-5: off until the merchant turns it on — nobody discovers he has been
+  /// giving discounts because an update defaulted a programme on.
+  loyaltyEnabled         Boolean                 @default(false) @map("loyalty_enabled")
+  loyaltyEarnPer1000     Int                     @default(10) @map("loyalty_earn_per_1000")
+  loyaltyPointValueIqd   Int                     @default(10) @map("loyalty_point_value_iqd")
+  loyaltyEntries         LoyaltyEntry[]
+  banners                StoreBanner[]
+  visitsDaily            StoreVisitDaily[]
+  availabilityOverrides  AvailabilityOverride[]
+  featureFlagRules       FeatureFlagRule[]
+  maintenanceWindows     MaintenanceWindow[]
+  placement              StorePlacement?
+
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "stores_created_id_idx")
   @@index([governorateKey, districtId], map: "stores_market_location_idx")
   @@map("stores")
-  productReviews ProductReview[]
-  wishlistItems  WishlistItem[]
-  marketFollowers ShopperFollowedStore[]
-  supportTickets SupportTicket[]
-  platformCouponStores PlatformCouponStore[]
-  marketReels MarketReel[]
-  returnRequests ReturnRequest[]
-  /// CD-5: off until the merchant turns it on — nobody discovers he has been
-  /// giving discounts because an update defaulted a programme on.
-  loyaltyEnabled       Boolean @default(false) @map("loyalty_enabled")
-  loyaltyEarnPer1000   Int     @default(10) @map("loyalty_earn_per_1000")
-  loyaltyPointValueIqd Int     @default(10) @map("loyalty_point_value_iqd")
-  loyaltyEntries LoyaltyEntry[]
-  banners            StoreBanner[]
-  visitsDaily        StoreVisitDaily[]
-  availabilityOverrides AvailabilityOverride[]
-  featureFlagRules   FeatureFlagRule[]
-  maintenanceWindows MaintenanceWindow[]
-  placement          StorePlacement?
 }
 
 /**
  * PG-2 — store-scoped "who did what" trail for soft delete / restore / purge.
- *
  * Append-only: the store_audit_events_immutable trigger refuses UPDATE and
  * DELETE from every surface (the one exemption is the cascade of a store
  * deletion). `entityId` and `actorId` deliberately carry NO foreign key — the
@@ -344,19 +343,19 @@ model Store {
  * labels are text SNAPSHOTS taken at the moment of the action, not joins.
  */
 model StoreAuditEvent {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId         String   @map("store_id") @db.Uuid
-  entityType      String   @map("entity_type") @db.Text
-  entityId        String   @map("entity_id") @db.Uuid
-  entityLabel     String   @map("entity_label") @db.Text
-  entitySecondary String?  @map("entity_secondary") @db.Text
-  action          String   @db.Text
-  actorKind       String   @map("actor_kind") @db.Text
-  actorId         String?  @map("actor_id") @db.Uuid
-  actorLabel      String   @map("actor_label") @db.Text
-  metadata        Json     @default("{}") @db.JsonB
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String                 @map("store_id") @db.Uuid
+  entityType         String                 @map("entity_type") @db.Text
+  entityId           String                 @map("entity_id") @db.Uuid
+  entityLabel        String                 @map("entity_label") @db.Text
+  entitySecondary    String?                @map("entity_secondary") @db.Text
+  action             String                 @db.Text
+  actorKind          String                 @map("actor_kind") @db.Text
+  actorId            String?                @map("actor_id") @db.Uuid
+  actorLabel         String                 @map("actor_label") @db.Text
+  metadata           Json                   @default("{}") @db.JsonB
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   deletedProducts    Product[]              @relation("ProductDeletedEvent")
   deletedVariants    ProductVariant[]       @relation("VariantDeletedEvent")
   deletedCategories  ProductCategory[]      @relation("CategoryDeletedEvent")
@@ -369,48 +368,48 @@ model StoreAuditEvent {
 }
 
 model Customer {
-  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId       String            @map("store_id") @db.Uuid
-  email         String?           @db.Text
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String              @map("store_id") @db.Uuid
+  email              String?             @db.Text
   /// ق-201: NULL for a guest — a shopper who bought without choosing a password.
   /// `customers_guest_or_password` CHECK: a row is a guest or it has a password.
-  passwordHash  String?           @map("password_hash") @db.Text
-  fullName      String            @map("full_name") @db.Text
-  phone         String?           @db.Text
-  phoneNormalized String?         @map("phone_normalized") @db.Text
-  phoneVerifiedAt DateTime?       @map("phone_verified_at") @db.Timestamptz(6)
+  passwordHash       String?             @map("password_hash") @db.Text
+  fullName           String              @map("full_name") @db.Text
+  phone              String?             @db.Text
+  phoneNormalized    String?             @map("phone_normalized") @db.Text
+  phoneVerifiedAt    DateTime?           @map("phone_verified_at") @db.Timestamptz(6)
   /// ق-201: a shadow row keyed on the phone, created by guest checkout. Becomes a
   /// full account — orders included — the moment the shopper chooses a password.
-  isGuest       Boolean           @default(false) @map("is_guest")
+  isGuest            Boolean             @default(false) @map("is_guest")
   /// PG-6 (ق-74): GENERATED ALWAYS AS (codiq_ar_normalize_v1(full_name)) STORED — migration 20260904090000.
   /// Read-only. NEVER name this field in a `data:` object; Postgres rejects a write to a generated column.
-  searchFullName String?          @default(dbgenerated()) @map("search_full_name") @db.Text
+  searchFullName     String?             @default(dbgenerated()) @map("search_full_name") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(email)) STORED — migration 20260904090000. Read-only.
-  searchEmail   String?           @default(dbgenerated()) @map("search_email") @db.Text
-  isActive      Boolean           @default(true) @map("is_active")
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store         Store             @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  sessions      CustomerSession[]
-  orders        StoreOrder[]      @relation("CustomerOrders")
-  shoppingCarts ShoppingCart[]
-  addresses     CustomerAddress[]
-  checkoutRequests CheckoutRequest[]
-  couponRedemptions CouponRedemption[]
+  searchEmail        String?             @default(dbgenerated()) @map("search_email") @db.Text
+  isActive           Boolean             @default(true) @map("is_active")
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store              Store               @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  sessions           CustomerSession[]
+  orders             StoreOrder[]        @relation("CustomerOrders")
+  shoppingCarts      ShoppingCart[]
+  addresses          CustomerAddress[]
+  checkoutRequests   CheckoutRequest[]
+  couponRedemptions  CouponRedemption[]
   orderPrescriptions OrderPrescription[]
+  productReviews     ProductReview[]
+  wishlistItems      WishlistItem[]
+  /// Marketplace M4: the market shopper this store customer is, when he came through the market.
+  shopperId          String?             @map("shopper_id") @db.Uuid
+  shopper            Shopper?            @relation(fields: [shopperId], references: [id], onDelete: SetNull)
+  returnRequests     ReturnRequest[]
+  loyaltyEntries     LoyaltyEntry[]
 
   @@unique([id, storeId])
   @@index([storeId])
   @@index([storeId, phoneNormalized])
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "customers_store_created_id_idx")
   @@map("customers")
-  productReviews ProductReview[]
-  wishlistItems  WishlistItem[]
-  /// Marketplace M4: the market shopper this store customer is, when he came through the market.
-  shopperId      String?           @map("shopper_id") @db.Uuid
-  shopper        Shopper?          @relation(fields: [shopperId], references: [id], onDelete: SetNull)
-  returnRequests ReturnRequest[]
-  loyaltyEntries LoyaltyEntry[]
 }
 
 /// PR-1 (19-أ) — «استعادة كلمة السر». A single-use, short-lived account recovery
@@ -461,48 +460,48 @@ model PaymentMethod {
 }
 
 model NotificationSettings {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId       String   @unique @map("store_id") @db.Uuid
-  provider      String?  @db.Text
-  apiKey        String?  @map("api_key") @db.Text
-  senderId      String?  @map("sender_id") @db.Text
-  isEnabled     Boolean  @default(false) @map("is_enabled")
+  id                           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId                      String   @unique @map("store_id") @db.Uuid
+  provider                     String?  @db.Text
+  apiKey                       String?  @map("api_key") @db.Text
+  senderId                     String?  @map("sender_id") @db.Text
+  isEnabled                    Boolean  @default(false) @map("is_enabled")
   /// PG-3: marketing messages per day for this store. Over it the worker defers
   /// to tomorrow rather than dropping; 0 disables marketing for the store.
-  marketingDailyCap Int  @default(200) @map("marketing_daily_cap")
+  marketingDailyCap            Int      @default(200) @map("marketing_daily_cap")
   /// 19-د: the operational channel's ceilings, which it had none of. The
   /// per-recipient one is the surgical control — no honest shopper receives
   /// twenty operational messages from one store in a day — and the per-store one
   /// is a circuit breaker set well clear of a busy store's real volume. Over
   /// either, the worker DEFERS to tomorrow rather than dropping. See
   /// notifications/messaging-compliance.service.ts for the arithmetic.
-  operationalDailyCap          Int @default(5000) @map("operational_daily_cap")
-  operationalRecipientDailyCap Int @default(20)   @map("operational_recipient_daily_cap")
+  operationalDailyCap          Int      @default(5000) @map("operational_daily_cap")
+  operationalRecipientDailyCap Int      @default(20) @map("operational_recipient_daily_cap")
   /// MD-3: opt-in daily summary of the merchant's OWN store. Operational, not
   /// marketing -- a marketing unsubscribe never silences it -- but still off
   /// until he asks, because a daily email nobody wanted is how a shared sending
   /// domain earns a spam reputation.
-  dailyDigestEnabled Boolean @default(false) @map("daily_digest_enabled")
+  dailyDigestEnabled           Boolean  @default(false) @map("daily_digest_enabled")
   /// Baghdad hour (0-23) after which that day's digest may go out. Iraq is
   /// UTC+3 with no daylight saving, so this is a constant offset.
-  dailyDigestHour    Int     @default(20) @map("daily_digest_hour")
-  configuration Json     @default("{}") @db.JsonB
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store         Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  dailyDigestHour              Int      @default(20) @map("daily_digest_hour")
+  configuration                Json     @default("{}") @db.JsonB
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store                        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@map("notification_settings")
 }
 
 model DeliveryRate {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId       String   @map("store_id") @db.Uuid
-  governorate   String   @db.Text
-  amountIqd     Int      @map("amount_iqd")
-  isEnabled     Boolean  @default(false) @map("is_enabled")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store         Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String   @map("store_id") @db.Uuid
+  governorate String   @db.Text
+  amountIqd   Int      @map("amount_iqd")
+  isEnabled   Boolean  @default(false) @map("is_enabled")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@unique([storeId, governorate])
   @@index([storeId])
@@ -522,103 +521,106 @@ model PlatformOwnerSession {
   /// recognise it in his own list. Deliberately no IP — see the migration.
   userAgent  String?   @map("user_agent") @db.Text
   lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(6)
+
   @@index([platformOwnerId])
   @@map("platform_owner_sessions")
 }
 
 model MerchantSession {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId String   @map("merchant_id") @db.Uuid
-  storeId    String   @map("store_id") @db.Uuid
-  tokenHash  String   @unique @map("token_hash") @db.Text
-  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId String    @map("merchant_id") @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.Text
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
   revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
-  store      Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  merchant   Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Restrict)
 
   /// Phase 19: the browser this session was opened from, so a person can
   /// recognise it in his own list. Deliberately no IP — see the migration.
   userAgent  String?   @map("user_agent") @db.Text
   lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(6)
+
   @@index([merchantId])
   @@index([storeId])
   @@map("merchant_sessions")
 }
 
 model CustomerSession {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  customerId String   @map("customer_id") @db.Uuid
-  tokenHash  String   @unique @map("token_hash") @db.Text
-  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String    @map("customer_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.Text
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
   revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   /// Phase 19: the browser this session was opened from, so a person can
   /// recognise it in his own list. Deliberately no IP — see the migration.
   userAgent  String?   @map("user_agent") @db.Text
   lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(6)
+
   @@index([customerId])
   @@map("customer_sessions")
 }
 
 model Product {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId     String      @map("store_id") @db.Uuid
-  categoryId  String?     @map("category_id") @db.Uuid
-  sku         String      @db.Text
-  name        String      @db.Text
-  description String?     @db.Text
-  priceIqd    Int         @map("price_iqd")
-  stockQuantity Int       @default(0) @map("stock_quantity")
-  lowStockThreshold Int   @default(0) @map("low_stock_threshold")
-  isLowStock Boolean      @default(dbgenerated()) @map("is_low_stock")
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId               String                 @map("store_id") @db.Uuid
+  categoryId            String?                @map("category_id") @db.Uuid
+  sku                   String                 @db.Text
+  name                  String                 @db.Text
+  description           String?                @db.Text
+  priceIqd              Int                    @map("price_iqd")
+  stockQuantity         Int                    @default(0) @map("stock_quantity")
+  lowStockThreshold     Int                    @default(0) @map("low_stock_threshold")
+  isLowStock            Boolean                @default(dbgenerated()) @map("is_low_stock")
   /// PG-6 (ق-74): GENERATED ALWAYS AS (codiq_ar_normalize_v1(name)) STORED — migration 20260904090000.
   /// Read-only. NEVER name this field in a `data:` object; Postgres rejects a write to a generated column.
-  searchName        String? @default(dbgenerated()) @map("search_name") @db.Text
+  searchName            String?                @default(dbgenerated()) @map("search_name") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(sku)) STORED — migration 20260904090000. Read-only.
-  searchSku         String? @default(dbgenerated()) @map("search_sku") @db.Text
+  searchSku             String?                @default(dbgenerated()) @map("search_sku") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(description)) STORED — migration 20260904090000. Read-only.
-  searchDescription String? @default(dbgenerated()) @map("search_description") @db.Text
-  requiresPrescription Boolean @default(false) @map("requires_prescription")
+  searchDescription     String?                @default(dbgenerated()) @map("search_description") @db.Text
+  requiresPrescription  Boolean                @default(false) @map("requires_prescription")
   /// ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — a list of
   /// `{ group, rows: [{ key, value }] }`, shape fixed by zod, label owned by the merchant.
-  attributes  Json        @default("[]") @db.JsonB
+  attributes            Json                   @default("[]") @db.JsonB
   /// Marketplace M2 (migration 20261121110000): what the market shows about a product.
-  marketCategoryId  Int?      @map("market_category_id")
-  compareAtPriceIqd Int?      @map("compare_at_price_iqd")
-  condition         String    @default("new") @db.Text
-  tags              String[]  @default([])
-  specs             Json      @default("[]") @db.JsonB
-  isPreorder        Boolean   @default(false) @map("is_preorder")
-  preorderReleaseOn DateTime? @map("preorder_release_on") @db.Date
-  preorderShipsBy   DateTime? @map("preorder_ships_by") @db.Date
-  maxPerOrder       Int?      @map("max_per_order")
-  marketCategory    MarketCategory? @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
-  addons            ProductAddon[]
-  marketStats       ProductMarketStats?
-  collectionItems   MarketCollectionItem[]
-  viewsDaily  ProductViewDaily[]
-  isActive    Boolean     @default(true) @map("is_active")
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  marketCategoryId      Int?                   @map("market_category_id")
+  compareAtPriceIqd     Int?                   @map("compare_at_price_iqd")
+  condition             String                 @default("new") @db.Text
+  tags                  String[]               @default([])
+  specs                 Json                   @default("[]") @db.JsonB
+  isPreorder            Boolean                @default(false) @map("is_preorder")
+  preorderReleaseOn     DateTime?              @map("preorder_release_on") @db.Date
+  preorderShipsBy       DateTime?              @map("preorder_ships_by") @db.Date
+  maxPerOrder           Int?                   @map("max_per_order")
+  marketCategory        MarketCategory?        @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
+  addons                ProductAddon[]
+  marketStats           ProductMarketStats?
+  collectionItems       MarketCollectionItem[]
+  viewsDaily            ProductViewDaily[]
+  isActive              Boolean                @default(true) @map("is_active")
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete. `deletedAt` may ONLY be written by services/soft-delete/*.
-  deletedAt        DateTime? @map("deleted_at")          @db.Timestamptz(3)
-  deletedEventId   String?   @map("deleted_event_id")    @db.Uuid
-  deletedWasActive Boolean?  @map("deleted_was_active")
-  purgeBlockedAt   DateTime? @map("purge_blocked_at")    @db.Timestamptz(6)
-  purgeBlockReason String?   @map("purge_block_reason")  @db.Text
-  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  category    ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  deletedEvent StoreAuditEvent? @relation("ProductDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
-  images      ProductImage[]
-  variants    ProductVariant[]
-  inventoryMovements InventoryMovement[]
-  orderItems  OrderItem[]
-  cartItems   CartItem[]
+  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  deletedEventId        String?                @map("deleted_event_id") @db.Uuid
+  deletedWasActive      Boolean?               @map("deleted_was_active")
+  purgeBlockedAt        DateTime?              @map("purge_blocked_at") @db.Timestamptz(6)
+  purgeBlockReason      String?                @map("purge_block_reason") @db.Text
+  store                 Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category              ProductCategory?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  deletedEvent          StoreAuditEvent?       @relation("ProductDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
+  images                ProductImage[]
+  variants              ProductVariant[]
+  inventoryMovements    InventoryMovement[]
+  orderItems            OrderItem[]
+  cartItems             CartItem[]
   inventoryReservations InventoryReservation[]
-  notificationOutbox NotificationOutbox[]
+  notificationOutbox    NotificationOutbox[]
 
   // PG-2: @@unique([storeId, sku]) was REMOVED. Its replacement is the partial
   // unique index products_store_sku_live_key ON (store_id, sku)
@@ -626,10 +628,16 @@ model Product {
   // the same policy as plans_single_recommended (20260827170000) and order_tags.
   // Do NOT bring it back here: doing so re-locks the SKU on a product that is
   // sitting in the trash bin.
-  imageEmbedding        ProductImageEmbedding?
+  imageEmbedding       ProductImageEmbedding?
   /// Marketplace M13a (E6): may be bought in instalments; and at the cash price (the store absorbs the fee).
-  instalmentsEligible   Boolean @default(true) @map("instalments_eligible")
-  instalmentsCashPrice  Boolean @default(false) @map("instalments_cash_price")
+  instalmentsEligible  Boolean                   @default(true) @map("instalments_eligible")
+  instalmentsCashPrice Boolean                   @default(false) @map("instalments_cash_price")
+  reviews              ProductReview[]
+  wishlistItems        WishlistItem[]
+  marketFavourites     ShopperFavouriteProduct[]
+  marketDeals          MarketDeal[]
+  marketReels          MarketReel[]
+
   @@unique([id, storeId])
   @@index([storeId])
   @@index([storeId, categoryId])
@@ -640,43 +648,39 @@ model Product {
   // already applies to products_store_low_stock_idx.
   @@index([categoryId], map: "products_category_idx")
   @@map("products")
-  reviews        ProductReview[]
-  wishlistItems  WishlistItem[]
-  marketFavourites ShopperFavouriteProduct[]
-  marketDeals MarketDeal[]
-  marketReels MarketReel[]
 }
 
 model ProductVariant {
-  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId           String   @map("store_id") @db.Uuid
-  productId         String   @map("product_id") @db.Uuid
-  sku               String   @db.Text
-  name              String   @db.Text
-  priceIqd          Int      @map("price_iqd")
-  stockQuantity     Int      @default(0) @map("stock_quantity")
-  lowStockThreshold Int      @default(0) @map("low_stock_threshold")
-  isLowStock        Boolean  @default(dbgenerated()) @map("is_low_stock")
-  isDefault         Boolean  @default(false) @map("is_default")
-  isActive          Boolean  @default(true) @map("is_active")
-  position          Int      @default(0)
-  options           Json     @default("{}") @db.JsonB
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId               String                 @map("store_id") @db.Uuid
+  productId             String                 @map("product_id") @db.Uuid
+  sku                   String                 @db.Text
+  name                  String                 @db.Text
+  priceIqd              Int                    @map("price_iqd")
+  stockQuantity         Int                    @default(0) @map("stock_quantity")
+  lowStockThreshold     Int                    @default(0) @map("low_stock_threshold")
+  isLowStock            Boolean                @default(dbgenerated()) @map("is_low_stock")
+  isDefault             Boolean                @default(false) @map("is_default")
+  isActive              Boolean                @default(true) @map("is_active")
+  position              Int                    @default(0)
+  options               Json                   @default("{}") @db.JsonB
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete (cascaded from the parent product; a variant is never
   // trashed on its own — deleteVariant stays a hard delete).
-  deletedAt        DateTime? @map("deleted_at")         @db.Timestamptz(6)
-  deletedEventId   String?   @map("deleted_event_id")   @db.Uuid
-  deletedWasActive Boolean?  @map("deleted_was_active")
-  marketCartItems   MarketCartItem[]
-  product           Product  @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "product_variants_product_store_fk")
-  deletedEvent      StoreAuditEvent? @relation("VariantDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
-  cartItems         CartItem[]
+  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  deletedEventId        String?                @map("deleted_event_id") @db.Uuid
+  deletedWasActive      Boolean?               @map("deleted_was_active")
+  marketCartItems       MarketCartItem[]
+  product               Product                @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "product_variants_product_store_fk")
+  deletedEvent          StoreAuditEvent?       @relation("VariantDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
+  cartItems             CartItem[]
   inventoryReservations InventoryReservation[]
-  posShortfalls        PosTicketShortfall[]
-  posPriceDeviations   PosPriceDeviation[]
-  orderItems        OrderItem[]
-  inventoryMovements InventoryMovement[]
+  posShortfalls         PosTicketShortfall[]
+  posPriceDeviations    PosPriceDeviation[]
+  orderItems            OrderItem[]
+  inventoryMovements    InventoryMovement[]
+  wishlistItems         WishlistItem[]
 
   // PG-2: @@unique([storeId, sku]) removed — replaced by the partial unique
   // index product_variants_store_sku_live_key (migration 20260828090200).
@@ -685,26 +689,25 @@ model ProductVariant {
   @@index([storeId, productId, position], map: "product_variants_store_product_idx")
   @@index([storeId, stockQuantity], map: "product_variants_store_stock_idx")
   @@map("product_variants")
-  wishlistItems  WishlistItem[]
 }
 
 model ProductCategory {
-  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId          String    @map("store_id") @db.Uuid
-  parentCategoryId String?   @map("parent_category_id") @db.Uuid
-  name             String    @db.Text
-  normalizedName   String    @map("normalized_name") @db.Text
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String            @map("store_id") @db.Uuid
+  parentCategoryId String?           @map("parent_category_id") @db.Uuid
+  name             String            @db.Text
+  normalizedName   String            @map("normalized_name") @db.Text
   /// Marketplace M2: which market category this store category maps to.
-  marketCategoryId Int?      @map("market_category_id")
-  marketCategory   MarketCategory? @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  marketCategoryId Int?              @map("market_category_id")
+  marketCategory   MarketCategory?   @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete. No deletedWasActive: the model has no is_active column.
-  deletedAt        DateTime? @map("deleted_at")         @db.Timestamptz(6)
-  deletedEventId   String?   @map("deleted_event_id")   @db.Uuid
-  purgeBlockedAt   DateTime? @map("purge_blocked_at")   @db.Timestamptz(6)
-  purgeBlockReason String?   @map("purge_block_reason") @db.Text
-  store            Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  deletedAt        DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  deletedEventId   String?           @map("deleted_event_id") @db.Uuid
+  purgeBlockedAt   DateTime?         @map("purge_blocked_at") @db.Timestamptz(6)
+  purgeBlockReason String?           @map("purge_block_reason") @db.Text
+  store            Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
   parent           ProductCategory?  @relation("CategoryHierarchy", fields: [parentCategoryId, storeId], references: [id, storeId], onDelete: Restrict, map: "product_categories_parent_store_fk")
   deletedEvent     StoreAuditEvent?  @relation("CategoryDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
   children         ProductCategory[] @relation("CategoryHierarchy")
@@ -746,35 +749,36 @@ model ProductImage {
   store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  embeddings  ProductImageEmbedding[]
+  embeddings ProductImageEmbedding[]
+
   @@index([storeId, productId, sortOrder])
   @@index([productId], map: "product_images_product_idx")
   @@map("product_images")
 }
 
 model InventoryMovement {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId   String   @map("store_id") @db.Uuid
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String          @map("store_id") @db.Uuid
   // PG-2 (D-48): nullable + ON DELETE SET NULL. A purged product no longer
   // annihilates its stock history; the snapshot columns below keep the row
   // readable forever. They are stamped by the
   // inventory_movements_stamp_snapshot BEFORE INSERT trigger, never by a
   // service, so every writer — raw SQL included — produces a complete row.
-  productId String?  @map("product_id") @db.Uuid
-  variantId String?  @map("variant_id") @db.Uuid
-  delta     Int
-  reason    String   @db.Text
+  productId   String?         @map("product_id") @db.Uuid
+  variantId   String?         @map("variant_id") @db.Uuid
+  delta       Int
+  reason      String          @db.Text
   // @default(dbgenerated()) — the BEFORE INSERT trigger fills these, so they are
   // NOT NULL in the database yet omitted from every Prisma create input (the
   // same device this schema already uses for the generated is_low_stock column).
-  productName String  @default(dbgenerated()) @map("product_name") @db.Text
-  productSku  String  @default(dbgenerated()) @map("product_sku")  @db.Text
-  variantName String? @map("variant_name") @db.Text
-  variantSku  String? @map("variant_sku")  @db.Text
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
-  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull, map: "inventory_movements_variant_fk")
+  productName String          @default(dbgenerated()) @map("product_name") @db.Text
+  productSku  String          @default(dbgenerated()) @map("product_sku") @db.Text
+  variantName String?         @map("variant_name") @db.Text
+  variantSku  String?         @map("variant_sku") @db.Text
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  store       Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull, map: "inventory_movements_variant_fk")
 
   @@index([storeId, productId, createdAt])
   // ق-176: the whole store's log in time order, ending in the keyset tiebreaker.
@@ -785,91 +789,104 @@ model InventoryMovement {
 }
 
 model StoreOrder {
-  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId           String             @map("store_id") @db.Uuid
-  customerId        String?            @map("customer_id") @db.Uuid
-  orderNumber       String             @map("order_number") @db.Text
-  status            String             @db.Text
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId                String                 @map("store_id") @db.Uuid
+  customerId             String?                @map("customer_id") @db.Uuid
+  orderNumber            String                 @map("order_number") @db.Text
+  status                 String                 @db.Text
   /// Marketplace M5: delivery | pickup (at the store's counter, no delivery fee).
-  fulfilment        String             @default("delivery") @db.Text
+  fulfilment             String                 @default("delivery") @db.Text
   /// Marketplace M6: the finer step reported while the courier has it. Shown, never a status.
-  deliveryStage     String?            @map("delivery_stage") @db.Text
-  deliveryStageAt   DateTime?          @map("delivery_stage_at") @db.Timestamptz(6)
+  deliveryStage          String?                @map("delivery_stage") @db.Text
+  deliveryStageAt        DateTime?              @map("delivery_stage_at") @db.Timestamptz(6)
   /// Marketplace M6: why the shopper cancelled, from a fixed list.
-  cancelReasonCode  String?            @map("cancel_reason_code") @db.Text
+  cancelReasonCode       String?                @map("cancel_reason_code") @db.Text
   /// Marketplace M8b: what a PLATFORM coupon took off. The platform's cost, not the store's:
   /// never part of `discountIqd` (commission base) and never subtracted from the payout.
-  platformDiscountIqd    Int           @default(0) @map("platform_discount_iqd")
-  platformCouponWalletId String?       @map("platform_coupon_wallet_id") @db.Uuid
-  customerName      String             @map("customer_name") @db.Text
+  platformDiscountIqd    Int                    @default(0) @map("platform_discount_iqd")
+  platformCouponWalletId String?                @map("platform_coupon_wallet_id") @db.Uuid
+  customerName           String                 @map("customer_name") @db.Text
   /// PG-6 (ق-74): GENERATED ALWAYS AS (codiq_ar_normalize_v1(order_number)) STORED — migration 20260904090000.
   /// Read-only. NEVER name this field in a `data:` object; Postgres rejects a write to a generated column.
-  searchOrderNumber String?            @default(dbgenerated()) @map("search_order_number") @db.Text
+  searchOrderNumber      String?                @default(dbgenerated()) @map("search_order_number") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(customer_name)) STORED — migration 20260904090000.
   /// Read-only. It is what finally lets a merchant find an order by the customer's name.
-  searchCustomerName String?           @default(dbgenerated()) @map("search_customer_name") @db.Text
+  searchCustomerName     String?                @default(dbgenerated()) @map("search_customer_name") @db.Text
   /// PG-5 (ق-73): what the customer asked for at checkout — «اتصل قبل الوصول».
   /// The 500-character ceiling is a CHECK in migration 20260830090000.
-  customerNote      String?            @map("customer_note") @db.Text
-  customerEmail     String?            @map("customer_email") @db.Text
-  recipientPhone    String?            @map("recipient_phone") @db.Text
-  shippingGovernorate String?          @map("shipping_governorate") @db.Text
-  shippingAddressLine1 String?         @map("shipping_address_line1") @db.Text
-  shippingAddressLine2 String?         @map("shipping_address_line2") @db.Text
-  subtotalIqd       Int                @default(0) @map("subtotal_iqd")
-  deliveryFeeIqd    Int                @default(0) @map("delivery_fee_iqd")
-  discountIqd       Int                @default(0) @map("discount_iqd")
-  couponId          String?            @map("coupon_id") @db.Uuid
-  couponCode        String?            @map("coupon_code") @db.Text
-  prescriptionStatus String?           @map("prescription_status") @db.Text
-  totalIqd          Int                @map("total_iqd")
-  paymentStatus     String             @default("unpaid") @map("payment_status") @db.Text
-  paymentMethodCode String             @default("legacy") @map("payment_method_code") @db.Text
-  source            String             @default("legacy") @db.Text
-  version           Int                @default(1)
-  statusUpdatedAt   DateTime           @default(now()) @map("status_updated_at") @db.Timestamptz(6)
-  updatedByKind     String?            @map("updated_by_kind") @db.Text
+  customerNote           String?                @map("customer_note") @db.Text
+  customerEmail          String?                @map("customer_email") @db.Text
+  recipientPhone         String?                @map("recipient_phone") @db.Text
+  shippingGovernorate    String?                @map("shipping_governorate") @db.Text
+  shippingAddressLine1   String?                @map("shipping_address_line1") @db.Text
+  shippingAddressLine2   String?                @map("shipping_address_line2") @db.Text
+  subtotalIqd            Int                    @default(0) @map("subtotal_iqd")
+  deliveryFeeIqd         Int                    @default(0) @map("delivery_fee_iqd")
+  discountIqd            Int                    @default(0) @map("discount_iqd")
+  couponId               String?                @map("coupon_id") @db.Uuid
+  couponCode             String?                @map("coupon_code") @db.Text
+  prescriptionStatus     String?                @map("prescription_status") @db.Text
+  totalIqd               Int                    @map("total_iqd")
+  paymentStatus          String                 @default("unpaid") @map("payment_status") @db.Text
+  paymentMethodCode      String                 @default("legacy") @map("payment_method_code") @db.Text
+  source                 String                 @default("legacy") @db.Text
+  version                Int                    @default(1)
+  statusUpdatedAt        DateTime               @default(now()) @map("status_updated_at") @db.Timestamptz(6)
+  updatedByKind          String?                @map("updated_by_kind") @db.Text
   /// POS offline v1 (ق-132/ق-136): when the cash actually changed hands at the
   /// till, per the device's clock CLAMPED server-side into [now − 30d, now].
   /// createdAt stays sync time (server truth); the POS takings aggregates key
   /// on THIS column so a Monday outage flushed Tuesday lands in Monday.
   /// NULL for every non-POS order — the storefront has no till clock.
-  soldAt            DateTime?          @default(now()) @map("sold_at") @db.Timestamptz(6)
-  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store             Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customer          Customer?          @relation("CustomerOrders", fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
-  items             OrderItem[]
-  statusEvents      OrderStatusEvent[]
-  convertedCart     ShoppingCart?      @relation("ConvertedOrderCart")
-  checkoutRequests  CheckoutRequest[]
-  posTickets        PosTicket[]
-  inventoryReservations InventoryReservation[]
-  notificationOutbox NotificationOutbox[]
-  ledgerEntries     LedgerEntry[]
-  coupon            Coupon?            @relation(fields: [couponId, storeId], references: [id, storeId], onDelete: Restrict, map: "store_orders_coupon_store_fk")
+  soldAt                 DateTime?              @default(now()) @map("sold_at") @db.Timestamptz(6)
+  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store                  Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer               Customer?              @relation("CustomerOrders", fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
+  items                  OrderItem[]
+  statusEvents           OrderStatusEvent[]
+  convertedCart          ShoppingCart?          @relation("ConvertedOrderCart")
+  checkoutRequests       CheckoutRequest[]
+  posTickets             PosTicket[]
+  inventoryReservations  InventoryReservation[]
+  notificationOutbox     NotificationOutbox[]
+  ledgerEntries          LedgerEntry[]
+  coupon                 Coupon?                @relation(fields: [couponId, storeId], references: [id, storeId], onDelete: Restrict, map: "store_orders_coupon_store_fk")
   // DB-level UNIQUE(order_id) makes this one row max; Prisma models it as a list
   // because the composite FK fields (orderId, storeId) are not their own unique.
-  couponRedemptions CouponRedemption[]
-  prescriptions     OrderPrescription[]
+  couponRedemptions      CouponRedemption[]
+  prescriptions          OrderPrescription[]
   // MD-1: INTERNAL merchant surfaces. They are RELATIONS on purpose — a scalar
   // column would ride the top-level `include` that builds the customer's own
   // order payload, while a relation is only ever returned when a query names it
   // and no storefront/customer query does.
-  internalNotes     OrderNote[]
-  internalTags      OrderTag[]
+  internalNotes          OrderNote[]
+  internalTags           OrderTag[]
   // WA-1 (ق-131/ق-139): the manual WhatsApp audit — a RELATION for the same
   // reason the notes are: no storefront/customer query names it, so the
   // recipient phone and message bodies can never ride the customer payload.
-  whatsappSends     OrderWhatsappSend[]
+  whatsappSends          OrderWhatsappSend[]
   // Marketplace M6. The hand-over code is a RELATION for the MD-1 reason: the
   // store's order payload never names it, so the store never sees the code.
-  handoverCode      OrderHandoverCode?
-  rating            OrderRating?
-  supportTickets    SupportTicket[]
+  handoverCode           OrderHandoverCode?
+  rating                 OrderRating?
+  supportTickets         SupportTicket[]
 
-  marketPayment     MarketPayment?
-  checkoutToken     CheckoutToken?
+  marketPayment      MarketPayment?
+  checkoutToken      CheckoutToken?
+  productReviews     ProductReview[]
+  returnRequests     ReturnRequest[]
+  /// CD-5: what this order actually redeemed, so a receipt explains its own total.
+  loyaltyPointsSpent Int             @default(0) @map("loyalty_points_spent")
+  loyaltyDiscountIqd Int             @default(0) @map("loyalty_discount_iqd")
+  loyaltyEntries     LoyaltyEntry[]
+  /// ق-246: who took the parcel, its waybill, when it left, and when its cash
+  /// came back from the courier. All four NULL until the merchant records them.
+  courierName        String?         @map("courier_name") @db.Text
+  trackingNumber     String?         @map("tracking_number") @db.Text
+  handedOverAt       DateTime?       @map("handed_over_at") @db.Timestamptz(3)
+  codCollectedAt     DateTime?       @map("cod_collected_at") @db.Timestamptz(3)
+
   @@unique([storeId, orderNumber])
   @@unique([id, storeId])
   @@index([storeId])
@@ -881,40 +898,28 @@ model StoreOrder {
   // always filter status, so neither index above leads with a column it
   // constrains. 178.55 ms of Seq Scan + Sort on 200,000 rows, measured.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "store_orders_created_id_idx")
-  @@map("store_orders")
-  productReviews ProductReview[]
-  returnRequests ReturnRequest[]
-  /// CD-5: what this order actually redeemed, so a receipt explains its own total.
-  loyaltyPointsSpent Int @default(0) @map("loyalty_points_spent")
-  loyaltyDiscountIqd Int @default(0) @map("loyalty_discount_iqd")
-  loyaltyEntries LoyaltyEntry[]
-  /// ق-246: who took the parcel, its waybill, when it left, and when its cash
-  /// came back from the courier. All four NULL until the merchant records them.
-  courierName    String?   @map("courier_name") @db.Text
-  trackingNumber String?   @map("tracking_number") @db.Text
-  handedOverAt   DateTime? @map("handed_over_at") @db.Timestamptz(3)
-  codCollectedAt DateTime? @map("cod_collected_at") @db.Timestamptz(3)
   /// Partial in the migration (WHERE handed_over_at IS NOT NULL): the manifest
   /// and the reconciliation only ever ask for parcels that left.
   @@index([storeId, handedOverAt, id], map: "store_orders_store_handed_over_idx")
+  @@map("store_orders")
 }
 
 model OrderItem {
-  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId      String     @map("order_id") @db.Uuid
-  productId    String?    @map("product_id") @db.Uuid
-  variantId    String?    @map("variant_id") @db.Uuid
-  productName  String     @map("product_name") @db.Text
-  variantName  String?    @map("variant_name") @db.Text
-  sku          String?    @db.Text
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String          @map("order_id") @db.Uuid
+  productId    String?         @map("product_id") @db.Uuid
+  variantId    String?         @map("variant_id") @db.Uuid
+  productName  String          @map("product_name") @db.Text
+  variantName  String?         @map("variant_name") @db.Text
+  sku          String?         @db.Text
   quantity     Int
-  unitPriceIqd Int        @map("unit_price_iqd")
-  lineTotalIqd Int        @map("line_total_iqd")
+  unitPriceIqd Int             @map("unit_price_iqd")
+  lineTotalIqd Int             @map("line_total_iqd")
   /// Marketplace M5: [{id, name, priceIqd}] — the add-ons already inside unitPriceIqd, by name.
-  addons       Json       @default("[]") @db.JsonB
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  order        StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product      Product?   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  addons       Json            @default("[]") @db.JsonB
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  order        StoreOrder      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "order_items_variant_fk")
 
   @@index([orderId])
@@ -941,33 +946,33 @@ model OrderStatusEvent {
 }
 
 model ShoppingCart {
-  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId           String          @map("store_id") @db.Uuid
-  ownerKind         String          @map("owner_kind") @db.Text
-  customerId        String?         @map("customer_id") @db.Uuid
-  sessionTokenHash  String?         @map("session_token_hash") @db.Text
-  status            String          @default("active") @db.Text
-  version           Int             @default(1)
-  expiresAt         DateTime?       @map("expires_at") @db.Timestamptz(6)
-  lastActivityAt    DateTime        @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId             String               @map("store_id") @db.Uuid
+  ownerKind           String               @map("owner_kind") @db.Text
+  customerId          String?              @map("customer_id") @db.Uuid
+  sessionTokenHash    String?              @map("session_token_hash") @db.Text
+  status              String               @default("active") @db.Text
+  version             Int                  @default(1)
+  expiresAt           DateTime?            @map("expires_at") @db.Timestamptz(6)
+  lastActivityAt      DateTime             @default(now()) @map("last_activity_at") @db.Timestamptz(3)
   /// 19-د: when this cart's ONE abandoned-cart message was enqueued. The
   /// guarantee «one message per cart, forever» used to live entirely on the
   /// outbox row — and the retention sweep deletes settled outbox rows at 90
   /// days, so «forever» quietly meant «every 90 days». The stamp lives on the
   /// cart because the cart is what the guarantee is about, and it outlives any
   /// retention number. See notifications/abandoned-cart-scanner.ts.
-  abandonedNotifiedAt DateTime?     @map("abandoned_notified_at") @db.Timestamptz(6)
-  mergedIntoCartId  String?         @map("merged_into_cart_id") @db.Uuid
-  convertedOrderId  String?         @map("converted_order_id") @db.Uuid
-  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store             Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customer          Customer?       @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
-  mergedIntoCart    ShoppingCart?   @relation("CartMerge", fields: [mergedIntoCartId, storeId], references: [id, storeId], onDelete: Restrict)
-  mergedFromCarts   ShoppingCart[]  @relation("CartMerge")
-  convertedOrder    StoreOrder?     @relation("ConvertedOrderCart", fields: [convertedOrderId, storeId], references: [id, storeId], onDelete: Restrict)
-  items             CartItem[]
-  notificationOutbox NotificationOutbox[]
+  abandonedNotifiedAt DateTime?            @map("abandoned_notified_at") @db.Timestamptz(6)
+  mergedIntoCartId    String?              @map("merged_into_cart_id") @db.Uuid
+  convertedOrderId    String?              @map("converted_order_id") @db.Uuid
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store               Store                @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer            Customer?            @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
+  mergedIntoCart      ShoppingCart?        @relation("CartMerge", fields: [mergedIntoCartId, storeId], references: [id, storeId], onDelete: Restrict)
+  mergedFromCarts     ShoppingCart[]       @relation("CartMerge")
+  convertedOrder      StoreOrder?          @relation("ConvertedOrderCart", fields: [convertedOrderId, storeId], references: [id, storeId], onDelete: Restrict)
+  items               CartItem[]
+  notificationOutbox  NotificationOutbox[]
 
   @@unique([id, storeId])
   @@unique([convertedOrderId, storeId])
@@ -980,21 +985,21 @@ model ShoppingCart {
 }
 
 model CartItem {
-  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cartId           String       @map("cart_id") @db.Uuid
-  storeId          String       @map("store_id") @db.Uuid
-  productId        String       @map("product_id") @db.Uuid
-  variantId        String       @map("variant_id") @db.Uuid
-  quantity         Int
-  priceSnapshotIqd Int          @map("price_snapshot_iqd")
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cartId            String         @map("cart_id") @db.Uuid
+  storeId           String         @map("store_id") @db.Uuid
+  productId         String         @map("product_id") @db.Uuid
+  variantId         String         @map("variant_id") @db.Uuid
+  quantity          Int
+  priceSnapshotIqd  Int            @map("price_snapshot_iqd")
   /// Marketplace M5: chosen paid add-ons and their sum when added; priced into the order line at checkout.
-  addonIds         String[]     @default([]) @map("addon_ids") @db.Uuid
-  addonsSnapshotIqd Int         @default(0) @map("addons_snapshot_iqd")
-  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  cart             ShoppingCart @relation(fields: [cartId, storeId], references: [id, storeId], onDelete: Cascade)
-  product          Product      @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Restrict)
-  variant          ProductVariant @relation(fields: [variantId, productId, storeId], references: [id, productId, storeId], onDelete: Restrict, map: "cart_items_variant_product_store_fk")
+  addonIds          String[]       @default([]) @map("addon_ids") @db.Uuid
+  addonsSnapshotIqd Int            @default(0) @map("addons_snapshot_iqd")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cart              ShoppingCart   @relation(fields: [cartId, storeId], references: [id, storeId], onDelete: Cascade)
+  product           Product        @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Restrict)
+  variant           ProductVariant @relation(fields: [variantId, productId, storeId], references: [id, productId, storeId], onDelete: Restrict, map: "cart_items_variant_product_store_fk")
 
   @@unique([cartId, variantId], map: "cart_items_cart_variant_unique")
   @@index([cartId, createdAt, id])
@@ -1024,18 +1029,18 @@ model CustomerAddress {
 }
 
 model CheckoutRequest {
-  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId            String       @map("store_id") @db.Uuid
-  customerId         String       @map("customer_id") @db.Uuid
-  keyHash            String       @map("key_hash") @db.Text
-  requestFingerprint String       @map("request_fingerprint") @db.Text
-  status             String       @default("processing") @db.Text
-  orderId            String?      @map("order_id") @db.Uuid
-  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store              Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customer           Customer     @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
-  order              StoreOrder?  @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String      @map("store_id") @db.Uuid
+  customerId         String      @map("customer_id") @db.Uuid
+  keyHash            String      @map("key_hash") @db.Text
+  requestFingerprint String      @map("request_fingerprint") @db.Text
+  status             String      @default("processing") @db.Text
+  orderId            String?     @map("order_id") @db.Uuid
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store              Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer           Customer    @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
+  order              StoreOrder? @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
 
   @@unique([storeId, customerId, keyHash])
   @@index([storeId, customerId, createdAt])
@@ -1043,36 +1048,36 @@ model CheckoutRequest {
 }
 
 model InventoryReservation {
-  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId           String      @map("store_id") @db.Uuid
-  orderId           String      @map("order_id") @db.Uuid
-  productId         String      @map("product_id") @db.Uuid
-  variantId         String      @map("variant_id") @db.Uuid
-  quantity          Int
-  status            String      @default("active") @db.Text
-  returnDisposition String      @default("not_returned") @map("return_disposition") @db.Text
-  releaseReason     String?     @map("release_reason") @db.Text
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String         @map("store_id") @db.Uuid
+  orderId            String         @map("order_id") @db.Uuid
+  productId          String         @map("product_id") @db.Uuid
+  variantId          String         @map("variant_id") @db.Uuid
+  quantity           Int
+  status             String         @default("active") @db.Text
+  returnDisposition  String         @default("not_returned") @map("return_disposition") @db.Text
+  releaseReason      String?        @map("release_reason") @db.Text
   // RI-1: the inspection resolution — quantities + audit trio, with the
   // arithmetic enforced by inventory_reservations_inspection_consistent.
-  restockedQuantity  Int        @default(0) @map("restocked_quantity")
-  writtenOffQuantity Int        @default(0) @map("written_off_quantity")
-  inspectedAt       DateTime?   @map("inspected_at") @db.Timestamptz(3)
-  inspectedByKind   String?     @map("inspected_by_kind") @db.Text
-  inspectedById     String?     @map("inspected_by_id") @db.Uuid
-  inspectionNote    String?     @map("inspection_note") @db.Text
-  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  restockedQuantity  Int            @default(0) @map("restocked_quantity")
+  writtenOffQuantity Int            @default(0) @map("written_off_quantity")
+  inspectedAt        DateTime?      @map("inspected_at") @db.Timestamptz(3)
+  inspectedByKind    String?        @map("inspected_by_kind") @db.Text
+  inspectedById      String?        @map("inspected_by_id") @db.Uuid
+  inspectionNote     String?        @map("inspection_note") @db.Text
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   /// D-46: NOT NULL DEFAULT `now() + interval '72 hours'` — migration 20260904100000.
   /// The DATABASE owns this clock so no writer can mint a reservation without
   /// one. NEVER include this field in a `data:` object; let the default stamp
   /// it, exactly as with is_low_stock and the inventory_movements snapshots.
-  expiresAt         DateTime    @default(dbgenerated()) @map("expires_at") @db.Timestamptz(6)
-  releasedAt        DateTime?   @map("released_at") @db.Timestamptz(6)
-  consumedAt        DateTime?   @map("consumed_at") @db.Timestamptz(6)
-  returnedAt        DateTime?   @map("returned_at") @db.Timestamptz(3)
-  store             Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order             StoreOrder  @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
-  product           Product     @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Restrict)
-  variant           ProductVariant @relation(fields: [variantId, productId, storeId], references: [id, productId, storeId], onDelete: Restrict, map: "inventory_reservations_variant_product_store_fk")
+  expiresAt          DateTime       @default(dbgenerated()) @map("expires_at") @db.Timestamptz(6)
+  releasedAt         DateTime?      @map("released_at") @db.Timestamptz(6)
+  consumedAt         DateTime?      @map("consumed_at") @db.Timestamptz(6)
+  returnedAt         DateTime?      @map("returned_at") @db.Timestamptz(3)
+  store              Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order              StoreOrder     @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
+  product            Product        @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Restrict)
+  variant            ProductVariant @relation(fields: [variantId, productId, storeId], references: [id, productId, storeId], onDelete: Restrict, map: "inventory_reservations_variant_product_store_fk")
 
   @@unique([orderId, variantId], map: "inventory_reservations_order_variant_unique")
   /// REMOVED, deliberately: `@@index([storeId, productId, status])` was declared
@@ -1111,26 +1116,26 @@ model InventoryReservation {
 }
 
 model Staff {
-  id           String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// ق-227: uniqueness is a claim on the LIVING, enforced by the partial index
   /// `staff_email_live_key` (WHERE deleted_at IS NULL) — the PG-2 idiom, and the
   /// same shape `platform_staff.email` took in ق-143. A plain @unique here would
   /// re-declare the full constraint that migration dropped and burn a departed
   /// employee's address across all four identities forever.
-  email        String                 @db.Text
-  passwordHash String                 @map("password_hash") @db.Text
-  displayName  String                 @map("display_name") @db.Text
-  isActive     Boolean                @default(true) @map("is_active")
+  email                      String                 @db.Text
+  passwordHash               String                 @map("password_hash") @db.Text
+  displayName                String                 @map("display_name") @db.Text
+  isActive                   Boolean                @default(true) @map("is_active")
   /// Audit 14-ب (staff ق-218): set while the password is one the merchant chose;
   /// cleared when the employee sets his own. Staff store surfaces are refused meanwhile.
-  passwordSetByProvisionerAt DateTime? @map("password_set_by_provisioner_at") @db.Timestamptz(6)
+  passwordSetByProvisionerAt DateTime?              @map("password_set_by_provisioner_at") @db.Timestamptz(6)
   /// ق-227: set when the identity's LAST live membership is removed — the store
   /// never deletes the person, but a person no shop employs must not keep his
   /// address hostage. Cleared when a membership is restored.
-  deletedAt    DateTime?              @map("deleted_at") @db.Timestamptz(6)
-  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
-  memberships  StoreStaffMembership[]
+  deletedAt                  DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships                StoreStaffMembership[]
 
   @@map("staff")
 }
@@ -1149,10 +1154,10 @@ model StoreStaffMembership {
   updatedAt           DateTime                            @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete. What is deleted is the MEMBERSHIP, never the Staff identity
   // (Staff.email is globally unique and the person may work in other stores).
-  deletedAt           DateTime?                           @map("deleted_at")         @db.Timestamptz(6)
-  deletedEventId      String?                             @map("deleted_event_id")   @db.Uuid
+  deletedAt           DateTime?                           @map("deleted_at") @db.Timestamptz(6)
+  deletedEventId      String?                             @map("deleted_event_id") @db.Uuid
   deletedWasActive    Boolean?                            @map("deleted_was_active")
-  purgeBlockedAt      DateTime?                           @map("purge_blocked_at")   @db.Timestamptz(6)
+  purgeBlockedAt      DateTime?                           @map("purge_blocked_at") @db.Timestamptz(6)
   purgeBlockReason    String?                             @map("purge_block_reason") @db.Text
   staff               Staff                               @relation(fields: [staffId], references: [id], onDelete: Restrict)
   store               Store                               @relation(fields: [storeId], references: [id], onDelete: Restrict)
@@ -1199,6 +1204,7 @@ model StaffSession {
   /// recognise it in his own list. Deliberately no IP — see the migration.
   userAgent  String?   @map("user_agent") @db.Text
   lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(6)
+
   @@index([staffId], map: "staff_sessions_staff_id_idx")
   @@index([membershipId], map: "staff_sessions_membership_id_idx")
   @@index([storeId], map: "staff_sessions_store_id_idx")
@@ -1291,44 +1297,44 @@ model PlatformAuditEvent {
 }
 
 model NotificationOutbox {
-  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// PR-1: NULLABLE since migration 20260905090000. A password-reset mail belongs
   /// to an IDENTITY, not to a store — the platform owner has no store at all, and
   /// attributing a merchant's recovery mail to one of his stores would let that
   /// store's daily cap defer, to tomorrow, a link that expires in 45 minutes.
   /// `notification_outbox_store_scope` names the event types allowed to go
   /// storeless, so the loosening cannot spread by accident.
-  storeId       String?     @map("store_id") @db.Uuid
-  eventType     String      @map("event_type") @db.Text
-  orderId       String?     @map("order_id") @db.Uuid
-  productId     String?     @map("product_id") @db.Uuid
-  cartId        String?     @map("cart_id") @db.Uuid
-  recipientKind String      @map("recipient_kind") @db.Text
-  channel       String      @db.Text
-  recipient     String?     @db.Text
-  payload       Json        @default("{}") @db.JsonB
-  dedupeKey     String?     @map("dedupe_key") @db.Text
+  storeId       String?       @map("store_id") @db.Uuid
+  eventType     String        @map("event_type") @db.Text
+  orderId       String?       @map("order_id") @db.Uuid
+  productId     String?       @map("product_id") @db.Uuid
+  cartId        String?       @map("cart_id") @db.Uuid
+  recipientKind String        @map("recipient_kind") @db.Text
+  channel       String        @db.Text
+  recipient     String?       @db.Text
+  payload       Json          @default("{}") @db.JsonB
+  dedupeKey     String?       @map("dedupe_key") @db.Text
   /// ق-249: a consumer that reads a v1 payload is never surprised by a v2 field that changed meaning.
-  eventVersion  Int         @default(1) @map("event_version")
-  status        String      @default("pending") @db.Text
-  attemptCount  Int         @default(0) @map("attempt_count")
-  nextAttemptAt DateTime    @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
-  claimToken    String?     @map("claim_token") @db.Text
-  claimedAt     DateTime?   @map("claimed_at") @db.Timestamptz(6)
-  lastOutcome   String?     @map("last_outcome") @db.Text
-  sentAt        DateTime?   @map("sent_at") @db.Timestamptz(6)
-  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store         Store?      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order         StoreOrder? @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product       Product?    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  eventVersion  Int           @default(1) @map("event_version")
+  status        String        @default("pending") @db.Text
+  attemptCount  Int           @default(0) @map("attempt_count")
+  nextAttemptAt DateTime      @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  claimToken    String?       @map("claim_token") @db.Text
+  claimedAt     DateTime?     @map("claimed_at") @db.Timestamptz(6)
+  lastOutcome   String?       @map("last_outcome") @db.Text
+  sentAt        DateTime?     @map("sent_at") @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store         Store?        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order         StoreOrder?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
   cart          ShoppingCart? @relation(fields: [cartId], references: [id], onDelete: Cascade)
 
   // PG-3: the event type is a foreign key, so an unclassified notification
   // cannot be enqueued at all — adding one requires saying whether it is
   // marketing or operational in the same migration that introduces it.
-  eventKind     NotificationEventKind @relation(fields: [eventType], references: [eventType], onUpdate: Cascade, onDelete: Restrict)
-  complaints    NotificationComplaint[]
+  eventKind  NotificationEventKind   @relation(fields: [eventType], references: [eventType], onUpdate: Cascade, onDelete: Restrict)
+  complaints NotificationComplaint[]
 
   /// ق-185: this index cannot see a store-less row. Postgres treats NULLs as
   /// distinct, so UNIQUE(NULL, 'k') never collides with itself and a merchant
@@ -1353,12 +1359,12 @@ model NotificationOutbox {
 /// PG-3: whether a notification is marketing (needs consent and an unsubscribe
 /// path) or operational (about something the recipient already did themselves).
 model NotificationEventKind {
-  eventType   String @id @map("event_type") @db.Text
-  kind        String @db.Text
-  description String @db.Text
+  eventType   String               @id @map("event_type") @db.Text
+  kind        String               @db.Text
+  description String               @db.Text
   /// PG-3: lower drains first. Operational mail must never queue behind a
   /// marketing backlog — see the worker's claim ordering.
-  priority    Int    @default(100)
+  priority    Int                  @default(100)
   outbox      NotificationOutbox[]
 
   @@map("notification_event_kinds")
@@ -1408,6 +1414,7 @@ model StoreBanner {
   /// migration.
   @@map("store_banners")
 }
+
 model PlatformHealthAlert {
   kind           String   @id @db.Text
   openedAt       DateTime @default(now()) @map("opened_at") @db.Timestamptz(6)
@@ -1417,6 +1424,7 @@ model PlatformHealthAlert {
   @@index([openedAt(sort: Desc), kind(sort: Desc)], map: "platform_health_alerts_opened_idx")
   @@map("platform_health_alerts")
 }
+
 model NotificationComplaint {
   id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId         String              @map("store_id") @db.Uuid
@@ -1458,27 +1466,27 @@ model PlatformSetting {
 }
 
 model LedgerEntry {
-  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId       String     @map("store_id") @db.Uuid
-  orderId       String     @map("order_id") @db.Uuid
-  entryType     String     @map("entry_type") @db.Text
-  subtotalIqd   Int        @map("subtotal_iqd")
-  deliveryFeeIqd Int       @map("delivery_fee_iqd")
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId             String     @map("store_id") @db.Uuid
+  orderId             String     @map("order_id") @db.Uuid
+  entryType           String     @map("entry_type") @db.Text
+  subtotalIqd         Int        @map("subtotal_iqd")
+  deliveryFeeIqd      Int        @map("delivery_fee_iqd")
   /// 19-د: what points paid for on this order. SUBTRACTED from the payout — the
   /// courier never collected it — while `subtotalIqd` stays the commissionable
   /// net (decision §8.4). Nullable because rows written before the column
   /// existed cannot be corrected: the ledger is append-only.
-  loyaltyDiscountIqd Int?  @default(0) @map("loyalty_discount_iqd")
+  loyaltyDiscountIqd  Int?       @default(0) @map("loyalty_discount_iqd")
   /// Marketplace M8b: the platform coupon on this order — the platform's cost. NOT subtracted
   /// from the payout: the store is paid as if the shopper had paid it.
-  platformDiscountIqd Int  @default(0) @map("platform_discount_iqd")
-  commissionIqd Int        @map("commission_iqd")
-  commissionBps Int        @map("commission_bps")
-  planCode      String     @map("plan_code") @db.Text
-  note          String?    @db.Text
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  store         Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  order         StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  platformDiscountIqd Int        @default(0) @map("platform_discount_iqd")
+  commissionIqd       Int        @map("commission_iqd")
+  commissionBps       Int        @map("commission_bps")
+  planCode            String     @map("plan_code") @db.Text
+  note                String?    @db.Text
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  store               Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order               StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@index([storeId, createdAt(sort: Desc), id], map: "ledger_entries_store_created_idx")
   @@index([orderId], map: "ledger_entries_order_idx")
@@ -1487,31 +1495,31 @@ model LedgerEntry {
 }
 
 model Settlement {
-  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId      String         @map("merchant_id") @db.Uuid
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId         String         @map("merchant_id") @db.Uuid
   /// 19-ب: optional since platform staff may settle too. The one-of CHECK
   /// (`settlements_settled_by_one_of`) still requires SOME recorded actor.
-  platformOwnerId String?        @map("platform_owner_id") @db.Uuid
-  settledByStaffId String?       @map("settled_by_staff_id") @db.Uuid
+  platformOwnerId    String?        @map("platform_owner_id") @db.Uuid
+  settledByStaffId   String?        @map("settled_by_staff_id") @db.Uuid
   /// TEXT snapshot of the settling staff member — the row must outlive him.
-  settledByLabel  String?        @map("settled_by_label") @db.Text
-  periodFrom      DateTime       @map("period_from") @db.Timestamptz(6)
-  periodTo        DateTime       @map("period_to") @db.Timestamptz(6)
-  ordersCount     Int            @map("orders_count")
-  subtotalIqd     Int            @map("subtotal_iqd")
-  deliveryFeeIqd  Int            @map("delivery_fee_iqd")
+  settledByLabel     String?        @map("settled_by_label") @db.Text
+  periodFrom         DateTime       @map("period_from") @db.Timestamptz(6)
+  periodTo           DateTime       @map("period_to") @db.Timestamptz(6)
+  ordersCount        Int            @map("orders_count")
+  subtotalIqd        Int            @map("subtotal_iqd")
+  deliveryFeeIqd     Int            @map("delivery_fee_iqd")
   /// 19-د: the points half of the period, so the settlement's own components
   /// still add up to the money actually transferred.
-  loyaltyDiscountIqd Int?        @default(0) @map("loyalty_discount_iqd")
-  commissionIqd   Int            @map("commission_iqd")
+  loyaltyDiscountIqd Int?           @default(0) @map("loyalty_discount_iqd")
+  commissionIqd      Int            @map("commission_iqd")
   /// Audit 17-ب: GENERATED in the database (subtotal + delivery − points − commission) —
   /// the amount actually transferred. Never written by the application.
-  netPayoutIqd    Int?           @default(dbgenerated()) @map("net_payout_iqd")
-  note            String?        @db.Text
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  merchant        Merchant       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  platformOwner   PlatformOwner? @relation(fields: [platformOwnerId], references: [id], onDelete: Restrict)
-  settledByStaff  PlatformStaff? @relation("SettlementSettledByStaff", fields: [settledByStaffId], references: [id], onDelete: Restrict)
+  netPayoutIqd       Int?           @default(dbgenerated()) @map("net_payout_iqd")
+  note               String?        @db.Text
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  merchant           Merchant       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  platformOwner      PlatformOwner? @relation(fields: [platformOwnerId], references: [id], onDelete: Restrict)
+  settledByStaff     PlatformStaff? @relation("SettlementSettledByStaff", fields: [settledByStaffId], references: [id], onDelete: Restrict)
 
   @@index([merchantId, createdAt(sort: Desc), id], map: "settlements_merchant_created_idx")
   @@index([settledByStaffId], map: "settlements_settled_by_staff_idx")
@@ -1535,10 +1543,10 @@ model Coupon {
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete.
-  deletedAt          DateTime?          @map("deleted_at")         @db.Timestamptz(6)
-  deletedEventId     String?            @map("deleted_event_id")   @db.Uuid
+  deletedAt          DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  deletedEventId     String?            @map("deleted_event_id") @db.Uuid
   deletedWasActive   Boolean?           @map("deleted_was_active")
-  purgeBlockedAt     DateTime?          @map("purge_blocked_at")   @db.Timestamptz(6)
+  purgeBlockedAt     DateTime?          @map("purge_blocked_at") @db.Timestamptz(6)
   purgeBlockReason   String?            @map("purge_block_reason") @db.Text
   store              Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
   deletedEvent       StoreAuditEvent?   @relation("CouponDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
@@ -1811,21 +1819,21 @@ model ReturnRequest {
 /// earned at, and redemption prices each lot at its own rate. The remaining
 /// balance is therefore a FOLD of this same log, never a second table.
 model LoyaltyEntry {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId    String   @map("store_id") @db.Uuid
-  customerId String   @map("customer_id") @db.Uuid
-  orderId    String   @map("order_id") @db.Uuid
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String   @map("store_id") @db.Uuid
+  customerId    String   @map("customer_id") @db.Uuid
+  orderId       String   @map("order_id") @db.Uuid
   /// earned | spent | reversed_earn | refunded_spend
-  kind       String   @db.Text
-  points     Int
+  kind          String   @db.Text
+  points        Int
   /// IQD the points were worth when spent, snapshotted. Null for earn rows.
-  valueIqd   Int?     @map("value_iqd")
+  valueIqd      Int?     @map("value_iqd")
   /// LOY-1: IQD ONE point of this lot was worth when it was EARNED. An `earned`
   /// row is a LOT, and it carries its own price so a later rate change cannot
   /// re-price points a shopper already holds. Null on every other kind — a
   /// spend can span several lots at several rates, and its total is `valueIqd`.
-  pointValueIqd Int?  @map("point_value_iqd")
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  pointValueIqd Int?     @map("point_value_iqd")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   store    Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
   customer Customer   @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
@@ -1978,34 +1986,34 @@ model ProductViewDaily {
 /// disabled | deprecated | retired). Effective availability is resolved per tenant in
 /// `availability.service.ts`, with overrides, store status and flags layered on top.
 model Service {
-  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code         String       @unique @db.Text
-  name         String       @db.Text
-  description  String       @default("") @db.Text
-  state        String       @default("available") @db.Text
-  sortOrder    Int          @default(0) @map("sort_order")
-  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  capabilities Capability[]
-  dependencies ServiceDependency[]
-  overrides    AvailabilityOverride[]
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code               String                 @unique @db.Text
+  name               String                 @db.Text
+  description        String                 @default("") @db.Text
+  state              String                 @default("available") @db.Text
+  sortOrder          Int                    @default(0) @map("sort_order")
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  capabilities       Capability[]
+  dependencies       ServiceDependency[]
+  overrides          AvailabilityOverride[]
   maintenanceWindows MaintenanceWindow[]
 
   @@map("services")
 }
 
 model Capability {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  serviceId   String    @map("service_id") @db.Uuid
-  code        String    @unique @db.Text
-  name        String    @db.Text
-  description String    @default("") @db.Text
-  state       String    @default("available") @db.Text
-  sortOrder   Int       @default(0) @map("sort_order")
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  service     Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  overrides   AvailabilityOverride[]
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serviceId          String                 @map("service_id") @db.Uuid
+  code               String                 @unique @db.Text
+  name               String                 @db.Text
+  description        String                 @default("") @db.Text
+  state              String                 @default("available") @db.Text
+  sortOrder          Int                    @default(0) @map("sort_order")
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  service            Service                @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  overrides          AvailabilityOverride[]
   maintenanceWindows MaintenanceWindow[]
 
   @@index([serviceId, sortOrder], map: "capabilities_service_sort_idx")
@@ -2173,13 +2181,13 @@ model MerchantSetting {
 
 /// Marketplace M0: an area inside a governorate (القضاء / المنطقة).
 model District {
-  id             Int      @id @default(autoincrement())
-  governorateKey String   @map("governorate_key") @db.Text
-  nameAr         String   @map("name_ar") @db.Text
-  sortOrder      Int      @default(0) @map("sort_order")
-  isActive       Boolean  @default(true) @map("is_active")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  stores         Store[]
+  id               Int              @id @default(autoincrement())
+  governorateKey   String           @map("governorate_key") @db.Text
+  nameAr           String           @map("name_ar") @db.Text
+  sortOrder        Int              @default(0) @map("sort_order")
+  isActive         Boolean          @default(true) @map("is_active")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  stores           Store[]
   shopperAddresses ShopperAddress[]
 
   @@unique([governorateKey, nameAr], map: "districts_governorate_name_key")
@@ -2225,17 +2233,17 @@ model StoreMarketMetrics {
 
 /// Marketplace M2: the market's one category tree (two levels).
 model MarketCategory {
-  id                Int               @id @default(autoincrement())
-  parentId          Int?              @map("parent_id")
-  slug              String            @unique @db.Text
-  nameAr            String            @map("name_ar") @db.Text
-  sortOrder         Int               @default(0) @map("sort_order")
-  isActive          Boolean           @default(true) @map("is_active")
-  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  parent            MarketCategory?   @relation("MarketCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children          MarketCategory[]  @relation("MarketCategoryTree")
-  products          Product[]
-  storeCategories   ProductCategory[]
+  id              Int               @id @default(autoincrement())
+  parentId        Int?              @map("parent_id")
+  slug            String            @unique @db.Text
+  nameAr          String            @map("name_ar") @db.Text
+  sortOrder       Int               @default(0) @map("sort_order")
+  isActive        Boolean           @default(true) @map("is_active")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  parent          MarketCategory?   @relation("MarketCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children        MarketCategory[]  @relation("MarketCategoryTree")
+  products        Product[]
+  storeCategories ProductCategory[]
 
   @@index([parentId, sortOrder], map: "market_categories_parent_idx")
   @@map("market_categories")
@@ -2384,42 +2392,49 @@ model MarketHomeSection {
 
 /// Marketplace M4: the market's shopper — one account across every store, signed in by phone.
 model Shopper {
-  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phoneNormalized   String             @unique @map("phone_normalized") @db.Text
-  fullName          String?            @map("full_name") @db.Text
-  email             String?            @db.Text
-  gender            String?            @db.Text
-  interests         Int[]              @default([])
-  avatarObjectKey   String?            @unique @map("avatar_object_key") @db.Text
-  avatarContentType String?            @map("avatar_content_type") @db.Text
-  avatarByteSize    Int?               @map("avatar_byte_size")
-  isActive          Boolean            @default(true) @map("is_active")
-  lastLoginAt       DateTime?          @map("last_login_at") @db.Timestamptz(6)
-  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  sessions          ShopperSession[]
-  otpChallenges     ShopperOtpChallenge[]
-  addresses         ShopperAddress[]
-  customers         Customer[]
-  orderRatings      OrderRating[]
-  favouriteProducts ShopperFavouriteProduct[]
-  followedStores    ShopperFollowedStore[]
-  inboxState        ShopperInboxState?
-  inboxReads        ShopperInboxRead[]
-  contactMessages   MarketContactMessage[]
-  appFeedback       MarketAppFeedback[]
-  supportTickets    SupportTicket[]
-  platformCoupons   ShopperCoupon[]
-  pointsEntries     ShopperPointsEntry[]
-  wheelGrants       WheelSpinGrant[]
-  wheelSpins        WheelSpin[]
-  wheelWins         WheelWin[]
-  reelLikes         MarketReelLike[]
-  marketCart        MarketCart?
+  id                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phoneNormalized    String                     @unique @map("phone_normalized") @db.Text
+  fullName           String?                    @map("full_name") @db.Text
+  /// Unique when present (partial index): recovery mails a link to it.
+  email              String?                    @db.Text
+  /// Owner's decision 2026-12-07: the market signs in with phone + password. Null only for an
+  /// account the partner app created, which signs in through the partner instead.
+  passwordHash       String?                    @map("password_hash") @db.Text
+  /// Set when the shopper opened the confirmation link; no purchase before it.
+  emailVerifiedAt    DateTime?                  @map("email_verified_at") @db.Timestamptz(6)
+  gender             String?                    @db.Text
+  interests          Int[]                      @default([])
+  avatarObjectKey    String?                    @unique @map("avatar_object_key") @db.Text
+  avatarContentType  String?                    @map("avatar_content_type") @db.Text
+  avatarByteSize     Int?                       @map("avatar_byte_size")
+  isActive           Boolean                    @default(true) @map("is_active")
+  lastLoginAt        DateTime?                  @map("last_login_at") @db.Timestamptz(6)
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions           ShopperSession[]
+  emailConfirmations ShopperEmailConfirmation[]
+  addresses          ShopperAddress[]
+  customers          Customer[]
+  orderRatings       OrderRating[]
+  favouriteProducts  ShopperFavouriteProduct[]
+  followedStores     ShopperFollowedStore[]
+  inboxState         ShopperInboxState?
+  inboxReads         ShopperInboxRead[]
+  contactMessages    MarketContactMessage[]
+  appFeedback        MarketAppFeedback[]
+  supportTickets     SupportTicket[]
+  platformCoupons    ShopperCoupon[]
+  pointsEntries      ShopperPointsEntry[]
+  wheelGrants        WheelSpinGrant[]
+  wheelSpins         WheelSpin[]
+  wheelWins          WheelWin[]
+  reelLikes          MarketReelLike[]
+  marketCart         MarketCart?
 
-  marketPayments   MarketPayment[]
-  partnerLinks     ShopperPartnerLink[]
-  checkoutTokens   CheckoutToken[]
+  marketPayments MarketPayment[]
+  partnerLinks   ShopperPartnerLink[]
+  checkoutTokens CheckoutToken[]
+
   @@map("shoppers")
 }
 
@@ -2438,20 +2453,18 @@ model ShopperSession {
   @@map("shopper_sessions")
 }
 
-model ShopperOtpChallenge {
-  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phoneNormalized String    @map("phone_normalized") @db.Text
-  purpose         String    @db.Text
-  shopperId       String?   @map("shopper_id") @db.Uuid
-  codeHash        String    @map("code_hash") @db.Text
-  attempts        Int       @default(0)
-  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
-  consumedAt      DateTime? @map("consumed_at") @db.Timestamptz(6)
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  shopper         Shopper?  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+model ShopperEmailConfirmation {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopperId  String    @map("shopper_id") @db.Uuid
+  email      String    @db.Text
+  tokenHash  String    @unique @map("token_hash") @db.Text
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  shopper    Shopper   @relation(fields: [shopperId], references: [id], onDelete: Cascade)
 
-  @@index([phoneNormalized, createdAt(sort: Desc)], map: "shopper_otp_phone_idx")
-  @@map("shopper_otp_challenges")
+  @@index([shopperId, createdAt(sort: Desc)], map: "shopper_email_confirmations_shopper_idx")
+  @@map("shopper_email_confirmations")
 }
 
 model ShopperAddress {
@@ -2460,7 +2473,7 @@ model ShopperAddress {
   label              String   @db.Text
   recipientName      String   @map("recipient_name") @db.Text
   phoneNormalized    String   @map("phone_normalized") @db.Text
-  phoneVerifiedAt    DateTime @map("phone_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt    DateTime? @map("phone_verified_at") @db.Timestamptz(6)
   altPhoneNormalized String?  @map("alt_phone_normalized") @db.Text
   governorateKey     String   @map("governorate_key") @db.Text
   districtId         Int      @map("district_id")
@@ -2513,12 +2526,12 @@ model MarketCartItem {
 
 /// Marketplace M6: four digits the shopper hands over; the store types them to mark the order delivered.
 model OrderHandoverCode {
-  orderId   String    @id @map("order_id") @db.Uuid
-  storeId   String    @map("store_id") @db.Uuid
-  code      String    @db.Text
-  failures  Int       @default(0)
-  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  orderId   String     @id @map("order_id") @db.Uuid
+  storeId   String     @map("store_id") @db.Uuid
+  code      String     @db.Text
+  failures  Int        @default(0)
+  usedAt    DateTime?  @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   order     StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
 
   @@unique([orderId, storeId])
@@ -2527,16 +2540,16 @@ model OrderHandoverCode {
 
 /// Marketplace M6: the shopper's rating of one delivered order.
 model OrderRating {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId       String   @unique @map("order_id") @db.Uuid
-  storeId       String   @map("store_id") @db.Uuid
-  shopperId     String?  @map("shopper_id") @db.Uuid
-  storeStars    Int      @map("store_stars") @db.SmallInt
-  deliveryStars Int?     @map("delivery_stars") @db.SmallInt
-  tags          String[] @default([])
-  note          String?  @db.Text
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId       String     @unique @map("order_id") @db.Uuid
+  storeId       String     @map("store_id") @db.Uuid
+  shopperId     String?    @map("shopper_id") @db.Uuid
+  storeStars    Int        @map("store_stars") @db.SmallInt
+  deliveryStars Int?       @map("delivery_stars") @db.SmallInt
+  tags          String[]   @default([])
+  note          String?    @db.Text
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   order         StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
   shopper       Shopper?   @relation(fields: [shopperId], references: [id], onDelete: SetNull)
 
@@ -2669,25 +2682,25 @@ model MarketSetting {
 
 /// Marketplace M7b: a support ticket, opened from a delivered order.
 model SupportTicket {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number        Int       @unique @default(dbgenerated("nextval('support_ticket_number_seq'::regclass)"))
-  shopperId     String?   @map("shopper_id") @db.Uuid
-  storeId       String    @map("store_id") @db.Uuid
-  orderId       String    @map("order_id") @db.Uuid
-  type          String    @db.Text
-  subject       String?   @db.Text
-  description   String    @db.Text
-  status        String    @default("open") @db.Text
-  escalatedAt   DateTime? @map("escalated_at") @db.Timestamptz(6)
-  resolvedAt    DateTime? @map("resolved_at") @db.Timestamptz(6)
-  closedAt      DateTime? @map("closed_at") @db.Timestamptz(6)
-  lastSupportAt DateTime? @map("last_support_at") @db.Timestamptz(6)
-  shopperReadAt DateTime  @default(now()) @map("shopper_read_at") @db.Timestamptz(6)
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  shopper       Shopper?  @relation(fields: [shopperId], references: [id], onDelete: SetNull)
-  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order         StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
+  id            String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number        Int                       @unique @default(dbgenerated("nextval('support_ticket_number_seq'::regclass)"))
+  shopperId     String?                   @map("shopper_id") @db.Uuid
+  storeId       String                    @map("store_id") @db.Uuid
+  orderId       String                    @map("order_id") @db.Uuid
+  type          String                    @db.Text
+  subject       String?                   @db.Text
+  description   String                    @db.Text
+  status        String                    @default("open") @db.Text
+  escalatedAt   DateTime?                 @map("escalated_at") @db.Timestamptz(6)
+  resolvedAt    DateTime?                 @map("resolved_at") @db.Timestamptz(6)
+  closedAt      DateTime?                 @map("closed_at") @db.Timestamptz(6)
+  lastSupportAt DateTime?                 @map("last_support_at") @db.Timestamptz(6)
+  shopperReadAt DateTime                  @default(now()) @map("shopper_read_at") @db.Timestamptz(6)
+  createdAt     DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shopper       Shopper?                  @relation(fields: [shopperId], references: [id], onDelete: SetNull)
+  store         Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order         StoreOrder                @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
   comments      SupportTicketComment[]
   attachments   SupportTicketAttachment[]
 
@@ -2864,24 +2877,24 @@ model ShopperPointsEntry {
 
 /// Marketplace M9: the prize wheel.
 model MarketWheel {
-  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug                   String           @unique @db.Text
-  title                  String           @db.Text
-  howToPlay              String?          @map("how_to_play") @db.Text
-  isOpen                 Boolean          @default(false) @map("is_open")
-  startsAt               DateTime         @map("starts_at") @db.Timestamptz(6)
-  endsAt                 DateTime         @map("ends_at") @db.Timestamptz(6)
-  dailyFreeSpins         Int              @default(1) @map("daily_free_spins") @db.SmallInt
-  iqdPerExtraSpin        Int              @default(25000) @map("iqd_per_extra_spin")
-  maxExtraSpinsPerOrder  Int              @default(3) @map("max_extra_spins_per_order") @db.SmallInt
-  maxWinsPerShopper      Int              @default(3) @map("max_wins_per_shopper") @db.SmallInt
-  claimDays              Int              @default(7) @map("claim_days") @db.SmallInt
-  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  prizes                 WheelPrize[]
-  grants                 WheelSpinGrant[]
-  spins                  WheelSpin[]
-  wins                   WheelWin[]
+  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                  String           @unique @db.Text
+  title                 String           @db.Text
+  howToPlay             String?          @map("how_to_play") @db.Text
+  isOpen                Boolean          @default(false) @map("is_open")
+  startsAt              DateTime         @map("starts_at") @db.Timestamptz(6)
+  endsAt                DateTime         @map("ends_at") @db.Timestamptz(6)
+  dailyFreeSpins        Int              @default(1) @map("daily_free_spins") @db.SmallInt
+  iqdPerExtraSpin       Int              @default(25000) @map("iqd_per_extra_spin")
+  maxExtraSpinsPerOrder Int              @default(3) @map("max_extra_spins_per_order") @db.SmallInt
+  maxWinsPerShopper     Int              @default(3) @map("max_wins_per_shopper") @db.SmallInt
+  claimDays             Int              @default(7) @map("claim_days") @db.SmallInt
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  prizes                WheelPrize[]
+  grants                WheelSpinGrant[]
+  spins                 WheelSpin[]
+  wins                  WheelWin[]
 
   @@map("market_wheels")
 }
@@ -3024,15 +3037,15 @@ model MarketReelView {
 /// Marketplace M12 — «البحث بالصورة»: one fingerprint per product, of its main
 /// picture (vector(256), read and written with raw SQL — Prisma cannot type it).
 model ProductImageEmbedding {
-  productId String                   @id @map("product_id") @db.Uuid
-  storeId   String                   @map("store_id") @db.Uuid
-  imageId   String                   @map("image_id") @db.Uuid
-  model     String                   @db.Text
+  productId String                     @id @map("product_id") @db.Uuid
+  storeId   String                     @map("store_id") @db.Uuid
+  imageId   String                     @map("image_id") @db.Uuid
+  model     String                     @db.Text
   embedding Unsupported("vector(256)")
-  createdAt DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
-  product   Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  store     Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  image     ProductImage             @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  createdAt DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  product   Product                    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store     Store                      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  image     ProductImage               @relation(fields: [imageId], references: [id], onDelete: Cascade)
 
   @@index([storeId], map: "product_image_embeddings_store_idx")
   @@index([imageId], map: "product_image_embeddings_image_idx")
@@ -3041,28 +3054,28 @@ model ProductImageEmbedding {
 
 /// Marketplace M13a — one attempt to pay an order through a provider (card or instalments).
 model MarketPayment {
-  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shopperId   String               @map("shopper_id") @db.Uuid
-  storeId     String               @map("store_id") @db.Uuid
-  orderId     String?              @unique @map("order_id") @db.Uuid
-  method      String               @db.Text
-  provider    String               @db.Text
-  providerRef String?              @map("provider_ref") @db.Text
-  status      String               @db.Text
-  amountIqd   Int                  @map("amount_iqd")
-  months      Int?
-  monthlyIqd  Int?                 @map("monthly_iqd")
-  feeIqd      Int                  @default(0) @map("fee_iqd")
-  refundedIqd Int                  @default(0) @map("refunded_iqd")
-  codeAttempts Int                 @default(0) @map("code_attempts")
-  expiresAt   DateTime             @map("expires_at") @db.Timestamptz(6)
-  paidAt      DateTime?            @map("paid_at") @db.Timestamptz(6)
-  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  shopper     Shopper              @relation(fields: [shopperId], references: [id], onDelete: Restrict)
-  store       Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  order       StoreOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  events      MarketPaymentEvent[]
+  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopperId    String               @map("shopper_id") @db.Uuid
+  storeId      String               @map("store_id") @db.Uuid
+  orderId      String?              @unique @map("order_id") @db.Uuid
+  method       String               @db.Text
+  provider     String               @db.Text
+  providerRef  String?              @map("provider_ref") @db.Text
+  status       String               @db.Text
+  amountIqd    Int                  @map("amount_iqd")
+  months       Int?
+  monthlyIqd   Int?                 @map("monthly_iqd")
+  feeIqd       Int                  @default(0) @map("fee_iqd")
+  refundedIqd  Int                  @default(0) @map("refunded_iqd")
+  codeAttempts Int                  @default(0) @map("code_attempts")
+  expiresAt    DateTime             @map("expires_at") @db.Timestamptz(6)
+  paidAt       DateTime?            @map("paid_at") @db.Timestamptz(6)
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shopper      Shopper              @relation(fields: [shopperId], references: [id], onDelete: Restrict)
+  store        Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order        StoreOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  events       MarketPaymentEvent[]
 
   @@unique([provider, providerRef], map: "market_payments_provider_ref_unique")
   @@index([status, expiresAt], map: "market_payments_status_idx")
@@ -3140,15 +3153,15 @@ model CheckoutToken {
 /// database) today; a `dedicated` one names the environment variable holding its connection
 /// string — the secret itself never enters the database.
 model DataCell {
-  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code          String           @unique @db.Text
-  kind          String           @db.Text
-  status        String           @default("active") @db.Text
-  connectionEnv String?          @map("connection_env") @db.Text
-  region        String?          @db.Text
-  note          String?          @db.Text
-  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code          String              @unique @db.Text
+  kind          String              @db.Text
+  status        String              @default("active") @db.Text
+  connectionEnv String?             @map("connection_env") @db.Text
+  region        String?             @db.Text
+  note          String?             @db.Text
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   placements    StorePlacement[]
   merchants     MerchantPlacement[]
 

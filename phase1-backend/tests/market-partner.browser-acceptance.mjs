@@ -35,7 +35,6 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_POSTGRES_URL: dbUrl,
     CODIQ_PUBLIC_BASE_URL: base,
     CODIQ_NOTIFICATIONS_WORKER: "off",
-    CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_PARTNER_APP_SECRET: SECRET,
     CODIQ_PARTNER_APP_NAME: "المحفظة الشريكة",
   },

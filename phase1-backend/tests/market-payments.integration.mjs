@@ -24,28 +24,22 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { domainEvents } = await import("../src/events/domain-events.ts");
-const { cancelUnpaidOrder } = await import(
-  "../src/modules/market-payments/payments/cancel-unpaid.ts"
-);
-const { fakeCodeForTests, cardGateway } = await import(
-  "../src/modules/market-payments/providers.ts"
-);
+const { cancelUnpaidOrder } =
+  await import("../src/modules/market-payments/payments/cancel-unpaid.ts");
+const { fakeCodeForTests, cardGateway } =
+  await import("../src/modules/market-payments/providers.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
-    OR: [{ scope: { startsWith: "market_otp" } }, { scope: { startsWith: "market_instalment" } }],
+    OR: [
+      { scope: { startsWith: "market_register" } },
+      { scope: { startsWith: "market_instalment" } },
+    ],
   },
 });
 
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
-});
 const testId = `m13${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-6);
 const server = createApp().listen(0);
@@ -76,14 +70,8 @@ function client() {
 async function signIn(lastDigit) {
   const shopper = client();
   const phone = `+96477${digits}${lastDigit}`.slice(0, 13) + lastDigit;
-  const asked = await shopper("/market/auth/code", { method: "POST", body: { phone } });
-  assert.equal(asked.status, 200, JSON.stringify(asked.payload));
-  const verified = await shopper("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
-  assert.equal(verified.status, 200, JSON.stringify(verified.payload));
-  return { api: shopper, id: verified.payload.shopper.id, phone };
+  const verified = await registerTestShopper(shopper, prisma, phone);
+  return { api: shopper, id: verified.shopper.id, phone };
 }
 const sign = (raw) =>
   createHmac("sha256", process.env.CODIQ_PAYMENTS_WEBHOOK_SECRET).update(raw).digest("hex");
@@ -709,7 +697,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-payments", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.store
     .updateMany({
       where: { id: { in: storeIds } },

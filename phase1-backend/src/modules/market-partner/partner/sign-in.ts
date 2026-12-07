@@ -98,10 +98,23 @@ export async function enterFromPartner(token: string) {
       throw new HttpError(
         409,
         "PARTNER_PHONE_MISMATCH",
-        "رقم هاتفك في التطبيق تغيّر — ادخل السوق برمز يصل إلى رقمك ثمّ اربط الحساب من جديد."
+        "رقم هاتفك في التطبيق تغيّر — ادخل السوق برقمك وكلمة المرور، أو تواصل مع الدعم."
       );
     shopperId = existing.shopperId;
   } else {
+    // A market account made with a password was made by whoever typed this number — not proven
+    // to be the person the partner vouches for. Attaching would give one of them the other's
+    // orders and addresses (owner's decision 2026-12-07: nothing is joined by phone).
+    const passwordAccount = await prisma.shopper.findFirst({
+      where: { phoneNormalized: phone, passwordHash: { not: null } },
+      select: { id: true },
+    });
+    if (passwordAccount)
+      throw new HttpError(
+        409,
+        "PARTNER_PHONE_HAS_PASSWORD_ACCOUNT",
+        "هذا الرقم مسجّل في السوق بكلمة مرور — ادخل بها، أو تواصل مع الدعم إن لم تسجّله أنت."
+      );
     const shopper = await prisma.shopper.upsert({
       where: { phoneNormalized: phone },
       update: {},

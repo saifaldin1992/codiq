@@ -33,13 +33,7 @@ export type MarketStoreCard = {
 };
 
 export type MarketStoreSort =
-  | "recommended"
-  | "rating"
-  | "response"
-  | "views"
-  | "sales"
-  | "newest"
-  | "nearest";
+  "recommended" | "rating" | "response" | "views" | "sales" | "newest" | "nearest";
 
 export type BadgeView = {
   code: BadgeCode;
@@ -88,3 +82,15 @@ export const TIER_LABELS: Record<MarketTier, string> = {
   platinum: "بلاتيني",
 };
 export const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+/** A delivery address as the checkout lists it. */
+export type CheckoutAddress = {
+  id: string;
+  label: string;
+  recipientName: string;
+  phone: string;
+  governorate: { name: string };
+  district: { name: string };
+  addressLine: string;
+  isDefault: boolean;
+};

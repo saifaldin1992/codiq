@@ -226,6 +226,9 @@ try {
       "maintenance.cancelled": "operational",
       // A store's invitation to an existing employee (ق-228's residual, closed).
       "staff.invited": "operational",
+      // The market shopper's confirmation link (owner's decision 2026-12-07): about something he
+      // did seconds ago, storeless, and buying waits for it.
+      "shopper.email_confirm": "operational",
     },
     "every event type in use carries an explicit kind"
   );

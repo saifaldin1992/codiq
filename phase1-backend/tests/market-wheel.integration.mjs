@@ -22,23 +22,16 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { setOtpProviderForTests } = await import("../src/modules/market-account/otp.service.ts");
+const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { spin: spinDirect } = await import("../src/modules/market-wheel/wheel.service.ts");
 const { revokeWheelSpins } = await import("../src/services/platform-rewards.service.ts");
 await prisma.storefrontRateLimit.deleteMany({
-  where: { OR: [{ scope: { startsWith: "market_otp" } }, { scope: "market_wheel_spin" }] },
+  where: { OR: [{ scope: { startsWith: "market_register" } }, { scope: "market_wheel_spin" }] },
 });
 // One open wheel at a time: earlier runs' wheels are closed.
 await prisma.marketWheel.updateMany({ data: { isOpen: false } });
 
-const sent = [];
-setOtpProviderForTests({
-  name: "capture",
-  async send(phone, code) {
-    sent.push({ phone, code });
-  },
-});
 const testId = `m9${Date.now().toString(36)}`;
 const tag = testId
   .slice(-6)
@@ -80,14 +73,8 @@ function client(bearer) {
 }
 async function signIn(phone) {
   const shopper = client();
-  const asked = await shopper.request("/market/auth/code", { method: "POST", body: { phone } });
-  assert.equal(asked.status, 200, JSON.stringify(asked.payload));
-  const verified = await shopper.request("/market/auth/verify", {
-    method: "POST",
-    body: { challengeId: asked.payload.challengeId, code: sent.at(-1).code },
-  });
-  assert.equal(verified.status, 200, JSON.stringify(verified.payload));
-  return { shopper, id: verified.payload.shopper.id };
+  const verified = await registerTestShopper(shopper.request, prisma, phone);
+  return { shopper, id: verified.shopper.id };
 }
 
 const created = { stores: [], wheels: [], shoppers: [] };
@@ -631,7 +618,6 @@ try {
 
   console.log(JSON.stringify({ suite: "market-wheel", ok: true, summary }, null, 2));
 } finally {
-  setOtpProviderForTests(null);
   await prisma.marketWheel
     .updateMany({ where: { id: { in: created.wheels } }, data: { isOpen: false } })
     .catch(() => undefined);

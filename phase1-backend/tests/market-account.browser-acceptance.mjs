@@ -1,17 +1,17 @@
 /**
  * Marketplace M4 in a real browser, on a phone.
  *
- * The server runs with CODIQ_OTP_PROVIDER=insecure-log, so the one-time code
- * reaches the server log instead of an SMS — this test reads it from there,
- * exactly as a developer would.
- *
- *   sign in   phone → code → signed in; still signed in after a reload;
+ *   sign up   name, phone, email, password → signed in, «أكّد بريدك» shown; the
+ *             mailed link opens the confirm page, one press confirms, the banner
+ *             goes; still signed in after a reload;
  *   profile   name and an interest saved;
- *   address   the shopper's own phone needs no code; another phone gets a code
- *             of its own; the default address drives «التوصيل إلى» and the
- *             product page's delivery price;
- *   sign out  back to the sign-in form.
+ *   address   any phone is saved as typed (owner's decision 2026-12-07); the
+ *             default address drives «التوصيل إلى» and the product page's
+ *             delivery price;
+ *   sign out  back to the sign-in form; «نسيت كلمة المرور» answers without
+ *             saying whether the address has an account.
  */
+import { SHOPPER_TEST_PASSWORD } from "./helpers/market-shopper.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chromium, devices } from "playwright";
@@ -29,8 +29,9 @@ const dbUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 process.env.DATABASE_URL = dbUrl;
 process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
+const { openSecret } = await import("../src/auth/secret-box.ts");
+const email = `${runId}@codiq.test`;
 
-const codes = [];
 const web = spawn("node", ["dist/index.js"], {
   cwd: process.cwd(),
   env: {
@@ -41,32 +42,11 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_POSTGRES_URL: dbUrl,
     CODIQ_PUBLIC_BASE_URL: base,
     CODIQ_NOTIFICATIONS_WORKER: "off",
-    CODIQ_OTP_PROVIDER: "insecure-log",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
-web.stdout.on("data", (chunk) => {
-  for (const line of String(chunk).split("\n")) {
-    if (!line.includes("otp.code_logged_not_sent")) continue;
-    try {
-      const entry = JSON.parse(line);
-      codes.push({ tail: entry.ctx.phoneTail, code: entry.ctx.code });
-    } catch {
-      /* not JSON */
-    }
-  }
-});
-async function codeFor(phone) {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const found = [...codes].reverse().find((row) => phone.endsWith(row.tail));
-    if (found) {
-      codes.splice(codes.indexOf(found), 1);
-      return found.code;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error(`no code logged for ${phone}`);
-}
+// Read and dropped: a pipe nobody drains fills, and the server would stall on its own logging.
+web.stdout.resume();
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     try {
@@ -124,13 +104,32 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
 
-  // ── sign in ─────────────────────────────────────────────────────────────────
+  // ── sign up, confirm ────────────────────────────────────────────────────────
+  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_register" } });
   await page.goto(`${base}/market/account`);
-  await page.getByTestId("market-sign-in-phone").fill(ownPhone);
-  await page.getByTestId("market-sign-in-send").click();
-  await page.getByTestId("market-sign-in-code").waitFor();
-  await page.getByTestId("market-sign-in-code").fill(await codeFor(ownPhone));
+  await page.getByTestId("market-sign-in-to-register").click();
+  await page.getByTestId("market-register-name").fill("زينب");
+  await page.getByTestId("market-register-phone").fill(ownPhone);
+  await page.getByTestId("market-register-email").fill(email);
+  await page.getByTestId("market-register-password").fill(SHOPPER_TEST_PASSWORD);
+  await page.getByTestId("market-register-submit").click();
   await page.getByTestId("market-account-name").waitFor();
+  await page.getByTestId("market-email-confirm-banner").waitFor();
+  const mail = await prisma.notificationOutbox.findFirstOrThrow({
+    where: { eventType: "shopper.email_confirm", recipient: email },
+  });
+  const link = new URL(openSecret("email-confirm-link", mail.payload.confirmUrlSealed));
+  assert.equal(link.pathname, "/market/confirm-email");
+  await page.goto(`${base}${link.pathname}${link.search}`);
+  await page.getByTestId("market-confirm-email-submit").click();
+  await page.getByTestId("market-confirm-email-done").waitFor();
+  await page.goto(`${base}/market/account`);
+  await page.getByTestId("market-account-name").waitFor();
+  assert.equal(
+    await page.getByTestId("market-email-confirm-banner").count(),
+    0,
+    "a confirmed address asks nothing more"
+  );
   await page.reload();
   await page.getByTestId("market-account-name").waitFor();
 
@@ -171,11 +170,6 @@ try {
     ownPhone,
     "the shopper's own phone is suggested"
   );
-  assert.equal(
-    await page.getByTestId("market-address-phone-verify").count(),
-    0,
-    "her own phone needs no code"
-  );
   await page.getByTestId("market-address-governorate").selectOption("Baghdad");
   await page.getByTestId("market-address-district").selectOption({ label: "الكرادة" });
   await page.getByTestId("market-address-line").fill("شارع ٦٢، بناية ١٤، الطابق ٣");
@@ -196,17 +190,9 @@ try {
   await page.getByTestId("market-address-add").click();
   await page.getByRole("button", { name: "العمل" }).click();
   await page.getByTestId("market-address-phone").fill(otherPhone);
-  await page.getByTestId("market-address-phone-verify").waitFor();
   await page.getByTestId("market-address-governorate").selectOption("Baghdad");
   await page.getByTestId("market-address-district").selectOption({ label: "المنصور" });
   await page.getByTestId("market-address-line").fill("مجمع تجاري، مكتب ٢٠٧");
-  assert.equal(
-    await page.getByTestId("market-address-save").isDisabled(),
-    true,
-    "cannot save an unproven phone"
-  );
-  await page.getByTestId("market-address-send-code").click();
-  await page.getByTestId("market-address-code").fill(await codeFor(otherPhone));
   await page.getByTestId("market-address-save").click();
   await rows.filter({ hasText: "العمل" }).waitFor();
   assert.equal(await rows.count(), 2);
@@ -225,6 +211,10 @@ try {
   await page.getByTestId("market-sign-in").waitFor();
   await page.reload();
   await page.getByTestId("market-sign-in").waitFor();
+  await page.getByTestId("market-sign-in-forgot").click();
+  await page.getByTestId("market-forgot-email").fill(email);
+  await page.getByTestId("market-forgot-submit").click();
+  await page.getByTestId("market-forgot-sent").waitFor();
 
   assert.deepEqual(errors, [], "no script errors");
   console.log(
@@ -233,12 +223,14 @@ try {
         suite: "market-account-browser",
         status: "passed",
         summary: {
-          signIn: true,
+          signUp: true,
+          confirmEmail: true,
           persisted: true,
           profile: true,
           addresses: true,
           deliveryQuote: true,
           signOut: true,
+          forgot: true,
         },
       },
       null,
@@ -246,6 +238,9 @@ try {
     )
   );
 } finally {
+  await prisma.notificationOutbox
+    .deleteMany({ where: { recipient: email } })
+    .catch(() => undefined);
   await prisma.shopper
     .deleteMany({ where: { phoneNormalized: { in: [`+964${ownPhone.slice(1)}`] } } })
     .catch(() => undefined);

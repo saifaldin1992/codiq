@@ -6,14 +6,17 @@ import { z } from "zod";
 
 const phone = z.string().trim().min(8).max(20);
 
-export const requestCodeSchema = z.object({ phone });
-export const verifyCodeSchema = z.object({
-  challengeId: z.string().uuid(),
-  code: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "الرمز ستّة أرقام"),
+// The password FLOOR lives in `createPasswordHash` alone; here only the shape and a ceiling.
+const password = z.string().min(1).max(200);
+
+export const registerSchema = z.object({
+  phone,
+  fullName: z.string().trim().min(2).max(80),
+  email: z.string().trim().max(254).email("البريد الإلكترونيّ غير صحيح"),
+  password,
 });
+export const loginSchema = z.object({ phone, password });
+export const confirmEmailSchema = z.object({ token: z.string().min(20).max(200) });
 
 export const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(80).nullable(),
@@ -38,22 +41,9 @@ export const addressSchema = z
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
     isDefault: z.boolean().optional(),
-    // Required only when the phone is not the shopper's own (already proven at sign-in).
-    phoneVerification: z
-      .object({
-        challengeId: z.string().uuid(),
-        code: z
-          .string()
-          .trim()
-          .regex(/^\d{6}$/),
-      })
-      .nullable()
-      .optional(),
   })
   .refine((value) => (value.latitude === null) === (value.longitude === null), {
     message: "خطّ العرض وخطّ الطول معاً",
     path: ["latitude"],
   });
 export type AddressInput = z.infer<typeof addressSchema>;
-
-export const addressPhoneCodeSchema = z.object({ phone });

@@ -30,6 +30,7 @@ function loginPathFor(kind: IdentityKind, storeSlug: string | null): string {
   if (kind === "platform_staff") return "/platform/staff/login";
   if (kind === "merchant") return "/merchant/login";
   if (kind === "staff") return "/staff/login";
+  if (kind === "shopper") return "/market/account";
   return `/store/${encodeURIComponent(storeSlug ?? "")}/account/login`;
 }
 

@@ -37,11 +37,10 @@ const { httpsOnly, httpsEnforcementEnabled } = await import("../src/http/https-o
 const { databaseTlsWeakness } = await import("../src/config/environment-report.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
-    OR: [{ scope: { startsWith: "market_otp" } }, { scope: { startsWith: "market_coupon" } }],
+    OR: [{ scope: { startsWith: "market_register" } }, { scope: { startsWith: "market_coupon" } }],
   },
 });
 
-const codes = [];
 const web = spawn("node", ["dist/index.js"], {
   cwd: process.cwd(),
   env: {
@@ -52,30 +51,14 @@ const web = spawn("node", ["dist/index.js"], {
     CODIQ_POSTGRES_URL: dbUrl,
     CODIQ_PUBLIC_BASE_URL: base,
     CODIQ_NOTIFICATIONS_WORKER: "off",
-    CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
     // This server IS a test, and says so: without it the switches above refuse the boot.
     CODIQ_ALLOW_TEST_SWITCHES: "true",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
-web.stdout.on("data", (chunk) => {
-  for (const line of String(chunk).split("\n")) {
-    if (!line.includes("otp.code_logged_not_sent")) continue;
-    try {
-      codes.push(JSON.parse(line).ctx.code);
-    } catch {
-      /* not JSON */
-    }
-  }
-});
-async function nextCode() {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (codes.length) return codes.pop();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error("no code logged");
-}
+// Read and dropped: a pipe nobody drains fills, and the server would stall on its own logging.
+web.stdout.resume();
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     try {
@@ -247,9 +230,9 @@ try {
       headers: { origin: "https://evil.example" },
     });
     assert.equal(read.headers.get("access-control-allow-origin"), null);
-    const write = await call("/api/market/auth/code", {
+    const write = await call("/api/market/auth/login", {
       method: "POST",
-      body: { phone: "07701234567" },
+      body: { phone: "07701234567", password: "x" },
       headers: { origin: "https://evil.example" },
     });
     assert.deepEqual(
@@ -257,9 +240,9 @@ try {
       [403, "CSRF_ORIGIN_DENIED"],
       "a foreign site cannot write"
     );
-    const fetchSite = await call("/api/market/auth/code", {
+    const fetchSite = await call("/api/market/auth/login", {
       method: "POST",
-      body: { phone: "07701234567" },
+      body: { phone: "07701234567", password: "x" },
       headers: { origin: "", "sec-fetch-site": "cross-site" },
     });
     assert.equal(fetchSite.status, 403, "no Origin but Sec-Fetch-Site: cross-site is refused too");
@@ -268,11 +251,21 @@ try {
 
   // ── cookies + a shopper ──────────────────────────────────────────────────
   const phone = `077${digits}1`.slice(0, 11);
-  const asked = await call("/api/market/auth/code", { method: "POST", body: { phone } });
-  const verified = await fetch(`${base}/api/market/auth/verify`, {
+  const verified = await fetch(`${base}/api/market/auth/register`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: base },
-    body: JSON.stringify({ challengeId: asked.payload.challengeId, code: await nextCode() }),
+    body: JSON.stringify({
+      phone,
+      fullName: "متسوّق الفحص",
+      email: `security-${digits}@codiq.test`,
+      password: "SecurityPass!2026Strong",
+    }),
+  });
+  assert.equal(verified.status, 201, "a shopper signs up");
+  // The confirmation mail is market-password.integration's to prove; here the shopper may buy.
+  await prisma.shopper.update({
+    where: { phoneNormalized: `+964${phone.slice(1)}` },
+    data: { emailVerifiedAt: new Date() },
   });
   const setCookie = verified.headers.getSetCookie().find((line) => /shopper_session=/.test(line));
   assert.ok(setCookie, "a session cookie is set");
@@ -578,7 +571,7 @@ try {
         DATABASE_URL: dbUrl,
         CODIQ_POSTGRES_URL: dbUrl,
         CODIQ_NOTIFICATIONS_WORKER: "off",
-        CODIQ_OTP_PROVIDER: "insecure-log",
+        CODIQ_ALLOW_OWNER_REGISTRATION: "true",
         CODIQ_ALLOW_TEST_SWITCHES: "",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -592,7 +585,7 @@ try {
     ]);
     if (exitCode === "still running") await killTree(refused);
     assert.equal(exitCode, 1, "boot: a production server with a test switch on does not start");
-    assert.match(said, /CODIQ_OTP_PROVIDER/, "boot: …and names the switch");
+    assert.match(said, /CODIQ_ALLOW_OWNER_REGISTRATION/, "boot: …and names the switch");
     summary.boot = "refused";
   }
 

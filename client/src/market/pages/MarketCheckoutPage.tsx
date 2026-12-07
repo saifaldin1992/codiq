@@ -10,21 +10,11 @@ import { CircleAlert, LoaderCircle, MapPin, Package, Store, Truck } from "lucide
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
-import { MarketSignIn } from "./MarketAccountPages";
+import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
+import type { CheckoutAddress as Address } from "../market-types";
 import { useCheckoutSummary } from "../use-checkout-summary";
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
-
-type Address = {
-  id: string;
-  label: string;
-  recipientName: string;
-  phone: string;
-  governorate: { name: string };
-  district: { name: string };
-  addressLine: string;
-  isDefault: boolean;
-};
 
 const newKey = () =>
   (crypto.randomUUID
@@ -164,6 +154,7 @@ export function MarketCheckoutPage() {
       <h1 className="text-xl font-black text-[var(--codiq-text)]">
         إتمام الطلب {shown ? `من ${shown.store.name}` : ""}
       </h1>
+      <EmailConfirmBanner />
 
       {shown?.store.pickupEnabled ? (
         <section className="grid grid-cols-2 gap-2" data-testid="market-checkout-fulfilment">

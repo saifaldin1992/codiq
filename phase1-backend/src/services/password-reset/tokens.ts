@@ -123,6 +123,7 @@ export function delegateNameFor(kind: IdentityKind): string {
   if (kind === "merchant") return "merchant";
   if (kind === "staff") return "staff";
   if (kind === "platform_staff") return "platformStaff";
+  if (kind === "shopper") return "shopper";
   return "customer";
 }
 

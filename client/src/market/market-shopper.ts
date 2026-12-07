@@ -12,6 +12,8 @@ export type Shopper = {
   phone: string;
   fullName: string | null;
   email: string | null;
+  /** False until the link in the confirmation mail is opened; buying waits for it. */
+  emailVerified: boolean;
   gender: "male" | "female" | null;
   interests: number[];
   avatarUrl: string | null;

@@ -86,6 +86,15 @@ async function resolveIdentity(
     });
     return row && row.isActive ? found(row.id) : null;
   }
+  if (kind === "shopper") {
+    // Only a CONFIRMED address recovers a market account: an unconfirmed one
+    // may be somebody else's, typed by mistake or on purpose.
+    const row = await prisma.shopper.findFirst({
+      where: { email, emailVerifiedAt: { not: null } },
+      select: { id: true, isActive: true },
+    });
+    return row && row.isActive ? found(row.id) : null;
+  }
   // The customer, and the ONE identity that is scoped: `customers_store_email_
   // present_uq` is UNIQUE(store_id, email), so the same address is a different
   // person at a different shop. Resolving without the store would mail store A's
