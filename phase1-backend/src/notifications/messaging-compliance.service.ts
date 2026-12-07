@@ -95,6 +95,16 @@ function signUnsubscribe(storeId: string, emailNormalized: string, key: Buffer):
  */
 const SEALED_PREFIX = "u2.";
 
+/** Each base64url part of a sealed claim re-encodes to itself — one spelling per link. */
+function isCanonicalSealed(sealed: string): boolean {
+  const [format, ...parts] = sealed.split(".");
+  return (
+    format !== undefined &&
+    parts.length > 0 &&
+    parts.every((part) => Buffer.from(part, "base64url").toString("base64url") === part)
+  );
+}
+
 export function unsubscribeToken(storeId: string, email: string): string {
   const emailNormalized = normalizeEmail(email);
   return `${SEALED_PREFIX}${sealSecret("unsubscribe-link", JSON.stringify({ s: storeId, e: emailNormalized }))}`;
@@ -107,6 +117,9 @@ export function verifyUnsubscribeToken(token: unknown): {
   const invalid = () =>
     new HttpError(400, "INVALID_UNSUBSCRIBE_TOKEN", "رابط إلغاء الاشتراك غير صالح أو منتهٍ.");
   if (typeof token === "string" && token.startsWith(SEALED_PREFIX)) {
+    // Only the text this platform wrote: base64url decoding forgives unused padding bits and a
+    // stray trailing character, so another spelling of the same bytes would otherwise open it.
+    if (!isCanonicalSealed(token.slice(SEALED_PREFIX.length))) throw invalid();
     let sealed: { s?: unknown; e?: unknown };
     try {
       sealed = JSON.parse(openSecret("unsubscribe-link", token.slice(SEALED_PREFIX.length)));

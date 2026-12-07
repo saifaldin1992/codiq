@@ -272,15 +272,32 @@ try {
   const decoded = compliance.verifyUnsubscribeToken(linkToken);
   // The link hides the address it unsubscribes: sealed, not merely signed.
   assert.ok(linkToken.startsWith("u2."), "the current link format is the sealed one");
-  assert.ok(!Buffer.from(linkToken.split(".").slice(1).join(""), "base64url").toString("latin1").includes(shopperNormalized.split("@")[0]), "the email cannot be read out of the link");
+  assert.ok(
+    !Buffer.from(linkToken.split(".").slice(1).join(""), "base64url")
+      .toString("latin1")
+      .includes(shopperNormalized.split("@")[0]),
+    "the email cannot be read out of the link"
+  );
   {
     // A link minted before the change — signed, readable — still unsubscribes.
     const { createHmac } = await import("node:crypto");
     const { buildKeys } = await import("../src/auth/keys.ts");
-    const key = buildKeys(process.env.SESSION_JWT_SECRET, process.env.SESSION_JWT_SECRET_PREVIOUS ?? null).unsubscribe.signing;
-    const claim = Buffer.from(JSON.stringify({ s: storeA.id, e: shopperNormalized }), "utf8").toString("base64url");
-    const signature = createHmac("sha256", key).update(`pg3-unsubscribe:${storeA.id}:${shopperNormalized}`).digest("base64url");
-    assert.equal(compliance.verifyUnsubscribeToken(`${claim}.${signature}`).emailNormalized, shopperNormalized, "an old link already in an inbox keeps working");
+    const key = buildKeys(
+      process.env.SESSION_JWT_SECRET,
+      process.env.SESSION_JWT_SECRET_PREVIOUS ?? null
+    ).unsubscribe.signing;
+    const claim = Buffer.from(
+      JSON.stringify({ s: storeA.id, e: shopperNormalized }),
+      "utf8"
+    ).toString("base64url");
+    const signature = createHmac("sha256", key)
+      .update(`pg3-unsubscribe:${storeA.id}:${shopperNormalized}`)
+      .digest("base64url");
+    assert.equal(
+      compliance.verifyUnsubscribeToken(`${claim}.${signature}`).emailNormalized,
+      shopperNormalized,
+      "an old link already in an inbox keeps working"
+    );
   }
   assert.equal(decoded.storeId, storeA.id);
   assert.equal(
@@ -357,6 +374,31 @@ try {
       `a tampered token must be refused: ${forged.slice(0, 24)}`
     );
     assert.equal(refusedToken.payload.error.code, "INVALID_UNSUBSCRIBE_TOKEN");
+  }
+
+  // An ALIAS of the real link — different text, the same bytes once decoded (base64url's unused
+  // padding bits, or one stray trailing character) — is refused too. It used to pass or fail by
+  // the length of the address inside the link, so this builds one deterministically.
+  {
+    const segments = token.split(".");
+    const last = segments.at(-1);
+    const bytes = Buffer.from(last, "base64url");
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const candidates = [
+      ...[...alphabet].map((c) => last.slice(0, -1) + c),
+      ...[...alphabet].map((c) => last + c),
+    ];
+    const alias = candidates.find(
+      (text) => text !== last && Buffer.from(text, "base64url").equals(bytes)
+    );
+    assert.ok(alias, "base64url always has an alias for some ending");
+    const aliased = [...segments.slice(0, -1), alias].join(".");
+    const refusedAlias = await request(`/public/unsubscribe/${aliased}`, { method: "POST" });
+    assert.equal(
+      refusedAlias.status,
+      400,
+      "a link that is only an alias of the real one is refused"
+    );
   }
 
   // The suppression is narrow: this store's marketing only.
