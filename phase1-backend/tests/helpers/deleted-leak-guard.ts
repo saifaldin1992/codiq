@@ -97,6 +97,8 @@ export const ALLOWLIST: Record<string, string> = {
     "categoryAncestorDepth — trashed rows MUST count here. codiq_guard_category_cycle walks the same chain in SQL with no deleted_at filter and holds the per-store advisory lock, so the trigger is the authority; when this walk filtered them out, a move the service allowed was refused by Postgres with 23514 and the merchant saw a bare 500. The price is that a trashed branch keeps spending the depth budget until it is purged or restored — accepted deliberately, because teaching the trigger to skip them would let a restore rebuild a live four-level tree.",
   "services/product-catalog.service.ts:categorySubtreeHeight":
     "categorySubtreeHeight — same reason as categoryAncestorDepth: the trigger recursive CTE counts trashed descendants, and the two layers must agree or the service permits what the database then refuses.",
+  "modules/messaging/thread.ts:deleteMessage":
+    "deleteMessage (ق-262, spec §٤) — a conversation message is NOT one of the five models PG-2 governs and has no trash bin: «delete» hides the text from both sides and keeps the message's place and author for good (owner's decision ق-ر-٤). There is nothing to restore and nothing to purge, so there is no retention clock to lose; `messageView` blanks a hidden message's body and card on every read.",
   "services/soft-delete/soft-delete.service.ts:keptForRecordsIds":
     "keptForRecordsIds(product_category) — asks which products still hold products.category_id, and the answer must be EVERY row, live or trashed, because that is exactly what Postgres' RESTRICT will refuse the purge on. Filtering to either half would predict a purge the database is going to refuse, which is the false countdown this prediction exists to remove.",
 };
