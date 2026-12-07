@@ -439,11 +439,7 @@ export async function requireMerchantStore(request: Request) {
   await assertMerchantOwnsHisPassword(claims.subjectId);
   const store = await resolveStore(request.params.storeSlug);
   if (store.id !== claims.storeId || store.merchantId !== claims.subjectId) {
-    throw new HttpError(
-      403,
-      "STORE_BOUNDARY_DENIED",
-      "هذا المتجر ليس من متاجرك."
-    );
+    throw new HttpError(403, "STORE_BOUNDARY_DENIED", "هذا المتجر ليس من متاجرك.");
   }
   if (!store.merchant.isActive) {
     throw new HttpError(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");

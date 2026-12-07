@@ -224,6 +224,8 @@ try {
       "maintenance.ended": "operational",
       // Review batch 4 (owner decision): told it was scheduled, told when it is cancelled.
       "maintenance.cancelled": "operational",
+      // A store's invitation to an existing employee (ق-228's residual, closed).
+      "staff.invited": "operational",
     },
     "every event type in use carries an explicit kind"
   );

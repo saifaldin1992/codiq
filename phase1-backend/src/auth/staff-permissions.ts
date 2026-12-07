@@ -62,22 +62,14 @@ export const ROLE_PERMISSION_MATRIX: Record<StaffRoleCode, readonly PermissionCo
 
 export function assertPermissionCode(value: unknown): PermissionCode {
   if (typeof value !== "string" || !PERMISSION_CODES.includes(value as PermissionCode)) {
-    throw new HttpError(
-      422,
-      "INVALID_PERMISSION_CODE",
-      "صلاحية غير معروفة."
-    );
+    throw new HttpError(422, "INVALID_PERMISSION_CODE", "صلاحية غير معروفة.");
   }
   return value as PermissionCode;
 }
 
 export function assertStaffRoleCode(value: unknown): StaffRoleCode {
   if (typeof value !== "string" || !STAFF_ROLE_CODES.includes(value as StaffRoleCode)) {
-    throw new HttpError(
-      422,
-      "INVALID_STAFF_ROLE",
-      "الأدوار المتاحة: مدير متجر أو موظف متجر."
-    );
+    throw new HttpError(422, "INVALID_STAFF_ROLE", "الأدوار المتاحة: مدير متجر أو موظف متجر.");
   }
   return value as StaffRoleCode;
 }
@@ -109,8 +101,7 @@ interface StoreStaffContext {
 }
 
 export type StoreActor =
-  | { kind: "merchant"; id: string }
-  | { kind: "staff"; id: string; membershipId: string };
+  { kind: "merchant"; id: string } | { kind: "staff"; id: string; membershipId: string };
 
 export interface StoreActorContext {
   store: { id: string; slug: string; merchantId: string };
@@ -214,11 +205,7 @@ export async function requireStoreStaff(
   const claims = await verifyTypedSession(bearerTokenFromRequest(request), "staff");
   const store = await resolveStoreBySlug(request.params.storeSlug);
   if (store.id !== claims.storeId) {
-    throw new HttpError(
-      403,
-      "STORE_BOUNDARY_DENIED",
-      "هذا المتجر ليس ضمن عضوياتك."
-    );
+    throw new HttpError(403, "STORE_BOUNDARY_DENIED", "هذا المتجر ليس ضمن عضوياتك.");
   }
   const membership = await prisma.storeStaffMembership.findFirst({
     // PG-2: a removed membership must not resolve permissions on ANY request.
@@ -331,11 +318,7 @@ async function resolveStoreActor(
     touchSession(claims, request);
     const store = await resolveStoreBySlug(request.params.storeSlug);
     if (store.id !== claims.storeId || store.merchantId !== claims.subjectId) {
-      throw new HttpError(
-        403,
-        "STORE_BOUNDARY_DENIED",
-        "هذا المتجر ليس من متاجرك."
-      );
+      throw new HttpError(403, "STORE_BOUNDARY_DENIED", "هذا المتجر ليس من متاجرك.");
     }
     // ق-192 — the platform disabled him and he kept working for up to eight hours.
     //

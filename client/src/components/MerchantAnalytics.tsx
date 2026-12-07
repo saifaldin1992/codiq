@@ -440,7 +440,7 @@ export function MerchantAnalytics({
           <div>
             <h2 className="font-bold text-[#273753]">الطلبات الواردة</h2>
             <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
-              الأعمدة: قيمة الطلبات يوم وصولها (د.ع) · الخط: عددها — بلا الملغاة والمرفوضة. هذه ما طُلب، لا الإيراد: الإيراد في البطاقات أعلاه يُحسب عند التسليم ويخصم المرتجع.
+              قيمة الطلبات يوم وصولها وعددها، بلا الملغاة — لا الإيراد (البطاقات أعلاه).
             </p>
           </div>
           <div className="flex rounded-xl bg-[var(--codiq-neutral-soft)] p-1">

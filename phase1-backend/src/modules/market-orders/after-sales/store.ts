@@ -7,7 +7,10 @@ import { HttpError } from "../../../auth/auth.errors.js";
 import { prisma } from "../../../db/prisma.js";
 import { DELIVERY_STAGES, labelOf, CANCEL_REASONS, type DeliveryStageCode } from "../reasons.js";
 import type { StoreActor } from "../../../auth/staff-permissions.js";
-import { announceOrderTransition, transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
+import {
+  announceOrderTransition,
+  transitionOrderStatus,
+} from "../../../services/order-lifecycle.service.js";
 import { UUID, HANDOVER_MAX_FAILURES, presentRating } from "./shopper.js";
 
 // ── جهة المتجر ──────────────────────────────────────────────────────────────
@@ -176,20 +179,39 @@ export async function confirmHandover(
   // could leave a completed order whose code still reads unused (and could be
   // «confirmed» again) after a crash between them.
   const actorRef = { kind: actor.kind, id: actor.id };
-  const steps: Array<{ from: string; order: Awaited<ReturnType<typeof transitionOrderStatus>> }> = [];
+  const steps: Array<{ from: string; order: Awaited<ReturnType<typeof transitionOrderStatus>> }> =
+    [];
   const done = await prisma.$transaction(async (tx) => {
     let version = order.version;
     let from = order.status;
     if (order.status === "preparation") {
-      const moved = await transitionOrderStatus(storeId, actorRef, order.id, { toStatus: "out_for_delivery", expectedVersion: version, note: "استلام من المتجر" }, tx);
+      const moved = await transitionOrderStatus(
+        storeId,
+        actorRef,
+        order.id,
+        { toStatus: "out_for_delivery", expectedVersion: version, note: "استلام من المتجر" },
+        tx
+      );
       steps.push({ from, order: moved });
       version = moved.version;
       from = moved.status;
     }
-    const completed = await transitionOrderStatus(storeId, actorRef, order.id, { toStatus: "completed", expectedVersion: version, note: "سُلِّم برمز الاستلام" }, tx);
+    const completed = await transitionOrderStatus(
+      storeId,
+      actorRef,
+      order.id,
+      { toStatus: "completed", expectedVersion: version, note: "سُلِّم برمز الاستلام" },
+      tx
+    );
     steps.push({ from, order: completed });
-    await tx.orderHandoverCode.update({ where: { orderId: order.id }, data: { usedAt: new Date() } });
-    await tx.storeOrder.update({ where: { id: order.id }, data: { deliveryStage: null, deliveryStageAt: null } });
+    await tx.orderHandoverCode.update({
+      where: { orderId: order.id },
+      data: { usedAt: new Date() },
+    });
+    await tx.storeOrder.update({
+      where: { id: order.id },
+      data: { deliveryStage: null, deliveryStageAt: null },
+    });
     return completed;
   });
   // After commit, as a standalone transition would: extension modules react.

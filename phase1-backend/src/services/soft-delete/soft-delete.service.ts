@@ -70,11 +70,7 @@ interface RestoreOverrides {
 
 export function assertTrashEntityType(value: unknown): TrashEntityType {
   if (typeof value !== "string" || !TRASH_ENTITY_TYPES.includes(value as TrashEntityType)) {
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "نوع العنصر المحذوف غير معروف."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "نوع العنصر المحذوف غير معروف.");
   }
   return value as TrashEntityType;
 }
@@ -171,12 +167,7 @@ async function softDeleteProduct(
         images: { select: { id: true } },
       },
     });
-    if (!product)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "المنتج غير موجود في هذا المتجر."
-      );
+    if (!product) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
 
     // The two guards that survive owner decision (ب): both protect an operation
     // happening RIGHT NOW. «Sold two months ago» is not one of them — a product
@@ -299,11 +290,7 @@ async function softDeleteCategory(
   return prisma.$transaction(async (tx) => {
     const category = await tx.productCategory.findFirst({ where: { id, storeId, ...LIVE } });
     if (!category)
-      throw new HttpError(
-        404,
-        "CATEGORY_NOT_FOUND",
-        "التصنيف غير موجود في هذا المتجر."
-      );
+      throw new HttpError(404, "CATEGORY_NOT_FOUND", "التصنيف غير موجود في هذا المتجر.");
     const childCount = await tx.productCategory.count({
       where: { parentCategoryId: category.id, storeId, ...LIVE },
     });
@@ -355,12 +342,7 @@ async function softDeleteCoupon(
 ): Promise<SoftDeleteResult> {
   return prisma.$transaction(async (tx) => {
     const coupon = await tx.coupon.findFirst({ where: { id, storeId, ...LIVE } });
-    if (!coupon)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "الكوبون غير موجود في هذا المتجر."
-      );
+    if (!coupon) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الكوبون غير موجود في هذا المتجر.");
     const eventId = await recordAuditEvent(tx, {
       storeId,
       entityType: "coupon",
@@ -406,11 +388,7 @@ async function softDeleteMembership(
       },
     });
     if (!membership)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "العضوية غير موجودة في فريق هذا المتجر."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "العضوية غير موجودة في فريق هذا المتجر.");
     assertDemoWritable("demo_staff", membership.staff.email);
 
     // New guard (plan §1.و): never remove the LAST membership that can still
@@ -643,11 +621,7 @@ async function restoreProduct(
       overrides.variantSkus === null ||
       Array.isArray(overrides.variantSkus)
     ) {
-      throw new HttpError(
-        422,
-        "INVALID_INPUT",
-        "رموز الخيارات غير صالحة."
-      );
+      throw new HttpError(422, "INVALID_INPUT", "رموز الخيارات غير صالحة.");
     }
     for (const [variantId, value] of Object.entries(
       overrides.variantSkus as Record<string, unknown>
@@ -659,17 +633,9 @@ async function restoreProduct(
   return prisma.$transaction(async (tx) => {
     const product = await tx.product.findFirst({ where: { id, storeId, ...TRASHED } });
     if (!product)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "المنتج غير موجود في سلة المحذوفات."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في سلة المحذوفات.");
     if (!(await lockTrashedRow(tx, "products", product.id, storeId))) {
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "المنتج غير موجود في سلة المحذوفات."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في سلة المحذوفات.");
     }
     // ح-1: deleting RELEASES the quota (a merchant at his cap must be able to
     // replace a product), so restoring must RE-SPEND it. Without this line the
@@ -726,9 +692,17 @@ async function restoreProduct(
     for (const [variantId, sku] of Array.from(nextVariantSkus.entries())) {
       const first = skuOwner.get(sku);
       if (first) {
-        throw new HttpError(422, "DUPLICATE_SKU_IN_RESTORE", `الرمز «${sku}» مُعطى لخيارين من المنتج نفسه. اختر رمزاً مختلفاً لكل خيار.`, {
-          conflicts: [{ scope: "variant", variantId: first, sku }, { scope: "variant", variantId, sku }],
-        });
+        throw new HttpError(
+          422,
+          "DUPLICATE_SKU_IN_RESTORE",
+          `الرمز «${sku}» مُعطى لخيارين من المنتج نفسه. اختر رمزاً مختلفاً لكل خيار.`,
+          {
+            conflicts: [
+              { scope: "variant", variantId: first, sku },
+              { scope: "variant", variantId, sku },
+            ],
+          }
+        );
       }
       skuOwner.set(sku, variantId);
     }
@@ -747,11 +721,7 @@ async function restoreProduct(
           select: { id: true },
         });
         if (!target)
-          throw new HttpError(
-            404,
-            "CATEGORY_NOT_FOUND",
-            "التصنيف غير موجود في هذا المتجر."
-          );
+          throw new HttpError(404, "CATEGORY_NOT_FOUND", "التصنيف غير موجود في هذا المتجر.");
         categoryId = target.id;
       }
     } else if (categoryId) {
@@ -809,17 +779,9 @@ async function restoreCategory(storeId: string, id: string, actor: AuditActor) {
   return prisma.$transaction(async (tx) => {
     const category = await tx.productCategory.findFirst({ where: { id, storeId, ...TRASHED } });
     if (!category)
-      throw new HttpError(
-        404,
-        "CATEGORY_NOT_FOUND",
-        "التصنيف غير موجود في سلة المحذوفات."
-      );
+      throw new HttpError(404, "CATEGORY_NOT_FOUND", "التصنيف غير موجود في سلة المحذوفات.");
     if (!(await lockTrashedRow(tx, "product_categories", category.id, storeId))) {
-      throw new HttpError(
-        404,
-        "CATEGORY_NOT_FOUND",
-        "التصنيف غير موجود في سلة المحذوفات."
-      );
+      throw new HttpError(404, "CATEGORY_NOT_FOUND", "التصنيف غير موجود في سلة المحذوفات.");
     }
     await reviveCategoryChain(tx, storeId, category.id, actor);
     return { id: category.id, entityType: "product_category" as const, name: category.name };
@@ -836,17 +798,9 @@ async function restoreCoupon(
   return prisma.$transaction(async (tx) => {
     const coupon = await tx.coupon.findFirst({ where: { id, storeId, ...TRASHED } });
     if (!coupon)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "الكوبون غير موجود في سلة المحذوفات."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "الكوبون غير موجود في سلة المحذوفات.");
     if (!(await lockTrashedRow(tx, "coupons", coupon.id, storeId))) {
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "الكوبون غير موجود في سلة المحذوفات."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "الكوبون غير موجود في سلة المحذوفات.");
     }
     const code = requestedCode ?? coupon.code;
     const codeNormalized = code.trim().toUpperCase();
@@ -899,17 +853,9 @@ async function restoreMembership(storeId: string, id: string, actor: AuditActor)
       include: { staff: { select: { email: true, displayName: true } } },
     });
     if (!membership)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "العضوية غير موجودة في سلة المحذوفات."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "العضوية غير موجودة في سلة المحذوفات.");
     if (!(await lockTrashedRow(tx, "store_staff_memberships", membership.id, storeId))) {
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "العضوية غير موجودة في سلة المحذوفات."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "العضوية غير موجودة في سلة المحذوفات.");
     }
     // ح-1 on the seat count — but ONLY when the seat comes back OCCUPIED.
     // `merchantUsage.max_staff` counts `isActive` rows, so a membership that was
@@ -1073,11 +1019,7 @@ export function assertMayTouchTrashEntity(
 ): void {
   const governing = TRASH_GOVERNING_PERMISSION[entityType];
   if (governing && !permissions.has(governing)) {
-    throw new HttpError(
-      403,
-      "STAFF_PERMISSION_DENIED",
-      `ليست لديك صلاحية ${governing}.`
-    );
+    throw new HttpError(403, "STAFF_PERMISSION_DENIED", `ليست لديك صلاحية ${governing}.`);
   }
 }
 

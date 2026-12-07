@@ -200,11 +200,7 @@ export async function resolveReturnInspection(
       },
     });
     if (!reservation)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "طلب الإرجاع غير موجود في هذا المتجر."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "طلب الإرجاع غير موجود في هذا المتجر.");
     if (reservation.returnDisposition !== "pending_inspection") {
       throw new HttpError(
         409,

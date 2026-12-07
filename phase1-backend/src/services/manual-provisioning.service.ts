@@ -58,11 +58,7 @@ export async function createManualMerchant(
       select: { id: true },
     });
     if (existingOwner) {
-      throw new HttpError(
-        409,
-        "EMAIL_RESERVED_FOR_PLATFORM_OWNER",
-        EMAIL_TAKEN_ON_PLATFORM
-      );
+      throw new HttpError(409, "EMAIL_RESERVED_FOR_PLATFORM_OWNER", EMAIL_TAKEN_ON_PLATFORM);
     }
 
     const merchant = await transaction.merchant.create({

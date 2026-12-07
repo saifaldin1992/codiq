@@ -537,8 +537,7 @@ export async function commitProductsImport(storeId: string, validation: ImportVa
         where: { id: storeId },
         select: { merchantId: true },
       });
-      if (!store)
-        throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
+      if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
       await assertWithinPlanLimit(tx, store.merchantId, "max_products", validation.newProducts);
       const categoryIds = new Map(validation.existingCategoryIds);
       for (const node of validation.categoryPlan) {
@@ -723,10 +722,7 @@ const ORDER_CSV_COLUMNS = [
   "shipping_governorate",
   "shipping_address_line1",
   "shipping_address_line2",
-  "payment_status",
-  // Cash at the door or already transferred — the accountant cannot reconcile
-  // the courier's envelope without knowing which orders were never his to collect.
-  "payment_method",
+  "payment_status", "payment_method",
   // ق-246: the accountant reconciling this file against the courier's envelope
   // needs to know which courier, which waybill, and when it left.
   "courier_name",
@@ -805,8 +801,7 @@ export async function exportOrdersCsv(
         shippingGovernorate: true,
         shippingAddressLine1: true,
         shippingAddressLine2: true,
-        paymentStatus: true,
-        paymentMethodCode: true,
+        paymentStatus: true, paymentMethodCode: true,
         courierName: true,
         trackingNumber: true,
         handedOverAt: true,
@@ -847,8 +842,7 @@ export async function exportOrdersCsv(
             order.shippingGovernorate ?? "",
             order.shippingAddressLine1 ?? "",
             order.shippingAddressLine2 ?? "",
-            order.paymentStatus,
-            order.paymentMethodCode,
+            order.paymentStatus, order.paymentMethodCode,
             order.courierName ?? "",
             order.trackingNumber ?? "",
             order.handedOverAt?.toISOString() ?? "",

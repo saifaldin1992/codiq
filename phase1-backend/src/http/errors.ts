@@ -382,20 +382,14 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       const model = (error.meta as { modelName?: unknown } | undefined)?.modelName;
       if (model === "Merchant")
         return conflict("DUPLICATE_MERCHANT_PHONE", "رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة.");
-      return conflict(
-        "DUPLICATE_CUSTOMER_PHONE",
-        "هذا الرقم مسجّل في هذا المتجر — سجّل الدخول به."
-      );
+      return conflict("DUPLICATE_CUSTOMER_PHONE", "هذا الرقم مسجّل في المتجر — سجّل دخولك.");
     }
     if (target.includes("plan_upgrade_requests"))
       return conflict(
         "DUPLICATE_UPGRADE_REQUEST",
         "لديك طلب ترقية معلق بالفعل — بانتظار مراجعة إدارة المنصة."
       );
-    return conflict(
-      "DUPLICATE_IDENTITY",
-      "هذا العنصر موجود بالفعل — لا يمكن تكراره."
-    );
+    return conflict("DUPLICATE_IDENTITY", "هذا العنصر موجود بالفعل.");
   }
   // PG-2: the category tree is guarded in TWO layers — the service walks it in
   // TypeScript, and `codiq_guard_category_cycle` re-checks it in SQL under a
@@ -506,7 +500,10 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   }
   return {
     status: 500,
-    error: { code: "INTERNAL_ERROR", message: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل." },
+    error: {
+      code: "INTERNAL_ERROR",
+      message: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل.",
+    },
     mapped: false,
   };
 }

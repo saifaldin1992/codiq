@@ -30,19 +30,11 @@ const MAX_REASON_LENGTH = 500;
 function cancellationReason(value: unknown): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string" || value.trim().length === 0) {
-    throw new HttpError(
-      400,
-      "INVALID_CANCELLATION_REASON",
-      "السبب نص غير فارغ."
-    );
+    throw new HttpError(400, "INVALID_CANCELLATION_REASON", "السبب نص غير فارغ.");
   }
   const trimmed = value.trim();
   if (trimmed.length > MAX_REASON_LENGTH) {
-    throw new HttpError(
-      400,
-      "INVALID_CANCELLATION_REASON",
-      `السبب حتى ${MAX_REASON_LENGTH} حرف.`
-    );
+    throw new HttpError(400, "INVALID_CANCELLATION_REASON", `السبب حتى ${MAX_REASON_LENGTH} حرف.`);
   }
   return trimmed;
 }
@@ -73,14 +65,15 @@ export async function cancelOwnOrder(
   // moves the order between these two statements, the optimistic check fails and
   // the customer is told the store already started — which is exactly true.
   try {
-    // The market's coded reason is written IN the cancelling transaction, so an
-    // order is never cancelled without the reason the shopper chose.
     const actor = { kind: "customer" as const, id: customerId };
-    const transitioned = await prisma.$transaction(async (tx) => {
-      const moved = await transitionOrderStatus(storeId, actor, orderId, { toStatus: "cancelled", expectedVersion: order.version, note: reason }, tx);
-      if (body.reasonCode) await tx.storeOrder.update({ where: { id: orderId }, data: { cancelReasonCode: body.reasonCode } });
-      return moved;
-    });
+    const transitioned = await cancelWithReason(
+      storeId,
+      actor,
+      orderId,
+      order.version,
+      reason,
+      body.reasonCode
+    );
     announceOrderTransition(storeId, actor, transitioned, order.status);
     // transitionOrderStatus answers with the MERCHANT projection — it carries the
     // merchant's business identity and the store's internal fields. A shopper
@@ -104,4 +97,28 @@ export async function cancelOwnOrder(
     }
     throw error;
   }
+}
+
+/**
+ * The cancellation and the market's coded reason in ONE transaction, so an
+ * order is never cancelled without the reason the shopper chose.
+ */
+async function cancelWithReason(
+  storeId: string,
+  actor: { kind: "customer"; id: string },
+  orderId: string,
+  expectedVersion: number,
+  note: string | undefined,
+  reasonCode: string | undefined
+) {
+  return prisma.$transaction(async (tx) => {
+    const input = { toStatus: "cancelled" as const, expectedVersion, note };
+    const moved = await transitionOrderStatus(storeId, actor, orderId, input, tx);
+    if (reasonCode)
+      await tx.storeOrder.update({
+        where: { id: orderId },
+        data: { cancelReasonCode: reasonCode },
+      });
+    return moved;
+  });
 }

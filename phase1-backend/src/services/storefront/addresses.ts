@@ -78,8 +78,7 @@ export async function updateAddress(
   const existing = await prisma.customerAddress.findFirst({
     where: { id: addressId, storeId, customerId },
   });
-  if (!existing)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
+  if (!existing) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
   const data: Record<string, unknown> = {};
   if (body.recipientName !== undefined)
     data.recipientName = requiredText(body.recipientName, "recipientName", 240);
@@ -109,8 +108,7 @@ export async function deleteAddress(storeId: string, customerId: string, address
   const existing = await prisma.customerAddress.findFirst({
     where: { id: addressId, storeId, customerId },
   });
-  if (!existing)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
+  if (!existing) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
   await prisma.customerAddress.delete({ where: { id: existing.id } });
 }
 
@@ -124,8 +122,7 @@ export async function addressForCheckout(
     const address = await tx.customerAddress.findFirst({
       where: { id: input.addressId, storeId, customerId },
     });
-    if (!address)
-      throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
+    if (!address) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
     return address;
   }
   if (!input.address || typeof input.address !== "object")
@@ -210,7 +207,6 @@ export async function deliveryQuote(storeId: string, customerId: string, address
     where: { id: addressId, storeId, customerId },
     select: { governorate: true },
   });
-  if (!address)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
+  if (!address) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
   return deliveryRateForGovernorate(prisma, storeId, address.governorate);
 }

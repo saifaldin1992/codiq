@@ -61,11 +61,7 @@ export async function updateDeliveryRate(
   const governorate = typeof rawGovernorate === "string" ? rawGovernorate.trim() : "";
   if (!governorate) throw new HttpError(422, "INVALID_INPUT", "المحافظة مطلوبة.");
   if (body.amountIqd === undefined && body.isEnabled === undefined) {
-    throw new HttpError(
-      422,
-      "INVALID_INPUT",
-      "أرسل رسم التوصيل أو حالة التفعيل على الأقل."
-    );
+    throw new HttpError(422, "INVALID_INPUT", "أرسل رسم التوصيل أو حالة التفعيل على الأقل.");
   }
   if (
     body.amountIqd !== undefined &&
@@ -88,11 +84,7 @@ export async function updateDeliveryRate(
     select: { id: true },
   });
   if (!existing)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المحافظة غير موجودة في رسوم توصيل هذا المتجر."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "المحافظة غير موجودة في رسوم توصيل هذا المتجر.");
   return prisma.deliveryRate.update({
     where: { id: existing.id },
     data: {

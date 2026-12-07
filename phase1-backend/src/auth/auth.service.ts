@@ -2,7 +2,8 @@ import { verifySecondFactor } from "../services/owner-totp.service.js";
 import { config } from "../config.js";
 import { prisma } from "../db/prisma.js";
 import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
-import { assertWithinPlanLimit, subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
+import { subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
+import { answerStaffInvitation } from "./staff-invitation.js";
 import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "./auth.errors.js";
 import { refusePhoneHeldWithoutProof } from "./customer-phone-holder.js";
 import {
@@ -30,11 +31,7 @@ export async function registerPlatformOwner(input: {
   displayName: unknown;
 }) {
   if (typeof input.displayName !== "string" || input.displayName.trim().length < 2) {
-    throw new HttpError(
-      400,
-      "INVALID_DISPLAY_NAME",
-      "اسم العرض حرفان على الأقل."
-    );
+    throw new HttpError(400, "INVALID_DISPLAY_NAME", "اسم العرض حرفان على الأقل.");
   }
   const email = normalizeEmail(input.email);
   const existingMerchant = await prisma.merchant.findUnique({
@@ -42,11 +39,7 @@ export async function registerPlatformOwner(input: {
     select: { id: true },
   });
   if (existingMerchant) {
-    throw new HttpError(
-      409,
-      "EMAIL_RESERVED_FOR_MERCHANT",
-      EMAIL_TAKEN_ON_PLATFORM
-    );
+    throw new HttpError(409, "EMAIL_RESERVED_FOR_MERCHANT", EMAIL_TAKEN_ON_PLATFORM);
   }
   return prisma.platformOwner.create({
     data: {
@@ -66,11 +59,7 @@ export async function registerMerchant(input: {
   phone: unknown;
 }) {
   if (typeof input.businessName !== "string" || input.businessName.trim().length < 2) {
-    throw new HttpError(
-      400,
-      "INVALID_BUSINESS_NAME",
-      "اسم النشاط حرفان على الأقل."
-    );
+    throw new HttpError(400, "INVALID_BUSINESS_NAME", "اسم النشاط حرفان على الأقل.");
   }
   // P27-12 (ق-100). «متجر النور» does not answer a phone, and a cash-on-delivery
   // platform whose merchants have no number cannot resolve a single dispute.
@@ -165,11 +154,7 @@ export async function loginPlatformOwner(input: {
     owner?.passwordHash ?? ABSENT_IDENTITY_HASH
   );
   if (!owner || !owner.isActive || !passwordOk) {
-    throw new HttpError(
-      401,
-      "INVALID_PLATFORM_OWNER_CREDENTIALS",
-      "بيانات الدخول غير صحيحة."
-    );
+    throw new HttpError(401, "INVALID_PLATFORM_OWNER_CREDENTIALS", "بيانات الدخول غير صحيحة.");
   }
   if (owner.totpEnabledAt) {
     // A distinct code, deliberately: the client must know to ASK for the second
@@ -312,8 +297,7 @@ export async function loginMerchant(input: { identifier: unknown; password: unkn
  * registered when the flag is on, and this function refuses when the flag is off.
  */
 export async function loginDemoMerchantGuest() {
-  if (!config.demoMode)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنصر المطلوب غير موجود.");
+  if (!config.demoMode) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنصر المطلوب غير موجود.");
   const merchant = await prisma.merchant.findUnique({
     where: { email: DEMO_MERCHANT_EMAIL },
     select: { id: true, isActive: true, approvalStatus: true },
@@ -336,7 +320,12 @@ export async function loginDemoMerchantGuest() {
  * Phase 14 (D14-06): staff sign in with an explicit store choice; the issued session is
  * bound to exactly one active membership and never reuses the merchant login path.
  */
-export async function loginStaff(input: { email: unknown; password: unknown; storeSlug: string; invitation?: "accept" | "decline" }) {
+export async function loginStaff(input: {
+  email: unknown;
+  password: unknown;
+  storeSlug: string;
+  invitation?: "accept" | "decline";
+}) {
   // ق-227: the LIVING only. An identity whose last membership was removed has
   // released its address — it may already belong to a merchant or to another
   // shop's employee, and the row that remains is history, not a door.
@@ -364,36 +353,13 @@ export async function loginStaff(input: { email: unknown; password: unknown; sto
     select: { id: true, storeId: true, store: { select: { slug: true } } },
   });
   if (!membership) {
-    // An INVITATION to this store: he is asked here, after his own password —
-    // the proof that it is the employee, not the merchant, who decides.
-    const invited = await prisma.storeStaffMembership.findFirst({
-      where: { staffId: staff.id, isActive: false, invitedAt: { not: null }, deletedAt: null, store: { slug: input.storeSlug, isActive: true } },
-      select: { id: true, storeId: true, roleCode: true, store: { select: { slug: true, name: true, merchantId: true } } },
-    });
-    if (!invited)
-      throw new HttpError(404, "STAFF_STORE_CONTEXT_NOT_FOUND", "ليس لك عضوية نشطة في هذا المتجر.");
-    if (input.invitation === "decline") {
-      await prisma.$transaction([
-        prisma.staffMembershipPermissionOverride.deleteMany({ where: { membershipId: invited.id } }),
-        prisma.storeStaffMembership.deleteMany({ where: { id: invited.id, isActive: false, invitedAt: { not: null } } }),
-      ]);
-      return { declined: true as const };
-    }
-    if (input.invitation !== "accept") {
-      throw new HttpError(409, "STAFF_INVITATION_PENDING", `دعاك «${invited.store.name}» للانضمام إلى فريقه. اقبل الدعوة لتدخل، أو ارفضها.`, {
-        invitation: { storeName: invited.store.name, roleCode: invited.roleCode },
-      });
-    }
-    await prisma.$transaction(async (tx) => {
-      await assertWithinPlanLimit(tx, invited.store.merchantId, "max_staff");
-      const accepted = await tx.storeStaffMembership.updateMany({
-        where: { id: invited.id, isActive: false, invitedAt: { not: null }, deletedAt: null },
-        data: { isActive: true, invitedAt: null, permissionVersion: { increment: 1 } },
-      });
-      if (accepted.count !== 1) throw new HttpError(409, "STAFF_INVITATION_GONE", "سُحبت هذه الدعوة — راجع صاحب المتجر.");
-    });
-    membership = { id: invited.id, storeId: invited.storeId, store: { slug: invited.store.slug } };
+    // An invitation to this store is answered here, after his own password.
+    const answered = await answerStaffInvitation(staff.id, input.storeSlug, input.invitation);
+    if (answered.declined) return { declined: true as const };
+    membership = answered.membership;
   }
+  if (!membership)
+    throw new HttpError(404, "STAFF_STORE_CONTEXT_NOT_FOUND", "ليس لك عضوية نشطة في هذا المتجر.");
   // Audit 14-ب: like ق-218 for merchants — the session is real, but the only door
   // open while the password is the merchant's choice is «change my password».
   const mustChangePassword = Boolean(staff.passwordSetByProvisionerAt);
@@ -414,8 +380,7 @@ export async function registerCustomer(input: {
   phone: unknown;
 }) {
   const store = await prisma.store.findUnique({ where: { slug: input.storeSlug } });
-  if (!store || !store.isActive)
-    throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
+  if (!store || !store.isActive) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   if (typeof input.fullName !== "string" || input.fullName.trim().length < 2)
     throw new HttpError(400, "INVALID_FULL_NAME", "الاسم الكامل حرفان على الأقل.");
   const phoneNormalized = normalizePhone(input.phone);
@@ -475,8 +440,7 @@ export async function loginCustomer(input: {
   password: unknown;
 }) {
   const store = await prisma.store.findUnique({ where: { slug: input.storeSlug } });
-  if (!store || !store.isActive)
-    throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
+  if (!store || !store.isActive) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   const customer = await prisma.customer.findFirst({
     where: { storeId: store.id, phoneNormalized: normalizePhone(input.phone) },
   });

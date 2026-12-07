@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm merchant:home`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm merchant:home`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/data-cells` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser`، `pnpm market:campaigns`، `pnpm market:cart`، `pnpm market:help`، `pnpm market:orders`، `pnpm market:partner`، `pnpm market:payments`، `pnpm market:reels`، `pnpm market:rewards`، `pnpm market:support`، `pnpm market:wheel` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
@@ -84,7 +84,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (449)
+## ٥. فهرس رموز الأخطاء (452)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -113,20 +113,20 @@ pnpm market:cart                               # اختبار واحد
 | `CAPABILITY_NOT_FOUND` | 404 | القدرة المطلوبة غير موجودة. | services/availability/catalogue.ts، services/availability/overrides.ts، services/maintenance.service.ts |
 | `CAPABILITY_UNAVAILABLE` | 423 | — | services/availability/resolve.ts |
 | `CAPABILITY_UNKNOWN` | 500 | — | services/availability/resolve.ts |
-| `CART_ALREADY_CHECKED_OUT` | 409 | No active customer cart is available for checkout. | services/storefront/checkout.ts |
-| `CART_CREATION_FAILED` | 500 | Cart could not be created. | services/storefront/cart.ts |
-| `CART_EMPTY` | 422 | Cart is empty. | modules/market-cart/checkout/place.ts، modules/market-cart/checkout/summary.ts، modules/market-partner/partner/links.ts و2 غيرها |
+| `CART_ALREADY_CHECKED_OUT` | 409 | لا توجد سلة جاهزة لإتمام الطلب — ربما أُتمّ الطلب للتو. | services/storefront/checkout.ts |
+| `CART_CREATION_FAILED` | 500 | تعذّر إنشاء السلة. حاول مرة أخرى. | services/storefront/cart.ts |
+| `CART_EMPTY` | 422 | السلة فارغة. | modules/market-cart/checkout/place.ts، modules/market-cart/checkout/summary.ts، modules/market-partner/partner/links.ts و2 غيرها |
 | `CART_FULL` | 422 | السلة ممتلئة. | modules/market-cart/cart/lines.ts |
 | `CART_LINE_EXISTS` | 409 | هذا الاختيار موجود في سلتك بالفعل. | modules/market-cart/cart/lines.ts |
 | `CART_LINE_NOT_FOUND` | 404 | هذا المنتج لم يعد في سلتك. | modules/market-cart/cart/lines.ts |
 | `CART_NOT_READY` | 422 | — | modules/market-partner/partner/links.ts |
 | `CART_PRICE_CHANGED` | 422 | تغيّرت أسعار بعض منتجات سلتك قبل التأكيد. حدّثنا السلة بالأسعار الحالية — راجع الملخص ثم أكّد الطلب. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
-| `CART_VERSION_CONFLICT` | 409 | The cart was changed by another request. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
+| `CART_VERSION_CONFLICT` | 409 | تغيّرت السلة من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
 | `CATEGORY_DEPTH_EXCEEDED` | 422 | الحد الأقصى لعمق شجرة التصنيفات هو 3 مستويات. | http/errors.ts، modules/market-home/content.service.ts، services/csv-transfer.service.ts و1 غيرها |
 | `CATEGORY_HAS_CHILDREN` | 409 | لا يمكن حذف تصنيف يحتوي على تصنيفات فرعية. احذف الفروع أو انقلها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_IN_USE` | 409 | لا يمكن حذف تصنيف ما زالت له منتجات. انقل منتجاته إلى تصنيف آخر أو احذفها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NAME_TAKEN` | 409 | — | services/soft-delete/soft-delete.service.ts |
-| `CATEGORY_NOT_FOUND` | 404 | The requested category was not found in the trash of this store. | modules/market-catalog/categories.service.ts، modules/market-catalog/merchant.service.ts، modules/market-home/content.service.ts و3 غيرها |
+| `CATEGORY_NOT_FOUND` | 404 | التصنيف غير موجود في سلة المحذوفات. | modules/market-catalog/categories.service.ts، modules/market-catalog/merchant.service.ts، modules/market-home/content.service.ts و3 غيرها |
 | `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
 | `COMMON_PASSWORD` | 400 | هذه من أكثر كلمات المرور استعمالاً، وهي أول ما يُجرَّب. اختر شيئاً لا يخمّنه أحد — عبارة قصيرة تذكرها أنت وحدك تكفي. | auth/password-policy.ts |
 | `COMPARE_AT_NOT_ABOVE_PRICE` | 422 | — | modules/market-catalog/merchant.service.ts |
@@ -135,16 +135,16 @@ pnpm market:cart                               # اختبار واحد
 | `COUPON_ALREADY_ISSUED` | 409 | وُزّع هذا الكوبون؛ لا تتغيّر قيمته ولا شروطه. أنشئ كوبوناً جديداً. | modules/market-rewards/rewards/owner.ts |
 | `COUPON_CODE_TAKEN` | 409 | يوجد كوبون بهذا الرمز. | modules/market-rewards/rewards/owner.ts، services/soft-delete/soft-delete.service.ts |
 | `COUPON_COSTS_POINTS` | 409 | هذا الكوبون يُستبدل بالنقاط. | modules/market-rewards/rewards/coupons.ts |
-| `COUPON_CUSTOMER_LIMIT_REACHED` | 422 | This customer has reached the coupon usage limit. | services/coupon.service.ts |
-| `COUPON_EXHAUSTED` | 409، 422 | This coupon has reached its total usage limit. | modules/market-rewards/rewards/coupons.ts، services/coupon.service.ts |
-| `COUPON_EXPIRED` | 422 | This coupon is outside its validity window. | services/coupon.service.ts |
+| `COUPON_CUSTOMER_LIMIT_REACHED` | 422 | استعملت هذا الكوبون الحد الأقصى من المرات. | services/coupon.service.ts |
+| `COUPON_EXHAUSTED` | 409، 422 | نفدت كمّيّة هذا الكوبون. | modules/market-rewards/rewards/coupons.ts، services/coupon.service.ts |
+| `COUPON_EXPIRED` | 422 | هذا الكوبون خارج مدة صلاحيته. | services/coupon.service.ts |
 | `COUPON_HELD_BY_SHOPPERS` | 409 | — | modules/market-rewards/rewards/owner.ts |
-| `COUPON_INVALID` | 422 | This coupon is not valid for this store. | services/coupon.service.ts |
+| `COUPON_INVALID` | 422 | هذا الكوبون غير صالح في هذا المتجر. | services/coupon.service.ts |
 | `COUPON_LIMIT_BELOW_ISSUED` | 422 | — | modules/market-rewards/rewards/owner.ts |
-| `COUPON_MIN_SUBTOTAL_NOT_MET` | 422 | The cart subtotal is below this coupon's minimum. | services/coupon.service.ts |
+| `COUPON_MIN_SUBTOTAL_NOT_MET` | 422 | قيمة السلة أقل من الحد الأدنى لهذا الكوبون. | services/coupon.service.ts |
 | `COUPON_NOT_FOUND` | 404 | الكوبون غير موجود. | modules/market-rewards/rewards/coupons.ts، modules/market-rewards/rewards/owner.ts |
 | `COUPON_NOT_OFFERED` | 409 | هذا الكوبون غير متاح الآن. | modules/market-rewards/rewards/coupons.ts |
-| `CSRF_ORIGIN_DENIED` | 403 | This write request did not originate from the trusted store origin. | http/shared.ts |
+| `CSRF_ORIGIN_DENIED` | 403 | رُفض الطلب لأنه لم يصدر من صفحة المتجر نفسه. حدّث الصفحة ثم أعد المحاولة. | http/shared.ts |
 | `CSV_EMPTY` | 422 | الملف فارغ — لا صف عناوين ولا بيانات. | services/csv-transfer.service.ts |
 | `CSV_FILE_REQUIRED` | 422 | أرفق ملف CSV في الحقل «file». | http/routes/catalog.ts |
 | `CSV_INVALID_ENCODING` | 422 | الملف ليس بترميز UTF-8 صالح. احفظ الملف بترميز UTF-8 (مع أو دون BOM) ثم أعِد المحاولة. | services/csv-transfer.service.ts |
@@ -155,7 +155,7 @@ pnpm market:cart                               # اختبار واحد
 | `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
 | `CUSTOMER_PHONE_TAKEN` | 409 | — | services/manual-provisioning.service.ts |
 | `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/customer-phone-holder.ts |
-| `CUSTOMER_SESSION_REQUIRED` | 401 | A customer session is required. | http/shared.ts |
+| `CUSTOMER_SESSION_REQUIRED` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | http/shared.ts |
 | `DATA_CELL_NOT_ACTIVE` | 409 | — | http/separation-refusals.ts |
 | `DEAL_CHANGED` | 409 | تغيّر هذا العرض للتوّ — حدّث القائمة. | modules/market-campaigns/campaigns/deals.ts |
 | `DEAL_EXISTS` | 409 | هذا المنتج مقترح في هذه الساعة بالفعل. | modules/market-campaigns/campaigns/deals.ts |
@@ -165,7 +165,7 @@ pnpm market:cart                               # اختبار واحد
 | `DEAL_WITHDRAWN` | 409 | سحب المتجر هذا العرض. | modules/market-campaigns/campaigns/deals.ts |
 | `DEFAULT_PLAN_MISSING` | 500 | الخطة الافتراضية غير موجودة؛ تحقق من ترحيل قاعدة البيانات. | services/entitlement/subscribe.ts |
 | `DEFAULT_PLAN_PROTECTED` | 409 | لا يمكن أرشفة الخطة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل. | services/entitlement/catalog.ts |
-| `DEFAULT_VARIANT_PROTECTED` | 409 | The default variant of a product cannot be deleted. | services/product-catalog.service.ts |
+| `DEFAULT_VARIANT_PROTECTED` | 409 | الخيار الأساسي للمنتج لا يُحذف. | services/product-catalog.service.ts |
 | `DELEGATION_EXCEEDS_OWN` | 403 | — | services/staff.service.ts |
 | `DELIVERY_NOT_APPLICABLE` | 422 | الطلب لم يصل مرحلة التسليم للناقل بعد. | services/delivery/handover.ts |
 | `DELIVERY_RATE_TOO_HIGH` | 422 | — | services/delivery-rates.service.ts |
@@ -178,21 +178,22 @@ pnpm market:cart                               # اختبار واحد
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
 | `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon.service.ts |
-| `DUPLICATE_CUSTOMER_PHONE` | 409 | This phone is already registered in this store. | auth/customer-phone-holder.ts، http/errors.ts |
-| `DUPLICATE_IDENTITY` | 409 | An account with this identity already exists in this permitted scope. | http/errors.ts |
+| `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم مسجّل في المتجر — سجّل دخولك. | auth/customer-phone-holder.ts، http/errors.ts |
+| `DUPLICATE_IDENTITY` | 409 | هذا العنصر موجود بالفعل. | http/errors.ts |
 | `DUPLICATE_MERCHANT_PHONE` | 409 | رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة. | auth/auth.service.ts، http/errors.ts |
-| `DUPLICATE_OVERRIDE` | 422 | Each permission code may appear at most once. | services/platform-staff.service.ts، services/staff.service.ts |
+| `DUPLICATE_OVERRIDE` | 422 | كل رمز صلاحية يظهر مرة واحدة على الأكثر. | services/platform-staff.service.ts، services/staff.service.ts |
 | `DUPLICATE_PLAN_CODE` | 409 | رمز الخطة مستخدم بالفعل لخطة أخرى. | services/entitlement/catalog.ts |
 | `DUPLICATE_PRODUCT_SKU` | 409 | A product with this SKU already exists in this store. | http/errors.ts |
 | `DUPLICATE_SKU_EXHAUSTED` | 409 | تعذر توليد SKU فريد للنسخة — عدّل SKU المنتج الأصلي ثم أعِد المحاولة. | services/product-catalog.service.ts |
+| `DUPLICATE_SKU_IN_RESTORE` | 422 | — | services/soft-delete/soft-delete.service.ts |
 | `DUPLICATE_STORE_SLUG` | 409 | رابط المتجر مستخدم بالفعل. | http/errors.ts، services/merchant-store.service.ts، services/registration.service.ts |
 | `DUPLICATE_UPGRADE_REQUEST` | 409 | لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد. | http/errors.ts، services/entitlement/merchants.ts |
 | `DUPLICATE_VARIANT_SKU` | 409 | A variant with this SKU already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
-| `EMAIL_RESERVED_FOR_MERCHANT` | 409 | This email already belongs to a merchant and cannot be registered as a platform owner. | auth/auth.service.ts |
-| `EMAIL_RESERVED_FOR_PLATFORM_OWNER` | 409 | This email already belongs to a platform owner and cannot be registered as a merchant. | auth/auth.service.ts، http/errors.ts، services/manual-provisioning.service.ts و1 غيرها |
+| `EMAIL_RESERVED_FOR_MERCHANT` | 409 | — | auth/auth.service.ts |
+| `EMAIL_RESERVED_FOR_PLATFORM_OWNER` | 409 | — | auth/auth.service.ts، http/errors.ts، services/manual-provisioning.service.ts و1 غيرها |
 | `EMAIL_TAKEN` | 409 | هذا البريد مستخدم لحساب آخر في هذا المتجر — اتركه فارغاً أو سجّل الدخول. | services/guest-checkout.service.ts |
 | `EMAIL_UNCHANGED` | 422 | هذا هو بريدك الحالي. اكتب البريد الجديد الذي تريد الدخول به. | services/owner-account.service.ts |
-| `EMPTY_MEMBERSHIP_UPDATE` | 400 | roleCode or isActive is required. | services/platform-staff.service.ts، services/staff.service.ts |
+| `EMPTY_MEMBERSHIP_UPDATE` | 400 | roleCode أو isActive مطلوب. | services/platform-staff.service.ts، services/staff.service.ts |
 | `FAVOURITES_FULL` | 409 | — | modules/market-help/favourites.service.ts |
 | `FEEDBACK_TOO_SOON` | 429 | شكراً لك، وصلنا تقييمك مؤخّراً. يمكنك التقييم مجدّداً بعد أسبوع. | modules/market-help/help.service.ts |
 | `FLAG_NOT_FOUND` | 404 | العلم المطلوب غير موجود. | services/feature-flags.service.ts |
@@ -207,12 +208,12 @@ pnpm market:cart                               # اختبار واحد
 | `HELP_SECTION_EXISTS` | 409 | يوجد قسم بهذا المعرّف. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_EMPTY` | 409 | انقل أسئلة القسم أو احذفها أولاً. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_FOUND` | 404، 422 | القسم غير موجود. | modules/market-help/help.service.ts |
-| `IDEMPOTENCY_KEY_REUSED` | 409 | This idempotency key was used with different checkout data. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/platform-permissions.ts، auth/staff-permissions.ts |
-| `IMAGE_NOT_FOUND` | 404 | The requested product image could not be read. | services/storage/bucket.ts |
+| `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-variants.service.ts |
 | `IMAGE_REQUIRED` | 422 | اختر صورة أو التقطها. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts |
-| `IMAGE_STORAGE_NOT_CONFIGURED` | 503 | Product image storage is not configured. | services/platform-brand.service.ts، services/storage/bucket.ts |
+| `IMAGE_STORAGE_NOT_CONFIGURED` | 503 | تخزين الصور غير مهيأ على هذه البيئة. | services/platform-brand.service.ts، services/storage/bucket.ts |
 | `IMAGE_TYPE_NOT_ALLOWED` | 422 | الصورة يجب أن تكون JPG أو PNG أو WebP. | modules/market-visual/routes.ts |
 | `IMAGE_UNREADABLE` | 422 | تعذّرت قراءة الصورة. جرّب صورة JPG أو PNG أو WebP. | services/image-embedding.ts |
 | `INCIDENT_NOT_FOUND` | 404 | لا حادث بهذا المعرّف. | services/incidents.service.ts |
@@ -225,46 +226,46 @@ pnpm market:cart                               # اختبار واحد
 | `INSTALMENT_PLAN_EXPIRED` | 422 | انتهت مهلة الرمز — اطلبه من جديد. | modules/market-payments/payments/instalments.ts |
 | `INSTALMENT_PLAN_REQUIRED` | 422 | اختر جهة التقسيط والمدّة أوّلاً. | modules/market-payments/payments/instalments.ts |
 | `INSTALMENT_TERM_INVALID` | 422 | — | modules/market-payments/payments/instalments.ts |
-| `INSUFFICIENT_AVAILABLE_STOCK` | 422 | One or more products do not have enough available stock. | modules/market-cart/cart/rules.ts، services/return-inspection.service.ts، services/storefront/checkout.ts و1 غيرها |
+| `INSUFFICIENT_AVAILABLE_STOCK` | 422 | الكمية المطلوبة من منتج أو أكثر غير متوفرة. راجع السلة. | modules/market-cart/cart/rules.ts، services/return-inspection.service.ts، services/storefront/checkout.ts و1 غيرها |
 | `INSUFFICIENT_LOYALTY_POINTS` | 422 | — | services/loyalty.service.ts |
-| `INTERNAL_ERROR` | 500 | Unexpected server error. | http/errors.ts، services/order-bulk.service.ts |
+| `INTERNAL_ERROR` | 500 | حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل. | http/errors.ts، services/order-bulk.service.ts |
 | `INVALID_ABANDONED_CART_WINDOW` | 422 | — | services/abandoned-cart.service.ts |
-| `INVALID_ADDRESS` | 400 | A saved address or address payload is required. | services/storefront/addresses.ts، services/storefront/shared.ts |
+| `INVALID_ADDRESS` | 400 | اختر عنواناً محفوظاً أو اكتب عنوان التوصيل. | services/storefront/addresses.ts، services/storefront/shared.ts |
 | `INVALID_AVATAR_IMAGE` | 422 | اختر صورة PNG أو JPEG أو WebP. | modules/market-account/account.service.ts |
 | `INVALID_BANNER_IMAGE` | 422 | صورة البنر مطلوبة. | modules/market-home/content.service.ts، services/store-banner.service.ts |
 | `INVALID_BANNER_LINK` | 422 | رابط الشريحة يجب أن يبدأ بـ http:// أو https:// | services/store-banner.service.ts |
 | `INVALID_BANNER_ORDER` | 422 | ترتيب الشريحة يجب أن يكون رقماً صحيحاً موجباً. | services/store-banner.service.ts |
 | `INVALID_BULK_SELECTION` | 422 | expectedVersion يجب أن يكون رقماً صحيحاً موجباً. | services/order-bulk.service.ts |
-| `INVALID_BUSINESS_NAME` | 400 | Business name must contain at least 2 characters. | auth/auth.service.ts، services/manual-provisioning.service.ts، services/registration.service.ts |
-| `INVALID_CANCELLATION_REASON` | 400 | reason must be a non-empty string when provided. | services/order-self-cancel.service.ts |
+| `INVALID_BUSINESS_NAME` | 400 | اسم النشاط حرفان على الأقل. | auth/auth.service.ts، services/manual-provisioning.service.ts، services/registration.service.ts |
+| `INVALID_CANCELLATION_REASON` | 400 | السبب نص غير فارغ. | services/order-self-cancel.service.ts |
 | `INVALID_CART_QUANTITY` | 422 | — | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/shared.ts |
-| `INVALID_CART_VERSION` | 400 | cartVersion must be a positive integer. | services/storefront/shared.ts |
+| `INVALID_CART_VERSION` | 400 | نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة. | services/storefront/shared.ts |
 | `INVALID_CATEGORY_PARENT` | 422 | التصنيف الأب المحدد غير صالح — لا يمكن أن يكون التصنيف تحت أحد تصنيفاته الفرعية. | http/errors.ts، modules/market-home/content.service.ts، services/product-catalog.service.ts |
-| `INVALID_COD_BATCH` | 422 | Every orderId must be a uuid. | services/delivery/reconciliation.ts |
-| `INVALID_COUPON_CODE` | 400 | couponCode is required. | services/coupon.service.ts |
+| `INVALID_COD_BATCH` | 422 | أحد الطلبات المختارة غير صالح. | services/delivery/reconciliation.ts |
+| `INVALID_COUPON_CODE` | 400 | رمز الكوبون مطلوب. | services/coupon.service.ts |
 | `INVALID_COVER_IMAGE` | 422 | صورة الغلاف مطلوبة. | modules/market-stores/profile.service.ts |
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |
-| `INVALID_CUSTOMER_CREDENTIALS` | 401 | Invalid customer credentials for this store. | auth/auth.service.ts |
+| `INVALID_CUSTOMER_CREDENTIALS` | 401 | رقم الهاتف أو كلمة المرور غير صحيحة. | auth/auth.service.ts |
 | `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو prospect. | services/customer-directory.service.ts |
-| `INVALID_DATE_FILTER` | 400 | from/to must be ISO dates. | services/analytics.service.ts، services/finance/reports.ts، services/finance/settlements.ts و3 غيرها |
-| `INVALID_DELIVERY_FIELD` | 422 | Nothing to update: send courierName or trackingNumber. | services/delivery/fields.ts، services/delivery/handover.ts |
-| `INVALID_DELIVERY_WINDOW` | 422 | from must not be after to. | services/delivery/fields.ts |
+| `INVALID_DATE_FILTER` | 400 | التاريخان بصيغة صحيحة (ISO). | services/analytics.service.ts، services/finance/reports.ts، services/finance/settlements.ts و3 غيرها |
+| `INVALID_DELIVERY_FIELD` | 422 | لا شيء لتحديثه: أرسل اسم المندوب أو رقم الشحنة. | services/delivery/fields.ts، services/delivery/handover.ts |
+| `INVALID_DELIVERY_WINDOW` | 422 | تاريخ البداية قبل تاريخ النهاية. | services/delivery/fields.ts |
 | `INVALID_DEVICE_LABEL` | 422 | اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير ١». | services/pos.service.ts |
-| `INVALID_DISPLAY_NAME` | 400 | Display name must contain at least 2 characters. | auth/auth.service.ts، services/platform-staff.service.ts، services/staff.service.ts |
-| `INVALID_EMAIL` | 400 | Email format is invalid. | auth/identity.ts |
+| `INVALID_DISPLAY_NAME` | 400 | اسم العرض حرفان على الأقل. | auth/auth.service.ts، services/platform-staff.service.ts، services/staff.service.ts |
+| `INVALID_EMAIL` | 400 | البريد مطلوب. | auth/identity.ts |
 | `INVALID_FLAG_CODE` | 422 | رمز العلم: حروف صغيرة وأرقام ونقاط وشرطات سفليّة، حتى 60 حرفاً. | services/feature-flags.service.ts |
 | `INVALID_FLAG_DEFAULT` | 422 | enabledDefault قيمة منطقيّة. | services/feature-flags.service.ts |
 | `INVALID_FLAG_DESCRIPTION` | 422 | وصف العلم حتى 300 حرف. | services/feature-flags.service.ts |
 | `INVALID_FLAG_RULE` | 422 | enabled قيمة منطقيّة. | http/routes/platform-services.ts، services/feature-flags.service.ts |
 | `INVALID_FULFILMENT` | 422 | طريقة الاستلام غير معروفة. | services/storefront/checkout.ts |
-| `INVALID_FULL_NAME` | 400، 422 | Full name must contain at least 2 characters. | auth/auth.service.ts، services/guest-checkout.service.ts، services/manual-provisioning.service.ts |
+| `INVALID_FULL_NAME` | 400، 422 | اكتب اسمك الكامل. | auth/auth.service.ts، services/guest-checkout.service.ts، services/manual-provisioning.service.ts |
 | `INVALID_HOST` | 400 | host مطلوب. | services/registration.service.ts |
-| `INVALID_IDEMPOTENCY_KEY` | 400 | Idempotency-Key must contain 16 to 200 characters. | services/storefront/shared.ts |
+| `INVALID_IDEMPOTENCY_KEY` | 400 | مفتاح الطلب (Idempotency-Key) بين 16 و200 حرف. | services/storefront/shared.ts |
 | `INVALID_IDENTIFIER` | 400 | أحد المعرّفات في الطلب غير صالح. | http/malformed-identifier.ts |
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | At least one of amountIqd or isEnabled is required. | services/abandoned-cart.service.ts، services/coupon.service.ts، services/delivery-rates.service.ts و15 غيرها |
+| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | services/abandoned-cart.service.ts، services/coupon.service.ts، services/delivery-rates.service.ts و15 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
@@ -275,66 +276,66 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_MERCHANT_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. تحقق من البريد أو رقم الهاتف وكلمة المرور. | auth/auth.service.ts |
 | `INVALID_MERCHANT_IDENTIFIER` | 400 | أدخل بريداً إلكترونياً صحيحاً أو رقم هاتف عراقي يبدأ بـ 07. | auth/auth.service.ts |
 | `INVALID_MERCHANT_PHONE` | 422 | رقم الهاتف يجب أن يكون رقم موبايل عراقياً بصيغة 07XXXXXXXXX أو ‎+9647XXXXXXXXX. | auth/identity.ts |
-| `INVALID_MONTH` | 400 | The month must be between 01 and 12. | services/merchant-monthly-report.service.ts |
-| `INVALID_ORDER_NOTE` | 400، 422 | note must contain at most 1000 characters. | services/order-lifecycle.service.ts، services/order-notes.service.ts، services/storefront/checkout.ts |
+| `INVALID_MONTH` | 400 | اكتب الشهر بصيغة YYYY-MM. | services/merchant-monthly-report.service.ts |
+| `INVALID_ORDER_NOTE` | 400، 422 | الملاحظة حتى 1000 حرف. | services/order-lifecycle.service.ts، services/order-notes.service.ts، services/storefront/checkout.ts |
 | `INVALID_ORDER_STATUS` | 422 | الحالة المطلوبة غير مدعومة. | services/order-bulk.service.ts، services/order-lifecycle.service.ts |
-| `INVALID_ORDER_STATUS_FILTER` | 422 | Order status is not supported. | services/order-lifecycle.service.ts، services/orders/export-filter.ts |
+| `INVALID_ORDER_STATUS_FILTER` | 422 | حالة الطلب غير معروفة. | services/order-lifecycle.service.ts، services/orders/export-filter.ts |
 | `INVALID_ORDER_TAG_FILTER` | 422 | طول الوسم يجب ألا يتجاوز 24 حرفاً. | services/order-lifecycle.service.ts |
 | `INVALID_ORDER_TAGS` | 422 | الوسوم يجب أن تكون قائمة نصية. | services/order-notes.service.ts |
 | `INVALID_ORDER_TRANSITION` | 422 | — | services/order-lifecycle.service.ts |
-| `INVALID_ORDER_VERSION` | 400 | expectedVersion must be a positive integer. | services/delivery/handover.ts، services/order-lifecycle.service.ts |
-| `INVALID_OVERRIDE_EFFECT` | 422 | Override effect must be allow or deny. | services/platform-staff.service.ts، services/staff.service.ts |
+| `INVALID_ORDER_VERSION` | 400 | نسخة الطلب غير صالحة. حدّث الصفحة ثم أعد المحاولة. | services/delivery/handover.ts، services/order-lifecycle.service.ts |
+| `INVALID_OVERRIDE_EFFECT` | 422 | أثر التجاوز يجب أن يكون allow أو deny. | services/platform-staff.service.ts، services/staff.service.ts |
 | `INVALID_OVERRIDE_REASON` | 422 | السبب بين 3 و300 حرفاً — سيقرؤه من يرفع التجاوز بعد شهور. | services/availability/overrides.ts |
 | `INVALID_OVERRIDE_SCOPE` | 422 | النطاق: platform أو merchant أو store. | services/availability/overrides.ts |
 | `INVALID_OVERRIDE_STATE` | 422 | — | services/availability/overrides.ts |
 | `INVALID_OVERRIDE_SUBJECT` | 422 | التجاوز على خدمةٍ أو على قدرةٍ — واحدة منهما. | services/availability/overrides.ts |
 | `INVALID_OVERRIDE_WINDOW` | 422 | نهاية التجاوز بعد بدايته. | services/availability/overrides.ts |
-| `INVALID_OVERRIDES` | 400 | overrides must be an array with at most one entry per permission code. | services/platform-staff.service.ts، services/staff.service.ts |
+| `INVALID_OVERRIDES` | 400 | overrides يجب أن تكون مصفوفة بعنصر واحد على الأكثر لكل رمز صلاحية. | services/platform-staff.service.ts، services/staff.service.ts |
 | `INVALID_OWNER_NAME` | 422 | الاسم الشخصي يجب أن يتكون من حرفين على الأقل. | auth/identity.ts |
 | `INVALID_PASSWORD` | 422 | كلمة المرور الحالية غير صحيحة. | services/owner-account.service.ts، services/owner-totp.service.ts، services/password.service.ts |
-| `INVALID_PERMISSION_CODE` | 422 | The permission code is not part of the approved matrix. | auth/platform-permissions.ts، auth/staff-permissions.ts |
+| `INVALID_PERMISSION_CODE` | 422 | رمز الصلاحية ليس ضمن مصفوفة صلاحيات المنصة المعتمدة. | auth/platform-permissions.ts، auth/staff-permissions.ts |
 | `INVALID_PHONE` | 400، 422 | اكتب رقم موبايل عراقيّاً صحيحاً. | auth/identity.ts، modules/market-account/account.service.ts، modules/market-help/help.service.ts |
 | `INVALID_PIXEL_FORMAT` | 422 | — | services/marketing-settings.service.ts |
 | `INVALID_PLATFORM_CONTACT_PHONE` | 422 | — | services/platform-contact.service.ts |
 | `INVALID_PLATFORM_LOGO` | 422 | أرفق ملف الشعار في الحقل «file». | http/routes/platform.ts، services/platform-brand.service.ts |
-| `INVALID_PLATFORM_OWNER_CREDENTIALS` | 401 | Invalid platform owner credentials. | auth/auth.service.ts |
+| `INVALID_PLATFORM_OWNER_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. | auth/auth.service.ts |
 | `INVALID_PLATFORM_STAFF_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. تحقق من البريد وكلمة المرور. | services/platform-staff.service.ts |
 | `INVALID_PLATFORM_STAFF_ROLE` | 422 | أدوار طاقم المنصة هي: مشرف تسجيلات، محاسب، مشرف عام فقط. | auth/platform-permissions.ts |
-| `INVALID_PRESCRIPTION_DECISION` | 422 | decision must be approved or rejected. | services/prescription.service.ts |
-| `INVALID_PRESCRIPTION_IMAGE` | 422 | A prescription image file is required. | http/errors.ts، services/prescription.service.ts، services/storage/validate.ts |
-| `INVALID_PRINT_SELECTION` | 400 | Select at least one order to print. | services/order-print.service.ts |
-| `INVALID_PRODUCT` | 400 | productId or variantId is required. | services/storefront/cart.ts |
+| `INVALID_PRESCRIPTION_DECISION` | 422 | القرار: قبول أو رفض. | services/prescription.service.ts |
+| `INVALID_PRESCRIPTION_IMAGE` | 422 | أرفق صورة الوصفة. | http/errors.ts، services/prescription.service.ts، services/storage/validate.ts |
+| `INVALID_PRINT_SELECTION` | 400 | اختر طلباً واحداً على الأقل للطباعة. | services/order-print.service.ts |
+| `INVALID_PRODUCT` | 400 | اختر المنتج. | services/storefront/cart.ts |
 | `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-catalog.service.ts |
-| `INVALID_PRODUCT_FILTER` | 400 | Category filter is invalid. | services/storefront/catalog.ts |
-| `INVALID_PRODUCT_IMAGE` | 422 | At least one product image is required. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
-| `INVALID_PRODUCT_SORT` | 422 | sort must be newest, best_selling or top_rated. | services/storefront/catalog.ts |
-| `INVALID_RECOVERY_COUPON` | 422 | recoveryCouponId must be a coupon id or null. | services/abandoned-cart.service.ts |
+| `INVALID_PRODUCT_FILTER` | 400 | التصنيف المختار غير صالح. | services/storefront/catalog.ts |
+| `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
+| `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/catalog.ts |
+| `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
 | `INVALID_RESET_TOKEN` | 422 | هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة السر. | services/password-reset/consume.ts |
 | `INVALID_RETURN_REASON` | 422 | السبب يتجاوز 1000 حرف. | services/return-request.service.ts |
 | `INVALID_REVIEW_BODY` | 422 | نص المراجعة يتجاوز 2000 حرف. | services/product-review.service.ts |
 | `INVALID_REVIEW_RATING` | 422 | التقييم يجب أن يكون رقماً من 1 إلى 5. | services/product-review.service.ts |
 | `INVALID_SEARCH_QUERY` | 422 | أدخل حرفين على الأقل للبحث. | services/merchant-search.service.ts، services/storefront/catalog.ts |
 | `INVALID_SECOND_FACTOR` | 401 | الرمز غير صحيح أو مستعمل مسبقاً. | auth/auth.service.ts، services/platform-staff.service.ts |
-| `INVALID_SERIES_INTERVAL` | 422 | interval must be day, week, or month. | services/analytics.service.ts |
+| `INVALID_SERIES_INTERVAL` | 422 | الفترة: يوم أو أسبوع أو شهر. | services/analytics.service.ts |
 | `INVALID_SERVICE_DESCRIPTION` | 422 | وصف الخدمة حتى 300 حرف. | services/availability/catalogue.ts |
 | `INVALID_SERVICE_NAME` | 422 | اسم الخدمة بين حرفٍ و80 حرفاً. | services/availability/catalogue.ts |
 | `INVALID_SERVICE_STATE` | 422 | — | services/availability/catalogue.ts |
-| `INVALID_SESSION` | 401 | The acting owner no longer exists. | auth/identity.ts، services/store-verification.service.ts |
+| `INVALID_SESSION` | 401 | حساب المالك لم يعد موجوداً. | auth/identity.ts، services/store-verification.service.ts |
 | `INVALID_SETTING_VALUE` | 422 | — | services/config.service.ts |
-| `INVALID_STAFF_CREDENTIALS` | 401 | Invalid staff credentials. | auth/auth.service.ts |
-| `INVALID_STAFF_ROLE` | 422 | Only store_manager and store_staff roles exist in this phase. | auth/staff-permissions.ts |
-| `INVALID_STORE_IDENTIFIER` | 400 | Store slug and subdomain are required. | services/store-bootstrap.service.ts |
+| `INVALID_STAFF_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. | auth/auth.service.ts |
+| `INVALID_STAFF_ROLE` | 422 | الأدوار المتاحة: مدير متجر أو موظف متجر. | auth/staff-permissions.ts |
+| `INVALID_STORE_IDENTIFIER` | 400 | رابط المتجر ونطاقه الفرعي مطلوبان. | services/store-bootstrap.service.ts |
 | `INVALID_STORE_NAME` | 422 | اسم المتجر يجب أن يتكون من حرفين إلى 120 حرفاً. | services/manual-provisioning.service.ts، services/merchant-store.service.ts، services/registration.service.ts |
 | `INVALID_STORE_SLUG` | 422 | معرّف المتجر مطلوب. | services/merchant-store.service.ts، services/registration.service.ts |
 | `INVALID_STORE_STATUS` | 422 | المنصّة توقف المتجر (suspended) أو تعيده (active). | services/availability/store-status.ts |
 | `INVALID_TICKET` | 422 | إجمالي التذكرة يتجاوز الحدّ الأقصى المسموح — قسّم البيعة. | services/pos.service.ts |
 | `INVALID_TICKET_LINE` | 422 | سطر بيع غير صالح: الكمية عدد موجب والسعر عدد صحيح غير سالب. | services/pos.service.ts |
-| `INVALID_TOP_PRODUCTS_SORT` | 422 | by must be revenue or units. | services/analytics.service.ts |
+| `INVALID_TOP_PRODUCTS_SORT` | 422 | الترتيب حسب الإيراد أو عدد القطع. | services/analytics.service.ts |
 | `INVALID_TOTP_CODE` | 422 | الرمز غير صحيح. تأكد أن وقت هاتفك مضبوط تلقائياً. | services/owner-totp.service.ts، services/platform-staff-totp.service.ts |
-| `INVALID_TRACKING_REQUEST` | 400 | orderNumber and phone are required. | services/order-tracking.service.ts |
+| `INVALID_TRACKING_REQUEST` | 400 | رقم الطلب ورقم الهاتف مطلوبان. | services/order-tracking.service.ts |
 | `INVALID_UNSUBSCRIBE_TOKEN` | 400 | رابط إلغاء الاشتراك غير صالح أو منتهٍ. | notifications/messaging-compliance.service.ts |
 | `INVALID_VERIFICATION` | 400 | `verified` must be true or false. | services/store-verification.service.ts |
-| `INVALID_VERIFICATION_NOTE` | 400 | The note may not exceed 500 characters. | services/store-verification.service.ts |
+| `INVALID_VERIFICATION_NOTE` | 400 | الملاحظة حتى 500 حرف. | services/store-verification.service.ts |
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |
 | `LAST_TEAM_MANAGER` | 409 | لا يمكن إزالة آخر عضوية تملك صلاحية إدارة الفريق — أضف مديراً آخر أولاً. | services/soft-delete/soft-delete.service.ts |
@@ -355,20 +356,20 @@ pnpm market:cart                               # اختبار واحد
 | `MARKET_PROFILE_INCOMPLETE` | 422 | أكمل ملفّ المتجر قبل طلب الانضمام إلى السوق. | modules/market-stores/profile.service.ts |
 | `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff.service.ts |
 | `MERCHANT_CELL_SPLIT` | 409 | — | http/separation-refusals.ts |
-| `MERCHANT_DISABLED` | 403 | This merchant account is disabled. | auth/staff-permissions.ts، http/shared.ts، services/availability/states.ts و1 غيرها |
+| `MERCHANT_DISABLED` | 403 | حساب التاجر موقوف — تواصل مع إدارة المنصة. | auth/staff-permissions.ts، http/shared.ts، services/availability/states.ts و1 غيرها |
 | `MERCHANT_NO_ACTIVE_STORE` | 403 | حسابك سليم، لكن لا يوجد متجر نشط مرتبط به حالياً. تواصل مع إدارة المنصة لإعادة تفعيل متجرك. | auth/auth.service.ts |
-| `MERCHANT_NOT_FOUND` | 404 | لا تاجر بهذا البريد. | http/routes/platform-services.ts |
+| `MERCHANT_NOT_FOUND` | 404 | لا تاجر بهذا البريد. | http/routes/platform-services.ts، services/target-exists.ts |
 | `MERCHANT_PENDING_APPROVAL` | 403 | طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً. | auth/auth.service.ts |
 | `MERCHANT_PLACEMENT_SHARED` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
-| `MISSING_MERCHANT_STORE_CONTEXT` | 500 | Merchant sessions must be bound to a store. | auth/identity.ts |
-| `MISSING_SESSION` | 401 | A session is required. | auth/staff-permissions.ts، http/shared.ts |
-| `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | Staff sessions must be bound to one store membership. | auth/identity.ts |
+| `MISSING_MERCHANT_STORE_CONTEXT` | 500 | — | auth/identity.ts |
+| `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
+| `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
 | `NO_ACTIVE_SUBSCRIPTION` | 403 | لا يوجد اشتراك نشط لهذا التاجر؛ راجِع إدارة المنصة. | services/entitlement/plans.ts |
 | `NO_SPINS_LEFT` | 409 | خلصت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
-| `ORDER_LIMIT_EXCEEDED` | 422 | One or more products exceed the quantity allowed per order. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
-| `ORDER_NOT_CANCELLABLE` | 409 | This order has already been accepted by the store and can no longer be cancelled here. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
+| `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
+| `ORDER_NOT_CANCELLABLE` | 409 | بدأ المتجر بتجهيز طلبك، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
 | `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts، modules/market-support/tickets.service.ts |
 | `ORDER_NOT_RATABLE` | 422 | التقييم متاح بعد استلام الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `ORDER_NOT_RETURNABLE` | 422 | الإرجاع متاح للطلبات المستلمة فقط. إن لم يصلك الطلب بعد، تواصل مع المتجر. | services/return-request.service.ts |
@@ -376,8 +377,8 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_PAYMENT_PENDING` | 422 | الزبون لم يُكمل الدفع الإلكترونيّ بعد — اقبل الطلب بعد وصول الدفع. | services/order-lifecycle.service.ts |
 | `ORDER_TAGS_CONFLICT` | 409 | جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد. | http/errors.ts |
 | `ORDER_TOTAL_TOO_LARGE` | 422 | مبلغ الطلب أكبر من المسموح لطلبٍ واحد — قسّمه على أكثر من طلب. | services/storefront/checkout.ts |
-| `ORDER_TRANSITION_FAILED` | 500 | Order transition could not be completed. | services/order-lifecycle.service.ts |
-| `ORDER_VERSION_CONFLICT` | 409 | The order was changed by another request. | services/delivery/handover.ts، services/order-lifecycle.service.ts، services/order-self-cancel.service.ts |
+| `ORDER_TRANSITION_FAILED` | 500 | تعذّر تغيير حالة الطلب. حاول مرة أخرى. | services/order-lifecycle.service.ts |
+| `ORDER_VERSION_CONFLICT` | 409 | تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | services/delivery/handover.ts، services/order-lifecycle.service.ts، services/order-self-cancel.service.ts |
 | `OTP_DELIVERY_FAILED` | 502 | تعذّر إرسال رمز التحقق، حاول مرة أخرى. | modules/market-account/otp.service.ts |
 | `OTP_EXHAUSTED` | 429 | انتهت محاولات هذا الرمز. اطلب رمزاً جديداً. | modules/market-account/otp.service.ts |
 | `OTP_EXPIRED` | 422 | انتهت صلاحية الرمز. اطلب رمزاً جديداً. | modules/market-account/otp.service.ts |
@@ -420,10 +421,10 @@ pnpm market:cart                               # اختبار واحد
 | `PLATFORM_LOGO_TOO_SMALL` | 422 | — | services/platform-brand.service.ts |
 | `PLATFORM_PERMISSION_DENIED` | 403 | — | auth/platform-permissions.ts |
 | `POINTS_NOT_ENOUGH` | 409 | — | modules/market-rewards/rewards/coupons.ts |
-| `PRESCRIPTION_ALREADY_SUBMITTED` | 409، 422 | A prescription for this order is already under review or approved. | services/prescription.service.ts |
-| `PRESCRIPTION_NOT_APPROVED` | 422 | This order requires an approved prescription before processing. | services/order-lifecycle.service.ts |
-| `PRESCRIPTION_NOT_REQUIRED` | 422 | This order does not require a prescription. | services/prescription.service.ts |
-| `PRESCRIPTION_NOT_REVIEWABLE` | 422 | Only a prescription pending review can be approved or rejected. | services/prescription.service.ts |
+| `PRESCRIPTION_ALREADY_SUBMITTED` | 409، 422 | وصفة هذا الطلب قيد المراجعة أو مقبولة بالفعل. | services/prescription.service.ts |
+| `PRESCRIPTION_NOT_APPROVED` | 422 | هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه. | services/order-lifecycle.service.ts |
+| `PRESCRIPTION_NOT_REQUIRED` | 422 | هذا الطلب لا يحتاج وصفة. | services/prescription.service.ts |
+| `PRESCRIPTION_NOT_REVIEWABLE` | 422 | تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط. | services/prescription.service.ts |
 | `PRINT_BATCH_TOO_LARGE` | 400 | — | services/order-print.service.ts |
 | `PRIZE_ALREADY_WON` | 409 | رُبحت هذه الجائزة؛ لا يتغيّر نوعها ولا قيمتها. أضف جائزة جديدة. | modules/market-wheel/wheel/owner.ts |
 | `PRIZE_NOT_FOUND` | 404 | الجائزة غير موجودة. | modules/market-wheel/wheel/owner.ts |
@@ -433,8 +434,8 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_NOT_FOUND` | 404، 422 | المنتج غير موجود في متجرك. | modules/market-campaigns/campaigns/deals.ts، modules/market-cart/cart/rules.ts، modules/market-catalog/merchant.service.ts و5 غيرها |
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
-| `PRODUCT_UNAVAILABLE` | 422 | One or more cart products are unavailable. | services/storefront/checkout.ts |
-| `RATE_LIMITED` | 429 | Too many requests. Please try again later. | http/routes/store-traffic.ts، services/storefront/rate-limit.ts |
+| `PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة. | services/storefront/checkout.ts |
+| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، services/storefront/rate-limit.ts |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
 | `REEL_CHANGED` | 409 | تغيّر هذا المقطع للتوّ — حدّث القائمة. | modules/market-reels/reels.service.ts |
 | `REEL_NOT_FOUND` | 404 | المقطع غير موجود. | modules/market-reels/reels.service.ts |
@@ -447,7 +448,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | No prescription has been uploaded for this order. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و62 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و62 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -479,18 +480,20 @@ pnpm market:cart                               # اختبار واحد
 | `SLOT_OVERLAP` | 409 | تتداخل هذه الساعة مع ساعة أخرى في الحملة. | modules/market-campaigns/campaigns/owner.ts |
 | `SLOT_STARTED` | 409 | بدأت ساعة هذا العرض؛ لا يتغيّر قراره الآن. | modules/market-campaigns/campaigns/deals.ts، modules/market-campaigns/campaigns/owner.ts |
 | `SLUG_TAKEN` | 409 | هذا الرابط مستخدم لفئة أخرى. | modules/market-home/content.service.ts |
-| `STAFF_ACCESS_REVOKED` | 401 | This staff membership is disabled and the session is no longer usable. | auth/staff-permissions.ts |
+| `STAFF_ACCESS_REVOKED` | 401 | عضويتك في هذا المتجر موقوفة — تواصل مع صاحب المتجر. | auth/staff-permissions.ts |
 | `STAFF_ALREADY_ON_TEAM` | 409 | — | services/soft-delete/soft-delete.service.ts |
 | `STAFF_EMAIL_ALREADY_REGISTERED` | 409 | هذا البريد مسجَّل لموظّف على المنصّة. إن كان الشخص نفسه فأكّد ربطه بمتجرك — سيدخل بكلمة مروره هو، ولن تتغيّر. | services/staff.service.ts |
 | `STAFF_EMAIL_TAKEN_SINCE` | 409 | — | services/soft-delete/soft-delete.service.ts |
+| `STAFF_INVITATION_GONE` | 409 | سُحبت هذه الدعوة — راجع صاحب المتجر. | auth/staff-invitation.ts |
+| `STAFF_INVITATION_PENDING` | 409 | هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك. | auth/staff-invitation.ts، services/staff.service.ts |
 | `STAFF_PERMISSION_DENIED` | 403 | — | auth/staff-permissions.ts، services/soft-delete/soft-delete.service.ts |
-| `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | This staff account has no active membership in the requested store. | auth/auth.service.ts |
+| `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
 | `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |
-| `STORE_BOUNDARY_DENIED` | 403 | Customer does not belong to this store. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |
+| `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |
 | `STORE_ENVIRONMENT_UNAVAILABLE` | 503 | بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | Store was not found. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و18 غيرها |
+| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و19 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |
@@ -517,14 +520,14 @@ pnpm market:cart                               # اختبار واحد
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
 | `VALIDATION_FAILED` | 422 | — | http/validate.ts |
-| `VARIANT_IN_USE` | 409 | A variant present in shopping carts cannot be deleted. | services/product-catalog.service.ts |
+| `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos.service.ts |
-| `VARIANT_REFERENCED_BY_ORDER` | 409 | A variant referenced by an order cannot be deleted. | services/product-catalog.service.ts |
+| `VARIANT_REFERENCED_BY_ORDER` | 409 | هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_TRASHED` | 409 | أحد أصناف هذه البيعة في سلة المحذوفات — استرجعه أولاً ثم أرجِع البيعة. | services/pos-returns.service.ts، services/return-inspection.service.ts |
 | `WALLET_NUMBER_REQUIRED` | 422 | — | services/payment-methods.service.ts |
 | `WEAK_PASSWORD` | 400 | — | auth/password-policy.ts |
-| `WEBHOOK_NOT_CONFIGURED` | 503 | CODIQ_RESEND_WEBHOOK_SECRET is not set; the Resend webhook is disabled. | http/routes/webhooks.ts |
-| `WEBHOOK_SIGNATURE_INVALID` | 401 | The webhook signature did not verify. | http/routes/webhooks.ts |
+| `WEBHOOK_NOT_CONFIGURED` | 503 | لم يُضبط سرّ رابط Resend (CODIQ_RESEND_WEBHOOK_SECRET)، فالرابط معطّل. | http/routes/webhooks.ts |
+| `WEBHOOK_SIGNATURE_INVALID` | 401 | توقيع الرابط غير صحيح. | http/routes/webhooks.ts |
 | `WHATSAPP_NO_RECIPIENT_PHONE` | 422 | لا يوجد رقم هاتف صالح لهذا الطلب، فلا رسالة يمكن إرسالها. | services/whatsapp-manual.service.ts |
 | `WHEEL_CLOSED` | 409 | العجلة مسكّرة حالياً. | modules/market-wheel/wheel/play.ts |
 | `WHEEL_NOT_FOUND` | 404 | العجلة غير موجودة. | modules/market-wheel/wheel/owner.ts |

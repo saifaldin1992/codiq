@@ -32,11 +32,7 @@ function optionalDeliveryText(
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (trimmed.length > max)
-    throw new HttpError(
-      422,
-      "INVALID_DELIVERY_FIELD",
-      `${fieldLabel(field)}: حتى ${max} حرف.`
-    );
+    throw new HttpError(422, "INVALID_DELIVERY_FIELD", `${fieldLabel(field)}: حتى ${max} حرف.`);
   return trimmed;
 }
 
@@ -85,7 +81,8 @@ export function windowFrom(query: Record<string, unknown>): {
   // Default: the day that just happened — the manifest a courier collects in
   // the morning is yesterday evening's parcels plus today's.
   const from = parse(query.from, "from") ?? new Date(to.getTime() - 86_400_000);
-  if (from > to) throw new HttpError(422, "INVALID_DELIVERY_WINDOW", "تاريخ البداية قبل تاريخ النهاية.");
+  if (from > to)
+    throw new HttpError(422, "INVALID_DELIVERY_WINDOW", "تاريخ البداية قبل تاريخ النهاية.");
   if (to.getTime() - from.getTime() > DELIVERY_WINDOW_MAX_DAYS * 86_400_000) {
     throw new HttpError(
       422,

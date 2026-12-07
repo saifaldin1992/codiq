@@ -406,12 +406,7 @@ export async function publicProduct(storeId: string, productId: string) {
       },
     },
   });
-  if (!product)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المنتج غير موجود في هذا المتجر."
-    );
+  if (!product) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   // Phase 20A: each variant reports its own availability without exposing raw
   // stock quantities to the public storefront.
   const reservations = product.variants.length

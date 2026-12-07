@@ -43,7 +43,8 @@ function parseDate(value: unknown, field: string): Date | undefined {
 function parseRange(query: Record<string, unknown>) {
   const to = parseDate(query.to, "to") ?? new Date();
   const from = parseDate(query.from, "from") ?? new Date(to.valueOf() - 30 * 24 * 60 * 60 * 1000);
-  if (to <= from) throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
+  if (to <= from)
+    throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
   return { from, to };
 }
 
@@ -212,7 +213,8 @@ export async function topProducts(storeId: string, query: Record<string, unknown
       : query.by === "units"
         ? "units"
         : null;
-  if (!by) throw new HttpError(422, "INVALID_TOP_PRODUCTS_SORT", "الترتيب حسب الإيراد أو عدد القطع.");
+  if (!by)
+    throw new HttpError(422, "INVALID_TOP_PRODUCTS_SORT", "الترتيب حسب الإيراد أو عدد القطع.");
   const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 50);
   const rows = await prisma.$queryRaw<
     Array<{

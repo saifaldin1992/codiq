@@ -41,12 +41,7 @@ export async function updateOrderDelivery(
       where: { id: orderId, storeId },
       select: { id: true, status: true, version: true, handedOverAt: true },
     });
-    if (!current)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "الطلب غير موجود في هذا المتجر."
-      );
+    if (!current) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
     if (current.version !== expectedVersion)
       throw new HttpError(
         409,

@@ -77,8 +77,7 @@ function parseMonthKey(raw: unknown, now = new Date()): { key: string; from: Dat
   if (!match) throw new HttpError(400, "INVALID_MONTH", "اكتب الشهر بصيغة YYYY-MM.");
   const year = Number(match[1]);
   const month = Number(match[2]);
-  if (month < 1 || month > 12)
-    throw new HttpError(400, "INVALID_MONTH", "الشهر بين 01 و12.");
+  if (month < 1 || month > 12) throw new HttpError(400, "INVALID_MONTH", "الشهر بين 01 و12.");
   const from = new Date(Date.UTC(year, month - 1, 1) - BAGHDAD_OFFSET_MS);
   // The last millisecond of the month: the ranges below are inclusive at both
   // ends, so day 1 of the next month at 00:00 would count one order twice.

@@ -49,11 +49,7 @@ const productInclude = {
  */
 function requiredText(value: unknown, field: string, maxLength = 240) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > maxLength)
-    throw new HttpError(
-      422,
-      "INVALID_INPUT",
-      `${fieldLabel(field)} مطلوب، حتى ${maxLength} حرف.`
-    );
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)} مطلوب، حتى ${maxLength} حرف.`);
   return value.trim();
 }
 
@@ -88,12 +84,7 @@ async function scopedProduct(storeId: string, productId: string) {
     where: { id: productId, storeId, ...LIVE },
     include: productInclude,
   });
-  if (!product)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المنتج غير موجود في هذا المتجر."
-    );
+  if (!product) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   return product;
 }
 
@@ -101,20 +92,14 @@ async function scopedCategory(storeId: string, categoryId: string) {
   const category = await prisma.productCategory.findFirst({
     where: { id: categoryId, storeId, ...LIVE },
   });
-  if (!category)
-    throw new HttpError(
-      404,
-      "CATEGORY_NOT_FOUND",
-      "التصنيف غير موجود في هذا المتجر."
-    );
+  if (!category) throw new HttpError(404, "CATEGORY_NOT_FOUND", "التصنيف غير موجود في هذا المتجر.");
   return category;
 }
 
 async function categoryIdForStore(storeId: string, value: unknown) {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
-  if (typeof value !== "string")
-    throw new HttpError(422, "INVALID_INPUT", "التصنيف غير صالح.");
+  if (typeof value !== "string") throw new HttpError(422, "INVALID_INPUT", "التصنيف غير صالح.");
   await scopedCategory(storeId, value);
   return value;
 }
@@ -292,12 +277,7 @@ export async function createCategory(storeId: string, body: Record<string, unkno
     where: { storeId, normalizedName, ...LIVE },
     select: { id: true },
   });
-  if (existing)
-    throw new HttpError(
-      409,
-      "DUPLICATE_CATEGORY",
-      "يوجد تصنيف بهذا الاسم في المتجر."
-    );
+  if (existing) throw new HttpError(409, "DUPLICATE_CATEGORY", "يوجد تصنيف بهذا الاسم في المتجر.");
   return prisma.productCategory.create({
     data: { storeId, name, normalizedName, parentCategoryId: parentCategoryId ?? null },
     select: { id: true, name: true, parentCategoryId: true, createdAt: true },
@@ -648,11 +628,7 @@ async function applyVariantInventory(
       FOR UPDATE`;
     const current = locked[0]?.stock_quantity;
     if (current === undefined)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "خيار المنتج غير موجود في هذا المتجر."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "خيار المنتج غير موجود في هذا المتجر.");
     if (expectedStockQuantity !== undefined && expectedStockQuantity !== current) {
       throw new HttpError(
         409,
@@ -695,22 +671,13 @@ export async function adjustInventory(
   const existing = await scopedProduct(storeId, productId);
   const defaultVariant = existing.variants.find((variant) => variant.isDefault);
   if (!defaultVariant)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المنتج غير موجود في هذا المتجر."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   await applyVariantInventory(storeId, existing.id, defaultVariant, body);
   const product = await prisma.product.findFirst({
     where: { id: existing.id, storeId, ...LIVE },
     include: productInclude,
   });
-  if (!product)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المنتج غير موجود في هذا المتجر."
-    );
+  if (!product) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   return productPayload(product);
 }
 
@@ -739,11 +706,7 @@ async function scopedVariant(storeId: string, productId: string, variantId: stri
     where: { id: variantId, productId, storeId, ...LIVE },
   });
   if (!variant)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "خيار المنتج غير موجود في هذا المتجر."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "خيار المنتج غير موجود في هذا المتجر.");
   return variant;
 }
 
@@ -764,11 +727,7 @@ async function assertVariantSkuAvailable(storeId: string, sku: string, exceptVar
     select: { id: true },
   });
   if (duplicate)
-    throw new HttpError(
-      409,
-      "DUPLICATE_VARIANT_SKU",
-      "يوجد خيار بهذا الرمز (SKU) في المتجر."
-    );
+    throw new HttpError(409, "DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز (SKU) في المتجر.");
 }
 
 export async function listVariants(storeId: string, productId: string) {
@@ -873,11 +832,7 @@ export async function deleteVariant(storeId: string, productId: string, variantI
   // stays a HARD delete behind its three existing guards; a variant only reaches
   // the trash bin by riding along with its parent product.
   if (variant.isDefault)
-    throw new HttpError(
-      409,
-      "DEFAULT_VARIANT_PROTECTED",
-      "الخيار الأساسي للمنتج لا يُحذف."
-    );
+    throw new HttpError(409, "DEFAULT_VARIANT_PROTECTED", "الخيار الأساسي للمنتج لا يُحذف.");
   const usedInOrders = await prisma.orderItem.count({ where: { variantId: variant.id } });
   const usedInReservations = await prisma.inventoryReservation.count({
     where: { variantId: variant.id },
@@ -899,9 +854,17 @@ export async function deleteVariant(storeId: string, productId: string, variantI
   // moves too, so a market checkout started on the old cart is refused rather
   // than paying for a cart that changed under it.
   await prisma.$transaction(async (tx) => {
-    const marketCarts = await tx.marketCartItem.findMany({ where: { variantId: variant.id }, select: { cartId: true }, distinct: ["cartId"] });
+    const marketCarts = await tx.marketCartItem.findMany({
+      where: { variantId: variant.id },
+      select: { cartId: true },
+      distinct: ["cartId"],
+    });
     await tx.productVariant.delete({ where: { id: variant.id } });
-    if (marketCarts.length) await tx.marketCart.updateMany({ where: { id: { in: marketCarts.map((row) => row.cartId) } }, data: { version: { increment: 1 } } });
+    if (marketCarts.length)
+      await tx.marketCart.updateMany({
+        where: { id: { in: marketCarts.map((row) => row.cartId) } },
+        data: { version: { increment: 1 } },
+      });
   });
 }
 
@@ -1164,10 +1127,6 @@ export async function productImageForStore(storeId: string, productId: string, i
     select: { objectKey: true, contentType: true, variantSet: true },
   });
   if (!image)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "صورة المنتج غير موجودة في هذا المتجر."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "صورة المنتج غير موجودة في هذا المتجر.");
   return image;
 }

@@ -70,11 +70,7 @@ function verificationNote(raw: unknown): string | null {
   const note = raw.trim();
   if (!note) return null;
   if (note.length > 500)
-    throw new HttpError(
-      400,
-      "INVALID_VERIFICATION_NOTE",
-      "الملاحظة حتى 500 حرف."
-    );
+    throw new HttpError(400, "INVALID_VERIFICATION_NOTE", "الملاحظة حتى 500 حرف.");
   return note;
 }
 

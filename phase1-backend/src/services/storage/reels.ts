@@ -19,7 +19,26 @@ export const REEL_MAX_BYTES = 30 * 1024 * 1024;
  * starts with the EBML magic. Anything else — a script renamed .mp4 — is refused.
  */
 /** ISO-BMFF major brands that are video files (MP4 family, 3GP, Apple M4V). */
-const VIDEO_BRANDS = new Set(["isom", "iso2", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "dash", "M4V ", "M4VP", "MSNV", "3gp4", "3gp5", "3gp6", "3g2a", "mmp4", "f4v "]);
+const VIDEO_BRANDS = new Set([
+  "isom",
+  "iso2",
+  "iso4",
+  "iso5",
+  "iso6",
+  "mp41",
+  "mp42",
+  "avc1",
+  "dash",
+  "M4V ",
+  "M4VP",
+  "MSNV",
+  "3gp4",
+  "3gp5",
+  "3gp6",
+  "3g2a",
+  "mmp4",
+  "f4v ",
+]);
 
 function detectReelVideo(buffer: Buffer): { contentType: string; extension: string } | null {
   if (buffer.length >= 12 && buffer.subarray(4, 8).toString("latin1") === "ftyp") {

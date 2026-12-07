@@ -5,7 +5,7 @@
  * changes revoke the affected staff sessions immediately (D14-07).
  */
 import { prisma } from "../db/prisma.js";
-import { signalOutboxWork } from "../jobs/outbox-signal.js";
+import { mailStaffInvitation } from "./staff-invitation-mail.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { createPasswordHash, normalizeEmail } from "../auth/identity.js";
 import { assertDemoWritable } from "../demo/demo-mode.js";
@@ -174,43 +174,28 @@ export async function createStoreStaff(
     // The stored password is never replaced through the team endpoint, and this
     // branch does not even read one: sending it would be a merchant trying to set
     // another shop's employee's credentials.
-    //
-    // CONSENT. The merchant's confirmation says HE means it; it does not say the
-    // employee agrees. So the membership is an INVITATION: created switched off
-    // with `invitedAt` set (a CHECK keeps the two together), mailed to the
-    // employee, and turned on only by the employee himself — signing in to this
-    // store with his own password and accepting (auth.service loginStaff). Until
-    // then it grants nothing: every staff door requires an active membership.
+    // CONSENT: this is an INVITATION — switched off with `invitedAt` set, mailed to
+    // him, and turned on only by HIM at this store's sign-in (auth/staff-invitation.ts).
     const membership = await prisma.$transaction(async (tx) => {
       await assertWithinPlanLimit(tx, store.merchantId, "max_staff");
       const created = await tx.storeStaffMembership.create({
-        data: { staffId: existingStaff.id, storeId, roleCode, isActive: false, invitedAt: new Date() },
+        data: {
+          staffId: existingStaff.id,
+          storeId,
+          roleCode,
+          isActive: false,
+          invitedAt: new Date(),
+        },
         select: membershipSelect,
       });
-      const storeRow = await tx.store.findUniqueOrThrow({ where: { id: storeId }, select: { name: true, slug: true } });
-      await tx.notificationOutbox.create({
-        data: {
-          storeId,
-          eventType: "staff.invited",
-          recipientKind: "account",
-          channel: "email",
-          recipient: email,
-          dedupeKey: `staff.invited:${created.id}`,
-          payload: { storeName: storeRow.name, roleCode, loginPath: `/staff/login?store=${encodeURIComponent(storeRow.slug)}` },
-        },
-      });
+      await mailStaffInvitation(tx, { storeId, membershipId: created.id, email, roleCode });
       return created;
     });
-    signalOutboxWork();
     return { created: "invitation" as const, membership: membershipPayload(membership) };
   }
 
   if (typeof input.displayName !== "string" || input.displayName.trim().length < 2) {
-    throw new HttpError(
-      400,
-      "INVALID_DISPLAY_NAME",
-      "اسم العرض حرفان على الأقل."
-    );
+    throw new HttpError(400, "INVALID_DISPLAY_NAME", "اسم العرض حرفان على الأقل.");
   }
   const passwordHash = await createPasswordHash(input.temporaryPassword);
   const membership = await prisma.$transaction(async (tx) => {
@@ -239,14 +224,16 @@ export async function createStoreStaff(
 async function requireMembershipInStore(storeId: string, membershipId: string) {
   const membership = await prisma.storeStaffMembership.findFirst({
     where: { id: membershipId, storeId, ...LIVE },
-    select: { id: true, roleCode: true, isActive: true, invitedAt: true, staff: { select: { email: true } } },
+    select: {
+      id: true,
+      roleCode: true,
+      isActive: true,
+      invitedAt: true,
+      staff: { select: { email: true } },
+    },
   });
   if (!membership)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "العضوية غير موجودة في فريق هذا المتجر."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العضوية غير موجودة في فريق هذا المتجر.");
   return membership;
 }
 
@@ -267,7 +254,11 @@ export async function updateStoreMembership(
   }
   // Only the invited employee can turn an invitation on — by accepting it.
   if (current.invitedAt && nextActive === true) {
-    throw new HttpError(409, "STAFF_INVITATION_PENDING", "هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك.");
+    throw new HttpError(
+      409,
+      "STAFF_INVITATION_PENDING",
+      "هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك."
+    );
   }
   const roleChanged = nextRole !== undefined && nextRole !== current.roleCode;
   const activeChanged = nextActive !== undefined && nextActive !== current.isActive;
@@ -324,11 +315,7 @@ export async function setMembershipOverrides(
       throw new HttpError(422, "INVALID_OVERRIDE_EFFECT", "أثر التجاوز: سماح أو منع.");
     }
     if (seen.has(permissionCode))
-      throw new HttpError(
-        422,
-        "DUPLICATE_OVERRIDE",
-        "كل صلاحية تُذكر مرة واحدة فقط."
-      );
+      throw new HttpError(422, "DUPLICATE_OVERRIDE", "كل صلاحية تُذكر مرة واحدة فقط.");
     seen.add(permissionCode);
     return { permissionCode, effect: entry.effect as "allow" | "deny" };
   });

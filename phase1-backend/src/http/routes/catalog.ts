@@ -108,14 +108,12 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.categories.manage");
-      response
-        .status(201)
-        .json({
-          category: await createCategory(
-            store.id,
-            parseOrThrow(createCategorySchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        category: await createCategory(
+          store.id,
+          parseOrThrow(createCategorySchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.patch(
@@ -123,15 +121,13 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.categories.manage");
-      response
-        .status(200)
-        .json({
-          category: await updateCategory(
-            store.id,
-            request.params.categoryId,
-            parseOrThrow(updateCategorySchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        category: await updateCategory(
+          store.id,
+          request.params.categoryId,
+          parseOrThrow(updateCategorySchema, request.body ?? {})
+        ),
+      });
     })
   );
   // PG-2: the two deletes below answer 200 with { id, deletedAt, purgeAt } instead
@@ -169,14 +165,12 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.create");
-      response
-        .status(201)
-        .json({
-          product: await createProduct(
-            store.id,
-            parseOrThrow(createProductSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        product: await createProduct(
+          store.id,
+          parseOrThrow(createProductSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.get(
@@ -198,11 +192,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
         },
       });
       if (!product)
-        throw new HttpError(
-          404,
-          "RESOURCE_NOT_FOUND",
-          "المنتج غير موجود في هذا المتجر."
-        );
+        throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
       response.status(200).json({ product: productPayload(product) });
     })
   );
@@ -211,15 +201,13 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
-      response
-        .status(200)
-        .json({
-          product: await updateProduct(
-            store.id,
-            request.params.productId,
-            parseOrThrow(updateProductSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        product: await updateProduct(
+          store.id,
+          request.params.productId,
+          parseOrThrow(updateProductSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.delete(
@@ -235,15 +223,13 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "inventory.update");
-      response
-        .status(200)
-        .json({
-          product: await adjustInventory(
-            store.id,
-            request.params.productId,
-            parseOrThrow(inventoryAdjustmentSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        product: await adjustInventory(
+          store.id,
+          request.params.productId,
+          parseOrThrow(inventoryAdjustmentSchema, request.body ?? {})
+        ),
+      });
     })
   );
   // ق-176: the movement log, READ. Written in thirteen places since phase 7 and
@@ -254,17 +240,15 @@ export function registerCatalogRoutes(app: ExpressApp) {
     "/merchant/stores/:storeSlug/inventory/movements",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "inventory.update");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listInventoryMovements(
-            store.id,
-            request.query.limit,
-            request.query.cursor,
-            request.query.productId
-          )),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listInventoryMovements(
+          store.id,
+          request.query.limit,
+          request.query.cursor,
+          request.query.productId
+        )),
+      });
     })
   );
   // Phase 20A: variant management. Variants are part of the product offering, so
@@ -284,15 +268,13 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
-      response
-        .status(201)
-        .json({
-          variant: await createVariant(
-            store.id,
-            request.params.productId,
-            parseOrThrow(createVariantSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        variant: await createVariant(
+          store.id,
+          request.params.productId,
+          parseOrThrow(createVariantSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.patch(
@@ -300,16 +282,14 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
-      response
-        .status(200)
-        .json({
-          variant: await updateVariant(
-            store.id,
-            request.params.productId,
-            request.params.variantId,
-            parseOrThrow(updateVariantSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        variant: await updateVariant(
+          store.id,
+          request.params.productId,
+          request.params.variantId,
+          parseOrThrow(updateVariantSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.delete(
@@ -326,16 +306,14 @@ export function registerCatalogRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "inventory.update");
-      response
-        .status(200)
-        .json({
-          variant: await adjustVariantInventory(
-            store.id,
-            request.params.productId,
-            request.params.variantId,
-            parseOrThrow(inventoryAdjustmentSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        variant: await adjustVariantInventory(
+          store.id,
+          request.params.productId,
+          request.params.variantId,
+          parseOrThrow(inventoryAdjustmentSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.post(
@@ -349,11 +327,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
       const { store } = await requireStoreActor(request, "catalog.products.update");
       const files = (request.files ?? []) as Express.Multer.File[];
       if (!files.length)
-        throw new HttpError(
-          422,
-          "INVALID_PRODUCT_IMAGE",
-          "أرفق صورة واحدة على الأقل."
-        );
+        throw new HttpError(422, "INVALID_PRODUCT_IMAGE", "أرفق صورة واحدة على الأقل.");
       response
         .status(201)
         .json({ images: await addProductImages(store.id, request.params.productId, files) });
@@ -408,16 +382,14 @@ export function registerCatalogRoutes(app: ExpressApp) {
       if (validation.errors.length) {
         // All-or-nothing (decision §8.8): a single bad row rejects the whole file
         // with the same row-error shape the mandatory preview shows — zero writes.
-        response
-          .status(422)
-          .json({
-            error: {
-              code: "CSV_VALIDATION_FAILED",
-              message:
-                "الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً).",
-            },
-            validation: preview,
-          });
+        response.status(422).json({
+          error: {
+            code: "CSV_VALIDATION_FAILED",
+            message:
+              "الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً).",
+          },
+          validation: preview,
+        });
         return;
       }
       const result = await commitProductsImport(store.id, validation);

@@ -4,6 +4,11 @@ import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import {
+  StaffInvitationAnswer,
+  storeFromLink,
+  type PendingInvitation,
+} from "@/components/StaffInvitationAnswer";
 
 /**
  * The one sign-in page all three identities share.
@@ -108,40 +113,8 @@ export default function DashboardLogin({
   // owner door too: it accepted totpCode since 19-ب's owner TOTP, but the form
   // never offered the field, so an enrolled owner could not sign in.
   const [totpRequired, setTotpRequired] = useState(false);
-  // A store's invitation, answered here — after the employee's own password, so
-  // that HE decides, not the merchant who invited him. The form values are kept
-  // so «قبول» / «رفض» resend them with the answer.
-  const [invitation, setInvitation] = useState<{ storeName: string; body: Record<string, unknown>; storeSlug: string } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [invitation, setInvitation] = useState<PendingInvitation | null>(null);
   const copy = KIND_COPY[kind];
-  // The invitation mail links to /staff/login?store=<slug>; the field is filled in.
-  const presetStore = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("store") ?? "" : "";
-
-  async function answerInvitation(decision: "accept" | "decline") {
-    if (!invitation) return;
-    setPending(true);
-    setError(null);
-    try {
-      const response = await fetch(copy.endpoint(invitation.storeSlug), {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...invitation.body, invitation: decision }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر إرسال ردّك. أعد المحاولة.");
-      if (payload?.declined) {
-        setInvitation(null);
-        setNotice(`رفضت دعوة «${invitation.storeName}». لم تُضف إلى فريقه.`);
-        return;
-      }
-      navigate(payload.redirectTo);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "تعذّر إرسال ردّك. أعد المحاولة.");
-    } finally {
-      setPending(false);
-    }
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,9 +140,9 @@ export default function DashboardLogin({
       if (!response.ok) {
         const code = payload?.error?.code as string | undefined;
         if (code === "SECOND_FACTOR_REQUIRED") setTotpRequired(true);
-        if (code === "STAFF_INVITATION_PENDING" && payload?.error?.invitation) {
-          setInvitation({ storeName: String(payload.error.invitation.storeName ?? ""), body, storeSlug });
-          return;
+        if (code === "STAFF_INVITATION_PENDING") {
+          const storeName = String(payload?.error?.invitation?.storeName ?? "");
+          return setInvitation({ storeName, endpoint: copy.endpoint(storeSlug), body });
         }
         throw new Error(
           payload?.error?.message ??
@@ -200,7 +173,12 @@ export default function DashboardLogin({
             {copy.needsStore ? (
               <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
                 <span>معرّف المتجر</span>
-                <Input name="storeSlug" required placeholder="store-..." defaultValue={presetStore} />
+                <Input
+                  name="storeSlug"
+                  required
+                  placeholder="store-..."
+                  defaultValue={storeFromLink()}
+                />
               </label>
             ) : null}
             <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
@@ -249,19 +227,7 @@ export default function DashboardLogin({
             ) : null}
           </div>
           {invitation ? (
-            <div data-testid="login-invitation" className="mt-4 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm leading-6 text-[var(--codiq-text)]">
-              <p className="font-bold">دعاك «{invitation.storeName}» للانضمام إلى فريقه.</p>
-              <p className="mt-1 text-[var(--codiq-text-muted)]">لن تُضاف إلا إذا قبلت. إن لم تكن تعرف هذا المتجر فارفض الدعوة.</p>
-              <div className="mt-3 flex gap-2">
-                <Button type="button" disabled={pending} data-testid="login-invitation-accept" onClick={() => void answerInvitation("accept")} className="h-10 flex-1 rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]">قبول الدعوة</Button>
-                <Button type="button" disabled={pending} variant="outline" data-testid="login-invitation-decline" onClick={() => void answerInvitation("decline")} className="h-10 flex-1 rounded-xl">رفض</Button>
-              </div>
-            </div>
-          ) : null}
-          {notice ? (
-            <p role="status" data-testid="login-notice" className="mt-4 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-text)]">
-              {notice}
-            </p>
+            <StaffInvitationAnswer invitation={invitation} onSignedIn={navigate} />
           ) : null}
           {error ? (
             <p

@@ -109,11 +109,7 @@ export async function updateAbandonedCartSettings(storeId: string, body: Record<
     body.recoveryCouponId !== ""
   ) {
     if (typeof body.recoveryCouponId !== "string")
-      throw new HttpError(
-        422,
-        "INVALID_RECOVERY_COUPON",
-        "كوبون الاسترجاع غير صالح."
-      );
+      throw new HttpError(422, "INVALID_RECOVERY_COUPON", "كوبون الاسترجاع غير صالح.");
     const coupon = await prisma.coupon.findFirst({
       where: { id: body.recoveryCouponId, storeId, ...LIVE },
       select: { isActive: true },

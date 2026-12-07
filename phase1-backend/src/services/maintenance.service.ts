@@ -20,6 +20,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
+import { assertMerchantExists, assertStoreExists } from "./target-exists.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { prisma } from "../db/prisma.js";
 import {
@@ -284,27 +285,20 @@ async function resolveTarget(
   if (scope === "capability") {
     if (typeof input.capabilityCode !== "string" || !input.capabilityCode.trim())
       throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذةُ قدرةٍ تحتاج رمز القدرة.");
-    const capability = await client.capability.findUnique({
-      where: { code: input.capabilityCode.trim().toLowerCase() },
-      select: { id: true },
-    });
-    if (!capability) throw new HttpError(404, "CAPABILITY_NOT_FOUND", "لا قدرة بهذا الرمز.");
-    return { capabilityId: capability.id };
+    const code = input.capabilityCode.trim().toLowerCase();
+    const found = await client.capability.findUnique({ where: { code }, select: { id: true } });
+    if (!found) throw new HttpError(404, "CAPABILITY_NOT_FOUND", "لا قدرة بهذا الرمز.");
+    return { capabilityId: found.id };
   }
   if (scope === "merchant") {
     if (!input.merchantId)
       throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذةُ تاجرٍ تحتاج بريد التاجر.");
-    // Checked here so an unknown merchant is a named 404, not a foreign-key 500.
-    if (!(await client.merchant.findUnique({ where: { id: input.merchantId }, select: { id: true } })))
-      throw new HttpError(404, "MERCHANT_NOT_FOUND", "لا تاجر بهذا المعرّف.");
-    return { merchantId: input.merchantId };
+    return { merchantId: await assertMerchantExists(client, input.merchantId) };
   }
   if (scope === "store") {
     if (!input.storeId)
       throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذةُ متجرٍ تحتاج رابط المتجر.");
-    if (!(await client.store.findUnique({ where: { id: input.storeId }, select: { id: true } })))
-      throw new HttpError(404, "STORE_NOT_FOUND", "لا متجر بهذا المعرّف.");
-    return { storeId: input.storeId };
+    return { storeId: await assertStoreExists(client, input.storeId) };
   }
   return {};
 }

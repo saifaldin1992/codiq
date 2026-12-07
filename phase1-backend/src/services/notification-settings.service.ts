@@ -202,11 +202,7 @@ export async function updateNotificationPreferences(
     select: { configuration: true },
   });
   if (!current)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "إعدادات الإشعارات غير موجودة لهذا المتجر."
-    );
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "إعدادات الإشعارات غير موجودة لهذا المتجر.");
   const mergedPreferences = {
     ...normalizePreferences(current.configuration),
     ...(requested as Partial<NotificationPreferences>),

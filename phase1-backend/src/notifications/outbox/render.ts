@@ -65,9 +65,13 @@ export function renderMessage(row: {
     const role = payload.roleCode === "store_manager" ? "مدير متجر" : "موظّف متجر";
     return {
       subject: `دعوة للانضمام إلى فريق ${storeName}`,
-      body: `دعاك ${storeName} للانضمام إلى فريقه بدور «${role}».`
-        + linkLine("للقبول أو الرفض، سجّل الدخول إلى المتجر من هنا بكلمة مرورك المعتادة:", payload.loginPath)
-        + `\n\nلن تُضاف إلى الفريق إلا إذا قبلت بنفسك. إن لم تكن تعرف هذا المتجر فتجاهل الرسالة أو ارفض الدعوة.`,
+      body:
+        `دعاك ${storeName} للانضمام إلى فريقه بدور «${role}».` +
+        linkLine(
+          "للقبول أو الرفض، سجّل الدخول إلى المتجر من هنا بكلمة مرورك المعتادة:",
+          payload.loginPath
+        ) +
+        `\n\nلن تُضاف إلى الفريق إلا إذا قبلت بنفسك. إن لم تكن تعرف هذا المتجر فتجاهل الرسالة أو ارفض الدعوة.`,
     };
   }
   if (row.eventType === "order.status_changed") {

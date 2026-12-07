@@ -61,7 +61,11 @@ export function quantity(value: unknown) {
 export function expectedCartVersion(value: unknown) {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 1)
-    throw new HttpError(400, "INVALID_CART_VERSION", "نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة.");
+    throw new HttpError(
+      400,
+      "INVALID_CART_VERSION",
+      "نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة."
+    );
   return parsed;
 }
 

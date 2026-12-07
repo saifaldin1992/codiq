@@ -50,7 +50,8 @@ function parseRange(query: Record<string, unknown>, now: Date) {
   const from =
     parseDate(query.from, "from") ??
     baghdadDayBounds(daysBefore(baghdadDay(to), DEFAULT_RANGE_DAYS - 1)).from;
-  if (to <= from) throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
+  if (to <= from)
+    throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
   return { from, to };
 }
 

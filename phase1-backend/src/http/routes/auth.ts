@@ -32,13 +32,11 @@ export function registerAuthRoutes(app: Express) {
       if (process.env.CODIQ_ALLOW_OWNER_REGISTRATION !== "true") {
         throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنصر المطلوب غير موجود.");
       }
-      response
-        .status(201)
-        .json({
-          account: await registerPlatformOwner(
-            parseOrThrow(registerPlatformOwnerSchema, request.body ?? {})
-          ),
-        });
+      response.status(201).json({
+        account: await registerPlatformOwner(
+          parseOrThrow(registerPlatformOwnerSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.post(

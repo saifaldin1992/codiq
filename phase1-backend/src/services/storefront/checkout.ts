@@ -353,8 +353,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // runs out and a shopper sees TRANSACTION_CONTENTION. A read-only capacity
             // check belongs before the write locks, the same discipline the coupon
             // lock-order comment below applies to itself.
-            if (!gateRow)
-              throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
+            if (!gateRow) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
             // ق-216 — THE SHOPPER MUST NOT BE HANDED THE MERCHANT'S INVOICE.
             //
             // `assertWithinPlanLimit` throws 403 PLAN_LIMIT_EXCEEDED with a sentence

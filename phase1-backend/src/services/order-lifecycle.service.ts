@@ -371,12 +371,7 @@ export async function orderForStore(storeId: string, orderId: string) {
     where: { id: orderId, storeId },
     include: orderInclude,
   });
-  if (!order)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "الطلب غير موجود في هذا المتجر."
-    );
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   return orderPayload(order);
 }
 
@@ -385,12 +380,7 @@ export async function orderHistoryForStore(storeId: string, orderId: string) {
     where: { id: orderId, storeId },
     select: { id: true },
   });
-  if (!order)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "الطلب غير موجود في هذا المتجر."
-    );
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   return prisma.orderStatusEvent.findMany({
     where: { storeId, orderId },
     orderBy: { createdAt: "asc" },
@@ -460,12 +450,7 @@ export async function transitionOrderStatus(
         fulfilment: true,
       },
     });
-    if (!current)
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "الطلب غير موجود في هذا المتجر."
-      );
+    if (!current) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
     if (current.version !== expectedVersion)
       throw new HttpError(
         409,
@@ -667,11 +652,7 @@ export async function transitionOrderStatus(
       include: orderInclude,
     });
     if (!updated)
-      throw new HttpError(
-        500,
-        "ORDER_TRANSITION_FAILED",
-        "تعذّر تغيير حالة الطلب. حاول مرة أخرى."
-      );
+      throw new HttpError(500, "ORDER_TRANSITION_FAILED", "تعذّر تغيير حالة الطلب. حاول مرة أخرى.");
     return orderPayload(updated);
   };
   const payload = within ? await work(within) : await prisma.$transaction(work);

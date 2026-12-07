@@ -204,12 +204,7 @@ async function scopedOrder(storeId: string, orderId: string) {
       status: true,
     },
   });
-  if (!order)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "الطلب غير موجود في هذا المتجر."
-    );
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   return order;
 }
 
@@ -328,11 +323,7 @@ export async function recordWhatsappSend(
 ) {
   const key = body.templateKey;
   if (typeof key !== "string" || !WHATSAPP_TEMPLATE_KEYS.includes(key as WhatsappTemplateKey)) {
-    throw new HttpError(
-      422,
-      "INVALID_INPUT",
-      "قالب واتساب غير معروف."
-    );
+    throw new HttpError(422, "INVALID_INPUT", "قالب واتساب غير معروف.");
   }
   const templateKey = key as WhatsappTemplateKey;
   const [order, store] = await Promise.all([scopedOrder(storeId, orderId), storeContext(storeId)]);

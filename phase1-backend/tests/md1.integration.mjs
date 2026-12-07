@@ -1958,7 +1958,7 @@ try {
   assert.equal(foreign.payload.error.code, "RESOURCE_NOT_FOUND");
   assert.match(
     foreign.payload.error.message,
-    /1 of 2/,
+    /1 من 2/,
     "MD-2: the refusal says how many were missing rather than printing the rest"
   );
 

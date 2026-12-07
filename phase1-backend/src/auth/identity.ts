@@ -31,8 +31,11 @@ export interface SessionClaims {
   membershipId?: string;
 }
 
+/** One sentence for every session that cannot be used: sign in again. */
+const RELOGIN = "انتهت الجلسة — سجّل الدخول من جديد.";
+
 export function normalizeEmail(value: unknown): string {
-  if (typeof value !== "string") throw new HttpError(400, "INVALID_EMAIL", "البريد الإلكتروني مطلوب.");
+  if (typeof value !== "string") throw new HttpError(400, "INVALID_EMAIL", "البريد مطلوب.");
   const email = value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new HttpError(400, "INVALID_EMAIL", "صيغة البريد الإلكتروني غير صحيحة.");
@@ -241,18 +244,10 @@ export async function createTypedSession(
   membershipId?: string
 ): Promise<string> {
   if (identityKind === "merchant" && !storeId) {
-    throw new HttpError(
-      500,
-      "MISSING_MERCHANT_STORE_CONTEXT",
-      "جلسة التاجر غير مرتبطة بمتجر — سجّل الدخول من جديد."
-    );
+    throw new HttpError(500, "MISSING_MERCHANT_STORE_CONTEXT", RELOGIN);
   }
   if (identityKind === "staff" && (!storeId || !membershipId)) {
-    throw new HttpError(
-      500,
-      "MISSING_STAFF_MEMBERSHIP_CONTEXT",
-      "جلسة الموظف غير مرتبطة بمتجر — سجّل الدخول من جديد."
-    );
+    throw new HttpError(500, "MISSING_STAFF_MEMBERSHIP_CONTEXT", RELOGIN);
   }
   // A market shopper stays signed in on his phone for a month, as in any shopping
   // app; every dashboard identity keeps the short working-day session.
@@ -366,7 +361,7 @@ export function readSessionClaims(accessToken: string): SessionClaims {
     });
     return claims;
   }
-  throw new HttpError(401, "INVALID_SESSION", "انتهت الجلسة — سجّل الدخول من جديد.");
+  throw new HttpError(401, "INVALID_SESSION", RELOGIN);
 }
 
 /**
@@ -398,10 +393,10 @@ export async function verifyTypedSession(
     );
   }
   if (expectedKind === "merchant" && !claims.storeId) {
-    throw new HttpError(401, "INVALID_SESSION", "جلسة التاجر غير مرتبطة بمتجر — سجّل الدخول من جديد.");
+    throw new HttpError(401, "INVALID_SESSION", RELOGIN);
   }
   if (expectedKind === "staff" && (!claims.storeId || !claims.membershipId)) {
-    throw new HttpError(401, "INVALID_SESSION", "جلسة الموظف غير مرتبطة بمتجر — سجّل الدخول من جديد.");
+    throw new HttpError(401, "INVALID_SESSION", RELOGIN);
   }
 
   const tokenHash = sha256(accessToken);
@@ -472,6 +467,6 @@ export async function verifyTypedSession(
                   },
                 });
 
-  if (!isValid) throw new HttpError(401, "INVALID_SESSION", "انتهت الجلسة — سجّل الدخول من جديد.");
+  if (!isValid) throw new HttpError(401, "INVALID_SESSION", RELOGIN);
   return claims;
 }

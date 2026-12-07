@@ -194,12 +194,7 @@ export function registerStorefrontRoutes(app: Express) {
         },
         select: { objectKey: true, contentType: true, variantSet: true },
       });
-      if (!image)
-        throw new HttpError(
-          404,
-          "RESOURCE_NOT_FOUND",
-          "صورة المنتج غير موجودة."
-        );
+      if (!image) throw new HttpError(404, "RESOURCE_NOT_FOUND", "صورة المنتج غير موجودة.");
       const variant = isVariantName(request.query.v) ? request.query.v : DEFAULT_SERVED_VARIANT;
       const objectKey = image.variantSet
         ? variantObjectKey(image.objectKey, variant)

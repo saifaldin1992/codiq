@@ -148,12 +148,7 @@ async function sendProductForStore(
     where: { id: productId, storeId: store.id, ...LIVE },
     select: { id: true, sku: true, name: true, description: true, priceIqd: true, isActive: true },
   });
-  if (!product)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المنتج غير موجود في هذا المتجر."
-    );
+  if (!product) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   response.status(200).json({ storeSlug: store.slug, product: productResponse(product) });
 }
 
@@ -218,12 +213,7 @@ async function sendOrderForStore(
       },
     },
   });
-  if (!order)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "الطلب غير موجود في هذا المتجر."
-    );
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   response.status(200).json({ storeSlug: store.slug, order });
 }
 
@@ -282,12 +272,10 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       const { q } = parseOrThrow(listSearchQuerySchema, { q: request.query.q });
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listStoreOrders(store.id, { ...request.query, q })),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listStoreOrders(store.id, { ...request.query, q })),
+      });
     })
   );
   // Phase 20B-3 (D-25): the orders CSV export must be registered BEFORE the
@@ -373,27 +361,23 @@ export function registerOrderRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "orders.update");
       await assertCapabilityAvailable("delivery.handover", store);
-      response
-        .status(200)
-        .json({
-          order: await updateOrderDelivery(
-            store.id,
-            request.params.orderId,
-            parseOrThrow(orderDeliverySchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        order: await updateOrderDelivery(
+          store.id,
+          request.params.orderId,
+          parseOrThrow(orderDeliverySchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.get(
     "/merchant/stores/:storeSlug/orders/:orderId",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          order: await orderForStore(store.id, request.params.orderId),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        order: await orderForStore(store.id, request.params.orderId),
+      });
     })
   );
   app.post(
@@ -401,28 +385,24 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "orders.update");
-      response
-        .status(200)
-        .json({
-          order: await transitionOrderStatus(
-            store.id,
-            { kind: actor.kind, id: actor.id },
-            request.params.orderId,
-            parseOrThrow(transitionOrderStatusSchema, request.body ?? {})
-          ),
-        });
+      response.status(200).json({
+        order: await transitionOrderStatus(
+          store.id,
+          { kind: actor.kind, id: actor.id },
+          request.params.orderId,
+          parseOrThrow(transitionOrderStatusSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.get(
     "/merchant/stores/:storeSlug/orders/:orderId/history",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          events: await orderHistoryForStore(store.id, request.params.orderId),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        events: await orderHistoryForStore(store.id, request.params.orderId),
+      });
     })
   );
   // 19-ب: the platform-wide order/product READS ride orders.oversee. The
@@ -545,12 +525,10 @@ export function registerOrderRoutes(app: Express) {
       // `catalog.products.view`, no product rows. An actor holding none of the
       // three is refused outright.
       const { store, permissions } = await requireStoreActorAny(request, SEARCH_PERMISSIONS);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await searchStore(store, request.query.q, authorizedSearchScopes(permissions))),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await searchStore(store, request.query.q, authorizedSearchScopes(permissions))),
+      });
     })
   );
   app.get(
@@ -558,12 +536,10 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listOrderNotes(store.id, request.params.orderId, limit, cursor)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listOrderNotes(store.id, request.params.orderId, limit, cursor)),
+      });
     })
   );
   app.post(
@@ -572,28 +548,24 @@ export function registerOrderRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "orders.update");
       const body = parseOrThrow(createOrderNoteSchema, request.body ?? {});
-      response
-        .status(201)
-        .json({
-          note: await createOrderNote(
-            store.id,
-            { kind: actor.kind, id: actor.id },
-            request.params.orderId,
-            body
-          ),
-        });
+      response.status(201).json({
+        note: await createOrderNote(
+          store.id,
+          { kind: actor.kind, id: actor.id },
+          request.params.orderId,
+          body
+        ),
+      });
     })
   );
   app.get(
     "/merchant/stores/:storeSlug/orders/:orderId/tags",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          ...(await listOrderTags(store.id, request.params.orderId)),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        ...(await listOrderTags(store.id, request.params.orderId)),
+      });
     })
   );
   app.put(
@@ -636,16 +608,14 @@ export function registerOrderRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "orders.update");
       const body = parseOrThrow(recordWhatsappSendSchema, request.body ?? {});
-      response
-        .status(201)
-        .json({
-          send: await recordWhatsappSend(
-            store.id,
-            { kind: actor.kind, id: actor.id },
-            request.params.orderId,
-            body
-          ),
-        });
+      response.status(201).json({
+        send: await recordWhatsappSend(
+          store.id,
+          { kind: actor.kind, id: actor.id },
+          request.params.orderId,
+          body
+        ),
+      });
     })
   );
 }

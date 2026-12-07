@@ -43,11 +43,7 @@ export function registerWebhookRoutes(app: Express) {
         !signature ||
         !verifyResendSignature({ secret, id, timestamp, signature, rawBody: raw })
       ) {
-        throw new HttpError(
-          401,
-          "WEBHOOK_SIGNATURE_INVALID",
-          "توقيع الرابط غير صحيح."
-        );
+        throw new HttpError(401, "WEBHOOK_SIGNATURE_INVALID", "توقيع الرابط غير صحيح.");
       }
       const body = parseOrThrow(resendEventSchema, request.body ?? {});
       if (body.type !== "email.complained") {

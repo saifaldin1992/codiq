@@ -39,12 +39,7 @@ async function scopedOrderId(storeId: string, orderId: string) {
     where: { id: orderId, storeId },
     select: { id: true },
   });
-  if (!order)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "الطلب غير موجود في هذا المتجر."
-    );
+  if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   return order.id;
 }
 
@@ -236,11 +231,7 @@ export async function replaceOrderTags(
       FOR UPDATE
     `);
     if (!locked[0])
-      throw new HttpError(
-        404,
-        "RESOURCE_NOT_FOUND",
-        "الطلب غير موجود في هذا المتجر."
-      );
+      throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
     await tx.orderTag.deleteMany({ where: { storeId, orderId } });
     if (tags.length) {
       await tx.orderTag.createMany({

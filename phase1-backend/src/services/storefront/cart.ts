@@ -238,12 +238,7 @@ export async function addCartItem(
           product: { isActive: true },
         },
   });
-  if (!variant)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "المنتج غير موجود في هذا المتجر."
-    );
+  if (!variant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   const { cart, issuedGuestToken } = await activeCartForContext(storeId, context, true);
   if (!cart) throw new HttpError(500, "CART_CREATION_FAILED", "تعذّر إنشاء السلة. حاول مرة أخرى.");
   const updated = await prisma.$transaction(async (tx) => {
@@ -271,11 +266,7 @@ export async function addCartItem(
     });
     // Over the ceiling: refused, and the transaction takes the units back with it.
     if (line.quantity > MAX_CART_QUANTITY)
-      throw new HttpError(
-        422,
-        "INVALID_CART_QUANTITY",
-        `الكمية لا تتجاوز ${MAX_CART_QUANTITY}.`
-      );
+      throw new HttpError(422, "INVALID_CART_QUANTITY", `الكمية لا تتجاوز ${MAX_CART_QUANTITY}.`);
     return tx.shoppingCart.update({
       where: { id: cart.id },
       data: {
@@ -297,11 +288,9 @@ export async function updateCartItem(
 ) {
   const requestedQuantity = quantity(rawQuantity);
   const { cart } = await activeCartForContext(storeId, context, false);
-  if (!cart)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
+  if (!cart) throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   const item = await prisma.cartItem.findFirst({ where: { id: itemId, cartId: cart.id, storeId } });
-  if (!item)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
+  if (!item) throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   /**
    * 19-د — THE SNAPSHOT COVERS THE UNITS IT WAS TAKEN FOR.
    *
@@ -360,11 +349,9 @@ export async function updateCartItem(
 
 export async function removeCartItem(storeId: string, context: CartContext, itemId: string) {
   const { cart } = await activeCartForContext(storeId, context, false);
-  if (!cart)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
+  if (!cart) throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   const item = await prisma.cartItem.findFirst({ where: { id: itemId, cartId: cart.id, storeId } });
-  if (!item)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
+  if (!item) throw new HttpError(404, "RESOURCE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
   await prisma.$transaction(async (tx) => {
     await tx.cartItem.delete({ where: { id: item.id } });
     await tx.shoppingCart.update({
@@ -435,7 +422,7 @@ export async function mergeGuestCartIntoCustomer(
                 id: true,
                 isActive: true,
                 priceIqd: true,
-                product: { select: { isActive: true, maxPerOrder: true } },
+                product: { select: { isActive: true } },
               },
             });
             const existing = await tx.cartItem.findUnique({
@@ -443,11 +430,7 @@ export async function mergeGuestCartIntoCustomer(
                 cartId_variantId: { cartId: customerCart.id, variantId: guestItem.variantId },
               },
             });
-            // The product's per-order cap applies to the merged line too: a guest
-            // line plus the account's line used to sail past it here and be
-            // refused only at checkout, after the shopper had filled in everything.
-            const cap = variant?.product.maxPerOrder ?? null;
-            const mergedQuantity = Math.min((existing?.quantity ?? 0) + guestItem.quantity, cap ?? Number.MAX_SAFE_INTEGER);
+            const mergedQuantity = (existing?.quantity ?? 0) + guestItem.quantity;
             if (mergedQuantity > MAX_CART_QUANTITY)
               throw new HttpError(
                 422,
@@ -470,7 +453,7 @@ export async function mergeGuestCartIntoCustomer(
                   storeId,
                   productId: guestItem.productId,
                   variantId: guestItem.variantId,
-                  quantity: mergedQuantity,
+                  quantity: guestItem.quantity,
                   priceSnapshotIqd: snapshot,
                 },
               });

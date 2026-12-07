@@ -48549,6 +48549,7 @@
                     },
                     "name": {},
                     "paymentMethods": {},
+                    "guestCheckout": {},
                     "homeSections": {}
                   },
                   "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
@@ -51188,7 +51189,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `PLAN_LIMIT_EXCEEDED`",
+            "description": "`CSRF_ORIGIN_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51197,8 +51198,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "CSRF_ORIGIN_DENIED",
-              "PLAN_LIMIT_EXCEEDED"
+              "CSRF_ORIGIN_DENIED"
             ]
           },
           "404": {
@@ -64832,7 +64832,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_CANCELLATION_REASON` · `INVALID_ORDER_VERSION`",
+            "description": "`INVALID_CANCELLATION_REASON`",
             "content": {
               "application/json": {
                 "schema": {
@@ -64841,8 +64841,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_CANCELLATION_REASON",
-              "INVALID_ORDER_VERSION"
+              "INVALID_CANCELLATION_REASON"
             ]
           },
           "401": {
@@ -64889,7 +64888,7 @@
             ]
           },
           "409": {
-            "description": "`ORDER_NOT_CANCELLABLE` · `ORDER_VERSION_CONFLICT`",
+            "description": "`ORDER_NOT_CANCELLABLE`",
             "content": {
               "application/json": {
                 "schema": {
@@ -64898,15 +64897,14 @@
               }
             },
             "x-codiq-error-codes": [
-              "ORDER_NOT_CANCELLABLE",
-              "ORDER_VERSION_CONFLICT"
+              "ORDER_NOT_CANCELLABLE"
             ]
           },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_ORDER_TRANSITION` · `ORDER_PAYMENT_PENDING` · `PRESCRIPTION_NOT_APPROVED`",
+            "description": "`INVALID_INCIDENT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -64915,10 +64913,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INCIDENT",
-              "INVALID_ORDER_TRANSITION",
-              "ORDER_PAYMENT_PENDING",
-              "PRESCRIPTION_NOT_APPROVED"
+              "INVALID_INCIDENT"
             ]
           },
           "423": {
@@ -72219,7 +72214,7 @@
         409
       ],
       "messages": [
-        "هذا الرقم مسجّل في هذا المتجر — سجّل الدخول به.",
+        "هذا الرقم مسجّل في المتجر — سجّل دخولك.",
         "هذا الرقم يطلب من هذا المتجر عبر السوق — سجّل الدخول من السوق برقمك لتجد طلباتك."
       ]
     },
@@ -72228,7 +72223,7 @@
         409
       ],
       "messages": [
-        "هذا العنصر موجود بالفعل — لا يمكن تكراره."
+        "هذا العنصر موجود بالفعل."
       ]
     },
     "DUPLICATE_MERCHANT_PHONE": {
@@ -72814,7 +72809,7 @@
         400
       ],
       "messages": [
-        "البريد الإلكتروني مطلوب.",
+        "البريد مطلوب.",
         "صيغة البريد الإلكتروني غير صحيحة."
       ]
     },
@@ -73424,9 +73419,6 @@
         401
       ],
       "messages": [
-        "انتهت الجلسة — سجّل الدخول من جديد.",
-        "جلسة التاجر غير مرتبطة بمتجر — سجّل الدخول من جديد.",
-        "جلسة الموظف غير مرتبطة بمتجر — سجّل الدخول من جديد.",
         "حساب المالك لم يعد موجوداً."
       ]
     },
@@ -73768,9 +73760,7 @@
       "statuses": [
         500
       ],
-      "messages": [
-        "جلسة التاجر غير مرتبطة بمتجر — سجّل الدخول من جديد."
-      ]
+      "messages": []
     },
     "MISSING_SESSION": {
       "statuses": [
@@ -73784,9 +73774,7 @@
       "statuses": [
         500
       ],
-      "messages": [
-        "جلسة الموظف غير مرتبطة بمتجر — سجّل الدخول من جديد."
-      ]
+      "messages": []
     },
     "NO_ACTIVE_SUBSCRIPTION": {
       "statuses": [

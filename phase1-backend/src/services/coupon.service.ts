@@ -34,8 +34,7 @@ const CODE_PATTERN = new RegExp("^[\\p{L}\\p{N}_-]{2,40}$", "u");
 /** Uppercased trimmed form — the identity used by UNIQUE(store_id, code_normalized). */
 export function normalizeCouponCode(value: unknown): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
-  if (typeof value !== "string")
-    throw new HttpError(400, "INVALID_COUPON_CODE", "رمز الكوبون نص.");
+  if (typeof value !== "string") throw new HttpError(400, "INVALID_COUPON_CODE", "رمز الكوبون نص.");
   const normalized = value.trim().toUpperCase();
   if (!CODE_PATTERN.test(normalized))
     throw new HttpError(
@@ -85,11 +84,7 @@ async function assertCouponUsageWithinLimits(
       where: { couponId: coupon.id, order: consumingOrder },
     });
     if (total >= coupon.maxUsesTotal)
-      throw new HttpError(
-        422,
-        "COUPON_EXHAUSTED",
-        "نفدت مرات استعمال هذا الكوبون."
-      );
+      throw new HttpError(422, "COUPON_EXHAUSTED", "نفدت مرات استعمال هذا الكوبون.");
   }
   if (coupon.maxUsesPerCustomer !== null && customerId) {
     // Per PERSON: a guest mints a row per typed number, so also count orders delivered
@@ -223,8 +218,7 @@ export async function previewCoupon(
   // unique constraint became the partial index coupons_store_code_live_key, and
   // the compiler forced this into a LIVE-filtered findFirst.
   const coupon = await prisma.coupon.findFirst({ where: { storeId, codeNormalized, ...LIVE } });
-  if (!coupon)
-    throw new HttpError(422, "COUPON_INVALID", "هذا الكوبون غير صالح في هذا المتجر.");
+  if (!coupon) throw new HttpError(422, "COUPON_INVALID", "هذا الكوبون غير صالح في هذا المتجر.");
   assertCouponWindowAndActive(coupon, new Date());
   await assertCouponUsageWithinLimits(prisma, coupon, customerId);
   const { discountIqd, freeShipping } = computeCouponDiscount(
@@ -278,11 +272,7 @@ function optionalPositiveInteger(value: unknown, field: string, max?: number) {
 function nonNegativeInteger(value: unknown, field: string) {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > 1_000_000_000)
-    throw new HttpError(
-      422,
-      "INVALID_INPUT",
-      `${fieldLabel(field)}: عدد صحيح غير سالب حتى مليار.`
-    );
+    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: عدد صحيح غير سالب حتى مليار.`);
   return parsed;
 }
 
@@ -371,11 +361,7 @@ export async function createCoupon(storeId: string, body: Record<string, unknown
     select: { id: true },
   });
   if (existing)
-    throw new HttpError(
-      409,
-      "DUPLICATE_COUPON_CODE",
-      "يوجد كوبون بهذا الرمز في المتجر."
-    );
+    throw new HttpError(409, "DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
   const coupon = await prisma.coupon.create({
     data: {
       storeId,
@@ -403,16 +389,10 @@ export async function updateCoupon(
   body: Record<string, unknown>
 ) {
   const existing = await prisma.coupon.findFirst({ where: { id: couponId, storeId, ...LIVE } });
-  if (!existing)
-    throw new HttpError(
-      404,
-      "RESOURCE_NOT_FOUND",
-      "الكوبون غير موجود في هذا المتجر."
-    );
+  if (!existing) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الكوبون غير موجود في هذا المتجر.");
   const data: Prisma.CouponUncheckedUpdateInput = {};
   if (body.code !== undefined) {
-    if (typeof body.code !== "string")
-      throw new HttpError(422, "INVALID_INPUT", "الرمز نص.");
+    if (typeof body.code !== "string") throw new HttpError(422, "INVALID_INPUT", "الرمز نص.");
     const codeNormalized = normalizeCouponCode(body.code);
     // Review 3, ٤١: without this an empty code matched every coupon as «already exists».
     if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
@@ -422,11 +402,7 @@ export async function updateCoupon(
         select: { id: true },
       });
       if (duplicate)
-        throw new HttpError(
-          409,
-          "DUPLICATE_COUPON_CODE",
-          "يوجد كوبون بهذا الرمز في المتجر."
-        );
+        throw new HttpError(409, "DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
     }
     data.code = body.code.trim();
     data.codeNormalized = codeNormalized;
