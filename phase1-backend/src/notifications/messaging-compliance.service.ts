@@ -19,6 +19,7 @@
  *      merchant sees a send that did not happen.
  */
 import crypto from "node:crypto";
+import { openSecret, sealSecret } from "../auth/secret-box.js";
 import { resolveSetting } from "../services/config.service.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { buildKeys } from "../auth/keys.js";
@@ -85,12 +86,18 @@ function signUnsubscribe(storeId: string, emailNormalized: string, key: Buffer):
     .digest("base64url");
 }
 
+/**
+ * The current link format: the claim SEALED (AES-GCM, which authenticates as
+ * well as hides), not merely signed. The old format carried the address in
+ * plain base64 — anyone the mail was forwarded to, any log or proxy that saw the
+ * URL, read the shopper's email straight out of it. Old links still verify
+ * below: unsubscribing is the one action that must never fail.
+ */
+const SEALED_PREFIX = "u2.";
+
 export function unsubscribeToken(storeId: string, email: string): string {
   const emailNormalized = normalizeEmail(email);
-  const claim = Buffer.from(JSON.stringify({ s: storeId, e: emailNormalized }), "utf8").toString(
-    "base64url"
-  );
-  return `${claim}${TOKEN_SEPARATOR}${signUnsubscribe(storeId, emailNormalized, UNSUBSCRIBE_KEYS.signing)}`;
+  return `${SEALED_PREFIX}${sealSecret("unsubscribe-link", JSON.stringify({ s: storeId, e: emailNormalized }))}`;
 }
 
 export function verifyUnsubscribeToken(token: unknown): {
@@ -99,6 +106,17 @@ export function verifyUnsubscribeToken(token: unknown): {
 } {
   const invalid = () =>
     new HttpError(400, "INVALID_UNSUBSCRIBE_TOKEN", "رابط إلغاء الاشتراك غير صالح أو منتهٍ.");
+  if (typeof token === "string" && token.startsWith(SEALED_PREFIX)) {
+    let sealed: { s?: unknown; e?: unknown };
+    try {
+      sealed = JSON.parse(openSecret("unsubscribe-link", token.slice(SEALED_PREFIX.length)));
+    } catch {
+      throw invalid();
+    }
+    if (typeof sealed.s !== "string" || typeof sealed.e !== "string") throw invalid();
+    return { storeId: sealed.s, emailNormalized: sealed.e };
+  }
+  // The original signed format, kept verifiable for links already in inboxes.
   if (typeof token !== "string" || !token.includes(TOKEN_SEPARATOR)) throw invalid();
   const [claim, signature] = token.split(TOKEN_SEPARATOR);
   if (!claim || !signature) throw invalid();

@@ -268,6 +268,18 @@ try {
 
   const linkToken = marketingBody.split(`${PUBLIC_BASE}/unsubscribe/`)[1].split(/\s/)[0];
   const decoded = compliance.verifyUnsubscribeToken(linkToken);
+  // The link hides the address it unsubscribes: sealed, not merely signed.
+  assert.ok(linkToken.startsWith("u2."), "the current link format is the sealed one");
+  assert.ok(!Buffer.from(linkToken.split(".").slice(1).join(""), "base64url").toString("latin1").includes(shopperNormalized.split("@")[0]), "the email cannot be read out of the link");
+  {
+    // A link minted before the change — signed, readable — still unsubscribes.
+    const { createHmac } = await import("node:crypto");
+    const { buildKeys } = await import("../src/auth/keys.ts");
+    const key = buildKeys(process.env.SESSION_JWT_SECRET, process.env.SESSION_JWT_SECRET_PREVIOUS ?? null).unsubscribe.signing;
+    const claim = Buffer.from(JSON.stringify({ s: storeA.id, e: shopperNormalized }), "utf8").toString("base64url");
+    const signature = createHmac("sha256", key).update(`pg3-unsubscribe:${storeA.id}:${shopperNormalized}`).digest("base64url");
+    assert.equal(compliance.verifyUnsubscribeToken(`${claim}.${signature}`).emailNormalized, shopperNormalized, "an old link already in an inbox keeps working");
+  }
   assert.equal(decoded.storeId, storeA.id);
   assert.equal(
     decoded.emailNormalized,
