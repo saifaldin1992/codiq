@@ -5,6 +5,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { type Scope, type OrderStatus, basePath, api, errorMessage, Notice } from "./shared";
+import { MessageCustomerForm } from "../StoreMessagesWorkspace";
 
 /**
  * Marketplace M6 — the market side of one order: the finer delivery step the
@@ -63,7 +64,6 @@ export function OrderMarketPanel({
     !view.handover.used &&
     view.handover.attemptsLeft > 0 &&
     (orderStatus === "out_for_delivery" || (pickup && orderStatus === "preparation"));
-  if (!stageOpen && !handoverOpen && !view.cancelReason && !view.rating) return null;
   async function setStage(stage: string) {
     setBusy(true);
     setMessage(null);
@@ -107,6 +107,7 @@ export function OrderMarketPanel({
       data-testid="order-market-panel"
     >
       <h3 className="text-base font-bold text-[var(--codiq-text)]">السوق</h3>
+      <MessageCustomerForm storeSlug={scope.storeSlug} orderId={orderId} />
       {stageOpen ? (
         <label className="block space-y-1.5 text-sm">
           <span className="font-semibold text-[var(--codiq-text-secondary)]">

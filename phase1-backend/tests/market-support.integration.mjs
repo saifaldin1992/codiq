@@ -20,6 +20,7 @@ import { spawn } from "node:child_process";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { seedListedStore } from "./helpers/market-store.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `m7t${Date.now().toString(36)}`;
@@ -59,7 +60,7 @@ await new S3Client({
 
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
+const { registerTestShopper, addHomeAddress } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
@@ -142,7 +143,6 @@ try {
       })
     ).payload.accessToken
   );
-  const listed = { marketStatus: "listed", marketStatusAt: new Date(), marketListedAt: new Date() };
   async function merchantWithStore(label, n) {
     const email = `${testId}.${label}@codiq.test`;
     const reg = await registerMerchantDirect({
@@ -153,28 +153,12 @@ try {
       password: "MarketSupport!2026",
     });
     assert.equal(reg.status, 201, JSON.stringify(reg.payload));
-    const store = await prisma.store.create({
-      data: {
-        merchantId: reg.payload.account.id,
-        name: `متجر ${testId} ${label}`,
-        slug: `${testId}-${label}`,
-        defaultSubdomain: `${testId}-${label}`,
-        ...listed,
-      },
+    const { store, product } = await seedListedStore(prisma, {
+      merchantId: reg.payload.account.id,
+      testId,
+      label,
     });
     created.stores.push(store.id);
-    await prisma.deliveryRate.create({
-      data: { storeId: store.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
-    });
-    const product = await prisma.product.create({
-      data: {
-        storeId: store.id,
-        sku: `${testId}-${label}`,
-        name: `منتج ${label}`,
-        priceIqd: 10000,
-        stockQuantity: 50,
-      },
-    });
     const token = (
       await client().request("/auth/merchant/login", {
         method: "POST",
@@ -188,25 +172,7 @@ try {
 
   const phone = `+96477${digits}4`.slice(0, 14);
   const { shopper } = await signIn(phone);
-  const district = await prisma.district.findFirstOrThrow({
-    where: { governorateKey: "Baghdad", nameAr: "الكاظمية" },
-  });
-  const home = (
-    await shopper.request("/market/me/addresses", {
-      method: "POST",
-      body: {
-        label: "البيت",
-        recipientName: "علي",
-        phone,
-        altPhone: null,
-        governorateKey: "Baghdad",
-        districtId: district.id,
-        addressLine: "شارع ٢٠",
-        latitude: null,
-        longitude: null,
-      },
-    })
-  ).payload.address;
+  const home = await addHomeAddress(shopper.request, prisma, phone);
   let seq = 0;
   async function buy(m) {
     await shopper.request("/market/cart/items", {

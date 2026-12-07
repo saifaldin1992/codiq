@@ -22,7 +22,7 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
+const { registerTestShopper, addHomeAddress } = await import("./helpers/market-shopper.mjs");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 const { submitFeedback } = await import("../src/modules/market-help/help.service.ts");
 
@@ -157,25 +157,7 @@ try {
 
   const phone = `+96477${digits}4`.slice(0, 14);
   const { shopper } = await signIn(phone);
-  const district = await prisma.district.findFirstOrThrow({
-    where: { governorateKey: "Baghdad", nameAr: "الكاظمية" },
-  });
-  const home = (
-    await shopper.request("/market/me/addresses", {
-      method: "POST",
-      body: {
-        label: "البيت",
-        recipientName: "علي",
-        phone,
-        altPhone: null,
-        governorateKey: "Baghdad",
-        districtId: district.id,
-        addressLine: "شارع ٢٠",
-        latitude: null,
-        longitude: null,
-      },
-    })
-  ).payload.address;
+  const home = await addHomeAddress(shopper.request, prisma, phone);
 
   // ── 1. favourites ────────────────────────────────────────────────────────
   assert.equal(

@@ -497,6 +497,9 @@ jobs:
       - name: Integration — market sign-in (phone + password, confirmed email, recovery)
         run: pnpm market:password
 
+      - name: Integration — messages (store ↔ customer, rules assistant, each store's messages its own)
+        run: pnpm market:messages
+
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart
 
@@ -1274,6 +1277,9 @@ jobs:
 
       - name: Browser — marketplace support ticket end to end (shopper, store, owner)
         run: node --import tsx phase1-backend/tests/market-support.browser-acceptance.mjs
+
+      - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
+        run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs
 
       - name: Browser — marketplace campaign and «عرض الساعة» (owner, store, shopper)
         run: node --import tsx phase1-backend/tests/market-campaigns.browser-acceptance.mjs

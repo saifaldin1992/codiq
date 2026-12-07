@@ -5,6 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
+import { MessagesLink } from "./pages/MarketMessagesPages";
 import {
   Bell,
   ChevronDown,
@@ -86,6 +87,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
                   ) : null}
                 </Link>
               ) : null}
+              {shopper ? <MessagesLink /> : null}
             </div>
             <button
               type="button"

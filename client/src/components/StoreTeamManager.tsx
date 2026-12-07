@@ -50,14 +50,14 @@ export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "orders.update": "تحديث الطلبات",
   "customers.view": "عرض العملاء",
   "customers.manage": "إضافة عميل يدوياً",
-  // PG-2: three new codes, store_manager-only by role. A store_staff member must
-  // not read the log that names whoever removed him, nor undo a removal — and
-  // `catalog.trash.restore` is the ENTRY fee only: a coupon also needs
-  // settings.manage and a team seat also needs team.manage (ح-3).
+  // PG-2: store_manager-only by role — a store_staff member must not read the log that names
+  // whoever removed him, nor undo a removal. `catalog.trash.restore` is the ENTRY fee only: a
+  // coupon also needs settings.manage and a team seat also needs team.manage (ح-3).
   "catalog.trash.view": "عرض سلة المحذوفات",
   "catalog.trash.restore": "استعادة من سلة المحذوفات",
   "catalog.audit.view": "عرض سجل النشاط",
   "pos.sell": "البيع على الكاشير",
+  "messages.reply": "الرد على رسائل الزبائن",
   "team.manage": "إدارة الفريق",
   "settings.manage": "إدارة الإعدادات",
 };

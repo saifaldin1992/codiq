@@ -1,0 +1,169 @@
+/**
+ * The assistant's answers, read from the shopper's OWN data in THIS store only (spec §٣, §٢-١).
+ * Every query here is confined by `storeId` and the shopper's id together: the assistant in a
+ * store's conversation never sees an order he placed elsewhere.
+ */
+import { prisma } from "../../db/prisma.js";
+import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
+import { governorateLabel } from "../../services/governorates.js";
+import { DELIVERY_STAGES, labelOf } from "../market-orders/reasons.js";
+import { ticketEligibility } from "../market-support/tickets.service.js";
+import { helpCenter } from "../market-help/help.service.js";
+
+export type Draft = { kind: "text" | "card"; body: string; card?: Record<string, unknown> };
+
+const CODE_VISIBLE = new Set(["processing", "preparation", "out_for_delivery"]);
+const ACTIVE = ["new", "processing", "preparation", "out_for_delivery"];
+const iqd = (amount: number) => `${amount.toLocaleString("en-US")} د.ع`;
+
+type Scope = { storeId: string; shopperId: string };
+
+async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
+  const rows = await prisma.storeOrder.findMany({
+    where: { storeId: scope.storeId, customer: { shopperId: scope.shopperId }, ...where },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 10,
+    select: {
+      id: true,
+      orderNumber: true,
+      status: true,
+      deliveryStage: true,
+      totalIqd: true,
+      createdAt: true,
+    },
+  });
+  // The ones still moving first: that is what «وين طلبي؟» is about.
+  return [...rows]
+    .sort((a, b) => Number(ACTIVE.includes(b.status)) - Number(ACTIVE.includes(a.status)))
+    .slice(0, 3);
+}
+type OrderRow = Awaited<ReturnType<typeof ordersIn>>[number];
+
+async function orderCard(storeId: string, order: OrderRow): Promise<Draft> {
+  const handover = CODE_VISIBLE.has(order.status)
+    ? await prisma.orderHandoverCode.findFirst({
+        where: { orderId: order.id, storeId, usedAt: null },
+        select: { code: true },
+      })
+    : null;
+  const statusLabel = ORDER_STATUS_LABELS_AR[order.status] ?? order.status;
+  return {
+    kind: "card",
+    body: `طلب ${order.orderNumber} — ${statusLabel}`,
+    card: {
+      type: "order",
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      statusLabel,
+      deliveryStage:
+        order.status === "out_for_delivery" && order.deliveryStage
+          ? labelOf(DELIVERY_STAGES, order.deliveryStage)
+          : null,
+      handoverCode: handover?.code ?? null,
+      totalIqd: order.totalIqd,
+      createdAt: order.createdAt.toISOString(),
+      canCancel: order.status === "new",
+      link: `/market/orders/${order.id}`,
+    },
+  };
+}
+
+export async function myOrders(scope: Scope): Promise<Draft[]> {
+  const orders = await ordersIn(scope);
+  if (!orders.length) return [{ kind: "text", body: "لا طلبات لك عند هذا المتجر بعد." }];
+  const cards = await Promise.all(orders.map((order) => orderCard(scope.storeId, order)));
+  return [{ kind: "text", body: "هذه آخر طلباتك من هذا المتجر:" }, ...cards];
+}
+
+export async function cancelHelp(scope: Scope): Promise<Draft[]> {
+  const orders = await ordersIn(scope, { status: "new" });
+  if (!orders.length)
+    return [
+      {
+        kind: "text",
+        body:
+          "لا طلب عندك هنا يمكن إلغاؤه الآن: الإلغاء متاح ما دام الطلب «جديداً» ولم يبدأ المتجر " +
+          "تجهيزه. إن كان عندك سبب مهمّ، اختر «أكلّم موظف المتجر».",
+      },
+    ];
+  const cards = await Promise.all(orders.map((order) => orderCard(scope.storeId, order)));
+  return [
+    {
+      kind: "text",
+      body: "تستطيع إلغاء الطلب ما دام «جديداً»: افتح الطلب، واضغط «إلغاء»، واختر السبب.",
+    },
+    ...cards,
+  ];
+}
+
+export async function problemHelp(scope: Scope): Promise<Draft[]> {
+  const orders = await ordersIn(scope, { status: { notIn: ["cancelled", "rejected"] } });
+  if (!orders.length) return [{ kind: "text", body: "لا طلبات لك عند هذا المتجر بعد." }];
+  const cards = await Promise.all(
+    orders.map(async (order): Promise<Draft> => {
+      const eligibility = await ticketEligibility(scope.shopperId, order.id);
+      return {
+        kind: "card",
+        body: `تذكرة للطلب ${order.orderNumber}`,
+        card: {
+          type: "ticket",
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          allowed: eligibility.allowed,
+          reason: eligibility.reason,
+          ticketId: eligibility.ticketId,
+          link: `/market/orders/${order.id}`,
+        },
+      };
+    })
+  );
+  return [
+    {
+      kind: "text",
+      body: "يؤسفني ذلك. افتح تذكرة من صفحة الطلب وأرفق صورة للمشكلة، ويردّ عليك المتجر فيها:",
+    },
+    ...cards,
+  ];
+}
+
+export async function deliveryHelp(scope: Scope): Promise<Draft[]> {
+  const address = await prisma.shopperAddress.findFirst({
+    where: { shopperId: scope.shopperId },
+    orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+    select: { governorateKey: true },
+  });
+  if (!address)
+    return [{ kind: "text", body: "أضف عنوانك من «حسابي ← عناويني» لأخبرك بأجرة التوصيل إليه." }];
+  const [store, rate] = await Promise.all([
+    prisma.store.findUniqueOrThrow({ where: { id: scope.storeId }, select: { name: true } }),
+    prisma.deliveryRate.findUnique({
+      where: {
+        storeId_governorate: { storeId: scope.storeId, governorate: address.governorateKey },
+      },
+      select: { amountIqd: true, isEnabled: true },
+    }),
+  ]);
+  const where = governorateLabel(address.governorateKey);
+  return [
+    {
+      kind: "text",
+      body: rate?.isEnabled
+        ? `أجرة التوصيل من ${store.name} إلى ${where}: ${iqd(rate.amountIqd)}.`
+        : `هذا المتجر لا يوصل إلى ${where} حالياً.`,
+    },
+  ];
+}
+
+/** The help articles that answer the question — the best three, or nothing. */
+export async function articleAnswers(question: string): Promise<Draft | null> {
+  const found = await helpCenter(question);
+  const items = found.results.slice(0, 3).map((article) => ({
+    id: article.id,
+    question: article.question,
+    answer: article.answer.slice(0, 400),
+    section: article.section,
+  }));
+  if (!items.length) return null;
+  return { kind: "card", body: "وجدت هذه الإجابات:", card: { type: "articles", items } };
+}

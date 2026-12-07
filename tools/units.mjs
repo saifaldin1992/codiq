@@ -10,6 +10,7 @@ export const UNITS = {
   "client/src/components/ui":
     "مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً",
   "client/src/market": "واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب",
+  "client/src/messaging": "محادثة الرسائل المشتركة بين السوق ولوحة المتجر: الصفحة والبطاقات",
   "client/src/dashboard": "جدول شاشات لوحة التاجر: المسار ← الشاشة",
   "client/src/config": "مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات",
   "client/src/lib": "أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير",
@@ -53,6 +54,7 @@ export const UNITS = {
   "phase1-backend/src/modules/market-stores": "السوق — دليل المتاجر وصفحة المتجر وترتيبه",
   "phase1-backend/src/modules/market-support": "السوق — تذاكر الدعم ومرفقاتها",
   "phase1-backend/src/modules/market-visual": "السوق — البحث بالصورة",
+  "phase1-backend/src/modules/messaging": "الرسائل — المتجر وزبونه والمساعد، ولكلّ متجر رسائله",
   "phase1-backend/src/modules/market-wheel": "السوق — عجلة الجوائز",
   "phase1-backend/src/modules/platform-modules": "تشغيل الوحدات وإيقافها من لوحة المالك",
   "phase1-backend/src/modules/data-cells": "بيئات البيانات ومكان كلّ متجر (ADR-007)",

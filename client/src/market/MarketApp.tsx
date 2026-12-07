@@ -69,6 +69,7 @@ import { MarketStoresPage } from "./pages/MarketStoresPage";
 import { MarketStorePage } from "./pages/MarketStorePage";
 import { MarketStoreReviewsPage } from "./pages/MarketStoreReviewsPage";
 import { MarketStoreProductsPage } from "./pages/MarketStoreProductsPage";
+import { MarketConversationPage, MarketMessagesPage } from "./pages/MarketMessagesPages";
 
 export default function MarketApp() {
   return (
@@ -107,6 +108,8 @@ export default function MarketApp() {
         <Route path="/wheel/log" component={MarketWheelLogPage} />
         <Route path="/reels" component={MarketReelsPage} />
         <Route path="/reels/:id" component={MarketReelPage} />
+        <Route path="/messages" component={MarketMessagesPage} />
+        <Route path="/messages/:id" component={MarketConversationPage} />
         <Route path="/tickets" component={MarketTicketsPage} />
         <Route path="/tickets/new" component={MarketNewTicketPage} />
         <Route path="/tickets/:id" component={MarketTicketPage} />

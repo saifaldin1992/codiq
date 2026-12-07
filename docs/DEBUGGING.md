@@ -70,6 +70,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-support` | `pnpm market:support`، `pnpm market:support:browser` |
 | `modules/market-visual` | `pnpm market:visual`، `pnpm market:visual:browser` |
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |
+| `modules/messaging` | — |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
 | `notifications` | `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
@@ -84,7 +85,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (452)
+## ٥. فهرس رموز الأخطاء (456)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -102,6 +103,7 @@ pnpm market:cart                               # اختبار واحد
 | `ARCHIVED_PLAN_NOT_RECOMMENDABLE` | 409 | لا يمكن ترشيح خطة مؤرشفة — أعِد تفعيلها أولاً ثم رشّحه. | services/entitlement/catalog.ts |
 | `BANNER_LIMIT_REACHED` | 422 | — | services/store-banner.service.ts |
 | `BANNER_NOT_FOUND` | 404 | البنر غير موجود. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
+| `BLOCK_NOT_YOURS` | 403 | الطرف الآخر هو من حظر هذه المحادثة. | modules/messaging/thread.ts |
 | `BULK_LIMIT_EXCEEDED` | 422 | — | services/order-bulk.service.ts |
 | `CAMPAIGN_DAY_OUTSIDE` | 422 | — | modules/market-campaigns/campaigns/owner.ts |
 | `CAMPAIGN_NOT_FOUND` | 404 | الحملة غير موجودة. | modules/market-campaigns/campaigns/owner.ts، modules/market-campaigns/campaigns/pages.ts |
@@ -130,6 +132,8 @@ pnpm market:cart                               # اختبار واحد
 | `COMMON_PASSWORD` | 400 | هذه من أكثر كلمات المرور استعمالاً، وهي أول ما يُجرَّب. اختر شيئاً لا يخمّنه أحد — عبارة قصيرة تذكرها أنت وحدك تكفي. | auth/password-policy.ts |
 | `COMPARE_AT_NOT_ABOVE_PRICE` | 422 | — | modules/market-catalog/merchant.service.ts |
 | `CONTACT_ALREADY_HANDLED` | 409 | الرسالة غير موجودة أو عولجت مسبقاً. | modules/market-help/help.service.ts |
+| `CONVERSATION_BLOCKED` | 403 | هذه المحادثة محظورة، ولا تُرسل فيها رسائل. | modules/messaging/thread.ts |
+| `CONVERSATION_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/access.ts |
 | `COUPON_ALREADY_CLAIMED` | 409 | هذا الكوبون في كوبوناتك بالفعل. | modules/market-rewards/rewards/coupons.ts |
 | `COUPON_ALREADY_ISSUED` | 409 | وُزّع هذا الكوبون؛ لا تتغيّر قيمته ولا شروطه. أنشئ كوبوناً جديداً. | modules/market-rewards/rewards/owner.ts |
 | `COUPON_CODE_TAKEN` | 409 | يوجد كوبون بهذا الرمز. | modules/market-rewards/rewards/owner.ts، services/soft-delete/soft-delete.service.ts |
@@ -363,6 +367,7 @@ pnpm market:cart                               # اختبار واحد
 | `MERCHANT_PENDING_APPROVAL` | 403 | طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً. | auth/auth.service.ts |
 | `MERCHANT_PLACEMENT_SHARED` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
+| `MESSAGE_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/messaging/inbox.ts، modules/messaging/thread.ts |
 | `MISSING_MERCHANT_STORE_CONTEXT` | 500 | — | auth/identity.ts |
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
@@ -371,7 +376,7 @@ pnpm market:cart                               # اختبار واحد
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
 | `ORDER_NOT_CANCELLABLE` | 409 | بدأ المتجر بتجهيز طلبك، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
-| `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts، modules/market-support/tickets.service.ts |
+| `ORDER_NOT_FOUND` | 404 | الطلب غير موجود في السوق. | modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts، modules/market-support/tickets.service.ts و1 غيرها |
 | `ORDER_NOT_RATABLE` | 422 | التقييم متاح بعد استلام الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `ORDER_NOT_RETURNABLE` | 422 | الإرجاع متاح للطلبات المستلمة فقط. إن لم يصلك الطلب بعد، تواصل مع المتجر. | services/return-request.service.ts |
 | `ORDER_NOT_RETURNED` | 422 | التسوية اليدوية متاحة للطلبات المرتجعة فقط. | services/finance/ledger.ts |

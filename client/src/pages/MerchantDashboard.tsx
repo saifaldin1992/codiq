@@ -582,10 +582,8 @@ export default function MerchantDashboard() {
     rejected: { title: "طلبات مرفوضة", status: "rejected" },
     returned: { title: "طلبات مرتجعة", status: "returned" },
   };
-  // «returns» was a filter key here too, which made this branch swallow
-  // /orders/returns BEFORE the ReturnsQueue mount below could ever run — the
-  // sidebar «الإرجاع» opened a mere returned-orders list and the CD-3 refund
-  // queue was unreachable dead code (flagged during RI-1, fixed with it). The
+  // A screen under /orders/ must be named here, or this branch reads its segment as an order id
+  // (RI-1: «returns» was swallowed this way, and the CD-3 refund queue was unreachable). The
   // returned-status LIST is still one chip away inside the workspace.
   const orderMode =
     orderRoute &&
@@ -593,7 +591,8 @@ export default function MerchantDashboard() {
     orderSegment !== "settlements" &&
     orderSegment !== "reports" &&
     orderSegment !== "returns" &&
-    orderSegment !== "support-tickets"
+    orderSegment !== "support-tickets" &&
+    orderSegment !== "messages"
       ? orderFilters[orderSegment ?? ""]
         ? { kind: "list" as const, ...orderFilters[orderSegment ?? ""] }
         : {

@@ -17,6 +17,7 @@ import {
   CreditCard,
   Layers3,
   Megaphone,
+  MessagesSquare,
   MonitorSmartphone,
   PackageSearch,
   ScrollText,
@@ -54,13 +55,13 @@ export type StorePermissionCode =
   | "orders.update"
   | "customers.view"
   | "customers.manage"
-  // PG-2. `catalog.trash.restore` additionally requires the permission that
-  // governs the entity being restored (`team.manage` for a team seat,
-  // `settings.manage` for a coupon) — see TRASH_GOVERNING_PERMISSION.
+  // PG-2. `catalog.trash.restore` also requires the permission governing what is restored
+  // (`team.manage` for a seat, `settings.manage` for a coupon) — TRASH_GOVERNING_PERMISSION.
   | "catalog.trash.view"
   | "catalog.trash.restore"
   | "catalog.audit.view"
   | "pos.sell"
+  | "messages.reply"
   | "team.manage"
   | "settings.manage";
 
@@ -212,11 +213,8 @@ export const ownerNavGroups: NavGroup[] = [
     ],
   },
   {
-    // PC-1 (owner request, 2026-09-04): one area, one name. «حسابي» held only the
-    // owner's own identity; «معلومات التواصل» — the platform's published email and
-    // phone — is the other half of what he opens this group to change, and he asked
-    // for both to be here. Naming the group after both is what makes the second one
-    // findable: a man looking for his phone number does not open «حسابي».
+    // PC-1 (owner, 2026-09-04): the owner's identity and the platform's published contact live
+    // together, and the name says both — nobody looks for his phone number under «حسابي».
     id: "account",
     label: "حسابي ومعلومات التواصل",
     icon: UserRound,
@@ -312,6 +310,11 @@ export const merchantNavGroups: NavGroup[] = [
       {
         label: "تذاكر الدعم",
         path: "/merchant/dashboard/orders/support-tickets",
+        status: "implemented",
+      },
+      {
+        label: "رسائل الزبائن",
+        path: "/merchant/dashboard/orders/messages",
         status: "implemented",
       },
     ],
@@ -431,10 +434,8 @@ export const merchantNavGroups: NavGroup[] = [
     label: "الإعدادات",
     icon: Settings2,
     entries: [
-      // ق-199/ق-204: the shop's FACE first — name, logo, slides, announcement,
-      // contact, policies, home sections, guest checkout — one screen, the
-      // reference dashboard's «الإعدادات ← التخطيط». Everything a shopper sees
-      // that differs from shop to shop is edited here and nowhere else.
+      // ق-199/ق-204: the shop's FACE first — everything a shopper sees that differs from shop to
+      // shop (name, logo, slides, contact, policies, home sections…) is edited here and only here.
       {
         label: "واجهة المتجر",
         path: "/merchant/dashboard/settings/storefront",
@@ -451,8 +452,7 @@ export const merchantNavGroups: NavGroup[] = [
       { label: "الخدمات", path: "/merchant/dashboard/settings/services", status: "implemented" },
       // ق-251: the configuration hierarchy as the merchant reads it, and his own level of it.
       { label: "التهيئة", path: "/merchant/dashboard/settings/config", status: "implemented" },
-      // ق-209: real switches now — cash, wallet transfers, and the gateways
-      // that wait for 25أ, named as such.
+      // ق-209: real switches — cash, wallet transfers, and the gateways that wait for 25أ.
       { label: "الدفع", path: "/merchant/dashboard/settings/payments", status: "implemented" },
       {
         label: "التوصيل",
@@ -465,9 +465,7 @@ export const merchantNavGroups: NavGroup[] = [
         path: "/merchant/dashboard/settings/notifications",
         status: "implemented",
       },
-      // ق-166: CD-5 shipped everything but this entry, so `loyaltyEnabled`
-      // could never leave false and the shopper's redeem card was dead in
-      // every store.
+      // ق-166: without this entry `loyaltyEnabled` never left false in any store.
       {
         label: "برنامج النقاط",
         path: "/merchant/dashboard/settings/loyalty",
@@ -496,9 +494,7 @@ export const merchantNavGroups: NavGroup[] = [
     ],
   },
   {
-    // ق-204: back out of «الإعدادات» into a group of its own — more than one
-    // store per merchant is a first-order promise of the platform, not a
-    // rarer act to bury under the switch for notifications.
+    // ق-204: a group of its own — several stores per merchant is a first-order promise.
     id: "stores",
     label: "المتاجر",
     icon: Store,
@@ -650,9 +646,15 @@ const staffNavEntries: StaffNavEntry[] = [
     permission: "customers.view",
     status: "implemented",
   },
-  // ق-178 (D-84): `store_manager` held catalog.trash.view and catalog.audit.view
-  // from the day the codes existed, and had no entry behind either — the
-  // merchant reached both, the manager he delegated to could not.
+  {
+    id: "messages",
+    label: "رسائل الزبائن",
+    icon: MessagesSquare,
+    segment: "messages",
+    permission: "messages.reply",
+    status: "implemented",
+  },
+  // ق-178 (D-84): store_manager held these two codes with no entry behind either.
   {
     id: "trash",
     label: "سلة المحذوفات",
@@ -685,9 +687,7 @@ const staffNavEntries: StaffNavEntry[] = [
     permission: "settings.manage",
     status: "implemented",
   },
-  // Audit 14-ب: the employee's own password and sessions. Every other shell had
-  // «الأمان»; the staff shell did not, so the password the merchant typed could
-  // never be replaced from inside the dashboard.
+  // Audit 14-ب: the employee's own password and sessions, like every other shell.
   {
     id: "security",
     label: "الأمان",
@@ -724,7 +724,5 @@ export function visibleStaffEntries(permissions: readonly string[]): StaffNavEnt
   );
 }
 
-// المرحلة 19-ب: the platform-staff nav DATA lives in ./platform-staff-navigation,
-// not here. Home.tsx imports this module eagerly, so every runtime byte added
-// here ships in the landing's entry chunk — exactly what ق-137 forbids. Only the
-// type above (erased at build) and the one owner nav entry belong in this file.
+// المرحلة 19-ب: the platform-staff nav DATA lives in ./platform-staff-navigation. Home.tsx
+// imports this module eagerly, so runtime bytes here ship in the landing chunk (ق-137).

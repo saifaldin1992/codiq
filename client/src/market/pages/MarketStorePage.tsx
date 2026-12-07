@@ -5,7 +5,7 @@
  * Shopping itself still happens in the store's own storefront until the
  * unified cart (M5); the page links there.
  */
-import { FollowStoreButton } from "../components/FavouriteButtons";
+import { StoreHeaderActions } from "../components/FavouriteButtons";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import {
@@ -181,7 +181,7 @@ export function MarketStorePage() {
               {[store.businessType, place].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <FollowStoreButton storeSlug={store.slug} />
+          <StoreHeaderActions storeSlug={store.slug} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <RatingInline rating={store.rating} count={store.ratingCount} />

@@ -26,7 +26,7 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { registerTestShopper } = await import("./helpers/market-shopper.mjs");
+const { registerTestShopper, addHomeAddress } = await import("./helpers/market-shopper.mjs");
 
 const testId = `m6${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-7);
@@ -112,25 +112,7 @@ try {
   const other = await product({ name: "شيء آخر", priceIqd: 1000 });
 
   const { shopper } = await signIn(phone);
-  const district = await prisma.district.findFirstOrThrow({
-    where: { governorateKey: "Baghdad", nameAr: "الكاظمية" },
-  });
-  const home = (
-    await shopper.request("/market/me/addresses", {
-      method: "POST",
-      body: {
-        label: "البيت",
-        recipientName: "علي",
-        phone,
-        altPhone: null,
-        governorateKey: "Baghdad",
-        districtId: district.id,
-        addressLine: "شارع ٢٠",
-        latitude: null,
-        longitude: null,
-      },
-    })
-  ).payload.address;
+  const home = await addHomeAddress(shopper.request, prisma, phone);
   let seq = 0;
   async function buy(items, fulfilment = "delivery") {
     for (const [productId, quantity] of items)

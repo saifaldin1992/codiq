@@ -38,6 +38,10 @@ export const PERMISSION_CODES = [
   // cashier sells at the counter without being able to edit delivery orders,
   // read reports, or see anyone else's takings.
   "pos.sell",
+  // ق-262 (messaging slice ر-أ): reading and answering the store's conversations
+  // with its customers. Not in store_staff's role: the owner hands it out, because
+  // whoever holds it speaks to customers in the store's name.
+  "messages.reply",
 ] as const;
 
 export type PermissionCode = (typeof PERMISSION_CODES)[number];

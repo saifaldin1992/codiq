@@ -17,6 +17,7 @@ import {
 import { MarketSignIn } from "../MarketAccountPages";
 import { iqd } from "../../market-products";
 import { OrderTicketLink } from "../MarketTicketsPages";
+import { MessageStoreButton } from "../MarketMessagesPages";
 import { OnlinePaymentCard, OrderTotals } from "./parts";
 import { OrderLoadFailed } from "./OrderLoadFailed";
 
@@ -269,6 +270,7 @@ export function MarketOrderPage() {
       <ReturnOrder orderId={order.id} state={afterSales} onDone={() => void load()} />
       {order.status === "completed" ? <OrderTicketLink orderId={order.id} /> : null}
       {afterSales.canCancel ? <CancelOrder orderId={order.id} onDone={() => void load()} /> : null}
+      <MessageStoreButton storeSlug={order.store.slug} orderId={order.id} />
       {whatsapp ? (
         <a
           href={whatsapp}

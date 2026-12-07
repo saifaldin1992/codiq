@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Heart, UserCheck, UserPlus } from "lucide-react";
 import { useShopper } from "../market-shopper";
+import { MessageStoreButton } from "../pages/MarketMessagesPages";
 import {
   toggleFavourite,
   toggleFollow,
@@ -46,7 +47,7 @@ export function FavouriteHeart({
   );
 }
 
-export function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
+function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
   const { shopper } = useShopper();
   const [, navigate] = useLocation();
   const on = useIsFollowing(storeSlug);
@@ -72,5 +73,15 @@ export function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
       {on ? <UserCheck className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}{" "}
       {on ? "تتابعه" : "متابعة"}
     </button>
+  );
+}
+
+/** The store page's header: message the store, follow it. */
+export function StoreHeaderActions({ storeSlug }: { storeSlug: string }) {
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <MessageStoreButton storeSlug={storeSlug} compact />
+      <FollowStoreButton storeSlug={storeSlug} />
+    </div>
   );
 }

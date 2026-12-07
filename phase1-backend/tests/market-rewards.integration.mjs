@@ -20,6 +20,7 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { seedListedStore } from "./helpers/market-store.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -98,7 +99,6 @@ try {
       })
     ).payload.accessToken
   );
-  const listed = { marketStatus: "listed", marketStatusAt: new Date(), marketListedAt: new Date() };
   async function merchantWithStore(label, n) {
     const email = `${testId}.${label}@codiq.test`;
     const reg = await registerMerchantDirect({
@@ -109,28 +109,14 @@ try {
       password: "MarketRewards!2026",
     });
     assert.equal(reg.status, 201, JSON.stringify(reg.payload));
-    const store = await prisma.store.create({
-      data: {
-        merchantId: reg.payload.account.id,
-        name: `متجر ${testId} ${label}`,
-        slug: `${testId}-${label}`,
-        defaultSubdomain: `${testId}-${label}`,
-        ...listed,
-      },
+    const { store, product } = await seedListedStore(prisma, {
+      merchantId: reg.payload.account.id,
+      testId,
+      label,
+      priceIqd: 40000,
+      stockQuantity: 100,
     });
     created.stores.push(store.id);
-    await prisma.deliveryRate.create({
-      data: { storeId: store.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
-    });
-    const product = await prisma.product.create({
-      data: {
-        storeId: store.id,
-        sku: `${testId}-${label}`,
-        name: `منتج ${label}`,
-        priceIqd: 40000,
-        stockQuantity: 100,
-      },
-    });
     const token = (
       await client().request("/auth/merchant/login", {
         method: "POST",

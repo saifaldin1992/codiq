@@ -311,6 +311,7 @@ model Store {
   wishlistItems          WishlistItem[]
   marketFollowers        ShopperFollowedStore[]
   supportTickets         SupportTicket[]
+  conversations          Conversation[]
   platformCouponStores   PlatformCouponStore[]
   marketReels            MarketReel[]
   returnRequests         ReturnRequest[]
@@ -2423,6 +2424,7 @@ model Shopper {
   contactMessages    MarketContactMessage[]
   appFeedback        MarketAppFeedback[]
   supportTickets     SupportTicket[]
+  conversations      Conversation[]
   platformCoupons    ShopperCoupon[]
   pointsEntries      ShopperPointsEntry[]
   wheelGrants        WheelSpinGrant[]
@@ -2468,23 +2470,23 @@ model ShopperEmailConfirmation {
 }
 
 model ShopperAddress {
-  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shopperId          String   @map("shopper_id") @db.Uuid
-  label              String   @db.Text
-  recipientName      String   @map("recipient_name") @db.Text
-  phoneNormalized    String   @map("phone_normalized") @db.Text
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopperId          String    @map("shopper_id") @db.Uuid
+  label              String    @db.Text
+  recipientName      String    @map("recipient_name") @db.Text
+  phoneNormalized    String    @map("phone_normalized") @db.Text
   phoneVerifiedAt    DateTime? @map("phone_verified_at") @db.Timestamptz(6)
-  altPhoneNormalized String?  @map("alt_phone_normalized") @db.Text
-  governorateKey     String   @map("governorate_key") @db.Text
-  districtId         Int      @map("district_id")
-  addressLine        String   @map("address_line") @db.Text
+  altPhoneNormalized String?   @map("alt_phone_normalized") @db.Text
+  governorateKey     String    @map("governorate_key") @db.Text
+  districtId         Int       @map("district_id")
+  addressLine        String    @map("address_line") @db.Text
   latitude           Float?
   longitude          Float?
-  isDefault          Boolean  @default(false) @map("is_default")
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  shopper            Shopper  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
-  district           District @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "shopper_addresses_district_in_governorate")
+  isDefault          Boolean   @default(false) @map("is_default")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shopper            Shopper   @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  district           District  @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "shopper_addresses_district_in_governorate")
 
   @@index([shopperId, createdAt], map: "shopper_addresses_shopper_idx")
   @@map("shopper_addresses")
@@ -3194,4 +3196,64 @@ model MerchantPlacement {
 
   @@index([cellId], map: "merchant_placements_cell_idx")
   @@map("merchant_placements")
+}
+
+/// Messaging slice ر-أ (ق-262): a store and one shopper. The store's messages are its own:
+/// store_id is required, and the order it is about belongs to the same store (composite FK).
+model Conversation {
+  id              String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind            String                    @db.Text
+  storeId         String                    @map("store_id") @db.Uuid
+  shopperId       String                    @map("shopper_id") @db.Uuid
+  /// The FK is (order_id, store_id) → store_orders; deleting the order nulls order_id only.
+  orderId         String?                   @map("order_id") @db.Uuid
+  status          String                    @default("open") @db.Text
+  assistantActive Boolean                   @default(true) @map("assistant_active")
+  assistantMisses Int                       @default(0) @map("assistant_misses")
+  blockedBy       String?                   @map("blocked_by") @db.Text
+  blockedAt       DateTime?                 @map("blocked_at") @db.Timestamptz(6)
+  lastMessageAt   DateTime                  @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  shopperLastAt   DateTime?                 @map("shopper_last_at") @db.Timestamptz(6)
+  storeLastAt     DateTime?                 @map("store_last_at") @db.Timestamptz(6)
+  createdAt       DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  store           Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  shopper         Shopper                   @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  participants    ConversationParticipant[]
+  messages        ConversationMessage[]
+
+  @@index([storeId, lastMessageAt(sort: Desc), id(sort: Desc)], map: "conversations_store_inbox_idx")
+  @@index([shopperId, lastMessageAt(sort: Desc), id(sort: Desc)], map: "conversations_shopper_inbox_idx")
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  conversationId String       @map("conversation_id") @db.Uuid
+  partyKind      String       @map("party_kind") @db.Text
+  partyId        String       @map("party_id") @db.Uuid
+  role           String       @default("member") @db.Text
+  lastReadAt     DateTime     @default(now()) @map("last_read_at") @db.Timestamptz(6)
+  mutedUntil     DateTime?    @map("muted_until") @db.Timestamptz(6)
+  leftAt         DateTime?    @map("left_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, partyKind, partyId])
+  @@index([partyKind, partyId], map: "conversation_participants_party_idx")
+  @@map("conversation_participants")
+}
+
+model ConversationMessage {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  authorKind     String       @map("author_kind") @db.Text
+  authorId       String?      @map("author_id") @db.Uuid
+  kind           String       @default("text") @db.Text
+  body           String       @db.Text
+  card           Json?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt, id], map: "conversation_messages_thread_idx")
+  @@map("conversation_messages")
 }

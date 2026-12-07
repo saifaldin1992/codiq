@@ -23,6 +23,7 @@ import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
 import { ProductCatalogManager } from "@/components/ProductCatalogManager";
 import { PERMISSION_LABELS, StoreTeamManager } from "@/components/StoreTeamManager";
 import { TrashBin } from "@/components/TrashBin";
+import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
 import { ActivityLog } from "@/components/ActivityLog";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import {
@@ -213,11 +214,9 @@ export default function StaffDashboard() {
   const activeEntry = entries.find((entry) => entry.segment === section) ?? entries[0];
 
   async function logout() {
-    // `codiq_session` is HttpOnly — the client CANNOT drop it, so the old
-    // cookie-expiry line did nothing and left a LIVE server session behind a
-    // login screen: reopening the tab walked straight back in. /auth/logout is
-    // identity-generic (sessions.ts); it revokes the row and clears the cookie
-    // server-side. Navigate either way — a failed call must not strand him.
+    // `codiq_session` is HttpOnly — the client CANNOT drop it, so the old cookie-expiry line left
+    // a LIVE server session behind a login screen. /auth/logout (identity-generic, sessions.ts)
+    // revokes the row and clears the cookie. Navigate either way — a failure must not strand him.
     try {
       await fetch("/api/auth/logout", {
         method: "POST",
@@ -262,12 +261,12 @@ export default function StaffDashboard() {
   } else if (section === "inventory" && session.permissions.includes("inventory.update")) {
     content = <ProductCatalogManager storeSlug={storeSlug} mode="inventory" />;
   } else if (section === "customers" && session.permissions.includes("customers.view")) {
-    // Menus pass A: the same directory component the merchant dashboard uses;
-    // the server enforces customers.view on every request either way.
+    // Menus pass A: the merchant's directory; the server enforces customers.view either way.
     content = <CustomersDirectory storeSlug={storeSlug} />;
+  } else if (section === "messages" && session.permissions.includes("messages.reply")) {
+    content = <StoreMessagesWorkspace storeSlug={storeSlug} />;
   } else if (section === "trash" && session.permissions.includes("catalog.trash.view")) {
-    // ق-178: the same bin the merchant opens; restore stays gated on
-    // catalog.trash.restore inside it, and on the server either way.
+    // ق-178: the merchant's bin; restore stays gated on catalog.trash.restore, server-side too.
     content = <TrashBin storeSlug={storeSlug} permissions={session.permissions} />;
   } else if (section === "activity" && session.permissions.includes("catalog.audit.view")) {
     content = <ActivityLog storeSlug={storeSlug} />;

@@ -46,6 +46,30 @@ export async function loginTestShopper(send, phone, password = SHOPPER_TEST_PASS
   return signed.payload;
 }
 
+/** A home address in al-Kadhimiya, Baghdad, saved over HTTP. Answers the saved address. */
+export async function addHomeAddress(send, prisma, phone) {
+  const district = await prisma.district.findFirstOrThrow({
+    where: { governorateKey: "Baghdad", nameAr: "الكاظمية" },
+  });
+  const added = await send("/market/me/addresses", {
+    method: "POST",
+    body: {
+      label: "البيت",
+      recipientName: "علي",
+      phone,
+      altPhone: null,
+      governorateKey: "Baghdad",
+      districtId: district.id,
+      addressLine: "شارع ٢٠",
+      latitude: null,
+      longitude: null,
+    },
+  });
+  if (added.status !== 201)
+    throw new Error(`address failed: ${added.status} ${JSON.stringify(added.payload)}`);
+  return added.payload.address;
+}
+
 /**
  * Browser suites: the shopper exists (made directly, password and confirmed address), and the
  * suite signs in through the real form — phone + password, as a person does.
