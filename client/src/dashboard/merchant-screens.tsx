@@ -10,7 +10,7 @@
  * to the same screen.
  */
 import type { ReactNode } from "react";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, ClipboardList, MessagesSquare } from "lucide-react";
 import { AbandonedCartsPanel } from "@/components/AbandonedCartsPanel";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { CouponsManager } from "@/components/CouponsManager";
@@ -195,4 +195,23 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
 export function merchantScreenFor(path: string, context: MerchantScreenContext): ReactNode | null {
   const screen = MERCHANT_SCREENS[path];
   return screen ? screen(context) : null;
+}
+
+/**
+ * The page header for the «الطلبات» menu group. The three message screens sit in that
+ * group but are conversations, not order handling, so each says what it is.
+ */
+const MESSAGE_PAGES: Record<string, string> = {
+  "رسائل الزبائن": "محادثات زبائن هذا المتجر: ردّ عليها، وأنهِها، واقرأ تقييمهم لها.",
+  "رسائل Codiq": "خيط متجرك مع فريق Codiq، وما يبثّه الفريق إلى التجّار.",
+  "رسائل الفريق": "غرفة فريق المتجر، ورسائلك الفرديّة مع كلّ زميل.",
+};
+export function orderGroupPresentation(label: string) {
+  const messages = MESSAGE_PAGES[label];
+  if (messages) return { icon: MessagesSquare, eyebrow: "الرسائل", detail: messages };
+  return {
+    icon: ClipboardList,
+    eyebrow: "سير الطلبات",
+    detail: "إدارة طلبات متجر الجلسة بحدود وصول صارمة وسجل حالة قابل للتدقيق.",
+  };
 }

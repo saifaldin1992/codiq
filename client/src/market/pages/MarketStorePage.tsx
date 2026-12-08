@@ -169,7 +169,7 @@ export function MarketStorePage() {
               className="flex items-center gap-1 text-lg font-black text-[var(--codiq-text)]"
               data-testid="market-store-name"
             >
-              <span className="truncate">{store.name}</span>
+              <span className="line-clamp-2 break-words">{store.name}</span>
               {store.marks.includes("verified") ? (
                 <BadgeCheck
                   className="h-5 w-5 shrink-0 text-[var(--codiq-accent)]"
@@ -181,8 +181,8 @@ export function MarketStorePage() {
               {[store.businessType, place].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <StoreHeaderActions storeSlug={store.slug} />
         </div>
+        <StoreHeaderActions storeSlug={store.slug} />
         <div className="flex flex-wrap items-center gap-2">
           <RatingInline rating={store.rating} count={store.ratingCount} />
           {reputation.tier ? (

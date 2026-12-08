@@ -87,6 +87,13 @@ try {
   await owner.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/codiq`);
   await owner.getByTestId("codiq-conversation").waitFor();
   summary.codiqPage = true;
+  // The message pages sit under «الطلبات» in the menu, but their header must not
+  // describe order handling (it did: «إدارة طلبات متجر الجلسة…» above every chat).
+  const headerSays = (page) => page.locator("h1").first().locator("xpath=..").innerText();
+  assert.match(await headerSays(owner), /فريق Codiq/);
+  await owner.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/messages`);
+  await owner.locator("h1", { hasText: "رسائل الزبائن" }).waitFor();
+  assert.match(await headerSays(owner), /محادثات زبائن/);
   await owner.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/team`);
   await owner
     .getByTestId("team-messages")
@@ -95,6 +102,8 @@ try {
       await owner.screenshot({ path: process.env.CODIQ_DEBUG_SHOT ?? "/dev/null" });
       throw error;
     });
+  assert.match(await headerSays(owner), /غرفة فريق المتجر/);
+  summary.messageHeaders = true;
   await owner.getByTestId("team-thread-input").fill("صباح الخير يا فريق، الجرد اليوم.");
   await owner.getByTestId("team-thread-send").click();
   await owner.getByText("صباح الخير يا فريق، الجرد اليوم.").waitFor();

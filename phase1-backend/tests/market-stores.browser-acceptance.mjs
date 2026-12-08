@@ -217,6 +217,12 @@ try {
   await shopper.getByTestId("market-store-page").waitFor();
   assert.equal(new URL(shopper.url()).pathname, `/market/s/${store.slug}`);
   assert.ok((await shopper.getByTestId("market-store-name").innerText()).includes(runId));
+  // On a phone the follow and message buttons once squeezed the name to «م…».
+  const nameCut = await shopper.getByTestId("market-store-name").evaluate((heading) => {
+    const name = heading.querySelector("span");
+    return name.scrollWidth > name.clientWidth || name.scrollHeight > name.clientHeight;
+  });
+  assert.equal(nameCut, false, "the store name is shown whole on a phone");
   assert.match(await shopper.getByTestId("market-store-details").innerText(), /الكرادة/);
   assert.match(
     await shopper.getByTestId("market-store-details").innerText(),

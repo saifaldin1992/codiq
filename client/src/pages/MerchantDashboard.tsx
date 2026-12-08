@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   CircleUserRound,
   LogOut,
-  ClipboardList,
   FileText,
   Gift,
   LayoutDashboard,
@@ -34,7 +33,11 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { RoadmapPanel } from "@/components/RoadmapPanel";
-import { merchantScreenFor, ORDER_SCREENS } from "@/dashboard/merchant-screens";
+import {
+  merchantScreenFor,
+  orderGroupPresentation,
+  ORDER_SCREENS,
+} from "@/dashboard/merchant-screens";
 import { BrandMark } from "@/components/BrandMark";
 import { MerchantHome } from "@/components/MerchantHome";
 import {
@@ -130,8 +133,7 @@ function getPagePresentation(page: { label: string; group: string }) {
     return {
       icon: Settings2,
       eyebrow: "التهيئة",
-      detail:
-        "ما ينطبق على متجرك ومَن قرّره — المنصّة ثمّ خطّتك ثمّ حسابك ثمّ المتجر — ورأيك حيث لك رأي.",
+      detail: "ما ينطبق على متجرك ومَن قرّره — المنصّة ثمّ خطّتك ثمّ حسابك ثمّ المتجر — ورأيك حيث لك رأي.",
     };
   if (page.label === "الدفع")
     return {
@@ -164,12 +166,7 @@ function getPagePresentation(page: { label: string; group: string }) {
       eyebrow: "إدارة المتاجر",
       detail: "متاجرك في مكان واحد: أنشئ متجراً، وبدّل بينها، وأدِر كل متجر وفريقه.",
     };
-  if (page.group === "الطلبات")
-    return {
-      icon: ClipboardList,
-      eyebrow: "سير الطلبات",
-      detail: "إدارة طلبات متجر الجلسة بحدود وصول صارمة وسجل حالة قابل للتدقيق.",
-    };
+  if (page.group === "الطلبات") return orderGroupPresentation(page.label);
   if (page.group === "المنتجات")
     return {
       icon: PackageSearch,
