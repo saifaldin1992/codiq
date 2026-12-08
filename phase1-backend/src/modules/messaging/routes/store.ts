@@ -9,6 +9,7 @@ import { requireStoreActor } from "../../../auth/staff-permissions.js";
 import type { Author, Party } from "../access.js";
 import { closeConversation, setMuted } from "../desk.js";
 import { inbox, thread } from "../inbox.js";
+import { escalate, reportMessage } from "../moderation.js";
 import { storeStart } from "../open.js";
 import {
   createSavedReply,
@@ -26,6 +27,8 @@ import {
   storeSendSchema,
   storeStartSchema,
   threadQuerySchema,
+  escalateSchema,
+  reportSchema,
 } from "../schema.js";
 
 async function storeParty(
@@ -166,9 +169,33 @@ function registerSavedReplies(app: Express) {
   );
 }
 
+/** ر-ب: report the other side's message, or hand the conversation to Codiq support. */
+function registerSafety(app: Express) {
+  app.post(
+    "/merchant/stores/:storeSlug/messages/:conversationId/messages/:messageId/report",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { party } = await storeParty(request);
+      const { conversationId, messageId } = request.params;
+      const input = parseOrThrow(reportSchema, request.body ?? {});
+      response.status(201).json(await reportMessage(party, conversationId, messageId, input));
+    })
+  );
+  app.post(
+    "/merchant/stores/:storeSlug/messages/:conversationId/escalate",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { party } = await storeParty(request);
+      const { reason } = parseOrThrow(escalateSchema, request.body ?? {});
+      response.status(200).json(await escalate(party, request.params.conversationId, reason));
+    })
+  );
+}
+
 export function registerStoreMessageRoutes(app: Express) {
   registerReading(app);
   registerWriting(app);
   registerDesk(app);
   registerSavedReplies(app);
+  registerSafety(app);
 }

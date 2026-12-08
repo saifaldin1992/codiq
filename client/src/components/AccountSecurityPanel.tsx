@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { assessPassword } from "@/lib/password-strength";
+import { readError } from "@/lib/read-error";
 
 type SessionView = {
   id: string;
@@ -71,11 +72,6 @@ function endedSessionsPhrase(count: number): string {
   if (count === 2) return "جلستين أخريين";
   if (count <= 10) return `${count} جلسات أخرى`;
   return `${count} جلسة أخرى`;
-}
-
-async function readError(response: Response): Promise<string> {
-  const body = await response.json().catch(() => null);
-  return body?.error?.message ?? `فشل الطلب (${response.status})`;
 }
 
 export function AccountSecurityPanel({

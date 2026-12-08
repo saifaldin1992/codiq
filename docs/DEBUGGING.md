@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant:home`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant:home`، `pnpm messaging:platform`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/data-cells` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
@@ -70,7 +70,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-support` | `pnpm market:support`، `pnpm market:support:browser` |
 | `modules/market-visual` | `pnpm market:visual`، `pnpm market:visual:browser` |
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |
-| `modules/messaging` | `pnpm messaging:desk` |
+| `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
 | `notifications` | `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
@@ -85,7 +85,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (461)
+## ٥. فهرس رموز الأخطاء (470)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -97,7 +97,9 @@ pnpm market:cart                               # اختبار واحد
 | `ADDRESS_NOT_FOUND` | 404 | العنوان غير موجود. | modules/market-account/account.service.ts، modules/market-cart/checkout/customer.ts، modules/market-wheel/wheel/wins.ts |
 | `ADDRESS_REQUIRED` | 422 | اختر العنوان الذي نوصل إليه جائزتك. | modules/market-wheel/wheel/wins.ts |
 | `ALREADY_DECIDED` | 409 | طلب هذا التاجر محسوم بالفعل. | services/entitlement/merchants.ts، services/registration.service.ts |
+| `ALREADY_ESCALATED` | 409 | المحادثة مرفوعة إلى دعم Codiq بالفعل. | modules/messaging/moderation.ts |
 | `ALREADY_RATED` | 409 | قيّمت هذه المحادثة من قبل. | modules/messaging/desk.ts |
+| `ALREADY_REPORTED` | 409 | أبلغت عن هذه الرسالة من قبل. | modules/messaging/moderation.ts |
 | `ALREADY_REVERSED` | 409 | هذا الطلب معكوس مالياً بالفعل. | http/errors.ts، services/finance/ledger.ts |
 | `ALT_PHONE_SAME` | 422 | الرقم البديل هو نفس رقم الهاتف — أدخل رقماً آخر أو اتركه فارغاً. | modules/market-account/account.service.ts |
 | `ANNOUNCEMENT_TEXT_REQUIRED` | 422 | اكتب نص شريط الإعلان قبل تفعيله. | services/storefront-config.service.ts |
@@ -105,6 +107,7 @@ pnpm market:cart                               # اختبار واحد
 | `BANNER_LIMIT_REACHED` | 422 | — | services/store-banner.service.ts |
 | `BANNER_NOT_FOUND` | 404 | البنر غير موجود. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
 | `BLOCK_NOT_YOURS` | 403 | الطرف الآخر هو من حظر هذه المحادثة. | modules/messaging/thread.ts |
+| `BROADCAST_NOT_FOUND` | 404 | الإعلان غير موجود. | modules/messaging/broadcasts.ts |
 | `BULK_LIMIT_EXCEEDED` | 422 | — | services/order-bulk.service.ts |
 | `CAMPAIGN_DAY_OUTSIDE` | 422 | — | modules/market-campaigns/campaigns/owner.ts |
 | `CAMPAIGN_NOT_FOUND` | 404 | الحملة غير موجودة. | modules/market-campaigns/campaigns/owner.ts، modules/market-campaigns/campaigns/pages.ts |
@@ -135,7 +138,7 @@ pnpm market:cart                               # اختبار واحد
 | `CONTACT_ALREADY_HANDLED` | 409 | الرسالة غير موجودة أو عولجت مسبقاً. | modules/market-help/help.service.ts |
 | `CONVERSATION_BLOCKED` | 403 | هذه المحادثة محظورة، ولا تُرسل فيها رسائل. | modules/messaging/thread.ts |
 | `CONVERSATION_NOT_CLOSED` | 409 | تُقيَّم المحادثة بعد إغلاقها. | modules/messaging/desk.ts |
-| `CONVERSATION_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/access.ts |
+| `CONVERSATION_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/access.ts، modules/messaging/moderation.ts |
 | `COUPON_ALREADY_CLAIMED` | 409 | هذا الكوبون في كوبوناتك بالفعل. | modules/market-rewards/rewards/coupons.ts |
 | `COUPON_ALREADY_ISSUED` | 409 | وُزّع هذا الكوبون؛ لا تتغيّر قيمته ولا شروطه. أنشئ كوبوناً جديداً. | modules/market-rewards/rewards/owner.ts |
 | `COUPON_CODE_TAKEN` | 409 | يوجد كوبون بهذا الرمز. | modules/market-rewards/rewards/owner.ts، services/soft-delete/soft-delete.service.ts |
@@ -201,6 +204,7 @@ pnpm market:cart                               # اختبار واحد
 | `EMAIL_TAKEN` | 409 | هذا البريد مستخدم لحساب آخر في هذا المتجر — اتركه فارغاً أو سجّل الدخول. | services/guest-checkout.service.ts |
 | `EMAIL_UNCHANGED` | 422 | هذا هو بريدك الحالي. اكتب البريد الجديد الذي تريد الدخول به. | services/owner-account.service.ts |
 | `EMPTY_MEMBERSHIP_UPDATE` | 400 | roleCode أو isActive مطلوب. | services/platform-staff.service.ts، services/staff.service.ts |
+| `ESCALATION_RESOLVED` | 409 | أُنهيت متابعة الدعم لهذه المحادثة. | modules/messaging/moderation.ts |
 | `FAVOURITES_FULL` | 409 | — | modules/market-help/favourites.service.ts |
 | `FEEDBACK_TOO_SOON` | 429 | شكراً لك، وصلنا تقييمك مؤخّراً. يمكنك التقييم مجدّداً بعد أسبوع. | modules/market-help/help.service.ts |
 | `FLAG_NOT_FOUND` | 404 | العلم المطلوب غير موجود. | services/feature-flags.service.ts |
@@ -370,7 +374,7 @@ pnpm market:cart                               # اختبار واحد
 | `MERCHANT_PENDING_APPROVAL` | 403 | طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً. | auth/auth.service.ts |
 | `MERCHANT_PLACEMENT_SHARED` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
-| `MESSAGE_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/messaging/inbox.ts، modules/messaging/thread.ts |
+| `MESSAGE_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/messaging/inbox.ts، modules/messaging/moderation.ts، modules/messaging/thread.ts |
 | `MISSING_MERCHANT_STORE_CONTEXT` | 500 | — | auth/identity.ts |
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
@@ -424,6 +428,7 @@ pnpm market:cart                               # اختبار واحد
 | `PLATFORM_COUPON_USED` | 409 | استُخدم هذا الكوبون في طلب آخر. | services/platform-rewards.service.ts |
 | `PLATFORM_LOGO_TOO_SMALL` | 422 | — | services/platform-brand.service.ts |
 | `PLATFORM_PERMISSION_DENIED` | 403 | — | auth/platform-permissions.ts |
+| `PLATFORM_THREAD_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/platform-desk.ts |
 | `POINTS_NOT_ENOUGH` | 409 | — | modules/market-rewards/rewards/coupons.ts |
 | `PRESCRIPTION_ALREADY_SUBMITTED` | 409، 422 | وصفة هذا الطلب قيد المراجعة أو مقبولة بالفعل. | services/prescription.service.ts |
 | `PRESCRIPTION_NOT_APPROVED` | 422 | هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه. | services/order-lifecycle.service.ts |
@@ -449,6 +454,9 @@ pnpm market:cart                               # اختبار واحد
 | `REEL_TYPE_NOT_ALLOWED` | 422 | المقطع يجب أن يكون فيديو MP4 أو MOV أو WebM. | services/storage/reels.ts |
 | `REEL_VIDEO_REQUIRED` | 422 | اختر المقطع. | modules/market-reels/reels.service.ts |
 | `REGISTRATION_NOT_DECIDED` | 409 | هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من طابور التسجيل. | services/merchant-suspension.service.ts |
+| `REPORT_ALREADY_DECIDED` | 409 | بُتّ في هذا البلاغ من قبل. | modules/messaging/moderation.ts |
+| `REPORT_NOT_ALLOWED` | 422 | تُبلغ عن رسالة كتبها الطرف الآخر فقط. | modules/messaging/moderation.ts |
+| `REPORT_NOT_FOUND` | 404 | البلاغ غير موجود. | modules/messaging/moderation.ts |
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
@@ -503,7 +511,7 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_ENVIRONMENT_UNAVAILABLE` | 503 | بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و19 غيرها |
+| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و20 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |
@@ -526,8 +534,9 @@ pnpm market:cart                               # اختبار واحد
 | `TOTP_NOT_ENABLED` | 409 | العامل الثاني غير مفعّل. | services/owner-totp.service.ts |
 | `TOTP_NOT_STARTED` | 409 | ابدأ الربط أولاً. | services/owner-totp.service.ts، services/platform-staff-totp.service.ts |
 | `TRANSACTION_CONTENTION` | 503 | الخدمة مزدحمة هذه اللحظة ولم تكتمل العملية. أعد المحاولة بعد ثوانٍ — لم يُخصم شيء ولم يُسجَّل طلب. | http/errors.ts |
-| `UNKNOWN_GOVERNORATE` | 422 | المحافظة غير معروفة. | modules/market-account/account.service.ts، modules/market-catalog/products.service.ts، modules/market-stores/profile.service.ts |
+| `UNKNOWN_GOVERNORATE` | 422 | المحافظة غير معروفة. | modules/market-account/account.service.ts، modules/market-catalog/products.service.ts، modules/market-stores/profile.service.ts و1 غيرها |
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
+| `UNKNOWN_PLAN` | 422 | الخطّة غير موجودة. | modules/messaging/broadcasts.ts |
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
 | `VALIDATION_FAILED` | 422 | — | http/validate.ts |
 | `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |

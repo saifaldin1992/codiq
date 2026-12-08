@@ -7,12 +7,14 @@ import { useState } from "react";
 import { CircleAlert, LoaderCircle, Send, Trash2 } from "lucide-react";
 import { MessageCardView } from "./MessageCards";
 import { ClosedNote, DeskBar, RatingForm } from "./ThreadDesk";
+import { EscalationLine, ReportButton } from "./ThreadSafety";
 import { errorText, useThread } from "./useThread";
 import {
   AUTHOR_LABELS,
   type Conversation,
   type Message,
   type RatingInput,
+  type ReportInput,
   type ThreadApi,
   type ThreadSide,
 } from "./types";
@@ -22,12 +24,15 @@ function Bubble({
   side,
   onAction,
   onDelete,
+  onReport,
 }: {
   message: Message;
   side: ThreadSide;
   onAction?: (action: string) => void;
   onDelete: () => void;
+  onReport: (input: ReportInput) => Promise<void>;
 }) {
+  const human = message.authorKind !== "assistant" && message.authorKind !== "support";
   return (
     <li
       className={`flex flex-col gap-1 ${message.mine ? "items-start" : "items-end"}`}
@@ -59,6 +64,9 @@ function Bubble({
         >
           <Trash2 className="h-3 w-3" /> حذف
         </button>
+      ) : null}
+      {!message.mine && human && message.kind === "text" && !message.deleted ? (
+        <ReportButton onReport={onReport} />
       ) : null}
     </li>
   );
@@ -134,6 +142,35 @@ function Composer({
   );
 }
 
+/** Report and escalate (ر-ب): a failure shows on the thread, and the caller's form stays open. */
+function useSafetyActions(api: ThreadApi, state: ReturnType<typeof useThread>) {
+  const report = (id: string, input: ReportInput) =>
+    api.report(id, input).then(
+      () => state.setFailure(null),
+      (error) => {
+        state.setFailure(errorText(error));
+        throw error;
+      }
+    );
+  // Raising writes a note into the thread: read what came after the last message.
+  const escalate = (reason: string) =>
+    api.escalate(reason).then(
+      (result) => {
+        state.setConversation(result.conversation);
+        state.setFailure(null);
+        const after = state.lastId();
+        return api
+          .load(after ? `?after=${encodeURIComponent(after)}` : "")
+          .then((page) => state.merge(page.messages));
+      },
+      (error) => {
+        state.setFailure(errorText(error));
+        throw error;
+      }
+    );
+  return { report, escalate };
+}
+
 /** Sending, deleting, blocking and the desk's actions, each reporting its failure on the thread. */
 function useThreadActions(api: ThreadApi, state: ReturnType<typeof useThread>) {
   const send = async (input: { body?: string; action?: string }) => {
@@ -190,6 +227,7 @@ export function MessageThread({
   const state = useThread(api);
   const { conversation, messages, failure } = state;
   const actions = useThreadActions(api, state);
+  const safety = useSafetyActions(api, state);
   if (!conversation)
     return failure ? <Failure text={failure} /> : <LoaderCircle className="mx-auto animate-spin" />;
   const buyer = side !== "store";
@@ -208,6 +246,7 @@ export function MessageThread({
         onMute={actions.mute}
         onBlock={actions.block}
       />
+      <EscalationLine conversation={conversation} onEscalate={safety.escalate} />
       {state.olderCursor ? (
         <button
           type="button"
@@ -225,6 +264,7 @@ export function MessageThread({
             side={side}
             onAction={onAction}
             onDelete={() => actions.remove(message.id)}
+            onReport={(input) => safety.report(message.id, input)}
           />
         ))}
       </ol>

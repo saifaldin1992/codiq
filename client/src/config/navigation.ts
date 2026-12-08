@@ -65,21 +65,6 @@ export type StorePermissionCode =
   | "team.manage"
   | "settings.manage";
 
-/** Mirrors PERMISSION_CODES in phase1-backend/src/auth/platform-permissions.ts (the server source of truth). */
-export type PlatformPermissionCode =
-  | "overview.view"
-  | "registrations.approve"
-  | "merchants.manage"
-  | "plans.manage"
-  | "finance.view"
-  | "finance.settle"
-  | "orders.oversee"
-  | "brand.manage"
-  | "audit.view"
-  // ق-249 (المرحلة 29)
-  | "services.manage"
-  | "availability.manage";
-
 export const ownerDashboardPath = "/platform/dashboard";
 export const ownerPrimaryEntry: NavEntry = {
   label: "الرئيسية",
@@ -107,6 +92,7 @@ export const ownerNavGroups: NavGroup[] = [
       // Marketplace M3: the market's front page, banners, collections, malls and category tree.
       { label: "محتوى السوق", path: "/platform/dashboard/market-content", status: "implemented" },
       { label: "دعم السوق", path: "/platform/dashboard/market-support", status: "implemented" },
+      { label: "رسائل التجّار", path: "/platform/dashboard/messages", status: "implemented" },
       {
         label: "الحملات وعروض الساعة",
         path: "/platform/dashboard/market-campaigns",
@@ -317,6 +303,7 @@ export const merchantNavGroups: NavGroup[] = [
         path: "/merchant/dashboard/orders/messages",
         status: "implemented",
       },
+      { label: "رسائل Codiq", path: "/merchant/dashboard/orders/codiq", status: "implemented" },
     ],
   },
   {

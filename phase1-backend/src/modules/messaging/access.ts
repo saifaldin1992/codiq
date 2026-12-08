@@ -21,6 +21,8 @@ export type BuyerParty = Exclude<Party, { side: "store" }>;
 export type Author =
   | { kind: "shopper" | "customer"; id: string }
   | { kind: "merchant" | "staff"; id: string }
+  /** ر-ب: Codiq support, writing into a conversation one of the two escalated to it. */
+  | { kind: "support"; id: string }
   | { kind: "assistant" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,6 +64,8 @@ export const CONVERSATION_SELECT = {
   assistantMisses: true,
   blockedBy: true,
   closedAt: true,
+  escalatedAt: true,
+  escalationResolvedAt: true,
   lastMessageAt: true,
   shopperLastAt: true,
   storeLastAt: true,
@@ -173,6 +177,10 @@ export function conversationView(party: Party, row: ConversationRow, lastReadAt?
     unread: isUnread(party, row, lastReadAt),
     closedAt: row.closedAt,
     rating: currentRating(row),
+    // Both sides see that Codiq support was called in, and whether it is done.
+    escalation: row.escalatedAt
+      ? { at: row.escalatedAt, resolvedAt: row.escalationResolvedAt }
+      : null,
     lastMessageAt: row.lastMessageAt,
     createdAt: row.createdAt,
   };

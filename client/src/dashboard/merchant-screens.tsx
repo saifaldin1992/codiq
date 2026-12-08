@@ -22,6 +22,7 @@ import { MarketProfilePanel } from "@/components/MarketProfilePanel";
 import { MarketCatalogPanel } from "@/components/MarketCatalogPanel";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
 import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
+import { MerchantCodiqMessages } from "@/components/MerchantCodiqMessages";
 import { MarketDealsPanel } from "@/components/MarketDealsPanel";
 import { MarketReelsPanel } from "@/components/MarketReelsPanel";
 import { ManualCustomerForm } from "@/components/ManualCustomerForm";
@@ -112,6 +113,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   )),
   "/merchant/dashboard/orders/messages": inStore(({ storeSlug }) => (
     <StoreMessagesWorkspace storeSlug={storeSlug ?? ""} />
+  )),
+  "/merchant/dashboard/orders/codiq": inStore(({ storeSlug }) => (
+    <MerchantCodiqMessages storeSlug={storeSlug ?? ""} />
   )),
   "/merchant/dashboard/products/reviews": inStore(({ storeSlug }) => (
     <ReviewModeration storeSlug={storeSlug ?? ""} />

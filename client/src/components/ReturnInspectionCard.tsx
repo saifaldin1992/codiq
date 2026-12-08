@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle, PackageCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { readError } from "@/lib/read-error";
 
 type PendingReturn = {
   id: string;
@@ -31,11 +32,6 @@ type PendingReturn = {
 };
 
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
-
-async function readError(response: Response): Promise<string> {
-  const body = await response.json().catch(() => null);
-  return body?.error?.message ?? `فشل الطلب (${response.status})`;
-}
 
 /** Arabic tamyiz for «قطعة» — the counted noun changes with its number. */
 function piecesPhrase(count: number) {

@@ -32,6 +32,7 @@ import { AuditTimeline } from "@/components/PlatformTeamManager";
 import { PlansManager } from "@/components/PlansManager";
 import { PlatformStoresDirectory } from "@/components/PlatformStoresDirectory";
 import { PlatformServicesPanel } from "@/components/PlatformServicesPanel";
+import { PlatformMessagesPanel } from "@/components/platform-messages/PlatformMessagesPanel";
 import { RegistrationCenter } from "@/components/RegistrationCenter";
 import { SubscriptionsManager } from "@/components/SubscriptionsManager";
 import { UpgradeRequestsPanel } from "@/components/UpgradeRequestsPanel";
@@ -42,6 +43,8 @@ import {
   visiblePlatformStaffEntries,
   type PlatformStaffNavEntry,
 } from "@/config/platform-staff-navigation";
+import { ROLE_LABELS } from "@/config/platform-permission-labels";
+import { readError } from "@/lib/read-error";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -50,17 +53,6 @@ type PlatformStaffSession = {
   permissions: string[];
   totpEnrolled: boolean;
 };
-
-const ROLE_LABELS = {
-  registrations_admin: "مشرف تسجيلات",
-  accountant: "محاسب",
-  supervisor: "مشرف عام",
-} as const;
-
-async function readError(response: Response): Promise<string> {
-  const body = await response.json().catch(() => null);
-  return body?.error?.message ?? `فشل الطلب (${response.status})`;
-}
 
 /**
  * ق-124: the second factor is MANDATORY for platform staff — a pre-enrolment
@@ -455,6 +447,10 @@ export default function PlatformStaffDashboard() {
     content = <AuditTimeline />;
   } else if (section === "services" && (can("services.manage") || can("availability.manage"))) {
     content = <PlatformServicesPanel />;
+  } else if (section === "messages" && can("merchants.message")) {
+    content = <PlatformMessagesPanel canModerate={can("messages.moderate")} />;
+  } else if (section === "moderation" && can("messages.moderate")) {
+    content = <PlatformMessagesPanel canMessage={can("merchants.message")} start="reports" />;
   } else if (section === "account/security") {
     content = <AccountSecurityPanel view="password" />;
   } else if (section === "account/sessions-devices") {

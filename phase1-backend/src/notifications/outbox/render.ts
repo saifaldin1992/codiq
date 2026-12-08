@@ -79,6 +79,13 @@ export function renderMessage(row: {
         "\n\nلا تريد هذا البريد عن هذه المحادثة؟ أوقفه من داخلها.",
     };
   }
+  if (row.eventType === "platform_message.unread")
+    return {
+      subject: `رسالة من فريق Codiq إلى ${storeName}`,
+      body:
+        `كتب إليك فريق Codiq في محادثة ${storeName} مع المنصّة، ولم تقرأ الرسالة بعد.` +
+        linkLine("اقرأها من هنا:", payload.path),
+    };
   if (row.eventType === "staff.invited") {
     const role = payload.roleCode === "store_manager" ? "مدير متجر" : "موظّف متجر";
     return {

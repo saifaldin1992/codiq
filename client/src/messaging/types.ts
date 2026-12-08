@@ -33,7 +33,7 @@ export type MessageCard = OrderCard | TicketCard | ArticlesCard | QuickRepliesCa
 
 export type Message = {
   id: string;
-  authorKind: "shopper" | "customer" | "merchant" | "staff" | "assistant";
+  authorKind: "shopper" | "customer" | "merchant" | "staff" | "assistant" | "support";
   mine: boolean;
   kind: "text" | "card" | "system";
   body: string;
@@ -56,6 +56,8 @@ export type Conversation = {
   muted?: boolean;
   /** In a buyer's thread only: «خلال ساعة» — measured from the store's own answers. */
   typicalReply?: string | null;
+  /** Raised to Codiq's support: when, and when support finished with it. */
+  escalation?: { at: string; resolvedAt: string | null } | null;
   orderId: string | null;
   unread: boolean;
   lastMessageAt: string;
@@ -80,6 +82,7 @@ export type InboxPayload = {
   nextCursor: string | null;
 };
 export type RatingInput = { score: number; resolved: boolean; comment?: string };
+export type ReportInput = { reason: "abuse" | "spam" | "fraud" | "other"; note?: string };
 
 /** What a thread screen can do — each side supplies its own URLs. */
 export type ThreadApi = {
@@ -89,6 +92,10 @@ export type ThreadApi = {
   block: (on: boolean) => Promise<{ conversation: Conversation }>;
   close: () => Promise<{ conversation: Conversation }>;
   mute: (muted: boolean) => Promise<{ muted: boolean }>;
+  /** Report the other side's message to Codiq's moderators. */
+  report: (messageId: string, input: ReportInput) => Promise<{ reported: boolean }>;
+  /** Raise the conversation to Codiq's support. */
+  escalate: (reason: string) => Promise<{ conversation: Conversation }>;
   /** The buyer's side only. */
   rate?: (input: RatingInput) => Promise<{ conversation: Conversation }>;
 };
@@ -102,6 +109,7 @@ export const AUTHOR_LABELS: Record<Message["authorKind"], string> = {
   merchant: "المتجر",
   staff: "موظّف المتجر",
   assistant: "المساعد الآليّ",
+  support: "دعم Codiq",
 };
 
 export const STATUS_LABELS: Record<Conversation["status"], string> = {

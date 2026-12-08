@@ -29,6 +29,10 @@ export const PLATFORM_PERMISSION_CODES = [
   "services.manage",
   // … and the operational hand: what is switched off, where, and why.
   "availability.manage",
+  // Messaging ر-ب: talking to stores and announcing to merchants …
+  "merchants.message",
+  // … and the moderator's desk: reports on messages, conversations escalated to support.
+  "messages.moderate",
 ] as const;
 
 type PlatformPermissionCode = (typeof PLATFORM_PERMISSION_CODES)[number];
@@ -55,6 +59,8 @@ export const PLATFORM_ROLE_MATRIX: Record<
     "registrations.approve",
     "merchants.manage",
     "orders.oversee",
+    "merchants.message",
+    "messages.moderate",
   ],
   accountant: ["overview.view", "finance.view", "finance.settle"],
   supervisor: PLATFORM_PERMISSION_CODES,

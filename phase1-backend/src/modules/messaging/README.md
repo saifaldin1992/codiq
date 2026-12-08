@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (33)
+## المسارات (56)
 
 - `GET /market/messages`
 - `POST /market/messages`
@@ -15,9 +15,13 @@
 - `POST /market/messages/:conversationId/block`
 - `DELETE /market/messages/:conversationId/block`
 - `POST /market/messages/:conversationId/close`
+- `POST /market/messages/:conversationId/escalate`
 - `DELETE /market/messages/:conversationId/messages/:messageId`
+- `POST /market/messages/:conversationId/messages/:messageId/report`
 - `PUT /market/messages/:conversationId/mute`
 - `POST /market/messages/:conversationId/rating`
+- `GET /merchant/broadcasts`
+- `POST /merchant/broadcasts/:broadcastId/read`
 - `GET /merchant/stores/:storeSlug/messages`
 - `POST /merchant/stores/:storeSlug/messages`
 - `GET /merchant/stores/:storeSlug/messages/:conversationId`
@@ -25,12 +29,29 @@
 - `POST /merchant/stores/:storeSlug/messages/:conversationId/block`
 - `DELETE /merchant/stores/:storeSlug/messages/:conversationId/block`
 - `POST /merchant/stores/:storeSlug/messages/:conversationId/close`
+- `POST /merchant/stores/:storeSlug/messages/:conversationId/escalate`
 - `DELETE /merchant/stores/:storeSlug/messages/:conversationId/messages/:messageId`
+- `POST /merchant/stores/:storeSlug/messages/:conversationId/messages/:messageId/report`
 - `PUT /merchant/stores/:storeSlug/messages/:conversationId/mute`
+- `GET /merchant/stores/:storeSlug/platform-thread`
+- `POST /merchant/stores/:storeSlug/platform-thread`
 - `GET /merchant/stores/:storeSlug/saved-replies`
 - `POST /merchant/stores/:storeSlug/saved-replies`
 - `PATCH /merchant/stores/:storeSlug/saved-replies/:replyId`
 - `DELETE /merchant/stores/:storeSlug/saved-replies/:replyId`
+- `GET /platform/messages/broadcasts`
+- `POST /platform/messages/broadcasts`
+- `GET /platform/messages/escalations`
+- `GET /platform/messages/escalations/:conversationId`
+- `POST /platform/messages/escalations/:conversationId`
+- `POST /platform/messages/escalations/:conversationId/resolve`
+- `GET /platform/messages/reports`
+- `POST /platform/messages/reports/:reportId/decision`
+- `GET /platform/messages/threads`
+- `POST /platform/messages/threads`
+- `GET /platform/messages/threads/:threadId`
+- `POST /platform/messages/threads/:threadId`
+- `POST /platform/messages/threads/:threadId/close`
 - `GET /store/:storeSlug/account/messages`
 - `POST /store/:storeSlug/account/messages`
 - `GET /store/:storeSlug/account/messages/:conversationId`
@@ -38,17 +59,19 @@
 - `POST /store/:storeSlug/account/messages/:conversationId/block`
 - `DELETE /store/:storeSlug/account/messages/:conversationId/block`
 - `POST /store/:storeSlug/account/messages/:conversationId/close`
+- `POST /store/:storeSlug/account/messages/:conversationId/escalate`
 - `DELETE /store/:storeSlug/account/messages/:conversationId/messages/:messageId`
+- `POST /store/:storeSlug/account/messages/:conversationId/messages/:messageId/report`
 - `PUT /store/:storeSlug/account/messages/:conversationId/mute`
 - `POST /store/:storeSlug/account/messages/:conversationId/rating`
 
-## الجداول (14)
+## الجداول (21)
 
-`conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchants`، `notification_outbox`، `shopper_addresses`، `shoppers`، `store_orders`، `store_saved_replies`، `stores`
+`conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchant_subscriptions`، `merchants`، `notification_outbox`، `plans`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `store_orders`، `store_saved_replies`، `stores`
 
 ## الاختبارات
 
-`pnpm messaging:desk`
+`pnpm messaging:desk`، `pnpm messaging:platform`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

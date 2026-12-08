@@ -18,7 +18,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
-import type { PlatformPermissionCode } from "@/config/navigation";
+import {
+  PERMISSION_LABELS,
+  ROLE_LABELS,
+  type PlatformPermissionCode,
+} from "@/config/platform-permission-labels";
 
 type Override = { permissionCode: string; effect: "allow" | "deny" };
 type StaffMember = {
@@ -45,25 +49,7 @@ type AuditEvent = {
   createdAt: string;
 };
 
-const PERMISSION_LABELS: Record<PlatformPermissionCode, string> = {
-  "overview.view": "عرض النظرة العامة",
-  "registrations.approve": "الموافقة على طلبات التسجيل",
-  "merchants.manage": "إدارة التجار والمتاجر",
-  "plans.manage": "إدارة الخطط والاشتراكات",
-  "finance.view": "عرض المالية",
-  "finance.settle": "تنفيذ التسويات",
-  "orders.oversee": "الإشراف على الطلبات",
-  "brand.manage": "إدارة هوية المنصة",
-  "audit.view": "عرض سجل التدقيق",
-  "services.manage": "إدارة الخدمات والقدرات",
-  "availability.manage": "تجاوزات الإتاحة",
-};
 const PERMISSION_CODES = Object.keys(PERMISSION_LABELS) as PlatformPermissionCode[];
-const ROLE_LABELS = {
-  registrations_admin: "مشرف تسجيلات",
-  accountant: "محاسب",
-  supervisor: "مشرف عام",
-} as const;
 const ACTOR_LABELS: Record<string, string> = {
   platform_owner: "مالك المنصة",
   platform_staff: "طاقم المنصة",

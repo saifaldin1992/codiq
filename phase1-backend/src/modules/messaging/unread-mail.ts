@@ -112,8 +112,52 @@ async function mail(row: Candidate) {
   });
 }
 
+/**
+ * ر-ب: the platform's word to a store, unread by its owner for half an hour — mailed once per
+ * message, at most once an hour, to the owner's address. The platform's own desk is not mailed:
+ * it is a team that works from the dashboard.
+ */
+async function mailPlatformThreads() {
+  const rows = await prisma.$queryRaw<
+    { id: string; store_id: string; store_name: string; email: string; platform_last_at: Date }[]
+  >`
+    SELECT t.id, t.store_id, s.name AS store_name, m.email, t.platform_last_at
+    FROM platform_threads t
+    JOIN stores s ON s.id = t.store_id
+    JOIN merchants m ON m.id = s.merchant_id
+    WHERE t.platform_last_at > t.store_read_at
+      AND t.platform_last_at < now() - interval '30 minutes'
+      AND (t.store_notified_at IS NULL OR
+           (t.store_notified_at < t.platform_last_at
+            AND t.store_notified_at < now() - interval '1 hour'))
+    ORDER BY t.platform_last_at
+    LIMIT ${PAGE}`;
+  let mailed = 0;
+  for (const row of rows) {
+    const stamp = row.platform_last_at.getTime();
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        UPDATE platform_threads SET store_notified_at = now() WHERE id = ${row.id}::uuid`;
+      await tx.notificationOutbox.create({
+        data: {
+          storeId: row.store_id,
+          eventType: "platform_message.unread",
+          recipientKind: "merchant",
+          channel: "email",
+          recipient: row.email,
+          dedupeKey: `platform_message_unread:${row.id}:${stamp}`,
+          payload: { storeName: row.store_name, path: "/merchant/dashboard/orders/codiq" },
+        },
+      });
+    });
+    mailed += 1;
+  }
+  return mailed;
+}
+
 export async function scanUnreadMessages() {
-  const result = { candidates: 0, mailed: 0, noAddress: 0, duplicates: 0 };
+  const result = { candidates: 0, mailed: 0, noAddress: 0, duplicates: 0, platform: 0 };
+  result.platform = await mailPlatformThreads();
   let after: string | null = null;
   for (;;) {
     const rows = await candidates(after);

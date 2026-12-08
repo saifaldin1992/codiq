@@ -51,6 +51,13 @@ export function threadCalls(route: ThreadRoute, call: Caller = jsonCall): Thread
     block: (on) => call(`${url}/block`, { method: on ? "POST" : "DELETE" }),
     close: () => call(`${url}/close`, { method: "POST" }),
     mute: (muted) => call(`${url}/mute`, { method: "PUT", body: JSON.stringify({ muted }) }),
+    report: (messageId, input) =>
+      call(`${url}/messages/${encodeURIComponent(messageId)}/report`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    escalate: (reason) =>
+      call(`${url}/escalate`, { method: "POST", body: JSON.stringify({ reason }) }),
     rate: (input) => call(`${url}/rating`, { method: "POST", body: JSON.stringify(input) }),
   };
 }

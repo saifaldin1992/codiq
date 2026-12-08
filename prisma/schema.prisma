@@ -32,25 +32,25 @@ model PlatformOwner {
 }
 
 model Merchant {
-  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email                      String                 @unique @db.Text
-  passwordHash               String                 @map("password_hash") @db.Text
-  businessName               String                 @map("business_name") @db.Text
+  id                         String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                      String                       @unique @db.Text
+  passwordHash               String                       @map("password_hash") @db.Text
+  businessName               String                       @map("business_name") @db.Text
   // P27-12 (ق-100): the partial unique index on phone_normalized lives ONLY in
   // migration 20260829090000 — Prisma cannot express a partial index, and putting
   // @unique here would generate a second FULL unique index and create drift.
   // Do not add it.
-  ownerName                  String?                @map("owner_name") @db.Text
-  phone                      String?                @db.Text
-  phoneNormalized            String?                @map("phone_normalized") @db.Text
-  isActive                   Boolean                @default(true) @map("is_active")
-  approvalStatus             String                 @default("approved") @map("approval_status") @db.Text
+  ownerName                  String?                      @map("owner_name") @db.Text
+  phone                      String?                      @db.Text
+  phoneNormalized            String?                      @map("phone_normalized") @db.Text
+  isActive                   Boolean                      @default(true) @map("is_active")
+  approvalStatus             String                       @default("approved") @map("approval_status") @db.Text
   /// ق-218: set while this account's password is one a platform actor chose for
   /// it; cleared when the merchant sets his own. Every merchant surface except
   /// «change my password» is refused while it is set.
-  passwordSetByProvisionerAt DateTime?              @map("password_set_by_provisioner_at") @db.Timestamptz(6)
-  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  passwordSetByProvisionerAt DateTime?                    @map("password_set_by_provisioner_at") @db.Timestamptz(6)
+  createdAt                  DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
   stores                     Store[]
   sessions                   MerchantSession[]
   subscriptions              MerchantSubscription[]
@@ -60,6 +60,7 @@ model Merchant {
   featureFlagRules           FeatureFlagRule[]
   maintenanceWindows         MaintenanceWindow[]
   settings                   MerchantSetting[]
+  broadcasts                 PlatformBroadcastRecipient[]
   placement                  MerchantPlacement?
 
   // 20-3: the two platform lists over this table paged (createdAt, id) desc and
@@ -314,6 +315,7 @@ model Store {
   conversations          Conversation[]
   conversationRatings    ConversationRating[]
   savedReplies           StoreSavedReply[]
+  platformThread         PlatformThread?
   platformCouponStores   PlatformCouponStore[]
   marketReels            MarketReel[]
   returnRequests         ReturnRequest[]
@@ -3204,32 +3206,38 @@ model MerchantPlacement {
 /// Messaging slice ر-أ (ق-262): a store and one shopper. The store's messages are its own:
 /// store_id is required, and the order it is about belongs to the same store (composite FK).
 model Conversation {
-  id              String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  kind            String                    @db.Text
-  storeId         String                    @map("store_id") @db.Uuid
+  id                   String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind                 String                    @db.Text
+  storeId              String                    @map("store_id") @db.Uuid
   /// The other party is a market shopper OR the store's own customer (CHECK conversations_one_buyer).
-  shopperId       String?                   @map("shopper_id") @db.Uuid
+  shopperId            String?                   @map("shopper_id") @db.Uuid
   /// The FK is (customer_id, store_id) → customers: never another store's customer.
-  customerId      String?                   @map("customer_id") @db.Uuid
+  customerId           String?                   @map("customer_id") @db.Uuid
   /// The FK is (order_id, store_id) → store_orders; deleting the order nulls order_id only.
-  orderId         String?                   @map("order_id") @db.Uuid
-  status          String                    @default("open") @db.Text
-  assistantActive Boolean                   @default(true) @map("assistant_active")
-  assistantMisses Int                       @default(0) @map("assistant_misses")
-  blockedBy       String?                   @map("blocked_by") @db.Text
-  blockedAt       DateTime?                 @map("blocked_at") @db.Timestamptz(6)
+  orderId              String?                   @map("order_id") @db.Uuid
+  status               String                    @default("open") @db.Text
+  assistantActive      Boolean                   @default(true) @map("assistant_active")
+  assistantMisses      Int                       @default(0) @map("assistant_misses")
+  blockedBy            String?                   @map("blocked_by") @db.Text
+  blockedAt            DateTime?                 @map("blocked_at") @db.Timestamptz(6)
   /// Set exactly when status = 'closed' (CHECK conversations_closed_pair).
-  closedAt        DateTime?                 @map("closed_at") @db.Timestamptz(6)
-  lastMessageAt   DateTime                  @default(now()) @map("last_message_at") @db.Timestamptz(6)
-  shopperLastAt   DateTime?                 @map("shopper_last_at") @db.Timestamptz(6)
-  storeLastAt     DateTime?                 @map("store_last_at") @db.Timestamptz(6)
-  createdAt       DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  store           Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  shopper         Shopper?                  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
-  customer        Customer?                 @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
-  participants    ConversationParticipant[]
-  messages        ConversationMessage[]
-  ratings         ConversationRating[]
+  closedAt             DateTime?                 @map("closed_at") @db.Timestamptz(6)
+  lastMessageAt        DateTime                  @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  shopperLastAt        DateTime?                 @map("shopper_last_at") @db.Timestamptz(6)
+  storeLastAt          DateTime?                 @map("store_last_at") @db.Timestamptz(6)
+  createdAt            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// ر-ب: either side handed it to Codiq support; only then may a moderator open it (audited).
+  escalatedAt          DateTime?                 @map("escalated_at") @db.Timestamptz(6)
+  escalatedBy          String?                   @map("escalated_by") @db.Text
+  escalationReason     String?                   @map("escalation_reason") @db.Text
+  escalationResolvedAt DateTime?                 @map("escalation_resolved_at") @db.Timestamptz(6)
+  reports              ConversationReport[]
+  store                Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  shopper              Shopper?                  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  customer             Customer?                 @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
+  participants         ConversationParticipant[]
+  messages             ConversationMessage[]
+  ratings              ConversationRating[]
 
   @@unique([id, storeId], map: "conversations_id_store_unique")
   @@index([storeId, lastMessageAt(sort: Desc), id(sort: Desc)], map: "conversations_store_inbox_idx")
@@ -3288,17 +3296,109 @@ model ConversationParticipant {
 }
 
 model ConversationMessage {
-  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversationId String       @map("conversation_id") @db.Uuid
-  authorKind     String       @map("author_kind") @db.Text
-  authorId       String?      @map("author_id") @db.Uuid
-  kind           String       @default("text") @db.Text
-  body           String       @db.Text
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String               @map("conversation_id") @db.Uuid
+  authorKind     String               @map("author_kind") @db.Text
+  authorId       String?              @map("author_id") @db.Uuid
+  kind           String               @default("text") @db.Text
+  body           String               @db.Text
   card           Json?
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz(6)
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt      DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  conversation   Conversation         @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  reports        ConversationReport[]
 
   @@index([conversationId, createdAt, id], map: "conversation_messages_thread_idx")
   @@map("conversation_messages")
+}
+
+/// ر-ب: a message in a store–customer conversation, reported by the other side to the platform's
+/// moderators. One report per message per reporter.
+model ConversationReport {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String              @map("conversation_id") @db.Uuid
+  storeId        String              @map("store_id") @db.Uuid
+  messageId      String              @map("message_id") @db.Uuid
+  reporterKind   String              @map("reporter_kind") @db.Text
+  reporterId     String              @map("reporter_id") @db.Uuid
+  reason         String              @db.Text
+  note           String?             @db.Text
+  status         String              @default("open") @db.Text
+  decidedKind    String?             @map("decided_kind") @db.Text
+  decidedId      String?             @map("decided_id") @db.Uuid
+  decidedAt      DateTime?           @map("decided_at") @db.Timestamptz(6)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation   Conversation        @relation(fields: [conversationId, storeId], references: [id, storeId], onDelete: Cascade)
+  message        ConversationMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, reporterKind, reporterId], map: "conversation_reports_once")
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "conversation_reports_queue_idx")
+  @@index([conversationId, storeId], map: "conversation_reports_conversation_idx")
+  @@map("conversation_reports")
+}
+
+/// ر-ب: the one conversation between a store and the platform (its owner on the store's side).
+model PlatformThread {
+  id              String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId         String                  @unique(map: "platform_threads_one_per_store") @map("store_id") @db.Uuid
+  status          String                  @default("waiting_platform") @db.Text
+  platformLastAt  DateTime?               @map("platform_last_at") @db.Timestamptz(6)
+  storeLastAt     DateTime?               @map("store_last_at") @db.Timestamptz(6)
+  platformReadAt  DateTime                @default(dbgenerated("'epoch'::timestamptz")) @map("platform_read_at") @db.Timestamptz(6)
+  storeReadAt     DateTime                @default(dbgenerated("'epoch'::timestamptz")) @map("store_read_at") @db.Timestamptz(6)
+  storeNotifiedAt DateTime?               @map("store_notified_at") @db.Timestamptz(6)
+  lastMessageAt   DateTime                @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  store           Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages        PlatformThreadMessage[]
+
+  @@unique([id, storeId], map: "platform_threads_id_store_unique")
+  @@index([status, lastMessageAt(sort: Desc), id(sort: Desc)], map: "platform_threads_desk_idx")
+  @@index([lastMessageAt(sort: Desc), id(sort: Desc)], map: "platform_threads_recent_idx")
+  @@map("platform_threads")
+}
+
+model PlatformThreadMessage {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId   String         @map("thread_id") @db.Uuid
+  storeId    String         @map("store_id") @db.Uuid
+  authorKind String         @map("author_kind") @db.Text
+  authorId   String         @map("author_id") @db.Uuid
+  body       String         @db.Text
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  thread     PlatformThread @relation(fields: [threadId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([threadId, createdAt(sort: Desc), id(sort: Desc)], map: "platform_thread_messages_thread_idx")
+  @@index([storeId], map: "platform_thread_messages_store_idx")
+  @@map("platform_thread_messages")
+}
+
+/// ر-ب: an announcement to every merchant or a segment. No replies; reads are counted.
+model PlatformBroadcast {
+  id                  String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title               String                       @db.Text
+  body                String                       @db.Text
+  audiencePlan        String?                      @map("audience_plan") @db.Text
+  audienceGovernorate String?                      @map("audience_governorate") @db.Text
+  recipients          Int
+  authorKind          String                       @map("author_kind") @db.Text
+  authorId            String                       @map("author_id") @db.Uuid
+  createdAt           DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  deliveries          PlatformBroadcastRecipient[]
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "platform_broadcasts_recent_idx")
+  @@map("platform_broadcasts")
+}
+
+model PlatformBroadcastRecipient {
+  broadcastId String            @map("broadcast_id") @db.Uuid
+  merchantId  String            @map("merchant_id") @db.Uuid
+  readAt      DateTime?         @map("read_at") @db.Timestamptz(6)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  broadcast   PlatformBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  merchant    Merchant          @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@id([broadcastId, merchantId])
+  @@index([merchantId, createdAt(sort: Desc), broadcastId(sort: Desc)], map: "platform_broadcast_recipients_merchant_idx")
+  @@map("platform_broadcast_recipients")
 }

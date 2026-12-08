@@ -506,6 +506,9 @@ jobs:
       - name: Integration — messaging service desk (closing and rating, usual wait, saved replies, storefront customers, unread mail)
         run: pnpm messaging:desk
 
+      - name: Integration — messaging Codiq desk (merchant threads, broadcasts, reports, escalation to support)
+        run: pnpm messaging:platform
+
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart
 

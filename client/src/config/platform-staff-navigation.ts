@@ -5,8 +5,8 @@
  * that module eagerly, so its runtime bytes ship in the landing's entry chunk
  * (ق-137 keeps that chunk frozen). This file is imported only by the lazy
  * platform-staff pages, so it rides their chunk and the entry stays unchanged.
- * The PlatformPermissionCode type stays in ./navigation beside its siblings —
- * types are erased and cost the entry nothing.
+ * The PlatformPermissionCode type lives in ./platform-permission-labels beside the names
+ * the team screen shows for it.
  */
 import {
   Activity,
@@ -15,17 +15,19 @@ import {
   ClipboardList,
   CreditCard,
   Layers3,
+  MessagesSquare,
   PackageSearch,
   Palette,
   Power,
   ScrollText,
   Settings2,
+  ShieldAlert,
   ShoppingBag,
   Store,
   UserRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { PlatformPermissionCode } from "@/config/navigation";
+import type { PlatformPermissionCode } from "@/config/platform-permission-labels";
 
 export type PlatformStaffNavEntry = {
   id: string;
@@ -86,6 +88,23 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
     icon: Boxes,
     segment: "stores",
     permission: "merchants.manage",
+    status: "implemented",
+  },
+  // Messaging ر-ب: one screen, two doors — the desk and notices, and the moderators' queue.
+  {
+    id: "messages",
+    label: "رسائل التجّار",
+    icon: MessagesSquare,
+    segment: "messages",
+    permission: "merchants.message",
+    status: "implemented",
+  },
+  {
+    id: "moderation",
+    label: "البلاغات والتصعيد",
+    icon: ShieldAlert,
+    segment: "moderation",
+    permission: "messages.moderate",
     status: "implemented",
   },
   {

@@ -99,6 +99,8 @@ export const ALLOWLIST: Record<string, string> = {
     "categorySubtreeHeight — same reason as categoryAncestorDepth: the trigger recursive CTE counts trashed descendants, and the two layers must agree or the service permits what the database then refuses.",
   "modules/messaging/thread.ts:deleteMessage":
     "deleteMessage (ق-262, spec §٤) — a conversation message is NOT one of the five models PG-2 governs and has no trash bin: «delete» hides the text from both sides and keeps the message's place and author for good (owner's decision ق-ر-٤). There is nothing to restore and nothing to purge, so there is no retention clock to lose; `messageView` blanks a hidden message's body and card on every read.",
+  "modules/messaging/moderation.ts:decideReport":
+    "decideReport (ق-264, spec §٦) — a moderator removing a reported message hides it exactly as its author's own delete does (deleteMessage above): the text goes from both sides, the place and the author stay, and there is no bin, no restore and no purge. The report row keeps the decision; the audit log keeps who made it.",
   "services/soft-delete/soft-delete.service.ts:keptForRecordsIds":
     "keptForRecordsIds(product_category) — asks which products still hold products.category_id, and the answer must be EVERY row, live or trashed, because that is exactly what Postgres' RESTRICT will refuse the purge on. Filtering to either half would predict a purge the database is going to refuse, which is the false countdown this prediction exists to remove.",
 };

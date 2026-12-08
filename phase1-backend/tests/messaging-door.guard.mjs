@@ -20,11 +20,21 @@ const NAMES = [
   "conversationMessage",
   "conversationParticipant",
   "conversationRating",
+  "conversationReport",
   "storeSavedReply",
+  "platformThread",
+  "platformThreadMessage",
+  "platformBroadcast",
+  "platformBroadcastRecipient",
   "conversation_messages",
   "conversation_participants",
   "conversation_ratings",
   "store_saved_replies",
+  "conversation_reports",
+  "platform_threads",
+  "platform_thread_messages",
+  "platform_broadcasts",
+  "platform_broadcast_recipients",
 ];
 /** `prisma.conversation.` / `tx.conversation.` — the table itself, not the word. */
 const conversationModel = /\.conversation\.(find|create|update|delete|upsert|count|aggregate|group)/;

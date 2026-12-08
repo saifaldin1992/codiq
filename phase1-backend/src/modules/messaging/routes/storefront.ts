@@ -12,6 +12,7 @@ import { parseOrThrow } from "../../../http/validate.js";
 import type { BuyerParty } from "../access.js";
 import { closeConversation, rateConversation, setMuted } from "../desk.js";
 import { inbox, thread } from "../inbox.js";
+import { escalate, reportMessage } from "../moderation.js";
 import { customerOpen } from "../open.js";
 import { buyerSend, deleteMessage, setBlock } from "../thread.js";
 import {
@@ -21,6 +22,8 @@ import {
   ratingSchema,
   shopperSendSchema,
   threadQuerySchema,
+  escalateSchema,
+  reportSchema,
 } from "../schema.js";
 
 async function customerParty(request: Request): Promise<BuyerParty> {
@@ -128,8 +131,32 @@ function registerDesk(app: Express) {
   );
 }
 
+/** ر-ب: report the other side's message, or hand the conversation to Codiq support. */
+function registerSafety(app: Express) {
+  app.post(
+    "/store/:storeSlug/account/messages/:conversationId/messages/:messageId/report",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const party = await customerParty(request);
+      const { conversationId, messageId } = request.params;
+      const input = parseOrThrow(reportSchema, request.body ?? {});
+      response.status(201).json(await reportMessage(party, conversationId, messageId, input));
+    })
+  );
+  app.post(
+    "/store/:storeSlug/account/messages/:conversationId/escalate",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const party = await customerParty(request);
+      const { reason } = parseOrThrow(escalateSchema, request.body ?? {});
+      response.status(200).json(await escalate(party, request.params.conversationId, reason));
+    })
+  );
+}
+
 export function registerStorefrontMessageRoutes(app: Express) {
   registerReading(app);
   registerWriting(app);
   registerDesk(app);
+  registerSafety(app);
 }

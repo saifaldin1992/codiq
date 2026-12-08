@@ -222,6 +222,11 @@ try {
       // (storeless rows, like the two account types above). Drained AFTER order mail, before marketing.
       "maintenance.scheduled": "operational",
       "maintenance.ended": "operational",
+      // ق-263 / ق-264: «you have an unread message» — no body in it, one per message at most. Operational:
+      // it is about a conversation the recipient is already in, and a marketing unsubscribe must not
+      // hide a store's answer, or Codiq's, from him.
+      "message.unread": "operational",
+      "platform_message.unread": "operational",
       // Review batch 4 (owner decision): told it was scheduled, told when it is cancelled.
       "maintenance.cancelled": "operational",
       // A store's invitation to an existing employee (ق-228's residual, closed).

@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 296,
+  "longLines": 295,
   "oversizeFiles": 99,
   "longFunctions": 431
  },
@@ -718,7 +718,7 @@
   },
   "client/src/components/AccountSecurityPanel.tsx": {
    "longLines": 0,
-   "oversize": 65,
+   "oversize": 62,
    "longFunctions": 2
   },
   "client/src/components/ActivityLog.tsx": {
@@ -993,7 +993,7 @@
   },
   "client/src/components/PlatformTeamManager.tsx": {
    "longLines": 1,
-   "oversize": 363,
+   "oversize": 349,
    "longFunctions": 4
   },
   "client/src/components/PosDevicesPanel.tsx": {
@@ -1023,7 +1023,7 @@
   },
   "client/src/components/ReturnInspectionCard.tsx": {
    "longLines": 0,
-   "oversize": 11,
+   "oversize": 8,
    "longFunctions": 2
   },
   "client/src/components/ReturnInspectionHistory.tsx": {
@@ -1232,8 +1232,8 @@
    "longFunctions": 1
   },
   "client/src/config/navigation.ts": {
-   "longLines": 5,
-   "oversize": 412,
+   "longLines": 4,
+   "oversize": 400,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {
@@ -1473,7 +1473,7 @@
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 222,
+   "oversize": 161,
    "longFunctions": 2
   },
   "client/src/pages/PasswordResetConsume.tsx": {
@@ -1488,7 +1488,7 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 276,
+   "oversize": 274,
    "longFunctions": 3
   },
   "client/src/pages/StaffDashboard.tsx": {

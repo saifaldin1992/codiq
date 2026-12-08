@@ -11,7 +11,11 @@ import { DELIVERY_STAGES, labelOf } from "../market-orders/reasons.js";
 import { ticketEligibility } from "../market-support/tickets.service.js";
 import { helpCenter } from "../market-help/help.service.js";
 
-export type Draft = { kind: "text" | "card"; body: string; card?: Record<string, unknown> };
+export type Draft = {
+  kind: "text" | "card" | "system";
+  body: string;
+  card?: Record<string, unknown>;
+};
 
 const CODE_VISIBLE = new Set(["processing", "preparation", "out_for_delivery"]);
 const ACTIVE = ["new", "processing", "preparation", "out_for_delivery"];

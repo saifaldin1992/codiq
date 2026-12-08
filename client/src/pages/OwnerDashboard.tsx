@@ -31,38 +31,16 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
-import {
-  OwnerEmailCard,
-  OwnerTotpCard,
-  PlatformContactCard,
-} from "@/components/OwnerAccountPanels";
+import { OwnerEmailCard, OwnerTotpCard } from "@/components/OwnerAccountPanels";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
 import { ManualMerchantForm } from "@/components/ManualMerchantForm";
 import { OrderWorkspace } from "@/components/OrderWorkspace";
-import { FinanceCenter } from "@/components/FinanceCenter";
 import { MerchantsDirectory } from "@/components/MerchantsDirectory";
 import { OwnerHome } from "@/components/OwnerHome";
-import { PlansManager } from "@/components/PlansManager";
 import { PlatformSettingsPanel } from "@/components/PlatformSettingsPanel";
-import { PlatformServicesPanel } from "@/components/PlatformServicesPanel";
-import { PlatformModulesPanel } from "@/components/PlatformModulesPanel";
-import { PlatformMarketPanel } from "@/components/PlatformMarketPanel";
-import { PlatformMarketContentPanel } from "@/components/PlatformMarketContentPanel";
-import { PlatformLegalPanel } from "@/components/PlatformLegalPanel";
 import { OWNER_WIRED_PAGES } from "./owner-wired-pages";
-import { PlatformMarketSupportPanel } from "@/components/PlatformMarketSupportPanel";
-import { PlatformMarketCampaignsPanel } from "@/components/PlatformMarketCampaignsPanel";
-import { PlatformMarketCouponsPanel } from "@/components/PlatformMarketCouponsPanel";
-import { PlatformMarketWheelPanel } from "@/components/PlatformMarketWheelPanel";
-import { PlatformMarketReelsPanel } from "@/components/PlatformMarketReelsPanel";
-import { PlatformMarketImageIndexPanel } from "@/components/PlatformMarketImageIndexPanel";
-import { PlatformMarketPaymentsPanel } from "@/components/PlatformMarketPaymentsPanel";
-import { PlatformStoresDirectory } from "@/components/PlatformStoresDirectory";
-import { PlatformTeamManager } from "@/components/PlatformTeamManager";
-import { RegistrationCenter } from "@/components/RegistrationCenter";
-import { SubscriptionsManager } from "@/components/SubscriptionsManager";
-import { UpgradeRequestsPanel } from "@/components/UpgradeRequestsPanel";
+import { OWNER_SCREENS } from "./owner-screens";
 // Phase 14: the sidebar consumes the central navigation source only — no local nav tree.
 import {
   comingSoonLabel,
@@ -331,6 +309,7 @@ export default function OwnerDashboard() {
           }
       : null;
   const wiredPage = location === dashboardPath || OWNER_WIRED_PAGES.has(location);
+  const SimpleScreen = OWNER_SCREENS[location];
 
   if (gate === "checking") {
     return (
@@ -441,48 +420,12 @@ export default function OwnerDashboard() {
             />
           ) : location === dashboardPath ? (
             <OwnerHome navigate={navigate} />
+          ) : SimpleScreen ? (
+            <SimpleScreen />
           ) : location === "/platform/dashboard/merchants" ? (
             <MerchantsDirectory navigate={navigate} />
-          ) : location === "/platform/dashboard/stores" ? (
-            <PlatformStoresDirectory />
           ) : location === "/platform/dashboard/platform-settings" ? (
             <PlatformSettingsPanel navigate={navigate} />
-          ) : location === "/platform/dashboard/services" ? (
-            <PlatformServicesPanel />
-          ) : location === "/platform/dashboard/modules" ? (
-            <PlatformModulesPanel />
-          ) : location === "/platform/dashboard/market" ? (
-            <PlatformMarketPanel />
-          ) : location === "/platform/dashboard/market-content" ? (
-            <PlatformMarketContentPanel />
-          ) : location === "/platform/dashboard/legal" ? (
-            <PlatformLegalPanel />
-          ) : location === "/platform/dashboard/market-support" ? (
-            <PlatformMarketSupportPanel />
-          ) : location === "/platform/dashboard/market-campaigns" ? (
-            <PlatformMarketCampaignsPanel />
-          ) : location === "/platform/dashboard/market-coupons" ? (
-            <PlatformMarketCouponsPanel />
-          ) : location === "/platform/dashboard/market-wheel" ? (
-            <PlatformMarketWheelPanel />
-          ) : location === "/platform/dashboard/market-reels" ? (
-            <PlatformMarketReelsPanel />
-          ) : location === "/platform/dashboard/market-image-index" ? (
-            <PlatformMarketImageIndexPanel />
-          ) : location === "/platform/dashboard/market-payments" ? (
-            <PlatformMarketPaymentsPanel />
-          ) : location === "/platform/dashboard/platform-staff" ? (
-            <PlatformTeamManager />
-          ) : location === "/platform/dashboard/plans" ? (
-            <PlansManager />
-          ) : location === "/platform/dashboard/subscriptions" ? (
-            <SubscriptionsManager />
-          ) : location === "/platform/dashboard/upgrade-requests" ? (
-            <UpgradeRequestsPanel />
-          ) : location === "/platform/dashboard/commissions" ||
-            location === "/platform/dashboard/settlements" ||
-            location === "/platform/dashboard/financial-reports" ? (
-            <FinanceCenter />
           ) : location === "/platform/dashboard/account/security" ? (
             /* PC-1, then PS-2: «الأمان» is the acts a man performs on his own
                identity, in one place. The password card is the 19-أ component,
@@ -499,12 +442,8 @@ export default function OwnerDashboard() {
               <OwnerEmailCard />
               <AccountSecurityPanel view="password" />
             </div>
-          ) : location === "/platform/dashboard/account/contact" ? (
-            <PlatformContactCard />
           ) : location === "/platform/dashboard/account/sessions-devices" ? (
             <AccountSecurityPanel view="sessions" />
-          ) : location === "/platform/dashboard/merchants/registration-requests" ? (
-            <RegistrationCenter />
           ) : isManualMerchantPage ? (
             <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
               <p className="mb-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">

@@ -132,3 +132,14 @@ export async function dbForStoreWrite(storeId: string): Promise<PrismaClient> {
 export function dbForMarket(): PrismaClient {
   return prisma;
 }
+
+/**
+ * The client for the PLATFORM's own desks that span stores (messaging ر-ب): its conversations
+ * with stores, the moderation queue of reported messages and escalated conversations. Today every
+ * store is in the shared cell, so this is it. Moving a store to a dedicated cell (ADR-007 §6) must
+ * also answer where these rows go — every such read is a call to this function, so the work is
+ * findable. Never for one store's data: that is `dbForStore`.
+ */
+export function dbForPlatformDesk(): PrismaClient {
+  return prisma;
+}

@@ -6,6 +6,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { readError } from "@/lib/read-error";
+
+// PosDevicesPanel reads its errors through this module, as it did before the helper was shared.
+export { readError };
 
 const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 export const count = new Intl.NumberFormat("ar-IQ");
@@ -14,11 +18,6 @@ export function formatWhen(value: string | null): string {
   if (!value) return "—";
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf()) ? "—" : when.format(parsed);
-}
-
-export async function readError(response: Response): Promise<string> {
-  const body = await response.json().catch(() => null);
-  return body?.error?.message ?? `فشل الطلب (${response.status})`;
 }
 
 /**

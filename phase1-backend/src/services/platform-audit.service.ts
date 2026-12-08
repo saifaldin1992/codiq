@@ -56,6 +56,9 @@ const PLATFORM_AUDIT_ENTITY_TYPES = [
   "platform_coupon",
   // The platform's legal pages (terms, privacy, merchant terms).
   "legal_document",
+  // Messaging ر-ب: a moderator's hand on a store–customer conversation, and announcements.
+  "conversation",
+  "platform_broadcast",
 ] as const;
 type PlatformAuditEntityType = (typeof PLATFORM_AUDIT_ENTITY_TYPES)[number];
 
@@ -108,6 +111,13 @@ const PLATFORM_AUDIT_ACTIONS = [
   "platform_coupon_updated",
   "platform_coupon_stores_changed",
   "legal_document_published",
+  // Messaging ر-ب. `conversation_opened` is the one READ on this list: a moderator opening a
+  // conversation he is not a party to is the exception spec §٢-١ says must be written down.
+  "conversation_opened",
+  "conversation_support_replied",
+  "conversation_escalation_resolved",
+  "message_report_decided",
+  "broadcast_sent",
 ] as const;
 type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];
 
