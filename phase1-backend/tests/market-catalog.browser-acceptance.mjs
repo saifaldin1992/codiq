@@ -179,6 +179,20 @@ try {
   const price = await shopper.getByTestId("market-product-price").innerText();
   assert.match(price, /١٬٥٠٠٬٠٠٠|1,500,000/);
   assert.match(price, /١٬٨٠٠٬٠٠٠|1,800,000/);
+  // The buy box sits in the page like any section; while it is off screen a slim
+  // one-row bar carries the price and the button (the usual store-theme pattern).
+  // It once stuck over the content at full height, hiding the name and the price.
+  const bar = shopper.getByTestId("market-product-mini-bar");
+  await bar.waitFor();
+  assert.ok((await bar.boundingBox()).height <= 72, "the floating bar is one row");
+  assert.match(await bar.innerText(), /أضف إلى السلة/);
+  await shopper.getByTestId("market-product-buy-box").scrollIntoViewIfNeeded();
+  await bar.waitFor({ state: "hidden" });
+  const pinned = await shopper
+    .getByTestId("market-product-buy-box")
+    .evaluate((box) => getComputedStyle(box).position);
+  assert.equal(pinned, "static", "the buy box scrolls with the page, it is not pinned over it");
+  await shopper.evaluate(() => window.scrollTo(0, 0));
   assert.match(await shopper.getByTestId("market-product-page").innerText(), /مضمون/);
   assert.match(await shopper.getByTestId("market-product-specs").innerText(), /256GB/);
   assert.match(await shopper.getByTestId("market-product-addons").innerText(), /تغليف هدية/);

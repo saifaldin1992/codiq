@@ -13,16 +13,11 @@ import {
   BadgeCheck,
   CalendarClock,
   ChevronLeft,
-  CircleAlert,
-  CircleCheck,
   Flame,
   LoaderCircle,
-  Minus,
   Package,
-  Plus,
   Share2,
   ShieldCheck,
-  ShoppingBag,
   Star,
   Store,
   X,
@@ -43,6 +38,7 @@ import { useShopper } from "../market-shopper";
 import { cartWrite } from "../market-cart";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
+import { ProductBuyBox } from "../components/ProductBuyBox";
 
 const day = (value: string | null) =>
   value
@@ -411,97 +407,18 @@ export function MarketProductPage() {
         </section>
       ) : null}
 
-      <div
-        className="sticky bottom-20 z-10 space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-3 shadow-lg"
-        data-testid="market-product-buy-box"
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full border border-[var(--codiq-border)] px-1">
-            <button
-              type="button"
-              aria-label="زيادة"
-              disabled={quantity >= maxQuantity}
-              onClick={() => setQuantity(quantity + 1)}
-              className="p-2 disabled:opacity-30"
-              data-testid="market-product-plus"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-            <span
-              className="min-w-6 text-center text-sm font-black"
-              data-testid="market-product-quantity"
-            >
-              {quantity.toLocaleString("ar-IQ")}
-            </span>
-            <button
-              type="button"
-              aria-label="إنقاص"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity(quantity - 1)}
-              className="p-2 disabled:opacity-30"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => void addToCart()}
-            disabled={!product.isAvailable || adding}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-black text-[var(--codiq-surface)] disabled:bg-[var(--codiq-neutral-soft)] disabled:text-[var(--codiq-text-muted)]"
-            data-testid="market-product-add"
-          >
-            {adding ? (
-              <LoaderCircle className="h-4 w-4 animate-spin" />
-            ) : (
-              <ShoppingBag className="h-4 w-4" />
-            )}{" "}
-            {product.isAvailable
-              ? `${product.isPreorder ? "احجز" : "أضف إلى السلة"} · ${iqd((price + addonsTotal) * quantity)}`
-              : "غير متوفّر حالياً"}
-          </button>
-        </div>
-        {added ? (
-          <p
-            className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--codiq-success)]"
-            data-testid="market-product-added"
-          >
-            <span className="flex items-center gap-1">
-              <CircleCheck className="h-4 w-4" /> {added}
-            </span>
-            <Link href="/cart" className="font-bold text-[var(--codiq-accent)]">
-              افتح السلة
-            </Link>
-          </p>
-        ) : null}
-        {addFailure ? (
-          <p
-            className="flex items-center gap-1 text-xs font-semibold text-[var(--codiq-danger)]"
-            data-testid="market-product-add-error"
-          >
-            <CircleAlert className="h-4 w-4" /> {addFailure}
-          </p>
-        ) : null}
-        {!shopper && product.isAvailable ? (
-          <p className="text-center text-[11px] text-[var(--codiq-text-muted)]">
-            ستُطلب منك رقم هاتفك لحفظ السلة.
-          </p>
-        ) : null}
-        {product.maxPerOrder ? (
-          <p
-            className="text-center text-[11px] text-[var(--codiq-text-muted)]"
-            data-testid="market-product-limit"
-          >
-            الحدّ الأقصى {product.maxPerOrder.toLocaleString("ar-IQ")} لكل طلب
-          </p>
-        ) : null}
-        <a
-          href={product.storefrontPath}
-          className="block text-center text-[11px] font-semibold text-[var(--codiq-text-muted)] underline"
-          data-testid="market-product-buy"
-        >
-          أو تسوّق من صفحة المتجر
-        </a>
-      </div>
+      <ProductBuyBox
+        product={product}
+        unitPrice={price + addonsTotal}
+        quantity={quantity}
+        maxQuantity={maxQuantity}
+        onQuantity={setQuantity}
+        onAdd={() => void addToCart()}
+        adding={adding}
+        added={added}
+        addFailure={addFailure}
+        signedIn={Boolean(shopper)}
+      />
 
       <DeliveryToMe storeSlug={product.store.slug} />
 
@@ -569,6 +486,7 @@ export function MarketProductPage() {
         title={`المزيد من ${product.store.name}`}
         url={storeUrl}
       />
+      <div aria-hidden className="h-16" />
 
       {zoom ? (
         <ModalOverlay
