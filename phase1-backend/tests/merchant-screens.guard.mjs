@@ -47,6 +47,20 @@ assert.deepEqual(
   [],
   `implemented menu entries with no screen — add them to client/src/dashboard/merchant-screens.tsx:\n  ${unresolved.join("\n  ")}`
 );
+// A screen under /orders/ that the dashboard does not name as one is read as an ORDER ID: the
+// merchant opens «رسائل Codiq» and is told «أحد المعرّفات في الطلب غير صالح» (ر-ب shipped so).
+const named = /export const ORDER_SCREENS = new Set\(\[([^\]]*)\]\)/.exec(screens);
+assert.ok(named, "merchant-screens.tsx names the order sub-screens in ORDER_SCREENS");
+const orderScreenSegments = new Set([...named[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+const swallowed = [...screenPaths]
+  .filter((path) => path.startsWith("/merchant/dashboard/orders/"))
+  .map((path) => path.slice("/merchant/dashboard/orders/".length))
+  .filter((segment) => !orderScreenSegments.has(segment));
+assert.deepEqual(
+  swallowed,
+  [],
+  `screens under /orders/ that the order workspace would read as an order id — add them to ORDER_SCREENS in merchant-screens.tsx:\n  ${swallowed.join("\n  ")}`
+);
 assert.ok(
   implemented.length > 20 && screenPaths.size > 20,
   "the detector found the menu and the screen table"

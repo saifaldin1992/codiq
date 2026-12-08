@@ -11,6 +11,7 @@ export const OWNER_WIRED_PAGES: ReadonlySet<string> = new Set([
   "/platform/dashboard/platform-settings",
   "/platform/dashboard/upgrade-requests",
   "/platform/dashboard/platform-staff",
+  "/platform/dashboard/team-messages",
   "/platform/dashboard/services",
   "/platform/dashboard/modules",
   "/platform/dashboard/market",

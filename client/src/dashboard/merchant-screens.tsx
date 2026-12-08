@@ -23,6 +23,7 @@ import { MarketCatalogPanel } from "@/components/MarketCatalogPanel";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
 import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
 import { MerchantCodiqMessages } from "@/components/MerchantCodiqMessages";
+import { TeamMessages } from "@/components/TeamMessages";
 import { MarketDealsPanel } from "@/components/MarketDealsPanel";
 import { MarketReelsPanel } from "@/components/MarketReelsPanel";
 import { ManualCustomerForm } from "@/components/ManualCustomerForm";
@@ -65,6 +66,18 @@ const inStore =
         اختر متجراً من «متاجري» لفتح هذه الشاشة؛ فهي تقرأ بيانات متجر واحد.
       </p>
     );
+
+/** The screens under /orders/ — any other segment there is an order id (screens:guard). */
+export const ORDER_SCREENS = new Set([
+  "delivery",
+  "settlements",
+  "reports",
+  "returns",
+  "support-tickets",
+  "messages",
+  "codiq",
+  "team",
+]);
 
 const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/storefront": ({ storeSlug }) => (
@@ -116,6 +129,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   )),
   "/merchant/dashboard/orders/codiq": inStore(({ storeSlug }) => (
     <MerchantCodiqMessages storeSlug={storeSlug ?? ""} />
+  )),
+  "/merchant/dashboard/orders/team": inStore(({ storeSlug }) => (
+    <TeamMessages team="store" storeSlug={storeSlug ?? ""} />
   )),
   "/merchant/dashboard/products/reviews": inStore(({ storeSlug }) => (
     <ReviewModeration storeSlug={storeSlug ?? ""} />

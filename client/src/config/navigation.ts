@@ -11,21 +11,15 @@
  * "implemented" or `{ phase }` rendered as a «قريباً — المرحلة X» badge (B-13).
  */
 import {
-  Boxes,
   CircleUserRound,
   ClipboardList,
   CreditCard,
   Layers3,
   Megaphone,
-  MessagesSquare,
-  MonitorSmartphone,
   PackageSearch,
-  ScrollText,
   Settings2,
-  ShieldCheck,
   ShoppingBag,
   Store,
-  Trash2,
   UserRound,
   UsersRound,
 } from "lucide-react";
@@ -182,6 +176,7 @@ export const ownerNavGroups: NavGroup[] = [
       // The platform's modules and the domain events each one listens to (modules/registry.ts).
       { label: "الوحدات", path: "/platform/dashboard/modules", status: "implemented" },
       { label: "طاقم المنصة", path: "/platform/dashboard/platform-staff", status: "implemented" },
+      { label: "رسائل الفريق", path: "/platform/dashboard/team-messages", status: "implemented" },
       {
         label: "النطاقات والروابط",
         path: "/platform/dashboard/domains-links",
@@ -304,6 +299,7 @@ export const merchantNavGroups: NavGroup[] = [
         status: "implemented",
       },
       { label: "رسائل Codiq", path: "/merchant/dashboard/orders/codiq", status: "implemented" },
+      { label: "رسائل الفريق", path: "/merchant/dashboard/orders/team", status: "implemented" },
     ],
   },
   {
@@ -564,151 +560,6 @@ export const merchantRoadmapEntry: NavEntry = {
 /** «قريباً — المرحلة X» text for a scheduled entry; null when implemented. */
 export function comingSoonLabel(status: NavEntryStatus): string | null {
   return status === "implemented" ? null : `قريباً — المرحلة ${status.phase}`;
-}
-
-export type StaffNavEntry = {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  /** Appended to /staff/stores/:storeSlug/dashboard — empty string is the home entry. */
-  segment: string;
-  /** Server permission required to show the entry; null means always visible. */
-  permission: StorePermissionCode | null;
-  status: "implemented" | "placeholder";
-  /**
-   * ق-132: the till lives OUTSIDE the staff dashboard shell
-   * (/merchant/stores/:slug/till — a full-screen counter surface), so the one
-   * entry that points there carries its own path builder instead of a segment.
-   */
-  path?: (storeSlug: string) => string;
-};
-
-const staffNavEntries: StaffNavEntry[] = [
-  {
-    id: "home",
-    label: "الرئيسية",
-    icon: CircleUserRound,
-    segment: "",
-    permission: null,
-    status: "implemented",
-  },
-  {
-    id: "orders",
-    label: "الطلبات",
-    icon: ClipboardList,
-    segment: "orders",
-    permission: "orders.view",
-    status: "implemented",
-  },
-  {
-    id: "till",
-    label: "الكاشير",
-    icon: Store,
-    segment: "",
-    permission: "pos.sell",
-    status: "implemented",
-    path: (storeSlug) => `/merchant/stores/${encodeURIComponent(storeSlug)}/till`,
-  },
-  {
-    id: "products",
-    label: "المنتجات",
-    icon: PackageSearch,
-    segment: "products",
-    permission: "catalog.products.view",
-    status: "implemented",
-  },
-  {
-    id: "inventory",
-    label: "المخزون",
-    icon: Boxes,
-    segment: "inventory",
-    permission: "inventory.update",
-    status: "implemented",
-  },
-  {
-    id: "customers",
-    label: "العملاء",
-    icon: UsersRound,
-    segment: "customers",
-    permission: "customers.view",
-    status: "implemented",
-  },
-  {
-    id: "messages",
-    label: "رسائل الزبائن",
-    icon: MessagesSquare,
-    segment: "messages",
-    permission: "messages.reply",
-    status: "implemented",
-  },
-  // ق-178 (D-84): store_manager held these two codes with no entry behind either.
-  {
-    id: "trash",
-    label: "سلة المحذوفات",
-    icon: Trash2,
-    segment: "trash",
-    permission: "catalog.trash.view",
-    status: "implemented",
-  },
-  {
-    id: "activity",
-    label: "سجل النشاط",
-    icon: ScrollText,
-    segment: "activity",
-    permission: "catalog.audit.view",
-    status: "implemented",
-  },
-  {
-    id: "team",
-    label: "فريق المتجر",
-    icon: UsersRound,
-    segment: "team",
-    permission: "team.manage",
-    status: "implemented",
-  },
-  {
-    id: "settings",
-    label: "الإشعارات والإعدادات",
-    icon: Settings2,
-    segment: "settings",
-    permission: "settings.manage",
-    status: "implemented",
-  },
-  // Audit 14-ب: the employee's own password and sessions, like every other shell.
-  {
-    id: "security",
-    label: "الأمان",
-    icon: ShieldCheck,
-    segment: "security",
-    permission: null,
-    status: "implemented",
-  },
-  {
-    id: "sessions",
-    label: "الجلسات والأجهزة",
-    icon: MonitorSmartphone,
-    segment: "sessions",
-    permission: null,
-    status: "implemented",
-  },
-];
-
-export function staffDashboardBase(storeSlug: string): string {
-  return `/staff/stores/${encodeURIComponent(storeSlug)}/dashboard`;
-}
-
-export function staffEntryPath(storeSlug: string, entry: StaffNavEntry): string {
-  if (entry.path) return entry.path(storeSlug);
-  return entry.segment
-    ? `${staffDashboardBase(storeSlug)}/${entry.segment}`
-    : staffDashboardBase(storeSlug);
-}
-
-/** Presentation-only filter: the server already refuses unauthorized requests with 403. */
-export function visibleStaffEntries(permissions: readonly string[]): StaffNavEntry[] {
-  return staffNavEntries.filter(
-    (entry) => entry.permission === null || permissions.includes(entry.permission)
-  );
 }
 
 // المرحلة 19-ب: the platform-staff nav DATA lives in ./platform-staff-navigation. Home.tsx

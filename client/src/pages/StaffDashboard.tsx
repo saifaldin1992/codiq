@@ -17,21 +17,16 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
-import { CustomersDirectory } from "@/components/CustomersDirectory";
-import { NotificationCenter } from "@/components/NotificationCenter";
 import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
-import { ProductCatalogManager } from "@/components/ProductCatalogManager";
-import { PERMISSION_LABELS, StoreTeamManager } from "@/components/StoreTeamManager";
-import { TrashBin } from "@/components/TrashBin";
-import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
-import { ActivityLog } from "@/components/ActivityLog";
+import { PERMISSION_LABELS } from "@/components/StoreTeamManager";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
+import { STORE_STAFF_SCREENS } from "./store-staff-screens";
 import {
   staffDashboardBase,
   staffEntryPath,
   visibleStaffEntries,
   type StaffNavEntry,
-} from "@/config/navigation";
+} from "@/config/staff-navigation";
 
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -229,6 +224,8 @@ export default function StaffDashboard() {
     navigate("/staff/login");
   }
 
+  const screen = STORE_STAFF_SCREENS[section];
+  const allowed = (code: string) => session.permissions.includes(code);
   let content: React.ReactNode;
   if (section === "security") {
     content = (
@@ -256,24 +253,8 @@ export default function StaffDashboard() {
         navigate={navigate}
       />
     );
-  } else if (section === "products" && session.permissions.includes("catalog.products.view")) {
-    content = <ProductCatalogManager storeSlug={storeSlug} mode="list" />;
-  } else if (section === "inventory" && session.permissions.includes("inventory.update")) {
-    content = <ProductCatalogManager storeSlug={storeSlug} mode="inventory" />;
-  } else if (section === "customers" && session.permissions.includes("customers.view")) {
-    // Menus pass A: the merchant's directory; the server enforces customers.view either way.
-    content = <CustomersDirectory storeSlug={storeSlug} />;
-  } else if (section === "messages" && session.permissions.includes("messages.reply")) {
-    content = <StoreMessagesWorkspace storeSlug={storeSlug} />;
-  } else if (section === "trash" && session.permissions.includes("catalog.trash.view")) {
-    // ق-178: the merchant's bin; restore stays gated on catalog.trash.restore, server-side too.
-    content = <TrashBin storeSlug={storeSlug} permissions={session.permissions} />;
-  } else if (section === "activity" && session.permissions.includes("catalog.audit.view")) {
-    content = <ActivityLog storeSlug={storeSlug} />;
-  } else if (section === "team" && session.permissions.includes("team.manage")) {
-    content = <StoreTeamManager storeSlug={storeSlug} />;
-  } else if (section === "settings" && session.permissions.includes("settings.manage")) {
-    content = <NotificationCenter storeSlug={storeSlug} />;
+  } else if (screen && (screen.permission === null || allowed(screen.permission))) {
+    content = screen.render(storeSlug, session.permissions);
   } else if (section === "") {
     content = (
       <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">

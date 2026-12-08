@@ -331,6 +331,7 @@ model Store {
   featureFlagRules       FeatureFlagRule[]
   maintenanceWindows     MaintenanceWindow[]
   placement              StorePlacement?
+  teamThreads            TeamThread[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -3401,4 +3402,58 @@ model PlatformBroadcastRecipient {
   @@id([broadcastId, merchantId])
   @@index([merchantId, createdAt(sort: Desc), broadcastId(sort: Desc)], map: "platform_broadcast_recipients_merchant_idx")
   @@map("platform_broadcast_recipients")
+}
+
+/// Messaging ر-ج (ق-265): a store's team room or the platform's, or a one-to-one line between
+/// two members. Membership is never stored — it is asked of the live store and platform rows.
+/// The one-room and one-pair unique indexes live only in the migration (NULLS NOT DISTINCT).
+model TeamThread {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope         String        @db.Text
+  storeId       String?       @map("store_id") @db.Uuid
+  kind          String        @db.Text
+  aKind         String?       @map("a_kind") @db.Text
+  aId           String?       @map("a_id") @db.Uuid
+  bKind         String?       @map("b_kind") @db.Text
+  bId           String?       @map("b_id") @db.Uuid
+  lastMessageAt DateTime      @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  store         Store?        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  byScope       TeamMessage[] @relation("TeamMessageScope")
+  byStore       TeamMessage[] @relation("TeamMessageStore")
+  reads         TeamRead[]
+
+  @@unique([id, scope], map: "team_threads_id_scope")
+  @@unique([id, storeId], map: "team_threads_id_store")
+  @@index([storeId, lastMessageAt(sort: Desc)], map: "team_threads_store_idx")
+  @@map("team_threads")
+}
+
+model TeamMessage {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId    String      @map("thread_id") @db.Uuid
+  scope       String      @db.Text
+  storeId     String?     @map("store_id") @db.Uuid
+  authorKind  String      @map("author_kind") @db.Text
+  authorId    String      @map("author_id") @db.Uuid
+  body        String      @db.Text
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  threadScope TeamThread  @relation("TeamMessageScope", fields: [threadId, scope], references: [id, scope], onDelete: Cascade, map: "team_messages_thread_scope")
+  threadStore TeamThread? @relation("TeamMessageStore", fields: [threadId, storeId], references: [id, storeId], onDelete: Cascade, map: "team_messages_thread_store")
+
+  @@index([threadId, createdAt(sort: Desc), id(sort: Desc)], map: "team_messages_thread_idx")
+  @@index([threadId, scope], map: "team_messages_thread_scope_idx")
+  @@index([threadId, storeId], map: "team_messages_thread_store_idx")
+  @@map("team_messages")
+}
+
+model TeamRead {
+  threadId   String     @map("thread_id") @db.Uuid
+  memberKind String     @map("member_kind") @db.Text
+  memberId   String     @map("member_id") @db.Uuid
+  readAt     DateTime   @map("read_at") @db.Timestamptz(6)
+  thread     TeamThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@id([threadId, memberKind, memberId])
+  @@map("team_reads")
 }

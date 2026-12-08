@@ -756,6 +756,9 @@ try {
     // ق-249: the services control room, and the availability overrides behind their own code.
     "services.manage": { method: "GET", path: "/platform/services" },
     "availability.manage": { method: "GET", path: "/platform/availability/overrides" },
+    // ق-264: the desk with the stores and notices; the reports and escalated conversations.
+    "merchants.message": { method: "GET", path: "/platform/messages/threads" },
+    "messages.moderate": { method: "GET", path: "/platform/messages/reports" },
   };
   const tokensByRole = {
     registrations_admin: () => regToken,

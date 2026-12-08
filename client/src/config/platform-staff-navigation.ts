@@ -158,6 +158,15 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
     permission: "brand.manage",
     status: "implemented",
   },
+  // ر-ج (ق-265): the platform team's room and one-to-one lines — every member, no permission.
+  {
+    id: "team-messages",
+    label: "رسائل الفريق",
+    icon: MessagesSquare,
+    segment: "team-messages",
+    permission: null,
+    status: "implemented",
+  },
   {
     id: "audit",
     label: "سجل التدقيق",

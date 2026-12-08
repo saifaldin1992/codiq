@@ -7,6 +7,7 @@
  *   merchant    /merchant/stores/:storeSlug/platform-thread  routes/merchant.ts
  *               /merchant/broadcasts…
  *   platform    /platform/messages/…                   routes/platform.ts (ر-ب)
+ *   teams       …/team-messages (store and platform)   routes/team.ts (ر-ج)
  *
  * The store side always goes through `requireStoreActor`, the customer side through
  * `requireStorefrontCustomer`: each takes the store from the path AND the session, so each store's
@@ -18,6 +19,7 @@ import { registerMerchantMessageRoutes } from "./routes/merchant.js";
 import { registerPlatformMessageRoutes } from "./routes/platform.js";
 import { registerStorefrontMessageRoutes } from "./routes/storefront.js";
 import { registerStoreMessageRoutes } from "./routes/store.js";
+import { registerTeamMessageRoutes } from "./routes/team.js";
 
 export function registerMessagingRoutes(app: Express) {
   registerMarketMessageRoutes(app);
@@ -25,4 +27,5 @@ export function registerMessagingRoutes(app: Express) {
   registerStoreMessageRoutes(app);
   registerMerchantMessageRoutes(app);
   registerPlatformMessageRoutes(app);
+  registerTeamMessageRoutes(app);
 }

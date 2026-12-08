@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { RoadmapPanel } from "@/components/RoadmapPanel";
-import { merchantScreenFor } from "@/dashboard/merchant-screens";
+import { merchantScreenFor, ORDER_SCREENS } from "@/dashboard/merchant-screens";
 import { BrandMark } from "@/components/BrandMark";
 import { MerchantHome } from "@/components/MerchantHome";
 import {
@@ -586,13 +586,7 @@ export default function MerchantDashboard() {
   // (RI-1: «returns» was swallowed this way, and the CD-3 refund queue was unreachable). The
   // returned-status LIST is still one chip away inside the workspace.
   const orderMode =
-    orderRoute &&
-    orderSegment !== "delivery" &&
-    orderSegment !== "settlements" &&
-    orderSegment !== "reports" &&
-    orderSegment !== "returns" &&
-    orderSegment !== "support-tickets" &&
-    orderSegment !== "messages"
+    orderRoute && !ORDER_SCREENS.has(orderSegment ?? "")
       ? orderFilters[orderSegment ?? ""]
         ? { kind: "list" as const, ...orderFilters[orderSegment ?? ""] }
         : {

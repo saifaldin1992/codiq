@@ -81,6 +81,24 @@ const navPermissions = new Set(entries.map((e) => e.permission).filter(Boolean))
 
 // ── the shell itself ─────────────────────────────────────────────────────────
 const shell = read("client/src/pages/PlatformStaffDashboard.tsx");
+/**
+ * The screens that take nothing from the shell sit in a table, section → permission and screen;
+ * the shell renders a row only when its permission is held. A row counts as a branch, and its
+ * permission must be the nav entry's own — a table row gated by another code is the same defect.
+ */
+function screenTable(file) {
+  const rows = Array.from(
+    read(file).matchAll(/^\s*"?([a-z][a-z-]*)"?:\s*\{\s*permission:\s*(null|"([^"]+)")/gm),
+    (m) => [m[1], m[3] ?? null]
+  );
+  assert.ok(rows.length >= 5, `expected the screen table in ${file}, read ${rows.length} rows`);
+  return new Map(rows);
+}
+const table = screenTable("client/src/pages/platform-staff-screens.ts");
+const tableMismatch = entries
+  .filter((e) => table.has(e.segment) && table.get(e.segment) !== e.permission)
+  .map((e) => `${e.id}: nav ${e.permission}, table ${table.get(e.segment)}`);
+assert.deepEqual(tableMismatch, [], "a table row must be gated by its nav entry's permission");
 
 // 1. every code has a door
 const doorless = codes.filter((code) => !navPermissions.has(code) && !(code in ACTS_NOT_SCREENS));
@@ -109,6 +127,7 @@ const unrendered = entries
   .filter(
     (e) =>
       !shell.includes(`section === "${e.segment}"`) &&
+      !table.has(e.segment) &&
       !new RegExp(`dashboard\\\\/${e.segment}`).test(shell)
   )
   .map((e) => e.id);
@@ -122,8 +141,9 @@ assert.deepEqual(
 // 2b. the STORE staff shell, same rule — ق-178 closed D-84, where store_manager
 // held two codes with no entry behind either. An entry without a branch is the
 // same defect from the other side, so both lists are held to it.
-const storeNav = read("client/src/config/navigation.ts");
+const storeNav = read("client/src/config/staff-navigation.ts");
 const storeShell = read("client/src/pages/StaffDashboard.tsx");
+const storeTable = screenTable("client/src/pages/store-staff-screens.tsx");
 const storeBlock = storeNav.slice(
   storeNav.indexOf("const staffNavEntries"),
   storeNav.indexOf("];", storeNav.indexOf("const staffNavEntries"))
@@ -141,6 +161,7 @@ const storeUnrendered = storeEntries
   .filter(
     (e) =>
       !storeShell.includes(`section === "${e.segment}"`) &&
+      !storeTable.has(e.segment) &&
       !new RegExp(`dashboard\\\\/${e.segment}`).test(storeShell)
   )
   .map((e) => e.id);
@@ -151,7 +172,10 @@ assert.deepEqual(
 );
 
 // 3. every `can("…")` the shell checks is a code the matrix knows
-const checked = Array.from(shell.matchAll(/can\("([^"]+)"\)/g), (m) => m[1]);
+const checked = [
+  ...Array.from(shell.matchAll(/can\("([^"]+)"\)/g), (m) => m[1]),
+  ...[...table.values()].filter(Boolean),
+];
 const unknown = [...new Set(checked)].filter((code) => !codes.includes(code));
 assert.deepEqual(
   unknown,

@@ -1233,7 +1233,7 @@
   },
   "client/src/config/navigation.ts": {
    "longLines": 4,
-   "oversize": 400,
+   "oversize": 256,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {
@@ -1488,12 +1488,12 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 274,
+   "oversize": 251,
    "longFunctions": 3
   },
   "client/src/pages/StaffDashboard.tsx": {
    "longLines": 1,
-   "oversize": 92,
+   "oversize": 73,
    "longFunctions": 2
   },
   "client/src/pages/StorefrontCartPage.tsx": {

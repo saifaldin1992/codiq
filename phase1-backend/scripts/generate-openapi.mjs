@@ -439,10 +439,10 @@ function indexConstInitializers(source, into) {
  */
 const IDENTITY_GUARDS = [
   { call: "requirePlatformOwner", kinds: ["platform_owner"] },
-  { call: "requirePlatformActor", kinds: ["platform_owner", "platform_staff"] },
+  // `call` is a pattern; what each guard asks beyond identity is read separately below.
+  { call: "requirePlatform(?:Actor|Member)", kinds: ["platform_owner", "platform_staff"] },
   { call: "requirePlatformStaff", kinds: ["platform_staff"] },
-  { call: "requireStoreActorAny", kinds: ["merchant", "staff"] },
-  { call: "requireStoreActor", kinds: ["merchant", "staff"] },
+  { call: "requireStore(?:ActorAny|Actor|Member)", kinds: ["merchant", "staff"] },
   { call: "requireStoreStaff", kinds: ["staff"] },
   { call: "requireMerchantStore", kinds: ["merchant"] },
   { call: "requireStorefrontCustomer", kinds: ["customer"] },

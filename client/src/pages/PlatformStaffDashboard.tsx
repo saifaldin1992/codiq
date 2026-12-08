@@ -23,19 +23,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BrandMark } from "@/components/BrandMark";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
-import { FinanceCenter } from "@/components/FinanceCenter";
 import { MerchantsDirectory } from "@/components/MerchantsDirectory";
 import { OrderWorkspace } from "@/components/OrderWorkspace";
-import { PlatformPulse } from "@/components/PlatformPulse";
-import { PlatformLogoSection } from "@/components/PlatformLogoSection";
-import { AuditTimeline } from "@/components/PlatformTeamManager";
-import { PlansManager } from "@/components/PlansManager";
-import { PlatformStoresDirectory } from "@/components/PlatformStoresDirectory";
 import { PlatformServicesPanel } from "@/components/PlatformServicesPanel";
 import { PlatformMessagesPanel } from "@/components/platform-messages/PlatformMessagesPanel";
-import { RegistrationCenter } from "@/components/RegistrationCenter";
-import { SubscriptionsManager } from "@/components/SubscriptionsManager";
-import { UpgradeRequestsPanel } from "@/components/UpgradeRequestsPanel";
 import {
   platformStaffDashboardBase,
   platformStaffEntryPath,
@@ -44,6 +35,7 @@ import {
   type PlatformStaffNavEntry,
 } from "@/config/platform-staff-navigation";
 import { ROLE_LABELS } from "@/config/platform-permission-labels";
+import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { readError } from "@/lib/read-error";
 
 type PlatformStaffSession = {
@@ -392,6 +384,7 @@ export default function PlatformStaffDashboard() {
         (section === entry.segment || section.startsWith(`${entry.segment}/`))
     ) ?? entries[0];
   const can = (code: string) => session.permissions.includes(code);
+  const screen = PLATFORM_STAFF_SCREENS[section];
 
   async function logout() {
     // `codiq_session` is HttpOnly, so the client CANNOT drop it — the old
@@ -425,26 +418,10 @@ export default function PlatformStaffDashboard() {
         navigate={navigate}
       />
     );
-  } else if (section === "registrations" && can("registrations.approve")) {
-    content = <RegistrationCenter />;
+  } else if (screen && (screen.permission === null || can(screen.permission))) {
+    content = <screen.Screen />;
   } else if (section === "merchants" && can("merchants.manage")) {
     content = <MerchantsDirectory navigate={navigate} />;
-  } else if (section === "stores" && can("merchants.manage")) {
-    content = <PlatformStoresDirectory />;
-  } else if (section === "plans" && can("plans.manage")) {
-    content = <PlansManager />;
-  } else if (section === "subscriptions" && can("plans.manage")) {
-    content = <SubscriptionsManager />;
-  } else if (section === "upgrade-requests" && can("plans.manage")) {
-    content = <UpgradeRequestsPanel />;
-  } else if (section === "finance" && can("finance.view")) {
-    content = <FinanceCenter />;
-  } else if (section === "overview" && can("overview.view")) {
-    content = <PlatformPulse />;
-  } else if (section === "brand" && can("brand.manage")) {
-    content = <PlatformLogoSection />;
-  } else if (section === "audit" && can("audit.view")) {
-    content = <AuditTimeline />;
   } else if (section === "services" && (can("services.manage") || can("availability.manage"))) {
     content = <PlatformServicesPanel />;
   } else if (section === "messages" && can("merchants.message")) {

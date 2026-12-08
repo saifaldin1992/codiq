@@ -297,6 +297,15 @@ export async function requireStoreActor(
 }
 
 /**
+ * The store's owner or any live member of its staff, whatever his permissions — for what every
+ * member of a team may do (ر-ج: the team room). Every check of `requireStoreActor` still runs:
+ * a removed or deactivated membership is refused on its next request.
+ */
+export async function requireStoreMember(request: Request): Promise<StoreActorContext> {
+  return resolveStoreActor(request, [], "every");
+}
+
+/**
  * Same guard, but the actor only needs ONE of the listed permissions to pass.
  * The caller is then obliged to gate each part of its response on the matching
  * code through the returned `permissions` set — see the unified search route.

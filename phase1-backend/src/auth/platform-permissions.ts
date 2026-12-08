@@ -13,7 +13,7 @@ import { prisma } from "../db/prisma.js";
 import { HttpError } from "./auth.errors.js";
 import { bearerToken, requirePlatformOwner } from "../http/shared.js";
 import { readSessionClaims, verifyTypedSession, type SessionClaims } from "./identity.js";
-import { identityBoundaryMessage } from "./redirects.js";
+import { identityBoundaryMessage, type IdentityKind } from "./redirects.js";
 
 export const PLATFORM_PERMISSION_CODES = [
   "overview.view",
@@ -120,8 +120,7 @@ interface PlatformStaffContext {
 }
 
 export type PlatformActor =
-  | { kind: "platform_owner"; id: string }
-  | { kind: "platform_staff"; id: string };
+  { kind: "platform_owner"; id: string } | { kind: "platform_staff"; id: string };
 
 interface PlatformActorContext {
   actor: PlatformActor;
@@ -181,6 +180,28 @@ export async function requirePlatformStaff(
   };
 }
 
+/** Any identity but the platform's own, at a platform door. */
+function platformBoundary(kind: IdentityKind): HttpError {
+  return new HttpError(
+    403,
+    "IDENTITY_BOUNDARY_DENIED",
+    identityBoundaryMessage(kind, "مالك المنصة أو طاقم المنصة")
+  );
+}
+
+/**
+ * The platform's owner or any live member of its staff, whatever his permissions — for what the
+ * whole platform team may do (ر-ج: the team room). Staff still pass every live check.
+ */
+export async function requirePlatformMember(request: Request): Promise<PlatformActor> {
+  const kind = readSessionClaims(bearerToken(request)).identityKind;
+  if (kind === "platform_owner")
+    return { kind: "platform_owner", id: (await requirePlatformOwner(request)).subjectId };
+  if (kind === "platform_staff")
+    return { kind: "platform_staff", id: (await requirePlatformStaff(request)).staff.id };
+  throw platformBoundary(kind);
+}
+
 /**
  * Platform authorization for endpoints shared by the owner and permitted staff.
  * The owner authorizes exactly as before 19-ب; staff authorize through the live
@@ -214,9 +235,5 @@ export async function requirePlatformActor(
     };
   }
   // PS-3: this door takes two kinds, so it names both rather than one.
-  throw new HttpError(
-    403,
-    "IDENTITY_BOUNDARY_DENIED",
-    identityBoundaryMessage(kind, "مالك المنصة أو طاقم المنصة")
-  );
+  throw platformBoundary(kind);
 }

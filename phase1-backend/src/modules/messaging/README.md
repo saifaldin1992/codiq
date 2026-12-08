@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (56)
+## المسارات (64)
 
 - `GET /market/messages`
 - `POST /market/messages`
@@ -39,6 +39,10 @@
 - `POST /merchant/stores/:storeSlug/saved-replies`
 - `PATCH /merchant/stores/:storeSlug/saved-replies/:replyId`
 - `DELETE /merchant/stores/:storeSlug/saved-replies/:replyId`
+- `GET /merchant/stores/:storeSlug/team-messages`
+- `GET /merchant/stores/:storeSlug/team-messages/:threadId`
+- `POST /merchant/stores/:storeSlug/team-messages/:threadId`
+- `POST /merchant/stores/:storeSlug/team-messages/direct`
 - `GET /platform/messages/broadcasts`
 - `POST /platform/messages/broadcasts`
 - `GET /platform/messages/escalations`
@@ -52,6 +56,10 @@
 - `GET /platform/messages/threads/:threadId`
 - `POST /platform/messages/threads/:threadId`
 - `POST /platform/messages/threads/:threadId/close`
+- `GET /platform/team-messages`
+- `GET /platform/team-messages/:threadId`
+- `POST /platform/team-messages/:threadId`
+- `POST /platform/team-messages/direct`
 - `GET /store/:storeSlug/account/messages`
 - `POST /store/:storeSlug/account/messages`
 - `GET /store/:storeSlug/account/messages/:conversationId`
@@ -65,9 +73,9 @@
 - `PUT /store/:storeSlug/account/messages/:conversationId/mute`
 - `POST /store/:storeSlug/account/messages/:conversationId/rating`
 
-## الجداول (21)
+## الجداول (28)
 
-`conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchant_subscriptions`، `merchants`، `notification_outbox`، `plans`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `store_orders`، `store_saved_replies`، `stores`
+`conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchant_subscriptions`، `merchants`، `notification_outbox`، `plans`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_owners`، `platform_staff`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `staff`، `store_orders`، `store_saved_replies`، `store_staff_memberships`، `stores`، `team_messages`، `team_reads`، `team_threads`
 
 ## الاختبارات
 

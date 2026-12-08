@@ -509,6 +509,9 @@ jobs:
       - name: Integration — messaging Codiq desk (merchant threads, broadcasts, reports, escalation to support)
         run: pnpm messaging:platform
 
+      - name: Integration — messaging teams (store and platform rooms, one-to-one lines, leaving)
+        run: pnpm messaging:team
+
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart
 
@@ -1289,6 +1292,9 @@ jobs:
 
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs
+
+      - name: Browser — team messages (merchant and employee on phones, room and one-to-one, «رسائل Codiq» page)
+        run: node --import tsx phase1-backend/tests/team-messages.browser-acceptance.mjs
 
       - name: Browser — marketplace campaign and «عرض الساعة» (owner, store, shopper)
         run: node --import tsx phase1-backend/tests/market-campaigns.browser-acceptance.mjs

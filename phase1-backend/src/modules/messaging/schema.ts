@@ -113,3 +113,15 @@ export const escalationQueueSchema = z.object({
   cursor: z.string().max(512).optional(),
   limit: z.unknown().optional(),
 });
+
+/** ر-ج: a one-to-one line opens with a colleague named by kind and id, from the inbox's list. */
+export const teamDirectSchema = z
+  .object({
+    to: z
+      .object({
+        kind: z.enum(["merchant", "staff", "platform_owner", "platform_staff"]),
+        id: z.string().uuid(),
+      })
+      .strict(),
+  })
+  .strict();

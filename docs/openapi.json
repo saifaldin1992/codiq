@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 561 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 569 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -664,6 +664,10 @@
                   "STORE_SUSPENDED",
                   "STORE_TEMPORARILY_READ_ONLY",
                   "SUSPENSION_REASON_REQUIRED",
+                  "TEAM_MEMBER_LEFT",
+                  "TEAM_MEMBER_NOT_FOUND",
+                  "TEAM_SELF_MESSAGE",
+                  "TEAM_THREAD_NOT_FOUND",
                   "TICKET_ALREADY_OPEN",
                   "TICKET_ATTACHMENTS_FULL",
                   "TICKET_AWAITING_SUPPORT",
@@ -13305,7 +13309,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -13315,7 +13319,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -13429,7 +13432,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -13439,7 +13442,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -13714,7 +13716,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -13724,7 +13726,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -13838,7 +13839,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -13848,7 +13849,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -14515,7 +14515,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14525,7 +14525,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -14639,7 +14638,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14649,7 +14648,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -36990,6 +36988,323 @@
         }
       }
     },
+    "/merchant/stores/{storeSlug}/team-messages": {
+      "get": {
+        "operationId": "getMerchantStoresByStoreSlugTeamMessages",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /merchant/stores/{storeSlug}/team-messages",
+        "description": "**الباب**: merchant أو staff.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ListLimit"
+          },
+          {
+            "$ref": "#/components/parameters/ListCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/merchant/stores/{storeSlug}/team-messages/{threadId}": {
+      "get": {
+        "operationId": "getMerchantStoresByStoreSlugTeamMessagesByThreadId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /merchant/stores/{storeSlug}/team-messages/{threadId}",
+        "description": "**الباب**: merchant أو staff.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ListLimit"
+          },
+          {
+            "$ref": "#/components/parameters/ListCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postMerchantStoresByStoreSlugTeamMessagesByThreadId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /merchant/stores/{storeSlug}/team-messages/{threadId}",
+        "description": "**الباب**: merchant أو staff.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
     "/merchant/stores/{storeSlug}/trash": {
       "get": {
         "operationId": "getMerchantStoresByStoreSlugTrash",
@@ -39350,7 +39665,7 @@
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -39359,7 +39674,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -39451,7 +39765,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -39461,7 +39775,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -40250,7 +40563,7 @@
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -40259,7 +40572,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -40352,7 +40664,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -40362,7 +40674,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -40493,7 +40804,7 @@
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -40502,7 +40813,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -40594,7 +40904,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -40604,7 +40914,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -41311,7 +41620,7 @@
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -41320,7 +41629,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -41412,7 +41720,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -41422,7 +41730,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -41631,7 +41938,7 @@
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -41640,7 +41947,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -41732,7 +42038,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -41742,7 +42048,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -48717,6 +49022,299 @@
           "platform_owner"
         ],
         "x-codiq-source": "phase1-backend/src/http/routes/platform.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/platform/team-messages": {
+      "get": {
+        "operationId": "getPlatformTeamMessages",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /platform/team-messages",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ListLimit"
+          },
+          {
+            "$ref": "#/components/parameters/ListCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/platform/team-messages/{threadId}": {
+      "get": {
+        "operationId": "getPlatformTeamMessagesByThreadId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /platform/team-messages/{threadId}",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ListLimit"
+          },
+          {
+            "$ref": "#/components/parameters/ListCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformTeamMessagesByThreadId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /platform/team-messages/{threadId}",
+        "description": "**الباب**: platform_owner أو platform_staff.",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
         "security": [
           {
             "sessionCookie": []
@@ -65794,6 +66392,103 @@
         }
       }
     },
+    "/merchant/stores/{storeSlug}/team-messages/direct": {
+      "post": {
+        "operationId": "postMerchantStoresByStoreSlugTeamMessagesDirect",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /merchant/stores/{storeSlug}/team-messages/direct",
+        "description": "**الباب**: merchant أو staff.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
     "/merchant/stores/{storeSlug}/team/{membershipId}/restore": {
       "post": {
         "operationId": "postMerchantStoresByStoreSlugTeamByMembershipIdRestore",
@@ -67277,7 +67972,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -67287,7 +67982,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -71309,6 +72003,94 @@
         ]
       }
     },
+    "/platform/team-messages/direct": {
+      "post": {
+        "operationId": "postPlatformTeamMessagesDirect",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /platform/team-messages/direct",
+        "description": "**الباب**: platform_owner أو platform_staff.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/team.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
     "/platform/upgrade-requests/{requestId}/approve": {
       "post": {
         "operationId": "postPlatformUpgradeRequestsByRequestIdApprove",
@@ -74786,7 +75568,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -74802,7 +75584,8 @@
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
               "SAVED_REPLY_NOT_FOUND",
-              "STORE_NOT_FOUND"
+              "STORE_NOT_FOUND",
+              "TEAM_THREAD_NOT_FOUND"
             ]
           },
           "413": {
@@ -77997,7 +78780,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -78007,7 +78790,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -78147,7 +78929,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -78157,7 +78939,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -78756,7 +79537,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -78766,7 +79547,6 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
               "PLATFORM_PERMISSION_DENIED"
             ]
           },
@@ -83498,6 +84278,38 @@
         "اكتب سبب الإيقاف — يُقرأ لاحقاً في سجلّ التدقيق وعند رفع الإيقاف."
       ]
     },
+    "TEAM_MEMBER_LEFT": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "لم يعد هذا الزميل في الفريق."
+      ]
+    },
+    "TEAM_MEMBER_NOT_FOUND": {
+      "statuses": [
+        404
+      ],
+      "messages": [
+        "هذا الزميل ليس في الفريق."
+      ]
+    },
+    "TEAM_SELF_MESSAGE": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "لا تُراسل نفسك."
+      ]
+    },
+    "TEAM_THREAD_NOT_FOUND": {
+      "statuses": [
+        404
+      ],
+      "messages": [
+        "المحادثة غير موجودة."
+      ]
+    },
     "TICKET_ALREADY_OPEN": {
       "statuses": [
         409
@@ -83816,8 +84628,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 560,
-    "operations": 561,
+    "routesInRoutingTable": 568,
+    "operations": 569,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }
