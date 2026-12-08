@@ -312,6 +312,8 @@ model Store {
   marketFollowers        ShopperFollowedStore[]
   supportTickets         SupportTicket[]
   conversations          Conversation[]
+  conversationRatings    ConversationRating[]
+  savedReplies           StoreSavedReply[]
   platformCouponStores   PlatformCouponStore[]
   marketReels            MarketReel[]
   returnRequests         ReturnRequest[]
@@ -393,6 +395,7 @@ model Customer {
   store              Store               @relation(fields: [storeId], references: [id], onDelete: Restrict)
   sessions           CustomerSession[]
   orders             StoreOrder[]        @relation("CustomerOrders")
+  conversations      Conversation[]
   shoppingCarts      ShoppingCart[]
   addresses          CustomerAddress[]
   checkoutRequests   CheckoutRequest[]
@@ -3204,7 +3207,10 @@ model Conversation {
   id              String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   kind            String                    @db.Text
   storeId         String                    @map("store_id") @db.Uuid
-  shopperId       String                    @map("shopper_id") @db.Uuid
+  /// The other party is a market shopper OR the store's own customer (CHECK conversations_one_buyer).
+  shopperId       String?                   @map("shopper_id") @db.Uuid
+  /// The FK is (customer_id, store_id) → customers: never another store's customer.
+  customerId      String?                   @map("customer_id") @db.Uuid
   /// The FK is (order_id, store_id) → store_orders; deleting the order nulls order_id only.
   orderId         String?                   @map("order_id") @db.Uuid
   status          String                    @default("open") @db.Text
@@ -3212,18 +3218,55 @@ model Conversation {
   assistantMisses Int                       @default(0) @map("assistant_misses")
   blockedBy       String?                   @map("blocked_by") @db.Text
   blockedAt       DateTime?                 @map("blocked_at") @db.Timestamptz(6)
+  /// Set exactly when status = 'closed' (CHECK conversations_closed_pair).
+  closedAt        DateTime?                 @map("closed_at") @db.Timestamptz(6)
   lastMessageAt   DateTime                  @default(now()) @map("last_message_at") @db.Timestamptz(6)
   shopperLastAt   DateTime?                 @map("shopper_last_at") @db.Timestamptz(6)
   storeLastAt     DateTime?                 @map("store_last_at") @db.Timestamptz(6)
   createdAt       DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   store           Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  shopper         Shopper                   @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  shopper         Shopper?                  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  customer        Customer?                 @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
   participants    ConversationParticipant[]
   messages        ConversationMessage[]
+  ratings         ConversationRating[]
 
+  @@unique([id, storeId], map: "conversations_id_store_unique")
   @@index([storeId, lastMessageAt(sort: Desc), id(sort: Desc)], map: "conversations_store_inbox_idx")
   @@index([shopperId, lastMessageAt(sort: Desc), id(sort: Desc)], map: "conversations_shopper_inbox_idx")
   @@map("conversations")
+}
+
+/// One per closing of a conversation: the customer's score and whether it was resolved.
+model ConversationRating {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  storeId        String       @map("store_id") @db.Uuid
+  closedAt       DateTime     @map("closed_at") @db.Timestamptz(6)
+  score          Int          @db.SmallInt
+  resolved       Boolean
+  comment        String?      @db.Text
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation   Conversation @relation(fields: [conversationId, storeId], references: [id, storeId], onDelete: Cascade)
+  store          Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, closedAt], map: "conversation_ratings_once")
+  @@index([storeId, createdAt(sort: Desc)], map: "conversation_ratings_store_idx")
+  @@map("conversation_ratings")
+}
+
+/// The store's ready answers to the questions it is asked every day.
+model StoreSavedReply {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  title     String   @db.Text
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "store_saved_replies_store_idx")
+  @@map("store_saved_replies")
 }
 
 model ConversationParticipant {
@@ -3233,6 +3276,8 @@ model ConversationParticipant {
   role           String       @default("member") @db.Text
   lastReadAt     DateTime     @default(now()) @map("last_read_at") @db.Timestamptz(6)
   mutedUntil     DateTime?    @map("muted_until") @db.Timestamptz(6)
+  /// When this party was last mailed about an unread message here (once per new message).
+  notifiedAt     DateTime?    @map("notified_at") @db.Timestamptz(6)
   leftAt         DateTime?    @map("left_at") @db.Timestamptz(6)
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

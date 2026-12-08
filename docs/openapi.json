@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 519 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 538 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -93,9 +93,6 @@
       "name": "merchant-home"
     },
     {
-      "name": "messaging"
-    },
-    {
       "name": "notifications"
     },
     {
@@ -139,6 +136,9 @@
     },
     {
       "name": "reviews-wishlist"
+    },
+    {
+      "name": "routes"
     },
     {
       "name": "service"
@@ -242,6 +242,7 @@
                   "ADDRESS_NOT_FOUND",
                   "ADDRESS_REQUIRED",
                   "ALREADY_DECIDED",
+                  "ALREADY_RATED",
                   "ALREADY_REVERSED",
                   "ALT_PHONE_SAME",
                   "ANNOUNCEMENT_TEXT_REQUIRED",
@@ -278,6 +279,7 @@
                   "COMPARE_AT_NOT_ABOVE_PRICE",
                   "CONTACT_ALREADY_HANDLED",
                   "CONVERSATION_BLOCKED",
+                  "CONVERSATION_NOT_CLOSED",
                   "CONVERSATION_NOT_FOUND",
                   "COUPON_ALREADY_CLAIMED",
                   "COUPON_ALREADY_ISSUED",
@@ -301,6 +303,7 @@
                   "CSV_VALIDATION_FAILED",
                   "CUSTOMER_ACCOUNT_EXISTS",
                   "CUSTOMER_DISABLED",
+                  "CUSTOMER_HAS_NO_ACCOUNT",
                   "CUSTOMER_PHONE_TAKEN",
                   "CUSTOMER_PHONE_UNVERIFIED",
                   "CUSTOMER_SESSION_REQUIRED",
@@ -608,6 +611,8 @@
                   "ROUTE_TOO_LONG",
                   "ROUTE_TOO_SHORT",
                   "SAME_PLAN_REQUESTED",
+                  "SAVED_REPLIES_FULL",
+                  "SAVED_REPLY_NOT_FOUND",
                   "SECOND_FACTOR_ENROLMENT_REQUIRED",
                   "SECOND_FACTOR_REQUIRED",
                   "SERVICE_NOT_FOUND",
@@ -4453,6 +4458,17 @@
           "status"
         ]
       },
+      "modules.messaging.schema.customerOpenSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "additionalProperties": false
+      },
       "modules.messaging.schema.inboxQuerySchema": {
         "type": "object",
         "properties": {
@@ -4472,6 +4488,18 @@
           "limit": {}
         }
       },
+      "modules.messaging.schema.muteSchema": {
+        "type": "object",
+        "properties": {
+          "muted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "muted"
+        ],
+        "additionalProperties": false
+      },
       "modules.messaging.schema.openConversationSchema": {
         "type": "object",
         "properties": {
@@ -4488,6 +4516,74 @@
         },
         "required": [
           "storeSlug"
+        ],
+        "additionalProperties": false
+      },
+      "modules.messaging.schema.ratingSchema": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "score",
+          "resolved"
+        ],
+        "additionalProperties": false
+      },
+      "modules.messaging.schema.savedRepliesQuerySchema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "limit": {}
+        }
+      },
+      "modules.messaging.schema.savedReplyPatchSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "additionalProperties": false
+      },
+      "modules.messaging.schema.savedReplySchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "title",
+          "body"
         ],
         "additionalProperties": false
       },
@@ -7707,7 +7803,7 @@
       "delete": {
         "operationId": "deleteMarketMessagesByConversationIdBlock",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "DELETE /market/messages/{conversationId}/block",
         "description": "**الباب**: shopper.",
@@ -7803,7 +7899,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "security": [
           {
             "sessionCookie": []
@@ -7816,7 +7912,7 @@
       "post": {
         "operationId": "postMarketMessagesByConversationIdBlock",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "POST /market/messages/{conversationId}/block",
         "description": "**الباب**: shopper.",
@@ -7912,7 +8008,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "security": [
           {
             "sessionCookie": []
@@ -7927,7 +8023,7 @@
       "delete": {
         "operationId": "deleteMarketMessagesByConversationIdMessagesByMessageId",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "DELETE /market/messages/{conversationId}/messages/{messageId}",
         "description": "**الباب**: shopper.",
@@ -8031,7 +8127,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "security": [
           {
             "sessionCookie": []
@@ -11033,7 +11129,7 @@
       "delete": {
         "operationId": "deleteMerchantStoresByStoreSlugMessagesByConversationIdBlock",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "DELETE /merchant/stores/{storeSlug}/messages/{conversationId}/block",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
@@ -11137,7 +11233,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -11153,7 +11249,7 @@
       "post": {
         "operationId": "postMerchantStoresByStoreSlugMessagesByConversationIdBlock",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "POST /merchant/stores/{storeSlug}/messages/{conversationId}/block",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
@@ -11257,7 +11353,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -11275,7 +11371,7 @@
       "delete": {
         "operationId": "deleteMerchantStoresByStoreSlugMessagesByConversationIdMessagesByMessageId",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "DELETE /merchant/stores/{storeSlug}/messages/{conversationId}/messages/{messageId}",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
@@ -11387,7 +11483,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -11399,6 +11495,277 @@
             "bearerSession": []
           }
         ]
+      }
+    },
+    "/merchant/stores/{storeSlug}/saved-replies/{replyId}": {
+      "delete": {
+        "operationId": "deleteMerchantStoresByStoreSlugSavedRepliesByReplyId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "DELETE /merchant/stores/{storeSlug}/saved-replies/{replyId}",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "replyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`SAVED_REPLY_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SAVED_REPLY_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
+        "x-codiq-permissions": [
+          "messages.reply"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patchMerchantStoresByStoreSlugSavedRepliesByReplyId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "PATCH /merchant/stores/{storeSlug}/saved-replies/{replyId}",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "replyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`SAVED_REPLY_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SAVED_REPLY_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
+        "x-codiq-permissions": [
+          "messages.reply"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.savedReplyPatchSchema"
+              }
+            }
+          }
+        }
       }
     },
     "/merchant/stores/{storeSlug}/storefront/logo": {
@@ -14752,6 +15119,381 @@
             }
           }
         }
+      }
+    },
+    "/store/{storeSlug}/account/messages/{conversationId}/block": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "delete": {
+        "operationId": "deleteStoreByStoreSlugAccountMessagesByConversationIdBlock",
+        "tags": [
+          "routes"
+        ],
+        "summary": "DELETE /store/{storeSlug}/account/messages/{conversationId}/block",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`BLOCK_NOT_YOURS` · `CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BLOCK_NOT_YOURS",
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postStoreByStoreSlugAccountMessagesByConversationIdBlock",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /store/{storeSlug}/account/messages/{conversationId}/block",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`BLOCK_NOT_YOURS` · `CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BLOCK_NOT_YOURS",
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/store/{storeSlug}/account/messages/{conversationId}/messages/{messageId}": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "delete": {
+        "operationId": "deleteStoreByStoreSlugAccountMessagesByConversationIdMessagesByMessageId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "DELETE /store/{storeSlug}/account/messages/{conversationId}/messages/{messageId}",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
       }
     },
     "/store/{storeSlug}/account/wishlist/{variantId}": {
@@ -18527,7 +19269,7 @@
       "get": {
         "operationId": "getMarketMessages",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "GET /market/messages",
         "description": "**الباب**: shopper.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
@@ -18634,7 +19376,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "x-codiq-list-envelope": true,
         "security": [
           {
@@ -18648,33 +19390,19 @@
       "post": {
         "operationId": "postMarketMessages",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "POST /market/messages",
-        "description": "**الباب**: shopper.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ListLimit"
-          },
-          {
-            "$ref": "#/components/parameters/ListCursor"
-          }
-        ],
+        "description": "**الباب**: shopper.",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ListEnvelope"
-                    },
-                    {
-                      "type": "object",
-                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
-                    }
-                  ]
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
                 }
               }
             }
@@ -18761,19 +19489,6 @@
               "VALIDATION_FAILED"
             ]
           },
-          "429": {
-            "description": "`RATE_LIMITED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "RATE_LIMITED"
-            ]
-          },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
@@ -18784,9 +19499,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
-        "x-codiq-list-envelope": true,
-        "x-codiq-rate-limited": true,
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "security": [
           {
             "sessionCookie": []
@@ -18811,7 +19524,7 @@
       "get": {
         "operationId": "getMarketMessagesByConversationId",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "GET /market/messages/{conversationId}",
         "description": "**الباب**: shopper.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
@@ -18924,7 +19637,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "x-codiq-list-envelope": true,
         "security": [
           {
@@ -18938,7 +19651,7 @@
       "post": {
         "operationId": "postMarketMessagesByConversationId",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "POST /market/messages/{conversationId}",
         "description": "**الباب**: shopper.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
@@ -18978,7 +19691,7 @@
             ]
           },
           "401": {
-            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `SHOPPER_SESSION_REQUIRED`",
+            "description": "`MISSING_SESSION` · `SHOPPER_SESSION_REQUIRED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -18987,13 +19700,12 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_SESSION",
               "MISSING_SESSION",
               "SHOPPER_SESSION_REQUIRED"
             ]
           },
           "403": {
-            "description": "`CONVERSATION_BLOCKED` · `CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED`",
+            "description": "`CONVERSATION_BLOCKED` · `CSRF_ORIGIN_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -19003,8 +19715,7 @@
             },
             "x-codiq-error-codes": [
               "CONVERSATION_BLOCKED",
-              "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED"
+              "CSRF_ORIGIN_DENIED"
             ]
           },
           "404": {
@@ -19071,7 +19782,7 @@
         "x-codiq-identity": [
           "shopper"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
         "x-codiq-rate-limited": true,
         "security": [
           {
@@ -29442,7 +30153,7 @@
       "get": {
         "operationId": "getMerchantStoresByStoreSlugMessages",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "GET /merchant/stores/{storeSlug}/messages",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
@@ -29558,7 +30269,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -29575,7 +30286,7 @@
       "post": {
         "operationId": "postMerchantStoresByStoreSlugMessages",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "POST /merchant/stores/{storeSlug}/messages",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
@@ -29668,6 +30379,19 @@
               "ORDER_NOT_FOUND"
             ]
           },
+          "409": {
+            "description": "`CUSTOMER_HAS_NO_ACCOUNT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_HAS_NO_ACCOUNT"
+            ]
+          },
           "413": {
             "description": "`REQUEST_BODY_TOO_LARGE`",
             "content": {
@@ -29719,7 +30443,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -29749,7 +30473,7 @@
       "get": {
         "operationId": "getMerchantStoresByStoreSlugMessagesByConversationId",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "GET /merchant/stores/{storeSlug}/messages/{conversationId}",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
@@ -29873,7 +30597,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -29890,7 +30614,7 @@
       "post": {
         "operationId": "postMerchantStoresByStoreSlugMessagesByConversationId",
         "tags": [
-          "messaging"
+          "routes"
         ],
         "summary": "POST /merchant/stores/{storeSlug}/messages/{conversationId}",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.",
@@ -30029,7 +30753,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/modules/messaging/routes.ts",
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
         "x-codiq-permissions": [
           "messages.reply"
         ],
@@ -33914,6 +34638,269 @@
             "bearerSession": []
           }
         ]
+      }
+    },
+    "/merchant/stores/{storeSlug}/saved-replies": {
+      "get": {
+        "operationId": "getMerchantStoresByStoreSlugSavedReplies",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /merchant/stores/{storeSlug}/saved-replies",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {},
+                      "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
+        "x-codiq-permissions": [
+          "messages.reply"
+        ],
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postMerchantStoresByStoreSlugSavedReplies",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /merchant/stores/{storeSlug}/saved-replies",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "409": {
+            "description": "`SAVED_REPLIES_FULL`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SAVED_REPLIES_FULL"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
+        "x-codiq-permissions": [
+          "messages.reply"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.savedReplySchema"
+              }
+            }
+          }
+        }
       }
     },
     "/merchant/stores/{storeSlug}/search": {
@@ -47524,6 +48511,634 @@
         ]
       }
     },
+    "/store/{storeSlug}/account/messages": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "get": {
+        "operationId": "getStoreByStoreSlugAccountMessages",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /store/{storeSlug}/account/messages",
+        "description": "**الباب**: customer.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "waiting_store",
+                "waiting_customer",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "storeSlug": {
+                          "type": "string",
+                          "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
+                        }
+                      },
+                      "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postStoreByStoreSlugAccountMessages",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /store/{storeSlug}/account/messages",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED` · `INVALID_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED",
+              "INVALID_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`ORDER_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "ORDER_NOT_FOUND",
+              "STORE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "423": {
+            "description": "`STORE_IN_MAINTENANCE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "STORE_IN_MAINTENANCE"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.customerOpenSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/store/{storeSlug}/account/messages/{conversationId}": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "get": {
+        "operationId": "getStoreByStoreSlugAccountMessagesByConversationId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "GET /store/{storeSlug}/account/messages/{conversationId}",
+        "description": "**الباب**: customer.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ListLimit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INBOX_KEY` · `INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INBOX_KEY",
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postStoreByStoreSlugAccountMessagesByConversationId",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /store/{storeSlug}/account/messages/{conversationId}",
+        "description": "**الباب**: customer.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CONVERSATION_BLOCKED` · `CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_BLOCKED",
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INBOX_KEY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INBOX_KEY",
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "429": {
+            "description": "`RATE_LIMITED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RATE_LIMITED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "x-codiq-rate-limited": true,
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.shopperSendSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/store/{storeSlug}/account/orders": {
       "servers": [
         {
@@ -55290,6 +56905,271 @@
         ]
       }
     },
+    "/market/messages/{conversationId}/close": {
+      "post": {
+        "operationId": "postMarketMessagesByConversationIdClose",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /market/messages/{conversationId}/close",
+        "description": "**الباب**: shopper.",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION` · `SHOPPER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION",
+              "SHOPPER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "shopper"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/market/messages/{conversationId}/rating": {
+      "post": {
+        "operationId": "postMarketMessagesByConversationIdRating",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /market/messages/{conversationId}/rating",
+        "description": "**الباب**: shopper.",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION` · `SHOPPER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION",
+              "SHOPPER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`ALREADY_RATED` · `CONVERSATION_NOT_CLOSED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "ALREADY_RATED",
+              "CONVERSATION_NOT_CLOSED"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "shopper"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.ratingSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/market/orders/{orderId}/cancel": {
       "post": {
         "operationId": "postMarketOrdersByOrderIdCancel",
@@ -58650,6 +60530,127 @@
             }
           }
         }
+      }
+    },
+    "/merchant/stores/{storeSlug}/messages/{conversationId}/close": {
+      "post": {
+        "operationId": "postMerchantStoresByStoreSlugMessagesByConversationIdClose",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /merchant/stores/{storeSlug}/messages/{conversationId}/close",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
+        "x-codiq-permissions": [
+          "messages.reply"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
       }
     },
     "/merchant/stores/{storeSlug}/onboarding/dismiss": {
@@ -66867,6 +68868,299 @@
         ]
       }
     },
+    "/store/{storeSlug}/account/messages/{conversationId}/close": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "post": {
+        "operationId": "postStoreByStoreSlugAccountMessagesByConversationIdClose",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /store/{storeSlug}/account/messages/{conversationId}/close",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/store/{storeSlug}/account/messages/{conversationId}/rating": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "post": {
+        "operationId": "postStoreByStoreSlugAccountMessagesByConversationIdRating",
+        "tags": [
+          "routes"
+        ],
+        "summary": "POST /store/{storeSlug}/account/messages/{conversationId}/rating",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`ALREADY_RATED` · `CONVERSATION_NOT_CLOSED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "ALREADY_RATED",
+              "CONVERSATION_NOT_CLOSED"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.ratingSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/store/{storeSlug}/account/orders/{orderId}/cancel": {
       "servers": [
         {
@@ -68865,7 +71159,7 @@
             ]
           },
           "404": {
-            "description": "`CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "description": "`CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -68877,6 +71171,7 @@
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
+              "SAVED_REPLY_NOT_FOUND",
               "STORE_NOT_FOUND"
             ]
           },
@@ -69200,6 +71495,147 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/webhooks.resendEventSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/messages/{conversationId}/mute": {
+      "put": {
+        "operationId": "putMarketMessagesByConversationIdMute",
+        "tags": [
+          "routes"
+        ],
+        "summary": "PUT /market/messages/{conversationId}/mute",
+        "description": "**الباب**: shopper.",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION` · `SHOPPER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION",
+              "SHOPPER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "shopper"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/market.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.muteSchema"
               }
             }
           }
@@ -70290,6 +72726,158 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/modules.market-catalog.schema.productAddonsSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/merchant/stores/{storeSlug}/messages/{conversationId}/mute": {
+      "put": {
+        "operationId": "putMerchantStoresByStoreSlugMessagesByConversationIdMute",
+        "tags": [
+          "routes"
+        ],
+        "summary": "PUT /merchant/stores/{storeSlug}/messages/{conversationId}/mute",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `messages.reply`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/store.ts",
+        "x-codiq-permissions": [
+          "messages.reply"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.muteSchema"
               }
             }
           }
@@ -73397,6 +75985,161 @@
         }
       }
     },
+    "/store/{storeSlug}/account/messages/{conversationId}/mute": {
+      "servers": [
+        {
+          "url": "/api",
+          "description": "المسار الوحيد لواجهة المتجر العام — غير مُصدَّرة بنسخة عمداً."
+        }
+      ],
+      "put": {
+        "operationId": "putStoreByStoreSlugAccountMessagesByConversationIdMute",
+        "tags": [
+          "routes"
+        ],
+        "summary": "PUT /store/{storeSlug}/account/messages/{conversationId}/mute",
+        "description": "**الباب**: customer.\n\n**غير مُصدَّرة بنسخة**: `/api` فقط. كعكة الزبون مقصورة على `/api/store/{storeSlug}`، فالبادئة المُصدَّرة تُبطلها.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`CUSTOMER_SESSION_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_SESSION_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`CONVERSATION_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CONVERSATION_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "customer"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/messaging/routes/storefront.ts",
+        "security": [
+          {
+            "customerCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.messaging.schema.muteSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/store/{storeSlug}/products/{productId}/reviews/mine": {
       "servers": [
         {
@@ -73652,6 +76395,14 @@
       "messages": [
         "طلب هذا التاجر محسوم بالفعل.",
         "هذا الطلب محسوم بالفعل."
+      ]
+    },
+    "ALREADY_RATED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "قيّمت هذه المحادثة من قبل."
       ]
     },
     "ALREADY_REVERSED": {
@@ -73936,6 +76687,14 @@
         "هذه المحادثة محظورة، ولا تُرسل فيها رسائل."
       ]
     },
+    "CONVERSATION_NOT_CLOSED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "تُقيَّم المحادثة بعد إغلاقها."
+      ]
+    },
     "CONVERSATION_NOT_FOUND": {
       "statuses": [
         404
@@ -74119,6 +76878,14 @@
       "messages": [
         "تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر.",
         "لا يمكنك الطلب من هذا المتجر حالياً. تواصل مع المتجر."
+      ]
+    },
+    "CUSTOMER_HAS_NO_ACCOUNT": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "صاحب هذا الطلب اشترى زائراً بلا حساب، فلا يستطيع قراءة رسالة هنا. اتّصل به على رقمه."
       ]
     },
     "CUSTOMER_PHONE_TAKEN": {
@@ -75943,7 +78710,6 @@
         404
       ],
       "messages": [
-        "الطلب غير موجود في السوق.",
         "الطلب غير موجود."
       ]
     },
@@ -76689,6 +79455,20 @@
         "أنت مشتركة بهذه الخطة بالفعل — لا حاجة لطلب جديد."
       ]
     },
+    "SAVED_REPLIES_FULL": {
+      "statuses": [
+        409
+      ],
+      "messages": []
+    },
+    "SAVED_REPLY_NOT_FOUND": {
+      "statuses": [
+        404
+      ],
+      "messages": [
+        "الردّ الجاهز غير موجود."
+      ]
+    },
     "SECOND_FACTOR_ENROLMENT_REQUIRED": {
       "statuses": [
         403
@@ -77334,8 +80114,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 518,
-    "operations": 519,
+    "routesInRoutingTable": 537,
+    "operations": 538,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

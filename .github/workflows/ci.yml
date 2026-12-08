@@ -178,6 +178,9 @@ jobs:
       - name: "Guard — store data does not bypass the tenant router in more places than before (ق-254)"
         run: pnpm tenant:routing
 
+      - name: "Guard — the messaging tables are reached only through the messaging module's one door (spec §٤)"
+        run: pnpm messaging:door
+
       - name: "Guard — only this repository's release reaches production, its secrets with it (ق-257)"
         run: pnpm deploy:gates
 
@@ -499,6 +502,9 @@ jobs:
 
       - name: Integration — messages (store ↔ customer, rules assistant, each store's messages its own)
         run: pnpm market:messages
+
+      - name: Integration — messaging service desk (closing and rating, usual wait, saved replies, storefront customers, unread mail)
+        run: pnpm messaging:desk
 
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart

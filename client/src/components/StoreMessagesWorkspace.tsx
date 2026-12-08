@@ -5,37 +5,33 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, LoaderCircle, MessagesSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MessageThread, Failure } from "@/messaging/MessageThread";
+import { MessageThread, Failure, type SavedReply } from "@/messaging/MessageThread";
+import { jsonCall as call, threadCalls } from "@/messaging/http";
 import {
   STATUS_LABELS,
   type Conversation,
   type InboxPayload,
+  type ServiceFigures,
   type ThreadApi,
 } from "@/messaging/types";
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
 const FILTERS = [
   { value: "waiting_store", label: "تنتظر ردّك" },
   { value: "", label: "الكلّ" },
   { value: "waiting_customer", label: "بانتظار الزبون" },
   { value: "open", label: "مع المساعد" },
+  { value: "closed", label: "منتهية" },
 ];
-const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+const card = [
+  "space-y-3 rounded-[24px] border border-[var(--codiq-border)]",
+  "bg-[var(--codiq-surface)] p-5 shadow-sm",
+].join(" ");
 
 function useInbox(storeSlug: string, filter: string) {
   const [items, setItems] = useState<Conversation[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [service, setService] = useState<ServiceFigures | null>(null);
   const load = useCallback(
     async (after?: string) => {
       const query = new URLSearchParams();
@@ -49,6 +45,7 @@ function useInbox(storeSlug: string, filter: string) {
           after ? [...(current ?? []), ...page.conversations] : page.conversations
         );
         setCursor(page.nextCursor);
+        setService(page.service ?? null);
         setFailure(null);
       } catch (error) {
         setFailure((error as Error).message);
@@ -60,28 +57,31 @@ function useInbox(storeSlug: string, filter: string) {
     setItems(null);
     void load();
   }, [load]);
-  return { items, cursor, failure, load };
+  return { items, cursor, failure, service, load };
 }
 
 function storeThreadApi(storeSlug: string, id: string): ThreadApi {
-  const slug = encodeURIComponent(storeSlug);
-  const conversation = encodeURIComponent(id);
-  return {
-    load: (query) => call(`/api/merchant/stores/${slug}/messages/${conversation}${query}`),
-    send: (input) =>
-      call(`/api/merchant/stores/${slug}/messages/${conversation}`, {
-        method: "POST",
-        body: JSON.stringify({ body: input.body }),
-      }),
-    remove: (messageId) =>
-      call(`/api/merchant/stores/${slug}/messages/${conversation}/messages/${messageId}`, {
-        method: "DELETE",
-      }),
-    block: (on) =>
-      call(`/api/merchant/stores/${slug}/messages/${conversation}/block`, {
-        method: on ? "POST" : "DELETE",
-      }),
-  };
+  // The store answers in words only, and it is not the one who rates.
+  const calls = threadCalls({ side: "store", storeSlug, id });
+  return { ...calls, send: (input) => calls.send({ body: input.body }), rate: undefined };
+}
+
+/** What Samsung measures at its desk, measured here from the store's own conversations. */
+function ServiceLine({ service }: { service: ServiceFigures | null }) {
+  if (!service) return null;
+  const { satisfaction } = service;
+  const number = (value: number | null | undefined) => (value ?? 0).toLocaleString("ar-IQ");
+  const rated =
+    `رضا الزبائن ${number(satisfaction.average)} من ٥، ` +
+    `وحُلّت ${number(satisfaction.resolvedShare)}٪ ` +
+    `(${number(satisfaction.ratings)} تقييم في ٩٠ يوماً)`;
+  return (
+    <p className="text-xs text-[var(--codiq-text-secondary)]" data-testid="store-service-figures">
+      {service.typicalReply ? `تردّ عادةً ${service.typicalReply}` : "لا قياس لسرعة ردّك بعد"}
+      {" · "}
+      {satisfaction.ratings ? rated : "لا تقييمات بعد"}
+    </p>
+  );
 }
 
 function InboxRow({ item, onOpen }: { item: Conversation; onOpen: () => void }) {
@@ -94,7 +94,14 @@ function InboxRow({ item, onOpen }: { item: Conversation; onOpen: () => void }) 
         data-testid="store-conversation"
       >
         <span className="flex items-center justify-between gap-2 text-sm font-black">
-          {item.customer?.name ?? "زبون"}
+          <span>
+            {item.customer?.name ?? "زبون"}
+            {item.customer?.channel === "storefront" ? (
+              <span className="mr-1 text-[10px] font-semibold text-[var(--codiq-text-muted)]">
+                (واجهة المتجر)
+              </span>
+            ) : null}
+          </span>
           <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
             {STATUS_LABELS[item.status]}
           </span>
@@ -115,30 +122,54 @@ function InboxRow({ item, onOpen }: { item: Conversation; onOpen: () => void }) 
   );
 }
 
+function StoreThreadView({
+  api,
+  replies,
+  onBack,
+}: {
+  api: ThreadApi;
+  replies: SavedReply[];
+  onBack: () => void;
+}) {
+  return (
+    <div className={`max-w-[720px] ${card}`} data-testid="store-messages-thread">
+      <Button variant="ghost" onClick={onBack} className="gap-1 px-0">
+        <ArrowRight className="h-4 w-4" /> كلّ الرسائل
+      </Button>
+      <MessageThread api={api} side="store" savedReplies={replies} />
+    </div>
+  );
+}
+
 export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
   const [filter, setFilter] = useState("waiting_store");
   const [openId, setOpenId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get("c")
   );
   const inbox = useInbox(storeSlug, filter);
+  const saved = useSavedReplies(storeSlug);
   const api = useMemo(
     () => (openId ? storeThreadApi(storeSlug, openId) : null),
     [storeSlug, openId]
   );
   if (api)
     return (
-      <div className={`max-w-[720px] ${card}`} data-testid="store-messages-thread">
-        <Button variant="ghost" onClick={() => setOpenId(null)} className="gap-1 px-0">
-          <ArrowRight className="h-4 w-4" /> كلّ الرسائل
-        </Button>
-        <MessageThread api={api} side="store" />
-      </div>
+      <StoreThreadView
+        api={api}
+        replies={saved.replies}
+        onBack={() => {
+          // Back to a fresh list: the conversation just handled has moved on.
+          setOpenId(null);
+          void inbox.load();
+        }}
+      />
     );
   return (
     <div className={`max-w-[720px] ${card}`} data-testid="store-messages">
       <h2 className="flex items-center gap-2 text-lg font-black">
         <MessagesSquare className="h-5 w-5" /> رسائل الزبائن
       </h2>
+      <ServiceLine service={inbox.service} />
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((entry) => (
           <Button
@@ -166,6 +197,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
           المزيد
         </Button>
       ) : null}
+      <SavedRepliesManager saved={saved} />
     </div>
   );
 }

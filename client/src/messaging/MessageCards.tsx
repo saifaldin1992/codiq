@@ -1,15 +1,18 @@
 /**
- * The cards the assistant sends — an order, a ticket, help answers, buttons. The shopper's side
- * links into the market (order page, ticket); the store's side shows the same facts without links.
+ * The cards the assistant sends — an order, a ticket, help answers, buttons. The buyer's side links
+ * to his order (the market's page or the storefront's); the store's side shows the facts unlinked.
  */
 import { Link } from "wouter";
-import type { MessageCard, OrderCard, TicketCard } from "./types";
+import type { MessageCard, OrderCard, ThreadSide, TicketCard } from "./types";
 
 const box =
   "space-y-1.5 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3";
 const linkClass = "inline-block text-xs font-bold text-[var(--codiq-accent)] underline";
 
-function OrderBox({ card, linked }: { card: OrderCard; linked: boolean }) {
+function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
+  const linked = side !== "store";
+  // The market's router is rooted at /market; the storefront's link is the server's, absolute.
+  const href = side === "shopper" ? `/orders/${card.orderId}` : card.link;
   return (
     <div className={box} data-testid="message-card-order">
       <p className="text-sm font-black text-[var(--codiq-text)]">طلب {card.orderNumber}</p>
@@ -24,7 +27,7 @@ function OrderBox({ card, linked }: { card: OrderCard; linked: boolean }) {
         </p>
       ) : null}
       {linked ? (
-        <Link href={`/orders/${card.orderId}`} className={linkClass}>
+        <Link href={href} className={linkClass}>
           {card.canCancel ? "افتح الطلب للإلغاء" : "تتبّع الطلب"}
         </Link>
       ) : null}
@@ -59,13 +62,14 @@ export function MessageCardView({
   onAction,
 }: {
   card: MessageCard;
-  side: "shopper" | "store";
-  /** Present only while the assistant answers, and only for the shopper. */
+  side: ThreadSide;
+  /** Present only while the assistant answers, and only for the buyer. */
   onAction?: (action: string) => void;
 }) {
-  const linked = side === "shopper";
-  if (card.type === "order") return <OrderBox card={card} linked={linked} />;
-  if (card.type === "ticket") return <TicketBox card={card} linked={linked} />;
+  if (card.type === "order") return <OrderBox card={card} side={side} />;
+  if (card.type === "ticket") return <TicketBox card={card} linked={side === "shopper"} />;
+  // The rating card's form is drawn under the thread while the round is still unrated.
+  if (card.type === "rating") return null;
   if (card.type === "articles")
     return (
       <div className={box} data-testid="message-card-articles">

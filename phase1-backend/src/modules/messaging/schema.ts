@@ -23,6 +23,33 @@ export const storeSendSchema = z.object({ body }).strict();
 /** The store may start a conversation only about an order a shopper placed with it. */
 export const storeStartSchema = z.object({ orderId: z.string().uuid(), body }).strict();
 
+/** The storefront customer opens his conversation with the store — about an order, or not. */
+export const customerOpenSchema = z.object({ orderId: z.string().uuid().optional() }).strict();
+
+/** «Was it resolved?» and a score — Samsung's two closing questions. */
+export const ratingSchema = z
+  .object({
+    score: z.number().int().min(1, "من ١ إلى ٥").max(5, "من ١ إلى ٥"),
+    resolved: z.boolean(),
+    comment: z.string().trim().max(500, "التعليق أطول من ٥٠٠ حرف").optional(),
+  })
+  .strict();
+
+export const muteSchema = z.object({ muted: z.boolean() }).strict();
+
+const title = z.string().trim().min(1, "اكتب عنواناً").max(60, "العنوان أطول من ٦٠ حرفاً");
+export const savedReplySchema = z.object({ title, body }).strict();
+export const savedReplyPatchSchema = z
+  .object({ title: title.optional(), body: body.optional() })
+  .strict()
+  .refine((input) => input.title !== undefined || input.body !== undefined, {
+    message: "لا شيء لتعديله",
+  });
+export const savedRepliesQuerySchema = z.object({
+  cursor: z.string().max(512).optional(),
+  limit: z.unknown().optional(),
+});
+
 export const inboxQuerySchema = z.object({
   status: z.enum(["open", "waiting_store", "waiting_customer", "closed"]).optional(),
   cursor: z.string().max(512).optional(),

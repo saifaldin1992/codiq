@@ -17,6 +17,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  MessagesSquare,
   PackageSearch,
   Palmtree,
   Pause,
@@ -131,6 +132,16 @@ function DrawerCategory({ node, slug }: { node: TreeNode<StorefrontCategory>; sl
     </li>
   );
 }
+
+/** The signed-in customer's pages, as the mobile drawer lists them. */
+const DRAWER_ACCOUNT_LINKS = [
+  ["orders", "طلباتي"],
+  ["wishlist", "المفضلة"],
+  ["messages", "راسل المتجر"],
+  ["returns", "إرجاعاتي"],
+  ["addresses", "عناويني"],
+  ["preferences", "تفضيلاتي"],
+] as const;
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const {
@@ -309,56 +320,18 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                   <ul className="mt-1 space-y-0.5">
                     {customer ? (
                       <>
-                        <li>
-                          <SheetClose asChild>
-                            <Link
-                              href={`/store/${slug}/account/orders`}
-                              className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
-                            >
-                              طلباتي
-                            </Link>
-                          </SheetClose>
-                        </li>
-                        <li>
-                          <SheetClose asChild>
-                            <Link
-                              href={`/store/${slug}/account/wishlist`}
-                              className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
-                            >
-                              المفضلة
-                            </Link>
-                          </SheetClose>
-                        </li>
-                        <li>
-                          <SheetClose asChild>
-                            <Link
-                              href={`/store/${slug}/account/returns`}
-                              className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
-                            >
-                              إرجاعاتي
-                            </Link>
-                          </SheetClose>
-                        </li>
-                        <li>
-                          <SheetClose asChild>
-                            <Link
-                              href={`/store/${slug}/account/addresses`}
-                              className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
-                            >
-                              عناويني
-                            </Link>
-                          </SheetClose>
-                        </li>
-                        <li>
-                          <SheetClose asChild>
-                            <Link
-                              href={`/store/${slug}/account/preferences`}
-                              className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
-                            >
-                              تفضيلاتي
-                            </Link>
-                          </SheetClose>
-                        </li>
+                        {DRAWER_ACCOUNT_LINKS.map(([path, label]) => (
+                          <li key={path}>
+                            <SheetClose asChild>
+                              <Link
+                                href={`/store/${slug}/account/${path}`}
+                                className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
+                              >
+                                {label}
+                              </Link>
+                            </SheetClose>
+                          </li>
+                        ))}
                       </>
                     ) : (
                       <>
@@ -496,6 +469,16 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                     >
                       <Heart className="h-4 w-4" />
                       المفضلة
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/store/${slug}/account/messages`}
+                      data-testid="account-menu-messages"
+                      className="cursor-pointer gap-2"
+                    >
+                      <MessagesSquare className="h-4 w-4" />
+                      راسل المتجر
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

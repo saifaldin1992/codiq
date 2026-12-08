@@ -1,22 +1,27 @@
 /**
  * Messaging — writing into a conversation, from either side. Every function takes a conversation
- * that came through `conversationFor` (access.ts), or creates one bound to a store and a shopper.
+ * that came through `conversationFor` (access.ts), or creates one bound to a store and a buyer.
  */
 import { Prisma } from "@prisma/client";
 import { dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
+  BUYER_AUTHORS,
   conversationFor,
   conversationView,
+  isBuyer,
+  isUuid,
   markRead,
   messageView,
   MESSAGE_SELECT,
   type Author,
+  type BuyerParty,
   type ConversationRow,
   type Party,
 } from "./access.js";
-import { ACTION_LABELS, assistantTurn, type Draft } from "./assistant.js";
+import { ACTION_LABELS, assistantTurn, type Draft, type Scope } from "./assistant.js";
+import { replyLabel, typicalReplyMinutes } from "./desk-stats.js";
 import type { AssistantAction } from "./schema.js";
 
 type Patch = Prisma.ConversationUpdateInput;
@@ -24,7 +29,8 @@ type Patch = Prisma.ConversationUpdateInput;
 /**
  * Appends messages in order and moves the conversation along, in one transaction. Each message
  * gets its own millisecond: rows written in one transaction share `now()`, and the thread is read
- * in (created_at, id) order — equal times would shuffle the assistant's answer around.
+ * in (created_at, id) order — equal times would shuffle the assistant's answer around. Any status
+ * but «closed» reopens the conversation: `closed_at` lives exactly as long as the closed status.
  */
 async function append(
   conversation: { id: string; storeId: string },
@@ -42,8 +48,9 @@ async function append(
     createdAt: new Date(start + index),
   }));
   const last = rows.at(-1)?.createdAt ?? new Date(start);
-  const shopperAt = rows.filter((row) => row.authorKind === "shopper").at(-1)?.createdAt;
-  const storeAt = rows.filter((row) => row.authorKind !== "shopper").at(-1)?.createdAt;
+  const buyerAt = rows.filter((row) => BUYER_AUTHORS.includes(row.authorKind)).at(-1)?.createdAt;
+  const storeAt = rows.filter((row) => !BUYER_AUTHORS.includes(row.authorKind)).at(-1)?.createdAt;
+  const reopen = patch.status && patch.status !== "closed" ? { closedAt: null } : {};
   const db = await dbForStoreWrite(conversation.storeId);
   const created = await db.$transaction(async (tx) => {
     const out = [];
@@ -53,8 +60,9 @@ async function append(
       where: { id: conversation.id },
       data: {
         lastMessageAt: last,
-        ...(shopperAt ? { shopperLastAt: shopperAt } : {}),
+        ...(buyerAt ? { shopperLastAt: buyerAt } : {}),
         ...(storeAt ? { storeLastAt: storeAt } : {}),
+        ...reopen,
         ...patch,
       },
     });
@@ -72,33 +80,61 @@ async function limit(scope: string, key: string, max: number, windowMs: number) 
   await consumeStorefrontRateLimit({ scope, rawKey: key, limit: max, windowMs });
 }
 
-/** The shopper writes or presses a button; the assistant, if it is still answering, replies. */
-export async function shopperSend(
-  shopperId: string,
+const buyerAuthor = (party: BuyerParty): { kind: "shopper" | "customer"; id: string } =>
+  party.side === "shopper"
+    ? { kind: "shopper", id: party.shopperId }
+    : { kind: "customer", id: party.customerId };
+
+const assistantScope = (party: BuyerParty, row: ConversationRow): Scope => ({
+  storeId: row.storeId,
+  storeSlug: row.store.slug,
+  buyer:
+    party.side === "shopper" ? { shopperId: party.shopperId } : { customerId: party.customerId },
+});
+
+/** The assistant has handed over: the buyer is told how long the store usually takes. */
+async function handoverTiming(storeId: string): Promise<Draft[]> {
+  const minutes = await typicalReplyMinutes(storeId);
+  if (minutes === null) return [];
+  return [{ kind: "text", body: `يردّ هذا المتجر عادةً ${replyLabel(minutes)}.` }];
+}
+
+/**
+ * The buyer writes or presses a button; the assistant, if it is answering, replies. Writing into a
+ * closed conversation opens a new round, and — as at Samsung's desk — the assistant takes it first.
+ */
+export async function buyerSend(
+  party: BuyerParty,
   conversationId: string,
   input: { body?: string; action?: AssistantAction }
 ) {
-  const party: Party = { side: "shopper", shopperId };
   const row = await conversationFor(party, conversationId);
   assertOpen(row);
-  await limit("message_shopper", shopperId, 60, 600_000);
-  const author: Author = { kind: "shopper", id: shopperId };
+  const author = buyerAuthor(party);
+  await limit(`message_${party.side}`, author.id, 60, 600_000);
   const said: Draft = { kind: "text", body: input.body ?? ACTION_LABELS[input.action!] };
-  if (!row.assistantActive) {
+  const reopened = row.status === "closed";
+  if (!row.assistantActive && !reopened) {
     const { created, last } = await append(row, [{ author, draft: said }], {
       status: "waiting_store",
     });
     await markRead(party, row, last);
     return { messages: created.map((message) => messageView(party, message)) };
   }
-  const turn = await assistantTurn({ storeId: row.storeId, shopperId }, input, row.assistantMisses);
+  const turn = await assistantTurn(
+    assistantScope(party, row),
+    input,
+    reopened ? 0 : row.assistantMisses
+  );
+  const timing = turn.handOver ? await handoverTiming(row.storeId) : [];
   const assistant: Author = { kind: "assistant" };
+  const answers = [...turn.drafts, ...timing].map((draft) => ({ author: assistant, draft }));
   const { created, last } = await append(
     row,
-    [{ author, draft: said }, ...turn.drafts.map((draft) => ({ author: assistant, draft }))],
+    [{ author, draft: said }, ...answers],
     turn.handOver
       ? { assistantActive: false, assistantMisses: 0, status: "waiting_store" }
-      : { assistantMisses: turn.misses }
+      : { assistantActive: true, assistantMisses: turn.misses, status: "open" }
   );
   await markRead(party, row, last);
   return { messages: created.map((message) => messageView(party, message)) };
@@ -127,9 +163,9 @@ export async function storeSend(
 /** «Delete» hides the text and keeps the trace. Each side deletes only what its side wrote. */
 export async function deleteMessage(party: Party, conversationId: string, messageId: string) {
   const row = await conversationFor(party, conversationId);
-  const own = party.side === "shopper" ? ["shopper"] : (["merchant", "staff"] as string[]);
+  const own = isBuyer(party) ? BUYER_AUTHORS : ["merchant", "staff"];
   const notFound = new HttpError(404, "MESSAGE_NOT_FOUND", "الرسالة غير موجودة.");
-  if (!/^[0-9a-f-]{36}$/i.test(messageId)) throw notFound;
+  if (!isUuid(messageId)) throw notFound;
   const db = await dbForStoreWrite(row.storeId);
   const done = await db.conversationMessage.updateMany({
     where: { id: messageId, conversationId: row.id, authorKind: { in: own }, kind: "text" },

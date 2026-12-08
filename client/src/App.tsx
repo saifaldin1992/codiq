@@ -224,6 +224,7 @@ function Router() {
           <Route path={"/store/:storeSlug/account/returns"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/account/addresses"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/account/preferences"} component={StorefrontWrapper} />
+          <Route path={"/store/:storeSlug/account/messages"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/account/register"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/account/login"} component={StorefrontWrapper} />
           {/* ق-203: the catalog grid moved off the front page; categories and the written policies

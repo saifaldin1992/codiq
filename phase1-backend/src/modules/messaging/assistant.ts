@@ -13,9 +13,10 @@ import {
   myOrders,
   problemHelp,
   type Draft,
+  type Scope,
 } from "./assistant-cards.js";
 
-export type { Draft };
+export type { Draft, Scope };
 
 export const ACTION_LABELS: Record<AssistantAction, string> = {
   orders: "طلباتي",
@@ -83,7 +84,7 @@ const HANDOVER: Draft = {
 
 /** One turn: the shopper pressed a button or wrote something; the assistant answers. */
 export async function assistantTurn(
-  scope: { storeId: string; shopperId: string },
+  scope: Scope,
   input: { action?: AssistantAction; body?: string },
   misses: number
 ): Promise<AssistantTurn> {

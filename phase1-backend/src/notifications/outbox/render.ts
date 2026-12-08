@@ -61,6 +61,24 @@ export function renderMessage(row: {
       body: `استلمنا طلبك من ${storeName}.\nرقم الطلب: ${orderNumber}\nالإجمالي: ${String(payload.totalIqd ?? "")} د.ع\nسنعلمك عند تغير حالة الطلب.`,
     };
   }
+  // Messaging (spec §٥): one mail per unread message, never the message itself — the text stays
+  // inside the platform, where blocking and deleting still apply to it.
+  if (row.eventType === "message.unread") {
+    if (row.recipientKind === "merchant")
+      return {
+        subject: `رسالة من زبون في ${storeName}`,
+        body:
+          `كتب ${String(payload.customerName ?? "زبون")} إلى ${storeName} ولم تُقرأ رسالته بعد.` +
+          linkLine("اقرأها وردّ عليه من هنا:", payload.path),
+      };
+    return {
+      subject: `لديك رسالة من ${storeName}`,
+      body:
+        `ردّ عليك ${storeName} في محادثتك معه، ولم تقرأ الردّ بعد.` +
+        linkLine("اقرأه من هنا:", payload.path) +
+        "\n\nلا تريد هذا البريد عن هذه المحادثة؟ أوقفه من داخلها.",
+    };
+  }
   if (row.eventType === "staff.invited") {
     const role = payload.roleCode === "store_manager" ? "مدير متجر" : "موظّف متجر";
     return {

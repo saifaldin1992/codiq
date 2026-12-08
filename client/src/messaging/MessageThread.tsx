@@ -3,80 +3,19 @@
  * asked for every fifteen seconds while the page is in view (spec §٥), the composer, delete for
  * what this side wrote, and block. Every request goes through the `api` the screen hands in.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Ban, CircleAlert, LoaderCircle, Send, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { CircleAlert, LoaderCircle, Send, Trash2 } from "lucide-react";
 import { MessageCardView } from "./MessageCards";
+import { ClosedNote, DeskBar, RatingForm } from "./ThreadDesk";
+import { errorText, useThread } from "./useThread";
 import {
   AUTHOR_LABELS,
-  STATUS_LABELS,
   type Conversation,
   type Message,
+  type RatingInput,
   type ThreadApi,
+  type ThreadSide,
 } from "./types";
-
-const POLL_MS = 15_000;
-const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : "تعذّر الاتّصال. حاول مرّة أخرى.";
-
-function useThread(api: ThreadApi) {
-  const [conversation, setConversation] = useState<Conversation | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [olderCursor, setOlderCursor] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const last = useRef<string | null>(null);
-  const merge = useCallback((incoming: Message[]) => {
-    if (!incoming.length) return;
-    setMessages((current) => {
-      const seen = new Set(current.map((message) => message.id));
-      return [...current, ...incoming.filter((message) => !seen.has(message.id))];
-    });
-    last.current = incoming.at(-1)!.id;
-  }, []);
-  useEffect(() => {
-    let live = true;
-    api
-      .load("")
-      .then((page) => {
-        if (!live) return;
-        setConversation(page.conversation);
-        setMessages(page.messages);
-        setOlderCursor(page.nextCursor);
-        last.current = page.messages.at(-1)?.id ?? null;
-      })
-      .catch((error) => live && setFailure(errorText(error)));
-    const timer = window.setInterval(() => {
-      if (document.hidden || !last.current) return;
-      void api
-        .load(`?after=${encodeURIComponent(last.current)}`)
-        .then((page) => {
-          setConversation(page.conversation);
-          merge(page.messages);
-        })
-        .catch(() => undefined);
-    }, POLL_MS);
-    return () => {
-      live = false;
-      window.clearInterval(timer);
-    };
-  }, [api, merge]);
-  const loadOlder = useCallback(async () => {
-    if (!olderCursor) return;
-    const page = await api.load(`?cursor=${encodeURIComponent(olderCursor)}`);
-    setMessages((current) => [...page.messages, ...current]);
-    setOlderCursor(page.nextCursor);
-  }, [api, olderCursor]);
-  return {
-    conversation,
-    setConversation,
-    messages,
-    setMessages,
-    merge,
-    olderCursor,
-    loadOlder,
-    failure,
-    setFailure,
-  };
-}
 
 function Bubble({
   message,
@@ -85,7 +24,7 @@ function Bubble({
   onDelete,
 }: {
   message: Message;
-  side: "shopper" | "store";
+  side: ThreadSide;
   onAction?: (action: string) => void;
   onDelete: () => void;
 }) {
@@ -125,12 +64,16 @@ function Bubble({
   );
 }
 
+export type SavedReply = { id: string; title: string; body: string };
+
 function Composer({
   disabled,
   onSend,
+  savedReplies,
 }: {
   disabled: boolean;
   onSend: (body: string) => Promise<boolean>;
+  savedReplies?: SavedReply[];
 }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -142,12 +85,31 @@ function Composer({
   };
   return (
     <form
-      className="flex items-end gap-2"
+      className="flex flex-wrap items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
+      {savedReplies?.length ? (
+        <select
+          value=""
+          onChange={(event) => {
+            const picked = savedReplies.find((reply) => reply.id === event.target.value);
+            if (picked) setText(picked.body);
+          }}
+          aria-label="ردّ جاهز"
+          className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs"
+          data-testid="message-saved-reply"
+        >
+          <option value="">ردّ جاهز…</option>
+          {savedReplies.map((reply) => (
+            <option key={reply.id} value={reply.id}>
+              {reply.title}
+            </option>
+          ))}
+        </select>
+      ) : null}
       <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -172,33 +134,7 @@ function Composer({
   );
 }
 
-function BlockBar({
-  conversation,
-  onToggle,
-}: {
-  conversation: Conversation;
-  onToggle: (on: boolean) => void;
-}) {
-  const blocked = conversation.blocked;
-  if (blocked && !blocked.byMe)
-    return (
-      <p className="text-xs text-[var(--codiq-text-muted)]" data-testid="message-blocked-by-other">
-        الطرف الآخر أوقف هذه المحادثة.
-      </p>
-    );
-  return (
-    <button
-      type="button"
-      onClick={() => onToggle(!blocked)}
-      className="flex items-center gap-1 text-xs font-bold text-[var(--codiq-text-secondary)]"
-      data-testid="message-block-toggle"
-    >
-      <Ban className="h-3.5 w-3.5" /> {blocked ? "إلغاء الحظر" : "حظر"}
-    </button>
-  );
-}
-
-/** Sending, deleting and blocking, each reporting its failure on the thread. */
+/** Sending, deleting, blocking and the desk's actions, each reporting its failure on the thread. */
 function useThreadActions(api: ThreadApi, state: ReturnType<typeof useThread>) {
   const send = async (input: { body?: string; action?: string }) => {
     try {
@@ -219,30 +155,59 @@ function useThreadActions(api: ThreadApi, state: ReturnType<typeof useThread>) {
         )
       )
       .catch((error) => state.setFailure(errorText(error)));
-  const block = (on: boolean) =>
-    void api
-      .block(on)
+  const settle = (work: Promise<{ conversation: Conversation }>) =>
+    work
       .then((result) => state.setConversation(result.conversation))
       .catch((error) => state.setFailure(errorText(error)));
-  return { send, remove, block };
+  const block = (on: boolean) => void settle(api.block(on));
+  // Closing writes the rating card into the thread: read what came after the last message.
+  const close = () =>
+    void settle(api.close()).then(() => {
+      const after = state.lastId();
+      return api
+        .load(after ? `?after=${encodeURIComponent(after)}` : "")
+        .then((page) => state.merge(page.messages));
+    });
+  const rate = (input: RatingInput) => (api.rate ? settle(api.rate(input)) : Promise.resolve());
+  const mute = (muted: boolean) =>
+    void api
+      .mute(muted)
+      .then(() => state.setConversation((current) => (current ? { ...current, muted } : current)))
+      .catch((error) => state.setFailure(errorText(error)));
+  return { send, remove, block, close, rate, mute };
 }
 
-export function MessageThread({ api, side }: { api: ThreadApi; side: "shopper" | "store" }) {
+export function MessageThread({
+  api,
+  side,
+  savedReplies,
+}: {
+  api: ThreadApi;
+  side: ThreadSide;
+  /** The store's ready answers, offered in its composer. */
+  savedReplies?: SavedReply[];
+}) {
   const state = useThread(api);
   const { conversation, messages, failure } = state;
-  const { send, remove, block } = useThreadActions(api, state);
+  const actions = useThreadActions(api, state);
   if (!conversation)
     return failure ? <Failure text={failure} /> : <LoaderCircle className="mx-auto animate-spin" />;
+  const buyer = side !== "store";
+  const closed = conversation.status === "closed";
+  // The buttons answer while the assistant does — and a closed round reopens with it.
   const onAction =
-    side === "shopper" && conversation.assistantActive && !conversation.blocked
-      ? (action: string) => void send({ action })
+    buyer && (conversation.assistantActive || closed) && !conversation.blocked
+      ? (action: string) => void actions.send({ action })
       : undefined;
   return (
     <section className="space-y-3" data-testid="message-thread">
-      <div className="flex items-center justify-between text-xs text-[var(--codiq-text-secondary)]">
-        <span data-testid="message-status">{STATUS_LABELS[conversation.status]}</span>
-        <BlockBar conversation={conversation} onToggle={block} />
-      </div>
+      <DeskBar
+        conversation={conversation}
+        side={side}
+        onClose={actions.close}
+        onMute={actions.mute}
+        onBlock={actions.block}
+      />
       {state.olderCursor ? (
         <button
           type="button"
@@ -259,12 +224,20 @@ export function MessageThread({ api, side }: { api: ThreadApi; side: "shopper" |
             message={message}
             side={side}
             onAction={onAction}
-            onDelete={() => remove(message.id)}
+            onDelete={() => actions.remove(message.id)}
           />
         ))}
       </ol>
+      {closed ? <ClosedNote conversation={conversation} /> : null}
+      {closed && buyer && !conversation.rating && api.rate ? (
+        <RatingForm onRate={actions.rate} />
+      ) : null}
       <Failure text={failure} />
-      <Composer disabled={Boolean(conversation.blocked)} onSend={(body) => send({ body })} />
+      <Composer
+        disabled={Boolean(conversation.blocked)}
+        onSend={(body) => actions.send({ body })}
+        savedReplies={savedReplies}
+      />
     </section>
   );
 }

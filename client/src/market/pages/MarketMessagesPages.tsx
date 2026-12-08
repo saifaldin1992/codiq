@@ -4,13 +4,14 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { LoaderCircle, MessagesSquare } from "lucide-react";
+import { LifeBuoy, LoaderCircle, MessagesSquare } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreButton } from "../components/MoreButton";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MessageThread, Failure } from "../../messaging/MessageThread";
+import { threadCalls } from "../../messaging/http";
 import {
   STATUS_LABELS,
   type Conversation,
@@ -21,6 +22,39 @@ import {
 
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-text)]";
+
+/**
+ * The support tickets, in the same inbox (spec §٤: shown beside the conversations, not migrated) —
+ * as Samsung's app keeps «the feedback you sent» where its answers arrive.
+ */
+function TicketsRow() {
+  const [summary, setSummary] = useState<{ open: number; awaitingYou: number } | null>(null);
+  useEffect(() => {
+    void accountCall<{ summary: { open: number; awaitingYou: number } }>(
+      "/api/market/tickets?tab=open&limit=1"
+    )
+      .then((body) => setSummary(body.summary))
+      .catch(() => undefined);
+  }, []);
+  if (!summary?.open) return null;
+  return (
+    <Link
+      href="/tickets"
+      className="flex items-center justify-between gap-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+      data-testid="market-messages-tickets"
+    >
+      <span className="flex items-center gap-2 text-sm font-black text-[var(--codiq-text)]">
+        <LifeBuoy className="h-4 w-4" /> تذاكر الدعم المفتوحة:{" "}
+        {summary.open.toLocaleString("ar-IQ")}
+      </span>
+      {summary.awaitingYou ? (
+        <span className="text-[11px] font-bold text-[var(--codiq-danger)]">
+          بانتظار ردّك: {summary.awaitingYou.toLocaleString("ar-IQ")}
+        </span>
+      ) : null}
+    </Link>
+  );
+}
 
 function ConversationRow({ conversation }: { conversation: Conversation }) {
   return (
@@ -65,6 +99,7 @@ export function MarketMessagesPage() {
   return (
     <div className="space-y-4" data-testid="market-messages">
       <h1 className="text-xl font-black text-[var(--codiq-text)]">رسائلي</h1>
+      <TicketsRow />
       {!list.items ? (
         <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />
       ) : null}
@@ -90,24 +125,14 @@ export function MarketConversationPage() {
   const { status, shopper } = useShopper();
   const [title, setTitle] = useState<string | null>(null);
   const api = useMemo<ThreadApi>(() => {
-    const base = `/api/market/messages/${encodeURIComponent(id)}`;
+    const calls = threadCalls({ side: "market", id }, accountCall);
     return {
+      ...calls,
       load: async (query) => {
-        const page = await accountCall<ThreadPayload>(
-          `/api/market/messages/${encodeURIComponent(id)}${query}`
-        );
+        const page = await calls.load(query);
         setTitle(page.conversation.store.name);
         return page;
       },
-      send: (input) => accountCall(base, { method: "POST", body: JSON.stringify(input) }),
-      remove: (messageId) =>
-        accountCall(`/api/market/messages/${encodeURIComponent(id)}/messages/${messageId}`, {
-          method: "DELETE",
-        }),
-      block: (on) =>
-        accountCall(`/api/market/messages/${encodeURIComponent(id)}/block`, {
-          method: on ? "POST" : "DELETE",
-        }),
     };
   }, [id]);
   if (status === "loading") return null;

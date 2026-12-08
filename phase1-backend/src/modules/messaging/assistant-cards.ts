@@ -1,7 +1,8 @@
 /**
- * The assistant's answers, read from the shopper's OWN data in THIS store only (spec §٣, §٢-١).
- * Every query here is confined by `storeId` and the shopper's id together: the assistant in a
- * store's conversation never sees an order he placed elsewhere.
+ * The assistant's answers, read from the buyer's OWN data in THIS store only (spec §٣, §٢-١).
+ * Every query here is confined by `storeId` and the buyer together — the market shopper, or the
+ * store's own customer: the assistant in a store's conversation never sees an order placed
+ * elsewhere.
  */
 import { dbForStore } from "../../db/tenant-router.js";
 import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
@@ -16,11 +17,26 @@ const CODE_VISIBLE = new Set(["processing", "preparation", "out_for_delivery"]);
 const ACTIVE = ["new", "processing", "preparation", "out_for_delivery"];
 const iqd = (amount: number) => `${amount.toLocaleString("en-US")} د.ع`;
 
-type Scope = { storeId: string; shopperId: string };
+export type Scope = {
+  storeId: string;
+  storeSlug: string;
+  buyer: { shopperId: string } | { customerId: string };
+};
+const inMarket = (scope: Scope): scope is Scope & { buyer: { shopperId: string } } =>
+  "shopperId" in scope.buyer;
+const orderLink = (scope: Scope, orderId: string) =>
+  inMarket(scope)
+    ? `/market/orders/${orderId}`
+    : `/store/${scope.storeSlug}/account/orders/${orderId}`;
 
 async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
-  const rows = await (await dbForStore(scope.storeId)).storeOrder.findMany({
-    where: { storeId: scope.storeId, customer: { shopperId: scope.shopperId }, ...where },
+  const buyer = inMarket(scope)
+    ? { customer: { shopperId: scope.buyer.shopperId } }
+    : { customerId: (scope.buyer as { customerId: string }).customerId };
+  const rows = await (
+    await dbForStore(scope.storeId)
+  ).storeOrder.findMany({
+    where: { storeId: scope.storeId, ...buyer, ...where },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 10,
     select: {
@@ -39,9 +55,12 @@ async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
 }
 type OrderRow = Awaited<ReturnType<typeof ordersIn>>[number];
 
-async function orderCard(storeId: string, order: OrderRow): Promise<Draft> {
+async function orderCard(scope: Scope, order: OrderRow): Promise<Draft> {
+  const { storeId } = scope;
   const handover = CODE_VISIBLE.has(order.status)
-    ? await (await dbForStore(storeId)).orderHandoverCode.findFirst({
+    ? await (
+        await dbForStore(storeId)
+      ).orderHandoverCode.findFirst({
         where: { orderId: order.id, storeId, usedAt: null },
         select: { code: true },
       })
@@ -64,7 +83,7 @@ async function orderCard(storeId: string, order: OrderRow): Promise<Draft> {
       totalIqd: order.totalIqd,
       createdAt: order.createdAt.toISOString(),
       canCancel: order.status === "new",
-      link: `/market/orders/${order.id}`,
+      link: orderLink(scope, order.id),
     },
   };
 }
@@ -72,7 +91,7 @@ async function orderCard(storeId: string, order: OrderRow): Promise<Draft> {
 export async function myOrders(scope: Scope): Promise<Draft[]> {
   const orders = await ordersIn(scope);
   if (!orders.length) return [{ kind: "text", body: "لا طلبات لك عند هذا المتجر بعد." }];
-  const cards = await Promise.all(orders.map((order) => orderCard(scope.storeId, order)));
+  const cards = await Promise.all(orders.map((order) => orderCard(scope, order)));
   return [{ kind: "text", body: "هذه آخر طلباتك من هذا المتجر:" }, ...cards];
 }
 
@@ -87,7 +106,7 @@ export async function cancelHelp(scope: Scope): Promise<Draft[]> {
           "تجهيزه. إن كان عندك سبب مهمّ، اختر «أكلّم موظف المتجر».",
       },
     ];
-  const cards = await Promise.all(orders.map((order) => orderCard(scope.storeId, order)));
+  const cards = await Promise.all(orders.map((order) => orderCard(scope, order)));
   return [
     {
       kind: "text",
@@ -100,9 +119,23 @@ export async function cancelHelp(scope: Scope): Promise<Draft[]> {
 export async function problemHelp(scope: Scope): Promise<Draft[]> {
   const orders = await ordersIn(scope, { status: { notIn: ["cancelled", "rejected"] } });
   if (!orders.length) return [{ kind: "text", body: "لا طلبات لك عند هذا المتجر بعد." }];
+  if (!inMarket(scope)) {
+    // The storefront has no tickets: its returns page, or the store itself, answers.
+    const cards = await Promise.all(orders.map((order) => orderCard(scope, order)));
+    return [
+      {
+        kind: "text",
+        body:
+          "يؤسفني ذلك. اطلب الإرجاع من صفحة الطلب، أو اكتب المشكلة هنا واختر " +
+          "«أكلّم موظف المتجر» ليردّ عليك المتجر:",
+      },
+      ...cards,
+    ];
+  }
+  const shopperId = scope.buyer.shopperId;
   const cards = await Promise.all(
     orders.map(async (order): Promise<Draft> => {
-      const eligibility = await ticketEligibility(scope.shopperId, order.id);
+      const eligibility = await ticketEligibility(shopperId, order.id);
       return {
         kind: "card",
         body: `تذكرة للطلب ${order.orderNumber}`,
@@ -113,7 +146,7 @@ export async function problemHelp(scope: Scope): Promise<Draft[]> {
           allowed: eligibility.allowed,
           reason: eligibility.reason,
           ticketId: eligibility.ticketId,
-          link: `/market/orders/${order.id}`,
+          link: orderLink(scope, order.id),
         },
       };
     })
@@ -127,25 +160,39 @@ export async function problemHelp(scope: Scope): Promise<Draft[]> {
   ];
 }
 
-export async function deliveryHelp(scope: Scope): Promise<Draft[]> {
+/** The buyer's own governorate: his market address, or his address at this store. */
+async function governorateOf(scope: Scope) {
   const db = await dbForStore(scope.storeId);
-  const address = await db.shopperAddress.findFirst({
-    where: { shopperId: scope.shopperId },
+  if (inMarket(scope)) {
+    const address = await db.shopperAddress.findFirst({
+      where: { shopperId: scope.buyer.shopperId },
+      orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+      select: { governorateKey: true },
+    });
+    return address?.governorateKey ?? null;
+  }
+  const { customerId } = scope.buyer as { customerId: string };
+  const address = await db.customerAddress.findFirst({
+    where: { storeId: scope.storeId, customerId },
     orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-    select: { governorateKey: true },
+    select: { governorate: true },
   });
-  if (!address)
+  return address?.governorate ?? null;
+}
+
+export async function deliveryHelp(scope: Scope): Promise<Draft[]> {
+  const governorate = await governorateOf(scope);
+  if (!governorate)
     return [{ kind: "text", body: "أضف عنوانك من «حسابي ← عناويني» لأخبرك بأجرة التوصيل إليه." }];
+  const db = await dbForStore(scope.storeId);
   const [store, rate] = await Promise.all([
     db.store.findUniqueOrThrow({ where: { id: scope.storeId }, select: { name: true } }),
     db.deliveryRate.findUnique({
-      where: {
-        storeId_governorate: { storeId: scope.storeId, governorate: address.governorateKey },
-      },
+      where: { storeId_governorate: { storeId: scope.storeId, governorate } },
       select: { amountIqd: true, isEnabled: true },
     }),
   ]);
-  const where = governorateLabel(address.governorateKey);
+  const where = governorateLabel(governorate);
   return [
     {
       kind: "text",

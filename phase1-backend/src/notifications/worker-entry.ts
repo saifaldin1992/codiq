@@ -53,6 +53,7 @@ import {
   MAINTENANCE_TICK_INTERVAL_MS,
   tickMaintenanceWindows,
 } from "../services/maintenance.service.js";
+import { scanUnreadMessages, UNREAD_MAIL_INTERVAL_MS } from "../modules/messaging/unread-mail.js";
 import { JOB_TICK_MS, startJobScheduler, type ScheduledJob } from "../jobs/scheduler.js";
 import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signal.js";
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
@@ -163,6 +164,12 @@ const JOBS: ScheduledJob[] = [
     name: "market-metrics",
     everyMs: intervalFromEnv(process.env.CODIQ_MARKET_METRICS_INTERVAL_MS, 60 * 60 * 1000),
     run: async () => ({ ...(await recomputeMarketMetrics()), ...(await recomputeProductStats()) }),
+  },
+  // Messaging (spec §٥): enqueues only; the outbox worker's operational caps still apply.
+  {
+    name: "message-unread",
+    everyMs: intervalFromEnv(process.env.CODIQ_UNREAD_MAIL_INTERVAL_MS, UNREAD_MAIL_INTERVAL_MS),
+    run: () => scanUnreadMessages(),
   },
   {
     name: "retention",

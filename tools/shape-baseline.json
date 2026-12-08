@@ -1078,7 +1078,7 @@
   },
   "client/src/components/StorefrontShell.tsx": {
    "longLines": 3,
-   "oversize": 378,
+   "oversize": 360,
    "longFunctions": 1
   },
   "client/src/components/SubscriptionPanel.tsx": {
@@ -1233,7 +1233,7 @@
   },
   "client/src/config/navigation.ts": {
    "longLines": 5,
-   "oversize": 414,
+   "oversize": 412,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {
@@ -1298,7 +1298,7 @@
   },
   "client/src/market/pages/MarketAccountPages.tsx": {
    "longLines": 1,
-   "oversize": 565,
+   "oversize": 564,
    "longFunctions": 4
   },
   "client/src/market/pages/MarketCampaignPage.tsx": {
@@ -1468,7 +1468,7 @@
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 4,
-   "oversize": 534,
+   "oversize": 533,
    "longFunctions": 3
   },
   "client/src/pages/OwnerDashboard.tsx": {
@@ -1493,7 +1493,7 @@
   },
   "client/src/pages/StaffDashboard.tsx": {
    "longLines": 1,
-   "oversize": 93,
+   "oversize": 92,
    "longFunctions": 2
   },
   "client/src/pages/StorefrontCartPage.tsx": {

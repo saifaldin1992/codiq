@@ -124,6 +124,40 @@ try {
   assert.equal(await page.getByTestId("message-status").innerText(), "بانتظار الزبون");
   summary.polled = true;
 
+  // ── desktop: a saved reply, kept once and used in the conversation ─────────
+  await desk.getByRole("button", { name: "كلّ الرسائل" }).click();
+  await desk.getByTestId("saved-replies").locator("summary").click();
+  await desk.getByTestId("saved-reply-title").fill("وقت التوصيل");
+  await desk.getByTestId("saved-reply-body").fill("يصل طلبك خلال يومين داخل بغداد.");
+  await desk.getByTestId("saved-reply-add").click();
+  await desk.getByText("الردود الجاهزة (١)").waitFor();
+  await desk.getByRole("button", { name: "الكلّ" }).click();
+  await desk.getByTestId("store-conversation").first().click();
+  await desk.getByTestId("message-saved-reply").selectOption({ label: "وقت التوصيل" });
+  assert.equal(
+    await desk.getByTestId("message-input").inputValue(),
+    "يصل طلبك خلال يومين داخل بغداد."
+  );
+  await desk.getByTestId("message-send").click();
+  await page.getByText("يصل طلبك خلال يومين داخل بغداد.").waitFor({ timeout: 25_000 });
+  summary.savedReply = true;
+
+  // ── desktop closes; the phone is asked how it went, and answers ────────────
+  await desk.getByTestId("message-close").click();
+  await desk.getByTestId("message-closed-note").waitFor();
+  await page.getByTestId("message-rating-form").waitFor({ timeout: 25_000 });
+  await page.getByRole("button", { name: "نعم" }).click();
+  await page.getByTestId("message-rating-star-5").click();
+  await page.getByTestId("message-rating-submit").click();
+  await page.getByText("قُيّمت بـ ٥ من ٥ — حُلّت.", { exact: false }).waitFor();
+  await desk.getByRole("button", { name: "كلّ الرسائل" }).click();
+  await desk.getByTestId("store-service-figures").getByText("رضا الزبائن ٥ من ٥").waitFor();
+  // Writing again opens a new round with the assistant.
+  await page.getByTestId("message-input").fill("سؤال آخر");
+  await page.getByTestId("message-send").click();
+  await page.getByTestId("message-status").getByText("مع المساعد").waitFor();
+  summary.closedAndRated = true;
+
   // ── phone: delete one of his own, then block ────────────────────────────────
   await page.getByTestId("message-delete").last().click();
   await page.getByText("حُذفت هذه الرسالة").first().waitFor();
@@ -142,6 +176,29 @@ try {
   // ── the inbox list ──────────────────────────────────────────────────────────
   await page.goto(`${base}/market/messages`);
   await page.getByTestId(`market-conversation-${store.slug}`).waitFor();
+
+  // ── the storefront's own customer, on his phone ────────────────────────────
+  const front = await browser.newContext({ ...devices["iPhone 13"] });
+  const frontPage = await front.newPage();
+  frontPage.on("pageerror", (error) => errors.push(`storefront: ${error}`));
+  const signUp = await front.request.fetch(`${base}/api/store/${store.slug}/account/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    data: {
+      phone: `+9647${String(Date.now()).slice(-9)}`,
+      email: `front.${Date.now().toString(36)}@codiq.test`,
+      password: "FrontCustomerPass2026!",
+      fullName: "زبون الواجهة",
+    },
+  });
+  assert.equal(signUp.status(), 201, await signUp.text());
+  await frontPage.goto(`${base}/store/${store.slug}/account/messages`);
+  await frontPage.getByTestId("storefront-messages").waitFor();
+  await frontPage.getByTestId("message-action-human").click();
+  await frontPage.getByText("حوّلتك إلى المتجر").waitFor();
+  await desk.reload();
+  await desk.getByText("(واجهة المتجر)").waitFor();
+  summary.storefrontCustomer = true;
   assert.deepEqual(errors, [], "no script errors on either side");
   console.log(JSON.stringify({ suite: "market-messages-browser", ok: true, summary }, null, 2));
 } finally {

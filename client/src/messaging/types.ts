@@ -2,6 +2,8 @@
 export type OrderCard = {
   type: "order";
   orderId: string;
+  /** The server's own link to the order: the market's page, or the storefront's. */
+  link: string;
   orderNumber: string;
   statusLabel: string;
   deliveryStage: string | null;
@@ -25,11 +27,13 @@ type QuickRepliesCard = {
   type: "quick_replies";
   options: { action: string; label: string }[];
 };
-export type MessageCard = OrderCard | TicketCard | ArticlesCard | QuickRepliesCard;
+/** Put in the thread when a conversation closes; the buyer answers it with the rating form. */
+type RatingCard = { type: "rating" };
+export type MessageCard = OrderCard | TicketCard | ArticlesCard | QuickRepliesCard | RatingCard;
 
 export type Message = {
   id: string;
-  authorKind: "shopper" | "merchant" | "staff" | "assistant";
+  authorKind: "shopper" | "customer" | "merchant" | "staff" | "assistant";
   mine: boolean;
   kind: "text" | "card" | "system";
   body: string;
@@ -42,9 +46,16 @@ export type Conversation = {
   id: string;
   status: "open" | "waiting_store" | "waiting_customer" | "closed";
   assistantActive: boolean;
-  blocked: { by: "shopper" | "store"; byMe: boolean } | null;
+  blocked: { by: "shopper" | "customer" | "store"; byMe: boolean } | null;
   store: { slug: string; name: string };
-  customer?: { name: string };
+  customer?: { name: string; channel: "market" | "storefront" };
+  closedAt: string | null;
+  /** The buyer's rating of the current closing, once given. */
+  rating: { score: number; resolved: boolean } | null;
+  /** In a thread only: this side's unread mail is off. */
+  muted?: boolean;
+  /** In a buyer's thread only: «خلال ساعة» — measured from the store's own answers. */
+  typicalReply?: string | null;
   orderId: string | null;
   unread: boolean;
   lastMessageAt: string;
@@ -56,11 +67,19 @@ export type ThreadPayload = {
   messages: Message[];
   nextCursor: string | null;
 };
+export type ServiceFigures = {
+  typicalReplyMinutes: number | null;
+  typicalReply: string | null;
+  satisfaction: { ratings: number; average: number | null; resolvedShare: number | null };
+};
 export type InboxPayload = {
   conversations: Conversation[];
   unreadCount: number;
+  /** The store's inbox only. */
+  service?: ServiceFigures;
   nextCursor: string | null;
 };
+export type RatingInput = { score: number; resolved: boolean; comment?: string };
 
 /** What a thread screen can do — each side supplies its own URLs. */
 export type ThreadApi = {
@@ -68,10 +87,18 @@ export type ThreadApi = {
   send: (input: { body?: string; action?: string }) => Promise<{ messages: Message[] }>;
   remove: (messageId: string) => Promise<unknown>;
   block: (on: boolean) => Promise<{ conversation: Conversation }>;
+  close: () => Promise<{ conversation: Conversation }>;
+  mute: (muted: boolean) => Promise<{ muted: boolean }>;
+  /** The buyer's side only. */
+  rate?: (input: RatingInput) => Promise<{ conversation: Conversation }>;
 };
+
+/** Who is looking: the market shopper, the storefront customer, or the store. */
+export type ThreadSide = "shopper" | "customer" | "store";
 
 export const AUTHOR_LABELS: Record<Message["authorKind"], string> = {
   shopper: "الزبون",
+  customer: "الزبون",
   merchant: "المتجر",
   staff: "موظّف المتجر",
   assistant: "المساعد الآليّ",

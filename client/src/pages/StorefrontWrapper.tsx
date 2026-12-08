@@ -14,6 +14,7 @@ import CustomerReturnsPage from "@/pages/CustomerReturnsPage";
 import CustomerAddressesPage from "@/pages/CustomerAddressesPage";
 import CustomerPreferencesPage from "@/pages/CustomerPreferencesPage";
 import CustomerWishlistPage from "@/pages/CustomerWishlistPage";
+import CustomerMessagesPage from "@/pages/CustomerMessagesPage";
 import { StorefrontProvider } from "../components/StorefrontProvider";
 import { StorefrontShell } from "../components/StorefrontShell";
 import StorefrontHomePage from "./StorefrontHomePage";
@@ -46,6 +47,7 @@ export default function StorefrontWrapper() {
   else if (/\/account\/returns$/.test(location)) page = <CustomerReturnsPage />;
   else if (/\/account\/addresses$/.test(location)) page = <CustomerAddressesPage />;
   else if (/\/account\/preferences$/.test(location)) page = <CustomerPreferencesPage />;
+  else if (/\/account\/messages$/.test(location)) page = <CustomerMessagesPage />;
   // CD-1a: the public «أين طلبي؟» page — inside the storefront shell, but it
   // needs no customer session of any kind.
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
