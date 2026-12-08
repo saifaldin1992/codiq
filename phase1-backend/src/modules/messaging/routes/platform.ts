@@ -1,7 +1,8 @@
 /**
  * Messaging ر-ب — the platform's routes. Two permissions, two desks:
  *   merchants.message   the conversations with stores, and announcements
- *   messages.moderate   reports on messages, and conversations escalated to support (audited)
+ *   messages.moderate   reports on messages, and conversations escalated to support (audited);
+ *                       and the model assistant's trial — its cost and its ratings (ر-د)
  * The owner holds both; a staff member holds what his role and overrides give him.
  */
 import type { Express } from "express";
@@ -9,6 +10,7 @@ import { asyncRoute, requireTrustedWriteOrigin } from "../../../http/shared.js";
 import { parseOrThrow } from "../../../http/validate.js";
 import { requirePlatformActor } from "../../../auth/platform-permissions.js";
 import { sendBroadcast, sentBroadcasts } from "../broadcasts.js";
+import { assistantUsage } from "../assistant-usage.js";
 import {
   decideReport,
   escalationQueue,
@@ -19,6 +21,7 @@ import {
 } from "../moderation.js";
 import { closeThread, platformDesk, platformThread, platformWrite } from "../platform-desk.js";
 import {
+  assistantUsageSchema,
   broadcastSchema,
   deskQuerySchema,
   escalationQueueSchema,
@@ -95,6 +98,14 @@ function registerBroadcasts(app: Express) {
 }
 
 function registerReports(app: Express) {
+  app.get(
+    "/platform/messages/assistant-usage",
+    asyncRoute(async (request, response) => {
+      await requirePlatformActor(request, "messages.moderate");
+      const { days } = parseOrThrow(assistantUsageSchema, request.query);
+      response.status(200).json(await assistantUsage(days));
+    })
+  );
   app.get(
     "/platform/messages/reports",
     asyncRoute(async (request, response) => {

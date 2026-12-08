@@ -4,16 +4,18 @@
  * The owner holds both; a staff member sees the tabs his permissions open.
  */
 import { useState } from "react";
+import { AssistantTrial } from "./AssistantTrial";
 import { PlatformBroadcasts } from "./PlatformBroadcasts";
 import { PlatformDesk } from "./PlatformDesk";
 import { EscalationsQueue, ReportsQueue } from "./PlatformModeration";
 
-type Tab = "desk" | "broadcasts" | "reports" | "escalations";
+type Tab = "desk" | "broadcasts" | "reports" | "escalations" | "assistant";
 const TABS: { id: Tab; label: string; moderation: boolean }[] = [
   { id: "desk", label: "المتاجر", moderation: false },
   { id: "broadcasts", label: "الإعلانات", moderation: false },
   { id: "reports", label: "البلاغات", moderation: true },
   { id: "escalations", label: "المرفوعة إلى الدعم", moderation: true },
+  { id: "assistant", label: "المساعد الذكيّ", moderation: true },
 ];
 
 export function PlatformMessagesPanel({
@@ -50,6 +52,7 @@ export function PlatformMessagesPanel({
       {tab === "broadcasts" ? <PlatformBroadcasts /> : null}
       {tab === "reports" ? <ReportsQueue /> : null}
       {tab === "escalations" ? <EscalationsQueue /> : null}
+      {tab === "assistant" ? <AssistantTrial /> : null}
     </div>
   );
 }

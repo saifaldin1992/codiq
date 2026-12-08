@@ -4,6 +4,9 @@
  * or a refund, and never passes for a person: its first line says what it is.
  *
  * It hands the conversation to the store when asked, or after two questions it could not answer.
+ *
+ * ر-د (ق-266): where the owner has set a key, a language model reads the free sentence first and
+ * only CHOOSES one of these same answers (`assistant-model.ts`); the rules answer when it is off.
  */
 import type { AssistantAction } from "./schema.js";
 import {
@@ -15,6 +18,7 @@ import {
   type Draft,
   type Scope,
 } from "./assistant-cards.js";
+import { modelChoice, type ModelChoice } from "./assistant-model.js";
 
 export type { Draft, Scope };
 
@@ -82,13 +86,37 @@ const HANDOVER: Draft = {
   body: "حوّلتك إلى المتجر. سيردّ عليك أحد موظفيه هنا في هذه المحادثة، وتصلك رسالة بالبريد حين يردّ.",
 };
 
+/** The model's choice where it is on; the keywords otherwise. Buttons never reach the model. */
+async function understand(
+  scope: Scope,
+  input: { action?: AssistantAction; body?: string },
+  conversationId: string | undefined
+): Promise<{ action: AssistantAction | null; query: string | null }> {
+  if (input.action) return { action: input.action, query: null };
+  const body = input.body ?? "";
+  const chosen: ModelChoice | null = conversationId
+    ? await modelChoice({ conversationId, storeId: scope.storeId }, body)
+    : null;
+  if (!chosen) return { action: intentOf(body), query: null };
+  if (chosen.route === "articles") return { action: null, query: chosen.query || body };
+  if (chosen.route === "unclear") return { action: null, query: null };
+  return { action: chosen.route, query: null };
+}
+
+const MISSED = (): Draft => ({
+  kind: "card",
+  body: "لم أجد جواباً لسؤالك. اختر من الأزرار، أو أعد صياغته:",
+  card: buttons(),
+});
+
 /** One turn: the shopper pressed a button or wrote something; the assistant answers. */
 export async function assistantTurn(
   scope: Scope,
   input: { action?: AssistantAction; body?: string },
-  misses: number
+  misses: number,
+  conversationId?: string
 ): Promise<AssistantTurn> {
-  const action = input.action ?? intentOf(input.body ?? "");
+  const { action, query } = await understand(scope, input, conversationId);
   if (action === "human") return { drafts: [HANDOVER], handOver: true, misses: 0 };
   if (action) {
     const drafts =
@@ -101,18 +129,9 @@ export async function assistantTurn(
             : await deliveryHelp(scope);
     return { drafts, handOver: false, misses: 0 };
   }
-  const answers = await articleAnswers(input.body ?? "");
+  const answers =
+    (query && (await articleAnswers(query))) || (await articleAnswers(input.body ?? ""));
   if (answers) return { drafts: [answers], handOver: false, misses: 0 };
   if (misses + 1 >= 2) return { drafts: [HANDOVER], handOver: true, misses: 0 };
-  return {
-    drafts: [
-      {
-        kind: "card",
-        body: "لم أجد جواباً لسؤالك. اختر من الأزرار، أو أعد صياغته:",
-        card: buttons(),
-      },
-    ],
-    handOver: false,
-    misses: misses + 1,
-  };
+  return { drafts: [MISSED()], handOver: false, misses: misses + 1 };
 }

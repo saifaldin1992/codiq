@@ -44,6 +44,8 @@ const COMPLETE = {
   SENTRY_DSN: "https://k@o0.ingest.de.sentry.io/1",
   PRODUCT_S3_BUCKET: "b",
   CODIQ_MAP_TILE_URL: "https://tiles.example/{z}/{x}/{y}.png?key=k",
+  // ر-د (ق-266): the chat assistant's model; optional, so absent only reads «absent».
+  ANTHROPIC_API_KEY: "test-key-not-real",
   CODIQ_PAYMENTS_PROVIDER: "provider-x",
   CODIQ_PAYMENTS_WEBHOOK_SECRET: "a-webhook-signing-secret-of-48-characters-length",
   CODIQ_PARTNER_APP_SECRET: "a-partner-app-shared-secret-of-48-characters-ok",

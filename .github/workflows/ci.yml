@@ -512,6 +512,9 @@ jobs:
       - name: Integration — messaging teams (store and platform rooms, one-to-one lines, leaving)
         run: pnpm messaging:team
 
+      - name: Integration — messaging ر-د model assistant (off without a key, only the words sent, falls back, measured)
+        run: pnpm messaging:model
+
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart
 

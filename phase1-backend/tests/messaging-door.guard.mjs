@@ -41,6 +41,8 @@ const NAMES = [
   "team_threads",
   "team_messages",
   "team_reads",
+  "assistantModelCall",
+  "assistant_model_calls",
 ];
 /** `prisma.conversation.` / `tx.conversation.` — the table itself, not the word. */
 const conversationModel = /\.conversation\.(find|create|update|delete|upsert|count|aggregate|group)/;

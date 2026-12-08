@@ -15,6 +15,8 @@ import { forContainer } from "./forward";
 
 /** Every variable the app reads (see .env.example). */
 const PASSTHROUGH = [
+  // Messaging ر-د: the chat assistant's language model (read by the Anthropic SDK itself).
+  "ANTHROPIC_API_KEY",
   "NODE_ENV",
   "CODIQ_PUBLIC_BASE_URL",
   "CODIQ_POSTGRES_URL",
@@ -49,6 +51,8 @@ const PASSTHROUGH = [
   "CODIQ_ABANDONED_CART_SCAN_INTERVAL_MS",
   "CODIQ_ALLOW_OWNER_REGISTRATION",
   "CODIQ_ALLOW_TEST_SWITCHES",
+  "CODIQ_ASSISTANT_MODEL",
+  "CODIQ_ASSISTANT_SHARE",
   "CODIQ_DATABASE_PLAINTEXT_OK",
   "CODIQ_DEMO_MODE",
   "CODIQ_ENFORCE_HTTPS",

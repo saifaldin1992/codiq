@@ -124,7 +124,8 @@ export async function buyerSend(
   const turn = await assistantTurn(
     assistantScope(party, row),
     input,
-    reopened ? 0 : row.assistantMisses
+    reopened ? 0 : row.assistantMisses,
+    row.id
   );
   const timing = turn.handOver ? await handoverTiming(row.storeId) : [];
   const assistant: Author = { kind: "assistant" };

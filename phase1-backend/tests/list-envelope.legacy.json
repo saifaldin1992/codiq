@@ -541,5 +541,14 @@
         "reason": "BOUNDED — exactly three documents (terms, privacy, merchant terms), each with its twenty most recent versions (take: 20); older versions stay readable one by one at /legal/:kind?version=N."
       }
     ]
+  },
+  "modules/messaging/routes/platform.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/messages/assistant-usage",
+        "reason": "AGGREGATE — the model assistant's trial over the last N days (ق-266): call counts by outcome, token sums, an estimated cost, and two rating summaries (trial vs the rest). Not a list of rows: every field is a sum or an average, and byAction has at most six keys."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

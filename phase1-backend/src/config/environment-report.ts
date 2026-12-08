@@ -235,6 +235,16 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     requiredInDeployment: false,
   },
   {
+    // Messaging ر-د (ق-266). Optional: without it the chat assistant is the rules and buttons
+    // alone. With it, a share of conversations (CODIQ_ASSISTANT_SHARE, 20 when unset) let the
+    // model read a free sentence and choose one of the same answers.
+    key: "assistantModel",
+    consequence: "مساعد المحادثة بالقواعد والأزرار وحده — لا يفهم الجمل الحرّة باللهجة.",
+    required: ["ANTHROPIC_API_KEY"],
+    optional: ["CODIQ_ASSISTANT_SHARE", "CODIQ_ASSISTANT_MODEL"],
+    requiredInDeployment: false,
+  },
+  {
     key: "storage",
     consequence: "رفع صور المنتجات يفشل عند أول محاولة — والتاجر يكتشفها لا الخادم.",
     // Exactly what s3Config() refuses to run without (the region defaults to us-east-1).

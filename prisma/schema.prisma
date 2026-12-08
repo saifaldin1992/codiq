@@ -314,6 +314,7 @@ model Store {
   supportTickets         SupportTicket[]
   conversations          Conversation[]
   conversationRatings    ConversationRating[]
+  assistantModelCalls    AssistantModelCall[]
   savedReplies           StoreSavedReply[]
   platformThread         PlatformThread?
   platformCouponStores   PlatformCouponStore[]
@@ -3239,6 +3240,7 @@ model Conversation {
   participants         ConversationParticipant[]
   messages             ConversationMessage[]
   ratings              ConversationRating[]
+  modelCalls           AssistantModelCall[]
 
   @@unique([id, storeId], map: "conversations_id_store_unique")
   @@index([storeId, lastMessageAt(sort: Desc), id(sort: Desc)], map: "conversations_store_inbox_idx")
@@ -3276,6 +3278,28 @@ model StoreSavedReply {
 
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "store_saved_replies_store_idx")
   @@map("store_saved_replies")
+}
+
+/// ر-د (ق-266): one call to the language model behind the assistant — its choice and its cost.
+model AssistantModelCall {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  storeId        String       @map("store_id") @db.Uuid
+  model          String       @db.Text
+  /// routed | unclear | rejected | failed (CHECK assistant_model_calls_outcome).
+  outcome        String       @db.Text
+  action         String?      @db.Text
+  inputTokens    Int          @default(0) @map("input_tokens")
+  outputTokens   Int          @default(0) @map("output_tokens")
+  latencyMs      Int          @default(0) @map("latency_ms")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation   Conversation @relation(fields: [conversationId, storeId], references: [id, storeId], onDelete: Cascade)
+  store          Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt(sort: Desc)], map: "assistant_model_calls_created_idx")
+  @@index([conversationId], map: "assistant_model_calls_conversation_idx")
+  @@index([storeId, createdAt(sort: Desc)], map: "assistant_model_calls_store_idx")
+  @@map("assistant_model_calls")
 }
 
 model ConversationParticipant {

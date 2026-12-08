@@ -19,7 +19,7 @@ const walk = (dir) =>
     return statSync(path).isDirectory() ? walk(path) : path.endsWith(".ts") ? [path] : [];
   });
 const READ =
-  /(?:process\.env|environment|env)\.((?:CODIQ|PRODUCT_S3|SESSION_JWT|SENTRY)_[A-Z0-9_]+)/g;
+  /(?:process\.env|environment|env)\.((?:CODIQ|PRODUCT_S3|SESSION_JWT|SENTRY|ANTHROPIC)_[A-Z0-9_]+)/g;
 const read = new Set(
   ["phase1-backend/src", "server"]
     .flatMap(walk)

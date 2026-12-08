@@ -50,19 +50,7 @@ try {
   world = await messagingWorld({ prisma, base, testId, digits });
   const { client, A, B, A2, staffA, shopper, stranger } = world;
 
-  const ownerEmail = `${testId}.owner@codiq.test`;
-  await client().request("/auth/platform/register", {
-    method: "POST",
-    body: { email: ownerEmail, password: "OwnerPass123!Strong", displayName: "مالك" },
-  });
-  const owner = client(
-    (
-      await client().request("/auth/platform/login", {
-        method: "POST",
-        body: { email: ownerEmail, password: "OwnerPass123!Strong" },
-      })
-    ).payload.accessToken
-  );
+  const owner = await world.platformOwner();
   /** A staff member already enrolled — sign-in itself is ps1's subject, not this suite's. */
   async function platformStaff(roleCode) {
     const row = await prisma.platformStaff.create({

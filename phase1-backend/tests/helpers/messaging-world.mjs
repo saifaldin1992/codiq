@@ -133,5 +133,19 @@ export async function messagingWorld({ prisma, base, testId, digits }) {
       })
       .catch(() => undefined);
   }
-  return { client, A, B, A2, staffA, staffNoCode, shopper, stranger, buy, unlist };
+  /** The platform's owner, registered and signed in (the first owner may register in tests). */
+  async function platformOwner() {
+    const email = `${testId}.owner@codiq.test`;
+    const password = "OwnerPass123!Strong";
+    await client().request("/auth/platform/register", {
+      method: "POST",
+      body: { email, password, displayName: "مالك" },
+    });
+    const signed = await client().request("/auth/platform/login", {
+      method: "POST",
+      body: { email, password },
+    });
+    return client(signed.payload.accessToken);
+  }
+  return { client, A, B, A2, staffA, staffNoCode, shopper, stranger, buy, unlist, platformOwner };
 }

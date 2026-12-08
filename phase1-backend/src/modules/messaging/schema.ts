@@ -102,6 +102,10 @@ export const reportQueueSchema = z.object({
   cursor: z.string().max(512).optional(),
   limit: z.unknown().optional(),
 });
+/** ر-د: the model trial's cost and ratings over the last N days. */
+export const assistantUsageSchema = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(30),
+});
 export const reportDecisionSchema = z.object({ decision: z.enum(["dismiss", "remove"]) }).strict();
 
 /** «Escalate to a supervisor»: the conversation goes to Codiq support, with the reason. */

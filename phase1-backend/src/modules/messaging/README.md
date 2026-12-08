@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (64)
+## المسارات (65)
 
 - `GET /market/messages`
 - `POST /market/messages`
@@ -43,6 +43,7 @@
 - `GET /merchant/stores/:storeSlug/team-messages/:threadId`
 - `POST /merchant/stores/:storeSlug/team-messages/:threadId`
 - `POST /merchant/stores/:storeSlug/team-messages/direct`
+- `GET /platform/messages/assistant-usage`
 - `GET /platform/messages/broadcasts`
 - `POST /platform/messages/broadcasts`
 - `GET /platform/messages/escalations`
@@ -73,9 +74,9 @@
 - `PUT /store/:storeSlug/account/messages/:conversationId/mute`
 - `POST /store/:storeSlug/account/messages/:conversationId/rating`
 
-## الجداول (28)
+## الجداول (29)
 
-`conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchant_subscriptions`، `merchants`، `notification_outbox`، `plans`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_owners`، `platform_staff`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `staff`، `store_orders`، `store_saved_replies`، `store_staff_memberships`، `stores`، `team_messages`، `team_reads`، `team_threads`
+`assistant_model_calls`، `conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchant_subscriptions`، `merchants`، `notification_outbox`، `plans`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_owners`، `platform_staff`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `staff`، `store_orders`، `store_saved_replies`، `store_staff_memberships`، `stores`، `team_messages`، `team_reads`، `team_threads`
 
 ## الاختبارات
 
