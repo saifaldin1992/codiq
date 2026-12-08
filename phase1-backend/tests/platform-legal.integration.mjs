@@ -56,6 +56,15 @@ try {
     assert.ok(page.payload.body.length > 1000, `${kind} default is a real text`);
   }
   assert.match((await visitor("/legal/terms")).payload.body, /رقم ١ لسنة ٢٠١٠/);
+  // The default privacy text follows what the platform does: sign-in is phone and password
+  // with a confirmed email (ق-261, no login codes), and chats are kept and only opened by
+  // Codiq support on escalation or a report (ق-262, ق-264).
+  const privacy = (await visitor("/legal/privacy")).payload.body;
+  assert.doesNotMatch(privacy, /رمز الدخول|رموز الدخول/, "no login codes are sent any more");
+  assert.match(privacy, /المحادثات/);
+  assert.match(privacy, /دعم المنصّة لا يقرأ محادثتك/);
+  assert.match(privacy, /حذف رسالة يخفيها/);
+  assert.doesNotMatch((await visitor("/legal/terms")).payload.body, /رمز الدخول/);
   assert.equal((await visitor("/legal/cookies")).status, 422);
 
   // ── 2. the owner publishes ───────────────────────────────────────────────
