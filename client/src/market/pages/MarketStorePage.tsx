@@ -36,7 +36,7 @@ import {
 } from "../components/StoreBadges";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ProductShelf } from "../components/ProductShelf";
-import { ReelsShelf } from "./MarketReelsPage";
+import { ReelsShelf } from "../components/ReelBits";
 import { ModalOverlay } from "../components/ModalOverlay";
 
 type Review = {

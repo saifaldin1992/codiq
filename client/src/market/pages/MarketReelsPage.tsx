@@ -7,35 +7,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import {
-  Clapperboard,
-  Eye,
-  Heart,
-  LoaderCircle,
-  Share2,
-  ShoppingBag,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Clapperboard, Eye, Heart, LoaderCircle, Share2, Volume2, VolumeX } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
-import { iqd, type MarketProductCard } from "../market-products";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreOnScroll } from "../components/MoreButton";
-
-type MarketReel = {
-  id: string;
-  caption: string | null;
-  videoUrl: string;
-  posterUrl: string | null;
-  store: { slug: string; name: string; logoUrl: string | null };
-  product: MarketProductCard | null;
-  views: number;
-  likes: number;
-  liked: boolean;
-  publishedAt: string;
-};
+import { ReelProductCard, ReelsSearch, ReelsShelf, type MarketReel } from "../components/ReelBits";
 
 const counted = new Set<string>();
 const VIEW_AFTER_MS = 2000;
@@ -192,32 +170,7 @@ function ReelSlide({
             {reel.caption}
           </p>
         ) : null}
-        {reel.product ? (
-          <Link
-            href={`/p/${reel.product.id}`}
-            className="flex items-center gap-3 rounded-2xl bg-[var(--codiq-surface)] p-2 text-[var(--codiq-text)]"
-            data-testid="market-reel-product"
-          >
-            {reel.product.imageUrl ? (
-              <img
-                src={reel.product.imageUrl}
-                alt=""
-                className="h-12 w-12 rounded-xl object-cover"
-              />
-            ) : (
-              <ShoppingBag className="h-8 w-8 text-[var(--codiq-accent)]" />
-            )}
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-bold">{reel.product.name}</span>
-              <span className="text-sm font-black text-[var(--codiq-accent)]">
-                {iqd(reel.product.priceIqd)}
-              </span>
-            </span>
-            <span className="rounded-full bg-[var(--codiq-accent)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-surface)]">
-              تسوّق
-            </span>
-          </Link>
-        ) : null}
+        {reel.product ? <ReelProductCard product={reel.product} /> : null}
         {notice ? (
           <p className="text-xs font-semibold" role="status">
             {notice}
@@ -229,9 +182,14 @@ function ReelSlide({
 }
 
 function ReelsFeed({ first }: { first?: MarketReel | null }) {
-  const store = new URLSearchParams(useSearch()).get("store");
+  const params = new URLSearchParams(useSearch());
+  const store = params.get("store");
+  const words = params.get("q");
+  const query = new URLSearchParams();
+  if (store) query.set("store", store);
+  if (words) query.set("q", words);
   const list = useMarketList<MarketReel>(
-    store ? `/api/market/reels?store=${encodeURIComponent(store)}` : "/api/market/reels",
+    `/api/market/reels${query.toString() ? `?${query.toString()}` : ""}`,
     "reels"
   );
   const [muted, setMuted] = useState(true);
@@ -261,18 +219,32 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
   const reels = first ? [first, ...list.items.filter((reel) => reel.id !== first.id)] : list.items;
   if (!reels.length)
     return (
-      <MarketEmptyState
-        icon={Clapperboard}
-        title="لا ريلز بعد"
-        body="المتاجر تنشر فيديوهات قصيرة لمنتجاتها — ارجع قريباً."
-        testId="market-reels-empty"
-      />
+      <div className="space-y-3">
+        {words ? <ReelsSearch /> : null}
+        <MarketEmptyState
+          icon={Clapperboard}
+          title={words ? "لا ريلز تطابق بحثك" : "لا ريلز بعد"}
+          body={
+            words
+              ? "جرّب كلمة أخرى: اسم المنتج أو المتجر."
+              : "المتاجر تنشر فيديوهات قصيرة لمنتجاتها — ارجع قريباً."
+          }
+          testId="market-reels-empty"
+        />
+      </div>
     );
   return (
     <div className="space-y-3" data-testid="market-reels">
       <h1 className="text-xl font-black text-[var(--codiq-text)]">
         ريلز{store && reels[0]?.store.slug === store ? ` ${reels[0].store.name}` : ""}
       </h1>
+      <p className="text-xs text-[var(--codiq-text-secondary)]">
+        شاهد المنتجات بالفيديو واطلبها مباشرة
+      </p>
+      <ReelsSearch />
+      {store || words || first ? null : (
+        <ReelsShelf trending title="الأكثر رواجاً الآن" testId="market-reels-trending" />
+      )}
       <div
         className="h-[calc(100dvh-9rem)] min-h-[420px] snap-y snap-mandatory space-y-3 overflow-y-auto"
         data-testid="market-reels-scroller"
@@ -322,55 +294,4 @@ export function MarketReelPage() {
       />
     );
   return <ReelsFeed first={reel} />;
-}
-
-/** «ريلز المتجر» on the store page, and «ريلز» on the front page: a row of posters. */
-export function ReelsShelf({ storeSlug, title }: { storeSlug?: string; title: string }) {
-  const [reels, setReels] = useState<MarketReel[] | null>(null);
-  useEffect(() => {
-    void marketGet<{ reels: MarketReel[] }>(
-      storeSlug
-        ? `/api/market/reels?store=${encodeURIComponent(storeSlug)}&limit=8`
-        : "/api/market/reels?limit=8"
-    )
-      .then((body) => setReels(body.reels))
-      .catch(() => setReels([]));
-  }, [storeSlug]);
-  if (!reels?.length) return null;
-  const all = storeSlug ? `/reels?store=${encodeURIComponent(storeSlug)}` : "/reels";
-  return (
-    <section className="space-y-2" data-testid="market-reels-shelf">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-black text-[var(--codiq-text)]">{title}</h2>
-        <Link href={all} className="text-xs font-bold text-[var(--codiq-accent)]">
-          الكل
-        </Link>
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {reels.map((reel) => (
-          <Link
-            key={reel.id}
-            href={`/reels/${reel.id}`}
-            className="relative h-48 w-28 shrink-0 overflow-hidden rounded-2xl bg-[var(--codiq-text)]"
-            data-testid="market-reels-shelf-item"
-          >
-            {reel.posterUrl ? (
-              <img
-                src={`/api/market/reels/${encodeURIComponent(reel.id)}/poster`}
-                alt={reel.caption ?? ""}
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            ) : (
-              <Clapperboard className="m-auto mt-16 h-8 w-8 text-[var(--codiq-surface)]" />
-            )}
-            <span className="absolute bottom-1 right-1 flex items-center gap-1 rounded-full bg-[var(--codiq-text)]/70 px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-surface)]">
-              <Eye className="h-3 w-3" />
-              {reel.views}
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
 }

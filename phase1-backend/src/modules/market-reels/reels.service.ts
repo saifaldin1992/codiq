@@ -10,7 +10,6 @@
  * replayed), and the counters on the reel only move when such a row is created.
  */
 import { createHash } from "node:crypto";
-import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { assertReelUploadAllowed } from "./reel-quota.js";
@@ -28,88 +27,35 @@ import {
   putMarketImage,
   putReelVideo,
 } from "../../services/product-image-storage.service.js";
-import { listMarketProducts } from "../market-catalog/products.service.js";
-import type { MarketProductQuery } from "../market-catalog/schema.js";
+import { feedWhere, present, VISIBLE, type FeedInput } from "./reel-view.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const VISIBLE = {
-  status: "approved" as const,
-  store: {
-    marketStatus: "listed" as const,
-    isActive: true as const,
-    status: { notIn: ["suspended", "closed"] },
-  },
-};
-
-const videoUrl = (id: string) => `/api/market/reels/${id}/video`;
-const posterUrl = (id: string, key: string | null) =>
-  key ? `/api/market/reels/${id}/poster` : null;
-
-type ReelRow = Prisma.MarketReelGetPayload<{
-  include: { store: { select: { slug: true; name: true; logoObjectKey: true } } };
-}>;
-
-async function present(rows: ReelRow[], shopperId: string | null) {
-  const productIds = rows.map((row) => row.productId).filter((id): id is string => Boolean(id));
-  const [cards, liked] = await Promise.all([
-    productIds.length
-      ? listMarketProducts({
-          ids: Array.from(new Set(productIds)).slice(0, 24),
-          limit: 24,
-          period: "month",
-        } as MarketProductQuery).then((page) => page.products)
-      : Promise.resolve([]),
-    shopperId && rows.length
-      ? prisma.marketReelLike.findMany({
-          where: { shopperId, reelId: { in: rows.map((row) => row.id) } },
-          select: { reelId: true },
-        })
-      : Promise.resolve([]),
-  ]);
-  const cardById = new Map(cards.map((card) => [card.id, card]));
-  const likedSet = new Set(liked.map((row) => row.reelId));
-  return rows.map((row) => ({
-    id: row.id,
-    caption: row.caption,
-    videoUrl: videoUrl(row.id),
-    posterUrl: posterUrl(row.id, row.posterObjectKey),
-    store: {
-      slug: row.store.slug,
-      name: row.store.name,
-      logoUrl: row.store.logoObjectKey
-        ? `/api/store/${encodeURIComponent(row.store.slug)}/logo`
-        : null,
-    },
-    product: row.productId ? (cardById.get(row.productId) ?? null) : null,
-    views: row.viewCount,
-    likes: row.likeCount,
-    liked: likedSet.has(row.id),
-    publishedAt: row.publishedAt,
-  }));
-}
-
 const FEED_KIND = "market-reels";
-/** The feed, or one store's reels (R3). Approved reels of stores in the market, newest first. */
-export async function reelsFeed(
-  input: { storeSlug?: string; cursor?: unknown; limit?: unknown },
-  shopperId: string | null
-) {
-  const limit = parseListLimit(input.limit, 20, 8);
-  const kind = `${FEED_KIND}.${input.storeSlug ?? "all"}`;
-  const cursor = decodeListCursor(kind, input.cursor);
+/**
+ * The feed, or one store's or one product's reels (R3). Approved reels of stores in the market,
+ * newest first — or, with `sort=views`, «الأكثر رواجاً الآن»: the most watched, one short list
+ * without a cursor (Gini reference, ق-274).
+ */
+export async function reelsFeed(input: FeedInput, shopperId: string | null) {
+  const trending = input.sort === "views";
+  const limit = parseListLimit(input.limit, 20, trending ? 6 : 8);
+  const kind = `${FEED_KIND}.${input.storeSlug ?? "all"}.${input.productId ?? ""}.${input.q ?? ""}`;
+  const cursor = trending ? null : decodeListCursor(kind, input.cursor);
   const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.marketReel.findMany({
     where: {
-      ...VISIBLE,
-      ...(input.storeSlug ? { store: { ...VISIBLE.store, slug: input.storeSlug } } : {}),
+      AND: [feedWhere(input)],
       ...(cursor && at
         ? { OR: [{ publishedAt: { lt: at } }, { publishedAt: at, id: { lt: cursor.id } }] }
         : {}),
     },
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: limit + 1,
+    orderBy: trending
+      ? [{ viewCount: "desc" }, { id: "desc" }]
+      : [{ publishedAt: "desc" }, { id: "desc" }],
+    take: trending ? limit : limit + 1,
     include: { store: { select: { slug: true, name: true, logoObjectKey: true } } },
   });
+  if (trending) return { reels: await present(rows, shopperId), nextCursor: null };
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(kind, last.publishedAt!, last.id)
   );

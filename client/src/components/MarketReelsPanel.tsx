@@ -4,7 +4,15 @@
  * it, take it down. Nothing is public until the market approves it.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleAlert, CircleCheck, Clapperboard, LoaderCircle, Trash2, Upload } from "lucide-react";
+import {
+  Camera,
+  CircleAlert,
+  CircleCheck,
+  Clapperboard,
+  LoaderCircle,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -53,6 +61,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const videoInput = useRef<HTMLInputElement>(null);
   // Review batch 7, ت-٤: the store's reels are paged — past the first fifty, «تحميل المزيد».
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -154,12 +163,27 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         <label className="block text-xs font-bold text-[var(--codiq-text)]">
           الفيديو
           <input
+            ref={videoInput}
             name="video"
             type="file"
             accept="video/mp4,video/webm,video/quicktime"
             className={input}
             required
             data-testid="merchant-reels-video"
+          />
+        </label>
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--codiq-accent)] px-3 py-2.5 text-xs font-bold text-[var(--codiq-accent)]">
+          <Camera className="h-4 w-4" /> صوّر البضاعة الآن بكاميرا الهاتف
+          <input
+            type="file"
+            accept="video/*"
+            capture="environment"
+            className="sr-only"
+            data-testid="merchant-reels-camera"
+            onChange={(event) => {
+              if (videoInput.current && event.target.files?.length)
+                videoInput.current.files = event.target.files;
+            }}
           />
         </label>
         <label className="block text-xs font-bold text-[var(--codiq-text)]">

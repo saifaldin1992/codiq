@@ -20,6 +20,11 @@ export const reelQueueQuerySchema = z.object({
 });
 export const reelFeedQuerySchema = z.object({
   store: z.string().trim().max(120).optional(),
+  /** One product's reels — its page shows them. */
+  product: z.string().uuid("معرّف المنتج غير صالح.").optional(),
+  /** «views»: «الأكثر رواجاً الآن», a top list without a cursor. Default: newest first. */
+  sort: z.enum(["new", "views"]).optional(),
+  q: z.string().trim().max(80).optional(),
   cursor: z.string().max(512).optional(),
   limit: z.unknown().optional(),
 });

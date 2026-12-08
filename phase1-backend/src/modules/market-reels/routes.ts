@@ -30,10 +30,10 @@ import {
   reelPoster,
   reelQueue,
   reelVideo,
-  reelsFeed,
   setLike,
   storeReels,
   uploadReel,
+  reelsFeed,
 } from "./reels.service.js";
 import {
   reelDecisionSchema,
@@ -87,14 +87,19 @@ export function registerMarketReelsRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const shopper = await optionalShopper(request);
       const query = parseOrThrow(reelFeedQuerySchema, request.query ?? {});
-      response
-        .status(200)
-        .json(
-          await reelsFeed(
-            { storeSlug: query.store, cursor: query.cursor, limit: query.limit },
-            shopper?.id ?? null
-          )
-        );
+      response.status(200).json(
+        await reelsFeed(
+          {
+            storeSlug: query.store,
+            productId: query.product,
+            sort: query.sort,
+            q: query.q || undefined,
+            cursor: query.cursor,
+            limit: query.limit,
+          },
+          shopper?.id ?? null
+        )
+      );
     })
   );
   app.get(

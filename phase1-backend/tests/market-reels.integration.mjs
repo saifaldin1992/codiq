@@ -287,6 +287,59 @@ try {
     ),
     "one store's reels"
   );
+  // Gini reference (2026-12-08): one product's reels, «الأكثر رواجاً» by views, and search.
+  const forProduct = await client().request(`/market/reels?product=${A.product.id}`);
+  assert.equal(forProduct.status, 200, JSON.stringify(forProduct.payload));
+  assert.ok(
+    forProduct.payload.reels.length >= 1 &&
+      forProduct.payload.reels.every((row) => row.product?.id === A.product.id),
+    "the product page shows that product's reels only"
+  );
+  assert.equal(
+    (await client().request(`/market/reels?product=${B.product.id}`)).payload.reels.length,
+    0,
+    "a product with no reel has none"
+  );
+  const { viewCount: realViews } = await prisma.marketReel.findUniqueOrThrow({
+    where: { id: reelId },
+    select: { viewCount: true },
+  });
+  await prisma.marketReel.update({ where: { id: reelId }, data: { viewCount: 1_000_000 } });
+  const trending = await client().request("/market/reels?sort=views&limit=6");
+  assert.equal(trending.status, 200, JSON.stringify(trending.payload));
+  assert.equal(trending.payload.reels[0]?.id, reelId, "the most watched first");
+  const views = trending.payload.reels.map((row) => row.views);
+  assert.deepEqual(
+    views,
+    [...views].sort((x, y) => y - x),
+    "…in falling order of views"
+  );
+  assert.equal(trending.payload.nextCursor, null, "a top list, not a feed");
+  await prisma.marketReel.update({ where: { id: reelId }, data: { viewCount: realViews } });
+  const byCaption = (
+    await client().request(`/market/reels?q=${encodeURIComponent("طريقة الاستعمال")}`)
+  ).payload.reels;
+  assert.ok(
+    byCaption.some((row) => row.id === reelId),
+    "search finds the caption"
+  );
+  const byProduct = (await client().request(`/market/reels?q=${encodeURIComponent("منتج a")}`))
+    .payload.reels;
+  assert.ok(
+    byProduct.some((row) => row.id === reelId),
+    "…and the product's name"
+  );
+  assert.equal(
+    (await client().request(`/market/reels?q=${encodeURIComponent(`لا-يوجد-${testId}`)}`)).payload
+      .reels.length,
+    0,
+    "…and nothing for a word no reel has"
+  );
+  assert.equal(
+    (await client().request("/market/reels?product=not-a-uuid")).status,
+    422,
+    "a malformed product id is refused"
+  );
   const bReel = (await up(B, reelForm(mp4))).payload.reel.id;
   await owner.request(`/platform/market/reels/${bReel}/decision`, {
     method: "POST",
@@ -489,6 +542,10 @@ try {
 
   console.log(JSON.stringify({ suite: "market-reels", ok: true, summary }, null, 2));
 } finally {
+  // A pending reel left behind sits in the owner's queue (oldest first) on a shared database, and
+  // twenty of them push the next run's reel off the first page.
+  const leftOver = { storeId: { in: created.stores }, status: "pending" };
+  await prisma.marketReel.updateMany({ where: leftOver, data: { status: "removed" } });
   await prisma.store
     .updateMany({
       where: { id: { in: created.stores } },

@@ -29,7 +29,7 @@ import { readRecentProducts } from "../market-products";
 import { BannerCarousel, type MarketBanner } from "../components/BannerCarousel";
 import { ProductShelf } from "../components/ProductShelf";
 import { StoreShelf } from "../components/StoreShelf";
-import { ReelsShelf } from "./MarketReelsPage";
+import { ReelsShelf } from "../components/ReelBits";
 import { quietPosition, type LatLng } from "../market-geo";
 
 type Collection = {

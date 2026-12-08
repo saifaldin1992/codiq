@@ -163,6 +163,20 @@ try {
   );
   await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/products/market-reels`);
   await merchant.getByTestId("merchant-reels-form").waitFor();
+  // Filming the goods from the phone: the camera input opens the back camera.
+  assert.equal(
+    await merchant.getByTestId("merchant-reels-camera").getAttribute("capture"),
+    "environment",
+    "«صوّر الآن» opens the back camera"
+  );
+  await merchant.getByTestId("merchant-reels-camera").setInputFiles(clip);
+  assert.equal(
+    await merchant
+      .getByTestId("merchant-reels-video")
+      .evaluate((input) => input.files?.[0]?.name ?? null),
+    clip.split("/").pop(),
+    "what the camera filmed becomes the video to upload"
+  );
   await merchant.getByTestId("merchant-reels-video").setInputFiles(clip);
   await merchant.getByTestId("merchant-reels-caption").fill("القماش على الضوء");
   await merchant
@@ -216,6 +230,18 @@ try {
   await page.getByTestId("market-account-name").waitFor();
   await page.goto(`${base}/market`);
   await page.getByTestId("market-reels-shelf").waitFor();
+  // Gini reference: the reel card names the product and its price.
+  const card = page.getByTestId("market-reels-shelf-item").filter({ hasText: dress.name });
+  await card.waitFor();
+  assert.match(await card.innerText(), /45,000|٤٥٬٠٠٠/, "the card carries the price");
+  // «الأكثر رواجاً الآن» and search on the reels page.
+  await page.goto(`${base}/market/reels`);
+  await page.getByTestId("market-reels-trending").waitFor();
+  await page.getByTestId("market-reels-search").fill("القماش");
+  await page.getByTestId("market-reels-search").press("Enter");
+  await page.waitForURL((url) => url.searchParams.get("q") === "القماش");
+  await page.locator(`[data-testid="market-reel"][data-reel-id="${reel.id}"]`).waitFor();
+  summary.trendingAndSearch = true;
   await page.goto(`${base}/market/s/${store.slug}`);
   await page.getByTestId("market-reels-shelf").getByText("ريلز المتجر").waitFor();
   await page.getByTestId("market-reels-shelf-item").first().click();
@@ -261,8 +287,25 @@ try {
   );
   summary.liked = true;
 
+  // Shoppable: the product goes into the cart from the video itself.
+  await slide.getByTestId("market-reel-add").click();
+  await slide.getByTestId("market-reel-added").waitFor();
+  assert.equal(
+    await prisma.marketCartItem.count({
+      where: {
+        cart: { shopper: { phoneNormalized: { endsWith: phone.slice(1) } } },
+        productId: dress.id,
+      },
+    }),
+    1,
+    "added to the cart from the reel"
+  );
+  summary.addedFromReel = true;
+
   await page.locator(`[data-reel-id="${reel.id}"]`).getByTestId("market-reel-product").click();
   await page.waitForURL((url) => url.pathname === `/market/p/${dress.id}`);
+  // The product page shows its own reels.
+  await page.getByTestId("market-product-reels").getByTestId("market-reels-shelf-item").waitFor();
   summary.toProduct = true;
 
   // ── the store takes it down ─────────────────────────────────────────────────

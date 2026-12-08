@@ -39,6 +39,7 @@ import { cartWrite } from "../market-cart";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
 import { ProductBuyBox } from "../components/ProductBuyBox";
+import { ReelsShelf } from "../components/ReelBits";
 
 const day = (value: string | null) =>
   value
@@ -437,6 +438,8 @@ export function MarketProductPage() {
           زيارة المتجر <ChevronLeft className="h-4 w-4" />
         </span>
       </Link>
+
+      <ReelsShelf productId={product.id} title="شاهده بالفيديو" testId="market-product-reels" />
 
       {product.description ? (
         <section className="space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm">
