@@ -26,6 +26,7 @@ const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
 const { advanceBillingStates, billingStateAt, BILLING_GRACE_DAYS } =
   await import("../src/services/entitlement/billing.ts");
+const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
 const app = createApp();
@@ -135,6 +136,23 @@ try {
     "the move into grace is recorded with its reason"
   );
   assert.equal((await shopperView(late.store)).status, 200, "ق-269: grace — the store still sells");
+  const billingMail = (merchantId, eventType) =>
+    prisma.notificationOutbox.findMany({
+      where: {
+        eventType,
+        recipientKind: "account",
+        channel: "email",
+        payload: { path: ["merchantId"], equals: merchantId },
+      },
+    });
+  const dueMail = await billingMail(late.merchantId, "subscription.past_due");
+  assert.equal(dueMail.length, 1, "ق-275: the merchant is emailed that payment is due");
+  assert.equal(dueMail[0].recipient, `${testId}.a@codiq.test`, "…at his account address");
+  assert.equal(dueMail[0].storeId, null, "…an account message, not a store's");
+  const dueText = renderMessage(dueMail[0]);
+  assert.match(dueText.subject, /اشتراك/, "the subject names the subscription");
+  assert.match(dueText.body, /\d{4}-\d{2}-\d{2}/, "…the body names the date the grace ends");
+  assert.match(dueText.body, /يبقى متجرك/, "…and says the store keeps selling meanwhile");
   const lateView = await request("/merchant/subscription", { token: late.token });
   assert.equal(lateView.payload.billing.state, "past_due", "the merchant is told he is late");
   assert.ok(lateView.payload.billing.graceEndsAt, "…and when the grace ends");
@@ -218,6 +236,22 @@ try {
     }),
     1,
     "three passes, one event"
+  );
+  const holdMail = await billingMail(late.merchantId, "subscription.suspended");
+  assert.equal(holdMail.length, 1, "ق-275: three passes, one suspension email");
+  const holdText = renderMessage(holdMail[0]);
+  assert.match(holdText.body, /صيانة/, "it says what shoppers see");
+  assert.match(holdText.body, /لوحة/, "…that the dashboard still works");
+  assert.match(holdText.body, /كما كان/, "…and that payment brings the store back as it was");
+  assert.equal(
+    (await billingMail(late.merchantId, "subscription.past_due")).length,
+    1,
+    "the pass does not repeat the due notice"
+  );
+  assert.equal(
+    (await billingMail(paid.merchantId, "subscription.past_due")).length,
+    0,
+    "the paying merchant gets no notice"
   );
   assert.equal(
     (await activeSub(paid.merchantId)).billingState,

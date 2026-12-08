@@ -234,6 +234,10 @@ try {
       // The market shopper's confirmation link (owner's decision 2026-12-07): about something he
       // did seconds ago, storeless, and buying waits for it.
       "shopper.email_confirm": "operational",
+      // ق-275: his subscription is due, or past grace — about his account, storeless, one per
+      // due date. Operational: a marketing unsubscribe must not hide that his store will stop.
+      "subscription.past_due": "operational",
+      "subscription.suspended": "operational",
     },
     "every event type in use carries an explicit kind"
   );

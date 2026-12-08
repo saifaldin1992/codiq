@@ -7,6 +7,7 @@ import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
 import { courierDispatchedMessage } from "../courier-message.js";
 import { openSecret } from "../../auth/secret-box.js";
 import { MAINTENANCE_NOTICE_EVENTS, maintenanceMessage } from "../maintenance-message.js";
+import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { supportReplyTo, supportReplyToFromEnv } from "../notification-provider.js";
 import { storeSupportReplyTo } from "../../services/storefront-config.service.js";
 import { stockForecastFor } from "../../services/stock-forecast.service.js";
@@ -166,6 +167,9 @@ export function renderMessage(row: {
   // ق-250: a maintenance window that touches this merchant (scheduled, ended, cancelled).
   if ((MAINTENANCE_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return maintenanceMessage(row.eventType, payload);
+  // ق-275: his subscription payment is due, or the grace is over.
+  if ((BILLING_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
+    return billingMessage(row.eventType, payload, supportReplyToFromEnv() !== null);
   // ق-186 (D-90): the trial is ending. The one message that turns a silent
   // downgrade into a decision he was actually offered.
   //

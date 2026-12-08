@@ -122,6 +122,32 @@ export async function startBilling(
       reason: "payment_due",
     },
   });
+  await queueBillingMail(tx, [subscription.id]);
+}
+
+/**
+ * ق-275: the merchant's email for the state each subscription is now in (past_due or suspended).
+ * Called inside the transaction that moved the state, so the two land together. One email per
+ * state per due date: the dedupe key carries the date, and the store-less unique index (ق-185)
+ * turns a repeat into nothing — a later lapse, after a payment, is a new date and a new email.
+ */
+async function queueBillingMail(tx: Prisma.TransactionClient, subscriptionIds: string[]) {
+  if (subscriptionIds.length === 0) return;
+  await tx.$executeRaw`
+    INSERT INTO notification_outbox
+      (store_id, event_type, recipient_kind, channel, recipient, payload, dedupe_key, updated_at)
+    SELECT NULL, 'subscription.' || s.billing_state, 'account', 'email', m.email,
+           jsonb_build_object(
+             'merchantId', m.id, 'businessName', m.business_name,
+             'paidThrough', s.paid_through,
+             'graceEndsAt', s.paid_through + ${BILLING_GRACE_DAYS}::int * interval '1 day'),
+           'subscription_' || s.billing_state || ':' || s.id || ':'
+             || floor(extract(epoch FROM s.paid_through))::bigint,
+           now()
+    FROM merchant_subscriptions s JOIN merchants m ON m.id = s.merchant_id
+    WHERE s.id = ANY(${subscriptionIds}::uuid[]) AND m.is_active
+      AND s.billing_state IN ('past_due', 'suspended') AND s.paid_through IS NOT NULL
+    ON CONFLICT DO NOTHING`;
 }
 
 /** Locked: two payments recorded at once must both extend, not both start from the same date. */
@@ -222,12 +248,14 @@ export async function recordSubscriptionPayment(
 
 /**
  * The worker's pass: moves billed subscriptions FORWARD (current → past_due → suspended) and
- * writes one event per move. One statement; rows another pass holds are skipped, and a row it
- * already moved is not moved again, so overlapping passes write each event once.
+ * writes one event and one email (ق-275) per move, in one transaction. Rows another pass holds
+ * are skipped, and a row it already moved is not moved again, so overlapping passes write each
+ * event once.
  */
 export async function advanceBillingStates(now: Date = new Date()) {
   const graceCutoff = new Date(now.valueOf() - GRACE_MS);
-  const moved = await prisma.$queryRaw<Array<{ to_state: BillingState }>>`
+  const moved = await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{ subscription_id: string; to_state: BillingState }>>`
     WITH due AS (
       SELECT id, merchant_id, billing_state AS from_state,
              CASE WHEN paid_through < ${graceCutoff}
@@ -249,7 +277,13 @@ export async function advanceBillingStates(now: Date = new Date()) {
     SELECT id, merchant_id, from_state, to_state,
            CASE WHEN to_state = 'suspended' THEN 'grace_over' ELSE 'payment_due' END
     FROM moved
-    RETURNING to_state`;
+    RETURNING subscription_id, to_state`;
+    await queueBillingMail(
+      tx,
+      rows.map((row) => row.subscription_id)
+    );
+    return rows;
+  });
   return {
     pastDue: moved.filter((row) => row.to_state === "past_due").length,
     suspended: moved.filter((row) => row.to_state === "suspended").length,

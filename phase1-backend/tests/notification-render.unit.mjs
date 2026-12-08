@@ -126,6 +126,9 @@ assert.match(
   /انتهت الصيانة مبكراً/
 );
 assert.match(render("maintenance.ended", window, "merchant").subject, /^انتهت الصيانة — /);
+// ق-275: the subscription mail never falls through to the low-stock fallback.
+assert.match(render("subscription.past_due", {}, "account").subject, /حلّ موعد دفع اشتراكك/);
+assert.match(render("subscription.suspended", {}, "account").body, /لوحة التحكم تعمل/);
 assert.match(
   render("maintenance.ended", {}, "merchant").subject,
   /المنصّة/,
