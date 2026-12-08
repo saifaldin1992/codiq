@@ -13,7 +13,6 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { verifyTypedSession } from "../../auth/identity.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import {
-  assignMerchantSubscription,
   createPlan,
   createUpgradeRequest,
   decideUpgradeRequest,
@@ -56,8 +55,9 @@ import { platformOverview } from "../../services/platform-overview.service.js";
 import { platformPulse, pulseCohort } from "../../services/platform-pulse.service.js";
 import { parseOrThrow } from "../validate.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
+import { registerSubscriptionBillingRoutes } from "./subscription-billing.js";
 import {
-  assignMerchantSubscriptionSchema,
+  approveUpgradeRequestSchema,
   createManualMerchantSchema,
   createPlanSchema,
   createReturnAdjustmentSchema,
@@ -262,22 +262,8 @@ export function registerPlatformRoutes(app: Express) {
       response.status(200).json(await merchantEntitlementsView(request.params.merchantId));
     })
   );
-  app.put(
-    "/platform/merchants/:merchantId/subscription",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "plans.manage");
-      response
-        .status(200)
-        .json(
-          await assignMerchantSubscription(
-            request.params.merchantId,
-            parseOrThrow(assignMerchantSubscriptionSchema, request.body ?? {}),
-            actor
-          )
-        );
-    })
-  );
+  // Phase 30: assigning a plan and recording its payments (ق-272).
+  registerSubscriptionBillingRoutes(app);
   // The three merchant-facing subscription/finance routes below were registered
   // between the platform blocks in the pre-split app.ts; they stay here so the
   // global registration order is byte-for-byte identical.
@@ -600,9 +586,14 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { actor } = await requirePlatformActor(request, "plans.manage");
-      response
-        .status(200)
-        .json({ request: await decideUpgradeRequest(request.params.requestId, actor, "approve") });
+      response.status(200).json({
+        request: await decideUpgradeRequest(
+          request.params.requestId,
+          actor,
+          "approve",
+          parseOrThrow(approveUpgradeRequestSchema, request.body ?? {})
+        ),
+      });
     })
   );
   app.post(

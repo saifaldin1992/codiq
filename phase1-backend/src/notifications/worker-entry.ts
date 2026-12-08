@@ -46,6 +46,7 @@ import {
   TRIAL_EXPIRY_SCAN_INTERVAL_MS,
 } from "./trial-expiry-scanner.js";
 import { RESTOCK_SCAN_INTERVAL_MS, scanRestocks } from "./restock-scanner.js";
+import { advanceBillingStates, BILLING_SCAN_INTERVAL_MS } from "../services/entitlement/billing.js";
 import { startOutboxWorker } from "./outbox-worker.js";
 import { logger } from "../logging/logger.js";
 import { HEALTH_WATCH_INTERVAL_MS, runHealthWatch } from "../services/platform-health.service.js";
@@ -119,6 +120,13 @@ const JOBS: ScheduledJob[] = [
       reminded: await remindEndingTrials(),
       expired: await expireLapsedTrials(),
     }),
+  },
+  // Phase 30 (ق-269): records late and held subscriptions. The hold itself is read from the clock,
+  // so a missed pass delays only the record, never the hold or its lifting.
+  {
+    name: "subscription-billing",
+    everyMs: intervalFromEnv(process.env.CODIQ_BILLING_SCAN_INTERVAL_MS, BILLING_SCAN_INTERVAL_MS),
+    run: () => advanceBillingStates(),
   },
   // ق-250: maintenance windows start and end on the CLOCK at read time; this job only
   // stamps the ones that ended and mails «it is over». A missed pass changes nothing.

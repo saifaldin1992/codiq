@@ -11,7 +11,7 @@
 > **قاعدة مستخلصة:** كل رقمٍ هنا يُعدّ من المستودع أو من البيئة الحيّة عند التحديث،
 > لا يُنسخ من النسخة السابقة.
 
-**القرارات** مسجَّلة مرّة واحدة بمعرّف ثابت في [`DECISIONS_LEDGER.md`](./DECISIONS_LEDGER.md) — آخرها **ق-271**. هذه الوثيقة تحمل **الحالة التشغيلية** لا القرارات.
+**القرارات** مسجَّلة مرّة واحدة بمعرّف ثابت في [`DECISIONS_LEDGER.md`](./DECISIONS_LEDGER.md) — آخرها **ق-273**. هذه الوثيقة تحمل **الحالة التشغيلية** لا القرارات.
 
 **الجاهزيّة للإطلاق** في [`review/platform-review-2-launch.md`](./review/platform-review-2-launch.md) — بأدلّتها المقاسة.
 
@@ -37,7 +37,7 @@
 
 | المحور | الحالة الحالية |
 |---|---|
-| قاعدة البيانات | PostgreSQL 17 على Supabase مع Prisma · **١٢٥ هجرة** في المستودع — آخرها `messaging_assistant_model` و`messaging_team_rooms` و`messaging_platform_desk` و`messaging_service_desk` و`messaging_store_customer` و`market_password_sign_in` و`staff_invitations` و`legal_documents` (تُطبَّق مع النشر التالي)، وقبلها `pos_price_deviations` و`support_ticket_audit` و`platform_coupon_audit` و`ledger_entries_cursor_precision` وما قبلها مطبّق على مشروع Supabase‏ `codiq` (ق-253، ق-258) |
+| قاعدة البيانات | PostgreSQL 17 على Supabase مع Prisma · **١٢٦ هجرة** في المستودع — آخرها `subscription_billing` و`messaging_assistant_model` و`messaging_team_rooms` و`messaging_platform_desk` و`messaging_service_desk` و`messaging_store_customer` و`market_password_sign_in` و`staff_invitations` و`legal_documents` (تُطبَّق مع النشر التالي)، وقبلها `pos_price_deviations` و`support_ticket_audit` و`platform_coupon_audit` و`ledger_entries_cursor_precision` وما قبلها مطبّق على مشروع Supabase‏ `codiq` (ق-253، ق-258) |
 | الهويات | **خمس هويات جلسات منفصلة**: `platform_owner` · `platform_staff` · `merchant` · `staff` · `customer` — وكل تبديل هوية يسقط إلى الزبون بصمت |
 | الخلفية | Express REST تحت `/api` · طبقة HTTP مفكَّكة إلى وحدات `routes/` · تسجيل مُهيكل بمعرّف ارتباط (D-41) · outbox بعامل مستقل بـrespawn تلقائي |
 | العزل | `requireStoreActor` و`requireMerchantStore` و`requireStorefrontCustomer` · قراءة مُنطّقة ثم 404 لكل IDOR · التعطيل وتغيير الدور يقطعان الجلسة فوراً |

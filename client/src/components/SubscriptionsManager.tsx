@@ -1,6 +1,6 @@
 /**
- * codiq phase 16 — platform-owner subscription assignment. Manual until the
- * billing phase automates renewals; every change is server-authoritative.
+ * codiq phase 16 — platform-owner subscription assignment; phase 30 adds what each merchant has
+ * paid and the form that records a payment (manual collection until 25أ, ق-272).
  */
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CreditCard, LoaderCircle, RefreshCw } from "lucide-react";
@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
+import {
+  BillingChip,
+  PaymentReceivedToggle,
+  RecordPaymentForm,
+  type BillingState,
+} from "@/components/SubscriptionBilling";
 
 type MerchantRow = {
   id: string;
@@ -18,9 +24,17 @@ type MerchantRow = {
   plan: { code: string; name: string } | null;
   subscriptionEndsAt?: string | null;
   isTrial?: boolean;
+  billingState?: BillingState;
+  paidThrough?: string | null;
 };
 const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
-type PlanRow = { id: string; code: string; name: string; isActive: boolean };
+type PlanRow = {
+  id: string;
+  code: string;
+  name: string;
+  isActive: boolean;
+  monthlyPriceIqd: number;
+};
 
 const api = dashboardApi;
 const MERCHANTS = "/api/platform/merchants?limit=50";
@@ -36,6 +50,8 @@ export function SubscriptionsManager() {
   // after an assignment fetches the pages already shown — the owner stays where he was.
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  // ق-272: per merchant, was the first month paid when he is moved to a paid plan.
+  const [paidNow, setPaidNow] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async (keep = 0) => {
     try {
@@ -75,9 +91,32 @@ export function SubscriptionsManager() {
     try {
       await api(`/api/platform/merchants/${merchantId}/subscription`, {
         method: "PUT",
-        body: JSON.stringify({ planCode }),
+        body: JSON.stringify({ planCode, paymentReceived: paidNow[merchantId] === true }),
       });
-      setNotice("أُسند الاشتراك الجديد وأصبح نافذاً فوراً.");
+      const paid = plans.find((plan) => plan.code === planCode)?.monthlyPriceIqd ?? 0;
+      setNotice(
+        paid === 0 || paidNow[merchantId]
+          ? "أُسند الاشتراك الجديد وأصبح نافذاً فوراً."
+          : "أُسند الاشتراك — الدفعة مستحقّة الآن وبدأ إمهال الأيّام السبعة."
+      );
+      await load(merchants?.length ?? 0);
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function recordPayment(merchantId: string, input: { months: number; note?: string }) {
+    setBusy(true);
+    setNotice(null);
+    setFailure(null);
+    try {
+      await api(`/api/platform/merchants/${merchantId}/subscription/payments`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      setNotice("سُجّلت الدفعة — والمتجر يعمل للزبائن إن كان معلَّقاً.");
       await load(merchants?.length ?? 0);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -150,6 +189,14 @@ export function SubscriptionsManager() {
                   تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}
                 </span>
               ) : null}
+              <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
+              <PaymentReceivedToggle
+                checked={paidNow[merchant.id] === true}
+                disabled={busy}
+                onChange={(value) =>
+                  setPaidNow((current) => ({ ...current, [merchant.id]: value }))
+                }
+              />
               <select
                 data-testid="subscription-plan-select"
                 className="rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs font-semibold"
@@ -164,6 +211,12 @@ export function SubscriptionsManager() {
                   </option>
                 ))}
               </select>
+              {merchant.paidThrough ? (
+                <RecordPaymentForm
+                  busy={busy}
+                  onRecord={(input) => recordPayment(merchant.id, input)}
+                />
+              ) : null}
             </div>
           </div>
         ))}

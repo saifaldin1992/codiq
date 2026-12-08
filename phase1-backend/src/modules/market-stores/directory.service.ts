@@ -35,7 +35,6 @@ import {
   TIER_LABELS,
 } from "./presentation.js";
 import type { MarketStoreQuery, MarketStoreSort } from "./schema.js";
-import { liveStoreWindow } from "../../services/maintenance.service.js";
 import { closedForOrdersNote, LISTED_STORE, ORDERING_STATE_SELECT } from "./closed-for-orders.js";
 
 const DIRECTORY_LIMIT_MAX = 50;
@@ -244,7 +243,7 @@ export function rankingExplanation() {
 export async function marketStorePage(slug: string) {
   const row = await listedStoreRow(slug);
   const now = new Date();
-  const [store, hours, methods, metrics, window] = await Promise.all([
+  const [store, hours, methods, metrics] = await Promise.all([
     prisma.store.findUniqueOrThrow({
       where: { id: row.id },
       select: {
@@ -270,7 +269,6 @@ export async function marketStorePage(slug: string) {
       where: { storeId: row.id },
       select: { completedOrders: true, cancelRate: true, repeatRate: true, computedAt: true },
     }),
-    liveStoreWindow(row.id, now),
   ]);
   const card = cardOf(row, now);
   return {
@@ -283,7 +281,7 @@ export async function marketStorePage(slug: string) {
       whatsapp: store.supportWhatsapp,
       phone: store.supportPhone,
       joinedAt: store.createdAt,
-      closedForOrders: closedForOrdersNote(store, now, window),
+      closedForOrders: await closedForOrdersNote(store, now, row.id),
       storefrontPath: `/store/${encodeURIComponent(row.slug)}`,
     },
     reputation: {

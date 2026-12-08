@@ -117,6 +117,29 @@ export const createPlanSchema = z.object({
 /** Moving a merchant onto a plan. Whether the plan EXISTS is still a 404 from the service. */
 export const assignMerchantSubscriptionSchema = z.object({
   planCode: z.string("planCode مطلوب."),
+  /** ق-272: the first month's money is in hand — absent means it is not, and it is due now. */
+  paymentReceived: z.boolean("paymentReceived صحّ أو خطأ.").optional(),
+});
+
+/** ق-272: approving an upgrade asks the same question as moving a merchant by hand. */
+export const approveUpgradeRequestSchema = z.object({
+  paymentReceived: z.boolean("paymentReceived صحّ أو خطأ.").optional(),
+});
+
+/** Phase 30: a payment the owner received (manual collection until 25أ). */
+export const recordSubscriptionPaymentSchema = z.object({
+  months: z
+    .number("عدد الأشهر مطلوب.")
+    .int("عدد الأشهر عددٌ صحيح.")
+    .min(1, "شهرٌ واحد على الأقلّ.")
+    .max(12, "اثنا عشر شهراً على الأكثر."),
+  amountIqd: z
+    .number("المبلغ رقم.")
+    .int("المبلغ بالدينار بلا كسور.")
+    .min(0, "المبلغ لا يكون سالباً.")
+    .max(100_000_000, "المبلغ أكبر من المعقول.")
+    .optional(),
+  note: z.string("الملاحظة نصّ.").max(300, "الملاحظة 300 حرف على الأكثر.").optional(),
 });
 
 /**

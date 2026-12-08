@@ -877,6 +877,9 @@ jobs:
       - name: "Integration — ق-128 the free month, and the day after it"
         run: pnpm trial:test
 
+      - name: "Integration — phase 30 paying for a plan: grace, hold, payment (ق-269, ق-272)"
+        run: pnpm billing:test
+
       - name: "Integration — ق-132 the cashier: one order book, one stock balance"
         run: pnpm pos:test
 

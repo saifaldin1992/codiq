@@ -9,6 +9,7 @@ import { ArrowUpCircle, Check, CircleAlert, LoaderCircle, RefreshCw, X } from "l
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 
 type RequestRow = {
   id: string;
@@ -40,10 +41,12 @@ function RequestCard({
   busy,
 }: {
   request: RequestRow;
-  onDecide: (id: string, action: "approve" | "reject") => Promise<void>;
+  onDecide: (id: string, action: "approve" | "reject", paymentReceived: boolean) => Promise<void>;
   busy: boolean;
 }) {
   const badge = STATUS_BADGES[request.status];
+  // ق-272: approving a paid plan asks whether the first month's money is in hand.
+  const [paid, setPaid] = useState(false);
   return (
     <div
       data-testid={`upgrade-request-row-${request.id}`}
@@ -84,10 +87,13 @@ function RequestCard({
         </p>
         {request.status === "pending" ? (
           <div className="flex items-center gap-2">
+            {request.requestedPlan.monthlyPriceIqd > 0 ? (
+              <PaymentReceivedToggle checked={paid} onChange={setPaid} disabled={busy} />
+            ) : null}
             <Button
               data-testid={`upgrade-approve-${request.id}`}
               disabled={busy}
-              onClick={() => void onDecide(request.id, "approve")}
+              onClick={() => void onDecide(request.id, "approve", paid)}
               size="sm"
               className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
             >
@@ -96,7 +102,7 @@ function RequestCard({
             <Button
               data-testid={`upgrade-reject-${request.id}`}
               disabled={busy}
-              onClick={() => void onDecide(request.id, "reject")}
+              onClick={() => void onDecide(request.id, "reject", false)}
               size="sm"
               variant="outline"
               className="rounded-xl border-[#F3D3D7] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
@@ -150,12 +156,15 @@ export function UpgradeRequestsPanel() {
     void load();
   }, [load]);
 
-  async function decide(requestId: string, action: "approve" | "reject") {
+  async function decide(requestId: string, action: "approve" | "reject", paymentReceived: boolean) {
     setBusy(true);
     setNotice(null);
     setFailure(null);
     try {
-      await api(`/api/platform/upgrade-requests/${requestId}/${action}`, { method: "POST" });
+      await api(`/api/platform/upgrade-requests/${requestId}/${action}`, {
+        method: "POST",
+        body: JSON.stringify(action === "approve" ? { paymentReceived } : {}),
+      });
       setNotice(
         action === "approve"
           ? "اعتُمد الطلب وأُسندت الخطة الجديدة — الحدود نافذة فوراً."

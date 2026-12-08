@@ -29,7 +29,42 @@ type IncidentNotice = {
   affects: string[];
   blocks: boolean;
 };
-type Notices = { maintenance: MaintenanceNotice[]; incidents: IncidentNotice[] };
+/** Phase 30 (ق-269): null while paid up. */
+type BillingNotice = {
+  state: "past_due" | "suspended";
+  paidThrough: string;
+  graceEndsAt: string;
+} | null;
+type Notices = {
+  maintenance: MaintenanceNotice[];
+  incidents: IncidentNotice[];
+  billing?: BillingNotice;
+};
+const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
+
+/** Late or held: he is told plainly, and told that paying brings the store back as it was. */
+function BillingBanner({ billing }: { billing: NonNullable<BillingNotice> }) {
+  const held = billing.state === "suspended";
+  return (
+    <div
+      role="status"
+      data-testid="billing-notice"
+      className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${held ? "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "border-[var(--codiq-border)] bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"}`}
+    >
+      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+      <div>
+        <p className="font-bold">
+          {held ? "اشتراكك معلَّق — متجرك يظهر للزبائن في وضع الصيانة" : "دفعة اشتراكك متأخّرة"}
+        </p>
+        <p className="mt-0.5 leading-6">
+          {held
+            ? "لوحتك تعمل كما هي، ولا تُستقبل طلبات جديدة. سدّد الاشتراك عبر التواصل مع المنصّة، وحين تُسجَّل الدفعة يعود متجرك للزبائن كما تركته."
+            : `استحقّت في ${dayFormat.format(new Date(billing.paidThrough))}. متجرك يعمل حتى ${dayFormat.format(new Date(billing.graceEndsAt))}، ثمّ يظهر للزبائن في وضع الصيانة حتى تُسجَّل الدفعة — تواصل مع المنصّة لتسديدها.`}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 const SEVERITY_LABEL: Record<IncidentNotice["severity"], string> = {
   minor: "طفيف",
@@ -78,7 +113,11 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
     };
   }, [storeSlug]);
 
-  if (!notices || (notices.maintenance.length === 0 && notices.incidents.length === 0)) return null;
+  if (
+    !notices ||
+    (notices.maintenance.length === 0 && notices.incidents.length === 0 && !notices.billing)
+  )
+    return null;
 
   return (
     <div
@@ -86,6 +125,7 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
       dir="rtl"
       data-testid="availability-banner"
     >
+      {notices.billing ? <BillingBanner billing={notices.billing} /> : null}
       {notices.incidents.map((incident) => (
         <div
           key={incident.id}

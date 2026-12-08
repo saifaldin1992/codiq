@@ -28,8 +28,9 @@ async function run() {
     throw new Error(
       "Refusing TRUNCATE: runtime database variables must both equal CODIQ_TEST_DATABASE_URL."
     );
+  // Phase 30: subscriptions carry append-only billing history (ق-269); TRUNCATE passes its triggers.
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, inventory_reservations, checkout_requests, cart_items, shopping_carts, customer_addresses, order_status_events, order_items, store_orders CASCADE"
+    "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, inventory_reservations, checkout_requests, cart_items, shopping_carts, customer_addresses, order_status_events, order_items, store_orders, subscription_events, subscription_payments, merchant_subscriptions CASCADE"
   );
   await prisma.customerSession.deleteMany();
   await prisma.merchantSession.deleteMany();
@@ -38,7 +39,6 @@ async function run() {
   await prisma.staffMembershipPermissionOverride.deleteMany();
   await prisma.storeStaffMembership.deleteMany();
   await prisma.staff.deleteMany();
-  await prisma.merchantSubscription.deleteMany();
   await prisma.customer.deleteMany();
   await prisma.deliveryRate.deleteMany();
   await prisma.notificationSettings.deleteMany();

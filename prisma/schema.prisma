@@ -59,6 +59,8 @@ model Merchant {
   availabilityOverrides      AvailabilityOverride[]
   featureFlagRules           FeatureFlagRule[]
   maintenanceWindows         MaintenanceWindow[]
+  subscriptionPayments       SubscriptionPayment[]
+  subscriptionEvents         SubscriptionEvent[]
   settings                   MerchantSetting[]
   broadcasts                 PlatformBroadcastRecipient[]
   placement                  MerchantPlacement?
@@ -135,25 +137,69 @@ model PlanVersion {
 }
 
 model MerchantSubscription {
-  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId    String      @map("merchant_id") @db.Uuid
-  planId        String      @map("plan_id") @db.Uuid
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId     String                @map("merchant_id") @db.Uuid
+  planId         String                @map("plan_id") @db.Uuid
   /// Phase 30: filled by the `merchant_subscriptions_pin_version` trigger with the
   /// plan's latest version when omitted. Never pass it from application code.
-  planVersionId String      @default(dbgenerated()) @map("plan_version_id") @db.Uuid
-  status        String      @default("active") @db.Text
-  startedAt     DateTime    @default(now()) @map("started_at") @db.Timestamptz(6)
-  endsAt        DateTime?   @map("ends_at") @db.Timestamptz(6)
-  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
-  merchant      Merchant    @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  plan          Plan        @relation(fields: [planId], references: [id], onDelete: Restrict)
-  planVersion   PlanVersion @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
+  planVersionId  String                @default(dbgenerated()) @map("plan_version_id") @db.Uuid
+  status         String                @default("active") @db.Text
+  startedAt      DateTime              @default(now()) @map("started_at") @db.Timestamptz(6)
+  endsAt         DateTime?             @map("ends_at") @db.Timestamptz(6)
+  /// Phase 30 (ق-269): paid until this moment; null when not billed (free plan, trial, legacy).
+  paidThrough    DateTime?             @map("paid_through") @db.Timestamptz(3)
+  /// current | past_due | suspended — moved forward by the billing pass, back to current by a payment.
+  billingState   String                @default("current") @map("billing_state") @db.Text
+  billingStateAt DateTime?             @map("billing_state_at") @db.Timestamptz(3)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  merchant       Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  plan           Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments       SubscriptionPayment[]
+  events         SubscriptionEvent[]
+  planVersion    PlanVersion           @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
 
   @@index([merchantId], map: "merchant_subscriptions_merchant_idx")
   @@index([planVersionId], map: "merchant_subscriptions_plan_version_idx")
   @@index([planId], map: "merchant_subscriptions_plan_idx")
   @@map("merchant_subscriptions")
+}
+
+/// Phase 30 (ق-272): one payment the owner recorded. Append-only.
+model SubscriptionPayment {
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriptionId    String               @map("subscription_id") @db.Uuid
+  merchantId        String               @map("merchant_id") @db.Uuid
+  amountIqd         Int                  @map("amount_iqd")
+  months            Int
+  paidThroughBefore DateTime?            @map("paid_through_before") @db.Timestamptz(3)
+  paidThroughAfter  DateTime             @map("paid_through_after") @db.Timestamptz(3)
+  recordedByLabel   String               @map("recorded_by_label") @db.Text
+  note              String?              @db.Text
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  subscription      MerchantSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  merchant          Merchant             @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, createdAt(sort: Desc)], map: "subscription_payments_merchant_idx")
+  @@index([subscriptionId], map: "subscription_payments_subscription_idx")
+  @@map("subscription_payments")
+}
+
+/// Phase 30 (ق-269): one change of billing state and why. Append-only.
+model SubscriptionEvent {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriptionId String               @map("subscription_id") @db.Uuid
+  merchantId     String               @map("merchant_id") @db.Uuid
+  fromState      String               @map("from_state") @db.Text
+  toState        String               @map("to_state") @db.Text
+  reason         String               @db.Text
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  subscription   MerchantSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  merchant       Merchant             @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, createdAt(sort: Desc)], map: "subscription_events_merchant_idx")
+  @@index([subscriptionId], map: "subscription_events_subscription_idx")
+  @@map("subscription_events")
 }
 
 model PlanUpgradeRequest {

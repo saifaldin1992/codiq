@@ -163,7 +163,10 @@ try {
   await prisma.staffMembershipPermissionOverride.deleteMany({});
   await prisma.storeStaffMembership.deleteMany({});
   await prisma.staff.deleteMany({});
-  await prisma.merchantSubscription.deleteMany({});
+  // Phase 30: subscriptions carry append-only billing history (ق-269); TRUNCATE passes its triggers.
+  await prisma.$executeRawUnsafe(
+    "TRUNCATE TABLE subscription_events, subscription_payments, merchant_subscriptions"
+  );
   await prisma.store.deleteMany({});
   await prisma.merchant.deleteMany({});
   await prisma.platformOwnerSession.deleteMany({});

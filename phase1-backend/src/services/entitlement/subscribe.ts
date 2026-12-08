@@ -3,6 +3,7 @@
  * entitlement.service.ts (review batch 4, ت-٢);
  * entitlement.service.ts re-exports what it always exported.
  */
+import { billingSummary } from "./billing.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
 import {
@@ -117,7 +118,7 @@ export async function merchantEntitlementsView(merchantId: string) {
   const row = await prisma.merchantSubscription.findFirst({
     where: { merchantId, status: "active", OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
     orderBy: { startedAt: "desc" },
-    select: { endsAt: true, plan: { select: { code: true } } },
+    select: { endsAt: true, paidThrough: true, plan: { select: { code: true } } },
   });
   return {
     plan: {
@@ -127,6 +128,8 @@ export async function merchantEntitlementsView(merchantId: string) {
       version: plan.version,
     },
     subscription: subscriptionSummary(row),
+    // Phase 30: paid until when, and whether he is late (ق-269).
+    billing: billingSummary(row),
     entitlements: await Promise.all(
       PLAN_FEATURE_CODES.map(async (code) => ({
         feature: code,

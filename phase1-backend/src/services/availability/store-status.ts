@@ -17,6 +17,7 @@ import {
   CUSTOMER_MESSAGES,
 } from "./states.js";
 import { parseInstant } from "./overrides.js";
+import { billingHoldForStore, merchantBilling } from "../entitlement/billing.js";
 
 // ─────────────────────────────────────────────────────────── store status
 interface StoreStatusView {
@@ -38,7 +39,7 @@ interface EffectiveStoreState {
   status: StoreStatus;
   message: string | null;
   until: Date | null;
-  source: "status" | "clock" | "window";
+  source: "status" | "clock" | "window" | "billing";
 }
 
 export async function effectiveStoreState(
@@ -52,6 +53,20 @@ export async function effectiveStoreState(
   client: DbClient = prisma
 ): Promise<EffectiveStoreState> {
   const status = store.status as StoreStatus;
+  // ق-269: past the grace week, shoppers meet maintenance — the platform's word, never the
+  // reason. Read before the merchant's own states so he cannot switch it off; a store the
+  // platform suspended or he closed stays as it is.
+  if (
+    status !== "suspended" &&
+    status !== "closed" &&
+    (await billingHoldForStore(store.id, now, client))
+  )
+    return {
+      status: "maintenance",
+      message: CUSTOMER_MESSAGES.STORE_MAINTENANCE.ar,
+      until: null,
+      source: "billing",
+    };
   if (
     status === "maintenance" &&
     store.maintenanceUntil &&
@@ -254,11 +269,14 @@ export function publicStoreAvailability(
  */
 export async function merchantAvailabilityNotices(merchantId: string, storeId: string) {
   const now = new Date();
-  const [maintenance, incidents] = await Promise.all([
+  const [maintenance, incidents, billing] = await Promise.all([
     maintenanceNoticesFor({ merchantId, storeId }, now),
     loadOpenIncidents(),
+    merchantBilling(merchantId),
   ]);
   return {
+    // Phase 30: null while paid up; otherwise the banner says he is late or held (ق-269).
+    billing: billing.state === "current" ? null : billing,
     maintenance: maintenance.map((window) => ({
       id: window.id,
       phase: window.phase,

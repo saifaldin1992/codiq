@@ -52,6 +52,9 @@ const TEST_PLAN_CODE = "plans-mgmt-new";
 
 async function deleteTestPlans() {
   await prisma.planUpgradeRequest.deleteMany({});
+  // Phase 30: a paid plan's subscriptions carry append-only billing history (ق-269); a test
+  // clears it with TRUNCATE, which the row triggers do not see — production never deletes it.
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE subscription_events, subscription_payments");
   await prisma.merchantSubscription.deleteMany({ where: { plan: { code: TEST_PLAN_CODE } } });
   await prisma.plan.deleteMany({ where: { code: TEST_PLAN_CODE } });
 }

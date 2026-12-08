@@ -1,12 +1,15 @@
 import { Prisma } from "@prisma/client";
+import { liveStoreWindow } from "../../services/maintenance.service.js";
+import { billingHoldForStore } from "../../services/entitlement/billing.js";
 
 /**
  * What the market's store page says about ordering. A store on vacation or paused is browsable but
  * takes no orders, and one under maintenance takes none until its «until» passes: the checkout
  * refuses all three, so the page says it first. A maintenance window scheduled on the store is the
  * fourth (review 3): checkout reads it through `effectiveStoreState`, so the page reads it too.
+ * A subscription past its grace week is the fifth (ق-269): maintenance, and never the reason.
  */
-export function closedForOrdersNote(
+export async function closedForOrdersNote(
   store: {
     vacationMode: boolean;
     vacationMessage: string | null;
@@ -15,8 +18,13 @@ export function closedForOrdersNote(
     maintenanceUntil: Date | null;
   },
   now: Date,
-  window: { messageAr: string } | null = null
-): string | null {
+  storeId: string
+): Promise<string | null> {
+  const [window, held] = await Promise.all([
+    liveStoreWindow(storeId, now),
+    billingHoldForStore(storeId, now),
+  ]);
+  if (held && store.status !== "closed") return "المتجر مغلق للصيانة.";
   if (store.vacationMode || store.status === "paused")
     return (
       store.vacationMessage?.trim() ||

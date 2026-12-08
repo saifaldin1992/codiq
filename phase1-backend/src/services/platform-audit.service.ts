@@ -72,6 +72,7 @@ const PLATFORM_AUDIT_ACTIONS = [
   "merchant_suspended",
   "merchant_resumed",
   "subscription_assigned",
+  "subscription_payment_recorded",
   "plan_created",
   "plan_updated",
   "upgrade_request_decided",
