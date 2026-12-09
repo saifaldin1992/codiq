@@ -11,6 +11,7 @@ import { Boxes, CopyPlus, ImagePlus, Pencil, Send, Share2, Trash2 } from "lucide
 import { Button } from "@/components/ui/button";
 import { VariantManager } from "@/components/VariantManager";
 import { ProductEditor } from "./editor";
+import { PreviewLink } from "./preview-link";
 import { type Category, type Product, money } from "./shared";
 
 /** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
@@ -136,7 +137,7 @@ function ProductActions({
   );
 }
 
-export function ProductCard(props: {
+export function CatalogProductCard(props: {
   product: Product;
   base: string | null;
   categories: Category[];
@@ -161,12 +162,15 @@ export function ProductCard(props: {
           onCancel={props.onCancel}
         />
       ) : (
-        <ProductActions
-          product={product}
-          busy={props.busy}
-          variantsOpen={props.variantsOpen}
-          actions={{ ...props.actions, onPublish: () => props.onSave({ isActive: true }) }}
-        />
+        <>
+          <ProductActions
+            product={product}
+            busy={props.busy}
+            variantsOpen={props.variantsOpen}
+            actions={{ ...props.actions, onPublish: () => props.onSave({ isActive: true }) }}
+          />
+          {product.isActive || !base ? null : <PreviewLink base={base} product={product} />}
+        </>
       )}
       {props.variantsOpen && base ? (
         <VariantManager

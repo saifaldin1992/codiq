@@ -20,6 +20,7 @@ import { StorefrontShell } from "../components/StorefrontShell";
 import StorefrontHomePage from "./StorefrontHomePage";
 import StorefrontCatalogPage from "./StorefrontCatalogPage";
 import StorefrontProductPage from "./StorefrontProductPage";
+import StorefrontPreviewPage from "./StorefrontPreviewPage";
 import StorefrontPolicyPage from "./StorefrontPolicyPage";
 import StorefrontCartPage from "./StorefrontCartPage";
 import CustomerAuthPage from "./CustomerAuthPage";
@@ -38,6 +39,8 @@ export default function StorefrontWrapper() {
   // ق-211: the merchant's own footer pages, drawn by the same component.
   else if (/\/pages\/[^/]+$/.test(location)) page = <StorefrontPolicyPage />;
   else if (/\/products\/[^/]+$/.test(location)) page = <StorefrontProductPage />;
+  // ق-281: a 24-hour link to a product shoppers cannot see yet.
+  else if (/\/preview\/[^/]+$/.test(location)) page = <StorefrontPreviewPage />;
   else if (/\/cart$/.test(location)) page = <StorefrontCartPage />;
   else if (/\/account\/(login|register)$/.test(location)) page = <CustomerAuthPage />;
   else if (/\/checkout$/.test(location)) page = <StorefrontCheckoutPage />;

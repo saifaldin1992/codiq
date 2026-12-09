@@ -74,6 +74,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
+| `modules/product-previews` | — |
 | `modules/store-collections` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
@@ -87,7 +88,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (479)
+## ٥. فهرس رموز الأخطاء (482)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -441,10 +442,13 @@ pnpm market:cart                               # اختبار واحد
 | `PRESCRIPTION_NOT_APPROVED` | 422 | هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه. | services/order-lifecycle.service.ts |
 | `PRESCRIPTION_NOT_REQUIRED` | 422 | هذا الطلب لا يحتاج وصفة. | services/prescription.service.ts |
 | `PRESCRIPTION_NOT_REVIEWABLE` | 422 | تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط. | services/prescription.service.ts |
+| `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (٢٤ ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
+| `PREVIEW_LINK_NOT_FOUND` | 404 | رابط المعاينة غير صحيح. | services/product-previews.service.ts |
 | `PRINT_BATCH_TOO_LARGE` | 400 | — | services/order-print.service.ts |
 | `PRIZE_ALREADY_WON` | 409 | رُبحت هذه الجائزة؛ لا يتغيّر نوعها ولا قيمتها. أضف جائزة جديدة. | modules/market-wheel/wheel/owner.ts |
 | `PRIZE_NOT_FOUND` | 404 | الجائزة غير موجودة. | modules/market-wheel/wheel/owner.ts |
 | `PRIZE_STOCK_BELOW_WON` | 422 | — | modules/market-wheel/wheel/owner.ts |
+| `PRODUCT_ALREADY_PUBLISHED` | 409 | المنتج منشور ويراه الزبائن — شارك رابطه العاديّ بدل رابط المعاينة. | services/product-previews.service.ts |
 | `PRODUCT_DUPLICATE_FAILED` | 500 | تعذر إنشاء نسخة المنتج. | services/product-catalog.service.ts |
 | `PRODUCT_HAS_ACTIVE_RESERVATION` | 409 | هذا المنتج عليه حجز مخزون نشط لطلب قائم — لا يمكن إزالته الآن. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
@@ -467,7 +471,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و64 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و65 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |

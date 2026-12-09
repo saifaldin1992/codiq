@@ -6,9 +6,8 @@
  *   product in it.
  */
 import assert from "node:assert/strict";
-import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
-import { signInMerchantOnPage } from "./helpers/browser-session.mjs";
+import { phoneBrowser, signInMerchantOnPage } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
 import { merchantWithListedStore } from "./helpers/market-store.mjs";
@@ -38,15 +37,9 @@ try {
   });
   storeIds.push(store.id);
 
-  browser = await chromium.launch(
-    process.env.CODIQ_CHROMIUM_PATH ? { executablePath: process.env.CODIQ_CHROMIUM_PATH } : {}
-  );
-  const errors = [];
-  const phone = async (who) => {
-    const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
-    page.on("pageerror", (error) => errors.push(`${who}: ${error}`));
-    return page;
-  };
+  const session = await phoneBrowser();
+  browser = session.browser;
+  const { errors, phone } = session;
 
   const merchant = await phone("merchant");
   await signInMerchantOnPage(merchant, base, merchantEmail, password);

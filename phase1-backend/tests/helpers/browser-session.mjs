@@ -53,3 +53,21 @@ export async function signInMerchantOnPage(page, base, email, password) {
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await page.waitForURL((url) => url.pathname.startsWith("/merchant/stores/"));
 }
+
+/**
+ * Chromium (at CODIQ_CHROMIUM_PATH when set), and `phone(who)`: a fresh iPhone-sized context per
+ * person, whose script errors land in `errors` labelled with who saw them.
+ */
+export async function phoneBrowser() {
+  const { chromium, devices } = await import("playwright");
+  const browser = await chromium.launch(
+    process.env.CODIQ_CHROMIUM_PATH ? { executablePath: process.env.CODIQ_CHROMIUM_PATH } : {}
+  );
+  const errors = [];
+  const phone = async (who) => {
+    const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+    page.on("pageerror", (error) => errors.push(`${who}: ${error}`));
+    return page;
+  };
+  return { browser, errors, phone };
+}

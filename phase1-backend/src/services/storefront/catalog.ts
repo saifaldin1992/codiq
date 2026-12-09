@@ -308,9 +308,13 @@ function orderProductsBySearch<T extends { id: string }>(
   return ordered;
 }
 
-export async function publicProduct(storeId: string, productId: string) {
+/**
+ * `preview` (ق-281) is only for a valid 24-hour link: the product need not be live, and a
+ * draft's default variant — switched on at its first publication — is shown with it.
+ */
+export async function publicProduct(storeId: string, productId: string, preview = false) {
   const product = await prisma.product.findFirst({
-    where: { id: productId, storeId, isActive: true },
+    where: { id: productId, storeId, ...(preview ? { deletedAt: null } : { isActive: true }) },
     include: {
       category: { select: { id: true, name: true, parentCategoryId: true } },
       images: {
@@ -318,7 +322,7 @@ export async function publicProduct(storeId: string, productId: string) {
         orderBy: { sortOrder: "asc" },
       },
       variants: {
-        where: { isActive: true },
+        where: preview ? { OR: [{ isActive: true }, { isDefault: true }] } : { isActive: true },
         orderBy: [{ isDefault: "desc" }, { position: "asc" }, { createdAt: "asc" }],
       },
     },

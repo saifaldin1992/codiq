@@ -22,7 +22,7 @@ import { ShieldAlert, LoaderCircle, ImagePlus, PackagePlus, RefreshCw } from "lu
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
-import { ProductCard } from "./product-card";
+import { CatalogProductCard } from "./product-card";
 import { VariantInventoryPanel } from "@/components/VariantManager";
 import { ProductShareCard } from "@/components/ProductShareCard";
 import { ReturnInspectionCard } from "@/components/ReturnInspectionCard";
@@ -612,7 +612,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           ) : (
             <>
               {products.map((product) => (
-                <ProductCard
+                <CatalogProductCard
                   key={product.id}
                   product={product}
                   base={base}

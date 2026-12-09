@@ -576,5 +576,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/product-previews/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /store/:storeSlug/preview/:token",
+        "reason": "ONE product, not a list — the same payload as GET /store/:storeSlug/products/:productId (its images and variants are the product's own, bounded like the product page's), shown through a 24-hour link (ق-281)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

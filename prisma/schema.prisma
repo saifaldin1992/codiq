@@ -695,6 +695,7 @@ model Product {
   images                ProductImage[]
   variants              ProductVariant[]
   storeCollectionItems  StoreCollectionProduct[]
+  previewLinks          ProductPreviewLink[]
   inventoryMovements    InventoryMovement[]
   orderItems            OrderItem[]
   cartItems             CartItem[]
@@ -3649,4 +3650,20 @@ model StoreCollectionProduct {
   @@id([collectionId, productId])
   @@index([productId, storeId], map: "store_collection_products_product_idx")
   @@map("store_collection_products")
+}
+
+/// Phase 33 (ق-271, ق-281): a 24-hour link to an unpublished product. Only the token's SHA-256 is
+/// kept; a CHECK refuses any row that would live longer than a day.
+model ProductPreviewLink {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  tokenHash String   @unique(map: "product_preview_links_token_uq") @map("token_hash") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @default(dbgenerated("(now() + '24:00:00'::interval)")) @map("expires_at") @db.Timestamptz(3)
+  product   Product  @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "product_preview_links_product_fkey")
+
+  @@index([storeId, expiresAt], map: "product_preview_links_store_expiry_idx")
+  @@index([productId, storeId], map: "product_preview_links_product_idx")
+  @@map("product_preview_links")
 }

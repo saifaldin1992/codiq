@@ -235,6 +235,7 @@ function Router() {
           {/* ق-211: the pages the merchant wrote himself, linked from «روابط مهمة». */}
           <Route path={"/store/:storeSlug/pages/:pageSlug"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/products/:productId"} component={StorefrontWrapper} />
+          <Route path={"/store/:storeSlug/preview/:token"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/cart"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/checkout"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/track"} component={StorefrontWrapper} />

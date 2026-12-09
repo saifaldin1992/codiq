@@ -892,6 +892,9 @@ jobs:
       - name: "Integration — phase 33 a new product is a draft until the merchant publishes it (ق-280)"
         run: pnpm product-publication:test
 
+      - name: "Integration — phase 33 a draft's preview link lives 24 hours, in its own store (ق-281)"
+        run: pnpm product-preview:test
+
       - name: "Integration — ق-132 the cashier: one order book, one stock balance"
         run: pnpm pos:test
 
@@ -1319,6 +1322,9 @@ jobs:
 
       - name: "Browser — phase 33 the merchant builds a collection, the shopper sees its rail (ق-279)"
         run: node --import tsx phase1-backend/tests/store-collections.browser-acceptance.mjs
+
+      - name: "Browser — phase 33 a draft's preview link: seen, not bought, then dead (ق-281)"
+        run: node --import tsx phase1-backend/tests/product-preview.browser-acceptance.mjs
 
       - name: Browser — marketplace campaign and «عرض الساعة» (owner, store, shopper)
         run: node --import tsx phase1-backend/tests/market-campaigns.browser-acceptance.mjs

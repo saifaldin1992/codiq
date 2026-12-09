@@ -91,6 +91,8 @@
     "customer-identity:test": "tsx phase1-backend/tests/customer-identity.integration.mjs",
     "store-collections:test": "tsx phase1-backend/tests/store-collections.integration.mjs",
     "product-publication:test": "tsx phase1-backend/tests/product-publication.integration.mjs",
+    "product-preview:test": "tsx phase1-backend/tests/product-preview.integration.mjs",
+    "product-preview:browser": "pnpm build && node --import tsx phase1-backend/tests/product-preview.browser-acceptance.mjs",
     "store-collections:browser": "pnpm build && node --import tsx phase1-backend/tests/store-collections.browser-acceptance.mjs",
     "merchant-team:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-team.browser-acceptance.mjs",
     "cookie:secure": "tsx phase1-backend/tests/cookie-secure-check.mjs",
