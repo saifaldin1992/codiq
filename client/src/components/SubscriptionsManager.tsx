@@ -174,7 +174,7 @@ export function SubscriptionsManager() {
                 {merchant.email}
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted">
                 متاجر: {merchant.storeCount}
               </span>

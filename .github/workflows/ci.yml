@@ -1296,6 +1296,9 @@ jobs:
       - name: "Browser — client review leftovers (a failed «عرض المزيد» says so; stores page once)"
         run: node --import tsx phase1-backend/tests/client-review-3.browser-acceptance.mjs
 
+      - name: "Browser — no page scrolls sideways at 390 / 768 / 1440 (21-هـ)"
+        run: node --import tsx phase1-backend/tests/responsive.browser-acceptance.mjs
+
       - name: Browser — marketplace catalog (merchant market details, categories, search, filters, product page)
         run: node --import tsx phase1-backend/tests/market-catalog.browser-acceptance.mjs
 

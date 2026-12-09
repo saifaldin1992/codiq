@@ -254,6 +254,7 @@
     "market:stores": "tsx phase1-backend/tests/market-stores.integration.mjs",
     "market:stores:browser": "pnpm build && node --import tsx phase1-backend/tests/market-stores.browser-acceptance.mjs",
     "merchant:scoped:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-scoped-path.browser-acceptance.mjs",
+    "responsive:browser": "pnpm build && node --import tsx phase1-backend/tests/responsive.browser-acceptance.mjs",
     "client:review:browser": "pnpm build && node --import tsx phase1-backend/tests/client-review.browser-acceptance.mjs",
     "client:review2:browser": "pnpm build && node --import tsx phase1-backend/tests/client-review-2.browser-acceptance.mjs",
     "client:review3:browser": "pnpm build && node --import tsx phase1-backend/tests/client-review-3.browser-acceptance.mjs",
