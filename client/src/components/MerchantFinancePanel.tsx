@@ -127,7 +127,7 @@ export function MerchantFinancePanel() {
           <Banknote className="h-4 w-4" /> مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
         </p>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
+          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
             <span>من</span>
             <Input
               type="date"
@@ -137,7 +137,7 @@ export function MerchantFinancePanel() {
               dir="ltr"
             />
           </label>
-          <label className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
+          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
             <span>إلى</span>
             <Input
               type="date"
@@ -188,12 +188,12 @@ export function MerchantFinancePanel() {
                 className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-3.5 shadow-sm"
               >
                 <p className="text-[11px] font-semibold text-[#8A96A9]">{card.label}</p>
-                <p className="mt-1 text-lg font-bold text-[#243855]">{card.value}</p>
+                <p className="mt-1 text-lg font-bold text-[var(--codiq-text)]">{card.value}</p>
               </div>
             ))}
           </div>
           <div className="rounded-[24px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-            <p className="mb-3 text-sm font-bold text-[#30435F]">آخر القيود</p>
+            <p className="mb-3 text-sm font-bold text-[var(--codiq-text)]">آخر القيود</p>
             {report.entries.length === 0 ? (
               <p
                 data-testid="merchant-finance-empty"
@@ -206,7 +206,7 @@ export function MerchantFinancePanel() {
               {report.entries.map((entry) => {
                 const kind = ENTRY_LABELS[entry.entryType] ?? {
                   label: entry.entryType,
-                  className: "bg-[var(--codiq-neutral-soft)] text-[#65748B]",
+                  className: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]",
                 };
                 return (
                   <div
@@ -214,11 +214,11 @@ export function MerchantFinancePanel() {
                     data-testid="merchant-finance-entry"
                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2.5 text-xs"
                   >
-                    <span className="font-bold text-[#263650]" dir="ltr">
+                    <span className="font-bold text-[var(--codiq-text)]" dir="ltr">
                       {entry.order.orderNumber}
                     </span>
                     <span className="text-[var(--codiq-text-muted)]">{entry.store.name}</span>
-                    <span className="text-[#44526A]">
+                    <span className="text-[var(--codiq-text-secondary)]">
                       مبيعات {money.format(entry.subtotalIqd)} · عمولة{" "}
                       {money.format(entry.commissionIqd)} د.ع (
                       {percent.format(entry.commissionBps / 10000)})
@@ -243,7 +243,7 @@ export function MerchantFinancePanel() {
             ) : null}
           </div>
           <div className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
-            <p className="mb-3 text-sm font-bold text-[#30435F]">التسويات المسجلة</p>
+            <p className="mb-3 text-sm font-bold text-[var(--codiq-text)]">التسويات المسجلة</p>
             {settlements?.length === 0 ? (
               <p className="text-xs text-[var(--codiq-text-muted)]">
                 لا توجد تسويات بعد؛ تسجلها إدارة المنصة عند تحويل المستحقات.
@@ -253,7 +253,7 @@ export function MerchantFinancePanel() {
               {settlements?.map((settlement) => (
                 <p
                   key={settlement.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[#44526A] shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)] shadow-sm"
                 >
                   <span dir="ltr">
                     {dateOnly(settlement.periodFrom)} → {dateOnly(settlement.periodTo)}

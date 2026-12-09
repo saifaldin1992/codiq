@@ -258,13 +258,13 @@ function StatCard({
       className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold text-[#60708A]">{label}</p>
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#F0F5FF] text-[var(--codiq-accent)]">
+        <p className="text-xs font-bold text-[var(--codiq-text-secondary)]">{label}</p>
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
           <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
         </div>
       </div>
-      <p className="mt-3 text-2xl font-bold tracking-[-0.02em] text-[#15233E]">{value}</p>
-      <p className="mt-2 text-[11px] leading-5 text-[#8994A8]">{hint}</p>
+      <p className="mt-3 text-2xl font-bold tracking-[-0.02em] text-[var(--codiq-text)]">{value}</p>
+      <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">{hint}</p>
     </div>
   );
 }
@@ -336,7 +336,7 @@ export function MerchantAnalytics({
   if (!storeSlug) {
     return (
       <div
-        className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]"
+        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -360,7 +360,7 @@ export function MerchantAnalytics({
                 type="button"
                 data-testid={`analytics-range-${preset.days}`}
                 onClick={() => setDays(preset.days)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${days === preset.days ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[#65748B]"}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${days === preset.days ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[var(--codiq-text-muted)]"}`}
               >
                 {preset.label}
               </button>
@@ -385,7 +385,7 @@ export function MerchantAnalytics({
         </p>
       ) : null}
       {loading && !summary ? (
-        <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[#61708A]">
+        <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]">
           <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
           جارٍ تجميع أرقام المتجر…
         </div>
@@ -438,7 +438,7 @@ export function MerchantAnalytics({
       <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-bold text-[#273753]">الطلبات الواردة</h2>
+            <h2 className="font-bold text-[var(--codiq-text)]">الطلبات الواردة</h2>
             <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
               قيمة الطلبات يوم وصولها وعددها، بلا الملغاة — لا الإيراد (البطاقات أعلاه).
             </p>
@@ -450,7 +450,7 @@ export function MerchantAnalytics({
                 type="button"
                 data-testid={`analytics-interval-${key}`}
                 onClick={() => setIntervalValue(key)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${interval === key ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[#65748B]"}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${interval === key ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[var(--codiq-text-muted)]"}`}
               >
                 {INTERVAL_LABELS[key]}
               </button>
@@ -463,7 +463,7 @@ export function MerchantAnalytics({
       <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-bold text-[#273753]">
+            <h2 className="flex items-center gap-2 font-bold text-[var(--codiq-text)]">
               <PackageSearch className="h-4.5 w-4.5 text-[var(--codiq-accent)]" /> الأكثر مبيعاً
               (حسب المتغير)
             </h2>
@@ -472,7 +472,7 @@ export function MerchantAnalytics({
                 type="button"
                 data-testid="analytics-top-revenue"
                 onClick={() => setTopSort("revenue")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${topSort === "revenue" ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[#65748B]"}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${topSort === "revenue" ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[var(--codiq-text-muted)]"}`}
               >
                 بالإيراد
               </button>
@@ -480,7 +480,7 @@ export function MerchantAnalytics({
                 type="button"
                 data-testid="analytics-top-units"
                 onClick={() => setTopSort("units")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${topSort === "units" ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[#65748B]"}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${topSort === "units" ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[var(--codiq-text-muted)]"}`}
               >
                 بالوحدات
               </button>
@@ -490,7 +490,7 @@ export function MerchantAnalytics({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[380px] text-right text-sm">
                 <thead>
-                  <tr className="text-[11px] font-bold text-[#8994A8]">
+                  <tr className="text-[11px] font-bold text-[var(--codiq-text-muted)]">
                     <th className="pb-2 pl-3">المنتج</th>
                     <th className="pb-2 pl-3">SKU</th>
                     <th className="pb-2 pl-3">الوحدات</th>
@@ -503,10 +503,10 @@ export function MerchantAnalytics({
                       key={`${product.productId}-${product.variantId}`}
                       className="border-t border-[var(--codiq-neutral-soft)]"
                     >
-                      <td className="py-2.5 pl-3 font-semibold text-[#273753]">
+                      <td className="py-2.5 pl-3 font-semibold text-[var(--codiq-text)]">
                         {product.productName}
                         {product.variantName && product.variantName !== product.productName ? (
-                          <span className="mr-1.5 rounded-full bg-[#F0F5FF] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-accent)]">
+                          <span className="mr-1.5 rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-accent)]">
                             {product.variantName}
                           </span>
                         ) : null}
@@ -514,10 +514,10 @@ export function MerchantAnalytics({
                       <td className="py-2.5 pl-3 text-xs text-[var(--codiq-text-muted)]" dir="ltr">
                         {product.sku ?? "—"}
                       </td>
-                      <td className="py-2.5 pl-3 font-bold text-[#15233E]">
+                      <td className="py-2.5 pl-3 font-bold text-[var(--codiq-text)]">
                         {number.format(product.units)}
                       </td>
-                      <td className="py-2.5 font-bold text-[#15233E]">
+                      <td className="py-2.5 font-bold text-[var(--codiq-text)]">
                         {number.format(product.revenueIqd)} د.ع
                       </td>
                     </tr>
@@ -533,7 +533,7 @@ export function MerchantAnalytics({
         </div>
 
         <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
-          <h2 className="mb-4 font-bold text-[#273753]">قمع حالات الطلبات (ضمن المدة)</h2>
+          <h2 className="mb-4 font-bold text-[var(--codiq-text)]">قمع حالات الطلبات (ضمن المدة)</h2>
           {funnel ? (
             <FunnelBars funnel={funnel.filter((row) => STATUS_LABELS[row.status])} />
           ) : null}
@@ -549,11 +549,11 @@ export function MerchantAnalytics({
                   key={entry.label}
                   className="rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2.5 text-center"
                 >
-                  <p className="text-[11px] font-semibold text-[#8994A8]">
+                  <p className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
                     <UsersRound className="ml-1 inline h-3 w-3" />
                     {entry.label}
                   </p>
-                  <p className="mt-1 text-lg font-bold text-[#15233E]">
+                  <p className="mt-1 text-lg font-bold text-[var(--codiq-text)]">
                     {number.format(entry.value)}
                   </p>
                 </div>
@@ -565,7 +565,7 @@ export function MerchantAnalytics({
 
       {showCoupons ? (
         <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
-          <h2 className="mb-1 flex items-center gap-2 font-bold text-[#273753]">
+          <h2 className="mb-1 flex items-center gap-2 font-bold text-[var(--codiq-text)]">
             <TicketPercent className="h-4.5 w-4.5 text-[var(--codiq-accent)]" /> استخدامات الكوبونات
           </h2>
           <p className="mb-4 text-xs text-[var(--codiq-text-muted)]">
@@ -576,7 +576,7 @@ export function MerchantAnalytics({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-right text-sm">
                 <thead>
-                  <tr className="text-[11px] font-bold text-[#8994A8]">
+                  <tr className="text-[11px] font-bold text-[var(--codiq-text-muted)]">
                     <th className="pb-2 pl-3">الكوبون</th>
                     <th className="pb-2 pl-3">النوع</th>
                     <th className="pb-2 pl-3">الاستخدامات المحتسبة</th>
@@ -593,7 +593,7 @@ export function MerchantAnalytics({
                       data-testid={`coupon-usage-${coupon.code}`}
                     >
                       <td className="py-2.5 pl-3">
-                        <span className="font-black text-[#273753]" dir="ltr">
+                        <span className="font-black text-[var(--codiq-text)]" dir="ltr">
                           {coupon.code}
                         </span>
                         <span
@@ -605,10 +605,10 @@ export function MerchantAnalytics({
                       <td className="py-2.5 pl-3 text-xs font-semibold text-[var(--codiq-text-secondary)]">
                         {KIND_LABELS[coupon.kind] ?? coupon.kind}
                       </td>
-                      <td className="py-2.5 pl-3 font-bold text-[#15233E]">
+                      <td className="py-2.5 pl-3 font-bold text-[var(--codiq-text)]">
                         {number.format(coupon.consumingUses)}
                         {coupon.maxUsesTotal ? (
-                          <span className="text-xs font-semibold text-[#8994A8]">
+                          <span className="text-xs font-semibold text-[var(--codiq-text-muted)]">
                             {" "}
                             / {number.format(coupon.maxUsesTotal)}
                           </span>
@@ -617,10 +617,10 @@ export function MerchantAnalytics({
                       <td className="py-2.5 pl-3 text-[var(--codiq-text-secondary)]">
                         {number.format(coupon.redemptionsTotal)}
                       </td>
-                      <td className="py-2.5 pl-3 font-bold text-[#15233E]">
+                      <td className="py-2.5 pl-3 font-bold text-[var(--codiq-text)]">
                         {number.format(coupon.discountIqd)} د.ع
                       </td>
-                      <td className="py-2.5 font-bold text-[#15233E]">
+                      <td className="py-2.5 font-bold text-[var(--codiq-text)]">
                         {number.format(coupon.waivedDeliveryFeeIqd)} د.ع
                       </td>
                     </tr>

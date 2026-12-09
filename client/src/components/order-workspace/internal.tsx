@@ -151,9 +151,9 @@ export function OrderInternalPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquareText className="h-4 w-4 text-[var(--codiq-accent)]" />
-          <h3 className="text-base font-bold text-[#30435F]">ملاحظات ووسوم داخلية</h3>
+          <h3 className="text-base font-bold text-[var(--codiq-text)]">ملاحظات ووسوم داخلية</h3>
         </div>
-        <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[10px] font-bold text-[#64748A]">
+        <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--codiq-text-muted)]">
           داخلي — لا يظهر للزبون
         </span>
       </div>
@@ -173,7 +173,7 @@ export function OrderInternalPanel({
 
       <div className="mt-4 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4">
         <div className="flex items-center gap-2">
-          <Tag className="h-3.5 w-3.5 text-[#4C5C77]" />
+          <Tag className="h-3.5 w-3.5 text-[var(--codiq-text-secondary)]" />
           <p className="text-xs font-bold text-[var(--codiq-text-secondary)]">
             الوسوم ({tags.length}/{ORDER_TAGS_MAX_COUNT})
           </p>
@@ -182,7 +182,7 @@ export function OrderInternalPanel({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[#4C5C77]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]"
             >
               {tag}
               <button
@@ -191,14 +191,14 @@ export function OrderInternalPanel({
                 aria-label={`إزالة الوسم ${tag}`}
                 data-testid={`order-tag-remove-${tag}`}
                 onClick={() => void saveTags(tags.filter((entry) => entry !== tag))}
-                className="text-[#8391A4] transition hover:text-[var(--codiq-danger)]"
+                className="text-[var(--codiq-text-muted)] transition hover:text-[var(--codiq-danger)]"
               >
                 <X className="h-3 w-3" />
               </button>
             </span>
           ))}
           {!tags.length ? (
-            <span className="text-[11px] text-[#8391A4]">لا توجد وسوم بعد.</span>
+            <span className="text-[11px] text-[var(--codiq-text-muted)]">لا توجد وسوم بعد.</span>
           ) : null}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -232,7 +232,7 @@ export function OrderInternalPanel({
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-[#7A879A]">
+          <p className="text-sm text-[var(--codiq-text-muted)]">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" />
             جارٍ تحميل الملاحظات…
           </p>
@@ -243,13 +243,13 @@ export function OrderInternalPanel({
                 key={note.id}
                 className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] px-3.5 py-3"
               >
-                <p className="text-[11px] font-bold text-[#8592A6]">
+                <p className="text-[11px] font-bold text-[var(--codiq-text-muted)]">
                   {note.authorName
                     ? `${note.authorName} · ${labelForActor(note.authorKind)}`
                     : labelForActor(note.authorKind)}{" "}
                   · {formatDate(note.createdAt)}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#40536D]">
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[var(--codiq-text-secondary)]">
                   {note.body}
                 </p>
               </article>
@@ -277,7 +277,7 @@ export function OrderInternalPanel({
             className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10"
           />
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#8391A4]">
+            <span className="text-[11px] text-[var(--codiq-text-muted)]">
               {draftNote.length}/{ORDER_NOTE_MAX_LENGTH}
             </span>
             <Button

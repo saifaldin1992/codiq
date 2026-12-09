@@ -204,7 +204,7 @@ export function RegistrationCenter() {
                   size="sm"
                   disabled={busy}
                   onClick={() => void decide(request, "approve")}
-                  className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
+                  className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
                 >
                   موافقة
                 </Button>
@@ -214,7 +214,7 @@ export function RegistrationCenter() {
                   disabled={busy}
                   variant="outline"
                   onClick={() => void decide(request, "reject")}
-                  className="rounded-xl border-[#E3B7BD] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                  className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
                 >
                   رفض
                 </Button>

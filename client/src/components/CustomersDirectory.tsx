@@ -95,7 +95,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div
-        className="max-w-[640px] rounded-2xl border border-[#D6E5F7] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
+        className="max-w-[640px] rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
         dir="rtl"
       >
         اختر متجراً من «متاجري» قبل قراءة العملاء.
@@ -162,7 +162,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             key={chip.value || "all"}
             type="button"
             onClick={() => setSegment(chip.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-[var(--codiq-accent)] text-white shadow-sm" : "bg-[var(--codiq-neutral-soft)] text-[#64748A] hover:bg-[var(--codiq-accent-soft)] hover:text-[var(--codiq-accent-hover)]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-[var(--codiq-accent)] text-white shadow-sm" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-accent-soft)] hover:text-[var(--codiq-accent-hover)]"}`}
           >
             {chip.label}
           </button>
@@ -176,7 +176,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         className="flex max-w-md items-center gap-2"
       >
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-3 h-4 w-4 text-[#8794A8]" />
+          <Search className="absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
           <input
             aria-label="البحث في العملاء"
             value={search}
@@ -215,11 +215,11 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F0F5FF] text-[var(--codiq-accent)]">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
                 <UserRound className="h-4.5 w-4.5" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#263650]">
+                <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
                   {customer.fullName}
                   {customer.isActive ? null : (
                     <span
@@ -236,10 +236,10 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-semibold">
-              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[#65748B]">
+              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[var(--codiq-text-muted)]">
                 الطلبات: {customer.ordersCount}
               </span>
-              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[#65748B]">
+              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[var(--codiq-text-muted)]">
                 سجّل: {dateFormat.format(new Date(customer.createdAt))}
               </span>
               {customer.isActive ? (
@@ -314,7 +314,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(nextCursor)}
-            className="rounded-xl border-[#C9D9EE]"
+            className="rounded-xl border-[var(--codiq-border-strong)]"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

@@ -337,7 +337,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   if (mode === "import-export") return <CsvTransferPanel storeSlug={storeSlug} />;
   if (!storeSlug)
     return (
-      <div className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]">
+      <div className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]">
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجرًا من «متاجري» قبل إدارة المنتجات. لا تُحمّل واجهة المنتجات بيانات من دون سياق متجر
         صريح.
@@ -345,7 +345,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     );
   if (loading)
     return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[#61708A]">
+      <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]">
         <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
         جارٍ تحميل كتالوج المتجر…
       </div>
@@ -368,7 +368,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         />
       ) : null}
       {message ? (
-        <div className="rounded-2xl border border-[#D8E6F8] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -410,7 +410,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               <PackagePlus className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-bold text-[#273753]">إضافة منتج فعلي</h2>
+              <h2 className="font-bold text-[var(--codiq-text)]">إضافة منتج فعلي</h2>
               <p className="text-xs text-[var(--codiq-text-muted)]">
                 سيُربط المنتج والتصنيف والصور والمخزون بالمتجر الحالي فقط.
               </p>
@@ -492,7 +492,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             value={newProduct.attributes}
             onChange={(attributes) => setNewProduct({ ...newProduct, attributes })}
           />
-          <label className="flex items-start gap-3 rounded-2xl border border-[#E4D9F3] bg-[#FBF9FF] p-4 text-right">
+          <label className="flex items-start gap-3 rounded-2xl border border-[#E4D9F3] bg-[var(--codiq-surface-sunken)] p-4 text-right">
             <input
               type="checkbox"
               data-testid="product-requires-prescription"
@@ -520,9 +520,9 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               accept="image/jpeg,image/png,image/webp"
               multiple
               onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
-              className="block w-full text-xs text-[#60728D]"
+              className="block w-full text-xs text-[var(--codiq-text-muted)]"
             />
-            <span className="mt-2 block text-[11px] text-[#7B8BA1]">
+            <span className="mt-2 block text-[11px] text-[var(--codiq-text-muted)]">
               JPEG / PNG / WebP، 5 MB لكل صورة، و8 صور كحد أقصى.{" "}
               {files.length ? `تم اختيار ${files.length} صورة.` : ""}
             </span>

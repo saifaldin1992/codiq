@@ -316,7 +316,7 @@ function MerchantSidebar({
             <BrandMark className="h-11 w-11 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
             <div>
               <p className="text-[21px] font-bold tracking-[-0.04em] text-[#15233E]">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-[#8792A7]" dir="rtl">
+              <p className="mt-0.5 text-xs font-medium text-[var(--codiq-text-muted)]" dir="rtl">
                 لوحة التاجر
               </p>
             </div>
@@ -399,8 +399,8 @@ function MerchantSidebar({
             <CircleUserRound className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-[#293750]">حساب التاجر</p>
-            <p className="truncate text-[11px] text-[#8490A5]">متاجرك وفريقك</p>
+            <p className="truncate text-xs font-bold text-[var(--codiq-text)]">حساب التاجر</p>
+            <p className="truncate text-[11px] text-[var(--codiq-text-muted)]">متاجرك وفريقك</p>
           </div>
         </div>
         <button
@@ -437,12 +437,12 @@ function NavLeaf({
     <button
       type="button"
       onClick={() => onNavigate(entry.path)}
-      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-[var(--codiq-surface)] font-bold text-[var(--codiq-accent)] shadow-sm" : "font-medium text-[#68758A] hover:bg-[var(--codiq-surface)] hover:text-[#26344C]"}`}
+      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-[var(--codiq-surface)] font-bold text-[var(--codiq-accent)] shadow-sm" : "font-medium text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-surface)] hover:text-[var(--codiq-text)]"}`}
       aria-current={active ? "page" : undefined}
     >
       <span>{entry.label}</span>
       {badge ? (
-        <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#8490A5]">
+        <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
           {badge}
         </span>
       ) : availabilityBadge ? (
@@ -675,7 +675,7 @@ export default function MerchantDashboard() {
                 المنتجات ← المتجر الحالي
               </p>
               <h1 className="mt-2 text-3xl font-bold text-[#15233E]">{currentPage.label}</h1>
-              <p className="mt-2 text-sm leading-7 text-[#61708A]">
+              <p className="mt-2 text-sm leading-7 text-[var(--codiq-text-secondary)]">
                 إدارة فعلية مقيدة بمتجر جلسة التاجر، مع حماية API وقاعدة البيانات من أي عبور بين
                 المتاجر.
               </p>
@@ -758,7 +758,7 @@ export default function MerchantDashboard() {
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span className="text-[var(--codiq-accent)]">{currentPage.label}</span>
               </div>
-              <h1 className="text-3xl font-bold tracking-[-0.04em] text-[#15233E] sm:text-[34px]">
+              <h1 className="text-3xl font-bold tracking-[-0.04em] text-[var(--codiq-text)] sm:text-[34px]">
                 {currentPage.label}
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-7 text-[#61708A]">{pageMeta.detail}</p>
@@ -785,14 +785,14 @@ export default function MerchantDashboard() {
               <div className="grid max-w-[1030px] gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
                 <div className="overflow-hidden rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
                   <div className="flex items-start gap-5 p-7 sm:p-9">
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[19px] bg-[#F0F5FF] text-[var(--codiq-accent)]">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[19px] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
                       <PageIcon className="h-7 w-7" strokeWidth={1.5} />
                     </div>
                     <div>
                       <p className="text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
                         {pageMeta.eyebrow}
                       </p>
-                      <p className="mt-2 text-xl font-bold text-[#263650]">
+                      <p className="mt-2 text-xl font-bold text-[var(--codiq-text)]">
                         {comingSoon
                           ? `مساحة ${currentPage.label} قادمة ضمن الخطة`
                           : `مساحة ${currentPage.label} جاهزة للربط لاحقًا`}
@@ -802,14 +802,14 @@ export default function MerchantDashboard() {
                           ? `هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`
                           : pageMeta.detail}
                       </p>
-                      <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[#65748B]">
+                      <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-muted)]">
                         <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
                       </div>
                     </div>
                   </div>
                 </div>
                 <aside className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
-                  <p className="text-sm font-bold text-[#33435D]">حالة المساحة</p>
+                  <p className="text-sm font-bold text-[var(--codiq-text)]">حالة المساحة</p>
                   <div className="mt-4 space-y-3">
                     <div className="rounded-2xl bg-[var(--codiq-surface)] px-3.5 py-3 shadow-sm">
                       <p className="text-[11px] font-semibold text-[#8A96A9]">السياق</p>
@@ -821,7 +821,7 @@ export default function MerchantDashboard() {
                         {comingSoon ? "مجدولة" : "هيكل فقط"}
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-dashed border-[#CBD9ED] px-3.5 py-3 text-xs leading-6 text-[#687993]">
+                    <div className="rounded-2xl border border-dashed border-[var(--codiq-border-strong)] px-3.5 py-3 text-xs leading-6 text-[var(--codiq-text-muted)]">
                       {comingSoon
                         ? `الوجهة تُفتح فعلياً ضمن ${comingSoon.replace("قريباً — ", "")}.`
                         : "لا توجد بيانات متجر أو إجراءات متاحة في هذه المرحلة."}

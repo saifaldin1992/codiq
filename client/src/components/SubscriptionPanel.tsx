@@ -106,7 +106,7 @@ export function SubscriptionPanel() {
           <>
             <div
               data-testid="subscription-plan"
-              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F0F5FF] px-5 py-4"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--codiq-accent-soft)] px-5 py-4"
             >
               <div className="flex items-center gap-3">
                 <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm">
@@ -132,7 +132,7 @@ export function SubscriptionPanel() {
                       الخطة المجانية ما لم تطلب ترقية.
                     </p>
                   ) : (
-                    <p className="text-xs text-[#61708A]">
+                    <p className="text-xs text-[var(--codiq-text-secondary)]">
                       {view.plan.monthlyPriceIqd === 0
                         ? "مجانية"
                         : `${money.format(view.plan.monthlyPriceIqd)} د.ع شهرياً`}
@@ -146,14 +146,14 @@ export function SubscriptionPanel() {
                   )}
                 </div>
               </div>
-              <p className="text-xs font-semibold text-[#61708A]">
+              <p className="text-xs font-semibold text-[var(--codiq-text-secondary)]">
                 اطلب الترقية أو التخفيض من الأزرار أدناه — تصبح الحدود الجديدة نافذة فور موافقة
                 إدارة المنصة.
               </p>
             </div>
             {plans.some((plan) => plan.code !== view.plan.code) ? (
               <div className="mb-6 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] px-5 py-4">
-                <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[#44526A]">
+                <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
                   <ArrowUpCircle className="h-4 w-4 text-[var(--codiq-accent)]" /> تغيير الخطة
                   (بموافقة إدارة المنصة)
                 </p>
@@ -168,7 +168,7 @@ export function SubscriptionPanel() {
                         onClick={() => void requestPlanChange(plan.code)}
                         size="sm"
                         variant="outline"
-                        className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)] hover:bg-[#F0F5FF]"
+                        className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-soft)]"
                       >
                         {plan.monthlyPriceIqd > view.plan.monthlyPriceIqd
                           ? `طلب ترقية إلى «${plan.name}»`

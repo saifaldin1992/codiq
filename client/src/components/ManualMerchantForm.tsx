@@ -49,26 +49,26 @@ export function ManualMerchantForm() {
   return (
     <form onSubmit={submit} className="space-y-4" aria-label="نموذج إضافة تاجر يدويًا">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>اسم التاجر</span>
           <Input required name="businessName" minLength={2} placeholder="مثال: شركة النخلة" />
         </label>
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>اسم المتجر الأول</span>
           <Input required name="firstStoreName" minLength={2} placeholder="مثال: متجر النخلة" />
         </label>
         {/* P27-12 (ق-100): the THIRD creation path, and the one the acceptance
           criterion forgets. Leave it without these and the platform keeps minting
           merchants with no phone, so the column can never be tightened. */}
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>اسم التاجر الشخصي</span>
           <Input required name="ownerName" minLength={2} placeholder="مثال: سيف الدين" />
         </label>
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>رقم هاتف التاجر</span>
           <Input required name="phone" inputMode="tel" placeholder="07XXXXXXXXX" dir="ltr" />
         </label>
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>البريد الإلكتروني</span>
           <Input
             required
@@ -78,7 +78,7 @@ export function ManualMerchantForm() {
             placeholder="merchant@example.com"
           />
         </label>
-        <div className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <div className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <label htmlFor="temporaryPassword-field">كلمة المرور المؤقتة</label>
           <PasswordInputWithMeter
             id="temporaryPassword-field"
@@ -96,7 +96,7 @@ export function ManualMerchantForm() {
       {notice ? (
         <p
           role="status"
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-[var(--codiq-success-soft)] text-[#167446]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
+          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
         >
           {notice.text}
         </p>

@@ -159,7 +159,7 @@ export function OrderPrintSheet({
         ) : null}
 
         {sheet ? (
-          <div className="space-y-4 text-[#12233C] print:space-y-0">
+          <div className="space-y-4 text-[var(--codiq-text)] print:space-y-0">
             {kind === "picking" ? (
               <PickingList sheet={sheet} />
             ) : (
@@ -180,11 +180,11 @@ export function OrderPrintSheet({
 
 /** كل مستند صفحة قائمة بذاتها: عنوان زبون مقصوص بين ورقتين هو طرد ضائع. */
 const SHEET =
-  "break-inside-avoid border border-[#D8DFEA] rounded-2xl p-4 print:rounded-none print:border-black/40 print:break-after-page print:last:break-after-auto";
+  "break-inside-avoid border border-[var(--codiq-border-strong)] rounded-2xl p-4 print:rounded-none print:border-black/40 print:break-after-page print:last:break-after-auto";
 
 function Header({ sheet }: { sheet: Sheet }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-[#D8DFEA] pb-2.5">
+    <div className="flex items-start justify-between gap-3 border-b border-[var(--codiq-border-strong)] pb-2.5">
       <div>
         <p className="text-base font-black">{sheet.store.name}</p>
         <p className="text-[11px] text-[var(--codiq-text-secondary)]">{sheet.store.businessName}</p>
@@ -262,7 +262,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
       </div>
       <table className="mt-3 w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-y border-[#D8DFEA] text-[11px] text-[var(--codiq-text-secondary)]">
+          <tr className="border-y border-[var(--codiq-border-strong)] text-[11px] text-[var(--codiq-text-secondary)]">
             <th className="py-1.5 text-start font-semibold">الصنف</th>
             <th className="py-1.5 text-center font-semibold">الكمية</th>
             <th className="py-1.5 text-end font-semibold">السعر</th>
@@ -314,7 +314,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
         </div>
       </dl>
       {order.customerNote ? (
-        <p className="mt-2 text-[12px] leading-6 text-[#3A4A63]">
+        <p className="mt-2 text-[12px] leading-6 text-[var(--codiq-text-secondary)]">
           ملاحظة الزبون: {order.customerNote}
         </p>
       ) : null}
@@ -344,7 +344,7 @@ function PickingList({ sheet }: { sheet: Sheet }) {
       </p>
       <table className="mt-2.5 w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-y border-[#D8DFEA] text-[11px] text-[var(--codiq-text-secondary)]">
+          <tr className="border-y border-[var(--codiq-border-strong)] text-[11px] text-[var(--codiq-text-secondary)]">
             <th className="w-10 py-1.5 text-center font-semibold">✓</th>
             <th className="py-1.5 text-start font-semibold">الصنف</th>
             <th className="py-1.5 text-start font-semibold">SKU</th>

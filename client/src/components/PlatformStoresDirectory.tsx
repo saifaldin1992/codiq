@@ -154,7 +154,7 @@ export function PlatformStoresDirectory() {
         </Button>
       </div>
       <div className="relative max-w-md">
-        <Search className="absolute right-3 top-3 h-4 w-4 text-[#8794A8]" />
+        <Search className="absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
         <input
           aria-label="البحث في المتاجر"
           value={search}
@@ -194,7 +194,7 @@ export function PlatformStoresDirectory() {
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-bold text-[#263650]">{store.name}</p>
+                <p className="truncate text-sm font-bold text-[var(--codiq-text)]">{store.name}</p>
                 <span
                   data-testid={`platform-store-status-${store.slug}`}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${(STATUS_PILL[store.status] ?? STATUS_PILL.active).className}`}
@@ -330,7 +330,7 @@ export function PlatformStoresDirectory() {
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(nextCursor)}
-            className="rounded-xl border-[#C9D9EE]"
+            className="rounded-xl border-[var(--codiq-border-strong)]"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

@@ -54,7 +54,7 @@ function RequestCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-[#263650]">
+          <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
             {request.merchant.businessName}
           </p>
           <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
@@ -65,7 +65,7 @@ function RequestCard({
           <p className="text-sm font-bold text-[var(--codiq-accent)]">
             إلى خطة «{request.requestedPlan.name}»
           </p>
-          <p className="text-xs text-[#8490A5]">
+          <p className="text-xs text-[var(--codiq-text-muted)]">
             {request.requestedPlan.monthlyPriceIqd === 0
               ? "مجانية"
               : `${money.format(request.requestedPlan.monthlyPriceIqd)} د.ع شهرياً`}
@@ -81,7 +81,7 @@ function RequestCard({
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] text-[#8490A5]">
+        <p className="text-[11px] text-[var(--codiq-text-muted)]">
           أُرسل: {dateFormat.format(new Date(request.createdAt))}
           {request.decidedAt ? ` · حُسم: ${dateFormat.format(new Date(request.decidedAt))}` : ""}
         </p>
@@ -95,7 +95,7 @@ function RequestCard({
               disabled={busy}
               onClick={() => void onDecide(request.id, "approve", paid)}
               size="sm"
-              className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
+              className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
             >
               <Check className="ml-1 h-4 w-4" /> اعتماد
             </Button>
@@ -105,7 +105,7 @@ function RequestCard({
               onClick={() => void onDecide(request.id, "reject", false)}
               size="sm"
               variant="outline"
-              className="rounded-xl border-[#F3D3D7] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+              className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
             >
               <X className="ml-1 h-4 w-4" /> رفض
             </Button>
@@ -234,7 +234,7 @@ export function UpgradeRequestsPanel() {
       </div>
       {decided.length > 0 ? (
         <>
-          <p className="pt-2 text-xs font-bold text-[#8490A5]">طلبات محسومة</p>
+          <p className="pt-2 text-xs font-bold text-[var(--codiq-text-muted)]">طلبات محسومة</p>
           <div className="space-y-2">
             {decided.map((request) => (
               <RequestCard key={request.id} request={request} onDecide={decide} busy={busy} />

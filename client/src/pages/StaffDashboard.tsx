@@ -68,7 +68,7 @@ function StaffSidebar({
             <BrandMark className="h-11 w-11 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
             <div>
               <p className="text-[21px] font-bold tracking-[-0.04em] text-[#15233E]">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-[#8792A7]" dir="rtl">
+              <p className="mt-0.5 text-xs font-medium text-[var(--codiq-text-muted)]" dir="rtl">
                 لوحة موظف المتجر
               </p>
             </div>
@@ -76,7 +76,7 @@ function StaffSidebar({
         </div>
         <div className="mt-3 rounded-2xl bg-[var(--codiq-canvas)] px-3.5 py-3">
           <p className="truncate text-xs font-bold text-[#293750]">{session.store.slug}</p>
-          <p className="mt-0.5 truncate text-[11px] text-[#8490A5]">
+          <p className="mt-0.5 truncate text-[11px] text-[var(--codiq-text-muted)]">
             سياق العضوية مقيد بهذا المتجر فقط
           </p>
           {session.membership.roleCode === "merchant_manager" ? (
@@ -110,7 +110,7 @@ function StaffSidebar({
                   {entry.label}
                 </span>
                 {entry.status === "placeholder" ? (
-                  <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#8490A5]">
+                  <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
                     قريباً
                   </span>
                 ) : null}
@@ -127,11 +127,11 @@ function StaffSidebar({
           <div className="min-w-0">
             <p
               data-testid="staff-display-name"
-              className="truncate text-xs font-bold text-[#293750]"
+              className="truncate text-xs font-bold text-[var(--codiq-text)]"
             >
               {session.staff.displayName}
             </p>
-            <p className="truncate text-[11px] text-[#8490A5]">
+            <p className="truncate text-[11px] text-[var(--codiq-text-muted)]">
               {ROLE_LABELS[session.membership.roleCode]}
             </p>
           </div>
@@ -269,7 +269,7 @@ export default function StaffDashboard() {
           {session.permissions.map((permission) => (
             <span
               key={permission}
-              className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[#65748B]"
+              className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-muted)]"
               title={permission}
             >
               {PERMISSION_LABELS[permission as keyof typeof PERMISSION_LABELS] ?? permission}
@@ -281,7 +281,7 @@ export default function StaffDashboard() {
   } else {
     content = (
       <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="text-lg font-bold text-[#263650]">
+        <p className="text-lg font-bold text-[var(--codiq-text)]">
           مساحة {activeEntry?.label ?? section} غير متاحة بعد
         </p>
         <p className="mt-2 max-w-md text-sm leading-7 text-[var(--codiq-text-muted)]">
@@ -367,10 +367,10 @@ export default function StaffDashboard() {
             <p className="text-xs font-bold text-[var(--codiq-accent)]">
               لوحة الموظف ← {session.store.slug}
             </p>
-            <h1 className="mt-2 text-3xl font-bold text-[#15233E]">
+            <h1 className="mt-2 text-3xl font-bold text-[var(--codiq-text)]">
               {activeEntry?.label ?? "لوحة الموظف"}
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-[#61708A]">
+            <p className="mt-2 max-w-xl text-sm leading-7 text-[var(--codiq-text-secondary)]">
               صلاحياتك محسوبة على الخادم من الدور والاستثناءات المعتمدة؛ الواجهة تعرض فقط ولا تقرر.
             </p>
           </div>

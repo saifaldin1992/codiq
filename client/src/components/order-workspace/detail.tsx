@@ -205,7 +205,7 @@ export function OrderDetail({
               variant="outline"
               size="sm"
               onClick={() => void load()}
-              className="border-[#E3B8B4] text-[#A33B35]"
+              className="border-[var(--codiq-danger-border)] text-[var(--codiq-danger-hover)]"
             >
               تحديث الحالة
             </Button>
@@ -220,13 +220,13 @@ export function OrderDetail({
               variant="ghost"
               size="sm"
               onClick={() => navigate(mode.backPath)}
-              className="-mr-2 mb-3 text-[#54708F]"
+              className="-mr-2 mb-3 text-[var(--codiq-text-secondary)]"
             >
               <ArrowRight className="ml-1 h-4 w-4" />
               العودة إلى الطلبات
             </Button>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-2xl font-bold text-[#263650]">{order.orderNumber}</h2>
+              <h2 className="text-2xl font-bold text-[var(--codiq-text)]">{order.orderNumber}</h2>
               <StatusBadge status={order.status} />
               {order.prescriptionStatus ? (
                 <span
@@ -242,7 +242,7 @@ export function OrderDetail({
             </p>
           </div>
           <div className="rounded-2xl bg-[var(--codiq-canvas)] px-4 py-3 text-left">
-            <p className="text-[11px] font-bold text-[#8391A4]">إجمالي الطلب</p>
+            <p className="text-[11px] font-bold text-[var(--codiq-text-muted)]">إجمالي الطلب</p>
             <p className="mt-1 font-bold text-[#243855]">{formatAmount(order.totalIqd)}</p>
           </div>
         </div>
@@ -320,7 +320,7 @@ export function OrderDetail({
                   </div>
                 ) : null}
                 <label className="mt-4 block">
-                  <span className="mb-1.5 block text-xs font-bold text-[#60708A]">
+                  <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
                     ملاحظة اختيارية
                   </span>
                   <textarea
@@ -382,7 +382,7 @@ export function OrderDetail({
             )}
           </div>
         ) : (
-          <div className="mt-6 rounded-[20px] border border-[#D9E6F5] bg-[var(--codiq-canvas)] p-4 text-sm leading-7 text-[#35577F]">
+          <div className="mt-6 rounded-[20px] border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] p-4 text-sm leading-7 text-[#35577F]">
             <div className="flex items-center gap-2 font-bold">
               <ShieldAlert className="h-4 w-4" />
               إشراف للقراءة فقط
@@ -399,7 +399,7 @@ export function OrderDetail({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-[#6955B7]" />
-              <h3 className="text-base font-bold text-[#30435F]">الوصفة الطبية</h3>
+              <h3 className="text-base font-bold text-[var(--codiq-text)]">الوصفة الطبية</h3>
               <span
                 className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${prescriptionBadges[order.prescriptionStatus].className}`}
               >
@@ -414,7 +414,7 @@ export function OrderDetail({
                   disabled={pendingReview !== null}
                   data-testid="prescription-approve"
                   onClick={() => void reviewPrescription("approved")}
-                  className="rounded-xl bg-[#1F7A4D] hover:bg-[#186340]"
+                  className="rounded-xl bg-[var(--codiq-success)] hover:bg-[var(--codiq-success-hover)]"
                 >
                   {pendingReview === "approved" ? (
                     <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -459,7 +459,7 @@ export function OrderDetail({
             </p>
           ) : null}
           {order.prescriptionStatus === "rejected" ? (
-            <p className="mt-3 text-xs leading-6 text-[#B52D46]">
+            <p className="mt-3 text-xs leading-6 text-[var(--codiq-danger)]">
               الوصفة الأخيرة مرفوضة — يمكن للزبون رفع وصفة بديلة من صفحة طلبه.
             </p>
           ) : null}
@@ -486,13 +486,13 @@ export function OrderDetail({
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <div className="space-y-5">
           <section className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm sm:p-6">
-            <h3 className="text-base font-bold text-[#30435F]">بنود الطلب</h3>
+            <h3 className="text-base font-bold text-[var(--codiq-text)]">بنود الطلب</h3>
             <div className="mt-4 divide-y divide-[var(--codiq-border)]">
               {order.items?.map((item) => (
                 <div key={item.id} className="flex items-start justify-between gap-3 py-3">
                   <div>
                     <p className="font-semibold text-[#344761]">{item.productName}</p>
-                    <p className="mt-1 text-xs text-[#8290A5]">
+                    <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
                       {item.sku ? `SKU: ${item.sku} · ` : ""}الكمية: {item.quantity} ×{" "}
                       {formatAmount(item.unitPriceIqd)}
                     </p>
@@ -548,14 +548,14 @@ export function OrderDetail({
                   <span>{formatAmount(order.platformDiscountIqd)}</span>
                 </div>
               ) : null}
-              <div className="flex justify-between pt-1 font-bold text-[#283C59]">
+              <div className="flex justify-between pt-1 font-bold text-[var(--codiq-text)]">
                 <span>الإجمالي</span>
                 <span>{formatAmount(order.totalIqd)}</span>
               </div>
             </div>
           </section>
           <section className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm sm:p-6">
-            <h3 className="text-base font-bold text-[#30435F]">سجل الحالة</h3>
+            <h3 className="text-base font-bold text-[var(--codiq-text)]">سجل الحالة</h3>
             <div className="mt-5 space-y-0">
               {order.statusEvents?.map((event, index) => (
                 <div key={event.id} className="relative flex gap-3 pb-5 last:pb-0">
@@ -571,7 +571,7 @@ export function OrderDetail({
                         {event.fromStatus ? `${statuses[event.fromStatus].label} ← ` : ""}
                         {statuses[event.toStatus].label}
                       </span>
-                      <span className="text-[11px] text-[#8592A6]">
+                      <span className="text-[11px] text-[var(--codiq-text-muted)]">
                         {labelForActor(event.actorKind)} · {formatDate(event.createdAt)}
                       </span>
                     </div>
@@ -591,18 +591,18 @@ export function OrderDetail({
         </div>
         <aside className="space-y-5">
           <section className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm">
-            <h3 className="text-base font-bold text-[#30435F]">بيانات المستلم</h3>
+            <h3 className="text-base font-bold text-[var(--codiq-text)]">بيانات المستلم</h3>
             <div className="mt-4 space-y-3 text-sm">
               <p>
                 <span className="block text-[11px] font-bold text-[#8995A8]">الاسم</span>
-                <span className="mt-1 block font-semibold text-[#40536D]">
+                <span className="mt-1 block font-semibold text-[var(--codiq-text-secondary)]">
                   {order.customerName}
                 </span>
               </p>
               {order.customerEmail ? (
                 <p>
                   <span className="block text-[11px] font-bold text-[#8995A8]">البريد</span>
-                  <span className="mt-1 block font-semibold text-[#40536D]">
+                  <span className="mt-1 block font-semibold text-[var(--codiq-text-secondary)]">
                     {order.customerEmail}
                   </span>
                 </p>
@@ -610,7 +610,7 @@ export function OrderDetail({
               {order.recipientPhone ? (
                 <p>
                   <span className="block text-[11px] font-bold text-[#8995A8]">الهاتف</span>
-                  <span className="mt-1 block font-semibold text-[#40536D]">
+                  <span className="mt-1 block font-semibold text-[var(--codiq-text-secondary)]">
                     {order.recipientPhone}
                   </span>
                 </p>
@@ -652,7 +652,7 @@ export function OrderDetail({
               {order.customerNote ? (
                 <p data-testid="order-customer-note" className="rounded-2xl bg-[#FFFBF4] p-3.5">
                   <span className="block text-[11px] font-bold text-[#A9741F]">ملاحظة الزبون</span>
-                  <span className="mt-1 block whitespace-pre-wrap font-semibold leading-6 text-[#7A5514]">
+                  <span className="mt-1 block whitespace-pre-wrap font-semibold leading-6 text-[var(--codiq-warning)]">
                     {order.customerNote}
                   </span>
                 </p>
@@ -660,7 +660,7 @@ export function OrderDetail({
               {order.shippingGovernorate || order.shippingAddressLine1 ? (
                 <p>
                   <span className="block text-[11px] font-bold text-[#8995A8]">عنوان التسليم</span>
-                  <span className="mt-1 block font-semibold leading-6 text-[#40536D]">
+                  <span className="mt-1 block font-semibold leading-6 text-[var(--codiq-text-secondary)]">
                     {[
                       order.shippingGovernorate,
                       order.shippingAddressLine1,
@@ -671,18 +671,18 @@ export function OrderDetail({
                   </span>
                 </p>
               ) : (
-                <p className="text-xs leading-6 text-[#8491A5]">
+                <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
                   لا توجد بيانات عنوان مسجلة لهذا الطلب.
                 </p>
               )}
             </div>
           </section>
           <section className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm">
-            <h3 className="text-base font-bold text-[#30435F]">بيانات تشغيلية</h3>
+            <h3 className="text-base font-bold text-[var(--codiq-text)]">بيانات تشغيلية</h3>
             <div className="mt-4 space-y-3 text-sm">
               <p>
                 <span className="block text-[11px] font-bold text-[#8995A8]">حالة الدفع</span>
-                <span className="mt-1 block font-semibold text-[#40536D]">
+                <span className="mt-1 block font-semibold text-[var(--codiq-text-secondary)]">
                   {order.paymentStatus}
                 </span>
               </p>
@@ -694,13 +694,13 @@ export function OrderDetail({
                 <>
                   <p>
                     <span className="block text-[11px] font-bold text-[#8995A8]">المتجر</span>
-                    <span className="mt-1 block font-semibold text-[#40536D]">
+                    <span className="mt-1 block font-semibold text-[var(--codiq-text-secondary)]">
                       {order.store.name}
                     </span>
                   </p>
                   <p>
                     <span className="block text-[11px] font-bold text-[#8995A8]">التاجر</span>
-                    <span className="mt-1 block font-semibold text-[#40536D]">
+                    <span className="mt-1 block font-semibold text-[var(--codiq-text-secondary)]">
                       {order.store.merchant?.businessName ?? "—"}
                     </span>
                   </p>

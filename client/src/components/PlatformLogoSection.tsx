@@ -62,8 +62,8 @@ export function PlatformLogoSection() {
           <ImageUp className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-base font-bold text-[#263650]">شعار المنصة</p>
-          <p className="mt-1 text-sm leading-7 text-[#6B7A93]">
+          <p className="text-base font-bold text-[var(--codiq-text)]">شعار المنصة</p>
+          <p className="mt-1 text-sm leading-7 text-[var(--codiq-text-muted)]">
             يُقرأ من مكان واحد، فتغييره هنا يغيّره في رؤوس اللوحات الثلاث والصفحة التعريفية وبطاقة
             الدخول وتذييل المتاجر.
           </p>
@@ -72,8 +72,8 @@ export function PlatformLogoSection() {
             <div className="grid h-20 w-20 place-items-center rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-2">
               <BrandMark className="h-full w-full" />
             </div>
-            <div className="text-sm text-[#6B7A93]">
-              <p className="font-semibold text-[#33435D]">
+            <div className="text-sm text-[var(--codiq-text-muted)]">
+              <p className="font-semibold text-[var(--codiq-text)]">
                 {logo ? "شعارك المرفوع" : "الشعار الافتراضي المدمج"}
               </p>
               <p className="mt-0.5 text-[12px]">
@@ -140,8 +140,8 @@ export function PlatformLogoSection() {
           ) : null}
 
           {/* Said before the upload, not discovered after it. */}
-          <div className="mt-5 rounded-2xl border border-dashed border-[#CBD9ED] bg-[var(--codiq-surface-sunken)] px-4 py-3.5 text-[13px] leading-7 text-[#5C6D89]">
-            <p className="flex items-center gap-1.5 font-bold text-[#33435D]">
+          <div className="mt-5 rounded-2xl border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] px-4 py-3.5 text-[13px] leading-7 text-[var(--codiq-text-secondary)]">
+            <p className="flex items-center gap-1.5 font-bold text-[var(--codiq-text)]">
               <Info className="h-3.5 w-3.5" />
               ثلاثة مواضع لا يغيّرها الرفع
             </p>

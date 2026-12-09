@@ -104,7 +104,7 @@ function CancelOrderSection({
           variant="outline"
           data-testid="cancel-order-open"
           onClick={() => setOpen(true)}
-          className="rounded-xl border-[#EBC9C9] font-bold text-[#A33A3A] hover:bg-[#FFF5F5]"
+          className="rounded-xl border-[var(--codiq-danger-border)] font-bold text-[var(--codiq-danger-hover)] hover:bg-[var(--codiq-danger-soft)]"
         >
           <CircleX className="ml-2 h-4 w-4" />
           إلغاء الطلب
@@ -115,10 +115,10 @@ function CancelOrderSection({
   return (
     <section
       data-testid="cancel-order-panel"
-      className="rounded-[26px] border border-[#F0D5D5] bg-[#FFF8F8] p-5 sm:p-6"
+      className="rounded-[26px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] p-5 sm:p-6"
     >
       <div className="flex items-center gap-2">
-        <CircleX className="h-5 w-5 text-[#A33A3A]" />
+        <CircleX className="h-5 w-5 text-[var(--codiq-danger-hover)]" />
         <h2 className="font-black text-[#8C3131]">إلغاء الطلب</h2>
       </div>
       <p className="mt-2 text-sm leading-6 text-[#8A5A5A]">
@@ -135,7 +135,7 @@ function CancelOrderSection({
         rows={2}
         onChange={(event) => setReason(event.target.value)}
         placeholder="مثال: طلبت المقاس الخطأ"
-        className="mt-2 w-full rounded-2xl border border-[#EDD3D3] bg-[var(--codiq-surface)] p-3 text-sm text-[#5C4141] outline-none focus:border-[#C98B8B]"
+        className="mt-2 w-full rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] p-3 text-sm text-[#5C4141] outline-none focus:border-[#C98B8B]"
       />
       <div className="mt-4 flex flex-wrap gap-3">
         <Button
@@ -143,7 +143,7 @@ function CancelOrderSection({
           disabled={busy}
           data-testid="cancel-order-confirm"
           onClick={() => void cancel()}
-          className="rounded-xl bg-[#A33A3A] font-black hover:bg-[#8C3131]"
+          className="rounded-xl bg-[var(--codiq-danger-hover)] font-black hover:bg-[#8C3131]"
         >
           {busy ? "جارٍ الإلغاء…" : "تأكيد الإلغاء"}
         </Button>
@@ -164,7 +164,7 @@ function CancelOrderSection({
         <p
           role="alert"
           data-testid="cancel-order-error"
-          className="mt-3 text-xs font-bold text-[#A33A3A]"
+          className="mt-3 text-xs font-bold text-[var(--codiq-danger-hover)]"
         >
           {error}
         </p>
@@ -319,7 +319,7 @@ function RequestReturnPanel({
   return (
     <section
       data-testid="request-return-panel"
-      className="rounded-[26px] border border-[#E4DCCB] bg-[#FFFCF5] p-5"
+      className="rounded-[26px] border border-[#E4DCCB] bg-[var(--codiq-surface)] p-5"
     >
       <h2 className="font-black text-[#7A5A22]">طلب إرجاع</h2>
       <p className="mt-1 text-xs leading-6 text-[#8A7550]">
@@ -356,7 +356,7 @@ function RequestReturnPanel({
         <p
           role="alert"
           data-testid="request-return-error"
-          className="mt-3 text-xs font-bold text-[#A33A3A]"
+          className="mt-3 text-xs font-bold text-[var(--codiq-danger-hover)]"
         >
           {error}
         </p>
@@ -412,7 +412,7 @@ export default function CustomerOrderDetailPage() {
     <section className="mx-auto max-w-4xl space-y-6">
       <Link
         href={`/store/${storeSlug}/account/orders`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#52769F] hover:text-[#1769CF]"
+        className="inline-flex items-center gap-2 text-sm font-bold text-[#52769F] hover:text-[var(--codiq-accent)]"
       >
         <ArrowRight className="h-4 w-4" />
         العودة إلى طلباتي
@@ -436,7 +436,7 @@ export default function CustomerOrderDetailPage() {
       <div className="grid gap-6 md:grid-cols-[1fr_300px]">
         <div className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <ReceiptText className="h-5 w-5 text-[#1769CF]" />
+            <ReceiptText className="h-5 w-5 text-[var(--codiq-accent)]" />
             <h2 className="font-black text-[#2C4364]">المنتجات</h2>
           </div>
           <div className="mt-5 divide-y divide-[var(--codiq-neutral-soft)]">
@@ -444,7 +444,7 @@ export default function CustomerOrderDetailPage() {
               <div key={item.id} className="flex justify-between gap-4 py-4 first:pt-0">
                 <div>
                   <p className="font-black text-[#324A6B]">{item.productName}</p>
-                  <p className="mt-1 text-xs text-[#788AA1]">
+                  <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
                     {item.quantity} × {formatIqd.format(item.unitPriceIqd)} د.ع
                   </p>
                 </div>
@@ -489,25 +489,25 @@ export default function CustomerOrderDetailPage() {
                 <span>-{formatIqd.format(order.platformDiscountIqd)} د.ع</span>
               </div>
             ) : null}
-            <div className="flex justify-between text-[#667791]">
+            <div className="flex justify-between text-[var(--codiq-text-muted)]">
               <span>التوصيل</span>
               <span>{formatIqd.format(order.deliveryFeeIqd)} د.ع</span>
             </div>
             <div className="flex justify-between pt-1 text-base">
-              <span className="font-bold text-[#526C8D]">الإجمالي</span>
+              <span className="font-bold text-[var(--codiq-text-secondary)]">الإجمالي</span>
               <strong className="text-[#1769CF]">{formatIqd.format(order.totalIqd)} د.ع</strong>
             </div>
           </div>
         </div>
         <aside className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Clock3 className="h-5 w-5 text-[#1769CF]" />
+            <Clock3 className="h-5 w-5 text-[var(--codiq-accent)]" />
             <h2 className="font-black text-[#2C4364]">مسار الطلب</h2>
           </div>
-          <ol className="mt-5 space-y-5 border-r-2 border-[#DCEBFC] pr-4">
+          <ol className="mt-5 space-y-5 border-r-2 border-[var(--codiq-border-strong)] pr-4">
             {order.statusEvents.map((event, index) => (
               <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
-                <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-[var(--codiq-surface)] bg-[#1769CF]" />
+                <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-[var(--codiq-surface)] bg-[var(--codiq-accent)]" />
                 <p className="text-sm font-black text-[#304969]">
                   {statusLabel[event.toStatus] ?? event.toStatus}
                 </p>
@@ -515,7 +515,7 @@ export default function CustomerOrderDetailPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-6 rounded-2xl bg-[var(--codiq-canvas)] p-3 text-xs leading-5 text-[#637D9E]">
+          <p className="mt-6 rounded-2xl bg-[var(--codiq-canvas)] p-3 text-xs leading-5 text-[var(--codiq-text-muted)]">
             يعرض هذا المسار حالة الطلب وتوقيتها فقط. لا يتضمن ملاحظات أو جهات تشغيل داخلية أو تفاصيل
             مخزون.
           </p>
@@ -526,7 +526,7 @@ export default function CustomerOrderDetailPage() {
           role="status"
           aria-live="polite"
           data-testid="reorder-notice"
-          className="rounded-[24px] border border-[#F0DCC0] bg-[#FFFAF2] px-5 py-4 text-sm leading-6 text-[#8A6428]"
+          className="rounded-[24px] border border-[var(--codiq-warning-border)] bg-[var(--codiq-warning-soft)] px-5 py-4 text-sm leading-6 text-[var(--codiq-warning)]"
         >
           {inlineNotice}
         </p>
@@ -537,7 +537,7 @@ export default function CustomerOrderDetailPage() {
           type="button"
           data-testid="reorder-button"
           disabled={pendingOrderId === order.id}
-          className="rounded-xl bg-[#1769CF] font-black hover:bg-[#125CB8]"
+          className="rounded-xl bg-[var(--codiq-accent)] font-black hover:bg-[var(--codiq-accent-hover)]"
           onClick={() => void reorder(order.id)}
         >
           <RotateCcw className="ml-2 h-4 w-4" />
@@ -547,7 +547,7 @@ export default function CustomerOrderDetailPage() {
         {/* CD-1a: the public tracking page, shareable with whoever will receive the order. */}
         <Link
           href={`/store/${storeSlug}/track`}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] px-4 py-2 text-sm font-bold text-[#1769CF] hover:bg-[#F1F7FF]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] px-4 py-2 text-sm font-bold text-[var(--codiq-accent)] hover:bg-[var(--codiq-neutral-soft)]"
         >
           <PackageSearch className="h-4 w-4" />
           أين طلبي؟ تتبّع بدون تسجيل دخول

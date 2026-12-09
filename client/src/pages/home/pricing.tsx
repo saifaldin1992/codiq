@@ -51,7 +51,7 @@ export function PricingSection({
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-5 pt-24 lg:pt-32">
       <Reveal className="text-center">
-        <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[#15233E] sm:text-[2.5rem]">
+        <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
           خطط واضحة. بلا مفاجآت.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -78,7 +78,7 @@ export function PricingSection({
             className="cq-billing__option flex items-center gap-2 rounded-full px-5 py-2 text-[13px] font-bold disabled:cursor-not-allowed"
           >
             سنوي
-            <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#5C6B85]">
+            <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-secondary)]">
               قريباً
             </span>
           </button>
@@ -101,7 +101,7 @@ export function PricingSection({
           <div
             data-testid="plans-error"
             role="alert"
-            className="mx-auto max-w-md rounded-[24px] border border-[#F2D6DA] bg-[#FFF6F7] px-6 py-7 text-center md:col-span-3"
+            className="mx-auto max-w-md rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] px-6 py-7 text-center md:col-span-3"
           >
             <TriangleAlert className="mx-auto h-8 w-8 text-[var(--codiq-danger)]" />
             <p className="mt-3 text-[15px] font-bold text-[#8E2333]">تعذّر تحميل خطط الأسعار</p>
@@ -113,7 +113,7 @@ export function PricingSection({
               data-testid="plans-retry"
               onClick={onRetryPlans}
               variant="outline"
-              className="cq-cta--ghost mt-5 rounded-xl border-[#E7C3C8] bg-[var(--codiq-surface)] font-bold text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+              className="cq-cta--ghost mt-5 rounded-xl border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] font-bold text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
             >
               <RotateCcw className="ml-2 h-4 w-4" /> إعادة المحاولة
             </Button>
@@ -148,10 +148,10 @@ export function PricingSection({
                     <BadgeCheck className="h-3.5 w-3.5" /> توصية المنصة
                   </p>
                 ) : null}
-                <p className="text-lg font-bold text-[#263650]">{plan.name}</p>
+                <p className="text-lg font-bold text-[var(--codiq-text)]">{plan.name}</p>
 
                 <div className="cq-price mt-3" key={`${plan.code}-${billing}`}>
-                  <p className="flex flex-wrap items-baseline gap-x-2 text-[2.35rem] font-bold leading-none tracking-[-0.035em] text-[#15233E]">
+                  <p className="flex flex-wrap items-baseline gap-x-2 text-[2.35rem] font-bold leading-none tracking-[-0.035em] text-[var(--codiq-text)]">
                     {plan.monthlyPriceIqd === 0 ? (
                       "مجاناً"
                     ) : (
@@ -159,7 +159,7 @@ export function PricingSection({
                         <span dir="ltr" className="tabular-nums">
                           {money.format(plan.monthlyPriceIqd)}
                         </span>
-                        <span className="text-[13px] font-semibold text-[#63718A]">
+                        <span className="text-[13px] font-semibold text-[var(--codiq-text-muted)]">
                           د.ع / شهرياً
                         </span>
                       </>
@@ -179,7 +179,7 @@ export function PricingSection({
                   على الطلبات المكتملة
                 </p>
 
-                <ul className="mt-6 space-y-3 text-sm text-[#44526A]">
+                <ul className="mt-6 space-y-3 text-sm text-[var(--codiq-text-secondary)]">
                   {LIMIT_LABELS.map(([key, forms]) => {
                     // A dash — not a checkmark — whenever the live payload grants no
                     // such allowance, so the comparison stays honest either way.
@@ -190,7 +190,7 @@ export function PricingSection({
                     return (
                       <li key={key} className="flex items-center gap-2.5">
                         <span
-                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${included ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "bg-[var(--codiq-neutral-soft)] text-[#79889F]"}`}
+                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${included ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]"}`}
                         >
                           {included ? (
                             <Check size={12} strokeWidth={3} />
@@ -226,7 +226,7 @@ export function PricingSection({
                         data-testid={`plan-cta-${plan.code}`}
                         disabled
                         variant="outline"
-                        className="w-full rounded-xl border-[var(--codiq-border-strong)] text-[#63718A] disabled:opacity-100"
+                        className="w-full rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-text-muted)] disabled:opacity-100"
                       >
                         خطتك الحالية
                       </Button>
@@ -261,7 +261,7 @@ export function PricingSection({
         })}
       </div>
       <Reveal delay={120}>
-        <p className="mt-6 text-center text-xs leading-7 text-[#63718A]">
+        <p className="mt-6 text-center text-xs leading-7 text-[var(--codiq-text-muted)]">
           الأسعار والحدود والعمولات تُقرأ مباشرة من خطط المنصة لحظة فتح الصفحة، وتُفرض على الخادم لا
           على الواجهة.
         </p>

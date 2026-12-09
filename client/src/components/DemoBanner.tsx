@@ -59,7 +59,7 @@ export function DemoBanner() {
       dir="rtl"
       role="status"
       data-testid="demo-banner"
-      className="flex items-center justify-between gap-3 border-b border-[#D9E6FA] bg-[var(--codiq-accent-soft)] px-4 py-2 text-[#1B4E96] sm:px-6"
+      className="flex items-center justify-between gap-3 border-b border-[var(--codiq-border-strong)] bg-[var(--codiq-accent-soft)] px-4 py-2 text-[#1B4E96] sm:px-6"
     >
       <p className="flex min-w-0 items-center gap-2 text-[12.5px] font-semibold leading-5">
         <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />

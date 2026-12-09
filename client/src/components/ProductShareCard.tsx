@@ -261,7 +261,7 @@ export function ProductShareCard({
             إغلاق
           </Button>
         </div>
-        <div className="relative overflow-hidden rounded-2xl bg-[#0E2E56]">
+        <div className="relative overflow-hidden rounded-2xl bg-[var(--codiq-accent-strong)]">
           <canvas
             ref={canvasRef}
             width={WIDTH}

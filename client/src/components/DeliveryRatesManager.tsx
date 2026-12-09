@@ -127,7 +127,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
         <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
           <Truck className="h-4 w-4" /> أسعار التوصيل حسب المحافظة
         </p>
-        <h2 className="mb-1 text-xl font-bold text-[#263650]">أين يوصّل متجرك وبكم؟</h2>
+        <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">أين يوصّل متجرك وبكم؟</h2>
         <p className="mb-5 text-sm leading-6 text-[var(--codiq-text-muted)]">
           لا يقبل المتجر أي طلب شراء لمحافظة غير مفعّلة هنا. فعّل المحافظات التي تغطيها وحدّد سعر
           التوصيل بالدينار العراقي.
@@ -157,7 +157,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
           <div className="space-y-4">
             <p
               data-testid="delivery-enabled-count"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[#65748B]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-muted)]"
             >
               المحافظات المفعّلة: {numberFormat.format(enabledCount)} من{" "}
               {numberFormat.format(rates.length)}
@@ -180,7 +180,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                         void save(rate.governorate, { isEnabled: event.target.checked })
                       }
                     />
-                    <span className="truncate text-sm font-bold text-[#33435D]">
+                    <span className="truncate text-sm font-bold text-[var(--codiq-text)]">
                       {governorateLabel(rate.governorate)}
                     </span>
                   </label>
@@ -191,7 +191,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                       min={0}
                       step={250}
                       inputMode="numeric"
-                      className="w-24 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2.5 py-1.5 text-left text-sm font-semibold text-[#33435D] outline-none focus:border-[var(--codiq-accent)]"
+                      className="w-24 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2.5 py-1.5 text-left text-sm font-semibold text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
                       value={drafts[rate.governorate] ?? String(rate.amountIqd)}
                       disabled={busyGovernorate === rate.governorate}
                       onChange={(event) =>
@@ -210,7 +210,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs font-semibold text-[#65748B]">
+            <div className="flex items-center justify-between rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs font-semibold text-[var(--codiq-text-muted)]">
               <span>يُحفظ السعر عند مغادرة الحقل أو بضغط Enter، ويُحفظ التفعيل فور تبديله.</span>
               <Button
                 type="button"

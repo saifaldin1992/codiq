@@ -7,7 +7,7 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   if (!storeSlug)
     return (
-      <p className="rounded-2xl bg-[var(--codiq-warning-soft)] p-4 text-sm leading-6 text-[#8A5A14]">
+      <p className="rounded-2xl bg-[var(--codiq-warning-soft)] p-4 text-sm leading-6 text-[var(--codiq-warning)]">
         اختر متجرًا من «متاجري» لإضافة زبون إليه؛ فالزبون يُضاف إلى متجر بعينه.
       </p>
     );
@@ -52,18 +52,18 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
   return (
     <form onSubmit={submit} className="space-y-4" aria-label="نموذج إضافة عميل يدويًا">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>اسم العميل</span>
           <Input required name="fullName" minLength={2} placeholder="الاسم الكامل" />
         </label>
-        <label className="space-y-1.5 text-sm font-semibold text-[#44526A]">
+        <label className="space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
           <span>الهاتف</span>
           <Input required name="phone" minLength={5} inputMode="tel" placeholder="07xxxxxxxxx" />
         </label>
       </div>
       {/* ق-212: optional, like the storefront's own registration — most COD shoppers have no email,
          and inventing one per customer collides on its second use. */}
-      <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
         <span>
           البريد الإلكتروني{" "}
           <span className="font-normal text-[var(--codiq-text-muted)]">(اختياري)</span>
@@ -76,7 +76,7 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
       {notice ? (
         <p
           role="status"
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-[var(--codiq-success-soft)] text-[#167446]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
+          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
         >
           {notice.text}
         </p>

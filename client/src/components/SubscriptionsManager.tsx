@@ -175,7 +175,7 @@ export function SubscriptionsManager() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[#65748B]">
+              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-muted)]">
                 متاجر: {merchant.storeCount}
               </span>
               <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]">

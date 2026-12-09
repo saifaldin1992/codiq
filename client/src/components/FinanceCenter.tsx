@@ -49,9 +49,9 @@ function TotalsCards({ totals }: { totals: Totals }) {
           key={card.label}
           className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-3.5 shadow-sm"
         >
-          <p className="text-[11px] font-semibold text-[#8A96A9]">{card.label}</p>
+          <p className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">{card.label}</p>
           <p
-            className="mt-1 text-lg font-bold text-[#243855]"
+            className="mt-1 text-lg font-bold text-[var(--codiq-text)]"
             data-testid={`finance-total-${card.label}`}
           >
             {card.value}
@@ -216,7 +216,7 @@ export function FinanceCenter() {
           <Banknote className="h-4 w-4" /> السجل المالي — قيود لا تُعدَّل ولا تُحذف
         </p>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
+          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
             <span>من</span>
             <Input
               type="date"
@@ -226,7 +226,7 @@ export function FinanceCenter() {
               dir="ltr"
             />
           </label>
-          <label className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
+          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
             <span>إلى</span>
             <Input
               type="date"
@@ -281,7 +281,7 @@ export function FinanceCenter() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#263650]">
+                    <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
                       {merchant.businessName}
                     </p>
                     <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
@@ -289,7 +289,7 @@ export function FinanceCenter() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[#65748B]">
+                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[var(--codiq-text-muted)]">
                       مبيعات: {money.format(merchant.totals.subtotalIqd)} د.ع
                     </span>
                     <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 font-bold text-[var(--codiq-accent-hover)]">
@@ -388,7 +388,7 @@ export function FinanceCenter() {
                         data-testid="finance-settle-confirm"
                         size="sm"
                         disabled={busy || !preview}
-                        className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
+                        className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
                       >
                         تأكيد التسوية
                       </Button>
@@ -417,7 +417,7 @@ export function FinanceCenter() {
                     {history.rows.map((row) => (
                       <p
                         key={row.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[#44526A] shadow-sm"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)] shadow-sm"
                       >
                         <span dir="ltr">
                           {dateOnly(row.periodFrom)} → {dateOnly(row.periodTo)}
@@ -446,7 +446,7 @@ export function FinanceCenter() {
       ) : null}
 
       <div className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[#44526A]">
+        <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
           <Scale className="h-4 w-4 text-[var(--codiq-accent)]" /> تسوية إرجاع خارج نافذة الـ15
           يوماً (قيد يدوي لا يُعدَّل)
         </p>

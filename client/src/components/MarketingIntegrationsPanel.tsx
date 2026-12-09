@@ -50,7 +50,7 @@ function Field({
         {label}
       </span>
       {children}
-      <span className="mt-1.5 block text-[11px] leading-5 text-[#8994A8]" dir="rtl">
+      <span className="mt-1.5 block text-[11px] leading-5 text-[var(--codiq-text-muted)]" dir="rtl">
         {hint}
       </span>
     </label>
@@ -118,7 +118,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
   if (!storeSlug)
     return (
       <div
-        className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]"
+        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -128,7 +128,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
   if (!settings && !failure)
     return (
       <div
-        className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[#61708A]"
+        className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]"
         dir="rtl"
       >
         <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
@@ -163,7 +163,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             <Megaphone className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-[#273753]">البكسلات الإعلانية</h2>
+            <h2 className="font-bold text-[var(--codiq-text)]">البكسلات الإعلانية</h2>
             <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
               Meta وTikTok وGoogle Analytics 4 — تُحقن الأكواد الرسمية في صفحات المتجر (الواجهة
               العامة) فقط، ولا تُحمَّل أبداً داخل لوحات التحكم. الأحداث المرسلة: زيارة الصفحة،
@@ -204,7 +204,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           </Field>
         </div>
         <label className="flex items-center justify-between rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3">
-          <span className="text-sm font-bold text-[#33435D]">
+          <span className="text-sm font-bold text-[var(--codiq-text)]">
             تفعيل حقن البكسلات في صفحات المتجر
           </span>
           <input
@@ -240,7 +240,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             تحديث
           </Button>
         </div>
-        <p className="flex items-start gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs leading-6 text-[#65748B]">
+        <p className="flex items-start gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs leading-6 text-[var(--codiq-text-muted)]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--codiq-accent)]" />
           يتحقق الخادم من صيغة كل معرّف بدقة قبل الحفظ — أي محتوى خارج الصيغة الرسمية يُرفض. إرسال
           الأحداث من الخادم (Conversions API) مؤجل صراحة إلى مراحل 24/25.

@@ -140,10 +140,10 @@ export function MerchantStoreSwitcher({
           <StoreIcon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-bold text-[#34435B]">
+          <span className="block truncate text-xs font-bold text-[var(--codiq-text)]">
             {loading ? "جارٍ تحميل المتاجر…" : (activeStore?.name ?? "متجر الجلسة الحالي")}
           </span>
-          <span className="block pt-0.5 text-[10px] text-[#8995AA]">
+          <span className="block pt-0.5 text-[10px] text-[var(--codiq-text-muted)]">
             {activeStore?.slug ?? activeStoreSlug ?? "سياق التاجر"}
           </span>
         </span>
@@ -151,7 +151,7 @@ export function MerchantStoreSwitcher({
           <LoaderCircle className="h-4 w-4 animate-spin text-[var(--codiq-accent)]" />
         ) : (
           <ChevronDown
-            className={`h-4 w-4 text-[#8A96AA] transition-transform ${open ? "rotate-180" : ""}`}
+            className={`h-4 w-4 text-[var(--codiq-text-muted)] transition-transform ${open ? "rotate-180" : ""}`}
           />
         )}
       </button>
@@ -165,7 +165,7 @@ export function MerchantStoreSwitcher({
         >
           {loadingError ? (
             <div
-              className="rounded-xl border border-[#F4CFD1] bg-[#FFF7F7] p-3 text-xs leading-5 text-[#A63A43]"
+              className="rounded-xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-3 text-xs leading-5 text-[var(--codiq-danger-hover)]"
               role="alert"
             >
               {loadingError}
@@ -191,7 +191,7 @@ export function MerchantStoreSwitcher({
                     data-store-switch-option={store.slug}
                     disabled={isCurrent || Boolean(busySlug)}
                     onClick={() => void switchStore(store)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-right text-xs transition-colors ${isCurrent ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]" : "text-[#4B5B73] hover:bg-[var(--codiq-canvas)] disabled:opacity-60"}`}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-right text-xs transition-colors ${isCurrent ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]" : "text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-canvas)] disabled:opacity-60"}`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{store.name}</span>
@@ -253,7 +253,7 @@ export function MerchantStoreSwitcher({
               {formError ? (
                 <p
                   role="alert"
-                  className="rounded-lg bg-[var(--codiq-danger-soft)] px-2.5 py-2 text-[11px] leading-5 text-[#A63A43]"
+                  className="rounded-lg bg-[var(--codiq-danger-soft)] px-2.5 py-2 text-[11px] leading-5 text-[var(--codiq-danger-hover)]"
                 >
                   {formError}
                 </p>
@@ -270,7 +270,7 @@ export function MerchantStoreSwitcher({
           {status ? (
             <p
               role="status"
-              className="mt-2 rounded-lg bg-[#ECFDF3] px-2.5 py-2 text-[11px] text-[#19714B]"
+              className="mt-2 rounded-lg bg-[var(--codiq-success-soft)] px-2.5 py-2 text-[11px] text-[var(--codiq-success)]"
             >
               {status}
             </p>
@@ -278,7 +278,7 @@ export function MerchantStoreSwitcher({
           {!formOpen && formError ? (
             <p
               role="alert"
-              className="mt-2 rounded-lg bg-[var(--codiq-danger-soft)] px-2.5 py-2 text-[11px] text-[#A63A43]"
+              className="mt-2 rounded-lg bg-[var(--codiq-danger-soft)] px-2.5 py-2 text-[11px] text-[var(--codiq-danger-hover)]"
             >
               {formError}
             </p>

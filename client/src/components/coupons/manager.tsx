@@ -139,14 +139,14 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug)
     return (
-      <div className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]">
+      <div className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]">
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجرًا من «متاجري» قبل إدارة الكوبونات.
       </div>
     );
   if (loading)
     return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[#61708A]">
+      <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]">
         <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
         جارٍ تحميل كوبونات المتجر…
       </div>
@@ -155,7 +155,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="space-y-5" dir="rtl">
       {message ? (
-        <div className="rounded-2xl border border-[#D8E6F8] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -328,7 +328,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
       </form>
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-bold text-[#435672]">
+          <p className="text-sm font-bold text-[var(--codiq-text-secondary)]">
             {coupons.length} كوبون معروض{nextCursor ? " — وهناك المزيد" : ""}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
@@ -345,8 +345,8 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-black text-[#273753]">{coupon.code}</h3>
-                  <span className="rounded-full bg-[#F0F5FF] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent)]">
+                  <h3 className="font-black text-[var(--codiq-text)]">{coupon.code}</h3>
+                  <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent)]">
                     {kindLabels[coupon.kind]}
                   </span>
                   <span
@@ -392,8 +392,8 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   data-testid={`coupon-toggle-${coupon.code}`}
                   className={
                     coupon.isActive
-                      ? "border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
-                      : "border-[#CCE8D8] text-[var(--codiq-success)] hover:bg-[#F4FBF6]"
+                      ? "border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
+                      : "border-[#CCE8D8] text-[var(--codiq-success)] hover:bg-[var(--codiq-success-soft)]"
                   }
                   onClick={() => void toggleActive(coupon)}
                 >
@@ -406,7 +406,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   size="sm"
                   disabled={busy}
                   data-testid={`coupon-delete-${coupon.code}`}
-                  className="border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
+                  className="border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
                   onClick={() => {
                     setMessage(null);
                     setUndo(null);

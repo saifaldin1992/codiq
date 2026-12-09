@@ -95,7 +95,7 @@ export function MerchantCommandPaletteButton({ onOpen }: { onOpen: () => void })
       <Search className="h-4 w-4 text-[var(--codiq-accent)]" />
       <span>بحث شامل</span>
       <kbd
-        className="hidden rounded-md bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[#8490A5] sm:inline"
+        className="hidden rounded-md bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)] sm:inline"
         dir="ltr"
       >
         Ctrl K
@@ -248,14 +248,14 @@ export function MerchantCommandPalette({
             </div>
             <CommandList className="max-h-[340px]">
               {!storeSlug ? (
-                <div className="px-4 py-6 text-center text-sm text-[#7D8BA0]">
+                <div className="px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)]">
                   اختر متجراً من مبدّل المتاجر قبل البحث.
                 </div>
               ) : null}
               {storeSlug && tooShort ? (
                 <div
                   data-testid="global-search-min-length"
-                  className="px-4 py-6 text-center text-sm text-[#7D8BA0]"
+                  className="px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)]"
                 >
                   أدخل حرفين على الأقل للبحث.
                 </div>
@@ -287,7 +287,7 @@ export function MerchantCommandPalette({
                     >
                       <PackageSearch className="ml-2 h-4 w-4 text-[var(--codiq-accent)]" />
                       <span className="flex min-w-0 flex-1 flex-col text-right">
-                        <span className="truncate font-semibold text-[#273753]">
+                        <span className="truncate font-semibold text-[var(--codiq-text)]">
                           {product.name}
                         </span>
                         <span className="truncate text-[11px] text-[var(--codiq-text-muted)]">
@@ -311,7 +311,7 @@ export function MerchantCommandPalette({
                     >
                       <Receipt className="ml-2 h-4 w-4 text-[var(--codiq-accent)]" />
                       <span className="flex min-w-0 flex-1 flex-col text-right">
-                        <span className="truncate font-semibold text-[#273753]">
+                        <span className="truncate font-semibold text-[var(--codiq-text)]">
                           {order.orderNumber}
                         </span>
                         <span className="truncate text-[11px] text-[var(--codiq-text-muted)]">
@@ -335,7 +335,7 @@ export function MerchantCommandPalette({
                     >
                       <UserRound className="ml-2 h-4 w-4 text-[var(--codiq-accent)]" />
                       <span className="flex min-w-0 flex-1 flex-col text-right">
-                        <span className="truncate font-semibold text-[#273753]">
+                        <span className="truncate font-semibold text-[var(--codiq-text)]">
                           {customer.fullName}
                         </span>
                         <span
@@ -352,7 +352,7 @@ export function MerchantCommandPalette({
             </CommandList>
             <p
               data-testid="global-search-footer"
-              className="border-t border-[var(--codiq-border)] px-4 py-2 text-[11px] leading-5 text-[#8490A5]"
+              className="border-t border-[var(--codiq-border)] px-4 py-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]"
             >
               نتائج متجر الجلسة فقط · البحث يشمل {searchedLabel} · حتى 5 نتائج لكل نوع
               {truncatedLabel ? (

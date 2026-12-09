@@ -293,7 +293,7 @@ function VariantBadges({ variant }: { variant: ProductVariantRecord }) {
   return (
     <>
       {variant.isDefault ? (
-        <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[#1B64C4]">
+        <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-accent-hover)]">
           افتراضي
         </span>
       ) : null}
@@ -324,7 +324,7 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
           {optionEntries.map(([key, value]) => (
             <span
               key={key}
-              className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#5A6C87]"
+              className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-secondary)]"
             >
               {key}: {String(value)}
             </span>
@@ -469,7 +469,7 @@ export function VariantManager({
 
   if (loading)
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-xs text-[#61708A]">
+      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-xs text-[var(--codiq-text-secondary)]">
         <LoaderCircle className="h-4 w-4 animate-spin text-[var(--codiq-accent)]" />
         جارٍ تحميل متغيرات المنتج…
       </div>
@@ -504,7 +504,7 @@ export function VariantManager({
         ) : null}
       </div>
       {message ? (
-        <div className="mt-3 rounded-xl border border-[#D8E6F8] bg-[var(--codiq-canvas)] px-3.5 py-2.5 text-xs text-[#35577F]">
+        <div className="mt-3 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-3.5 py-2.5 text-xs text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -584,7 +584,7 @@ export function VariantManager({
                 size="sm"
                 disabled={busy || variant.isDefault}
                 title={variant.isDefault ? "المتغير الافتراضي محمي من الحذف." : undefined}
-                className="border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
+                className="border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
                 onClick={() => void removeVariant(variant)}
               >
                 <Trash2 className="ml-1 h-3.5 w-3.5" />
@@ -652,7 +652,7 @@ export function VariantInventoryPanel({
     }
   }
   return (
-    <div className="rounded-[22px] border border-[#F2D4D0] bg-[var(--codiq-surface)] p-5 shadow-sm">
+    <div className="rounded-[22px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-bold text-[#354761]">{product.name}</p>
         <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-xs font-bold text-[#B44B40]">
@@ -660,7 +660,7 @@ export function VariantInventoryPanel({
         </span>
       </div>
       {message ? (
-        <div className="mt-3 rounded-xl border border-[#D8E6F8] bg-[var(--codiq-canvas)] px-3.5 py-2.5 text-xs text-[#35577F]">
+        <div className="mt-3 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-3.5 py-2.5 text-xs text-[#35577F]">
           {message}
         </div>
       ) : null}

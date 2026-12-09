@@ -86,21 +86,21 @@ export default function CustomerAuthPage() {
     <section className="mx-auto max-w-xl">
       <Link
         href={`/store/${storeSlug}`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B6F99] hover:text-[#1769CF]"
+        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B6F99] hover:text-[var(--codiq-accent)]"
       >
         <ArrowRight className="h-4 w-4" />
         العودة للكتالوج
       </Link>
       <div className="mt-5 overflow-hidden rounded-[30px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] shadow-[0_18px_48px_rgba(35,63,104,.08)]">
         <div className="bg-[var(--codiq-accent-soft)] px-6 py-7 sm:px-9">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#1769CF] text-white">
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent)] text-white">
             <UserRound className="h-5 w-5" />
           </div>
-          <p className="mt-5 text-sm font-bold text-[#1769CF]">حساب العميل</p>
-          <h1 className="mt-1 text-3xl font-black text-[#223A5E]">
+          <p className="mt-5 text-sm font-bold text-[var(--codiq-accent)]">حساب العميل</p>
+          <h1 className="mt-1 text-3xl font-black text-[var(--codiq-accent-strong)]">
             {registerMode ? "أنشئ حسابك" : "مرحبًا بعودتك"}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-[#607A9C]">
+          <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
             {registerMode
               ? "سيساعدك الحساب على إتمام الطلبات ومشاهدة سجلها في هذا المتجر."
               : "سجّل الدخول لإتمام الطلبات ومتابعة الطلبات السابقة."}
@@ -115,7 +115,7 @@ export default function CustomerAuthPage() {
             <div
               role="alert"
               aria-live="assertive"
-              className="rounded-2xl border border-[#F1D0CD] bg-[#FFF8F7] px-4 py-3 text-sm font-bold text-[#A34A44]"
+              className="rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] px-4 py-3 text-sm font-bold text-[#A34A44]"
             >
               {formError}
             </div>
@@ -185,7 +185,7 @@ export default function CustomerAuthPage() {
             <div className="space-y-2">
               <label
                 htmlFor="customer-confirm-password"
-                className="text-sm font-bold text-[#345273]"
+                className="text-sm font-bold text-[var(--codiq-text-secondary)]"
               >
                 تأكيد كلمة المرور
               </label>
@@ -202,7 +202,7 @@ export default function CustomerAuthPage() {
           <Button
             type="submit"
             disabled={pending}
-            className="h-12 w-full rounded-xl bg-[#1769CF] text-base font-black hover:bg-[#125CB8]"
+            className="h-12 w-full rounded-xl bg-[var(--codiq-accent)] text-base font-black hover:bg-[var(--codiq-accent-hover)]"
           >
             <LockKeyhole className="ml-2 h-4 w-4" />
             {pending ? "جارٍ التحقق…" : registerMode ? "إنشاء الحساب" : "تسجيل الدخول"}

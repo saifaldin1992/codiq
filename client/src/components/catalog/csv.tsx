@@ -75,7 +75,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug || !base)
     return (
       <div
-        className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]"
+        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -107,7 +107,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             <FileUp className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-[#273753]">استيراد منتجات من CSV</h2>
+            <h2 className="font-bold text-[var(--codiq-text)]">استيراد منتجات من CSV</h2>
             <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
               صف لكل متغير مع تجميع بعمود product_sku؛ أول صف لكل منتج ينشئه (إنشاء فقط — SKU
               الموجود يُرفض). حتى 2000 صف وملف 2 MB بترميز UTF-8. category_path بصيغة «أب &gt; فرع
@@ -126,7 +126,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
               setResult(null);
               setFailure(null);
             }}
-            className="block text-xs text-[#60728D]"
+            className="block text-xs text-[var(--codiq-text-muted)]"
           />
           <Button
             type="button"
@@ -147,7 +147,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             disabled={!file || busy || !preview || preview.errors.length > 0}
             data-testid="csv-commit"
             onClick={() => void post(false)}
-            className="rounded-xl bg-[#1F7A4D] hover:bg-[#186340]"
+            className="rounded-xl bg-[var(--codiq-success)] hover:bg-[var(--codiq-success-hover)]"
           >
             تأكيد الاستيراد
           </Button>
@@ -166,13 +166,13 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
               .
             </p>
             {preview.errors.length ? (
-              <div className="overflow-x-auto rounded-2xl border border-[#F2CFCC]">
+              <div className="overflow-x-auto rounded-2xl border border-[var(--codiq-danger-border)]">
                 <table
                   className="w-full min-w-[520px] text-right text-sm"
                   data-testid="csv-errors-table"
                 >
                   <thead>
-                    <tr className="bg-[#FFF6F5] text-[11px] font-bold text-[#A33B35]">
+                    <tr className="bg-[var(--codiq-danger-soft)] text-[11px] font-bold text-[var(--codiq-danger-hover)]">
                       <th className="px-3 py-2">الصف</th>
                       <th className="px-3 py-2">العمود</th>
                       <th className="px-3 py-2">الخطأ</th>
@@ -208,7 +208,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             <FileDown className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-[#273753]">تصدير المنتجات</h2>
+            <h2 className="font-bold text-[var(--codiq-text)]">تصدير المنتجات</h2>
             <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
               ملف CSV ببث تدريجي بنفس أعمدة الاستيراد (يعاد استيراده كما هو) مع BOM لسلامة العربية
               في Excel.
@@ -219,7 +219,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           data-testid="csv-export-products"
           href={`${base}/export/products.csv`}
           download
-          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#C9D9EE] bg-[var(--codiq-surface)] px-4 py-2.5 text-sm font-bold text-[var(--codiq-accent)] transition hover:bg-[var(--codiq-canvas)]"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-4 py-2.5 text-sm font-bold text-[var(--codiq-accent)] transition hover:bg-[var(--codiq-canvas)]"
         >
           <FileDown className="h-4 w-4" />
           تنزيل products.csv

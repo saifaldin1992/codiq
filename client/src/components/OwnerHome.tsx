@@ -89,8 +89,8 @@ function Metric({
 }) {
   return (
     <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5">
-      <p className="text-[12px] font-semibold text-[#8A96A9]">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-[#263650]">
+      <p className="text-[12px] font-semibold text-[var(--codiq-text-muted)]">{label}</p>
+      <p className="mt-2 text-2xl font-bold text-[var(--codiq-text)]">
         {value}
         {suffix ? (
           <span className="mr-1 text-sm font-semibold text-[#6B7A93]">{suffix}</span>
@@ -113,15 +113,15 @@ function Scheduled({
   detail: string;
 }) {
   return (
-    <div className="rounded-[20px] border border-dashed border-[#CBD9ED] bg-[var(--codiq-surface-sunken)] p-5">
-      <div className="flex items-center gap-2 text-[#5C6D89]">
+    <div className="rounded-[20px] border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] p-5">
+      <div className="flex items-center gap-2 text-[var(--codiq-text-secondary)]">
         <Icon className="h-4 w-4" />
-        <p className="text-sm font-bold text-[#33435D]">{title}</p>
-        <span className="rounded-full bg-[var(--codiq-surface)] px-2 py-0.5 text-[10px] font-bold text-[#65748B]">
+        <p className="text-sm font-bold text-[var(--codiq-text)]">{title}</p>
+        <span className="rounded-full bg-[var(--codiq-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
           قريباً — المرحلة {phase}
         </span>
       </div>
-      <p className="mt-2 text-[13px] leading-6 text-[#6B7A93]">{detail}</p>
+      <p className="mt-2 text-[13px] leading-6 text-[var(--codiq-text-muted)]">{detail}</p>
     </div>
   );
 }
@@ -175,7 +175,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           {overview && waiting.length === 0 ? (
             <p
               data-testid="owner-home-clear"
-              className="rounded-[20px] border border-[#D8EEDF] bg-[#F4FBF7] px-4 py-3.5 text-sm font-semibold text-[var(--codiq-success)]"
+              className="rounded-[20px] border border-[#D8EEDF] bg-[var(--codiq-success-soft)] px-4 py-3.5 text-sm font-semibold text-[var(--codiq-success)]"
             >
               لا شيء ينتظر قرارك الآن.
             </p>
@@ -190,13 +190,13 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 type="button"
                 data-testid={`owner-home-awaiting-${row.key}`}
                 onClick={() => navigate(row.href)}
-                className="flex w-full items-center gap-4 rounded-[20px] border border-[#F0D9B8] bg-[#FFFBF4] px-4 py-3.5 text-right transition hover:border-[#E4BE84]"
+                className="flex w-full items-center gap-4 rounded-[20px] border border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] px-4 py-3.5 text-right transition hover:border-[#E4BE84]"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-surface)] text-[#A9741F]">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-[#33435D]">
+                  <span className="block text-sm font-bold text-[var(--codiq-text)]">
                     {meta.label} · {money.format(row.count)}
                   </span>
                   <span className="mt-0.5 block text-[12px] text-[#6B7A93]">{meta.hint}</span>
@@ -262,7 +262,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           />
           <Metric label="التجار" value={overview ? money.format(overview.scale.merchants) : "—"}>
             {overview ? (
-              <span className="text-[11px] font-semibold text-[#8A97AC]">
+              <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
                 {money.format(overview.scale.activeMerchants)} نشط ·{" "}
                 {money.format(overview.scale.activeStores)} متجر نشط
               </span>
@@ -298,7 +298,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
         </div>
       </section>
 
-      <p className="flex items-center gap-1.5 text-[11px] text-[#8A96A9]">
+      <p className="flex items-center gap-1.5 text-[11px] text-[var(--codiq-text-muted)]">
         <Store className="h-3 w-3" />
         كل رقم أعلاه مجموع من قاعدة البيانات كاملةً، لا عدّ صفحة واحدة في المتصفح.
       </p>

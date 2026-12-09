@@ -168,7 +168,7 @@ export const ACTION_NEEDED_STATUSES: readonly OrderStatus[] = ["new", "processin
 export const statuses: Record<OrderStatus, { label: string; className: string }> = {
   new: { label: "جديدة", className: "bg-[var(--codiq-accent-soft)] text-[#1B64C4]" },
   processing: { label: "قيد المعالجة", className: "bg-[var(--codiq-warning-soft)] text-[#A76B13]" },
-  preparation: { label: "قيد التجهيز", className: "bg-[#F2EEFF] text-[#6955B7]" },
+  preparation: { label: "قيد التجهيز", className: "bg-[var(--codiq-accent-soft)] text-[#6955B7]" },
   out_for_delivery: { label: "قيد التوصيل", className: "bg-[#EAF8F9] text-[#237C85]" },
   completed: {
     label: "مكتملة",
@@ -176,7 +176,7 @@ export const statuses: Record<OrderStatus, { label: string; className: string }>
   },
   cancelled: { label: "ملغاة", className: "bg-[var(--codiq-danger-soft)] text-[#B44B40]" },
   rejected: { label: "مرفوضة", className: "bg-[var(--codiq-danger-soft)] text-[#B52D46]" },
-  returned: { label: "مرتجعة", className: "bg-[#F6F1EE] text-[#825541]" },
+  returned: { label: "مرتجعة", className: "bg-[var(--codiq-danger-soft)] text-[#825541]" },
 };
 
 // Mirrors the `transitions` table in phase1-backend/src/services/order-lifecycle.service.ts.
@@ -216,7 +216,7 @@ export const prescriptionBadges: Record<PrescriptionStatus, { label: string; cla
     },
     pending_review: {
       label: "وصفة قيد المراجعة",
-      className: "bg-[var(--codiq-accent-soft)] text-[#1B64C4]",
+      className: "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]",
     },
     approved: {
       label: "وصفة معتمدة",
@@ -301,16 +301,16 @@ export function Notice({
 }) {
   const tone =
     kind === "error"
-      ? "border-[#F2CFCC] bg-[#FFF6F5] text-[#A33B35]"
+      ? "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger-hover)]"
       : kind === "success"
-        ? "border-[#CCE8D8] bg-[#F4FBF6] text-[var(--codiq-success)]"
-        : "border-[#D6E5F7] bg-[var(--codiq-canvas)] text-[#35577F]";
+        ? "border-[#CCE8D8] bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"
+        : "border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] text-[#35577F]";
   return <div className={`rounded-2xl border px-4 py-3 text-sm leading-6 ${tone}`}>{children}</div>;
 }
 
 export function LoadingCard({ text = "جارٍ تحميل الطلبات…" }: { text?: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[#61708A] shadow-sm">
+    <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)] shadow-sm">
       <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
       {text}
     </div>

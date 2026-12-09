@@ -36,7 +36,7 @@ export function OrderRail({ active }: { active: boolean }) {
               <Check size={13} strokeWidth={3} color="#FFFFFF" />
             </span>
             <div className="cq-rail__body">
-              <p className="text-[15px] font-bold text-[#20304C]">{stage.label}</p>
+              <p className="text-[15px] font-bold text-[var(--codiq-text)]">{stage.label}</p>
               <p className="mt-1 text-[13px] leading-6 text-[var(--codiq-text-secondary)]">
                 {stage.note}
               </p>

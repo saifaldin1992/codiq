@@ -107,15 +107,15 @@ function ScheduledSection({
   detail: string;
 }) {
   return (
-    <div className="rounded-[26px] border border-dashed border-[#CBD9ED] bg-[var(--codiq-surface-sunken)] p-6">
+    <div className="rounded-[26px] border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] p-6">
       <div className="flex items-start gap-3.5">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
           <Icon className="h-4.5 w-4.5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-bold text-[#263650]">{title}</p>
-            <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[#65748B]">
+            <p className="text-sm font-bold text-[var(--codiq-text)]">{title}</p>
+            <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-muted)]">
               قريباً — المرحلة {phase}
             </span>
           </div>

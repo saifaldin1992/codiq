@@ -81,7 +81,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div
-        className="max-w-[640px] rounded-2xl border border-[#D6E5F7] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
+        className="max-w-[640px] rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
         dir="rtl"
       >
         اختر متجراً عبر مبدّل المتاجر أولاً لإدارة بياناته.
@@ -114,8 +114,8 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
                 <StoreIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-lg font-bold text-[#263650]">{store.name}</p>
-                <p className="text-xs text-[#8994A8]" dir="ltr">
+                <p className="text-lg font-bold text-[var(--codiq-text)]">{store.name}</p>
+                <p className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
                   {store.slug}
                 </p>
               </div>
@@ -168,7 +168,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
                 size="sm"
                 variant="outline"
                 onClick={() => void copyLink()}
-                className="rounded-xl border-[#C9D9EE] text-[var(--codiq-accent)]"
+                className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)]"
               >
                 {copied ? (
                   <Check className="ml-1 h-3.5 w-3.5" />

@@ -112,7 +112,7 @@ export function MerchantOnboarding({
     <section
       dir="rtl"
       data-testid="merchant-onboarding"
-      className="rounded-[24px] border border-[#D8E6F8] bg-gradient-to-bl from-[var(--codiq-canvas)] to-white p-5 sm:p-6"
+      className="rounded-[24px] border border-[var(--codiq-border-strong)] bg-gradient-to-bl from-[var(--codiq-canvas)] to-white p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -120,8 +120,8 @@ export function MerchantOnboarding({
             <Sparkles className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-bold text-[#263650]">ابدأ متجرك في خمس خطوات</p>
-            <p className="text-[12px] text-[#6B7A93]">
+            <p className="text-sm font-bold text-[var(--codiq-text)]">ابدأ متجرك في خمس خطوات</p>
+            <p className="text-[12px] text-[var(--codiq-text-muted)]">
               أنجزت {money.format(state.completedCount)} من {money.format(state.totalCount)}
             </p>
           </div>
@@ -132,7 +132,7 @@ export function MerchantOnboarding({
           size="sm"
           data-testid="onboarding-dismiss"
           onClick={() => void post("dismiss")}
-          className="h-8 rounded-xl text-[12px] text-[#66779A]"
+          className="h-8 rounded-xl text-[12px] text-[var(--codiq-text-muted)]"
         >
           <X className="ml-1 h-3.5 w-3.5" />
           إخفاء
@@ -154,10 +154,10 @@ export function MerchantOnboarding({
             <li
               key={step.key}
               data-testid={`onboarding-step-${step.key}`}
-              className={`flex flex-wrap items-center gap-3 rounded-2xl px-3.5 py-3 ${step.done ? "bg-[#F4FBF7]" : "bg-[var(--codiq-surface)]"}`}
+              className={`flex flex-wrap items-center gap-3 rounded-2xl px-3.5 py-3 ${step.done ? "bg-[var(--codiq-success-soft)]" : "bg-[var(--codiq-surface)]"}`}
             >
               <span
-                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${step.done ? "bg-[var(--codiq-success)] text-white" : "border border-[#CBD9ED] text-[#8A97AC]"}`}
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${step.done ? "bg-[var(--codiq-success)] text-white" : "border border-[var(--codiq-border-strong)] text-[var(--codiq-text-muted)]"}`}
               >
                 {step.done ? (
                   <Check className="h-3.5 w-3.5" />
@@ -167,12 +167,12 @@ export function MerchantOnboarding({
               </span>
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block text-sm font-bold ${step.done ? "text-[var(--codiq-success)] line-through decoration-[#B4D9C4]" : "text-[#33435D]"}`}
+                  className={`block text-sm font-bold ${step.done ? "text-[var(--codiq-success)] line-through decoration-[#B4D9C4]" : "text-[var(--codiq-text)]"}`}
                 >
                   {label.title}
                 </span>
                 {!step.done ? (
-                  <span className="mt-0.5 block text-[12px] leading-5 text-[#6B7A93]">
+                  <span className="mt-0.5 block text-[12px] leading-5 text-[var(--codiq-text-muted)]">
                     {label.hint}
                   </span>
                 ) : null}
@@ -209,7 +209,7 @@ export function MerchantOnboarding({
             <PackageCheck className="h-3.5 w-3.5" />
             هكذا يصلك الطلب
           </p>
-          <div className="mt-3 space-y-1.5 text-sm text-[#40536D]">
+          <div className="mt-3 space-y-1.5 text-sm text-[var(--codiq-text-secondary)]">
             <div className="flex justify-between gap-4">
               <span>
                 {state.preview.productName} × {money.format(state.preview.quantity)}
@@ -227,7 +227,7 @@ export function MerchantOnboarding({
           </div>
           {/* Said plainly, because a merchant who thinks this is a real order
               will look for it in his numbers and not find it. */}
-          <p className="mt-3 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-[11px] leading-5 text-[#6B7A93]">
+          <p className="mt-3 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
             هذا مثال معروض فقط — لم يُنشأ طلب، ولا يظهر في مبيعاتك ولا في سجلك المالي.
           </p>
         </div>

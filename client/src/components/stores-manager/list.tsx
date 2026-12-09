@@ -75,7 +75,7 @@ export function StoresList({
             key={chip.value}
             type="button"
             onClick={() => setStatusFilter(chip.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${statusFilter === chip.value ? "bg-[var(--codiq-accent)] text-white shadow-sm" : "bg-[var(--codiq-neutral-soft)] text-[#64748A] hover:bg-[var(--codiq-accent-soft)] hover:text-[var(--codiq-accent-hover)]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${statusFilter === chip.value ? "bg-[var(--codiq-accent)] text-white shadow-sm" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-accent-soft)] hover:text-[var(--codiq-accent-hover)]"}`}
           >
             {chip.label}
           </button>
@@ -104,7 +104,7 @@ export function StoresList({
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-bold text-[#263650]">{store.name}</p>
+                <p className="truncate text-sm font-bold text-[var(--codiq-text)]">{store.name}</p>
                 <StatusPill isActive={store.isActive} />
                 {store.slug === activeStoreSlug ? (
                   <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]">
@@ -125,12 +125,12 @@ export function StoresList({
                     `/merchant/stores/${encodeURIComponent(store.slug)}/dashboard/stores/manage`
                   )
                 }
-                className="rounded-xl border-[#C9D9EE] text-[var(--codiq-accent)]"
+                className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)]"
               >
                 <Pencil className="ml-1 h-3.5 w-3.5" /> إدارة المتجر
               </Button>
             ) : (
-              <span className="text-[11px] font-semibold text-[#8994A8]">
+              <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
                 بدّل إليه من مبدّل المتاجر لإدارته
               </span>
             )}
@@ -180,7 +180,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
       <p className="mb-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
         متجر جديد ضمن حدود خطتك
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[#263650]">إنشاء متجر</h2>
+      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">إنشاء متجر</h2>
       <p className="mb-5 text-sm leading-6 text-[var(--codiq-text-muted)]">
         ينشأ المتجر بأساساته كاملة (رابط عام، توصيل، إشعارات) وتنتقل جلستك إليه فوراً.
       </p>
@@ -213,7 +213,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
         {formError ? (
           <p
             role="alert"
-            className="rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2.5 text-xs leading-5 text-[#A63A43]"
+            className="rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2.5 text-xs leading-5 text-[var(--codiq-danger-hover)]"
           >
             {formError}
           </p>

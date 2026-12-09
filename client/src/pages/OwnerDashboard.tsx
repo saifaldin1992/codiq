@@ -117,7 +117,7 @@ function SidebarContent({
             <BrandMark className="h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
             <div>
               <p className="text-[22px] font-bold tracking-[-0.04em] text-[#15233E]">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-[#8792A7]" dir="rtl">
+              <p className="mt-0.5 text-xs font-medium text-[var(--codiq-text-muted)]" dir="rtl">
                 لوحة مالك المنصة
               </p>
             </div>
@@ -184,8 +184,8 @@ function SidebarContent({
             <CircleUserRound className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-[#293750]">مالك المنصة</p>
-            <p className="truncate text-[11px] text-[#8490A5]">وصول كامل للمنصة</p>
+            <p className="truncate text-xs font-bold text-[var(--codiq-text)]">مالك المنصة</p>
+            <p className="truncate text-[11px] text-[var(--codiq-text-muted)]">وصول كامل للمنصة</p>
           </div>
         </div>
       </div>
@@ -208,12 +208,12 @@ function NavLeaf({
     <button
       type="button"
       onClick={() => onNavigate(entry.path)}
-      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-[var(--codiq-surface)] font-bold text-[var(--codiq-accent)] shadow-sm" : "font-medium text-[#68758A] hover:bg-[var(--codiq-surface)] hover:text-[#26344C]"}`}
+      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-[var(--codiq-surface)] font-bold text-[var(--codiq-accent)] shadow-sm" : "font-medium text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-surface)] hover:text-[var(--codiq-text)]"}`}
       aria-current={active ? "page" : undefined}
     >
       <span>{entry.label}</span>
       {badge ? (
-        <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#8490A5]">
+        <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
           {badge}
         </span>
       ) : active ? (
@@ -383,10 +383,10 @@ export default function OwnerDashboard() {
               <ChevronLeft className="h-3.5 w-3.5" />
               <span className="text-[var(--codiq-accent)]">{currentPage.label}</span>
             </div>
-            <h1 className="text-3xl font-bold tracking-[-0.04em] text-[#15233E] sm:text-[34px]">
+            <h1 className="text-3xl font-bold tracking-[-0.04em] text-[var(--codiq-text)] sm:text-[34px]">
               {currentPage.label}
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-7 text-[#61708A]">
+            <p className="mt-3 max-w-md text-sm leading-7 text-[var(--codiq-text-secondary)]">
               {isManualMerchantPage
                 ? "إنشاء يدوي فعلي مقيد بجلسة مالك المنصة، وينشئ التاجر النشط ومتجره الأول ضمن معاملة واحدة."
                 : orderMode
@@ -457,7 +457,7 @@ export default function OwnerDashboard() {
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <p className="text-lg font-bold text-[#263650]">
+              <p className="text-lg font-bold text-[var(--codiq-text)]">
                 {comingSoon
                   ? `مساحة ${currentPage.label} قادمة ضمن الخطة`
                   : `مساحة ${currentPage.label} جاهزة للربط لاحقًا`}
@@ -467,7 +467,7 @@ export default function OwnerDashboard() {
                   ? `هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`
                   : "الغرض من هذه المرحلة هو التحقق من هيكل التنقل وسلامة الوصول إلى الصفحة فقط. لا توجد بيانات حقيقية أو أزرار تشغيلية في هذه الشاشة."}
               </p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[#65748B]">
+              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-muted)]">
                 <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
               </div>
             </div>

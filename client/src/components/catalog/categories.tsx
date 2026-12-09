@@ -147,10 +147,10 @@ function CategoryTreeRow({
         {depth > 1 ? (
           <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#9DACC2]" />
         ) : (
-          <FolderTree className="h-3.5 w-3.5 shrink-0 text-[#7E93B4]" />
+          <FolderTree className="h-3.5 w-3.5 shrink-0 text-[var(--codiq-text-muted)]" />
         )}
         {category.name}
-        <span className="text-xs font-normal text-[#8391A4]">
+        <span className="text-xs font-normal text-[var(--codiq-text-muted)]">
           {category._count?.products ?? 0} منتج{childCount ? ` · ${childCount} فرع` : ""}
         </span>
       </span>
@@ -253,14 +253,14 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   }
   if (!storeSlug)
     return (
-      <div className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm text-[#9B3733]">
+      <div className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm text-[var(--codiq-danger-hover)]">
         يلزم اختيار متجر صريح قبل إدارة التصنيفات.
       </div>
     );
   return (
     <div className="space-y-5" dir="rtl">
       {message ? (
-        <div className="rounded-2xl border border-[#D8E6F8] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -295,7 +295,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       <div className="grid gap-5 lg:grid-cols-2">
         <form onSubmit={create} className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-sm">
-          <h2 className="font-bold text-[#273753]">تصنيف جديد</h2>
+          <h2 className="font-bold text-[var(--codiq-text)]">تصنيف جديد</h2>
           <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
             يبقى الاسم فريدًا داخل المتجر الحالي فقط، ويمكن وضع التصنيف تحت تصنيف أب حتى ثلاثة
             مستويات.
@@ -326,7 +326,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           onSubmit={saveEdit}
           className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-sm"
         >
-          <h2 className="font-bold text-[#273753]">تعديل تصنيف</h2>
+          <h2 className="font-bold text-[var(--codiq-text)]">تعديل تصنيف</h2>
           <div className="mt-5 space-y-4">
             <label className="block text-right">
               <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
@@ -379,7 +379,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
         </form>
       </div>
       <section className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-sm">
-        <h2 className="font-bold text-[#273753]">شجرة تصنيفات المتجر</h2>
+        <h2 className="font-bold text-[var(--codiq-text)]">شجرة تصنيفات المتجر</h2>
         <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
           التصنيفات الفرعية تظهر بإزاحة تحت تصنيفها الأب. لا يمكن حذف تصنيف له فروع أو منتجات.
         </p>
@@ -395,7 +395,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
             />
           ))}
           {!categories.length ? (
-            <p className="text-sm text-[#7A879A]">لا توجد تصنيفات بعد.</p>
+            <p className="text-sm text-[var(--codiq-text-muted)]">لا توجد تصنيفات بعد.</p>
           ) : null}
         </div>
       </section>

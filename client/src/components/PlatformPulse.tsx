@@ -54,10 +54,10 @@ function Figure({
   onOpen?: () => void;
 }) {
   const colours = {
-    good: "border-[#D8EEDF] bg-[#F4FBF7] text-[var(--codiq-success)]",
-    warn: "border-[#F0D9B8] bg-[#FFFBF4] text-[#A9741F]",
-    bad: "border-[#F3CBCA] bg-[#FFF7F7] text-[#9B3733]",
-    plain: "border-[var(--codiq-border)] bg-[var(--codiq-surface)] text-[#33435D]",
+    good: "border-[#D8EEDF] bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    warn: "border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] text-[#A9741F]",
+    bad: "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger-hover)]",
+    plain: "border-[var(--codiq-border)] bg-[var(--codiq-surface)] text-[var(--codiq-text)]",
   }[tone];
   return (
     <div className={`rounded-[20px] border p-5 ${colours}`}>
@@ -202,14 +202,14 @@ export function PlatformPulse() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5">
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#8A96A9]">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--codiq-text-muted)]">
             <UserPlus className="h-3.5 w-3.5" />
             من التسجيل إلى أول طلب
           </p>
-          <p className="mt-2 text-2xl font-bold text-[#263650]">
+          <p className="mt-2 text-2xl font-bold text-[var(--codiq-text)]">
             {conversionRate === null ? "—" : `${money.format(conversionRate)}٪`}
           </p>
-          <p className="mt-1.5 text-[11px] leading-5 text-[#8A97AC]">
+          <p className="mt-1.5 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
             {pulse
               ? pulse.conversion.registered === 0
                 ? "لا تسجيلات جديدة خلال المدة — فلا نسبة تُحسب."
@@ -218,7 +218,7 @@ export function PlatformPulse() {
           </p>
         </div>
         <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5">
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#8A96A9]">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--codiq-text-muted)]">
             <TrendingUp className="h-3.5 w-3.5" />
             أسرع المتاجر نمواً
           </p>
@@ -231,7 +231,7 @@ export function PlatformPulse() {
                   key={store.storeId}
                   className="flex items-center justify-between gap-3 text-[13px]"
                 >
-                  <span className="min-w-0 truncate font-bold text-[#33435D]">
+                  <span className="min-w-0 truncate font-bold text-[var(--codiq-text)]">
                     {store.storeName}
                   </span>
                   <span className="shrink-0 font-semibold text-[var(--codiq-success)]">
@@ -246,7 +246,7 @@ export function PlatformPulse() {
 
       {cohort ? (
         <div
-          className="rounded-[20px] border border-[#D8E6F8] bg-[var(--codiq-canvas)] p-5"
+          className="rounded-[20px] border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] p-5"
           data-testid="pulse-cohort"
         >
           <div className="flex items-center justify-between gap-3">
@@ -258,7 +258,7 @@ export function PlatformPulse() {
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 rounded-xl text-[#66779A]"
+              className="h-8 rounded-xl text-[var(--codiq-text-muted)]"
               onClick={() => setCohort(null)}
             >
               إغلاق
@@ -274,7 +274,7 @@ export function PlatformPulse() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--codiq-surface)] px-3.5 py-2.5 text-[13px]"
                 >
                   <span className="font-bold text-[#33435D]">{merchant.businessName}</span>
-                  <span dir="ltr" className="text-[12px] text-[#8A97AC]">
+                  <span dir="ltr" className="text-[12px] text-[var(--codiq-text-muted)]">
                     {merchant.email}
                   </span>
                 </li>
@@ -290,7 +290,7 @@ export function PlatformPulse() {
         </div>
       ) : null}
 
-      <p className="flex items-start gap-1.5 text-[11px] leading-5 text-[#8A96A9]">
+      <p className="flex items-start gap-1.5 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
         <Info className="mt-0.5 h-3 w-3 shrink-0" />
         التعريفات أعلاه تأتي من الخادم نفسه، لا من هذه الشاشة — فلا يمكن أن يختلف ما يُحسب عمّا
         يُقرأ.

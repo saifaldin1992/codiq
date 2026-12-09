@@ -185,7 +185,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
         </Button>
       </div>
       <div className="relative max-w-md">
-        <Search className="absolute right-3 top-3 h-4 w-4 text-[#8794A8]" />
+        <Search className="absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
         <input
           aria-label="البحث في التجار"
           value={search}
@@ -224,7 +224,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-sm font-bold text-[#263650]">
+                  <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
                     {merchant.businessName}
                   </p>
                   {statusBadge(merchant)}
@@ -248,7 +248,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="flex items-center gap-1 rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[#65748B]">
+                <span className="flex items-center gap-1 rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-muted)]">
                   <Store className="h-3 w-3" /> متاجر: {merchant.storeCount}
                 </span>
                 <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]">
@@ -260,7 +260,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       size="sm"
                       disabled={busyId !== null}
                       onClick={() => void decide(merchant, "approve")}
-                      className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
+                      className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
                     >
                       {busyId === merchant.id ? (
                         <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -272,7 +272,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       disabled={busyId !== null}
                       variant="outline"
                       onClick={() => void decide(merchant, "reject")}
-                      className="rounded-xl border-[#E3B7BD] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                      className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
                     >
                       إيقاف
                     </Button>
@@ -311,7 +311,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                   size="sm"
                   variant="outline"
                   onClick={() => navigate("/platform/dashboard/subscriptions")}
-                  className="rounded-xl border-[#C9D9EE] text-[var(--codiq-accent)]"
+                  className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)]"
                 >
                   <CreditCard className="ml-1 h-3.5 w-3.5" /> إدارة الاشتراك
                 </Button>
@@ -369,7 +369,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
         onLoad={(cursor) => void load(cursor)}
         testId="merchants-more"
       />
-      <p className="text-xs leading-6 text-[#8994A8]">
+      <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
         الحذف النهائي غير متاح بتصميم النظام المالي (سجل لا يُعدَّل ولا يُحذف). طلبٌ معلّق يُحسم
         بالتفعيل أو الرفض، وتاجرٌ مُفعّل يُوقَف بسببٍ مكتوب ويُرفع عنه الإيقاف من الزرّ نفسه (ق-225)
         — وكل قرارٍ منها سطرٌ في سجلّ تدقيق المنصّة.

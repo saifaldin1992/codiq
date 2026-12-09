@@ -610,9 +610,9 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         <div
           data-testid="storefront-vacation-banner"
           role="status"
-          className="border-b border-[#F0DFB8] bg-[var(--codiq-warning-soft)]"
+          className="border-b border-[var(--codiq-warning-border)] bg-[var(--codiq-warning-soft)]"
         >
-          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3 text-sm font-semibold leading-6 text-[#8A5710] sm:px-6">
+          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-warning)] sm:px-6">
             <Palmtree className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{config.vacation.message}</span>
           </div>

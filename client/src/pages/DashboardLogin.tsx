@@ -171,7 +171,7 @@ export default function DashboardLogin({
           </p>
           <div className="mt-6 space-y-4">
             {copy.needsStore ? (
-              <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+              <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
                 <span>معرّف المتجر</span>
                 <Input
                   name="storeSlug"
@@ -181,7 +181,7 @@ export default function DashboardLogin({
                 />
               </label>
             ) : null}
-            <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+            <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
               <span>{copy.identityLabel}</span>
               <Input
                 name={copy.identityName}
@@ -190,7 +190,7 @@ export default function DashboardLogin({
                 autoComplete="username"
               />
               {copy.identityHint ? (
-                <span className="block text-[11px] font-normal text-[#8A97AC]">
+                <span className="block text-[11px] font-normal text-[var(--codiq-text-muted)]">
                   {copy.identityHint}
                 </span>
               ) : null}
@@ -199,7 +199,7 @@ export default function DashboardLogin({
                 descendant, and a descendant aria-label folds into the label text
                 alternative — the field would announce itself as «كلمة المرور إظهار
                 كلمة المرور». htmlFor keeps the binding and the name clean. */}
-            <div className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+            <div className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
               <label htmlFor="dashboard-login-password">كلمة المرور</label>
               <PasswordInput
                 id="dashboard-login-password"
@@ -276,7 +276,7 @@ export default function DashboardLogin({
                 variant="outline"
                 data-testid="login-signup"
                 onClick={() => navigate(copy.signUp!.href)}
-                className="mt-4 h-11 w-full rounded-xl border-[#CFDDF0] text-base text-[var(--codiq-accent)] hover:bg-[var(--codiq-neutral-soft)]"
+                className="mt-4 h-11 w-full rounded-xl border-[var(--codiq-border-strong)] text-base text-[var(--codiq-accent)] hover:bg-[var(--codiq-neutral-soft)]"
               >
                 {copy.signUp.label}
               </Button>

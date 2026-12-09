@@ -80,12 +80,12 @@ const ACTION_STYLE: Record<string, { icon: LucideIcon; tint: string; ring: strin
   },
   purged: {
     icon: Trash2,
-    tint: "bg-[var(--codiq-neutral-soft)] text-[#65748B]",
-    ring: "bg-[#C3CEDE]",
+    tint: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]",
+    ring: "bg-[var(--codiq-border-strong)]",
   },
   purge_blocked: {
     icon: TriangleAlert,
-    tint: "bg-[#FFF6EC] text-[var(--codiq-warning)]",
+    tint: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
     ring: "bg-[#E4C79A]",
   },
   "verification.granted": {
@@ -95,7 +95,7 @@ const ACTION_STYLE: Record<string, { icon: LucideIcon; tint: string; ring: strin
   },
   "verification.revoked": {
     icon: BadgeX,
-    tint: "bg-[#FFF6EC] text-[var(--codiq-warning)]",
+    tint: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
     ring: "bg-[#E4C79A]",
   },
 };
@@ -185,7 +185,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug || !base) {
     return (
       <div
-        className="rounded-[24px] border border-[#F3CBCA] bg-[#FFF7F7] p-6 text-sm leading-7 text-[#9B3733]"
+        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -205,7 +205,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
             <History className="h-5 w-5" strokeWidth={1.8} />
           </span>
           <div>
-            <h2 className="font-bold text-[#273753]">سجل النشاط</h2>
+            <h2 className="font-bold text-[var(--codiq-text)]">سجل النشاط</h2>
             <p className="mt-1 max-w-xl text-xs leading-6 text-[var(--codiq-text-muted)]">
               من أزال ماذا ومتى، ومن استعاده. السجل لا يُعدَّل ولا يُحذف، ويبقى بعد تنقية العنصر
               نفسه.
@@ -230,7 +230,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
       </div>
 
       {loading ? (
-        <p className="mt-6 flex items-center gap-2 text-sm text-[#61708A]">
+        <p className="mt-6 flex items-center gap-2 text-sm text-[var(--codiq-text-secondary)]">
           <LoaderCircle className="h-4 w-4 animate-spin text-[var(--codiq-accent)]" />
           جارٍ تحميل سجل النشاط…
         </p>
@@ -239,7 +239,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
       {failure ? (
         <p
           data-testid="activity-error"
-          className="mt-6 rounded-2xl border border-[#F3CBCA] bg-[#FFF7F7] px-4 py-3 text-sm leading-7 text-[#9B3733]"
+          className="mt-6 rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm leading-7 text-[var(--codiq-danger-hover)]"
         >
           {failure}
         </p>
@@ -271,11 +271,11 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
                   <Icon className="h-4 w-4" strokeWidth={1.8} />
                 </span>
                 <div className="min-w-0 flex-1 pt-1.5">
-                  <p className="text-sm leading-7 text-[#31415C]">
+                  <p className="text-sm leading-7 text-[var(--codiq-text)]">
                     <span className="font-bold">{ACTION_NOUN[event.action] ?? event.action}</span>{" "}
                     {ENTITY_NOUN[event.entityType] ?? event.entityType} «{event.entityLabel}»
                     {event.entitySecondary ? (
-                      <span className="mr-1.5 text-xs text-[#8A96A9]" dir="ltr">
+                      <span className="mr-1.5 text-xs text-[var(--codiq-text-muted)]" dir="ltr">
                         {event.entitySecondary}
                       </span>
                     ) : null}
@@ -285,11 +285,11 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
                     // travels to the merchant. This is where it arrives — without
                     // it that warning would be asking him to self-censor for an
                     // audience that never reads him.
-                    <p className="mt-1 rounded-xl bg-[var(--codiq-canvas)] px-3 py-2 text-[13px] leading-6 text-[#3A4A63]">
+                    <p className="mt-1 rounded-xl bg-[var(--codiq-canvas)] px-3 py-2 text-[13px] leading-6 text-[var(--codiq-text-secondary)]">
                       {event.metadata.note}
                     </p>
                   ) : null}
-                  <p className="mt-0.5 text-xs text-[#8A96A9]">
+                  <p className="mt-0.5 text-xs text-[var(--codiq-text-muted)]">
                     {event.actorLabel} ({ACTOR_KIND[event.actorKind] ?? event.actorKind}) ·{" "}
                     <time dateTime={event.createdAt}>{whenLabel(event.createdAt)}</time>
                   </p>

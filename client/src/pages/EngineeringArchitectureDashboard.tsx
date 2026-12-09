@@ -45,13 +45,13 @@ const toneClasses: Record<
   },
   violet: {
     ring: "border-[#D7C8FF]",
-    surface: "bg-[#F5F0FF]",
+    surface: "bg-[var(--codiq-accent-soft)]",
     icon: "text-[#7351D9]",
     line: "bg-[#AA90FF]",
   },
   teal: {
     ring: "border-[#BDEDE4]",
-    surface: "bg-[#EEFCF8]",
+    surface: "bg-[var(--codiq-success-soft)]",
     icon: "text-[#11816D]",
     line: "bg-[#57BDAA]",
   },
@@ -62,7 +62,7 @@ const toneClasses: Record<
     line: "bg-[#E7B451]",
   },
   slate: {
-    ring: "border-[#D5DDEB]",
+    ring: "border-[var(--codiq-border-strong)]",
     surface: "bg-[var(--codiq-canvas)]",
     icon: "text-[var(--codiq-text-secondary)]",
     line: "bg-[#92A0B7]",
@@ -71,9 +71,9 @@ const toneClasses: Record<
 
 const statusClasses: Record<RoadmapStage["status"], string> = {
   "مواءمة مطلوبة": "bg-[var(--codiq-warning-soft)] text-[#9A6200] ring-[#F4D39A]",
-  "قرار مالك مطلوب": "bg-[#F1EDFF] text-[#6147B7] ring-[#D6C7FF]",
-  مخططة: "bg-[var(--codiq-accent-soft)] text-[#1C66C9] ring-[#BDD7FF]",
-  "بوابة إلزامية": "bg-[var(--codiq-success-soft)] text-[#13795D] ring-[#BAE6D4]",
+  "قرار مالك مطلوب": "bg-[var(--codiq-accent-soft)] text-[#6147B7] ring-[#D6C7FF]",
+  مخططة: "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)] ring-[#BDD7FF]",
+  "بوابة إلزامية": "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)] ring-[#BAE6D4]",
 };
 
 const riskClasses: Record<RoadmapStage["risk"], string> = {
@@ -99,7 +99,7 @@ function StatusDot({ state }: { state: "done" | "blocked" | "planned" }) {
     return <CheckCircle2 className="h-4 w-4 text-[#15936D]" aria-hidden="true" />;
   if (state === "blocked")
     return <CircleAlert className="h-4 w-4 text-[#D38A17]" aria-hidden="true" />;
-  return <CircleDotDashed className="h-4 w-4 text-[#6B7A92]" aria-hidden="true" />;
+  return <CircleDotDashed className="h-4 w-4 text-[var(--codiq-text-muted)]" aria-hidden="true" />;
 }
 
 function ArchitectureMap({
@@ -121,7 +121,7 @@ function ArchitectureMap({
           </p>
           <h2
             id="architecture-map-title"
-            className="mt-1 text-xl font-bold tracking-[-0.035em] text-[#15233E]"
+            className="mt-1 text-xl font-bold tracking-[-0.035em] text-[var(--codiq-text)]"
           >
             طبقات النظام الحالية
           </h2>
@@ -133,7 +133,7 @@ function ArchitectureMap({
 
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(250px,0.7fr)]">
         <div className="relative overflow-hidden rounded-[24px] border border-[var(--codiq-border)] bg-[radial-gradient(circle_at_88%_8%,rgba(197,219,255,0.56),transparent_34%),linear-gradient(135deg,#F9FBFF,#F4F7FC)] p-4 sm:p-5">
-          <div className="absolute bottom-0 left-8 top-0 w-px bg-gradient-to-b from-transparent via-[#C9D9EE] to-transparent" />
+          <div className="absolute bottom-0 left-8 top-0 w-px bg-gradient-to-b from-transparent via-[var(--codiq-border-strong)] to-transparent" />
           <div className="relative space-y-3">
             {architectureLayers.map((layer, index) => {
               const tone = toneClasses[layer.tone];
@@ -148,16 +148,16 @@ function ArchitectureMap({
                   <button
                     type="button"
                     onClick={() => onLayerChange(layer)}
-                    className={`group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-right transition-all duration-200 active:scale-[0.99] ${active ? `${tone.surface} ${tone.ring} shadow-[0_8px_18px_rgba(40,62,98,0.07)]` : "border-[var(--codiq-surface)] bg-white/75 hover:border-[#D6E3F5] hover:bg-[var(--codiq-surface)]"}`}
+                    className={`group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-right transition-all duration-200 active:scale-[0.99] ${active ? `${tone.surface} ${tone.ring} shadow-[0_8px_18px_rgba(40,62,98,0.07)]` : "border-[var(--codiq-surface)] bg-white/75 hover:border-[var(--codiq-border-strong)] hover:bg-[var(--codiq-surface)]"}`}
                     aria-pressed={active}
                   >
                     <span className="min-w-0">
                       <span
-                        className={`block text-sm font-bold ${active ? "text-[#1B3254]" : "text-[#35435B]"}`}
+                        className={`block text-sm font-bold ${active ? "text-[var(--codiq-text)]" : "text-[var(--codiq-text)]"}`}
                       >
                         {layer.label}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-[#7A879A]">
+                      <span className="mt-0.5 block truncate text-xs text-[var(--codiq-text-muted)]">
                         {layer.technologies.slice(0, 3).join(" · ")}
                       </span>
                     </span>
@@ -186,12 +186,12 @@ function ArchitectureMap({
           <p className={`mt-5 text-xs font-bold ${toneClasses[activeLayer.tone].icon}`}>
             الطبقة المحددة
           </p>
-          <h3 className="mt-1 text-lg font-bold text-[#1C2D49]">{activeLayer.label}</h3>
+          <h3 className="mt-1 text-lg font-bold text-[var(--codiq-text)]">{activeLayer.label}</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--codiq-text-secondary)]">
             {activeLayer.responsibility}
           </p>
           <div className="mt-5 rounded-2xl bg-white/75 p-3.5">
-            <p className="flex items-center gap-2 text-xs font-bold text-[#35435B]">
+            <p className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text)]">
               <AlertTriangle className="h-4 w-4 text-[#D18A17]" /> التحدي القادم
             </p>
             <p className="mt-2 text-xs leading-6 text-[#61708A]">{activeLayer.challenge}</p>
@@ -200,7 +200,7 @@ function ArchitectureMap({
             {activeLayer.technologies.map((technology) => (
               <span
                 key={technology}
-                className="rounded-full bg-[var(--codiq-surface)] px-2.5 py-1 text-[11px] font-semibold text-[#4D5B72] shadow-sm"
+                className="rounded-full bg-[var(--codiq-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)] shadow-sm"
               >
                 {technology}
               </span>
@@ -226,7 +226,7 @@ function StageCard({
     <button
       type="button"
       onClick={() => onSelect(stage)}
-      className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-right transition-all duration-200 active:scale-[0.99] ${selected ? "border-[#9FC5FF] bg-[var(--codiq-canvas)] shadow-[0_12px_28px_rgba(41,95,177,0.1)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)] hover:-translate-y-0.5 hover:border-[#C9DAF0] hover:shadow-[0_12px_26px_rgba(31,55,98,0.065)]"}`}
+      className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-right transition-all duration-200 active:scale-[0.99] ${selected ? "border-[#9FC5FF] bg-[var(--codiq-canvas)] shadow-[0_12px_28px_rgba(41,95,177,0.1)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)] hover:-translate-y-0.5 hover:border-[var(--codiq-border-strong)] hover:shadow-[0_12px_26px_rgba(31,55,98,0.065)]"}`}
       aria-pressed={selected}
     >
       <span
@@ -235,7 +235,7 @@ function StageCard({
       <span className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
           <span
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${selected ? "bg-[#DCEBFF] text-[var(--codiq-accent)]" : "bg-[var(--codiq-canvas)] text-[#61708A]"}`}
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${selected ? "bg-[var(--codiq-border-strong)] text-[var(--codiq-accent)]" : "bg-[var(--codiq-canvas)] text-[var(--codiq-text-secondary)]"}`}
           >
             <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </span>
@@ -243,7 +243,7 @@ function StageCard({
             <span className="block text-[11px] font-bold text-[var(--codiq-accent)]">
               المرحلة {stage.phase}
             </span>
-            <span className="mt-0.5 block text-sm font-bold leading-5 text-[#283752]">
+            <span className="mt-0.5 block text-sm font-bold leading-5 text-[var(--codiq-text)]">
               {stage.title}
             </span>
           </span>
@@ -284,7 +284,7 @@ export default function EngineeringArchitectureDashboard() {
   );
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[var(--codiq-canvas)] text-[#17233A]">
+    <div dir="rtl" className="min-h-screen bg-[var(--codiq-canvas)] text-[var(--codiq-text)]">
       <header className="sticky top-0 z-40 border-b border-[var(--codiq-border)] bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
@@ -292,17 +292,17 @@ export default function EngineeringArchitectureDashboard() {
               <Layers3 className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold tracking-[-0.04em] text-[#15233E]">
+              <p className="truncate text-lg font-bold tracking-[-0.04em] text-[var(--codiq-text)]">
                 Codiq{" "}
                 <span className="font-medium text-[var(--codiq-text-muted)]">· مسار الهندسة</span>
               </p>
-              <p className="hidden text-xs text-[#7B889C] sm:block">
+              <p className="hidden text-xs text-[var(--codiq-text-muted)] sm:block">
                 خريطة المعمارية والبوابات التنفيذية
               </p>
             </div>
           </div>
           <div className="hidden items-center gap-2 md:flex">
-            <span className="rounded-full bg-[var(--codiq-success-soft)] px-3 py-1.5 text-xs font-bold text-[#13795D]">
+            <span className="rounded-full bg-[var(--codiq-success-soft)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-success)]">
               <CheckCircle2 className="ml-1 inline h-3.5 w-3.5" />
               {engineeringFacts.completedFoundation}
             </span>
@@ -314,7 +314,7 @@ export default function EngineeringArchitectureDashboard() {
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-xs font-bold text-[#40506A] transition-colors hover:bg-[var(--codiq-canvas)] active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-xs font-bold text-[var(--codiq-text-secondary)] transition-colors hover:bg-[var(--codiq-canvas)] active:scale-[0.97]"
           >
             <ArrowLeft className="h-4 w-4" />{" "}
             <span className="hidden sm:inline">الصفحة الرئيسية</span>
@@ -323,7 +323,7 @@ export default function EngineeringArchitectureDashboard() {
       </header>
 
       <main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
-        <section className="relative overflow-hidden rounded-[32px] border border-[#D7E6FB] bg-[#142C50] px-6 py-7 text-white shadow-[0_20px_50px_rgba(26,53,94,0.19)] sm:px-9 sm:py-9">
+        <section className="relative overflow-hidden rounded-[32px] border border-[var(--codiq-border-strong)] bg-[var(--codiq-accent-strong)] px-6 py-7 text-white shadow-[0_20px_50px_rgba(26,53,94,0.19)] sm:px-9 sm:py-9">
           <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-[#3692FF]/30 blur-3xl" />
           <div className="absolute bottom-0 right-1/4 h-52 w-52 rounded-full bg-[#4FE2C0]/15 blur-3xl" />
           <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(390px,0.8fr)] xl:items-end">
@@ -369,7 +369,7 @@ export default function EngineeringArchitectureDashboard() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-[var(--codiq-text-muted)]">ضمان العزل</p>
-                <p className="mt-1 text-base font-bold text-[#273650]">
+                <p className="mt-1 text-base font-bold text-[var(--codiq-text)]">
                   حدود tenant داخل الخادم والبيانات
                 </p>
               </div>
@@ -423,7 +423,7 @@ export default function EngineeringArchitectureDashboard() {
             </p>
             <h2
               id="gates-title"
-              className="mt-1 text-xl font-bold tracking-[-0.035em] text-[#15233E]"
+              className="mt-1 text-xl font-bold tracking-[-0.035em] text-[var(--codiq-text)]"
             >
               بوابات لا تتجاوزها المنصة
             </h2>
@@ -440,7 +440,7 @@ export default function EngineeringArchitectureDashboard() {
                     {index + 1}
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-[#34435C]">{gate.label}</p>
+                    <p className="text-sm font-bold text-[var(--codiq-text)]">{gate.label}</p>
                     <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
                       {gate.detail}
                     </p>
@@ -451,7 +451,7 @@ export default function EngineeringArchitectureDashboard() {
                 </li>
               ))}
             </ol>
-            <div className="mt-5 rounded-2xl bg-[#142C50] p-4 text-white">
+            <div className="mt-5 rounded-2xl bg-[var(--codiq-accent-strong)] p-4 text-white">
               <p className="flex items-center gap-2 text-xs font-bold text-[#BFD8F7]">
                 <Terminal className="h-4 w-4" /> قاعدة توقف فورية
               </p>
@@ -474,7 +474,7 @@ export default function EngineeringArchitectureDashboard() {
               </p>
               <h2
                 id="roadmap-title"
-                className="mt-1 text-xl font-bold tracking-[-0.035em] text-[#15233E]"
+                className="mt-1 text-xl font-bold tracking-[-0.035em] text-[var(--codiq-text)]"
               >
                 من مرحلة 12 إلى إعلان الجاهزية
               </h2>
@@ -498,7 +498,7 @@ export default function EngineeringArchitectureDashboard() {
                     key={filter}
                     type="button"
                     onClick={() => setTimelineFilter(filter)}
-                    className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:flex-none ${timelineFilter === filter ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[var(--codiq-text-muted)] hover:text-[#41516C]"}`}
+                    className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:flex-none ${timelineFilter === filter ? "bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm" : "text-[var(--codiq-text-muted)] hover:text-[var(--codiq-text-secondary)]"}`}
                     aria-pressed={timelineFilter === filter}
                   >
                     {label}
@@ -520,7 +520,7 @@ export default function EngineeringArchitectureDashboard() {
           </div>
 
           <div
-            className="mt-6 rounded-[24px] border border-[#CEE0FA] bg-[linear-gradient(135deg,#F4F8FF,#FCFDFF)] p-5 sm:p-6"
+            className="mt-6 rounded-[24px] border border-[var(--codiq-border-strong)] bg-[linear-gradient(135deg,#F4F8FF,#FCFDFF)] p-5 sm:p-6"
             aria-live="polite"
           >
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
@@ -558,7 +558,7 @@ export default function EngineeringArchitectureDashboard() {
                 <p className="mt-2 text-sm leading-6 text-[#56657C]">{activeStage.challenge}</p>
               </div>
               <div className="rounded-2xl bg-[var(--codiq-surface)] p-4">
-                <p className="text-xs font-bold text-[#13795D]">الضابط المقترح</p>
+                <p className="text-xs font-bold text-[var(--codiq-success)]">الضابط المقترح</p>
                 <p className="mt-2 text-sm leading-6 text-[#56657C]">{activeStage.safeguard}</p>
               </div>
             </div>
@@ -583,7 +583,7 @@ export default function EngineeringArchitectureDashboard() {
             <p className="text-xs font-bold text-[var(--codiq-accent)]">
               بوابة المرحلة {activeStage.phase}
             </p>
-            <h3 className="mt-1 text-lg font-bold text-[#203451]">{activeStage.title}</h3>
+            <h3 className="mt-1 text-lg font-bold text-[var(--codiq-text)]">{activeStage.title}</h3>
           </div>
           <button
             type="button"
@@ -598,7 +598,7 @@ export default function EngineeringArchitectureDashboard() {
           <p className="text-xs font-bold text-[#9A6200]">قرار المالك المطلوب أو شرط العبور</p>
           <p className="mt-2 text-sm leading-6 text-[#5A6678]">{activeStage.gate}</p>
         </div>
-        <p className="mt-4 text-xs leading-6 text-[#7B8799]">
+        <p className="mt-4 text-xs leading-6 text-[var(--codiq-text-muted)]">
           المحتوى توثيقي لتسهيل المتابعة؛ لا يغيّر حالة أي مرحلة ولا يطلق عملية تنفيذ.
         </p>
       </aside>

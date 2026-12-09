@@ -43,9 +43,9 @@ function ProductSummary({ product, base }: { product: Product; base: string | nu
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-bold text-[#273753]">{product.name}</h3>
+          <h3 className="font-bold text-[var(--codiq-text)]">{product.name}</h3>
           {product.requiresPrescription ? (
-            <span className="rounded-full bg-[#F2EEFF] px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
+            <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
               بوصفة طبية
             </span>
           ) : null}
@@ -121,7 +121,7 @@ function ProductActions({
       </Button>
       <Button
         {...action(`product-delete-${product.sku}`, actions.onRemove)}
-        className="border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
+        className="border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />
         إزالة

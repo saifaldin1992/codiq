@@ -193,7 +193,7 @@ export default function Home() {
       >
         {STORY_BEATS[index].eyebrow}
       </p>
-      <h3 className="mt-3 text-[1.55rem] font-bold leading-[1.4] tracking-[-0.03em] text-[#15233E] sm:text-[1.9rem]">
+      <h3 className="mt-3 text-[1.55rem] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[1.9rem]">
         {STORY_BEATS[index].title}
       </h3>
       <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -204,7 +204,7 @@ export default function Home() {
           {STOREFRONT_CAPABILITIES.map((capability) => (
             <li
               key={capability}
-              className="rounded-full border border-[var(--codiq-accent-soft)] bg-[var(--codiq-surface)] px-3 py-1.5 text-[12.5px] font-semibold text-[#4E5D78]"
+              className="rounded-full border border-[var(--codiq-accent-soft)] bg-[var(--codiq-surface)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--codiq-text-secondary)]"
             >
               {capability}
             </li>
@@ -246,7 +246,7 @@ export default function Home() {
           <div dir="ltr" className="flex shrink-0 items-center gap-2.5">
             <BrandMark className="h-8 w-8 rounded-xl sm:h-10 sm:w-10" />
             {/* The wordmark steps aside below `sm`; the mark itself never leaves. */}
-            <p className="hidden text-lg font-bold tracking-[-0.04em] text-[#15233E] sm:block sm:text-xl">
+            <p className="hidden text-lg font-bold tracking-[-0.04em] text-[var(--codiq-text)] sm:block sm:text-xl">
               Codiq
             </p>
           </div>
@@ -315,12 +315,12 @@ export default function Home() {
         />
         <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 text-center lg:pb-20 lg:pt-16">
           <Reveal>
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#DCE8FA] bg-[var(--codiq-accent-soft)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-accent-hover)]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--codiq-border-strong)] bg-[var(--codiq-accent-soft)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-accent-hover)]">
               <LayoutGrid className="h-3.5 w-3.5" /> منصة عراقية لبناء المتاجر الإلكترونية
             </p>
           </Reveal>
           <Reveal delay={90}>
-            <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-[#15233E] sm:text-[3.4rem] sm:leading-[1.18]">
+            <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-[var(--codiq-text)] sm:text-[3.4rem] sm:leading-[1.18]">
               أطلق متجرك الإلكتروني في العراق{" "}
               <span className="whitespace-nowrap text-[var(--codiq-accent)]">خلال دقائق</span>
             </h1>
@@ -343,14 +343,14 @@ export default function Home() {
               <Button
                 variant="outline"
                 onClick={() => scrollToSection("pricing")}
-                className="cq-cta--ghost rounded-2xl border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-8 py-6 text-base font-bold text-[#33435D]"
+                className="cq-cta--ghost rounded-2xl border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-8 py-6 text-base font-bold text-[var(--codiq-text)]"
               >
                 شاهد الأسعار
               </Button>
             </div>
           </Reveal>
           <Reveal delay={320}>
-            <p className="mt-6 text-[13px] font-semibold leading-7 text-[#63718A]">
+            <p className="mt-6 text-[13px] font-semibold leading-7 text-[var(--codiq-text-muted)]">
               بلا بطاقة ائتمان · واجهة عربية كاملة RTL · الدفع عند الاستلام جاهز من أول يوم
             </p>
           </Reveal>
@@ -373,7 +373,7 @@ export default function Home() {
       >
         <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[#15233E] sm:text-[2.5rem]">
+            <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
               متجر أمام زبونك. لوحة تحكم خلفه.
             </h2>
             <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -421,7 +421,7 @@ export default function Home() {
       {/* 4 --------------------------------------- pillars: a ruled type ledger */}
       <section className="mx-auto max-w-4xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[#15233E] sm:text-[2.5rem]">
+          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
             يفرضها الخادم. لا الواجهة.
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -434,7 +434,7 @@ export default function Home() {
               <div
                 className={`grid gap-2 py-7 sm:grid-cols-[220px_1fr] sm:gap-10 ${index > 0 ? "border-t border-[var(--codiq-border)]" : ""}`}
               >
-                <p className="text-[1.15rem] font-bold leading-7 tracking-[-0.02em] text-[#15233E]">
+                <p className="text-[1.15rem] font-bold leading-7 tracking-[-0.02em] text-[var(--codiq-text)]">
                   {pillar.title}
                 </p>
                 <p className="text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -451,7 +451,7 @@ export default function Home() {
         <div className="grid gap-12 rounded-[32px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-7 py-10 shadow-[0_16px_44px_rgba(31,55,98,0.05)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-12 lg:py-14">
           <div>
             <Reveal>
-              <h2 className="text-[1.6rem] font-bold tracking-[-0.03em] text-[#15233E] sm:text-[2.1rem]">
+              <h2 className="text-[1.6rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.1rem]">
                 أرقام من داخل المنصة، لا من إعلان.
               </h2>
             </Reveal>
@@ -488,7 +488,7 @@ export default function Home() {
                   as="li"
                   key={fact}
                   delay={index * 80}
-                  className="flex items-start gap-2.5 text-[13.5px] leading-7 text-[#4E5D78]"
+                  className="flex items-start gap-2.5 text-[13.5px] leading-7 text-[var(--codiq-text-secondary)]"
                 >
                   <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
                     <Check size={12} strokeWidth={3} />
@@ -502,7 +502,7 @@ export default function Home() {
           <div className="space-y-7">
             <div>
               <p className="mb-3 text-[13px] font-bold text-[#3C6B52]">متاح الآن في كل متجر</p>
-              <div className="cq-pay cq-pay--live rounded-[20px] border border-[#CDE7D9] bg-[#F3FBF6] p-4">
+              <div className="cq-pay cq-pay--live rounded-[20px] border border-[#CDE7D9] bg-[var(--codiq-success-soft)] p-4">
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-surface)] text-[var(--codiq-success)]">
                     <Banknote className="h-5 w-5" />
@@ -514,7 +514,7 @@ export default function Home() {
                     متاح الآن
                   </span>
                 </div>
-                <p className="mt-2.5 text-[12.5px] leading-6 text-[#3E6B54] sm:ps-14">
+                <p className="mt-2.5 text-[12.5px] leading-6 text-[var(--codiq-success-hover)] sm:ps-14">
                   مفعّل في متجرك منذ لحظة إنشائه، بأسعار توصيل تضبطها لكل محافظة.
                 </p>
               </div>
@@ -528,13 +528,13 @@ export default function Home() {
                 {UPCOMING_PAYMENTS.map((method, index) => (
                   <Reveal as="li" key={method.name} delay={index * 80}>
                     <div className="cq-pay flex h-full items-center gap-2.5 rounded-2xl border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] px-3.5 py-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--codiq-neutral-soft)] text-[#79889F]">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]">
                         <method.icon className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 text-[13px] font-bold text-[var(--codiq-text-secondary)]">
                         {method.name}
                       </span>
-                      <span className="ms-auto shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#5C6B85]">
+                      <span className="ms-auto shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-secondary)]">
                         قريباً
                       </span>
                     </div>
@@ -553,11 +553,11 @@ export default function Home() {
               */}
               <p
                 data-testid="payments-disclaimer"
-                className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#EBD9B4] bg-[#FFFBF0] px-4 py-3.5 text-[13.5px] font-semibold leading-7 text-[#3F4E67]"
+                className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--codiq-warning-border)] bg-[var(--codiq-warning-soft)] px-4 py-3.5 text-[13.5px] font-semibold leading-7 text-[var(--codiq-text-secondary)]"
               >
                 <TriangleAlert
                   aria-hidden="true"
-                  className="mt-1 h-4 w-4 shrink-0 text-[#8A6620]"
+                  className="mt-1 h-4 w-4 shrink-0 text-[var(--codiq-warning)]"
                 />
                 <span>
                   الدفع الإلكتروني — كي كارد، زين كاش، والمحافظ العراقية — ضمن خطة تطوير المنصة و
@@ -573,7 +573,7 @@ export default function Home() {
       {/* 6 --------------------------------------------- how: a typographic rail */}
       <section id="how" className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[#15233E] sm:text-[2.5rem]">
+          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
             من التسجيل إلى أول طلب. جلسة واحدة.
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -641,7 +641,7 @@ export default function Home() {
         />
         <div className="relative mx-auto max-w-3xl px-5 py-20">
           <Reveal className="text-center">
-            <h2 className="text-[1.9rem] font-bold leading-[1.35] tracking-[-0.035em] text-[#15233E] sm:text-[2.6rem]">
+            <h2 className="text-[1.9rem] font-bold leading-[1.35] tracking-[-0.035em] text-[var(--codiq-text)] sm:text-[2.6rem]">
               ابدأ تجارتك اليوم.
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
@@ -651,7 +651,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={100} className="mt-10">
             <div className="rounded-[28px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-8 shadow-[0_26px_64px_rgba(31,55,98,0.10)] sm:p-10">
-              <h3 className="text-xl font-bold tracking-[-0.03em] text-[#15233E]">
+              <h3 className="text-xl font-bold tracking-[-0.03em] text-[var(--codiq-text)]">
                 سجّل تاجراً جديداً
               </h3>
               {selectedPlan ? (
@@ -695,7 +695,7 @@ export default function Home() {
                 منصة المتاجر الإلكترونية في العراق
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#63718A]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--codiq-text-muted)]">
               {/* PC-1: the contact links are the owner's to set from his dashboard; one left
                   empty is not shown (ق-253). The staff door left this page (P27-18). */}
               {contact.email ? (

@@ -295,7 +295,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
               {(Object.keys(PREFERENCE_LABELS) as (keyof Preferences)[]).map((key) => (
                 <label
                   key={key}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2.5 text-sm font-semibold text-[#44526A] shadow-sm"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--codiq-text-secondary)] shadow-sm"
                 >
                   <span>{PREFERENCE_LABELS[key]}</span>
                   <input
@@ -313,7 +313,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             </div>
             {/* CD-1b lives in configuration (phase 15 pins `preferences` to three
                 keys), so it renders as its own row rather than inside the grid. */}
-            <label className="flex items-center justify-between rounded-2xl bg-[var(--codiq-surface)] px-4 py-3 text-sm font-semibold text-[#44526A] shadow-sm">
+            <label className="flex items-center justify-between rounded-2xl bg-[var(--codiq-surface)] px-4 py-3 text-sm font-semibold text-[var(--codiq-text-secondary)] shadow-sm">
               <span>رسالة «مندوبك في الطريق» للزبون عند خروج الطلب للتوصيل</span>
               <input
                 data-testid="notif-courier-dispatch"
@@ -331,7 +331,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 a daily email nobody wanted is how a shared sending domain earns
                 a spam reputation. */}
             <div className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-3 shadow-sm">
-              <label className="flex items-center justify-between text-sm font-semibold text-[#44526A]">
+              <label className="flex items-center justify-between text-sm font-semibold text-[var(--codiq-text-secondary)]">
                 <span>ملخص يومي لمتجرك على بريدك (مبيعات اليوم وطلبات تنتظرك)</span>
                 <input
                   data-testid="notif-daily-digest"
@@ -345,7 +345,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 />
               </label>
               {settings.dailyDigest?.enabled ? (
-                <label className="mt-2.5 flex items-center justify-between gap-3 border-t border-[var(--codiq-neutral-soft)] pt-2.5 text-xs font-semibold text-[#65748B]">
+                <label className="mt-2.5 flex items-center justify-between gap-3 border-t border-[var(--codiq-neutral-soft)] pt-2.5 text-xs font-semibold text-[var(--codiq-text-muted)]">
                   <span>يُرسل بعد الساعة (بتوقيت بغداد)</span>
                   <select
                     data-testid="notif-digest-hour"
@@ -365,7 +365,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 </label>
               ) : null}
             </div>
-            <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs font-semibold text-[#65748B]">
+            <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs font-semibold text-[var(--codiq-text-muted)]">
               <MailCheck className="h-4 w-4 text-[var(--codiq-accent)]" />
               {settings.emailProviderConfigured
                 ? "قناة البريد مفعّلة على مستوى المنصة."
@@ -478,7 +478,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
           {log?.map((row) => {
             const status = STATUS_LABELS[row.status] ?? {
               label: row.status,
-              className: "bg-[var(--codiq-neutral-soft)] text-[#65748B]",
+              className: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]",
             };
             return (
               <div
@@ -487,7 +487,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#263650]">
+                  <p className="text-sm font-bold text-[var(--codiq-text)]">
                     {EVENT_LABELS[row.eventType] ?? row.eventType}
                     {row.summary.orderNumber ? (
                       <span
@@ -524,7 +524,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   {row.attemptCount > 1 ? (
-                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[#65748B]">
+                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
                       محاولات: {row.attemptCount}
                     </span>
                   ) : null}

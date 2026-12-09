@@ -221,7 +221,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
           (opt-in).
         </p>
         {settingsDenied ? (
-          <p className="rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm font-semibold text-[#65748B]">
+          <p className="rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-text-muted)]">
             هذه الجلسة لا تملك صلاحية إدارة الإعدادات (settings.manage)؛ القائمة والإحصاءات أدناه
             متاحة لصلاحية عرض العملاء.
           </p>
@@ -240,7 +240,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
               </p>
             ) : null}
             <label className="flex items-center justify-between rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3">
-              <span className="text-sm font-bold text-[#33435D]">
+              <span className="text-sm font-bold text-[var(--codiq-text)]">
                 إرسال رسالة استرداد للسلات المتروكة
               </span>
               <input
@@ -312,7 +312,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                   </Button>
                 </div>
                 {settings.recoveryCouponCode ? (
-                  <span className="mt-1.5 block text-[11px] text-[#8994A8]">
+                  <span className="mt-1.5 block text-[11px] text-[var(--codiq-text-muted)]">
                     الكوبون الحالي: <b dir="ltr">{settings.recoveryCouponCode}</b>
                     {settings.recoveryCouponActive === false
                       ? " — أُوقف؛ لن يُرفق بالرسائل القادمة."
@@ -332,7 +332,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
               <ShoppingCart className="h-4 w-4" /> السلات المتروكة الآن{" "}
               {panel ? `(نافذة ${number.format(panel.windowHours)} ساعة)` : ""}
             </p>
-            <p className="mt-1 text-xs leading-5 text-[#8994A8]">
+            <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
               تشمل الزبائن والضيوف؛ الضيوف يُعدّون إحصائياً فقط ولا تُرسل لهم رسائل.
             </p>
           </div>
@@ -347,7 +347,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
           </Button>
         </div>
         {panelDenied ? (
-          <p className="rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm font-semibold text-[#65748B]">
+          <p className="rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-text-muted)]">
             هذه الجلسة لا تملك صلاحية عرض العملاء (customers.view) المطلوبة لقائمة السلات.
           </p>
         ) : null}
@@ -358,13 +358,13 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                 <p className="text-[11px] font-semibold text-[#8994A8]">رسائل استرداد أُنشئت</p>
                 <p
                   data-testid="abandoned-stat-sent"
-                  className="mt-1 text-2xl font-bold text-[#15233E]"
+                  className="mt-1 text-2xl font-bold text-[var(--codiq-text)]"
                 >
                   {number.format(panel.stats.sent)}
                 </p>
               </div>
               <div className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3.5">
-                <p className="text-[11px] font-semibold text-[#8994A8]">
+                <p className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
                   سلات تحوّلت بعد الرسالة{" "}
                   <span className="font-normal">(ارتباط زمني، لا يثبت السببية)</span>
                 </p>
@@ -392,11 +392,11 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-sm font-bold text-[#263650]">
+                    <p className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
                       {cart.ownerKind === "customer" ? (
                         <UserRound className="h-4 w-4 text-[var(--codiq-accent)]" />
                       ) : (
-                        <UsersRound className="h-4 w-4 text-[#8994A8]" />
+                        <UsersRound className="h-4 w-4 text-[var(--codiq-text-muted)]" />
                       )}
                       {cart.ownerKind === "customer"
                         ? (cart.customerName ?? "زبون مسجل")
@@ -417,7 +417,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                       رسالة استرداد أُنشئت
                     </span>
                   ) : (
-                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[#65748B]">
+                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-muted)]">
                       {cart.ownerKind === "customer" && cart.hasEmail
                         ? "بانتظار الماسح الدوري"
                         : "إحصائية فقط"}

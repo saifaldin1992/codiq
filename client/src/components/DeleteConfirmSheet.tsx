@@ -512,10 +512,10 @@ export function DeleteConfirmSheet({
           </span>
           <div className="min-w-0 flex-1">
             <DialogTitle className="text-lg font-bold text-[#15233E]">{heading.title}</DialogTitle>
-            <DialogDescription className="mt-1 truncate text-sm text-[#61708A]">
+            <DialogDescription className="mt-1 truncate text-sm text-[var(--codiq-text-secondary)]">
               {target.label}
               {target.secondary ? (
-                <span className="mr-2 text-xs text-[#8A96A9]" dir="ltr">
+                <span className="mr-2 text-xs text-[var(--codiq-text-muted)]" dir="ltr">
                   {target.secondary}
                 </span>
               ) : null}
@@ -537,14 +537,14 @@ export function DeleteConfirmSheet({
           <p
             data-testid="delete-sheet-denied"
             role="alert"
-            className="mt-5 rounded-2xl border border-[#F0C7C4] bg-[#FFF7F7] p-4 text-sm leading-7 text-[#8E3B34]"
+            className="mt-5 rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-4 text-sm leading-7 text-[#8E3B34]"
           >
             {denied}
           </p>
         ) : (
           <ul
             data-testid="delete-sheet-consequences"
-            className="mt-5 space-y-2.5 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-sm leading-7 text-[#3D4F6B]"
+            className="mt-5 space-y-2.5 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-sm leading-7 text-[var(--codiq-text-secondary)]"
           >
             {lines.map((line) => (
               <li key={line} className="flex gap-2">
@@ -556,7 +556,7 @@ export function DeleteConfirmSheet({
               </li>
             ))}
             {loadingPreview ? (
-              <li className="flex items-center gap-2 text-xs text-[#8A96A9]">
+              <li className="flex items-center gap-2 text-xs text-[var(--codiq-text-muted)]">
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                 جارٍ قراءة أثر الإزالة من الخادم…
               </li>
@@ -568,7 +568,7 @@ export function DeleteConfirmSheet({
           <div
             data-testid="delete-sheet-conflict"
             role="alert"
-            className="mt-4 rounded-2xl border border-[#F0C7C4] bg-[#FFF7F7] p-4 text-sm leading-7 text-[#8E3B34]"
+            className="mt-4 rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-4 text-sm leading-7 text-[#8E3B34]"
           >
             <p className="flex items-start gap-2 font-semibold">
               <CircleAlert className="mt-1 h-4 w-4 shrink-0" />
@@ -683,7 +683,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
   return (
     <div
       data-testid="trash-undo-bar"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8E6F8] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]"
     >
       <p className="min-w-0">
         نُقل «{label}» إلى سلة المحذوفات.{" "}
@@ -717,7 +717,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
           type="button"
           size="sm"
           variant="ghost"
-          className="rounded-xl text-[#66779A]"
+          className="rounded-xl text-[var(--codiq-text-muted)]"
           onClick={onDismiss}
         >
           إخفاء
