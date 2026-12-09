@@ -42,6 +42,7 @@ import { StockForecastPanel } from "@/components/StockForecastPanel";
 import { StoreTeamManager } from "@/components/StoreTeamManager";
 import { MerchantTeamPanel } from "@/components/MerchantTeamPanel";
 import { StorefrontSettingsPanel } from "@/components/StorefrontSettingsPanel";
+import { StoreCollectionsPanel } from "@/components/StoreCollectionsPanel";
 import { StoresManager } from "@/components/StoresManager";
 import { SubscriptionPanel } from "@/components/SubscriptionPanel";
 import { TrashBin } from "@/components/TrashBin";
@@ -83,6 +84,9 @@ export const ORDER_SCREENS = new Set([
 const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/storefront": ({ storeSlug }) => (
     <StorefrontSettingsPanel storeSlug={storeSlug} />
+  ),
+  "/merchant/dashboard/settings/collections": ({ storeSlug }) => (
+    <StoreCollectionsPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/stores": ({ storeSlug, navigate }) => (
     <StoresManager mode="list" storeSlug={storeSlug} navigate={navigate} />

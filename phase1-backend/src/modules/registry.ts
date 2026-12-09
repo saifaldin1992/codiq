@@ -30,6 +30,7 @@ import { marketPaymentsModule } from "./market-payments/index.js";
 import { marketPartnerModule } from "./market-partner/index.js";
 import { messagingModule } from "./messaging/index.js";
 import { merchantTeamModule } from "./merchant-team/index.js";
+import { storeCollectionsModule } from "./store-collections/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -54,6 +55,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   platformLegalModule,
   messagingModule,
   merchantTeamModule,
+  storeCollectionsModule,
 ];
 
 export const PLATFORM_MODULES: readonly PlatformModule[] = [...CORE_MODULES, ...EXTENSION_MODULES];

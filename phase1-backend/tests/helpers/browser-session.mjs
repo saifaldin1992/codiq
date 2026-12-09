@@ -44,3 +44,12 @@ export async function merchantWithStore(prisma, registerMerchantDirect, { runId,
   });
   return { email, password, store };
 }
+
+/** The merchant's own sign-in form, on a page the suite already holds (a phone, say). */
+export async function signInMerchantOnPage(page, base, email, password) {
+  await page.goto(`${base}/merchant/login`);
+  await page.getByLabel("البريد الإلكتروني أو رقم الهاتف").fill(email);
+  await page.getByLabel("كلمة المرور", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.waitForURL((url) => url.pathname.startsWith("/merchant/stores/"));
+}

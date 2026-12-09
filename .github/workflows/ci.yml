@@ -886,6 +886,9 @@ jobs:
       - name: "Integration — phase 32 one customer identity across stores, no store sees another (ق-277)"
         run: pnpm customer-identity:test
 
+      - name: "Integration — phase 33 the store's hand-picked collections, never across stores (ق-279)"
+        run: pnpm store-collections:test
+
       - name: "Integration — ق-132 the cashier: one order book, one stock balance"
         run: pnpm pos:test
 
@@ -1310,6 +1313,9 @@ jobs:
 
       - name: Browser — the merchant's team (owner adds, accountant lands on finance, manager switches)
         run: node --import tsx phase1-backend/tests/merchant-team.browser-acceptance.mjs
+
+      - name: "Browser — phase 33 the merchant builds a collection, the shopper sees its rail (ق-279)"
+        run: node --import tsx phase1-backend/tests/store-collections.browser-acceptance.mjs
 
       - name: Browser — marketplace campaign and «عرض الساعة» (owner, store, shopper)
         run: node --import tsx phase1-backend/tests/market-campaigns.browser-acceptance.mjs

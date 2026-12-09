@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
+import { signInMerchantOnPage } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
 import { seedListedStore } from "./helpers/market-store.mjs";
@@ -55,11 +56,7 @@ try {
     return page;
   };
   const owner = await phone("iPhone 13", "owner");
-  await owner.goto(`${base}/merchant/login`);
-  await owner.getByLabel("البريد الإلكتروني أو رقم الهاتف").fill(merchantEmail);
-  await owner.getByLabel("كلمة المرور", { exact: true }).fill(password);
-  await owner.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await owner.waitForURL((url) => url.pathname.startsWith("/merchant/stores/"));
+  await signInMerchantOnPage(owner, base, merchantEmail, password);
   await owner.goto(`${base}/merchant/stores/${stores[0].slug}/dashboard/account/team`);
   const form = owner.getByTestId("merchant-team-add");
   const add = async (name, email, role) => {

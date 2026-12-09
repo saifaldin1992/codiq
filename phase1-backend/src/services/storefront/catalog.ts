@@ -21,6 +21,7 @@ import { livePrices } from "../live-price.js";
 import { searchEngine } from "../search/index.js";
 import { isAvailable } from "./shared.js";
 import { rankedPage } from "./ranked-filter.js";
+import { railRanking } from "./rails.js";
 
 /**
  * PG-6 / owner decision 6: the public storefront search gets the SAME
@@ -69,85 +70,6 @@ const PUBLIC_SEARCH_KIND = "storefront.products.search";
  * keeps relevance order, the one thing a shopper's search must not lose.
  */
 const STOREFRONT_SEARCH_CAP = 200;
-
-// ق-200: the front page's rails. Each is an ORDERING of the public list: ids are
-// ranked here, then re-read through the same projection as every other card.
-// Own cursor kinds, so a cursor from one rail can never page another.
-const PUBLIC_BEST_SELLING_KIND = "storefront.products.best_selling";
-
-const PUBLIC_TOP_RATED_KIND = "storefront.products.top_rated";
-
-/** Nobody scrolls past four dozen of «the best» — and a rail is a handful anyway. */
-const PUBLIC_RAIL_CAP = 48;
-
-type PublicProductSort = "newest" | "best_selling" | "top_rated";
-
-function optionalProductSort(raw: unknown): PublicProductSort {
-  if (raw === undefined || raw === null || raw === "" || raw === "newest") return "newest";
-  if (raw === "best_selling" || raw === "top_rated") return raw;
-  throw new HttpError(
-    422,
-    "INVALID_PRODUCT_SORT",
-    "الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً."
-  );
-}
-
-function categorySql(categoryIds: readonly string[] | undefined) {
-  return categoryIds
-    ? Prisma.sql`AND p.category_id IN (${Prisma.join(categoryIds.map((id) => Prisma.sql`${id}::uuid`))})`
-    : Prisma.empty;
-}
-
-/**
- * Units sold per product, all time, platform-carried orders only — the same
- * two exclusions `analytics.service` applies: a cancelled or rejected order is
- * not a sale, and a counter sale (POS) never had a storefront.
- */
-async function bestSellingIds(
-  storeId: string,
-  categoryIds: readonly string[] | undefined,
-  cap: number
-): Promise<string[]> {
-  const rows = await prisma.$queryRaw<Array<{ product_id: string }>>(Prisma.sql`
-    SELECT oi.product_id
-      FROM order_items oi
-      JOIN store_orders o ON o.id = oi.order_id
-      JOIN products p ON p.id = oi.product_id AND p.store_id = o.store_id
-     WHERE o.store_id = ${storeId}::uuid
-       AND o.status NOT IN ('cancelled', 'rejected')
-       AND o.source <> 'pos'
-       AND oi.product_id IS NOT NULL
-       AND p.is_active = true AND p.deleted_at IS NULL
-       ${categorySql(categoryIds)}
-     GROUP BY oi.product_id
-     ORDER BY SUM(oi.quantity) DESC, MAX(p.name) ASC
-     LIMIT ${cap}`);
-  return rows.map((row) => row.product_id);
-}
-
-/**
- * Average rating per product (D-98): a withdrawn review does not count; a
- * hidden review's TEXT is hidden but its rating still counts, exactly as the
- * product page's own summary counts it. Ties break on how many rated it.
- */
-async function topRatedIds(
-  storeId: string,
-  categoryIds: readonly string[] | undefined,
-  cap: number
-): Promise<string[]> {
-  const rows = await prisma.$queryRaw<Array<{ product_id: string }>>(Prisma.sql`
-    SELECT r.product_id
-      FROM product_reviews r
-      JOIN products p ON p.id = r.product_id AND p.store_id = r.store_id
-     WHERE r.store_id = ${storeId}::uuid
-       AND r.withdrawn_at IS NULL
-       AND p.is_active = true AND p.deleted_at IS NULL
-       ${categorySql(categoryIds)}
-     GROUP BY r.product_id
-     ORDER BY AVG(r.rating) DESC, COUNT(*) DESC, MAX(p.name) ASC
-     LIMIT ${cap}`);
-  return rows.map((row) => row.product_id);
-}
 
 export async function publicCategories(storeId: string) {
   // Nested category tree (2026-08-26): a category is public when it or any of
@@ -198,24 +120,23 @@ export async function publicProducts(
   rawCursor: unknown,
   rawCategoryId?: unknown,
   rawQuery?: unknown,
-  rawSort?: unknown
+  rawSort?: unknown,
+  rawCollectionId?: unknown
 ) {
   const limit = parseListLimit(rawLimit, 100, 24);
   const categoryId = optionalCategoryId(rawCategoryId);
   const query = optionalProductQuery(rawQuery);
-  // ق-200: the front page's rails are ORDERINGS of this one list, not lists of
-  // their own — «الأكثر مبيعاً» and «الأعلى تقييماً» rank ids first and then
-  // re-read them through the projection below, so a card is byte-identical
-  // whichever rail it sits on. A search still answers in relevance order.
-  const sort = optionalProductSort(rawSort);
+  // ق-200, ق-279: the rails are ORDERINGS of this one list (see rails.ts). A search still
+  // answers in relevance order.
   const categoryIds = categoryId ? await categoryFilterIds(storeId, categoryId) : undefined;
-  const rankedKind = query
-    ? PUBLIC_SEARCH_KIND
-    : sort === "best_selling"
-      ? PUBLIC_BEST_SELLING_KIND
-      : sort === "top_rated"
-        ? PUBLIC_TOP_RATED_KIND
-        : null;
+  const rail = await railRanking(storeId, {
+    rawSort,
+    rawCollectionId,
+    categoryIds,
+    searching: Boolean(query),
+  });
+  const searching = Boolean(query) && !rail?.collection;
+  const rankedKind = searching ? PUBLIC_SEARCH_KIND : (rail?.kind ?? null);
   // Two lists share this route and they are NOT interchangeable: an unfiltered
   // catalog paged by `(createdAt, id)`, and a ranked search paged by position
   // in the ranking. Each has its own kind, so a cursor cannot be carried from
@@ -239,13 +160,9 @@ export async function publicProducts(
   // first, not a different one that happens to mention the word in its blurb.
   // The WHOLE ranked list up to the cap, filtered to what the page may show (review 3, ٣٧),
   // then the cursor's slice: one indexed statement pair per page, relevance order kept.
-  const rankedIds = query
-    ? await storefrontSearchIds(storeId, query, STOREFRONT_SEARCH_CAP)
-    : sort === "best_selling"
-      ? await bestSellingIds(storeId, categoryIds, PUBLIC_RAIL_CAP)
-      : sort === "top_rated"
-        ? await topRatedIds(storeId, categoryIds, PUBLIC_RAIL_CAP)
-        : undefined;
+  const rankedIds = searching
+    ? await storefrontSearchIds(storeId, query!, STOREFRONT_SEARCH_CAP)
+    : rail?.ids;
   const offset = rankedIds ? searchOffset(cursor) : 0;
   const searchIds = await rankedPage(storeId, rankedIds, categoryIds, offset, limit + 1);
   const where: Prisma.ProductWhereInput = {

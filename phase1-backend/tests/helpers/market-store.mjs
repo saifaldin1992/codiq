@@ -32,3 +32,23 @@ export async function seedListedStore(
   });
   return { store, product };
 }
+
+/** A new merchant (`${runId}@codiq.test`) with one listed store selling one product. */
+export async function merchantWithListedStore(prisma, registerMerchantDirect, input) {
+  const { runId, phone, password } = input;
+  const email = `${runId}@codiq.test`;
+  const registered = await registerMerchantDirect({
+    ownerName: "تاجر",
+    businessName: "متجر",
+    phone,
+    email,
+    password,
+  });
+  if (registered.status !== 201) throw new Error(JSON.stringify(registered.payload));
+  const listed = await seedListedStore(prisma, {
+    merchantId: registered.payload.account.id,
+    testId: runId,
+    label: "a",
+  });
+  return { email, ...listed };
+}

@@ -126,18 +126,13 @@ export function registerStorefrontRoutes(app: Express) {
     "/store/:storeSlug/products",
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
-      // ق-200: `sort` picks a rail — newest (default), best_selling, top_rated.
+      // ق-200: `sort` picks a rail — newest (default), best_selling, top_rated; ق-279:
+      // `collectionId` the merchant's own.
+      const { limit, cursor, categoryId, q, sort, collectionId } = request.query;
       cachePublicStorefront(response);
       response.status(200).json({
         storeSlug: store.slug,
-        ...(await publicProducts(
-          store.id,
-          request.query.limit,
-          request.query.cursor,
-          request.query.categoryId,
-          request.query.q,
-          request.query.sort
-        )),
+        ...(await publicProducts(store.id, limit, cursor, categoryId, q, sort, collectionId)),
       });
     })
   );

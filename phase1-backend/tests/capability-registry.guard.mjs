@@ -164,10 +164,10 @@ for (const key of Object.keys(legacy.unregistered)) {
 }
 
 // ── 4. ق-251: the merchant's menu names capabilities for its availability badges — each must be seeded ──
-const navigation = readFileSync(
-  path.join(ROOT, "client", "src", "config", "navigation.ts"),
-  "utf8"
-);
+// The roadmap list moved to its own file (ق-279); both are the merchant's menu.
+const navigation = ["navigation.ts", "merchant-roadmap.ts"]
+  .map((file) => readFileSync(path.join(ROOT, "client", "src", "config", file), "utf8"))
+  .join("\n");
 const navCodes = [...navigation.matchAll(/capability: "([a-z0-9_]+\.[a-z0-9_]+)"/g)].map(
   (m) => m[1]
 );

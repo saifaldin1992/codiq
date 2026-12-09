@@ -56,6 +56,7 @@ export const UNITS = {
   "phase1-backend/src/modules/market-visual": "السوق — البحث بالصورة",
   "phase1-backend/src/modules/messaging": "الرسائل — المتجر وزبونه والمساعد، ولكلّ متجر رسائله",
   "phase1-backend/src/modules/merchant-team": "فريق التاجر فوق متاجره — المدير والمحاسب",
+  "phase1-backend/src/modules/store-collections": "مجموعات المتجر اليدويّة على واجهته",
   "phase1-backend/src/modules/market-wheel": "السوق — عجلة الجوائز",
   "phase1-backend/src/modules/platform-modules": "تشغيل الوحدات وإيقافها من لوحة المالك",
   "phase1-backend/src/modules/data-cells": "بيئات البيانات ومكان كلّ متجر (ADR-007)",

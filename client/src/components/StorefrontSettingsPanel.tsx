@@ -35,18 +35,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
-type HomeSection = {
-  key:
-    | "banners"
-    | "categories"
-    | "newest"
-    | "best_selling"
-    | "banners_mid"
-    | "top_rated"
-    | "reviews";
-  enabled: boolean;
-  title: string;
-};
+import type { HomeSection } from "@/lib/storefront-api";
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
 type CustomPage = { slug: string; title: string; body: string };
 type Settings = {
@@ -99,11 +88,12 @@ const SECTION_HINT: Record<HomeSection["key"], string> = {
   newest: "أحدث المنتجات",
   best_selling: "الأكثر مبيعاً — من طلبات حقيقية",
   banners_mid: "الشريط الترويجي (وسط الصفحة)",
+  collections: "مجموعاتي — كلّ مجموعة شريطٌ بعنوانها",
   top_rated: "الأعلى تقييماً — من تقييمات الزبائن",
   reviews: "آراء العملاء",
 };
-/** Both slider sections are pictures and carry no title of their own. */
-const TITLELESS_SECTIONS: readonly HomeSection["key"][] = ["banners", "banners_mid"];
+/** Both slider sections are pictures; collections carry each its own title (ق-279). */
+const TITLELESS_SECTIONS: HomeSection["key"][] = ["banners", "banners_mid", "collections"];
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {

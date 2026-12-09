@@ -8,14 +8,11 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, ChevronLeft, ChevronRight, FolderTree, Quote } from "lucide-react";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from "@/components/ui/carousel";
+import { ArrowLeft, FolderTree, Quote } from "lucide-react";
+import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { useStorefront } from "@/components/StorefrontProvider";
+import { BannerSlider } from "@/components/StoreBannerSlider";
+import { StoreCollectionRails } from "@/components/StoreCollectionRails";
 import { ProductRail, SectionTitle } from "@/components/ProductRail";
 import { Stars } from "@/components/ProductReviews";
 import { LoadingState } from "@/components/StorefrontStates";
@@ -34,98 +31,6 @@ import { trackAddToCart } from "@/lib/storefront-pixels";
 const RAIL_SIZE = 8;
 /** D-98: a «top rated» rail with three products is a rail that embarrasses the shop. */
 const TOP_RATED_MINIMUM = 4;
-const SLIDE_INTERVAL_MS = 6000;
-
-/**
- * ق-210 — ONE slider for both placements.
- *
- * The opening slider is full-bleed and tall; the middle strip is inset and short,
- * the way a promotional band between two rails is. Everything else about them is
- * the same — autoplay, pause on hover, the arrows, the optional link — so they are
- * one component with a `variant`, and not two that drift apart.
- */
-function BannerSlider({
-  banners,
-  name,
-  variant,
-  label,
-}: {
-  banners: StoreBanner[];
-  name: string;
-  variant: "hero" | "mid";
-  label: string;
-}) {
-  const [api, setApi] = useState<CarouselApi>();
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (!api || banners.length < 2 || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => api.scrollNext(), SLIDE_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [api, banners.length, paused]);
-  const hero = variant === "hero";
-  const slide = (banner: StoreBanner) => {
-    const image = (
-      <img
-        src={banner.url}
-        alt={banner.altText ?? ""}
-        className="h-full w-full object-cover"
-        loading={hero ? "eager" : "lazy"}
-      />
-    );
-    const frame = `block w-full overflow-hidden bg-[var(--storefront-accent-soft)] ${hero ? "aspect-[16/9] sm:aspect-[21/9]" : "aspect-[16/6] sm:aspect-[32/9]"}`;
-    return banner.linkUrl ? (
-      <a href={banner.linkUrl} className={frame} aria-label={banner.altText ?? name}>
-        {image}
-      </a>
-    ) : (
-      <div className={frame}>{image}</div>
-    );
-  };
-  return (
-    <section
-      aria-label={label}
-      data-testid={hero ? "storefront-hero" : "storefront-banners-mid"}
-      className={
-        hero
-          ? "relative -mx-3 overflow-hidden sm:mx-0 sm:rounded-[28px]"
-          : "relative overflow-hidden rounded-[24px]"
-      }
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <Carousel setApi={setApi} opts={{ direction: "rtl", loop: true }}>
-        <CarouselContent className="ml-0">
-          {banners.map((banner) => (
-            <CarouselItem key={banner.id} className="pl-0">
-              {slide(banner)}
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        {banners.length > 1 ? (
-          <>
-            <button
-              type="button"
-              aria-label="الشريحة السابقة"
-              onClick={() => api?.scrollPrev()}
-              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[var(--storefront-text)] shadow hover:bg-white"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="الشريحة التالية"
-              onClick={() => api?.scrollNext()}
-              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[var(--storefront-text)] shadow hover:bg-white"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-          </>
-        ) : null}
-      </Carousel>
-    </section>
-  );
-}
 
 function ReviewsRail({ title, reviews }: { title: string; reviews: StoreReview[] }) {
   if (!reviews.length) return null;
@@ -328,6 +233,15 @@ export default function StorefrontHomePage() {
             </section>
           );
         }
+        if (section.key === "collections")
+          return (
+            <StoreCollectionRails
+              key="collections"
+              slug={slug}
+              adding={adding}
+              onAdd={(id) => void add(id)}
+            />
+          );
         if (section.key === "reviews")
           return <ReviewsRail key="reviews" title={section.title} reviews={reviews} />;
         const sort = SORT_OF[section.key];

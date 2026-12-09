@@ -74,6 +74,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
+| `modules/store-collections` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test` |
@@ -86,7 +87,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (477)
+## ٥. فهرس رموز الأخطاء (479)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -133,7 +134,9 @@ pnpm market:cart                               # اختبار واحد
 | `CATEGORY_IN_USE` | 409 | لا يمكن حذف تصنيف ما زالت له منتجات. انقل منتجاته إلى تصنيف آخر أو احذفها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NAME_TAKEN` | 409 | — | services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NOT_FOUND` | 404 | التصنيف غير موجود في سلة المحذوفات. | modules/market-catalog/categories.service.ts، modules/market-catalog/merchant.service.ts، modules/market-home/content.service.ts و3 غيرها |
-| `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
+| `COLLECTION_LIMIT_REACHED` | 409 | — | services/store-collections.service.ts |
+| `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/content.service.ts، modules/market-home/home.service.ts، services/store-collections.service.ts |
+| `COLLECTION_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/store-collections.service.ts |
 | `COMMON_PASSWORD` | 400 | هذه من أكثر كلمات المرور استعمالاً، وهي أول ما يُجرَّب. اختر شيئاً لا يخمّنه أحد — عبارة قصيرة تذكرها أنت وحدك تكفي. | auth/password-policy.ts |
 | `COMPARE_AT_NOT_ABOVE_PRICE` | 422 | — | modules/market-catalog/merchant.service.ts |
 | `CONTACT_ALREADY_HANDLED` | 409 | الرسالة غير موجودة أو عولجت مسبقاً. | modules/market-help/help.service.ts |
@@ -320,7 +323,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-catalog.service.ts |
 | `INVALID_PRODUCT_FILTER` | 400 | التصنيف المختار غير صالح. | services/storefront/catalog.ts |
 | `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
-| `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/catalog.ts |
+| `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/rails.ts |
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
 | `INVALID_RESET_TOKEN` | 422 | هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة السر. | services/password-reset/consume.ts |
 | `INVALID_RETURN_REASON` | 422 | السبب يتجاوز 1000 حرف. | services/return-request.service.ts |

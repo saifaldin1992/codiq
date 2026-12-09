@@ -1,4 +1,5 @@
 import { ERROR_TEXT } from "./error-text";
+import type { HomeSection, ProductFilters } from "./storefront-home";
 
 export type ApiErrorCode =
   | "CUSTOMER_SESSION_REQUIRED"
@@ -167,16 +168,7 @@ export type Customer = {
   isGuest?: boolean;
 };
 
-/** ق-199: a front-page section the merchant switched on, in his order, under his title. */
-type HomeSectionKey =
-  | "banners"
-  | "categories"
-  | "newest"
-  | "best_selling"
-  | "banners_mid"
-  | "top_rated"
-  | "reviews";
-export type HomeSection = { key: HomeSectionKey; enabled: boolean; title: string };
+export type { HomeSection, ProductSort } from "./storefront-home";
 /** ق-209: a payment method the merchant switched on — with what a wallet transfer needs the shopper to know. */
 export type PublicPaymentMethod = {
   code: string;
@@ -258,7 +250,6 @@ export type RelatedProduct = {
   priceIqd: number;
   imageId: string | null;
 };
-export type ProductSort = "newest" | "best_selling" | "top_rated";
 export type Address = {
   id: string;
   recipientName: string;
@@ -393,13 +384,10 @@ async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T>
 export const storefrontApi = {
   // ق-200: `sort` picks a rail and `limit` lets a rail ask for a handful
   // instead of over-fetching a page it will cut.
-  listProducts: (
-    slug: string,
-    filters: { categoryId?: string; query?: string; sort?: ProductSort; limit?: number } = {},
-    cursor?: string | null
-  ) => {
+  listProducts: (slug: string, filters: ProductFilters = {}, cursor?: string | null) => {
     const params = new URLSearchParams({ limit: String(filters.limit ?? 12) });
     if (filters.categoryId) params.set("categoryId", filters.categoryId);
+    if (filters.collectionId) params.set("collectionId", filters.collectionId);
     if (filters.query) params.set("q", filters.query);
     if (filters.sort && filters.sort !== "newest") params.set("sort", filters.sort);
     if (cursor) params.set("cursor", cursor);
@@ -409,6 +397,9 @@ export const storefrontApi = {
   },
   categories: (slug: string) =>
     storefrontRequest<{ categories: StorefrontCategory[] }>(path(slug, "categories")),
+  // ق-279: the merchant's active hand-picked collections, in his order.
+  collections: (slug: string) =>
+    storefrontRequest<{ collections: { id: string; title: string }[] }>(path(slug, "collections")),
   // ق-198: the merchant's own front-page slides, live ones only, in his order.
   banners: (slug: string) => storefrontRequest<{ banners: StoreBanner[] }>(path(slug, "banners")),
   // ق-200: the store-wide public review feed — shopper-visible rows only.

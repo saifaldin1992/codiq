@@ -382,6 +382,7 @@ model Store {
   placement              StorePlacement?
   teamThreads            TeamThread[]
   shipments              Shipment[]
+  collections            StoreCollection[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -640,56 +641,57 @@ model CustomerSession {
 }
 
 model Product {
-  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId               String                 @map("store_id") @db.Uuid
-  categoryId            String?                @map("category_id") @db.Uuid
-  sku                   String                 @db.Text
-  name                  String                 @db.Text
-  description           String?                @db.Text
-  priceIqd              Int                    @map("price_iqd")
-  stockQuantity         Int                    @default(0) @map("stock_quantity")
-  lowStockThreshold     Int                    @default(0) @map("low_stock_threshold")
-  isLowStock            Boolean                @default(dbgenerated()) @map("is_low_stock")
+  id                    String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId               String                   @map("store_id") @db.Uuid
+  categoryId            String?                  @map("category_id") @db.Uuid
+  sku                   String                   @db.Text
+  name                  String                   @db.Text
+  description           String?                  @db.Text
+  priceIqd              Int                      @map("price_iqd")
+  stockQuantity         Int                      @default(0) @map("stock_quantity")
+  lowStockThreshold     Int                      @default(0) @map("low_stock_threshold")
+  isLowStock            Boolean                  @default(dbgenerated()) @map("is_low_stock")
   /// PG-6 (ق-74): GENERATED ALWAYS AS (codiq_ar_normalize_v1(name)) STORED — migration 20260904090000.
   /// Read-only. NEVER name this field in a `data:` object; Postgres rejects a write to a generated column.
-  searchName            String?                @default(dbgenerated()) @map("search_name") @db.Text
+  searchName            String?                  @default(dbgenerated()) @map("search_name") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(sku)) STORED — migration 20260904090000. Read-only.
-  searchSku             String?                @default(dbgenerated()) @map("search_sku") @db.Text
+  searchSku             String?                  @default(dbgenerated()) @map("search_sku") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(description)) STORED — migration 20260904090000. Read-only.
-  searchDescription     String?                @default(dbgenerated()) @map("search_description") @db.Text
-  requiresPrescription  Boolean                @default(false) @map("requires_prescription")
+  searchDescription     String?                  @default(dbgenerated()) @map("search_description") @db.Text
+  requiresPrescription  Boolean                  @default(false) @map("requires_prescription")
   /// ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — a list of
   /// `{ group, rows: [{ key, value }] }`, shape fixed by zod, label owned by the merchant.
-  attributes            Json                   @default("[]") @db.JsonB
+  attributes            Json                     @default("[]") @db.JsonB
   /// Marketplace M2 (migration 20261121110000): what the market shows about a product.
-  marketCategoryId      Int?                   @map("market_category_id")
-  compareAtPriceIqd     Int?                   @map("compare_at_price_iqd")
-  condition             String                 @default("new") @db.Text
-  tags                  String[]               @default([])
-  specs                 Json                   @default("[]") @db.JsonB
-  isPreorder            Boolean                @default(false) @map("is_preorder")
-  preorderReleaseOn     DateTime?              @map("preorder_release_on") @db.Date
-  preorderShipsBy       DateTime?              @map("preorder_ships_by") @db.Date
-  maxPerOrder           Int?                   @map("max_per_order")
-  marketCategory        MarketCategory?        @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
+  marketCategoryId      Int?                     @map("market_category_id")
+  compareAtPriceIqd     Int?                     @map("compare_at_price_iqd")
+  condition             String                   @default("new") @db.Text
+  tags                  String[]                 @default([])
+  specs                 Json                     @default("[]") @db.JsonB
+  isPreorder            Boolean                  @default(false) @map("is_preorder")
+  preorderReleaseOn     DateTime?                @map("preorder_release_on") @db.Date
+  preorderShipsBy       DateTime?                @map("preorder_ships_by") @db.Date
+  maxPerOrder           Int?                     @map("max_per_order")
+  marketCategory        MarketCategory?          @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
   addons                ProductAddon[]
   marketStats           ProductMarketStats?
   collectionItems       MarketCollectionItem[]
   viewsDaily            ProductViewDaily[]
-  isActive              Boolean                @default(true) @map("is_active")
-  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  isActive              Boolean                  @default(true) @map("is_active")
+  createdAt             DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete. `deletedAt` may ONLY be written by services/soft-delete/*.
-  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(3)
-  deletedEventId        String?                @map("deleted_event_id") @db.Uuid
-  deletedWasActive      Boolean?               @map("deleted_was_active")
-  purgeBlockedAt        DateTime?              @map("purge_blocked_at") @db.Timestamptz(6)
-  purgeBlockReason      String?                @map("purge_block_reason") @db.Text
-  store                 Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  category              ProductCategory?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  deletedEvent          StoreAuditEvent?       @relation("ProductDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
+  deletedAt             DateTime?                @map("deleted_at") @db.Timestamptz(3)
+  deletedEventId        String?                  @map("deleted_event_id") @db.Uuid
+  deletedWasActive      Boolean?                 @map("deleted_was_active")
+  purgeBlockedAt        DateTime?                @map("purge_blocked_at") @db.Timestamptz(6)
+  purgeBlockReason      String?                  @map("purge_block_reason") @db.Text
+  store                 Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category              ProductCategory?         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  deletedEvent          StoreAuditEvent?         @relation("ProductDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
   images                ProductImage[]
   variants              ProductVariant[]
+  storeCollectionItems  StoreCollectionProduct[]
   inventoryMovements    InventoryMovement[]
   orderItems            OrderItem[]
   cartItems             CartItem[]
@@ -3611,4 +3613,37 @@ model Shipment {
   @@unique([orderId, sequence], map: "shipments_order_sequence_uq")
   @@index([storeId, handedOverAt], map: "shipments_store_handed_over_idx")
   @@map("shipments")
+}
+
+/// Phase 33 (ق-279): a titled, ordered list of the store's products, curated by hand (ق-271).
+model StoreCollection {
+  id        String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String                   @map("store_id") @db.Uuid
+  /// 1–60 characters after trimming (CHECK).
+  title     String                   @db.Text
+  position  Int                      @default(0)
+  isActive  Boolean                  @default(true) @map("is_active")
+  createdAt DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store     Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items     StoreCollectionProduct[]
+
+  @@unique([id, storeId], map: "store_collections_id_store_uq")
+  @@index([storeId, position], map: "store_collections_store_position_idx")
+  @@map("store_collections")
+}
+
+/// Phase 33 (ق-279): one product in one collection. Both references go through (id, store_id),
+/// so the database itself refuses an item that pairs two stores.
+model StoreCollectionProduct {
+  collectionId String          @map("collection_id") @db.Uuid
+  storeId      String          @map("store_id") @db.Uuid
+  productId    String          @map("product_id") @db.Uuid
+  position     Int             @default(0)
+  collection   StoreCollection @relation(fields: [collectionId, storeId], references: [id, storeId], onDelete: Cascade, map: "store_collection_products_collection_fkey")
+  product      Product         @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "store_collection_products_product_fkey")
+
+  @@id([collectionId, productId])
+  @@index([productId, storeId], map: "store_collection_products_product_idx")
+  @@map("store_collection_products")
 }

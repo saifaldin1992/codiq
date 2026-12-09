@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 295,
-  "oversizeFiles": 97,
-  "longFunctions": 431
+  "longLines": 293,
+  "oversizeFiles": 95,
+  "longFunctions": 430
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -143,7 +143,7 @@
   },
   "phase1-backend/src/http/routes/storefront.ts": {
    "longLines": 0,
-   "oversize": 208,
+   "oversize": 203,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/team.ts": {
@@ -677,8 +677,8 @@
    "longFunctions": 6
   },
   "phase1-backend/src/services/storefront/catalog.ts": {
-   "longLines": 2,
-   "oversize": 40,
+   "longLines": 1,
+   "oversize": 0,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
@@ -1073,7 +1073,7 @@
   },
   "client/src/components/StorefrontSettingsPanel.tsx": {
    "longLines": 0,
-   "oversize": 1108,
+   "oversize": 1098,
    "longFunctions": 10
   },
   "client/src/components/StorefrontShell.tsx": {
@@ -1233,7 +1233,7 @@
   },
   "client/src/config/navigation.ts": {
    "longLines": 4,
-   "oversize": 255,
+   "oversize": 214,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {
@@ -1243,7 +1243,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 9,
-   "oversize": 505,
+   "oversize": 496,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1512,9 +1512,9 @@
    "longFunctions": 2
   },
   "client/src/pages/StorefrontHomePage.tsx": {
-   "longLines": 2,
-   "oversize": 43,
-   "longFunctions": 3
+   "longLines": 1,
+   "oversize": 0,
+   "longFunctions": 2
   },
   "client/src/pages/StorefrontProductPage.tsx": {
    "longLines": 0,

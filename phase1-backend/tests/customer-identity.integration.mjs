@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { registerAndSignInMerchant } from "./helpers/merchant-sign-in.mjs";
+import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startJsonApp } from "./helpers/json-app.mjs";
 
 const testId = `cident-${Date.now()}`;
@@ -33,29 +33,13 @@ const { prisma } = await import("../src/db/prisma.ts");
 const { server, request } = await startJsonApp(createApp, prisma);
 
 const password = "IdentityPass123!Strong";
-async function makeStore(tag, phonePrefix) {
-  const { stores, token } = await registerAndSignInMerchant(
-    request,
-    {
-      email: `${testId}.${tag}@codiq.test`,
-      phone: `${phonePrefix}${suffix}`,
-      businessName: `تاجر ${tag}`,
-      password,
-    },
-    async (merchantId) => [
-      await prisma.store.create({
-        data: {
-          merchantId,
-          name: `متجر ${tag}`,
-          slug: `${testId}-${tag}`,
-          defaultSubdomain: `${testId}-${tag}`,
-        },
-        select: { id: true, slug: true },
-      }),
-    ]
-  );
-  return { ...stores[0], token };
-}
+const makeStore = (tag, phonePrefix) =>
+  merchantWithOneStore(request, prisma, {
+    testId,
+    tag,
+    phone: `${phonePrefix}${suffix}`,
+    password,
+  });
 
 const addCustomer = (store, fullName, phone) =>
   request(`/merchant/stores/${store.slug}/customers/manual`, {

@@ -563,5 +563,18 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/store-collections/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/collections",
+        "reason": "BOUNDED by the domain — MAX_COLLECTIONS_PER_STORE (20, checked under a store lock on every create), each with at most 48 products; the merchant arranges them all on one screen."
+      },
+      {
+        "route": "GET /store/:storeSlug/collections",
+        "reason": "BOUNDED by the domain — the same at most 20 collections (MAX_COLLECTIONS_PER_STORE), only the active ones with a visible product; the front page draws every one as a rail."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }
