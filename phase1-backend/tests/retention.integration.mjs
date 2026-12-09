@@ -132,6 +132,8 @@ try {
     method: "POST",
     token,
     body: {
+      // ق-280: a new product is a draft; published here so the order below can buy it.
+      isActive: true,
       sku: "RET-BOX",
       name: "صندوق الاختبار",
       priceIqd: 10000,

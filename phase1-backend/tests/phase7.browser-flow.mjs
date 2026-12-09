@@ -158,7 +158,8 @@ try {
     .locator('input[type="file"]')
     .setInputFiles({ name: "ui-product.png", mimeType: "image/png", buffer: png });
   await page.getByRole("button", { name: "إنشاء المنتج" }).click();
-  await page.getByText("تم إنشاء المنتج وصوره داخل المتجر الحالي.").waitFor();
+  // ق-280: a new product is saved as a draft until the merchant presses «نشر».
+  await page.getByText("حُفظ المنتج مسودّةً — اضغط «نشر» على بطاقته ليظهر للزبائن.").waitFor();
   await page.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await page.getByText("قهوة واجهة حية").waitFor();
   await page.getByRole("button", { name: "تعديل" }).click();

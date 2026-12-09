@@ -1125,6 +1125,8 @@ try {
     method: "POST",
     headers: bearer(tokenMerchant),
     body: JSON.stringify({
+      // ق-280: a new product is a draft; published here so the order below can buy it.
+      isActive: true,
       sku: "P17-DLV-1",
       name: "منتج توصيل بغداد",
       priceIqd: 15000,

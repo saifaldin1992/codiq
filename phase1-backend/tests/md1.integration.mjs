@@ -279,6 +279,8 @@ try {
     method: "POST",
     token: tokenA,
     body: {
+      // ق-280: a new product is a draft; published here so the order below can buy it.
+      isActive: true,
       sku: "MD1-SHIRT",
       name: "قميص المرح",
       priceIqd: 10000,
@@ -304,6 +306,7 @@ try {
     method: "POST",
     token: tokenA,
     body: {
+      isActive: true, // ق-280: published, as above
       sku: "MD1-RX",
       name: "دواء بوصفة",
       priceIqd: 4000,
@@ -315,7 +318,13 @@ try {
   const bShirt = await request(`${catalogB}/products`, {
     method: "POST",
     token: tokenB,
-    body: { sku: "MD1-B-SECRET", name: "قميص باء السري", priceIqd: 9000, stockQuantity: 3 },
+    body: {
+      isActive: true, // ق-280: published, as above
+      sku: "MD1-B-SECRET",
+      name: "قميص باء السري",
+      priceIqd: 9000,
+      stockQuantity: 3,
+    },
   });
   assert.equal(bShirt.status, 201, JSON.stringify(bShirt.payload));
 

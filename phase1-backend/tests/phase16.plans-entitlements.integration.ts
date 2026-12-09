@@ -239,7 +239,14 @@ try {
   const productOne = await request(`${catalogBase}/products`, {
     method: "POST",
     headers: bearer(tokenMerchant),
-    body: JSON.stringify({ sku: "P16-ONE", name: "منتج 16-1", priceIqd: 1000, stockQuantity: 10 }),
+    // ق-280: a new product is a draft; this one is published so the checkout below can buy it.
+    body: JSON.stringify({
+      sku: "P16-ONE",
+      name: "منتج 16-1",
+      priceIqd: 1000,
+      stockQuantity: 10,
+      isActive: true,
+    }),
   });
   assert.equal(productOne.status, 201);
   await assignPlan("micro-test");

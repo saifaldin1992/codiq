@@ -125,6 +125,8 @@ try {
     method: "POST",
     token: tokenA,
     body: {
+      // ق-280: a new product is a draft; published here so the order below can buy it.
+      isActive: true,
       sku: "RI1-SHIRT",
       name: "قميص المرتجعات",
       priceIqd: 10000,

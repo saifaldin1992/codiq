@@ -195,7 +195,12 @@ try {
   assert.equal(category.status, 201, JSON.stringify(category.payload));
 
   async function createProduct(body) {
-    const created = await api(`${catalog}/products`, { method: "POST", token, body });
+    // ق-280: a new product is a draft; these are published so the shop can sell them.
+    const created = await api(`${catalog}/products`, {
+      method: "POST",
+      token,
+      body: { isActive: true, ...body },
+    });
     assert.equal(created.status, 201, JSON.stringify(created.payload));
     return created.payload.product;
   }

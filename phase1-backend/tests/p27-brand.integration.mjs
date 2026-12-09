@@ -519,6 +519,8 @@ async function main() {
     method: "POST",
     token: seoLogin.payload.accessToken,
     body: {
+      // ق-280: a new product is a draft; published so the storefront page below shows it.
+      isActive: true,
       sku: `SEO-${runSeed}`,
       name: "عطر الياسمين",
       description: "عطر شرقي بنفحات الياسمين.",
@@ -622,6 +624,7 @@ async function main() {
     method: "POST",
     token: seoLogin.payload.accessToken,
     body: {
+      isActive: true, // ق-280: published, as above
       sku: `SEO-DOLLAR-${runSeed}`,
       name: dollarName,
       description: dollarDescription,
@@ -852,7 +855,13 @@ async function main() {
   const pulseProduct = await request(`/api/merchant/stores/${idleSlug}/catalog/products`, {
     method: "POST",
     token: idleToken,
-    body: { sku: `PULSE-${runSeed}`, name: "منتج النبض", priceIqd: 10000, stockQuantity: 5 },
+    body: {
+      isActive: true, // ق-280: published so the order below can buy it
+      sku: `PULSE-${runSeed}`,
+      name: "منتج النبض",
+      priceIqd: 10000,
+      stockQuantity: 5,
+    },
   });
   assert.equal(pulseProduct.status, 201, JSON.stringify(pulseProduct.payload));
   const pulseCustomer = await request(`/api/store/${idleSlug}/account/register`, {
