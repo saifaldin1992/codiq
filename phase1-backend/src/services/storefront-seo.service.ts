@@ -18,6 +18,7 @@
  * exist yet (they are CD-2). An empty `aggregateRating` is a fabricated one.
  */
 import { prisma } from "../db/prisma.js";
+import { dbForMarket } from "../db/tenant-router.js";
 
 const LIVE = { deletedAt: null, isActive: true } as const;
 
@@ -50,6 +51,28 @@ function truncate(text: string, max = 300): string {
 }
 
 /**
+ * ق-284 — the market shows the same products and stores as the shops themselves, and the
+ * ORIGINAL is the shop's page. A market product or store page gets the shop's head — title,
+ * structured data, the merchant's indexing choice — with the shop's URL as its canonical, so
+ * search engines credit the merchant rather than see two unrelated pages.
+ */
+async function marketToStorePath(pathname: string): Promise<string | null> {
+  const marketStore = /^\/market\/s\/([^/?#]+)\/?$/.exec(pathname);
+  if (marketStore) return `/store/${marketStore[1]}`;
+  const marketProduct = /^\/market\/p\/([^/?#]+)\/?$/.exec(pathname);
+  if (!marketProduct) return null;
+  const id = decodeURIComponent(marketProduct[1]!);
+  // A market path names no store, so the lookup is the market's (every listed store is there).
+  const product = await dbForMarket().product.findFirst({
+    where: { id, ...LIVE },
+    select: { id: true, store: { select: { slug: true } } },
+  });
+  return product
+    ? `/store/${encodeURIComponent(product.store.slug)}/products/${encodeURIComponent(product.id)}`
+    : null;
+}
+
+/**
  * Reads the metadata for a public storefront path, or null when the path is not
  * a storefront page (which is most of them).
  */
@@ -57,6 +80,8 @@ export async function storefrontSeoFor(
   pathname: string,
   origin: string
 ): Promise<StorefrontSeo | null> {
+  const storePath = await marketToStorePath(pathname);
+  if (storePath) return storefrontSeoFor(storePath, origin);
   const store = /^\/store\/([^/?#]+)/.exec(pathname);
   if (!store) return null;
   const slug = decodeURIComponent(store[1]!);

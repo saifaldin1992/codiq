@@ -623,6 +623,24 @@ async function main() {
   );
   assert.equal((productHtml.match(/rel="canonical"/g) ?? []).length, 1, "one canonical here too");
 
+  // ---- ق-284: the market's copy of a product names the store's page as the original ----
+  // Measured before: /market/p/<id> served the plain shell — the platform's title and the
+  // landing page's canonical, so Google saw two unrelated pages for one product.
+  const storeProductUrl = `${base}/store/${seoSlug}/products/${seoProductId}`;
+  const marketProductHtml = await html(`/market/p/${seoProductId}`);
+  assert.ok(
+    marketProductHtml.includes(`<link rel="canonical" href="${storeProductUrl}" />`),
+    "ق-284: the market product page's canonical is the product's page in its store"
+  );
+  assert.equal((marketProductHtml.match(/rel="canonical"/g) ?? []).length, 1);
+  assert.ok(marketProductHtml.includes("<title>عطر الياسمين — متجر البحث</title>"));
+  const marketStoreHtml = await html(`/market/s/${seoSlug}`);
+  assert.ok(
+    marketStoreHtml.includes(`<link rel="canonical" href="${base}/store/${seoSlug}" />`),
+    "ق-284: and the market's store page points at the store itself"
+  );
+  summary.marketCanonical = "market product and store pages name the store's own page canonical";
+
   // Out of stock must say so rather than always claiming availability.
   assert.equal(
     (
