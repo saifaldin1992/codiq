@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 
-const { dashboardApi, dashboardFetch, apiErrorText } = await import(
+const { dashboardApi, dashboardFetch, apiErrorText, DashboardApiError } = await import(
   "../../client/src/lib/dashboard-api.ts"
 );
 
@@ -58,6 +58,23 @@ await dashboardFetch("/api/upload", { method: "POST", body: "form" });
 assert.equal(calls.at(-1).init.headers, undefined);
 reply(500, undefined);
 await assert.rejects(dashboardFetch("/api/upload"), { message: "تعذر إتمام العملية." });
+
+// D-52: the error the seventeen screen copies threw — the status, the server's code and the rest
+// of its error object — so a screen can tell «not allowed» from «not found» without its own copy.
+reply(409, { error: { code: "PRODUCT_HAS_ORDERS", message: "للمنتج طلبات.", orders: 3 } });
+const refused = await dashboardApi("/api/x").catch((error) => error);
+assert.ok(refused instanceof DashboardApiError && refused instanceof Error);
+assert.equal(refused.status, 409);
+assert.equal(refused.code, "PRODUCT_HAS_ORDERS");
+assert.equal(refused.message, "للمنتج طلبات.");
+assert.deepEqual(refused.details, { orders: 3 });
+// no code from the server: REQUEST_FAILED; a screen's own fallback when there is no message
+reply(503, undefined);
+const down = await dashboardApi("/api/x", undefined, "تعذر تحميل الشكاوى.").catch((e) => e);
+assert.equal(down.code, "REQUEST_FAILED");
+assert.equal(down.message, "تعذر تحميل الشكاوى.");
+reply(503, undefined);
+await assert.rejects(dashboardFetch("/api/x", undefined, "تعذر الرفع."), { message: "تعذر الرفع." });
 
 assert.equal(apiErrorText({ error: { message: "مرفوض." } }), "مرفوض.");
 assert.equal(apiErrorText(null), "تعذر إتمام العملية.");

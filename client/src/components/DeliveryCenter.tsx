@@ -20,6 +20,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, FileDown, LoaderCircle, RefreshCw, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type CourierRow = {
   courierName: string;
@@ -53,19 +54,8 @@ type Report = {
   outstanding: OutstandingRow[];
 };
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new Error(
-      (payload as { error?: { message?: string } })?.error?.message ?? "تعذر إتمام العملية."
-    );
-  return payload as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر إتمام العملية.");
 
 const iqd = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
 

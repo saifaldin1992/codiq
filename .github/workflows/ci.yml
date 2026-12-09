@@ -252,6 +252,9 @@ jobs:
       - name: "Guard — no window.confirm / alert / prompt in the client (21-هـ)"
         run: pnpm dialogs:guard
 
+      - name: "Guard — one API call for the dashboards, no screen copies (D-52)"
+        run: pnpm dashboard-api:guard
+
       - name: "Guard — validation adoption (ratchet: no new hand-rolled input checks)"
         run: pnpm validation:guard
 

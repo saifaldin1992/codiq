@@ -9,6 +9,7 @@
 import { LoaderCircle, Megaphone, RefreshCw, Save, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { dashboardFetch } from "@/lib/dashboard-api";
 
 type Settings = {
   metaPixelId: string | null;
@@ -17,20 +18,7 @@ type Settings = {
   isEnabled: boolean;
 };
 
-function apiError(payload: unknown) {
-  if (typeof payload === "object" && payload && "error" in payload) {
-    const error = (payload as { error?: { message?: string } }).error;
-    return error?.message ?? "تعذر إتمام العملية.";
-  }
-  return "تعذر إتمام العملية.";
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin", ...init });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(apiError(payload));
-  return payload as T;
-}
+const api = <T,>(url: string, init?: RequestInit) => dashboardFetch<T>(url, init);
 
 const inputClass =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";

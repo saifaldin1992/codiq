@@ -131,6 +131,7 @@
     "owner:surface:guard": "node phase1-backend/tests/owner-surface.guard.mjs",
     "theme:guard": "node phase1-backend/tests/theme-tokens.guard.mjs",
     "dialogs:guard": "node phase1-backend/tests/native-dialogs.guard.mjs",
+    "dashboard-api:guard": "node phase1-backend/tests/dashboard-api.guard.mjs",
     "validation:guard": "node phase1-backend/tests/validation-adoption.guard.mjs",
     "list:guard": "node phase1-backend/tests/list-envelope.guard.mjs",
     "list:unit": "tsx phase1-backend/tests/list-cursor.unit.mjs",

@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 
 type Loyalty = { enabled: boolean; earnPer1000: number; pointValueIqd: number };
 
@@ -30,31 +31,8 @@ const MAX_AWARD_IQD_PER_1000 = 1000;
 
 const numberFormat = new Intl.NumberFormat("ar-IQ");
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
 
 export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
   const [settings, setSettings] = useState<Loyalty | null>(null);

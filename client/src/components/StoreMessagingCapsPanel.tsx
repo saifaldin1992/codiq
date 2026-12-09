@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Gauge, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 
 type Caps = {
   marketingDailyCap: number;
@@ -17,31 +18,8 @@ type Caps = {
   operationalRecipientDailyCap: number;
 };
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
 
 const FIELDS: { key: keyof Caps; label: string; hint: string; min: number; max: number }[] = [
   {

@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, MailWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 
 type Complaint = {
   id: string;
@@ -17,27 +18,8 @@ type Complaint = {
 
 const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin" });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تحميل الشكاوى."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardFetch<T>(url, init, "تعذر تحميل الشكاوى.");
 
 export function EmailComplaintsSection() {
   const [rows, setRows] = useState<Complaint[] | null>(null);

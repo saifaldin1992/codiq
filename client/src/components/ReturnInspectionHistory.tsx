@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ClipboardCheck, CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 
 type InspectedReturn = {
   id: string;
@@ -43,27 +44,8 @@ const DISPOSITION: Record<InspectedReturn["disposition"], { label: string; class
   },
 };
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin" });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تحميل قرارات الفحص."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardFetch<T>(url, init, "تعذر تحميل قرارات الفحص.");
 
 export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
   const [rows, setRows] = useState<InspectedReturn[] | null>(null);

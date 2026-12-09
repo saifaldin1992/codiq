@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 // lock, the portal and Escape — all of which a hand-rolled overlay drops, and
 // the focus trap is the one a keyboard user actually notices.
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DashboardApiError as TrashApiError, dashboardApi } from "@/lib/dashboard-api";
 
 // ---------------------------------------------------------------------------
 // Shared vocabulary — imported by TrashBin.tsx and ActivityLog.tsx so the four
@@ -120,40 +121,9 @@ export function merchantStoreBase(storeSlug: string): string {
 }
 
 /** A server error carried whole: the code and the extra keys drive the UI branches. */
-export class TrashApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string,
-    public readonly details: Record<string, unknown> = {}
-  ) {
-    super(message);
-  }
-}
-
-export async function trashApi<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    ...(init?.body
-      ? { headers: { "content-type": "application/json", ...(init.headers ?? {}) } }
-      : {}),
-  });
-  const payload = (await response.json().catch(() => null)) as {
-    error?: Record<string, unknown>;
-  } | null;
-  if (!response.ok) {
-    const error = payload?.error ?? {};
-    const { code, message, ...rest } = error as { code?: string; message?: string };
-    throw new TrashApiError(
-      response.status,
-      code ?? "REQUEST_FAILED",
-      message ?? "تعذر إتمام العملية.",
-      rest
-    );
-  }
-  return payload as T;
-}
+export { TrashApiError };
+export const trashApi = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر إتمام العملية.");
 
 export interface SoftDeleteResponse {
   id: string;

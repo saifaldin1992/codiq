@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BellRing, CircleAlert, LoaderCircle, MailCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 
 type Preferences = { orderCreated: boolean; orderStatusChanged: boolean; lowStock: boolean };
 type SettingsView = {
@@ -141,31 +142,8 @@ const PREFERENCE_LABELS: Record<keyof Preferences, string> = {
 };
 const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
 
 export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
   const [settings, setSettings] = useState<SettingsView | null>(null);

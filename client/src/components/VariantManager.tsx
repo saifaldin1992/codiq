@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
+import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
 
 /**
  * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
@@ -34,21 +35,14 @@ const variantGuardMessages: Record<string, string> = {
   INVALID_INPUT: "تحقق من القيم المدخلة: الأسعار والكميات يجب أن تكون أرقامًا موجبة.",
 };
 
+/** The shared call, with the guard codes said the variant editor's way. */
 async function variantApi<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin", ...init });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error =
-      payload && typeof payload === "object" && "error" in payload
-        ? (payload as { error?: { code?: string; message?: string } }).error
-        : undefined;
-    throw new Error(
-      (error?.code ? variantGuardMessages[error.code] : undefined) ??
-        error?.message ??
-        "تعذر إتمام عملية المتغير."
-    );
+  try {
+    return await dashboardFetch<T>(url, init, "تعذر إتمام عملية المتغير.");
+  } catch (error) {
+    const guard = error instanceof DashboardApiError && variantGuardMessages[error.code];
+    throw guard ? new Error(guard) : error;
   }
-  return payload as T;
 }
 
 function VariantField({

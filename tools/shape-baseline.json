@@ -713,7 +713,7 @@
   },
   "client/src/components/AbandonedCartsPanel.tsx": {
    "longLines": 0,
-   "oversize": 132,
+   "oversize": 111,
    "longFunctions": 1
   },
   "client/src/components/AccountSecurityPanel.tsx": {
@@ -743,17 +743,17 @@
   },
   "client/src/components/CustomersDirectory.tsx": {
    "longLines": 0,
-   "oversize": 19,
+   "oversize": 16,
    "longFunctions": 2
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
    "longLines": 0,
-   "oversize": 386,
+   "oversize": 357,
    "longFunctions": 3
   },
   "client/src/components/DeliveryCenter.tsx": {
    "longLines": 0,
-   "oversize": 81,
+   "oversize": 71,
    "longFunctions": 1
   },
   "client/src/components/DeliveryRatesManager.tsx": {
@@ -828,7 +828,7 @@
   },
   "client/src/components/MerchantAnalytics.tsx": {
    "longLines": 2,
-   "oversize": 321,
+   "oversize": 314,
    "longFunctions": 2
   },
   "client/src/components/MerchantAvailabilityBanner.tsx": {
@@ -893,7 +893,7 @@
   },
   "client/src/components/NotificationCenter.tsx": {
    "longLines": 2,
-   "oversize": 230,
+   "oversize": 209,
    "longFunctions": 2
   },
   "client/src/components/OrderPrintSheet.tsx": {
@@ -1108,7 +1108,7 @@
   },
   "client/src/components/VariantManager.tsx": {
    "longLines": 0,
-   "oversize": 380,
+   "oversize": 374,
    "longFunctions": 4
   },
   "client/src/components/catalog/categories.tsx": {
@@ -1163,7 +1163,7 @@
   },
   "client/src/components/order-workspace/shared.tsx": {
    "longLines": 2,
-   "oversize": 23,
+   "oversize": 5,
    "longFunctions": 0
   },
   "client/src/components/order-workspace/whatsapp.tsx": {

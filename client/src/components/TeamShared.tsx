@@ -8,35 +8,13 @@
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as TeamApiError, dashboardApi } from "@/lib/dashboard-api";
+export { TeamApiError };
 
 export type PermissionOverride = { permissionCode: string; effect: "allow" | "deny" };
 
-export class TeamApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-export async function teamApi<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  if (response.status === 204) return undefined as T;
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new TeamApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
+export const teamApi = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
 
 /** The message for an error, with a screen's own wording for the codes it knows. */
 export function teamErrorText(error: unknown, known: Record<string, string>): string {

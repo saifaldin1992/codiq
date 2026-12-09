@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Summary = {
   period: { from: string; to: string };
@@ -102,16 +103,8 @@ const KIND_LABELS: Record<string, string> = {
   free_shipping: "شحن مجاني",
 };
 
-async function api<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin" });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-    (error as Error & { code?: string }).code = body?.error?.code;
-    throw error;
-  }
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init);
 
 function bucketLabel(iso: string, interval: Interval): string {
   const date = new Date(iso);

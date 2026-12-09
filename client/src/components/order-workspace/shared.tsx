@@ -3,6 +3,8 @@
  * OrderWorkspace.tsx re-exports what it always exported.
  */
 import { LoaderCircle } from "lucide-react";
+import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
+export { ApiError };
 
 export type OrderStatus =
   | "new"
@@ -225,16 +227,6 @@ export const prescriptionBadges: Record<PrescriptionStatus, { label: string; cla
     rejected: { label: "وصفة مرفوضة", className: "bg-codiq-danger-soft text-codiq-danger" },
   };
 
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
 export function basePath(scope: Scope) {
   return scope.kind === "merchant"
     ? `/api/merchant/stores/${encodeURIComponent(scope.storeSlug)}/orders`
@@ -267,19 +259,8 @@ export function formatDate(value: string) {
   return dateTime.format(new Date(value));
 }
 
-export async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin", ...init });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = body?.error;
-    throw new ApiError(
-      response.status,
-      error?.code ?? "REQUEST_FAILED",
-      error?.message ?? "تعذر إتمام طلب الأوامر."
-    );
-  }
-  return body as T;
-}
+export const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardFetch<T>(url, init, "تعذر إتمام طلب الأوامر.");
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const config = statuses[status];

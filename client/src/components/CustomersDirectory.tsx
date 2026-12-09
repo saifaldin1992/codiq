@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
 
@@ -32,12 +33,8 @@ type Segment = "" | "new" | "active" | "prospect";
 
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 
-async function api<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin" });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init);
 
 /**
  * MD-1: the unified search links here with `?q=…` so a customer hit actually

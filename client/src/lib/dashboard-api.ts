@@ -1,17 +1,47 @@
 /**
  * The dashboards' JSON call: same-origin cookies, a JSON body, and the server's Arabic message
- * as the error. Review batch 7 found this function copied into 53 screens; the screens move
- * onto it as they are touched (batch 13 finishes the rest).
+ * as the error. Review batch 7 found this function copied into 53 screens; D-52 (phase 21-أ)
+ * moved the last seventeen, each with its own error class, onto this one.
+ *
+ * The error is a DashboardApiError: the status, the server's code (REQUEST_FAILED when it sent
+ * none) and the rest of its error object as `details`, so a screen can tell «not allowed» from
+ * «not found». A screen may name its own fallback for a reply with no message.
  */
-export async function dashboardApi<T>(url: string, init?: RequestInit): Promise<T> {
+export class DashboardApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+    public readonly details: Record<string, unknown> = {}
+  ) {
+    super(message);
+    this.name = "DashboardApiError";
+  }
+}
+
+async function send<T>(url: string, init?: RequestInit, json = true, fallback?: string) {
+  const headers = json ? { "content-type": "application/json", ...(init?.headers ?? {}) } : null;
   const response = await fetch(url, {
     credentials: "same-origin",
     ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+    ...(headers ? { headers } : {}),
   });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = (payload?.error ?? {}) as Record<string, unknown>;
+    const { code, message, ...details } = error;
+    throw new DashboardApiError(
+      response.status,
+      typeof code === "string" ? code : "REQUEST_FAILED",
+      typeof message === "string" ? message : (fallback ?? `فشل الطلب (${response.status})`),
+      details
+    );
+  }
+  return payload as T;
+}
+
+export function dashboardApi<T>(url: string, init?: RequestInit, fallback?: string): Promise<T> {
+  return send<T>(url, init, true, fallback);
 }
 
 /** The server's Arabic message from an error body, or a plain fallback. */
@@ -24,9 +54,6 @@ export function apiErrorText(payload: unknown) {
 }
 
 /** Like `dashboardApi`, but `init` goes as given — a FormData upload sets its own type. */
-export async function dashboardFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin", ...init });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(apiErrorText(payload));
-  return payload as T;
+export function dashboardFetch<T>(url: string, init?: RequestInit, fallback?: string) {
+  return send<T>(url, init, false, fallback ?? "تعذر إتمام العملية.");
 }

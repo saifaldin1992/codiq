@@ -8,36 +8,14 @@ import { useCallback, useEffect, useState } from "react";
 import { governorateLabel } from "@/lib/governorates";
 import { CircleAlert, LoaderCircle, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 
 type Rate = { governorate: string; amountIqd: number; isEnabled: boolean; updatedAt: string };
 
 const numberFormat = new Intl.NumberFormat("ar-IQ");
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
 
 export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
   const [rates, setRates] = useState<Rate[] | null>(null);

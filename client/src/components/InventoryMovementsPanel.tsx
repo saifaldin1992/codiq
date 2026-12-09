@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { ArrowDownRight, ArrowUpRight, CircleAlert, History, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 
 type Movement = {
   id: string;
@@ -39,27 +40,8 @@ const REASON_TEXT: Record<string, string> = {
 const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const numberFormat = new Intl.NumberFormat("ar-IQ", { signDisplay: "always" });
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin" });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تحميل حركة المخزون."
-    );
-  return body as T;
-}
+const api = <T,>(url: string, init?: RequestInit) =>
+  dashboardFetch<T>(url, init, "تعذر تحميل حركة المخزون.");
 
 export function InventoryMovementsPanel({
   storeSlug,
