@@ -21,6 +21,7 @@ import { CartLoadFailed, useMarketCartFailed } from "../components/CartLoadFaile
 import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { askConfirm } from "@/components/ui/confirm-dialog";
 
 export function MarketCartPage() {
   const { status, shopper } = useShopper();
@@ -90,8 +91,9 @@ export function MarketCartPage() {
         </h1>
         <button
           type="button"
-          onClick={() => {
-            if (window.confirm("سيتم حذف جميع المنتجات من سلتك. لا يمكن التراجع."))
+          onClick={async () => {
+            const options = { confirmLabel: "إفراغ السلة", destructive: true };
+            if (await askConfirm("سيتم حذف جميع المنتجات من سلتك. لا يمكن التراجع.", options))
               void run("clear", "/api/market/cart", { method: "DELETE" });
           }}
           className="text-xs font-bold text-codiq-danger"

@@ -249,6 +249,9 @@ jobs:
       - name: "Guard — design tokens (ratchet: no new raw colour)"
         run: pnpm theme:guard
 
+      - name: "Guard — no window.confirm / alert / prompt in the client (21-هـ)"
+        run: pnpm dialogs:guard
+
       - name: "Guard — validation adoption (ratchet: no new hand-rolled input checks)"
         run: pnpm validation:guard
 

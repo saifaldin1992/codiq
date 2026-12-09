@@ -1,13 +1,13 @@
 /**
- * «عجلة الجوائز» — the owner's wheel: its settings, its prizes with weights and
- * stock (the only place they are shown), prizes to send, and a shopper's log
- * for support.
+ * «عجلة الجوائز» — the owner's wheel: settings, prizes with weights and stock
+ * (shown only here), prizes to send, and a shopper's log for support.
  */
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { askText } from "@/components/ui/confirm-dialog";
 
 type Prize = {
   id: string;
@@ -437,8 +437,8 @@ export function PlatformMarketWheelPanel() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => {
-                          const note = window.prompt("سبب الإلغاء (يراه المتسوّق)");
+                        onClick={async () => {
+                          const note = await askText("سبب الإلغاء (يراه المتسوّق)");
                           if (note)
                             void run(
                               () =>

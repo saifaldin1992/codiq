@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, CircleAlert, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { askConfirm } from "@/components/ui/confirm-dialog";
 
 type Item = { id: string; name: string; isActive: boolean };
 type Collection = { id: string; title: string; isActive: boolean; products: Item[] };
@@ -132,7 +133,10 @@ function CollectionHeader(props: {
       <Button
         variant="ghost"
         className="text-codiq-danger"
-        onClick={() => window.confirm(`حذف «${collection.title}»؟ تبقى منتجاتها.`) && remove()}
+        onClick={async () => {
+          const question = `حذف «${collection.title}»؟ تبقى منتجاتها.`;
+          if (await askConfirm(question, { confirmLabel: "حذف", destructive: true })) remove();
+        }}
       >
         حذف
       </Button>

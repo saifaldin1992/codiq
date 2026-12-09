@@ -4,6 +4,7 @@
  */
 import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmHost } from "@/components/ui/confirm-dialog";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -283,6 +284,7 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <Toaster />
+        <ConfirmHost />
         <Router />
       </ThemeProvider>
     </ErrorBoundary>

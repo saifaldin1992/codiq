@@ -116,6 +116,20 @@ try {
   await manager.getByTestId("staff-nav-products").first().waitFor({ state: "attached" });
   summary.managerSwitches = true;
 
+  // 21-هـ: removing asks in the app's own dialog — «إلغاء» keeps him, «إزالة» removes him.
+  const members = owner.getByTestId("merchant-team-member");
+  const accountantRow = members.filter({ hasText: "حسن المحاسب" });
+  await accountantRow.getByRole("button", { name: "إزالة" }).click();
+  assert.match(await owner.getByTestId("confirm-dialog").innerText(), /حسن المحاسب/);
+  await owner.getByTestId("confirm-cancel").click();
+  await owner.getByTestId("confirm-dialog").waitFor({ state: "detached" });
+  assert.equal(await members.count(), 2, "cancelling keeps the member");
+  await accountantRow.getByRole("button", { name: "إزالة" }).click();
+  await owner.getByTestId("confirm-accept").click();
+  await accountantRow.waitFor({ state: "detached" });
+  assert.equal(await members.count(), 1, "confirming removes him");
+  summary.removeAsksFirst = true;
+
   assert.deepEqual(errors, [], "no script errors on any phone");
   console.log(JSON.stringify({ suite: "merchant-team-browser", ok: true, summary }, null, 2));
 } finally {

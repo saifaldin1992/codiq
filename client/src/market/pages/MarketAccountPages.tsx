@@ -1,7 +1,6 @@
 /**
- * حسابي — the account menu (signing in is MarketSignInPages.tsx), «بياناتي» and
- * the delivery addresses. Everything else a shopper keeps (orders, tickets,
- * coupons, favourites) joins this menu in the phases that build it.
+ * حسابي — the account menu (signing in is MarketSignInPages.tsx), «بياناتي» and the
+ * delivery addresses; orders, tickets, coupons and favourites join it in their phases.
  */
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { PartnerLinkCard } from "./MarketPartnerPages";
@@ -42,6 +41,7 @@ import {
 import { loadMarketGeography, marketGet, type MarketGeography } from "../market-api";
 import { writeMarketLocation } from "../market-location";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
+import { askDelete } from "@/components/ui/confirm-dialog";
 
 const field =
   "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
@@ -565,8 +565,8 @@ export function MarketAddressesPage() {
                 <button
                   type="button"
                   aria-label="حذف"
-                  onClick={() => {
-                    if (window.confirm(`حذف «${address.label}»؟ لا يمكن التراجع.`))
+                  onClick={async () => {
+                    if (await askDelete(`حذف «${address.label}»؟ لا يمكن التراجع.`))
                       void act(
                         accountCall(`/api/market/me/addresses/${address.id}`, { method: "DELETE" })
                       );

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { askDelete } from "@/components/ui/confirm-dialog";
 
 /**
- * Phase 20A-2: merchant-facing variant editor. Every product owns at least an
- * implicit default variant (backend guarantees it); this panel lists variants,
- * creates/edits them, adjusts variant-level inventory through the dedicated
- * inventory route, and surfaces the server guards (protected default variant,
- * order/cart references, duplicate SKU) with Arabic messages.
+ * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
+ * default variant (the backend guarantees it); this panel lists, creates and edits
+ * variants, adjusts their stock through the inventory route, and states the server's
+ * guards (protected default, order/cart references, duplicate SKU) in Arabic.
  */
 export type ProductVariantRecord = {
   id: string;
@@ -460,7 +460,7 @@ export function VariantManager({
   }
 
   async function removeVariant(variant: ProductVariantRecord) {
-    if (!window.confirm("هل تريد إزالة هذا المتغير؟")) return;
+    if (!(await askDelete("هل تريد إزالة هذا المتغير؟", "إزالة"))) return;
     await run(
       () => variantApi(`${variantsUrl}/${variant.id}`, { method: "DELETE" }),
       "تمت إزالة المتغير."

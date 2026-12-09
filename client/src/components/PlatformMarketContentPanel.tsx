@@ -1,7 +1,6 @@
 /**
- * «محتوى السوق» — the owner edits the market's front page and its editorial
- * content: the order of the home blocks, scheduled banners (with their views
- * and taps), curated collections and discount events, malls, and the market
+ * «محتوى السوق» — the market's front page and editorial content: home block order,
+ * scheduled banners (views and taps), collections and discount events, malls, the
  * category tree. Everything saves through /api/platform/market/* (brand.manage).
  */
 import { useCallback, useEffect, useState } from "react";
@@ -17,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { askDelete } from "@/components/ui/confirm-dialog";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time"; // ت-١: Baghdad hours
 
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
@@ -454,7 +454,7 @@ function BannersTab({ report }: { report: Report }) {
     }
   };
   const remove = async (id: string) => {
-    if (!window.confirm("حذف البنر نهائياً؟")) return;
+    if (!(await askDelete("حذف البنر نهائياً؟"))) return;
     try {
       await call(`/api/platform/market/banners/${id}`, { method: "DELETE" });
       report.ok("حُذف البنر.");
@@ -928,8 +928,8 @@ function CollectionsTab({ report }: { report: Report }) {
               <button
                 type="button"
                 aria-label="حذف"
-                onClick={() => {
-                  if (window.confirm("حذف المجموعة؟"))
+                onClick={async () => {
+                  if (await askDelete("حذف المجموعة؟"))
                     void call(`/api/platform/market/collections/${row.id}`, { method: "DELETE" })
                       .then(() => {
                         report.ok("حُذفت.");
@@ -1147,8 +1147,8 @@ function MallsTab({ report }: { report: Report }) {
               <button
                 type="button"
                 aria-label="حذف"
-                onClick={() => {
-                  if (window.confirm("حذف المول؟"))
+                onClick={async () => {
+                  if (await askDelete("حذف المول؟"))
                     void call(`/api/platform/market/malls/${row.id}`, { method: "DELETE" })
                       .then(() => {
                         report.ok("حُذف.");

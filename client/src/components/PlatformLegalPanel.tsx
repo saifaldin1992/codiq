@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument, type LegalKind } from "@/lib/legal-pages";
+import { askConfirm } from "@/components/ui/confirm-dialog";
 
 type Version = {
   id: string;
@@ -82,8 +83,9 @@ export function PlatformLegalPanel() {
       </header>
       <LegalTabs
         kind={kind}
-        onPick={(next) => {
-          if (dirty.current && !window.confirm(LEAVE_UNSAVED)) return;
+        onPick={async (next) => {
+          if (dirty.current && !(await askConfirm(LEAVE_UNSAVED, { confirmLabel: "انتقال" })))
+            return;
           dirty.current = false;
           setKind(next);
         }}
@@ -128,7 +130,8 @@ function usePublish(kind: LegalKind, onPublished: () => Promise<void>) {
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [published, setPublished] = useState<LegalDocument | null>(null);
   async function publish(title: string, body: string) {
-    if (!window.confirm(`نشر نسخة جديدة من «${title}»؟ ستظهر للجميع فوراً.`)) return;
+    const question = `نشر نسخة جديدة من «${title}»؟ ستظهر للجميع فوراً.`;
+    if (!(await askConfirm(question, { confirmLabel: "نشر" }))) return;
     setBusy(true);
     setNotice(null);
     try {

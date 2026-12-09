@@ -42,6 +42,10 @@ import {
 } from "./shared";
 import { CategoryManager } from "./categories";
 import { CsvTransferPanel } from "./csv";
+import { askConfirm } from "@/components/ui/confirm-dialog";
+
+const COPY_DETAIL =
+  "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
 
 export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string; mode: Mode }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -310,12 +314,8 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   // variants with fresh `-COPY…` SKUs. The copy starts at ZERO stock and WITHOUT
   // images — both stated up-front so the merchant is never surprised.
   async function duplicate(product: Product) {
-    if (
-      !base ||
-      !window.confirm(
-        `سيتم إنشاء نسخة من «${product.name}» بكل متغيراتها.\nالنسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.`
-      )
-    )
+    const question = `سيتم إنشاء نسخة من «${product.name}» بكل متغيراتها.`;
+    if (!base || !(await askConfirm(question, { detail: COPY_DETAIL, confirmLabel: "نسخ" })))
       return;
     setBusy(true);
     try {

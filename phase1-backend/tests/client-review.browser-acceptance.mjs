@@ -91,6 +91,7 @@ try {
   await body.waitFor();
   await body.fill(`نص منشور من المحرّر ${runId} بطول كافٍ للنشر.\n\n`);
   await owner.getByTestId("legal-publish").click();
+  await owner.getByTestId("confirm-accept").click(); // 21-هـ: the app's dialog, not window.confirm
   await owner.getByText(/نُشرت النسخة/).waitFor();
   assert.ok(
     await owner.getByTestId("legal-publish").isDisabled(),
@@ -102,20 +103,18 @@ try {
   );
   await body.fill(`نسخة ثانية ${runId} بطول كافٍ للنشر.`);
   await owner.getByTestId("legal-publish").click();
+  await owner.getByTestId("confirm-accept").click(); // 21-هـ: the app's dialog, not window.confirm
   await owner.getByText(/نُشرت النسخة/).waitFor();
   await owner.waitForTimeout(300);
   assert.ok(await owner.getByTestId("legal-publish").isDisabled(), "no second identical version");
   await owner.unroute("**/api/platform/legal");
   await body.fill(`مسودة لم تُنشر ${runId}`);
   owner.removeAllListeners("dialog");
-  let asked = null;
-  owner.once("dialog", (dialog) => {
-    asked = dialog.message();
-    void dialog.dismiss();
-  });
   await owner.getByTestId("legal-tab-privacy").click();
-  await owner.waitForTimeout(300);
-  assert.match(asked ?? "", /لم تُنشر/, "switching tabs with unsaved edits asks first");
+  const asked = await owner.getByTestId("confirm-dialog").innerText();
+  assert.match(asked, /لم تُنشر/, "switching tabs with unsaved edits asks first");
+  await owner.getByTestId("confirm-cancel").click();
+  await owner.getByTestId("confirm-dialog").waitFor({ state: "detached" });
   assert.equal(await body.inputValue(), `مسودة لم تُنشر ${runId}`, "the draft is still there");
   const leaving = new Promise((resolve) => owner.once("dialog", (d) => resolve(d.type())));
   await owner.close({ runBeforeUnload: true });

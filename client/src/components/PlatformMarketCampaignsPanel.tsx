@@ -1,7 +1,6 @@
 /**
- * «الحملات» — the owner's campaigns: their page and dates, the day schedule,
- * the hours of «عرض الساعة», and the stores' deals to approve or reject.
- * An hour that has started is fixed: its deals cannot be re-decided.
+ * «الحملات» — campaigns (page, dates, day schedule, «عرض الساعة» hours) and the
+ * stores' deals to approve or reject. A started hour is fixed: no re-deciding.
  */
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
@@ -9,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { askText } from "@/components/ui/confirm-dialog";
 
 type CampaignRow = {
   id: string;
@@ -381,8 +381,8 @@ function CampaignEditor({
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => {
-                      const note = window.prompt("سبب الرفض (يراه المتجر)");
+                    onClick={async () => {
+                      const note = await askText("سبب الرفض (يراه المتجر)");
                       if (note)
                         void run(
                           () =>

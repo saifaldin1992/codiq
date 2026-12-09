@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { InvitationLine, InviteExisting, invite } from "./MerchantTeamInvitation";
+import { askDelete } from "@/components/ui/confirm-dialog";
 
 export type Member = {
   id: string;
@@ -230,8 +231,8 @@ function MemberRow({ member, onChanged }: { member: Member; onChanged: (error?: 
         variant="ghost"
         size="sm"
         className="text-codiq-danger"
-        onClick={() => {
-          if (window.confirm(`إزالة ${member.displayName} من فريقك؟ تنتهي جلساته فوراً.`))
+        onClick={async () => {
+          if (await askDelete(`إزالة ${member.displayName} من فريقك؟ تنتهي جلساته فوراً.`, "إزالة"))
             void act(`/${member.id}`, { method: "DELETE" });
         }}
       >

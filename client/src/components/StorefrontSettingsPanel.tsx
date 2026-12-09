@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
 import type { HomeSection } from "@/lib/storefront-api";
+import { askConfirm } from "@/components/ui/confirm-dialog";
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
 type CustomPage = { slug: string; title: string; body: string };
 type Settings = {
@@ -581,12 +582,10 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
                       onToggle={() =>
                         void run(() => patch(banner.id, { isActive: !banner.isActive }))
                       }
-                      onDelete={() => {
-                        if (
-                          window.confirm(
-                            "حذف هذه الصورة نهائياً؟ الإخفاء يبقيها لتعود لاحقاً بلا رفع."
-                          )
-                        )
+                      onDelete={async () => {
+                        const detail = "الإخفاء يبقيها لتعود لاحقاً بلا رفع.";
+                        const options = { detail, confirmLabel: "حذف", destructive: true };
+                        if (await askConfirm("حذف هذه الصورة نهائياً؟", options))
                           void run(() => remove(banner.id));
                       }}
                       onSave={(body) => void run(() => patch(banner.id, body))}
