@@ -148,10 +148,10 @@ export function MarketCheckoutPage() {
     (payment !== "market_instalments" || (plan && planCode.length === 6));
   return (
     <div className="space-y-4" data-testid="market-checkout">
-      <Link href="/cart" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/cart" className="text-xs font-bold text-codiq-accent">
         ← السلة
       </Link>
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">
+      <h1 className="text-xl font-black text-codiq-text">
         إتمام الطلب {shown ? `من ${shown.store.name}` : ""}
       </h1>
       <EmailConfirmBanner />
@@ -169,7 +169,7 @@ export function MarketCheckoutPage() {
               type="button"
               aria-pressed={fulfilment === value}
               onClick={() => setFulfilment(value)}
-              className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-bold ${fulfilment === value ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)] text-[var(--codiq-text)]"}`}
+              className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-bold ${fulfilment === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border bg-codiq-surface text-codiq-text"}`}
               data-testid={`market-checkout-${value}`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -182,7 +182,7 @@ export function MarketCheckoutPage() {
           href={`https://www.openstreetmap.org/?mlat=${shown.store.location.latitude}&mlon=${shown.store.location.longitude}#map=17/${shown.store.location.latitude}/${shown.store.location.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface)] p-3 text-xs font-semibold text-[var(--codiq-accent)] shadow-sm"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-surface p-3 text-xs font-semibold text-codiq-accent shadow-sm"
         >
           <MapPin className="h-4 w-4" /> موقع المتجر
           {shown.store.location.addressLine ? `: ${shown.store.location.addressLine}` : ""} —
@@ -191,27 +191,27 @@ export function MarketCheckoutPage() {
       ) : null}
 
       <section
-        className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-checkout-addresses"
       >
         <div className="flex items-center justify-between">
-          <p className="text-sm font-black text-[var(--codiq-text)]">
+          <p className="text-sm font-black text-codiq-text">
             {fulfilment === "pickup" ? "بيانات التواصل" : "عنوان التوصيل"}
           </p>
           <Link
             href="/account/addresses/new"
-            className="text-xs font-bold text-[var(--codiq-accent)]"
+            className="text-xs font-bold text-codiq-accent"
           >
             إضافة عنوان
           </Link>
         </div>
         {addresses?.length === 0 ? (
-          <p className="text-xs text-[var(--codiq-text-muted)]">أضف عنواناً لإتمام الطلب.</p>
+          <p className="text-xs text-codiq-text-muted">أضف عنواناً لإتمام الطلب.</p>
         ) : null}
         {addresses?.map((address) => (
           <label
             key={address.id}
-            className={`flex cursor-pointer items-start gap-2 rounded-2xl border p-3 ${addressId === address.id ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)]" : "border-[var(--codiq-border)]"}`}
+            className={`flex cursor-pointer items-start gap-2 rounded-2xl border p-3 ${addressId === address.id ? "border-codiq-accent bg-codiq-accent-soft" : "border-codiq-border"}`}
           >
             <input
               type="radio"
@@ -220,8 +220,8 @@ export function MarketCheckoutPage() {
               onChange={() => setAddressId(address.id)}
               className="mt-1"
             />
-            <span className="text-xs leading-5 text-[var(--codiq-text-secondary)]">
-              <span className="font-bold text-[var(--codiq-text)]">{address.label}</span> —{" "}
+            <span className="text-xs leading-5 text-codiq-text-secondary">
+              <span className="font-bold text-codiq-text">{address.label}</span> —{" "}
               {address.recipientName} · <span dir="ltr">{displayPhone(address.phone)}</span>
               <br />
               {address.governorate.name} · {address.district.name} — {address.addressLine}
@@ -230,21 +230,21 @@ export function MarketCheckoutPage() {
         ))}
       </section>
 
-      <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-        <p className="text-sm font-black text-[var(--codiq-text)]">
+      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+        <p className="text-sm font-black text-codiq-text">
           منتجات الطلب {shown ? `(${shown.lines.length.toLocaleString("ar-IQ")})` : ""}
         </p>
         <ul className="space-y-2">
           {shown?.lines.map((line) => (
             <li key={line.id} className="flex items-center gap-2 text-xs">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--codiq-surface-sunken)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-codiq-surface-sunken">
                 {line.product.imageUrl ? (
                   <img src={line.product.imageUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <Package className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+                  <Package className="h-4 w-4 text-codiq-text-muted" />
                 )}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[var(--codiq-text)]">
+              <span className="min-w-0 flex-1 truncate text-codiq-text">
                 {line.product.name}
                 {line.variant.name ? ` · ${line.variant.name}` : ""}
                 {line.addons.length
@@ -252,24 +252,24 @@ export function MarketCheckoutPage() {
                   : ""}{" "}
                 × {line.quantity.toLocaleString("ar-IQ")}
               </span>
-              <span className="font-bold text-[var(--codiq-text)]">{iqd(line.lineTotalIqd)}</span>
+              <span className="font-bold text-codiq-text">{iqd(line.lineTotalIqd)}</span>
             </li>
           ))}
         </ul>
       </section>
 
       <section
-        className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-checkout-payment"
       >
-        <p className="text-sm font-black text-[var(--codiq-text)]">طريقة الدفع</p>
+        <p className="text-sm font-black text-codiq-text">طريقة الدفع</p>
         {(shown?.paymentMethods.length
           ? shown.paymentMethods
           : [{ code: "cod", displayName: "الدفع عند الاستلام", kind: "cash" }]
         ).map((method) => (
           <label
             key={method.code}
-            className="flex items-center gap-2 text-sm text-[var(--codiq-text)]"
+            className="flex items-center gap-2 text-sm text-codiq-text"
           >
             <input
               type="radio"
@@ -281,7 +281,7 @@ export function MarketCheckoutPage() {
           </label>
         ))}
         {summary?.online.card ? (
-          <label className="flex items-center gap-2 text-sm text-[var(--codiq-text)]">
+          <label className="flex items-center gap-2 text-sm text-codiq-text">
             <input
               type="radio"
               name="payment"
@@ -290,13 +290,13 @@ export function MarketCheckoutPage() {
               data-testid="market-checkout-pay-card"
             />{" "}
             بطاقة إلكترونيّة{" "}
-            <span className="text-[11px] text-[var(--codiq-text-muted)]">
+            <span className="text-[11px] text-codiq-text-muted">
               ({summary.online.card.name})
             </span>
           </label>
         ) : null}
         {summary?.online.instalments ? (
-          <label className="flex items-center gap-2 text-sm text-[var(--codiq-text)]">
+          <label className="flex items-center gap-2 text-sm text-codiq-text">
             <input
               type="radio"
               name="payment"
@@ -308,7 +308,7 @@ export function MarketCheckoutPage() {
           </label>
         ) : null}
         {partner?.linked ? (
-          <label className="flex items-center gap-2 text-sm text-[var(--codiq-text)]">
+          <label className="flex items-center gap-2 text-sm text-codiq-text">
             <input
               type="radio"
               name="payment"
@@ -345,21 +345,21 @@ export function MarketCheckoutPage() {
         ) : null}
       </section>
 
-      <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-        <p className="text-sm font-black text-[var(--codiq-text)]">كوبون الخصم</p>
+      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+        <p className="text-sm font-black text-codiq-text">كوبون الخصم</p>
         <div className="flex gap-2">
           <input
             value={couponDraft}
             onChange={(event) => setCouponDraft(event.target.value)}
             placeholder="أدخل رمز الكوبون"
             dir="ltr"
-            className="w-full rounded-2xl border border-[var(--codiq-border)] px-3 py-2 text-sm"
+            className="w-full rounded-2xl border border-codiq-border px-3 py-2 text-sm"
             data-testid="market-checkout-coupon"
           />
           <button
             type="button"
             onClick={() => setCoupon(couponDraft.trim())}
-            className="shrink-0 rounded-full border border-[var(--codiq-accent)] px-4 text-xs font-bold text-[var(--codiq-accent)]"
+            className="shrink-0 rounded-full border border-codiq-accent px-4 text-xs font-bold text-codiq-accent"
             data-testid="market-checkout-coupon-apply"
           >
             تطبيق
@@ -367,7 +367,7 @@ export function MarketCheckoutPage() {
         </div>
         {summary?.coupon && "error" in summary.coupon ? (
           <p
-            className="text-xs text-[var(--codiq-danger)]"
+            className="text-xs text-codiq-danger"
             data-testid="market-checkout-coupon-error"
           >
             {summary.coupon.error}
@@ -375,7 +375,7 @@ export function MarketCheckoutPage() {
         ) : null}
         {summary?.coupon && "code" in summary.coupon ? (
           <p
-            className="text-xs font-semibold text-[var(--codiq-success)]"
+            className="text-xs font-semibold text-codiq-success"
             data-testid="market-checkout-coupon-ok"
           >
             طُبّق {summary.coupon.code}
@@ -388,7 +388,7 @@ export function MarketCheckoutPage() {
                 setCoupon("");
                 setCouponDraft("");
               }}
-              className="mr-2 text-[var(--codiq-danger)]"
+              className="mr-2 text-codiq-danger"
             >
               إزالة
             </button>
@@ -400,19 +400,19 @@ export function MarketCheckoutPage() {
           maxLength={470}
           rows={2}
           placeholder="ملاحظات للمتجر (اختياريّ)"
-          className="w-full rounded-2xl border border-[var(--codiq-border)] px-3 py-2 text-sm"
+          className="w-full rounded-2xl border border-codiq-border px-3 py-2 text-sm"
         />
       </section>
       {summary?.platformCoupons.length ? (
         <section
-          className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+          className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
           data-testid="market-checkout-platform-coupons"
         >
-          <p className="text-sm font-black text-[var(--codiq-text)]">كوبونات السوق</p>
+          <p className="text-sm font-black text-codiq-text">كوبونات السوق</p>
           {summary.platformCoupons.map((entry) => (
             <label
               key={entry.walletId}
-              className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-xs ${platformCoupon === entry.walletId ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)]" : "border-[var(--codiq-border)]"} ${entry.usable ? "" : "opacity-60"}`}
+              className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-xs ${platformCoupon === entry.walletId ? "border-codiq-accent bg-codiq-accent-soft" : "border-codiq-border"} ${entry.usable ? "" : "opacity-60"}`}
             >
               <span className="flex items-center gap-2">
                 <input
@@ -424,16 +424,16 @@ export function MarketCheckoutPage() {
                   data-testid={`market-checkout-platform-${entry.code}`}
                 />
                 <span>
-                  <span className="block font-bold text-[var(--codiq-text)]">{entry.title}</span>
+                  <span className="block font-bold text-codiq-text">{entry.title}</span>
                   {entry.reason ? (
-                    <span className="text-[11px] text-[var(--codiq-text-muted)]">
+                    <span className="text-[11px] text-codiq-text-muted">
                       {entry.reason}
                     </span>
                   ) : null}
                 </span>
               </span>
               {entry.usable ? (
-                <span className="font-black text-[var(--codiq-success)]">
+                <span className="font-black text-codiq-success">
                   − {iqd(entry.discountIqd)}
                 </span>
               ) : null}
@@ -443,7 +443,7 @@ export function MarketCheckoutPage() {
             <button
               type="button"
               onClick={() => setPlatformCoupon("")}
-              className="text-xs font-bold text-[var(--codiq-danger)]"
+              className="text-xs font-bold text-codiq-danger"
             >
               بدون كوبون السوق
             </button>
@@ -453,7 +453,7 @@ export function MarketCheckoutPage() {
 
       {summary ? (
         <section
-          className="space-y-1.5 rounded-[24px] bg-[var(--codiq-surface)] p-4 text-sm shadow-sm"
+          className="space-y-1.5 rounded-[24px] bg-codiq-surface p-4 text-sm shadow-sm"
           data-testid="market-checkout-totals"
         >
           <Row label="المجموع الفرعيّ" value={iqd(summary.subtotalIqd)} />
@@ -469,39 +469,39 @@ export function MarketCheckoutPage() {
           />
           {!summary.delivery.available && summary.delivery.reason ? (
             <p
-              className="text-xs text-[var(--codiq-danger)]"
+              className="text-xs text-codiq-danger"
               data-testid="market-checkout-delivery-problem"
             >
               {summary.delivery.reason}
             </p>
           ) : null}
-          <div className="flex justify-between border-t border-[var(--codiq-border)] pt-2 text-base font-black text-[var(--codiq-text)]">
+          <div className="flex justify-between border-t border-codiq-border pt-2 text-base font-black text-codiq-text">
             <span>الإجماليّ</span>
             <span data-testid="market-checkout-total">{iqd(summary.totalIqd)}</span>
           </div>
           {payment === "cod" ? (
-            <p className="text-[11px] text-[var(--codiq-text-muted)]">تدفع نقداً عند الاستلام.</p>
+            <p className="text-[11px] text-codiq-text-muted">تدفع نقداً عند الاستلام.</p>
           ) : null}
           {payment === "market_card" ? (
-            <p className="text-[11px] text-[var(--codiq-text-muted)]">
+            <p className="text-[11px] text-codiq-text-muted">
               تدفع المبلغ كاملاً على صفحة بوابة الدفع بعد التأكيد.
             </p>
           ) : null}
           {payment === "market_instalments" ? (
-            <p className="text-[11px] text-[var(--codiq-text-muted)]">
+            <p className="text-[11px] text-codiq-text-muted">
               ثمن المنتجات بالأقساط، ورسوم التوصيل {iqd(fee)} نقداً عند الاستلام.
             </p>
           ) : null}
         </section>
       ) : (
-        <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-center text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       )}
 
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
           data-testid="market-checkout-error"
         >
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
@@ -511,7 +511,7 @@ export function MarketCheckoutPage() {
         type="button"
         onClick={() => void place()}
         disabled={!canPlace}
-        className="w-full rounded-full bg-[var(--codiq-accent)] py-3.5 text-sm font-black text-[var(--codiq-surface)] disabled:opacity-50"
+        className="w-full rounded-full bg-codiq-accent py-3.5 text-sm font-black text-codiq-surface disabled:opacity-50"
         data-testid="market-checkout-place"
       >
         {placing ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} تأكيد الطلب{" "}
@@ -523,9 +523,9 @@ export function MarketCheckoutPage() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between text-[var(--codiq-text-secondary)]">
+    <div className="flex justify-between text-codiq-text-secondary">
       <span>{label}</span>
-      <span className="font-bold text-[var(--codiq-text)]">{value}</span>
+      <span className="font-bold text-codiq-text">{value}</span>
     </div>
   );
 }

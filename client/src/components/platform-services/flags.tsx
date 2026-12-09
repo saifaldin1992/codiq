@@ -76,7 +76,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
 
   return (
     <div className="space-y-5" data-testid="flags-tab">
-      <div className="grid gap-3 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-[1fr_2fr_auto]">
+      <div className="grid gap-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4 sm:grid-cols-[1fr_2fr_auto]">
         <label className="block">
           <span className={label}>رمز العلم (رمز القدرة عادةً)</span>
           <input
@@ -99,7 +99,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         <Button
           type="button"
           size="sm"
-          className="self-end rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+          className="self-end rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           disabled={!code.trim()}
           onClick={() => void createFlag()}
           data-testid="flag-create"
@@ -108,7 +108,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
           أنشئ
         </Button>
       </div>
-      <div className="grid gap-3 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-5">
+      <div className="grid gap-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4 sm:grid-cols-5">
         <label className="block">
           <span className={label}>العلم</span>
           <select
@@ -173,7 +173,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
             />
           </label>
         )}
-        <label className="flex items-end gap-2 pb-2 text-sm font-bold text-[var(--codiq-text-secondary)]">
+        <label className="flex items-end gap-2 pb-2 text-sm font-bold text-codiq-text-secondary">
           <input
             type="checkbox"
             checked={rule.enabled}
@@ -185,7 +185,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         <Button
           type="button"
           size="sm"
-          className="self-end rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+          className="self-end rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           disabled={!rule.flag}
           onClick={() => void addRule()}
           data-testid="rule-add"
@@ -195,9 +195,9 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         </Button>
       </div>
       {!flags ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : flags.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           لا أعلام بعد — كلّ قدرةٍ متاحة تُطرح للجميع مباشرةً.
         </p>
       ) : (
@@ -205,10 +205,10 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
           {flags.map((flag) => (
             <li
               key={flag.code}
-              className="rounded-[20px] border border-[var(--codiq-border)] p-4"
+              className="rounded-[20px] border border-codiq-border p-4"
               data-testid={`flag-${flag.code}`}
             >
-              <p className="text-sm font-bold text-[var(--codiq-text)]" dir="ltr">
+              <p className="text-sm font-bold text-codiq-text" dir="ltr">
                 {flag.code}{" "}
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] ${flag.enabledDefault ? stateTone("available") : stateTone("coming_soon")}`}
@@ -217,9 +217,9 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                 </span>
               </p>
               {flag.description ? (
-                <p className="text-xs text-[var(--codiq-text-muted)]">{flag.description}</p>
+                <p className="text-xs text-codiq-text-muted">{flag.description}</p>
               ) : null}
-              <ul className="mt-2 space-y-1 text-xs text-[var(--codiq-text-secondary)]">
+              <ul className="mt-2 space-y-1 text-xs text-codiq-text-secondary">
                 {flag.rules.map((r) => (
                   <li key={r.id} className="flex items-center justify-between gap-2">
                     <span>
@@ -236,7 +236,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                     </span>
                     <button
                       type="button"
-                      className="text-[var(--codiq-danger)] underline"
+                      className="text-codiq-danger underline"
                       onClick={() => void removeRule(flag.code, r.id)}
                     >
                       حذف

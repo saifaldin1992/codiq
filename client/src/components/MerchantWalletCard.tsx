@@ -62,13 +62,13 @@ export function MerchantWalletCard() {
 
   if (failure)
     return (
-      <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
         <CircleAlert className="h-4 w-4" /> {failure}
       </p>
     );
   if (!wallet)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ تحميل محفظتك…
       </p>
     );
@@ -80,7 +80,7 @@ export function MerchantWalletCard() {
   const owed = pending.netPayoutIqd;
 
   return (
-    <section className="rounded-3xl bg-gradient-to-l from-[var(--codiq-accent-strong)] to-[var(--codiq-accent)] px-5 py-5 text-white shadow-sm sm:px-6 sm:py-6">
+    <section className="rounded-3xl bg-gradient-to-l from-codiq-accent-strong to-codiq-accent px-5 py-5 text-white shadow-sm sm:px-6 sm:py-6">
       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-white/80">
         <Wallet className="h-4 w-4" /> محفظتي
       </p>

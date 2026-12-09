@@ -43,20 +43,20 @@ export function MarketStoreReviewsPage() {
     <div className="space-y-4" data-testid="market-store-reviews-page">
       <Link
         href={`/s/${encodeURIComponent(slug)}`}
-        className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]"
+        className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
       >
         <ChevronLeft className="h-4 w-4 rotate-180" /> رجوع للمتجر
       </Link>
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">تقييمات المتجر</h1>
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      <h1 className="text-xl font-black text-codiq-text">تقييمات المتجر</h1>
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
       {!reviews && !failure ? (
-        <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-center text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {reviews?.length === 0 ? <MarketEmptyState icon={Star} title="لا توجد تقييمات بعد" /> : null}
       {reviews?.length ? (
-        <ul className="space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+        <ul className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
           {reviews.map((review) => (
             <ReviewItem key={review.id} review={review} />
           ))}
@@ -67,7 +67,7 @@ export function MarketStoreReviewsPage() {
           type="button"
           disabled={busy}
           onClick={() => void more()}
-          className="w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
+          className="w-full rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-accent"
         >
           {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} عرض المزيد
         </button>

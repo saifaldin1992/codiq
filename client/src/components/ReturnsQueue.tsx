@@ -38,16 +38,16 @@ const daysLeft = (iso: string) => Math.floor((new Date(iso).getTime() - Date.now
 const STATUS_LABEL: Record<string, { label: string; tint: string }> = {
   requested: {
     label: "بانتظار ردّك",
-    tint: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
+    tint: "bg-codiq-warning-soft text-codiq-warning",
   },
   approved: {
     label: "موافَق عليه",
-    tint: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    tint: "bg-codiq-success-soft text-codiq-success",
   },
-  rejected: { label: "مرفوض", tint: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" },
+  rejected: { label: "مرفوض", tint: "bg-codiq-danger-soft text-codiq-danger" },
   withdrawn: {
     label: "سحبه الزبون",
-    tint: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+    tint: "bg-codiq-neutral-soft text-codiq-text-secondary",
   },
 };
 
@@ -117,38 +117,38 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[1030px] space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <RotateCcw className="h-4 w-4" /> طلبات الإرجاع
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
 
       {/* Said before he presses, not after he is surprised. */}
-      <p className="rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-[13px] leading-6 text-[var(--codiq-text)]">
+      <p className="rounded-2xl bg-codiq-accent-soft px-4 py-3 text-[13px] leading-6 text-codiq-text">
         الموافقة هنا <b className="font-bold">تُرجع الطلب فعلياً</b>: تنقله إلى «مرتجع» وتعكس البيع
         في سجلك المالي — تماماً كما لو فعلتها من شاشة الطلبات. والرفض يحتاج سبباً{" "}
         <b className="font-bold">يقرؤه الزبون</b>. كلا القرارين يُسجَّل في سجل نشاط متجرك.
       </p>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {!requests && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {requests && requests.length === 0 ? (
-        <p className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)] shadow-sm">
+        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
           لا طلبات إرجاع.
         </p>
       ) : null}
@@ -157,21 +157,21 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
         {(requests ?? []).map((item) => {
           const status = STATUS_LABEL[item.status] ?? {
             label: item.status,
-            tint: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+            tint: "bg-codiq-neutral-soft text-codiq-text-secondary",
           };
           const left = daysLeft(item.reversalDeadline);
           const open = item.status === "requested";
           return (
             <li
               key={item.id}
-              className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+              className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-[var(--codiq-text)]">
+                  <span className="text-sm font-bold text-codiq-text">
                     الطلب <span dir="ltr">{item.order.orderNumber}</span>
                   </span>
-                  <span className="text-[11px] text-[var(--codiq-text-muted)]">
+                  <span className="text-[11px] text-codiq-text-muted">
                     {money.format(item.order.totalIqd)} د.ع · {item.customer.fullName}
                   </span>
                   <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.tint}`}>
@@ -184,7 +184,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       size="sm"
                       disabled={busyId === item.id}
                       onClick={() => void decide(item, true)}
-                      className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                      className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                     >
                       وافق وأرجِع
                     </Button>
@@ -196,7 +196,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                         setRejectFor(item.id);
                         setNote("");
                       }}
-                      className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                      className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                     >
                       ارفض
                     </Button>
@@ -204,20 +204,20 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                 ) : null}
               </div>
 
-              <p className="mt-1.5 text-[13px] leading-6 text-[var(--codiq-text-secondary)]">
+              <p className="mt-1.5 text-[13px] leading-6 text-codiq-text-secondary">
                 سبب الزبون: {item.reason}
               </p>
               {item.decisionNote ? (
-                <p className="mt-1 text-[12px] text-[var(--codiq-text-muted)]">
+                <p className="mt-1 text-[12px] text-codiq-text-muted">
                   ردّك: {item.decisionNote}
                 </p>
               ) : null}
 
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--codiq-text-muted)]">
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-codiq-text-muted">
                 <span>طُلب في {day(item.createdAt)}</span>
                 {open ? (
                   <span
-                    className={`flex items-center gap-1 ${left <= 3 ? "font-bold text-[var(--codiq-danger)]" : ""}`}
+                    className={`flex items-center gap-1 ${left <= 3 ? "font-bold text-codiq-danger" : ""}`}
                   >
                     <Clock3 className="h-3 w-3" aria-hidden="true" />
                     {left > 0
@@ -233,10 +233,10 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                     event.preventDefault();
                     void decide(item, false, note.trim());
                   }}
-                  className="mt-2.5 space-y-2 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2.5"
+                  className="mt-2.5 space-y-2 rounded-xl bg-codiq-surface-sunken px-3 py-2.5"
                 >
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                    <span className="text-[11px] font-bold text-codiq-text-secondary">
                       سبب الرفض (مطلوب — يراه الزبون)
                     </span>
                     <input
@@ -245,7 +245,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       maxLength={1000}
                       required
                       placeholder="مثال: المنتج مستعمل ولا يقبل الإرجاع"
-                      className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                      className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                     />
                   </label>
                   <div className="flex gap-2">
@@ -253,7 +253,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       type="submit"
                       size="sm"
                       disabled={busyId === item.id || !note.trim()}
-                      className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                      className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                     >
                       تأكيد الرفض
                     </Button>
@@ -262,7 +262,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       size="sm"
                       variant="ghost"
                       onClick={() => setRejectFor(null)}
-                      className="rounded-xl text-[var(--codiq-text-secondary)]"
+                      className="rounded-xl text-codiq-text-secondary"
                     >
                       إلغاء
                     </Button>

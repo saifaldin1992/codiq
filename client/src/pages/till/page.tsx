@@ -659,16 +659,16 @@ export default function TillPage() {
   const chip = "rounded-full px-2.5 py-1 text-[11px] font-bold";
 
   return (
-    <div className="min-h-screen bg-[var(--codiq-canvas)] text-[var(--codiq-text)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--codiq-border)] bg-[var(--codiq-surface)]">
+    <div className="min-h-screen bg-codiq-canvas text-codiq-text">
+      <header className="sticky top-0 z-40 border-b border-codiq-border bg-codiq-surface">
         <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
               <Banknote className="h-5 w-5" />
             </span>
             <div>
               <h1 className="text-base font-bold leading-tight">الكاشير</h1>
-              <p className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+              <p className="text-xs text-codiq-text-muted" dir="ltr">
                 {slug}
               </p>
             </div>
@@ -678,7 +678,7 @@ export default function TillPage() {
             {queueState.halt === "gone" ? (
               <span
                 data-testid="till-queue-pill"
-                className="flex items-center gap-2 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-danger)]"
+                className="flex items-center gap-2 rounded-xl bg-codiq-danger-soft px-3 py-1.5 text-xs font-bold text-codiq-danger"
               >
                 <CloudOff className="h-4 w-4 shrink-0" /> تعذرت المزامنة — الجهاز غير معروف في هذا
                 المتجر، نادِ المدير
@@ -686,7 +686,7 @@ export default function TillPage() {
             ) : queueState.flushing && queueState.pending > 0 && !submitting ? (
               <span
                 data-testid="till-queue-pill"
-                className="flex items-center gap-2 rounded-xl bg-[var(--codiq-accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent-on-soft)]"
+                className="flex items-center gap-2 rounded-xl bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent-on-soft"
               >
                 <LoaderCircle className="h-4 w-4 shrink-0 animate-spin" /> جارٍ المزامنة (
                 <span className="tabular-nums">{money.format(queueState.pending)}</span>)
@@ -694,7 +694,7 @@ export default function TillPage() {
             ) : showOfflinePill ? (
               <span
                 data-testid="till-queue-pill"
-                className="flex items-center gap-2 rounded-xl bg-[var(--codiq-warning-soft)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-warning)]"
+                className="flex items-center gap-2 rounded-xl bg-codiq-warning-soft px-3 py-1.5 text-xs font-bold text-codiq-warning"
               >
                 <CloudOff className="h-4 w-4 shrink-0" />
                 <span>
@@ -711,7 +711,7 @@ export default function TillPage() {
                 type="button"
                 data-testid="till-queue-counters"
                 onClick={() => setQueueOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-[var(--codiq-border)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text-secondary)] transition hover:border-[var(--codiq-border-strong)] hover:text-[var(--codiq-text)]"
+                className="flex items-center gap-1.5 rounded-xl border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text-secondary transition hover:border-codiq-border-strong hover:text-codiq-text"
               >
                 <span>
                   مؤكدة <span className="tabular-nums">{money.format(queueState.confirmed)}</span>
@@ -720,18 +720,18 @@ export default function TillPage() {
                   · معلّقة <span className="tabular-nums">{money.format(queueState.pending)}</span>
                 </span>
                 {queueState.failed > 0 && (
-                  <span className="text-[var(--codiq-danger)]">
+                  <span className="text-codiq-danger">
                     · فشلت <span className="tabular-nums">{money.format(queueState.failed)}</span>
                   </span>
                 )}
               </button>
             )}
             {device && (
-              <span className="flex items-center gap-2 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
-                <MonitorSmartphone className="h-4 w-4 text-[var(--codiq-accent)]" />
+              <span className="flex items-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface-sunken px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary">
+                <MonitorSmartphone className="h-4 w-4 text-codiq-accent" />
                 {device.label}
                 <span
-                  className="font-bold tracking-widest text-[var(--codiq-accent-on-soft)]"
+                  className="font-bold tracking-widest text-codiq-accent-on-soft"
                   dir="ltr"
                 >
                   {device.deviceShort}
@@ -743,7 +743,7 @@ export default function TillPage() {
                 variant="ghost"
                 size="sm"
                 data-testid="till-change-device"
-                className="text-xs font-bold text-[var(--codiq-text-muted)]"
+                className="text-xs font-bold text-codiq-text-muted"
                 onClick={() => setChoosing(true)}
               >
                 تغيير الجهاز
@@ -762,7 +762,7 @@ export default function TillPage() {
                   window.location.assign(`/merchant/stores/${encodeURIComponent(slug)}/dashboard`);
               }}
               data-testid="till-exit"
-              className="flex items-center gap-1.5 rounded-xl border border-[var(--codiq-border)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text-secondary)] transition hover:border-[var(--codiq-border-strong)] hover:text-[var(--codiq-text)]"
+              className="flex items-center gap-1.5 rounded-xl border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text-secondary transition hover:border-codiq-border-strong hover:text-codiq-text"
             >
               <LayoutDashboard className="h-3.5 w-3.5" /> خروج إلى اللوحة
             </button>
@@ -776,7 +776,7 @@ export default function TillPage() {
       {queueState.halt === "session" && (
         <div
           data-testid="till-queue-session"
-          className="border-b border-[var(--codiq-border)] bg-[var(--codiq-warning-soft)] px-4 py-2.5 text-center text-sm font-bold text-[var(--codiq-warning)]"
+          className="border-b border-codiq-border bg-codiq-warning-soft px-4 py-2.5 text-center text-sm font-bold text-codiq-warning"
         >
           انتهت الجلسة —{" "}
           <Link
@@ -792,7 +792,7 @@ export default function TillPage() {
       {saveFailed && (
         <div
           data-testid="till-queue-save-failed-banner"
-          className="border-b-2 border-[var(--codiq-danger)] bg-[var(--codiq-danger-soft)] px-4 py-3 text-center text-sm font-bold text-[var(--codiq-danger)]"
+          className="border-b-2 border-codiq-danger bg-codiq-danger-soft px-4 py-3 text-center text-sm font-bold text-codiq-danger"
         >
           تعذر حفظ البيعة على هذا الجهاز — سجّلها ورقياً. السلة والإجمالي باقيان على الشاشة.
         </div>
@@ -800,14 +800,14 @@ export default function TillPage() {
 
       {/* -------- device loading / error / none -------- */}
       {devices === null && !devicesError && (
-        <div className="mx-auto flex max-w-[1400px] items-center gap-3 p-6 text-sm text-[var(--codiq-text-muted)]">
-          <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" /> جارٍ تحميل
+        <div className="mx-auto flex max-w-[1400px] items-center gap-3 p-6 text-sm text-codiq-text-muted">
+          <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" /> جارٍ تحميل
           أجهزة الكاشير…
         </div>
       )}
       {devicesError && (
         <div className="mx-auto max-w-[560px] p-6">
-          <div className="rounded-2xl bg-[var(--codiq-danger-soft)] p-5 text-sm font-semibold text-[var(--codiq-danger)]">
+          <div className="rounded-2xl bg-codiq-danger-soft p-5 text-sm font-semibold text-codiq-danger">
             <p className="flex items-center gap-2">
               <CircleAlert className="h-4 w-4 shrink-0" /> {devicesError}
             </p>
@@ -825,10 +825,10 @@ export default function TillPage() {
       )}
       {devices !== null && devices.length === 0 && (
         <div className="mx-auto max-w-[560px] p-6">
-          <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-8 text-center shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-            <MonitorSmartphone className="mx-auto mb-4 h-10 w-10 text-[var(--codiq-accent)]" />
+          <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-8 text-center shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+            <MonitorSmartphone className="mx-auto mb-4 h-10 w-10 text-codiq-accent" />
             <h2 className="mb-2 text-lg font-bold">لا يوجد جهاز كاشير مربوط بهذا المتجر</h2>
-            <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+            <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
               اربط جهازاً أولاً من <strong>الإعدادات ← نقطة البيع</strong> في لوحة التاجر، ثم عُد
               إلى هذه الشاشة.
             </p>
@@ -850,7 +850,7 @@ export default function TillPage() {
           {/* catalog: scan box + grid */}
           <section className="min-w-0 flex-1">
             <div className="relative mb-4">
-              <ScanBarcode className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--codiq-text-muted)]" />
+              <ScanBarcode className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-codiq-text-muted" />
               <Input
                 ref={scanRef}
                 data-testid="till-scan"
@@ -859,19 +859,19 @@ export default function TillPage() {
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={handleScanKey}
                 placeholder="امسح الباركود أو ابحث بالاسم أو SKU…"
-                className="h-14 rounded-2xl border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] ps-12 text-lg font-semibold shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
+                className="h-14 rounded-2xl border-codiq-border-strong bg-codiq-surface ps-12 text-lg font-semibold shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
                 autoComplete="off"
               />
             </div>
 
             {products === null && !catalogError && (
-              <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]">
-                <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" /> جارٍ
+              <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
+                <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" /> جارٍ
                 تحميل الكتالوج…
               </div>
             )}
             {catalogError && (
-              <div className="rounded-2xl bg-[var(--codiq-danger-soft)] p-5 text-sm font-semibold text-[var(--codiq-danger)]">
+              <div className="rounded-2xl bg-codiq-danger-soft p-5 text-sm font-semibold text-codiq-danger">
                 <p className="flex items-center gap-2">
                   <CircleAlert className="h-4 w-4 shrink-0" /> {catalogError}
                 </p>
@@ -891,13 +891,13 @@ export default function TillPage() {
             {products !== null && tooShort && (
               <p
                 data-testid="till-search-min-length"
-                className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]"
+                className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted"
               >
                 {SHORT_QUERY_MESSAGE}
               </p>
             )}
             {products !== null && !tooShort && filtered.length === 0 && (
-              <p className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]">
+              <p className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
                 {needle ? `لا نتائج لـ «${needle}».` : "لا منتجات منشورة في هذا المتجر بعد."}
               </p>
             )}
@@ -920,25 +920,25 @@ export default function TillPage() {
                       type="button"
                       data-testid={`till-add-${variant.id}`}
                       onClick={() => addLine(product, variant)}
-                      className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 text-start transition hover:border-[var(--codiq-accent)] focus-visible:border-[var(--codiq-accent)] focus-visible:outline-none"
+                      className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 text-start transition hover:border-codiq-accent focus-visible:border-codiq-accent focus-visible:outline-none"
                     >
                       <p className="mb-1 line-clamp-2 text-sm font-bold">{product.name}</p>
-                      <p className="mb-3 text-[11px] text-[var(--codiq-text-muted)]" dir="ltr">
+                      <p className="mb-3 text-[11px] text-codiq-text-muted" dir="ltr">
                         {variant.sku}
                       </p>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold tabular-nums text-[var(--codiq-accent-strong)]">
+                        <span className="text-sm font-bold tabular-nums text-codiq-accent-strong">
                           {money.format(variant.priceIqd)} د.ع
                         </span>
                         {variant.stockQuantity <= 0 ? (
                           <span
-                            className={`${chip} bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]`}
+                            className={`${chip} bg-codiq-danger-soft text-codiq-danger`}
                           >
                             نفد
                           </span>
                         ) : (
                           <span
-                            className={`${chip} bg-[var(--codiq-neutral-soft)] tabular-nums text-[var(--codiq-text-secondary)]`}
+                            className={`${chip} bg-codiq-neutral-soft tabular-nums text-codiq-text-secondary`}
                           >
                             {money.format(variant.stockQuantity)}
                           </span>
@@ -950,10 +950,10 @@ export default function TillPage() {
                 return (
                   <div
                     key={product.id}
-                    className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4"
+                    className="rounded-2xl border border-codiq-border bg-codiq-surface p-4"
                   >
                     <p className="mb-1 line-clamp-2 text-sm font-bold">{product.name}</p>
-                    <p className="mb-3 text-[11px] text-[var(--codiq-text-muted)]" dir="ltr">
+                    <p className="mb-3 text-[11px] text-codiq-text-muted" dir="ltr">
                       {product.sku}
                     </p>
                     <div className="space-y-1.5">
@@ -963,24 +963,24 @@ export default function TillPage() {
                           type="button"
                           data-testid={`till-add-${variant.id}`}
                           onClick={() => addLine(product, variant)}
-                          className="flex w-full items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-start transition hover:bg-[var(--codiq-accent-soft)] focus-visible:bg-[var(--codiq-accent-soft)] focus-visible:outline-none"
+                          className="flex w-full items-center justify-between gap-2 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-start transition hover:bg-codiq-accent-soft focus-visible:bg-codiq-accent-soft focus-visible:outline-none"
                         >
                           <span className="min-w-0 truncate text-xs font-semibold">
                             {variant.name}
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
-                            <span className="text-xs font-bold tabular-nums text-[var(--codiq-accent-strong)]">
+                            <span className="text-xs font-bold tabular-nums text-codiq-accent-strong">
                               {money.format(variant.priceIqd)}
                             </span>
                             {variant.stockQuantity <= 0 ? (
                               <span
-                                className={`${chip} bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]`}
+                                className={`${chip} bg-codiq-danger-soft text-codiq-danger`}
                               >
                                 نفد
                               </span>
                             ) : (
                               <span
-                                className={`${chip} bg-[var(--codiq-surface)] tabular-nums text-[var(--codiq-text-secondary)]`}
+                                className={`${chip} bg-codiq-surface tabular-nums text-codiq-text-secondary`}
                               >
                                 {money.format(variant.stockQuantity)}
                               </span>
@@ -997,12 +997,12 @@ export default function TillPage() {
 
           {/* the cart */}
           <aside className="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[400px]">
-            <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+            <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-sm font-bold">
                   السلة
                   {cart.length > 0 && (
-                    <span className="ms-2 rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--codiq-accent-on-soft)]">
+                    <span className="ms-2 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold tabular-nums text-codiq-accent-on-soft">
                       {money.format(cart.length)}
                     </span>
                   )}
@@ -1012,7 +1012,7 @@ export default function TillPage() {
                     variant="ghost"
                     size="sm"
                     data-testid="till-clear-cart"
-                    className="gap-1.5 text-xs font-bold text-[var(--codiq-text-muted)]"
+                    className="gap-1.5 text-xs font-bold text-codiq-text-muted"
                     onClick={clearCart}
                   >
                     <Trash2 className="h-3.5 w-3.5" /> إفراغ
@@ -1021,7 +1021,7 @@ export default function TillPage() {
               </div>
 
               {cart.length === 0 ? (
-                <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-6 text-center text-xs leading-6 text-[var(--codiq-text-muted)]">
+                <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-6 text-center text-xs leading-6 text-codiq-text-muted">
                   مرّر باركوداً أو اختر من الشبكة لإضافة أول صنف.
                 </p>
               ) : (
@@ -1029,7 +1029,7 @@ export default function TillPage() {
                   {cart.map((line) => (
                     <li
                       key={line.variantId}
-                      className="rounded-2xl border border-[var(--codiq-border)] px-3 py-2.5"
+                      className="rounded-2xl border border-codiq-border px-3 py-2.5"
                     >
                       <p className="mb-2 text-xs font-bold leading-5">
                         {lineLabel(line.productName, line.variantName)}
@@ -1061,7 +1061,7 @@ export default function TillPage() {
                           </Button>
                         </div>
                         <div className="text-end">
-                          <p className="text-[11px] tabular-nums text-[var(--codiq-text-muted)]">
+                          <p className="text-[11px] tabular-nums text-codiq-text-muted">
                             {money.format(line.unitPriceIqd)} × {money.format(line.quantity)}
                           </p>
                           <p className="text-sm font-bold tabular-nums">
@@ -1074,12 +1074,12 @@ export default function TillPage() {
                 </ul>
               )}
 
-              <div className="mt-4 space-y-2 border-t border-[var(--codiq-border)] pt-4">
-                <div className="flex items-center justify-between text-xs text-[var(--codiq-text-secondary)]">
+              <div className="mt-4 space-y-2 border-t border-codiq-border pt-4">
+                <div className="flex items-center justify-between text-xs text-codiq-text-secondary">
                   <span>المجموع</span>
                   <span className="font-bold tabular-nums">{money.format(subtotal)} د.ع</span>
                 </div>
-                <label className="flex items-center justify-between gap-3 text-xs text-[var(--codiq-text-secondary)]">
+                <label className="flex items-center justify-between gap-3 text-xs text-codiq-text-secondary">
                   <span>الخصم (د.ع)</span>
                   <Input
                     data-testid="till-discount"
@@ -1096,7 +1096,7 @@ export default function TillPage() {
                 </label>
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-sm font-bold">الإجمالي</span>
-                  <span className="text-2xl font-bold tabular-nums text-[var(--codiq-accent-strong)]">
+                  <span className="text-2xl font-bold tabular-nums text-codiq-accent-strong">
                     {money.format(total)} د.ع
                   </span>
                 </div>
@@ -1118,7 +1118,7 @@ export default function TillPage() {
               </Button>
 
               <p
-                className="mt-3 text-center text-[11px] leading-5 text-[var(--codiq-text-muted)]"
+                className="mt-3 text-center text-[11px] leading-5 text-codiq-text-muted"
                 dir="ltr"
               >
                 Enter = مسح/إضافة · F2 أو Ctrl+Enter = حصّل · Esc = إغلاق/مسح
@@ -1132,7 +1132,7 @@ export default function TillPage() {
       {choosing && (devices?.length ?? 0) > 1 && !done && !revoked && (
         <TillDialog label="اختيار جهاز الكاشير" panel="chooser">
           <h2 className="mb-1 text-lg font-bold">أي جهاز هذا؟</h2>
-          <p className="mb-5 text-sm leading-6 text-[var(--codiq-text-muted)]">
+          <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
             يُحفظ اختيارك على هذا المتصفح، وتغيّره لاحقاً من أعلى الشاشة.
           </p>
           <div className="space-y-2">
@@ -1142,11 +1142,11 @@ export default function TillPage() {
                 type="button"
                 data-testid={`till-device-${entry.id}`}
                 onClick={() => chooseDevice(entry)}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] px-4 py-4 text-start transition hover:border-[var(--codiq-accent)] focus-visible:border-[var(--codiq-accent)] focus-visible:outline-none"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-codiq-border px-4 py-4 text-start transition hover:border-codiq-accent focus-visible:border-codiq-accent focus-visible:outline-none"
               >
                 <span className="text-sm font-bold">{entry.label}</span>
                 <span
-                  className="rounded-lg bg-[var(--codiq-accent-soft)] px-2 py-1 text-xs font-bold tracking-widest text-[var(--codiq-accent-on-soft)]"
+                  className="rounded-lg bg-codiq-accent-soft px-2 py-1 text-xs font-bold tracking-widest text-codiq-accent-on-soft"
                   dir="ltr"
                 >
                   {entry.deviceShort}
@@ -1161,15 +1161,15 @@ export default function TillPage() {
       {payment && !done && !revoked && (
         <TillDialog label="تحصيل المبلغ" panel="cash">
           <div className="mb-5 text-center">
-            <p className="mb-1 text-xs font-bold text-[var(--codiq-text-muted)]">المطلوب</p>
-            <p className="text-4xl font-bold tabular-nums text-[var(--codiq-accent-strong)]">
+            <p className="mb-1 text-xs font-bold text-codiq-text-muted">المطلوب</p>
+            <p className="text-4xl font-bold tabular-nums text-codiq-accent-strong">
               {money.format(total)} <span className="text-lg">د.ع</span>
             </p>
           </div>
 
           <label
             htmlFor="till-received"
-            className="mb-1.5 block text-sm font-semibold text-[var(--codiq-text-secondary)]"
+            className="mb-1.5 block text-sm font-semibold text-codiq-text-secondary"
           >
             المبلغ المستلم
           </label>
@@ -1220,7 +1220,7 @@ export default function TillPage() {
           </div>
 
           <div
-            className={`mt-4 flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold ${shortChange < 0 ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+            className={`mt-4 flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold ${shortChange < 0 ? "bg-codiq-warning-soft text-codiq-warning" : "bg-codiq-success-soft text-codiq-success"}`}
           >
             <span>{shortChange < 0 ? "المتبقي على الزبون" : "الباقي للزبون"}</span>
             <span className="tabular-nums">{money.format(Math.abs(shortChange))} د.ع</span>
@@ -1229,7 +1229,7 @@ export default function TillPage() {
           {payError && (
             <p
               data-testid="till-pay-error"
-              className="mt-3 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+              className="mt-3 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
             >
               <CircleAlert className="h-4 w-4 shrink-0" /> {payError}
             </p>
@@ -1240,7 +1240,7 @@ export default function TillPage() {
           {saveFailed && (
             <p
               data-testid="till-queue-save-failed"
-              className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-[var(--codiq-danger)] bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-bold leading-6 text-[var(--codiq-danger)]"
+              className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-codiq-danger bg-codiq-danger-soft px-4 py-3 text-sm font-bold leading-6 text-codiq-danger"
             >
               <TriangleAlert className="h-5 w-5 shrink-0" /> تعذر حفظ البيعة على هذا الجهاز — سجّلها
               ورقياً. السلة والإجمالي باقيان على الشاشة.
@@ -1265,7 +1265,7 @@ export default function TillPage() {
             variant="ghost"
             data-testid="till-close-payment"
             disabled={submitting}
-            className="mt-2 w-full rounded-xl text-xs font-bold text-[var(--codiq-text-muted)]"
+            className="mt-2 w-full rounded-xl text-xs font-bold text-codiq-text-muted"
             onClick={closePayment}
           >
             إغلاق (Esc)
@@ -1276,18 +1276,18 @@ export default function TillPage() {
       {/* -------- revoked: its own state, not an error toast -------- */}
       {revoked && (
         <TillDialog label="الجهاز ملغى" panel="revoked">
-          <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-[var(--codiq-danger)]" />
+          <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-codiq-danger" />
           <h2 className="mb-2 text-lg font-bold">هذا الجهاز أُلغي ربطه</h2>
           {queueState.pending + queueState.failed > 0 && (
             <p
               data-testid="till-queue-revoked-count"
-              className="mb-4 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm font-bold leading-6 text-[var(--codiq-warning)]"
+              className="mb-4 rounded-2xl bg-codiq-warning-soft px-4 py-3 text-sm font-bold leading-6 text-codiq-warning"
             >
               {salesPhrase(queueState.pending + queueState.failed)} لم تُسجَّل بعد — تفاصيلها
               محفوظة في سجل المزامنة على هذا الجهاز.
             </p>
           )}
-          <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+          <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
             نادِ المدير: البيعة لم تُسجَّل، والسلة محفوظة كما هي. بعد ربط جهاز جديد من الإعدادات
             اضغط «تحديث الأجهزة» وأكمل من حيث توقفت.
           </p>
@@ -1304,7 +1304,7 @@ export default function TillPage() {
       {/* -------- done: the receipt number, big -------- */}
       {done && (
         <TillDialog label="تم تسجيل البيعة" panel="done">
-          <CircleCheck className="mx-auto mb-3 h-12 w-12 text-[var(--codiq-success)]" />
+          <CircleCheck className="mx-auto mb-3 h-12 w-12 text-codiq-success" />
           <h2 className="mb-1 text-lg font-bold">تم تسجيل البيعة</h2>
           {/* The screen never claims more than the server confirmed: a queued
                 sale gets the chip and its local time, never an order number. */}
@@ -1313,11 +1313,11 @@ export default function TillPage() {
               className="mb-4 flex items-center justify-center gap-2"
               data-testid="till-queue-pending-chip"
             >
-              <span className="rounded-full bg-[var(--codiq-warning-soft)] px-3 py-1.5 text-sm font-bold text-[var(--codiq-warning)]">
+              <span className="rounded-full bg-codiq-warning-soft px-3 py-1.5 text-sm font-bold text-codiq-warning">
                 بانتظار المزامنة
               </span>
               <span
-                className="text-sm font-bold tabular-nums text-[var(--codiq-text-muted)]"
+                className="text-sm font-bold tabular-nums text-codiq-text-muted"
                 dir="ltr"
               >
                 {timeFormat.format(done.queuedAt)}
@@ -1325,7 +1325,7 @@ export default function TillPage() {
             </div>
           ) : (
             <p
-              className="mb-4 text-3xl font-bold tabular-nums tracking-wide text-[var(--codiq-accent-strong)]"
+              className="mb-4 text-3xl font-bold tabular-nums tracking-wide text-codiq-accent-strong"
               dir="ltr"
               data-testid="till-order-number"
             >
@@ -1334,14 +1334,14 @@ export default function TillPage() {
           )}
 
           {done.replayed && (
-            <p className="mb-3 rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-accent-on-soft)]">
+            <p className="mb-3 rounded-2xl bg-codiq-accent-soft px-4 py-3 text-sm font-semibold text-codiq-accent-on-soft">
               كانت هذه البيعة مسجلة سابقاً — لم تُسجَّل مرتين.
             </p>
           )}
 
           {done.shortfalls.length > 0 && (
             <div
-              className="mb-3 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-start text-sm font-semibold text-[var(--codiq-warning)]"
+              className="mb-3 rounded-2xl bg-codiq-warning-soft px-4 py-3 text-start text-sm font-semibold text-codiq-warning"
               data-testid="till-shortfalls"
             >
               <p className="mb-1 flex items-center gap-2 font-bold">
@@ -1355,12 +1355,12 @@ export default function TillPage() {
             </div>
           )}
 
-          <div className="mb-5 space-y-1.5 rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3 text-sm">
-            <div className="flex items-center justify-between text-[var(--codiq-text-secondary)]">
+          <div className="mb-5 space-y-1.5 rounded-2xl bg-codiq-surface-sunken px-4 py-3 text-sm">
+            <div className="flex items-center justify-between text-codiq-text-secondary">
               <span>الإجمالي</span>
               <span className="font-bold tabular-nums">{money.format(done.totalIqd)} د.ع</span>
             </div>
-            <div className="flex items-center justify-between font-bold text-[var(--codiq-success)]">
+            <div className="flex items-center justify-between font-bold text-codiq-success">
               <span>الباقي للزبون</span>
               <span className="tabular-nums">{money.format(done.changeDue)} د.ع</span>
             </div>
@@ -1386,7 +1386,7 @@ export default function TillPage() {
               variant="ghost"
               size="sm"
               data-testid="till-queue-close"
-              className="text-xs font-bold text-[var(--codiq-text-muted)]"
+              className="text-xs font-bold text-codiq-text-muted"
               onClick={() => {
                 setQueueOpen(false);
                 focusScan();
@@ -1396,7 +1396,7 @@ export default function TillPage() {
             </Button>
           </div>
           {queueState.records.length === 0 ? (
-            <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-6 text-center text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-6 text-center text-xs leading-6 text-codiq-text-muted">
               لا بيعات في السجل بعد.
             </p>
           ) : (
@@ -1408,28 +1408,28 @@ export default function TillPage() {
                   <li
                     key={record.ticketId}
                     data-testid={`till-queue-row-${record.ticketId}`}
-                    className="rounded-2xl border border-[var(--codiq-border)] px-3 py-2.5"
+                    className="rounded-2xl border border-codiq-border px-3 py-2.5"
                   >
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <span
-                        className="text-[11px] font-semibold tabular-nums text-[var(--codiq-text-muted)]"
+                        className="text-[11px] font-semibold tabular-nums text-codiq-text-muted"
                         dir="ltr"
                       >
                         {timeFormat.format(record.createdAt)}
                       </span>
                       {record.state === "confirmed" && record.result ? (
                         <span
-                          className="rounded-full bg-[var(--codiq-success-soft)] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[var(--codiq-success)]"
+                          className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold tabular-nums text-codiq-success"
                           dir="ltr"
                         >
                           {record.result.orderNumber}
                         </span>
                       ) : record.state === "pending" ? (
-                        <span className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-warning)]">
+                        <span className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning">
                           بانتظار المزامنة
                         </span>
                       ) : (
-                        <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-danger)]">
+                        <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-codiq-danger">
                           فشلت
                         </span>
                       )}
@@ -1454,7 +1454,7 @@ export default function TillPage() {
                       )}
                     </div>
                     {record.state === "failed" && (
-                      <p className="mt-1.5 text-[11px] font-semibold leading-5 text-[var(--codiq-danger)]">
+                      <p className="mt-1.5 text-[11px] font-semibold leading-5 text-codiq-danger">
                         {failureHint(record)}
                       </p>
                     )}
@@ -1462,7 +1462,7 @@ export default function TillPage() {
                 ))}
             </ul>
           )}
-          <p className="mt-3 text-center text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+          <p className="mt-3 text-center text-[11px] leading-5 text-codiq-text-muted">
             يحفظ هذا الجهاز نسخة من الكتالوج حتى {money.format(500)} منتج كحدّ أقصى — ما بعدها لا
             يظهر في البيع دون اتصال.
           </p>

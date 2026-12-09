@@ -100,12 +100,12 @@ export function RegistrationCenter() {
 
   return (
     <div className="max-w-[860px] space-y-5">
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UserCheck className="h-4 w-4" /> سياسة التسجيل الذاتي للتجار
         </p>
         {mode === null && !failure ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : null}
@@ -116,7 +116,7 @@ export function RegistrationCenter() {
               data-testid="registration-mode-auto"
               disabled={busy}
               onClick={() => void switchMode("auto")}
-              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-[var(--codiq-accent)] text-white" : "bg-[var(--codiq-canvas)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-codiq-accent text-white" : "bg-codiq-canvas text-codiq-text-secondary"}`}
             >
               تفعيل تلقائي
             </button>
@@ -125,11 +125,11 @@ export function RegistrationCenter() {
               data-testid="registration-mode-manual"
               disabled={busy}
               onClick={() => void switchMode("manual")}
-              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-[var(--codiq-accent)] text-white" : "bg-[var(--codiq-canvas)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-codiq-accent text-white" : "bg-codiq-canvas text-codiq-text-secondary"}`}
             >
               بموافقتي أولاً
             </button>
-            <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <p className="text-xs leading-6 text-codiq-text-muted">
               {mode === "auto"
                 ? "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية."
                 : "التسجيلات الجديدة تنتظر موافقتك؛ لا دخول ولا متجر فعال قبلها."}
@@ -138,46 +138,46 @@ export function RegistrationCenter() {
         ) : null}
       </div>
 
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+          <p className="text-xs font-bold tracking-wide text-codiq-accent">
             طلبات التسجيل المعلقة
           </p>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
         </div>
         {failure ? (
-          <p className="mb-3 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+          <p className="mb-3 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
             <CircleAlert className="h-4 w-4" /> {failure}
           </p>
         ) : null}
         {notice ? (
           <p
             data-testid="registration-notice"
-            className="mb-3 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+            className="mb-3 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           >
             {notice}
           </p>
         ) : null}
         {requests?.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">لا توجد طلبات معلقة حالياً.</p>
+          <p className="text-sm text-codiq-text-muted">لا توجد طلبات معلقة حالياً.</p>
         ) : null}
         <div className="space-y-2">
           {requests?.map((request) => (
             <div
               key={request.id}
               data-testid={`registration-request-${request.email}`}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#263650]">{request.businessName}</p>
-                <p className="truncate text-xs text-[var(--codiq-text-muted)]">
+                <p className="truncate text-sm font-bold text-codiq-text">{request.businessName}</p>
+                <p className="truncate text-xs text-codiq-text-muted">
                   <span dir="ltr">{request.email}</span> · متجر:{" "}
                   <span dir="ltr">{request.stores[0]?.slug ?? "—"}</span>
                 </p>
@@ -186,7 +186,7 @@ export function RegistrationCenter() {
                 {request.ownerName || request.phone ? (
                   <p
                     data-testid={`registration-contact-${request.email}`}
-                    className="mt-0.5 truncate text-xs text-[var(--codiq-text-secondary)]"
+                    className="mt-0.5 truncate text-xs text-codiq-text-secondary"
                   >
                     {request.ownerName ?? "—"}
                     {request.phone ? (
@@ -204,7 +204,7 @@ export function RegistrationCenter() {
                   size="sm"
                   disabled={busy}
                   onClick={() => void decide(request, "approve")}
-                  className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
+                  className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
                 >
                   موافقة
                 </Button>
@@ -214,7 +214,7 @@ export function RegistrationCenter() {
                   disabled={busy}
                   variant="outline"
                   onClick={() => void decide(request, "reject")}
-                  className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                  className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                 >
                   رفض
                 </Button>

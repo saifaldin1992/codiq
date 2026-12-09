@@ -105,31 +105,31 @@ export default function PasswordResetConsume() {
   }
 
   return (
-    <main dir="rtl" className="grid min-h-screen place-items-center bg-[var(--codiq-canvas)] p-5">
+    <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md">
-        <div className="rounded-[28px] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.08)] sm:p-9">
-          <h1 className="text-2xl font-bold text-[var(--codiq-text)]">اختر كلمة سر جديدة</h1>
+        <div className="rounded-[28px] bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.08)] sm:p-9">
+          <h1 className="text-2xl font-bold text-codiq-text">اختر كلمة سر جديدة</h1>
 
           {state === "checking" ? (
-            <p className="mt-3 text-sm leading-6 text-[var(--codiq-text-muted)]">
+            <p className="mt-3 text-sm leading-6 text-codiq-text-muted">
               جارٍ التحقق من الرابط…
             </p>
           ) : null}
 
           {state === "dead" ? (
             <div data-testid="reset-consume-dead" role="alert" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-danger)]">
+              <p className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger">
                 هذا الرابط لم يعد صالحاً — فقد يكون استُعمل من قبل، أو انتهت مدته، أو طلبت رابطاً
                 أحدث منه.
               </p>
-              <p className="text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="text-sm leading-6 text-codiq-text-muted">
                 اطلب رابطاً جديداً من صفحة الاستعادة، وسيصلك خلال دقائق.
               </p>
               <Button
                 type="button"
                 data-testid="reset-consume-restart"
                 onClick={() => navigate("/forgot-password")}
-                className="h-11 w-full rounded-xl bg-[var(--codiq-accent)] text-base text-[var(--codiq-surface)] hover:bg-[var(--codiq-accent-hover)]"
+                className="h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 اطلب رابطاً جديداً
               </Button>
@@ -138,7 +138,7 @@ export default function PasswordResetConsume() {
 
           {state === "ready" ? (
             <form onSubmit={submit}>
-              <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
                 اختر كلمة سر جديدة لحسابك. سيُستعمل هذا الرابط مرة واحدة، وستُنهى كل الجلسات
                 المفتوحة على حسابك.
               </p>
@@ -146,7 +146,7 @@ export default function PasswordResetConsume() {
                 {/* Deliberately NOT a wrapping <label>: the reveal toggle would be
                     a descendant, and a descendant aria-label folds into the label
                     text alternative. htmlFor keeps the binding and the name clean. */}
-                <div className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+                <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                   <label htmlFor="reset-new-password">كلمة السر الجديدة</label>
                   <PasswordInputWithMeter
                     data-testid="reset-consume-password"
@@ -157,7 +157,7 @@ export default function PasswordResetConsume() {
                     autoFocus
                   />
                 </div>
-                <div className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+                <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                   <label htmlFor="reset-confirm-password">تأكيد كلمة السر</label>
                   <PasswordInputWithMeter
                     data-testid="reset-consume-confirm"
@@ -172,7 +172,7 @@ export default function PasswordResetConsume() {
                 <p
                   role="alert"
                   data-testid="reset-consume-error"
-                  className="mt-4 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-danger)]"
+                  className="mt-4 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
                 >
                   {error}
                 </p>
@@ -180,7 +180,7 @@ export default function PasswordResetConsume() {
               <Button
                 disabled={pending}
                 data-testid="reset-consume-submit"
-                className="mt-6 h-11 w-full rounded-xl bg-[var(--codiq-accent)] text-base text-[var(--codiq-surface)] hover:bg-[var(--codiq-accent-hover)]"
+                className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 {pending ? "جارٍ الحفظ…" : "احفظ كلمة السر الجديدة"}
               </Button>
@@ -189,7 +189,7 @@ export default function PasswordResetConsume() {
 
           {state === "done" ? (
             <div data-testid="reset-consume-done" role="status" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-success)]">
+              <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-success">
                 تم تعيين كلمة السر الجديدة.
               </p>
               {/* The count is EVIDENCE, said only when there is something to say.
@@ -198,12 +198,12 @@ export default function PasswordResetConsume() {
               {sessionsEnded > 0 ? (
                 <p
                   data-testid="reset-consume-sessions"
-                  className="text-sm leading-6 text-[var(--codiq-text-muted)]"
+                  className="text-sm leading-6 text-codiq-text-muted"
                 >
                   أُنهيت {sessionsEnded} من الجلسات المفتوحة على حسابك.
                 </p>
               ) : null}
-              <p className="text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="text-sm leading-6 text-codiq-text-muted">
                 سجّل الدخول بكلمة السر الجديدة. إن كان على حسابك تطبيق مصادقة، فسيُطلب رمزه
                 كالمعتاد.
               </p>
@@ -211,15 +211,15 @@ export default function PasswordResetConsume() {
                 type="button"
                 data-testid="reset-consume-login"
                 onClick={() => navigate(redirectTo)}
-                className="h-11 w-full rounded-xl bg-[var(--codiq-accent)] text-base text-[var(--codiq-surface)] hover:bg-[var(--codiq-accent-hover)]"
+                className="h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 إلى تسجيل الدخول
               </Button>
             </div>
           ) : null}
 
-          <p className="mt-7 text-center text-sm text-[var(--codiq-text-muted)]">
-            <Link href="/" className="font-bold text-[var(--codiq-accent)] hover:underline">
+          <p className="mt-7 text-center text-sm text-codiq-text-muted">
+            <Link href="/" className="font-bold text-codiq-accent hover:underline">
               العودة إلى الصفحة الرئيسية
             </Link>
           </p>
@@ -227,7 +227,7 @@ export default function PasswordResetConsume() {
         {/* ق-138 lockup rules: mark before word (dir=ltr), wordmark «Codiq». */}
         <div
           dir="ltr"
-          className="mt-6 flex items-center justify-center gap-2 text-[var(--codiq-text-muted)]"
+          className="mt-6 flex items-center justify-center gap-2 text-codiq-text-muted"
         >
           <BrandMark className="h-5 w-5" />
           <span className="text-[13px] font-semibold">Codiq</span>

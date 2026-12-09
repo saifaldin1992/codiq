@@ -65,7 +65,7 @@ export function ProductCard({
             </span>
           ) : null}
           {!product.isAvailable ? (
-            <span className="absolute inset-x-2 bottom-2 inline-flex items-center justify-center gap-1 rounded-full bg-[var(--codiq-accent-strong)] py-1 text-[11px] font-bold text-white">
+            <span className="absolute inset-x-2 bottom-2 inline-flex items-center justify-center gap-1 rounded-full bg-codiq-accent-strong py-1 text-[11px] font-bold text-white">
               <PackageX className="h-3.5 w-3.5" />
               نفد المخزون
             </span>

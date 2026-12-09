@@ -98,11 +98,11 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
 
   return (
     <div className="space-y-5" data-testid="incidents-tab">
-      <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4">
-        <p className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
-          <CircleAlert className="h-4 w-4 text-[var(--codiq-danger)]" /> حادث جديد
+      <div className="rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
+          <CircleAlert className="h-4 w-4 text-codiq-danger" /> حادث جديد
         </p>
-        <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
+        <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
           الرسالة العامّة يقرؤها التجّار في لوحاتهم فوراً؛ إن اخترت «يحجب» تتوقّف القدرات المتأثّرة
           فعلاً حتى تحلّه.
         </p>
@@ -151,7 +151,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
               data-testid="incident-affects"
             />
           </label>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm font-bold text-[var(--codiq-text)]">
+          <label className="flex items-center gap-2 self-end pb-2 text-sm font-bold text-codiq-text">
             <input
               type="checkbox"
               checked={form.blocks}
@@ -166,7 +166,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           size="sm"
           disabled={saving || form.title.trim().length < 3 || form.publicMessage.trim().length < 3}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-[var(--codiq-danger)] text-white hover:bg-[var(--codiq-danger-hover)]"
+          className="mt-3 rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
           data-testid="incident-submit"
         >
           {saving ? (
@@ -179,22 +179,22 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
       </div>
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-bold text-[var(--codiq-text)]">
+          <p className="text-sm font-bold text-codiq-text">
             {open ? "الحوادث المفتوحة" : "كلّ الحوادث"}
           </p>
           <button
             type="button"
             onClick={() => setOpen((current) => !current)}
-            className="text-xs font-bold text-[var(--codiq-accent)]"
+            className="text-xs font-bold text-codiq-accent"
             data-testid="incident-toggle-open"
           >
             {open ? "أظهر المحلولة أيضاً" : "المفتوحة فقط"}
           </button>
         </div>
         {!incidents ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : incidents.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">لا حادثَ مفتوحاً — كلّ شيء يعمل.</p>
+          <p className="text-sm text-codiq-text-muted">لا حادثَ مفتوحاً — كلّ شيء يعمل.</p>
         ) : (
           <ul className="space-y-3">
             {incidents.map((incident) => {
@@ -202,37 +202,37 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
               return (
                 <li
                   key={incident.id}
-                  className="rounded-[20px] border border-[var(--codiq-border)] p-4 text-sm"
+                  className="rounded-[20px] border border-codiq-border p-4 text-sm"
                   data-testid="incident-row"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-bold text-[var(--codiq-text)]">
+                    <p className="font-bold text-codiq-text">
                       {incident.title}{" "}
                       <span
                         className={`mr-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${severityTone(incident.severity)}`}
                       >
                         {incident.severityLabel}
                       </span>{" "}
-                      <span className="mr-1 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                      <span className="mr-1 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-bold text-codiq-text-secondary">
                         {incident.statusLabel}
                       </span>
                       {incident.blocks ? (
-                        <span className="mr-1 rounded-full bg-[var(--codiq-danger-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-danger)]">
+                        <span className="mr-1 rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[11px] font-bold text-codiq-danger">
                           يحجب
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                    <p className="text-xs text-codiq-text-muted" dir="ltr">
                       {incident.affects.length ? incident.affects.join(", ") : "المنصّة كلّها"}
                     </p>
                   </div>
-                  <p className="mt-1 text-[var(--codiq-text-secondary)]">
+                  <p className="mt-1 text-codiq-text-secondary">
                     {incident.publicMessage}
                   </p>
-                  <ul className="mt-2 space-y-1 border-r-2 border-[var(--codiq-border)] pr-3 text-xs text-[var(--codiq-text-muted)]">
+                  <ul className="mt-2 space-y-1 border-r-2 border-codiq-border pr-3 text-xs text-codiq-text-muted">
                     {incident.updates.map((update) => (
                       <li key={update.id}>
-                        <span className="font-bold text-[var(--codiq-text-secondary)]">
+                        <span className="font-bold text-codiq-text-secondary">
                           {update.statusLabel}
                         </span>{" "}
                         — {update.message}{" "}
@@ -284,7 +284,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                         size="sm"
                         disabled={draft.message.trim().length < 3}
                         onClick={() => void post(incident)}
-                        className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                         data-testid="incident-update-submit"
                       >
                         {draft.status === "resolved" ? "حُلّ" : "سجّل"}

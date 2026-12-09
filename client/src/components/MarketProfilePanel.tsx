@@ -63,23 +63,23 @@ const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأر�
 const STATUS: Record<Profile["listing"]["status"], { label: string; tone: string }> = {
   unlisted: {
     label: "غير معروض في السوق",
-    tone: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+    tone: "bg-codiq-neutral-soft text-codiq-text-secondary",
   },
   pending: {
     label: "طلبك قيد المراجعة",
-    tone: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
+    tone: "bg-codiq-warning-soft text-codiq-warning",
   },
   listed: {
     label: "معروض في السوق",
-    tone: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    tone: "bg-codiq-success-soft text-codiq-success",
   },
   rejected: {
     label: "رُفض الطلب",
-    tone: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
+    tone: "bg-codiq-danger-soft text-codiq-danger",
   },
   delisted: {
     label: "أُزيل من السوق",
-    tone: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
+    tone: "bg-codiq-danger-soft text-codiq-danger",
   },
 };
 
@@ -159,14 +159,14 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
     }
   };
 
-  if (!base) return <p className="text-sm text-[var(--codiq-text-muted)]">اختر متجراً أولاً.</p>;
+  if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   if (!data || !draft)
     return failure ? (
-      <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
         <CircleAlert className="h-4 w-4" /> {failure}
       </p>
     ) : (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -231,7 +231,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
     <div className="max-w-[860px] space-y-5" data-testid="market-profile-panel">
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-profile-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -239,18 +239,18 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-profile-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
         </p>
       ) : null}
 
-      <section className="space-y-4 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
+      <section className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-[var(--codiq-accent)]" />
-            <p className="text-base font-bold text-[var(--codiq-text)]">متجرك في السوق</p>
+            <Store className="h-5 w-5 text-codiq-accent" />
+            <p className="text-base font-bold text-codiq-text">متجرك في السوق</p>
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-bold ${status.tone}`}
               data-testid="market-listing-status"
@@ -263,7 +263,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
               href={data.listing.marketPath}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm font-bold text-[var(--codiq-accent)]"
+              className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
             >
               <ExternalLink className="h-4 w-4" /> صفحتك في السوق
             </a>
@@ -271,13 +271,13 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         </div>
         {data.listing.note ? (
           <p
-            className="rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-sm text-[var(--codiq-danger)]"
+            className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-sm text-codiq-danger"
             data-testid="market-listing-note"
           >
             ملاحظة الإدارة: {data.listing.note}
           </p>
         ) : null}
-        <p className="text-sm leading-6 text-[var(--codiq-text-secondary)]">
+        <p className="text-sm leading-6 text-codiq-text-secondary">
           السوق يعرض متجرك مع كل متاجر المنصّة، فيصلك زبائن لم يسمعوا بك. يُراجع فريق المنصّة طلبك
           قبل ظهور المتجر.
         </p>
@@ -285,7 +285,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           {data.listing.items.map((item) => (
             <li
               key={item.code}
-              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${item.done ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${item.done ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
             >
               {item.done ? (
                 <CircleCheck className="h-4 w-4" />
@@ -330,34 +330,34 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           )}
           {!data.listing.ready &&
           ["unlisted", "rejected", "delisted"].includes(data.listing.status) ? (
-            <p className="self-center text-xs text-[var(--codiq-text-muted)]">
+            <p className="self-center text-xs text-codiq-text-muted">
               أكمل البنود أعلاه أولاً.
             </p>
           ) : null}
         </div>
       </section>
 
-      <section className="space-y-4 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-        <p className="text-base font-bold text-[var(--codiq-text)]">ما يراه الزبون عن متجرك</p>
+      <section className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+        <p className="text-base font-bold text-codiq-text">ما يراه الزبون عن متجرك</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
-            <span className="font-semibold text-[var(--codiq-text)]">نوع النشاط</span>
+            <span className="font-semibold text-codiq-text">نوع النشاط</span>
             <input
               value={draft.businessType}
               onChange={(event) => set({ businessType: event.target.value })}
               maxLength={40}
               placeholder="مثال: أجهزة ذكية، ملابس رجالية"
-              className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2"
+              className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
               data-testid="market-business-type"
             />
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-sm">
-              <span className="font-semibold text-[var(--codiq-text)]">المحافظة</span>
+              <span className="font-semibold text-codiq-text">المحافظة</span>
               <select
                 value={draft.governorateKey}
                 onChange={(event) => set({ governorateKey: event.target.value, districtId: "" })}
-                className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2"
+                className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
                 data-testid="market-governorate"
               >
                 <option value="">اختر</option>
@@ -369,12 +369,12 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
               </select>
             </label>
             <label className="space-y-1 text-sm">
-              <span className="font-semibold text-[var(--codiq-text)]">المنطقة</span>
+              <span className="font-semibold text-codiq-text">المنطقة</span>
               <select
                 value={draft.districtId}
                 onChange={(event) => set({ districtId: event.target.value })}
                 disabled={!draft.governorateKey}
-                className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2"
+                className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
                 data-testid="market-district"
               >
                 <option value="">{draft.governorateKey ? "اختر" : "اختر المحافظة أولاً"}</option>
@@ -388,9 +388,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           </div>
         </div>
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-[var(--codiq-text)]">
+          <p className="text-sm font-semibold text-codiq-text">
             موقع المتجر على الخريطة{" "}
-            <span className="font-normal text-[var(--codiq-text-muted)]">
+            <span className="font-normal text-codiq-text-muted">
               (لـ«بالقرب منك» والاستلام)
             </span>
           </p>
@@ -401,7 +401,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
               inputMode="decimal"
               placeholder="خطّ العرض"
               dir="ltr"
-              className="w-36 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+              className="w-36 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
               data-testid="market-latitude"
             />
             <input
@@ -410,14 +410,14 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
               inputMode="decimal"
               placeholder="خطّ الطول"
               dir="ltr"
-              className="w-36 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+              className="w-36 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
               data-testid="market-longitude"
             />
             <Button type="button" variant="outline" onClick={locate}>
               <Crosshair className="h-4 w-4" /> موقعي الحاليّ
             </Button>
           </div>
-          <label className="flex items-center gap-2 text-sm text-[var(--codiq-text)]">
+          <label className="flex items-center gap-2 text-sm text-codiq-text">
             <input
               type="checkbox"
               checked={draft.pickupEnabled}
@@ -428,9 +428,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           </label>
         </div>
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-[var(--codiq-text)]">
+          <p className="text-sm font-semibold text-codiq-text">
             أوقات الدوام{" "}
-            <span className="font-normal text-[var(--codiq-text-muted)]">
+            <span className="font-normal text-codiq-text-muted">
               (اترك اليوم فارغاً إن كان عطلة)
             </span>
           </p>
@@ -459,20 +459,20 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
                       type="time"
                       value={day.opensAt}
                       onChange={(event) => setDay(day.weekday, { opensAt: event.target.value })}
-                      className="rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1"
+                      className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1"
                       aria-label={`فتح ${WEEKDAYS[day.weekday]}`}
                     />
-                    <span className="text-[var(--codiq-text-muted)]">إلى</span>
+                    <span className="text-codiq-text-muted">إلى</span>
                     <input
                       type="time"
                       value={day.closesAt ?? ""}
                       onChange={(event) => setDay(day.weekday, { closesAt: event.target.value })}
-                      className="rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1"
+                      className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1"
                       aria-label={`إغلاق ${WEEKDAYS[day.weekday]}`}
                     />
                   </>
                 ) : (
-                  <span className="text-[var(--codiq-text-muted)]">مغلق</span>
+                  <span className="text-codiq-text-muted">مغلق</span>
                 )}
               </li>
             ))}
@@ -487,15 +487,15 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         </Button>
       </section>
 
-      <section className="space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-        <p className="text-base font-bold text-[var(--codiq-text)]">صورة الغلاف</p>
-        <div className="h-32 overflow-hidden rounded-2xl bg-[var(--codiq-accent-soft)]">
+      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+        <p className="text-base font-bold text-codiq-text">صورة الغلاف</p>
+        <div className="h-32 overflow-hidden rounded-2xl bg-codiq-accent-soft">
           {data.profile.coverUrl ? (
             <img src={data.profile.coverUrl} alt="" className="h-full w-full object-cover" />
           ) : null}
         </div>
         <div className="flex gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--codiq-border)] px-3 py-2 text-sm font-semibold text-[var(--codiq-text)]">
+          <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-codiq-border px-3 py-2 text-sm font-semibold text-codiq-text">
             <ImagePlus className="h-4 w-4" /> {data.profile.coverUrl ? "تغيير الصورة" : "رفع صورة"}
             <input
               type="file"
@@ -520,16 +520,16 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
             </Button>
           ) : null}
         </div>
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-xs text-codiq-text-muted">
           تظهر الصورة الغلاف خلف شعار متجرك في السوق. لا يظهر الغلاف قبل قبول متجرك في السوق.
         </p>
       </section>
 
       <section
-        className="space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+        className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
         data-testid="market-reputation"
       >
-        <p className="text-base font-bold text-[var(--codiq-text)]">سمعتك في السوق</p>
+        <p className="text-base font-bold text-codiq-text">سمعتك في السوق</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Fact
             label="النتيجة العامّة"
@@ -561,13 +561,13 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           {data.badges.map((badge) => (
             <span
               key={badge.code}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.earned ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-muted)]"}`}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.earned ? "bg-codiq-accent-soft text-codiq-accent" : "bg-codiq-surface-sunken text-codiq-text-muted"}`}
             >
               {badge.earned ? <BadgeCheck className="h-3.5 w-3.5" /> : null} {badge.title}
             </span>
           ))}
         </div>
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-xs text-codiq-text-muted">
           تُحسب النتيجة من طلباتك المكتملة، وسرعة ردّك، وقلّة الإلغاء، وتقييمات زبائنك، ودقّة
           مخزونك. تُحدَّث كل ساعة.
         </p>
@@ -578,9 +578,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2">
-      <p className="text-[11px] text-[var(--codiq-text-muted)]">{label}</p>
-      <p className="text-sm font-bold text-[var(--codiq-text)]">{value}</p>
+    <div className="rounded-xl bg-codiq-surface-sunken px-3 py-2">
+      <p className="text-[11px] text-codiq-text-muted">{label}</p>
+      <p className="text-sm font-bold text-codiq-text">{value}</p>
     </div>
   );
 }

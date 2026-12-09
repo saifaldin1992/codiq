@@ -122,11 +122,11 @@ export function SignupForm({
     return result.approvalStatus === "approved" ? (
       <div
         data-testid="signup-success"
-        className="rounded-[24px] bg-[var(--codiq-success-soft)] p-7 text-center"
+        className="rounded-[24px] bg-codiq-success-soft p-7 text-center"
       >
-        <BadgeCheck className="mx-auto h-10 w-10 text-[var(--codiq-success)]" />
+        <BadgeCheck className="mx-auto h-10 w-10 text-codiq-success" />
         <p className="mt-3 text-lg font-bold text-[#1C4532]">تم إنشاء متجرك بنجاح!</p>
-        <p className="mt-2 text-sm text-[var(--codiq-success-hover)]">
+        <p className="mt-2 text-sm text-codiq-success-hover">
           معرّف متجرك:{" "}
           <span className="font-bold" dir="ltr">
             {result.storeSlug}
@@ -135,7 +135,7 @@ export function SignupForm({
         {result.upgrade === "requested" ? (
           <p
             data-testid="signup-upgrade-requested"
-            className="mx-auto mt-3 max-w-sm rounded-xl bg-white/70 px-4 py-2.5 text-xs font-semibold leading-6 text-[var(--codiq-success-hover)]"
+            className="mx-auto mt-3 max-w-sm rounded-xl bg-white/70 px-4 py-2.5 text-xs font-semibold leading-6 text-codiq-success-hover"
           >
             أُرسل طلب ترقيتك إلى خطة «{selectedPlan?.name}» وسيراجعه فريق المنصة — تبدأ على الخطة
             المجانية حتى الموافقة.
@@ -144,7 +144,7 @@ export function SignupForm({
         {result.upgrade === "failed" ? (
           <p
             data-testid="signup-upgrade-failed"
-            className="mx-auto mt-3 max-w-sm rounded-xl bg-[var(--codiq-warning-soft)] px-4 py-2.5 text-xs font-semibold leading-6 text-[var(--codiq-warning)]"
+            className="mx-auto mt-3 max-w-sm rounded-xl bg-codiq-warning-soft px-4 py-2.5 text-xs font-semibold leading-6 text-codiq-warning"
           >
             تعذّر إرسال طلب الترقية تلقائياً — يمكنك طلب خطة «{selectedPlan?.name}» من لوحة التاجر
             بعد الدخول.
@@ -152,7 +152,7 @@ export function SignupForm({
         ) : null}
         <Button
           onClick={() => navigate("/merchant/login")}
-          className="cq-cta mt-5 rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
+          className="cq-cta mt-5 rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
         >
           ادخل إلى لوحة التاجر <ArrowLeft className="mr-2 h-4 w-4" />
         </Button>
@@ -160,11 +160,11 @@ export function SignupForm({
     ) : (
       <div
         data-testid="signup-pending"
-        className="rounded-[24px] bg-[var(--codiq-warning-soft)] p-7 text-center"
+        className="rounded-[24px] bg-codiq-warning-soft p-7 text-center"
       >
         <Clock4 className="mx-auto h-10 w-10 text-[#A76B13]" />
-        <p className="mt-3 text-lg font-bold text-[var(--codiq-warning)]">استلمنا طلبك!</p>
-        <p className="mt-2 text-sm leading-6 text-[var(--codiq-warning)]">
+        <p className="mt-3 text-lg font-bold text-codiq-warning">استلمنا طلبك!</p>
+        <p className="mt-2 text-sm leading-6 text-codiq-warning">
           طلب تسجيلك قيد مراجعة إدارة المنصة. ستتمكن من الدخول فور الموافقة، ومعرّف متجرك المحجوز:{" "}
           <span className="font-bold" dir="ltr">
             {result.storeSlug}
@@ -178,7 +178,7 @@ export function SignupForm({
     return (
       <div
         data-testid="signup-demo-disabled"
-        className="rounded-[24px] bg-[var(--codiq-accent-soft)] p-7 text-center"
+        className="rounded-[24px] bg-codiq-accent-soft p-7 text-center"
       >
         <FlaskConical className="mx-auto h-10 w-10 text-[#1B4E96]" strokeWidth={1.7} />
         <p className="mt-3 text-lg font-bold text-[#1B4E96]">التسجيل معطّل في النسخة التجريبية</p>
@@ -203,15 +203,15 @@ export function SignupForm({
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>اسم النشاط التجاري</span>
         <Input data-testid="signup-business" name="businessName" required minLength={2} />
       </label>
-      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>اسم المتجر</span>
         <Input data-testid="signup-store-name" name="storeName" required minLength={2} />
       </label>
-      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>رابط المتجر (إنجليزي)</span>
         <Input
           data-testid="signup-store-slug"
@@ -225,11 +225,11 @@ export function SignupForm({
       {/* P27-12 (ق-100): the person, and the number he answers. «متجر النور» does
           not take a call about a return, and this number becomes his sign-in
           identity in P27-21 — which is why it is unique across the platform. */}
-      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>اسمك الشخصي</span>
         <Input data-testid="signup-owner-name" name="ownerName" required minLength={2} />
       </label>
-      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>رقم الهاتف</span>
         <Input
           data-testid="signup-phone"
@@ -240,11 +240,11 @@ export function SignupForm({
           dir="ltr"
         />
       </label>
-      <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>البريد الإلكتروني</span>
         <Input data-testid="signup-email" name="email" type="email" required dir="ltr" />
       </label>
-      <div className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)] sm:col-span-2">
+      <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary sm:col-span-2">
         <label htmlFor="signup-password-field">كلمة المرور (8 خانات فأكثر)</label>
         <PasswordInputWithMeter
           id="signup-password-field"
@@ -257,7 +257,7 @@ export function SignupForm({
       {failure ? (
         <p
           data-testid="signup-error"
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)] sm:col-span-2"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger sm:col-span-2"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
@@ -266,7 +266,7 @@ export function SignupForm({
         <Button
           data-testid="signup-submit"
           disabled={pending}
-          className="cq-cta w-full rounded-xl bg-[var(--codiq-accent)] py-6 text-base font-bold text-white hover:bg-[var(--codiq-accent-hover)]"
+          className="cq-cta w-full rounded-xl bg-codiq-accent py-6 text-base font-bold text-white hover:bg-codiq-accent-hover"
         >
           {/* The default plan is the one `subscribeMerchantToDefaultPlan` really
               assigns (DEFAULT_PLAN_CODE), flagged `isDefault` by the plans API —

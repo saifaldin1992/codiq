@@ -47,15 +47,15 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
   return (
     <div
       data-testid="pos-price-deviations"
-      className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
+      className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
     >
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <ReceiptText className="h-4 w-4" /> الكاشير
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">أسعار تختلف عن الكتالوج</h2>
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">أسعار تختلف عن الكتالوج</h2>
       {/* What the row IS, and the honest caveat: an offline sale is priced
           when it was rung, and the catalog may have moved since. */}
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         بيعٌ في الكاشير بسعر غير سعر الكتالوج، أو بخصم على الفاتورة. البيع سُجّل كما هو — راجع السبب
         مع من باع، ثم علّم السجل كمُراجَع. قد يكون السعر تغيّر بعد بيعةٍ سُجّلت دون اتصال.
       </p>
@@ -63,18 +63,18 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
       {failure && (
         <p
           data-testid="pos-price-deviations-error"
-          className="mb-5 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
         </p>
       )}
 
       {deviations === null ? (
-        !failure && <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        !failure && <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : deviations.length === 0 ? (
         <p
           data-testid="pos-price-deviations-empty"
-          className="text-sm text-[var(--codiq-text-muted)]"
+          className="text-sm text-codiq-text-muted"
         >
           لا شيء للمراجعة — كل ما بِيع في الكاشير بسعر الكتالوج.
         </p>
@@ -99,18 +99,18 @@ function DeviationRow(props: { row: PriceDeviation; busy: boolean; onReview: () 
   const { row, busy, onReview } = props;
   const tone =
     row.kind === "price_above_catalog"
-      ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"
-      : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]";
+      ? "bg-codiq-warning-soft text-codiq-warning"
+      : "bg-codiq-danger-soft text-codiq-danger";
   return (
-    <li className="rounded-2xl border border-[var(--codiq-border)] px-4 py-3">
+    <li className="rounded-2xl border border-codiq-border px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
             <span className="truncate">
               {row.kind === "ticket_discount" ? "الفاتورة كاملة" : (row.productName ?? "صنف محذوف")}
               {/* A default variant carries the product's own name: say it once. */}
               {row.variantName && row.variantName !== row.productName ? (
-                <span className="font-semibold text-[var(--codiq-text-secondary)]">
+                <span className="font-semibold text-codiq-text-secondary">
                   {" "}
                   — {row.variantName}
                 </span>
@@ -120,12 +120,12 @@ function DeviationRow(props: { row: PriceDeviation; busy: boolean; onReview: () 
               {DEVIATION_LABEL[row.kind]}: {money(row.amountIqd)}
             </span>
           </p>
-          <p className="mt-1 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+          <p className="mt-1 text-xs font-semibold text-codiq-text-secondary">
             {row.kind === "ticket_discount"
               ? `مجموع الأسطر: ${money(row.catalogUnitPriceIqd)} · المدفوع: ${money(row.soldUnitPriceIqd)}`
               : `بِيع بـ ${money(row.soldUnitPriceIqd)} · سعر الكتالوج ${money(row.catalogUnitPriceIqd)} · الكمية ${count.format(row.quantity)}`}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--codiq-text-muted)]">
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-codiq-text-muted">
             <span>البائع: {sellerPhrase(row.soldBy)}</span>
             {row.deviceLabel ? <span>الجهاز: {row.deviceLabel}</span> : null}
             {row.sku ? (

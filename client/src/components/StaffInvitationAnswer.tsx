@@ -66,7 +66,7 @@ export function StaffInvitationAnswer({
       <p
         role="status"
         data-testid="login-invitation-outcome"
-        className="mt-4 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm font-semibold"
+        className="mt-4 rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-sm font-semibold"
       >
         {outcome}
       </p>
@@ -74,10 +74,10 @@ export function StaffInvitationAnswer({
   return (
     <div
       data-testid="login-invitation"
-      className="mt-4 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm leading-6"
+      className="mt-4 rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-sm leading-6"
     >
       <p className="font-bold">دعاك «{invitation.storeName}» للانضمام إلى فريقه.</p>
-      <p className="mt-1 text-[var(--codiq-text-muted)]">
+      <p className="mt-1 text-codiq-text-muted">
         لن تُضاف إلا إذا قبلت. إن لم تكن تعرف هذا المتجر فارفض الدعوة.
       </p>
       <AnswerButtons pending={pending} onAnswer={(decision) => void answer(decision)} />
@@ -99,7 +99,7 @@ function AnswerButtons({
         disabled={pending}
         data-testid="login-invitation-accept"
         onClick={() => onAnswer("accept")}
-        className="h-10 flex-1 rounded-xl bg-[var(--codiq-accent)] text-white"
+        className="h-10 flex-1 rounded-xl bg-codiq-accent text-white"
       >
         قبول الدعوة
       </Button>

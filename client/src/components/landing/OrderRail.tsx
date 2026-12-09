@@ -36,20 +36,20 @@ export function OrderRail({ active }: { active: boolean }) {
               <Check size={13} strokeWidth={3} color="#FFFFFF" />
             </span>
             <div className="cq-rail__body">
-              <p className="text-[15px] font-bold text-[var(--codiq-text)]">{stage.label}</p>
-              <p className="mt-1 text-[13px] leading-6 text-[var(--codiq-text-secondary)]">
+              <p className="text-[15px] font-bold text-codiq-text">{stage.label}</p>
+              <p className="mt-1 text-[13px] leading-6 text-codiq-text-secondary">
                 {stage.note}
               </p>
             </div>
           </li>
         ))}
       </ol>
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--codiq-neutral-soft)] pt-5">
-        <p className="text-[12px] font-semibold text-[#63718A]">وحالات الإنهاء الأخرى:</p>
+      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-codiq-neutral-soft pt-5">
+        <p className="text-[12px] font-semibold text-codiq-text-muted">وحالات الإنهاء الأخرى:</p>
         {TERMINALS.map((terminal, index) => (
           <span
             key={terminal}
-            className="cq-rail__terminal rounded-full border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-1 text-[12px] font-semibold text-[var(--codiq-text-secondary)]"
+            className="cq-rail__terminal rounded-full border border-codiq-border-strong bg-codiq-surface px-3 py-1 text-[12px] font-semibold text-codiq-text-secondary"
             style={delayStyle(700 + index * 90)}
           >
             {terminal}

@@ -82,11 +82,11 @@ export function MarketStoresPage() {
   return (
     <div className="space-y-6" data-testid="market-stores">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">المتاجر</h1>
+        <h1 className="text-xl font-black text-codiq-text">المتاجر</h1>
         <button
           type="button"
           onClick={() => setExplaining(true)}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]"
+          className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
           data-testid="market-ranking-open"
         >
           <CircleHelp className="h-4 w-4" /> كيف نرتّب المتاجر؟
@@ -96,22 +96,22 @@ export function MarketStoresPage() {
       <div className="grid grid-cols-2 gap-2">
         <Link
           href="/map"
-          className="flex items-center gap-2 rounded-[20px] bg-[var(--codiq-surface)] p-3 text-sm font-bold text-[var(--codiq-text)] shadow-sm"
+          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
           data-testid="market-stores-map"
         >
-          <MapIcon className="h-5 w-5 text-[var(--codiq-accent)]" /> خريطة المتاجر
+          <MapIcon className="h-5 w-5 text-codiq-accent" /> خريطة المتاجر
         </Link>
         <Link
           href="/route"
-          className="flex items-center gap-2 rounded-[20px] bg-[var(--codiq-surface)] p-3 text-sm font-bold text-[var(--codiq-text)] shadow-sm"
+          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
           data-testid="market-stores-route"
         >
-          <Navigation className="h-5 w-5 text-[var(--codiq-accent)]" /> على طريقك
+          <Navigation className="h-5 w-5 text-codiq-accent" /> على طريقك
         </Link>
       </div>
 
-      <label className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface)] px-3 py-2.5 shadow-sm">
-        <Search className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+      <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+        <Search className="h-4 w-4 text-codiq-text-muted" />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -137,7 +137,7 @@ export function MarketStoresPage() {
           علامات تجاريّة
         </FilterChip>
         {location ? (
-          <span className="shrink-0 rounded-full bg-[var(--codiq-accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)]">
+          <span className="shrink-0 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent">
             {[location.governorateName, location.districtName].filter(Boolean).join(" · ")}
           </span>
         ) : null}
@@ -163,10 +163,10 @@ export function MarketStoresPage() {
                 })}
               />
             ) : (
-              <div className="flex items-center justify-between gap-3 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+              <div className="flex items-center justify-between gap-3 rounded-[22px] bg-codiq-surface p-4 shadow-sm">
                 <div>
-                  <p className="text-sm font-bold text-[var(--codiq-text)]">متاجر قريبة منك</p>
-                  <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                  <p className="text-sm font-bold text-codiq-text">متاجر قريبة منك</p>
+                  <p className="text-[11px] text-codiq-text-muted">
                     {locating === "denied"
                       ? "فعّل صلاحيّة الموقع من إعدادات المتصفّح ثم أعد المحاولة."
                       : locating === "unavailable"
@@ -178,7 +178,7 @@ export function MarketStoresPage() {
                   type="button"
                   onClick={locate}
                   disabled={locating === "asking"}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--codiq-accent)] px-3 py-2 text-xs font-bold text-[var(--codiq-surface)] disabled:opacity-60"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-codiq-accent px-3 py-2 text-xs font-bold text-codiq-surface disabled:opacity-60"
                   data-testid="market-locate"
                 >
                   {locating === "asking" ? (
@@ -221,14 +221,14 @@ export function MarketStoresPage() {
 
       <section className="space-y-3" data-testid="market-stores-list">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-black text-[var(--codiq-text)]">
+          <h2 className="text-base font-black text-codiq-text">
             {focused ? "النتائج" : "كل المتاجر"}
           </h2>
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as typeof sort)}
             aria-label="رتّب حسب"
-            className="rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text)]"
+            className="rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text"
             data-testid="market-stores-sort"
           >
             {SORTS.map((option) => (
@@ -239,10 +239,10 @@ export function MarketStoresPage() {
           </select>
         </div>
         {list.failure ? (
-          <p className="text-center text-sm text-[var(--codiq-danger)]">{list.failure}</p>
+          <p className="text-center text-sm text-codiq-danger">{list.failure}</p>
         ) : null}
         {!list.stores && !list.failure ? (
-          <p className="py-8 text-center text-sm text-[var(--codiq-text-muted)]">
+          <p className="py-8 text-center text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : null}
@@ -283,7 +283,7 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       data-testid={testId}
-      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${active ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`}
+      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${active ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border bg-codiq-surface text-codiq-text-secondary"}`}
     >
       {children}
     </button>

@@ -24,8 +24,8 @@ function MintedLinkBox(props: {
 }) {
   const { url, expiresAt, sku, onCopy } = props;
   return (
-    <div className="rounded-xl bg-[var(--codiq-accent-soft)] p-3 text-xs">
-      <p className="text-[var(--codiq-text-muted)]">
+    <div className="rounded-xl bg-codiq-accent-soft p-3 text-xs">
+      <p className="text-codiq-text-muted">
         يرى من يفتحه المنتج كما سيراه الزبائن، دون أن يستطيع شراءه. يعمل حتّى{" "}
         {until.format(new Date(expiresAt))}.
       </p>
@@ -36,7 +36,7 @@ function MintedLinkBox(props: {
           value={url}
           data-testid={`product-preview-url-${sku}`}
           onFocus={(event) => event.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1.5"
+          className="min-w-0 flex-1 rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1.5"
         />
         <Button type="button" variant="outline" size="sm" onClick={() => void onCopy()}>
           <Copy className="ml-1 h-3.5 w-3.5" />
@@ -86,7 +86,7 @@ export function PreviewLink({ base, product }: { base: string; product: Product 
       {link ? (
         <MintedLinkBox url={url} expiresAt={link.expiresAt} sku={product.sku} onCopy={copy} />
       ) : null}
-      {notice ? <p className="text-xs text-[var(--codiq-text-muted)]">{notice}</p> : null}
+      {notice ? <p className="text-xs text-codiq-text-muted">{notice}</p> : null}
     </div>
   );
 }

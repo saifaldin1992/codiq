@@ -21,7 +21,7 @@ import {
 } from "../../messaging/types";
 
 const secondary =
-  "flex w-full items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-text)]";
+  "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
 
 /**
  * The support tickets, in the same inbox (spec §٤: shown beside the conversations, not migrated) —
@@ -40,15 +40,15 @@ function TicketsRow() {
   return (
     <Link
       href="/tickets"
-      className="flex items-center justify-between gap-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+      className="flex items-center justify-between gap-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
       data-testid="market-messages-tickets"
     >
-      <span className="flex items-center gap-2 text-sm font-black text-[var(--codiq-text)]">
+      <span className="flex items-center gap-2 text-sm font-black text-codiq-text">
         <LifeBuoy className="h-4 w-4" /> تذاكر الدعم المفتوحة:{" "}
         {summary.open.toLocaleString("ar-IQ")}
       </span>
       {summary.awaitingYou ? (
-        <span className="text-[11px] font-bold text-[var(--codiq-danger)]">
+        <span className="text-[11px] font-bold text-codiq-danger">
           بانتظار ردّك: {summary.awaitingYou.toLocaleString("ar-IQ")}
         </span>
       ) : null}
@@ -61,23 +61,23 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
     <li>
       <Link
         href={`/messages/${conversation.id}`}
-        className="block space-y-1 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="block space-y-1 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
         data-testid={`market-conversation-${conversation.store.slug}`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-black text-[var(--codiq-text)]">
+          <span className="text-sm font-black text-codiq-text">
             {conversation.store.name}
           </span>
-          <span className="text-[11px] text-[var(--codiq-text-muted)]">
+          <span className="text-[11px] text-codiq-text-muted">
             {STATUS_LABELS[conversation.status]}
           </span>
         </div>
-        <p className="truncate text-xs text-[var(--codiq-text-secondary)]">
+        <p className="truncate text-xs text-codiq-text-secondary">
           {conversation.lastMessage?.deleted ? "حُذفت هذه الرسالة" : conversation.lastMessage?.body}
         </p>
         {conversation.unread ? (
           <p
-            className="text-[11px] font-bold text-[var(--codiq-danger)]"
+            className="text-[11px] font-bold text-codiq-danger"
             data-testid="market-conversation-unread"
           >
             رسالة جديدة
@@ -98,10 +98,10 @@ export function MarketMessagesPage() {
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-messages">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">رسائلي</h1>
+      <h1 className="text-xl font-black text-codiq-text">رسائلي</h1>
       <TicketsRow />
       {!list.items ? (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />
+        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-codiq-text-muted" />
       ) : null}
       {list.items?.length === 0 ? (
         <MarketEmptyState
@@ -139,10 +139,10 @@ export function MarketConversationPage() {
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-conversation">
-      <Link href="/messages" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/messages" className="text-xs font-bold text-codiq-accent">
         ← رسائلي
       </Link>
-      <h1 className="text-lg font-black text-[var(--codiq-text)]">{title ?? "المحادثة"}</h1>
+      <h1 className="text-lg font-black text-codiq-text">{title ?? "المحادثة"}</h1>
       <MessageThread api={api} side="shopper" />
     </div>
   );
@@ -181,7 +181,7 @@ export function MessageStoreButton({
         onClick={open}
         className={
           compact
-            ? "inline-flex items-center gap-1 rounded-full bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text)]"
+            ? "inline-flex items-center gap-1 rounded-full bg-codiq-surface-sunken px-3 py-1.5 text-xs font-bold text-codiq-text"
             : secondary
         }
         data-testid="market-message-store"
@@ -206,13 +206,13 @@ export function MessagesLink() {
     <Link
       href="/messages"
       aria-label={unread ? `الرسائل، ${unread} غير مقروءة` : "الرسائل"}
-      className="relative rounded-full p-1.5 text-[var(--codiq-text-secondary)]"
+      className="relative rounded-full p-1.5 text-codiq-text-secondary"
       data-testid="market-messages-link"
     >
       <MessagesSquare className="h-5 w-5" />
       {unread ? (
         <span
-          className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-[var(--codiq-danger)] px-1 text-center text-[9px] font-black leading-4 text-[var(--codiq-surface)]"
+          className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
           data-testid="market-messages-badge"
         >
           {unread > 99 ? "99+" : unread.toLocaleString("ar-IQ")}

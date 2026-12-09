@@ -27,22 +27,22 @@ function teamUrl(route: TeamRoute): string {
 }
 const badge = (count: number) =>
   count ? (
-    <span className="rounded-full bg-[var(--codiq-accent)] px-1.5 text-[10px] text-[var(--codiq-surface)]">
+    <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-surface">
       {count}
     </span>
   ) : null;
 const row = (active: boolean) =>
   `flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-sm ${
-    active ? "bg-[var(--codiq-accent-soft)] font-bold" : "hover:bg-[var(--codiq-surface-sunken)]"
+    active ? "bg-codiq-accent-soft font-bold" : "hover:bg-codiq-surface-sunken"
   }`;
 
 function OpenLine({ url, line }: { url: string; line: Line | null }) {
   const { page, failure, send } = usePlainThread<ThreadPage>(url);
   return (
     <div className="space-y-2">
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
       {line?.with.left ? (
-        <p className="text-xs text-[var(--codiq-text-muted)]" data-testid="team-left">
+        <p className="text-xs text-codiq-text-muted" data-testid="team-left">
           لم يعد {line.with.name} في الفريق — المحادثة للقراءة فقط.
         </p>
       ) : null}
@@ -91,7 +91,7 @@ function LineList({
           <span>
             {line.with.name}
             {line.with.left ? (
-              <span className="text-xs text-[var(--codiq-text-muted)]"> · غادر</span>
+              <span className="text-xs text-codiq-text-muted"> · غادر</span>
             ) : null}
           </span>
           {badge(line.unread)}
@@ -105,7 +105,7 @@ function LineList({
             if (member) onStart(member);
           }}
           aria-label="راسل زميلاً"
-          className="mt-2 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs"
+          className="mt-2 w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs"
           data-testid="team-start"
         >
           <option value="">راسل زميلاً…</option>
@@ -151,14 +151,14 @@ export function TeamMessages(props: TeamRoute) {
   const line = inbox?.directs.find((d) => d.id === openId) ?? null;
   return (
     <section
-      className="grid gap-4 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 md:grid-cols-[220px_1fr]"
+      className="grid gap-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 md:grid-cols-[220px_1fr]"
       data-testid="team-messages"
     >
       <div className="space-y-2">
         <h2 className="flex items-center gap-2 text-lg font-black">
           <MessagesSquare className="h-5 w-5" /> رسائل الفريق
         </h2>
-        {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+        {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
         {inbox && openId ? (
           <LineList
             inbox={inbox}

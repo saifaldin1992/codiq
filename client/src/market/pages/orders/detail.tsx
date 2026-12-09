@@ -118,7 +118,7 @@ export function MarketOrderPage() {
   if (failure) return <OrderLoadFailed {...failure} retry={() => void load()} />;
   if (!order || !afterSales)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -130,7 +130,7 @@ export function MarketOrderPage() {
     <div className="space-y-4" data-testid="market-order-page">
       {placed ? (
         <div
-          className="flex items-start gap-2 rounded-[22px] bg-[var(--codiq-success-soft)] p-4 text-[var(--codiq-success)]"
+          className="flex items-start gap-2 rounded-[22px] bg-codiq-success-soft p-4 text-codiq-success"
           data-testid="market-order-placed"
         >
           <CheckCircle2 className="h-6 w-6 shrink-0" />
@@ -140,14 +140,14 @@ export function MarketOrderPage() {
           </div>
         </div>
       ) : null}
-      <Link href="/orders" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/orders" className="text-xs font-bold text-codiq-accent">
         ← طلباتي
       </Link>
-      <section className="space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <section className="space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-black text-[var(--codiq-text)]">طلب #{order.orderNumber}</p>
+          <p className="text-sm font-black text-codiq-text">طلب #{order.orderNumber}</p>
           <span
-            className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-accent)]"
+            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent"
             data-testid="market-order-status"
           >
             {order.statusLabel}
@@ -158,10 +158,10 @@ export function MarketOrderPage() {
             {STEPS.map((step, at) => (
               <li key={step.key} className="space-y-1 text-center">
                 <span
-                  className={`block h-1.5 rounded-full ${at <= rank ? "bg-[var(--codiq-accent)]" : "bg-[var(--codiq-border)]"}`}
+                  className={`block h-1.5 rounded-full ${at <= rank ? "bg-codiq-accent" : "bg-codiq-border"}`}
                 />
                 <span
-                  className={`text-[10px] ${at <= rank ? "font-bold text-[var(--codiq-text)]" : "text-[var(--codiq-text-muted)]"}`}
+                  className={`text-[10px] ${at <= rank ? "font-bold text-codiq-text" : "text-codiq-text-muted"}`}
                 >
                   {step.label}
                 </span>
@@ -171,7 +171,7 @@ export function MarketOrderPage() {
         ) : null}
         {afterSales.deliveryStage ? (
           <p
-            className="flex items-center gap-1.5 rounded-2xl bg-[var(--codiq-accent-soft)] px-3 py-2 text-xs font-bold text-[var(--codiq-accent)]"
+            className="flex items-center gap-1.5 rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent"
             data-testid="market-order-stage"
           >
             <Truck className="h-4 w-4" /> {afterSales.deliveryStage.label}
@@ -179,40 +179,40 @@ export function MarketOrderPage() {
         ) : null}
         {afterSales.cancelReason ? (
           <p
-            className="text-xs text-[var(--codiq-text-secondary)]"
+            className="text-xs text-codiq-text-secondary"
             data-testid="market-order-cancel-reason"
           >
             سبب الإلغاء: {afterSales.cancelReason}
           </p>
         ) : null}
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-xs text-codiq-text-muted">
           تاريخ الطلب: {new Date(order.createdAt).toLocaleString("ar-IQ")}
         </p>
       </section>
       {afterSales.handoverCode ? (
         <HandoverCode code={afterSales.handoverCode} pickup={order.fulfilment === "pickup"} />
       ) : null}
-      <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
         <Link
           href={`/s/${encodeURIComponent(order.store.slug)}`}
-          className="flex items-center gap-1 text-sm font-black text-[var(--codiq-text)]"
+          className="flex items-center gap-1 text-sm font-black text-codiq-text"
         >
-          <Store className="h-4 w-4 text-[var(--codiq-accent)]" /> {order.store.name}
+          <Store className="h-4 w-4 text-codiq-accent" /> {order.store.name}
         </Link>
-        <ul className="divide-y divide-[var(--codiq-border)]">
+        <ul className="divide-y divide-codiq-border">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-2 py-2 text-xs">
-              <span className="text-[var(--codiq-text)]">
+              <span className="text-codiq-text">
                 {item.productName}
                 {item.variantName ? ` · ${item.variantName}` : ""} ×{" "}
                 {item.quantity.toLocaleString("ar-IQ")}
                 {item.addons.length ? (
-                  <span className="block text-[11px] text-[var(--codiq-text-muted)]">
+                  <span className="block text-[11px] text-codiq-text-muted">
                     + {item.addons.map((addon) => addon.name).join("، ")}
                   </span>
                 ) : null}
               </span>
-              <span className="font-bold text-[var(--codiq-text)]">{iqd(item.lineTotalIqd)}</span>
+              <span className="font-bold text-codiq-text">{iqd(item.lineTotalIqd)}</span>
             </li>
           ))}
         </ul>
@@ -221,8 +221,8 @@ export function MarketOrderPage() {
         <OnlinePaymentCard payment={order.onlinePayment} deliveryFeeIqd={order.deliveryFeeIqd} />
       ) : null}
       <OrderTotals order={order} />
-      <section className="space-y-1 rounded-[24px] bg-[var(--codiq-surface)] p-4 text-xs text-[var(--codiq-text-secondary)] shadow-sm">
-        <p className="text-sm font-black text-[var(--codiq-text)]">
+      <section className="space-y-1 rounded-[24px] bg-codiq-surface p-4 text-xs text-codiq-text-secondary shadow-sm">
+        <p className="text-sm font-black text-codiq-text">
           {order.fulfilment === "pickup" ? "الاستلام من المتجر" : "التوصيل إلى"}
         </p>
         {order.fulfilment === "pickup" ? (
@@ -236,7 +236,7 @@ export function MarketOrderPage() {
                   href={`https://www.openstreetmap.org/?mlat=${order.store.latitude}&mlon=${order.store.longitude}#map=17/${order.store.latitude}/${order.store.longitude}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[var(--codiq-accent)]"
+                  className="font-bold text-codiq-accent"
                 >
                   الاتجاهات
                 </a>
@@ -261,8 +261,8 @@ export function MarketOrderPage() {
             onDone={() => void load()}
           />
         ) : (
-          <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-            <p className="text-sm font-black text-[var(--codiq-text)]">تقييمك</p>
+          <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+            <p className="text-sm font-black text-codiq-text">تقييمك</p>
             <Stars value={afterSales.rating?.storeStars ?? 0} label="تقييم المتجر" />
           </section>
         )
@@ -276,7 +276,7 @@ export function MarketOrderPage() {
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-3 text-sm font-bold text-[var(--codiq-text)]"
+          className="flex items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-3 text-sm font-bold text-codiq-text"
         >
           <MessageCircle className="h-4 w-4" /> تواصل مع التاجر
         </a>

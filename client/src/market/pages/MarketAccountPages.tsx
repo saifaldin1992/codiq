@@ -44,14 +44,14 @@ import { writeMarketLocation } from "../market-location";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 
 const field =
-  "w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)]";
+  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 const primary =
-  "w-full rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-black text-[var(--codiq-surface)] disabled:opacity-50";
+  "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
 
 function Problem({ text }: { text: string | null }) {
   return text ? (
     <p
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
       data-testid="market-account-error"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
@@ -70,7 +70,7 @@ export function MarketAccountPage() {
   const [copied, setCopied] = useState(false);
   if (status === "loading")
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -91,29 +91,29 @@ export function MarketAccountPage() {
   };
   return (
     <div className="space-y-4" data-testid="market-account">
-      <section className="flex items-center gap-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <section className="flex items-center gap-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         {shopper.avatarUrl ? (
           <img src={shopper.avatarUrl} alt="" className="h-14 w-14 rounded-full object-cover" />
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
             <UserRound className="h-7 w-7" />
           </span>
         )}
         <div className="min-w-0 flex-1">
           <p
-            className="truncate text-base font-black text-[var(--codiq-text)]"
+            className="truncate text-base font-black text-codiq-text"
             data-testid="market-account-name"
           >
             {shopper.fullName ?? "أهلاً بك"}
           </p>
-          <p className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+          <p className="text-xs text-codiq-text-muted" dir="ltr">
             {displayPhone(shopper.phone)}
           </p>
         </div>
         <button
           type="button"
           onClick={() => void copy()}
-          className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-surface-sunken)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]"
+          className="inline-flex items-center gap-1 rounded-full bg-codiq-surface-sunken px-2.5 py-1 text-[11px] font-bold text-codiq-text-secondary"
           aria-label="نسخ معرّف الحساب"
         >
           <Copy className="h-3 w-3" /> {copied ? "نُسخ" : shopper.publicId}
@@ -121,7 +121,7 @@ export function MarketAccountPage() {
       </section>
       <EmailConfirmBanner />
       <PartnerLinkCard />
-      <nav className="divide-y divide-[var(--codiq-border)] overflow-hidden rounded-[26px] bg-[var(--codiq-surface)] shadow-sm">
+      <nav className="divide-y divide-codiq-border overflow-hidden rounded-[26px] bg-codiq-surface shadow-sm">
         <MenuLink
           href="/orders"
           icon={Package}
@@ -178,7 +178,7 @@ export function MarketAccountPage() {
           testId="market-account-addresses-link"
         />
       </nav>
-      <nav className="divide-y divide-[var(--codiq-border)] overflow-hidden rounded-[26px] bg-[var(--codiq-surface)] shadow-sm">
+      <nav className="divide-y divide-codiq-border overflow-hidden rounded-[26px] bg-codiq-surface shadow-sm">
         <MenuLink
           href="/tickets"
           icon={Ticket}
@@ -204,11 +204,11 @@ export function MarketAccountPage() {
           testId="market-account-feedback-link"
         />
       </nav>
-      <LegalLinks className="justify-center text-xs text-[var(--codiq-text-muted)]" />
+      <LegalLinks className="justify-center text-xs text-codiq-text-muted" />
       <button
         type="button"
         onClick={() => void signOut()}
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-3 text-sm font-bold text-[var(--codiq-danger)]"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-3 text-sm font-bold text-codiq-danger"
         data-testid="market-sign-out"
       >
         <LogOut className="h-4 w-4" /> تسجيل الخروج
@@ -231,13 +231,13 @@ function MenuLink({
   return (
     <Link
       href={href}
-      className="flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-[var(--codiq-text)]"
+      className="flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-codiq-text"
       data-testid={testId}
     >
       <span className="flex items-center gap-3">
-        <Icon className="h-5 w-5 text-[var(--codiq-accent)]" /> {label}
+        <Icon className="h-5 w-5 text-codiq-accent" /> {label}
       </span>
-      <ChevronLeft className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+      <ChevronLeft className="h-4 w-4 text-codiq-text-muted" />
     </Link>
   );
 }
@@ -248,7 +248,7 @@ function Back({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]"
+      className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
     >
       <ChevronLeft className="h-4 w-4 rotate-180" /> {label}
     </Link>
@@ -352,17 +352,17 @@ export function MarketAccountInfoPage() {
   return (
     <div className="space-y-4" data-testid="market-account-info">
       <Back href="/account" label="حسابي" />
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">بياناتي</h1>
-      <section className="flex items-center gap-4 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <h1 className="text-xl font-black text-codiq-text">بياناتي</h1>
+      <section className="flex items-center gap-4 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         {shopper.avatarUrl ? (
           <img src={shopper.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" />
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
             <UserRound className="h-8 w-8" />
           </span>
         )}
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--codiq-border)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text)]">
+          <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text">
             <Camera className="h-4 w-4" /> {shopper.avatarUrl ? "تغيير الصورة" : "إضافة صورة"}
             <input
               type="file"
@@ -375,15 +375,15 @@ export function MarketAccountInfoPage() {
             <button
               type="button"
               onClick={() => void removePicture()}
-              className="text-xs font-bold text-[var(--codiq-danger)]"
+              className="text-xs font-bold text-codiq-danger"
             >
               حذف
             </button>
           ) : null}
         </div>
       </section>
-      <section className="space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+      <section className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           الاسم
           <input
             value={draft.fullName}
@@ -393,7 +393,7 @@ export function MarketAccountInfoPage() {
             data-testid="market-info-name"
           />
         </label>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           البريد الإلكترونيّ (اختياريّ)
           <input
             value={draft.email}
@@ -403,7 +403,7 @@ export function MarketAccountInfoPage() {
             className={field}
           />
         </label>
-        <div className="space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <div className="space-y-1 text-xs font-bold text-codiq-text-secondary">
           الجنس
           <div className="flex gap-2">
             {(
@@ -417,24 +417,24 @@ export function MarketAccountInfoPage() {
                 type="button"
                 aria-pressed={draft.gender === value}
                 onClick={() => setDraft({ ...draft, gender: draft.gender === value ? "" : value })}
-                className={`flex-1 rounded-full border py-2 text-sm ${draft.gender === value ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "border-[var(--codiq-border)] text-[var(--codiq-text)]"}`}
+                className={`flex-1 rounded-full border py-2 text-sm ${draft.gender === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
               >
                 {label}
               </button>
             ))}
           </div>
         </div>
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-xs text-codiq-text-muted">
           رقم الهاتف: <span dir="ltr">{displayPhone(shopper.phone)}</span> — رقم الدخول لا يتغيّر من
           هنا.
         </p>
       </section>
       <section
-        className="space-y-2 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="space-y-2 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-info-interests"
       >
-        <p className="text-sm font-black text-[var(--codiq-text)]">اهتماماتي</p>
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-sm font-black text-codiq-text">اهتماماتي</p>
+        <p className="text-xs text-codiq-text-muted">
           اختر الفئات التي تهمّك لتصلك عروض ومنتجات أنسب لك.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -444,7 +444,7 @@ export function MarketAccountInfoPage() {
               type="button"
               aria-pressed={draft.interests.includes(category.id)}
               onClick={() => toggle(category.id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.interests.includes(category.id) ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "border-[var(--codiq-border)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.interests.includes(category.id) ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border text-codiq-text-secondary"}`}
             >
               {category.name}
             </button>
@@ -454,7 +454,7 @@ export function MarketAccountInfoPage() {
           <button
             type="button"
             onClick={() => setDraft({ ...draft, interests: [] })}
-            className="text-xs font-bold text-[var(--codiq-accent)]"
+            className="text-xs font-bold text-codiq-accent"
           >
             مسح التفضيلات
           </button>
@@ -463,7 +463,7 @@ export function MarketAccountInfoPage() {
       <Problem text={failure} />
       {saved ? (
         <p
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
           data-testid="market-info-saved"
         >
           حُفظت بياناتك.
@@ -521,11 +521,11 @@ export function MarketAddressesPage() {
     <div className="space-y-4" data-testid="market-addresses">
       <Back href="/account" label="حسابي" />
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">العناوين</h1>
+        <h1 className="text-xl font-black text-codiq-text">العناوين</h1>
         <button
           type="button"
           onClick={() => navigate("/account/addresses/new")}
-          className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-accent)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-surface)]"
+          className="inline-flex items-center gap-1 rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface"
           data-testid="market-address-add"
         >
           <Plus className="h-4 w-4" /> عنوان جديد
@@ -533,24 +533,24 @@ export function MarketAddressesPage() {
       </div>
       <Problem text={failure} />
       {addresses?.length === 0 ? (
-        <div className="rounded-[26px] bg-[var(--codiq-surface)] p-6 text-center shadow-sm">
-          <MapPin className="mx-auto h-8 w-8 text-[var(--codiq-accent)]" />
-          <p className="mt-2 text-sm font-bold text-[var(--codiq-text)]">لا توجد عناوين محفوظة</p>
-          <p className="text-xs text-[var(--codiq-text-muted)]">أضف عنواناً لتسريع عملية الطلب.</p>
+        <div className="rounded-[26px] bg-codiq-surface p-6 text-center shadow-sm">
+          <MapPin className="mx-auto h-8 w-8 text-codiq-accent" />
+          <p className="mt-2 text-sm font-bold text-codiq-text">لا توجد عناوين محفوظة</p>
+          <p className="text-xs text-codiq-text-muted">أضف عنواناً لتسريع عملية الطلب.</p>
         </div>
       ) : null}
       <ul className="space-y-3">
         {addresses?.map((address) => (
           <li
             key={address.id}
-            className="space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+            className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
             data-testid={`market-address-${address.id}`}
           >
             <div className="flex items-center justify-between">
-              <p className="flex items-center gap-2 text-sm font-black text-[var(--codiq-text)]">
+              <p className="flex items-center gap-2 text-sm font-black text-codiq-text">
                 {address.label}
                 {address.isDefault ? (
-                  <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-accent)]">
+                  <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent">
                     الافتراضي
                   </span>
                 ) : null}
@@ -558,7 +558,7 @@ export function MarketAddressesPage() {
               <div className="flex items-center gap-3">
                 <Link
                   href={`/account/addresses/${address.id}`}
-                  className="text-xs font-bold text-[var(--codiq-accent)]"
+                  className="text-xs font-bold text-codiq-accent"
                 >
                   تعديل
                 </Link>
@@ -572,14 +572,14 @@ export function MarketAddressesPage() {
                       );
                   }}
                 >
-                  <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+                  <Trash2 className="h-4 w-4 text-codiq-danger" />
                 </button>
               </div>
             </div>
-            <p className="text-xs text-[var(--codiq-text-secondary)]">
+            <p className="text-xs text-codiq-text-secondary">
               {address.recipientName} · <span dir="ltr">{displayPhone(address.phone)}</span>
             </p>
-            <p className="text-xs text-[var(--codiq-text-secondary)]">
+            <p className="text-xs text-codiq-text-secondary">
               {address.governorate.name} · {address.district.name} — {address.addressLine}
             </p>
             {!address.isDefault ? (
@@ -592,7 +592,7 @@ export function MarketAddressesPage() {
                     })
                   )
                 }
-                className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]"
+                className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
               >
                 <Star className="h-3 w-3" /> اجعله الافتراضي
               </button>
@@ -722,10 +722,10 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
   return (
     <div className="space-y-4" data-testid="market-address-form">
       <Back href="/account/addresses" label="العناوين" />
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">
+      <h1 className="text-xl font-black text-codiq-text">
         {editing ? "تعديل العنوان" : "عنوان جديد"}
       </h1>
-      <section className="space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <section className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         <div className="flex gap-2">
           {["البيت", "العمل", "بيت أهلي"].map((label) => (
             <button
@@ -733,13 +733,13 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
               type="button"
               aria-pressed={draft.label === label}
               onClick={() => set({ label })}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.label === label ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "border-[var(--codiq-border)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.label === label ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text-secondary"}`}
             >
               {label}
             </button>
           ))}
         </div>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           اسم العنوان
           <input
             value={draft.label}
@@ -748,7 +748,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
             className={field}
           />
         </label>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           اسم المستلم
           <input
             value={draft.recipientName}
@@ -758,7 +758,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
             data-testid="market-address-recipient"
           />
         </label>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رقم الهاتف
           <input
             value={draft.phone}
@@ -769,7 +769,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
             data-testid="market-address-phone"
           />
         </label>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رقم هاتف بديل (اختياريّ)
           <input
             value={draft.altPhone}
@@ -781,7 +781,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           />
         </label>
         <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+          <label className="space-y-1 text-xs font-bold text-codiq-text-secondary">
             المحافظة
             <select
               value={draft.governorateKey}
@@ -797,7 +797,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
               ))}
             </select>
           </label>
-          <label className="space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+          <label className="space-y-1 text-xs font-bold text-codiq-text-secondary">
             القضاء / المنطقة
             <select
               value={draft.districtId}
@@ -817,7 +817,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
             </select>
           </label>
         </div>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           العنوان التفصيليّ
           <textarea
             value={draft.addressLine}
@@ -833,7 +833,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           <button
             type="button"
             onClick={locate}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--codiq-border)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text)]"
+            className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text"
           >
             <Crosshair className="h-4 w-4" /> حدّد موقعي على الخريطة
           </button>
@@ -843,25 +843,25 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
                 href={`https://www.openstreetmap.org/?mlat=${draft.latitude}&mlon=${draft.longitude}#map=17/${draft.latitude}/${draft.longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-[var(--codiq-accent)]"
+                className="text-xs font-bold text-codiq-accent"
               >
                 عرض الموقع
               </a>
               <button
                 type="button"
                 onClick={() => set({ latitude: null, longitude: null })}
-                className="text-xs text-[var(--codiq-text-muted)]"
+                className="text-xs text-codiq-text-muted"
               >
                 إزالة
               </button>
             </>
           ) : (
-            <span className="text-[11px] text-[var(--codiq-text-muted)]">
+            <span className="text-[11px] text-codiq-text-muted">
               اختياريّ، يساعد المندوب.
             </span>
           )}
         </div>
-        <label className="flex items-center gap-2 text-sm text-[var(--codiq-text)]">
+        <label className="flex items-center gap-2 text-sm text-codiq-text">
           <input
             type="checkbox"
             checked={draft.isDefault}

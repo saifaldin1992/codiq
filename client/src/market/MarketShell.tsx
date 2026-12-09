@@ -55,16 +55,16 @@ export function MarketShell({ children }: { children: ReactNode }) {
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-[var(--codiq-canvas)] text-[var(--codiq-text)]"
+      className="min-h-screen bg-codiq-canvas text-codiq-text"
       data-testid="market-shell"
     >
-      <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-[var(--codiq-canvas)]">
-        <header className="sticky top-0 z-30 space-y-3 border-b border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 pb-3 pt-4">
+      <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-codiq-canvas">
+        <header className="sticky top-0 z-30 space-y-3 border-b border-codiq-border bg-codiq-surface px-4 pb-3 pt-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Link
                 href="/"
-                className="text-lg font-black tracking-tight text-[var(--codiq-accent)]"
+                className="text-lg font-black tracking-tight text-codiq-accent"
                 data-testid="market-brand"
               >
                 Codiq ماركت
@@ -73,13 +73,13 @@ export function MarketShell({ children }: { children: ReactNode }) {
                 <Link
                   href="/notifications"
                   aria-label={unread ? `الإشعارات، ${unread} غير مقروء` : "الإشعارات"}
-                  className="relative rounded-full p-1.5 text-[var(--codiq-text-secondary)]"
+                  className="relative rounded-full p-1.5 text-codiq-text-secondary"
                   data-testid="market-bell"
                 >
                   <Bell className="h-5 w-5" />
                   {unread ? (
                     <span
-                      className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-[var(--codiq-danger)] px-1 text-center text-[9px] font-black leading-4 text-[var(--codiq-surface)]"
+                      className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
                       data-testid="market-bell-badge"
                     >
                       {unread > 99 ? "99+" : unread.toLocaleString("ar-IQ")}
@@ -92,10 +92,10 @@ export function MarketShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setPicking(true)}
-              className="flex min-w-0 items-center gap-1 rounded-full bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]"
+              className="flex min-w-0 items-center gap-1 rounded-full bg-codiq-surface-sunken px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary"
               data-testid="market-location-button"
             >
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--codiq-accent)]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-codiq-accent" />
               <span className="truncate">
                 التوصيل إلى:{" "}
                 {marketLocation
@@ -108,8 +108,8 @@ export function MarketShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <form onSubmit={submitSearch} role="search">
-            <label className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface-sunken)] px-3 py-2.5">
-              <Search className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+            <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5">
+              <Search className="h-4 w-4 text-codiq-text-muted" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -134,7 +134,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
 
         <nav
           aria-label="التنقّل الرئيسيّ"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[560px] border-t border-[var(--codiq-border)] bg-[var(--codiq-surface)] pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[560px] border-t border-codiq-border bg-codiq-surface pb-[env(safe-area-inset-bottom)]"
         >
           <ul className="grid grid-cols-5">
             {TABS.map((tab) => {
@@ -146,13 +146,13 @@ export function MarketShell({ children }: { children: ReactNode }) {
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
                     data-testid={`market-tab-${tab.testId}`}
-                    className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active ? "text-[var(--codiq-accent)]" : "text-[var(--codiq-text-muted)]"}`}
+                    className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active ? "text-codiq-accent" : "text-codiq-text-muted"}`}
                   >
                     <span className="relative">
                       <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
                       {tab.testId === "cart" && cart && cart.count > 0 ? (
                         <span
-                          className="absolute -left-2 -top-1.5 min-w-4 rounded-full bg-[var(--codiq-danger)] px-1 text-center text-[9px] font-black leading-4 text-[var(--codiq-surface)]"
+                          className="absolute -left-2 -top-1.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
                           data-testid="market-cart-badge"
                         >
                           {cart.count > 99 ? "99+" : cart.count.toLocaleString("ar-IQ")}

@@ -57,12 +57,12 @@ function VariantField({
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <label className="block text-right">
-      <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
         {label}
       </span>
       <input
         {...props}
-        className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none transition focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10"
+        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
       />
     </label>
   );
@@ -129,7 +129,7 @@ function VariantForm({
         event.preventDefault();
         onSubmit();
       }}
-      className="mt-3 grid gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-2"
+      className="mt-3 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2"
     >
       <VariantField
         required
@@ -167,18 +167,18 @@ function VariantForm({
         value={draft.lowStockThreshold}
         onChange={(event) => setDraft({ ...draft, lowStockThreshold: event.target.value })}
       />
-      <label className="flex items-center gap-2 self-end pb-1 text-sm font-bold text-[var(--codiq-text-secondary)]">
+      <label className="flex items-center gap-2 self-end pb-1 text-sm font-bold text-codiq-text-secondary">
         <input
           type="checkbox"
           checked={draft.isActive}
           onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })}
-          className="h-4 w-4 accent-[var(--codiq-accent)]"
+          className="h-4 w-4 accent-codiq-accent"
         />
         متغير فعّال في المتجر
       </label>
       <div className="space-y-2 sm:col-span-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-[var(--codiq-text-secondary)]">
+          <span className="text-xs font-bold text-codiq-text-secondary">
             خيارات المتغير (مثل المقاس واللون)
           </span>
           <Button
@@ -207,7 +207,7 @@ function VariantForm({
                   ),
                 })
               }
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
             <input
               aria-label={`قيمة الخيار ${index + 1}`}
@@ -221,7 +221,7 @@ function VariantForm({
                   ),
                 })
               }
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
             <Button
               type="button"
@@ -262,7 +262,7 @@ function VariantInventoryForm({
   const [quantityValue, setQuantityValue] = useState(String(variant.stockQuantity));
   const [reason, setReason] = useState("تعديل مخزون يدوي");
   return (
-    <div className="mt-3 grid gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-[160px_1fr_auto]">
+    <div className="mt-3 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-[160px_1fr_auto]">
       <VariantField
         label="الكمية الجديدة للمتغير"
         type="number"
@@ -293,17 +293,17 @@ function VariantBadges({ variant }: { variant: ProductVariantRecord }) {
   return (
     <>
       {variant.isDefault ? (
-        <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-accent-hover)]">
+        <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-hover">
           افتراضي
         </span>
       ) : null}
       {!variant.isActive ? (
-        <span className="rounded-full bg-[var(--codiq-canvas)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
+        <span className="rounded-full bg-codiq-canvas px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
           معطّل
         </span>
       ) : null}
       {variant.isLowStock ? (
-        <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2 py-0.5 text-[10px] font-bold text-[#B44B40]">
+        <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-[#B44B40]">
           مخزون منخفض
         </span>
       ) : null}
@@ -315,7 +315,7 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
   const optionEntries = Object.entries(variant.options ?? {});
   return (
     <>
-      <p className="mt-1.5 text-xs text-[var(--codiq-text-muted)]">
+      <p className="mt-1.5 text-xs text-codiq-text-muted">
         SKU: {variant.sku} · المخزون: {variant.stockQuantity} · حد التنبيه:{" "}
         {variant.lowStockThreshold}
       </p>
@@ -324,7 +324,7 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
           {optionEntries.map(([key, value]) => (
             <span
               key={key}
-              className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-secondary)]"
+              className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary"
             >
               {key}: {String(value)}
             </span>
@@ -469,8 +469,8 @@ export function VariantManager({
 
   if (loading)
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-xs text-[var(--codiq-text-secondary)]">
-        <LoaderCircle className="h-4 w-4 animate-spin text-[var(--codiq-accent)]" />
+      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken p-4 text-xs text-codiq-text-secondary">
+        <LoaderCircle className="h-4 w-4 animate-spin text-codiq-accent" />
         جارٍ تحميل متغيرات المنتج…
       </div>
     );
@@ -478,13 +478,13 @@ export function VariantManager({
   return (
     <div
       data-testid="variant-manager"
-      className="mt-4 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+      className="mt-4 rounded-2xl border border-codiq-border bg-codiq-surface-sunken p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-bold text-[#354761]">
-          <Boxes className="h-4 w-4 text-[var(--codiq-accent)]" />
+          <Boxes className="h-4 w-4 text-codiq-accent" />
           متغيرات المنتج
-          <span className="text-xs font-normal text-[#8391A4]">{variants.length} متغير</span>
+          <span className="text-xs font-normal text-codiq-text-muted">{variants.length} متغير</span>
         </span>
         {!creating ? (
           <Button
@@ -504,7 +504,7 @@ export function VariantManager({
         ) : null}
       </div>
       {message ? (
-        <div className="mt-3 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-3.5 py-2.5 text-xs text-[#35577F]">
+        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -526,14 +526,14 @@ export function VariantManager({
           <div
             key={variant.id}
             data-testid={`variant-row-${variant.sku}`}
-            className="rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3.5"
+            className="rounded-xl border border-codiq-border bg-codiq-surface p-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-[#354761]">{variant.name}</span>
                 <VariantBadges variant={variant} />
               </div>
-              <span className="text-xs font-bold text-[var(--codiq-accent)]">
+              <span className="text-xs font-bold text-codiq-accent">
                 {money.format(variant.priceIqd)} د.ع
               </span>
             </div>
@@ -584,7 +584,7 @@ export function VariantManager({
                 size="sm"
                 disabled={busy || variant.isDefault}
                 title={variant.isDefault ? "المتغير الافتراضي محمي من الحذف." : undefined}
-                className="border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
+                className="border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
                 onClick={() => void removeVariant(variant)}
               >
                 <Trash2 className="ml-1 h-3.5 w-3.5" />
@@ -652,15 +652,15 @@ export function VariantInventoryPanel({
     }
   }
   return (
-    <div className="rounded-[22px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
+    <div className="rounded-[22px] border border-codiq-danger-border bg-codiq-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-bold text-[#354761]">{product.name}</p>
-        <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-xs font-bold text-[#B44B40]">
+        <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-xs font-bold text-[#B44B40]">
           تنبيه مخزون
         </span>
       </div>
       {message ? (
-        <div className="mt-3 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-3.5 py-2.5 text-xs text-[#35577F]">
+        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -669,7 +669,7 @@ export function VariantInventoryPanel({
           <div
             key={variant.id}
             data-testid={`inventory-variant-row-${variant.sku}`}
-            className="rounded-xl border border-[var(--codiq-border)] p-3.5"
+            className="rounded-xl border border-codiq-border p-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">

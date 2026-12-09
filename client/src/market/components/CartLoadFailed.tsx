@@ -14,7 +14,7 @@ export function CartLoadFailed() {
       action={
         <button
           type="button"
-          className="font-bold text-[var(--codiq-accent)]"
+          className="font-bold text-codiq-accent"
           onClick={() => void refreshCart()}
         >
           أعد المحاولة

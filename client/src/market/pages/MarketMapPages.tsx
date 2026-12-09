@@ -102,25 +102,25 @@ export function MarketMapPage() {
 
   if (failure)
     return (
-      <p className="rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
         {failure}
       </p>
     );
   if (!config)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   return (
     <div className="space-y-3" data-testid="market-map-page">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">خريطة المتاجر</h1>
+        <h1 className="text-xl font-black text-codiq-text">خريطة المتاجر</h1>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setView(view === "map" ? "list" : "map")}
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text)] shadow-sm"
+            className="inline-flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text shadow-sm"
             data-testid="market-map-view"
           >
             {view === "map" ? (
@@ -135,7 +135,7 @@ export function MarketMapPage() {
           </button>
           <Link
             href="/route"
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-accent)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-surface)]"
+            className="inline-flex items-center gap-1 rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface"
             data-testid="market-map-to-route"
           >
             <Navigation className="h-4 w-4" /> على طريقك
@@ -159,61 +159,61 @@ export function MarketMapPage() {
             void locate().then((point) => point && setFocus({ point, zoom: 15, at: Date.now() }))
           }
           disabled={state === "asking"}
-          className="absolute bottom-3 left-3 z-[500] inline-flex items-center gap-1 rounded-full bg-[var(--codiq-surface)] px-3 py-2 text-xs font-bold text-[var(--codiq-text)] shadow"
+          className="absolute bottom-3 left-3 z-[500] inline-flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text shadow"
           data-testid="market-map-locate"
         >
           {state === "asking" ? (
             <LoaderCircle className="h-4 w-4 animate-spin" />
           ) : (
-            <Crosshair className="h-4 w-4 text-[var(--codiq-accent)]" />
+            <Crosshair className="h-4 w-4 text-codiq-accent" />
           )}{" "}
           موقعي
         </button>
         {tooFar ? (
           <p
-            className="absolute inset-x-3 top-3 z-[500] rounded-2xl bg-[var(--codiq-surface)] px-3 py-2 text-center text-xs font-bold text-[var(--codiq-text)] shadow"
+            className="absolute inset-x-3 top-3 z-[500] rounded-2xl bg-codiq-surface px-3 py-2 text-center text-xs font-bold text-codiq-text shadow"
             data-testid="market-map-zoom-in"
           >
             قرّب الخريطة لترى المتاجر
           </p>
         ) : truncated ? (
-          <p className="absolute inset-x-3 top-3 z-[500] rounded-2xl bg-[var(--codiq-surface)] px-3 py-2 text-center text-xs text-[var(--codiq-text-secondary)] shadow">
+          <p className="absolute inset-x-3 top-3 z-[500] rounded-2xl bg-codiq-surface px-3 py-2 text-center text-xs text-codiq-text-secondary shadow">
             نعرض أفضل ٣٠٠ متجر هنا — قرّب لترى البقيّة
           </p>
         ) : null}
         {!config.tiles ? (
-          <p className="absolute bottom-3 right-3 z-[500] rounded-full bg-[var(--codiq-surface)] px-3 py-1 text-[10px] text-[var(--codiq-text-muted)] shadow">
+          <p className="absolute bottom-3 right-3 z-[500] rounded-full bg-codiq-surface px-3 py-1 text-[10px] text-codiq-text-muted shadow">
             خلفيّة الخريطة غير مفعّلة
           </p>
         ) : null}
       </div>
       {state === "denied" || state === "unavailable" ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-warning-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-warning)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">
           <CircleAlert className="h-4 w-4" /> {LOCATE_TEXT[state]}
         </p>
       ) : null}
       {view === "map" && selected ? (
         <div
-          className="flex items-center gap-3 rounded-[22px] bg-[var(--codiq-surface)] p-3 shadow-sm"
+          className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm"
           data-testid="market-map-card"
         >
           {selected.logoUrl ? (
             <img src={selected.logoUrl} alt="" className="h-12 w-12 rounded-2xl object-cover" />
           ) : (
-            <MapPinned className="h-10 w-10 text-[var(--codiq-accent)]" />
+            <MapPinned className="h-10 w-10 text-codiq-accent" />
           )}
           <div className="min-w-0 flex-1">
             <p
-              className="truncate text-sm font-black text-[var(--codiq-text)]"
+              className="truncate text-sm font-black text-codiq-text"
               data-testid="market-map-card-name"
             >
               {selected.name}
             </p>
-            <p className="flex items-center gap-2 text-[11px] text-[var(--codiq-text-muted)]">
+            <p className="flex items-center gap-2 text-[11px] text-codiq-text-muted">
               {selected.businessType ? <span>{selected.businessType}</span> : null}
               {selected.rating !== null ? (
                 <span className="inline-flex items-center gap-0.5">
-                  <Star className="h-3 w-3 fill-[var(--codiq-warning)] text-[var(--codiq-warning)]" />
+                  <Star className="h-3 w-3 fill-codiq-warning text-codiq-warning" />
                   {selected.rating.toFixed(1)} ({selected.ratingCount})
                 </span>
               ) : null}
@@ -222,13 +222,13 @@ export function MarketMapPage() {
           </div>
           <Link
             href={`/s/${encodeURIComponent(selected.slug)}`}
-            className="rounded-full bg-[var(--codiq-accent)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface"
             data-testid="market-map-card-open"
           >
             زيارة
           </Link>
           <button type="button" onClick={() => setSelected(null)} aria-label="إغلاق">
-            <X className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+            <X className="h-4 w-4 text-codiq-text-muted" />
           </button>
         </div>
       ) : null}
@@ -239,18 +239,18 @@ export function MarketMapPage() {
               <Link
                 key={pin.slug}
                 href={`/s/${encodeURIComponent(pin.slug)}`}
-                className="flex items-center justify-between rounded-[18px] bg-[var(--codiq-surface)] p-3 text-sm font-bold text-[var(--codiq-text)] shadow-sm"
+                className="flex items-center justify-between rounded-[18px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
               >
                 {pin.name}
                 {pin.rating !== null ? (
-                  <span className="text-xs text-[var(--codiq-text-muted)]">
+                  <span className="text-xs text-codiq-text-muted">
                     ★ {pin.rating.toFixed(1)}
                   </span>
                 ) : null}
               </Link>
             ))
           ) : (
-            <p className="text-sm text-[var(--codiq-text-muted)]">
+            <p className="text-sm text-codiq-text-muted">
               لا متاجر في هذه المنطقة من الخريطة.
             </p>
           )}
@@ -343,13 +343,13 @@ export function MarketRoutePage() {
 
   if (failure)
     return (
-      <p className="rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
         {failure}
       </p>
     );
   if (!config)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -368,7 +368,7 @@ export function MarketRoutePage() {
       pickupEnabled: row.pickupEnabled,
     }));
   const chip = (on: boolean) =>
-    `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`;
+    `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
   const pointButtons = (which: "from" | "to") => (
     <div className="flex flex-wrap gap-2">
       <button
@@ -406,21 +406,21 @@ export function MarketRoutePage() {
   return (
     <div className="space-y-3" data-testid="market-route-page">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">على طريقك</h1>
-        <Link href="/map" className="text-xs font-bold text-[var(--codiq-accent)]">
+        <h1 className="text-xl font-black text-codiq-text">على طريقك</h1>
+        <Link href="/map" className="text-xs font-bold text-codiq-accent">
           خريطة المتاجر
         </Link>
       </div>
-      <p className="text-xs text-[var(--codiq-text-secondary)]">
+      <p className="text-xs text-codiq-text-secondary">
         خطّط مشوارك: حدّد من أين ستنطلق وإلى أين، ونعرض المتاجر القريبة من الخطّ بينهما بالترتيب
         الذي ستمرّ عليها.
       </p>
-      <section className="space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-3 shadow-sm">
-        <p className="text-xs font-black text-[var(--codiq-text)]">
+      <section className="space-y-2 rounded-[22px] bg-codiq-surface p-3 shadow-sm">
+        <p className="text-xs font-black text-codiq-text">
           أ — من{" "}
           {from ? (
             <span
-              className="font-semibold text-[var(--codiq-success)]"
+              className="font-semibold text-codiq-success"
               data-testid="market-route-from-set"
             >
               ✓ محدّد
@@ -428,11 +428,11 @@ export function MarketRoutePage() {
           ) : null}
         </p>
         {pointButtons("from")}
-        <p className="pt-1 text-xs font-black text-[var(--codiq-text)]">
+        <p className="pt-1 text-xs font-black text-codiq-text">
           ب — إلى{" "}
           {to ? (
             <span
-              className="font-semibold text-[var(--codiq-success)]"
+              className="font-semibold text-codiq-success"
               data-testid="market-route-to-set"
             >
               ✓ محدّد
@@ -441,7 +441,7 @@ export function MarketRoutePage() {
         </p>
         {pointButtons("to")}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs font-bold text-[var(--codiq-text-secondary)]">
+          <span className="text-xs font-bold text-codiq-text-secondary">
             بُعد المتجر عن طريقك حتى
           </span>
           {CORRIDORS.map((value) => (
@@ -460,14 +460,14 @@ export function MarketRoutePage() {
       </section>
       {picking ? (
         <p
-          className="rounded-2xl bg-[var(--codiq-accent-soft)] px-3 py-2 text-xs font-bold text-[var(--codiq-accent)]"
+          className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent"
           data-testid="market-route-hint"
         >
           اضغط على الخريطة لتحديد {picking === "from" ? "نقطة الانطلاق (أ)" : "الوجهة (ب)"}
         </p>
       ) : null}
       {state === "denied" || state === "unavailable" ? (
-        <p className="rounded-2xl bg-[var(--codiq-warning-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-warning)]">
+        <p className="rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">
           {LOCATE_TEXT[state]}
         </p>
       ) : null}
@@ -480,25 +480,25 @@ export function MarketRoutePage() {
         me={me}
         route={{ from, to, corridorKm: corridor }}
         fitRoute={fit}
-        className="h-[45vh] min-h-[280px] w-full overflow-hidden rounded-[24px] bg-[var(--codiq-surface-sunken)]"
+        className="h-[45vh] min-h-[280px] w-full overflow-hidden rounded-[24px] bg-codiq-surface-sunken"
       />
       {problem ? (
         <p
-          className="rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger"
           data-testid="market-route-problem"
         >
           {problem}
         </p>
       ) : null}
       {searching ? (
-        <p className="text-center text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-center text-xs text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> نبحث على طريقك…
         </p>
       ) : null}
       {result ? (
         <section className="space-y-2" data-testid="market-route-results">
           <p
-            className="text-sm font-black text-[var(--codiq-text)]"
+            className="text-sm font-black text-codiq-text"
             data-testid="market-route-summary"
           >
             {result.stores.length
@@ -508,7 +508,7 @@ export function MarketRoutePage() {
           </p>
           {result.stores.map((store) => (
             <div key={store.slug} className="space-y-1" data-testid="market-route-store">
-              <p className="px-1 text-[11px] font-bold text-[var(--codiq-accent)]">
+              <p className="px-1 text-[11px] font-bold text-codiq-accent">
                 بعد {metres(store.alongKm)} من البداية · {metres(store.distanceKm ?? 0)} عن طريقك
               </p>
               <StoreListRow store={{ ...store, distanceKm: null }} />
@@ -520,7 +520,7 @@ export function MarketRoutePage() {
             </button>
           ) : null}
           {result.truncated ? (
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            <p className="text-xs text-codiq-text-muted">
               نعرض أوّل ٥٠ متجراً على الطريق.
             </p>
           ) : null}

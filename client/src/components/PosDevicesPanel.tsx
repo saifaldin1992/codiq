@@ -87,7 +87,7 @@ export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
     // The same guard StoreTeamManager renders: this panel must never guess a
     // store, and an unscoped URL is a bug to surface, not to work around.
     return (
-      <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 text-sm font-semibold text-[var(--codiq-danger)] shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
         اختر متجرًا من «متاجري» قبل إدارة أجهزة الكاشير.
       </div>
     );
@@ -197,12 +197,12 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
   const live = (devices ?? []).filter((device) => !device.revokedAt).length;
 
   return (
-    <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <MonitorSmartphone className="h-4 w-4" /> الكاشير
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">أجهزة الكاشير</h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">أجهزة الكاشير</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         اربط كل جهاز باسم يعرفه موظفوك. لكل جهاز رمز من أربعة أحرف يظهر على كل فاتورة تصدر منه،
         فتعرف دائماً أي كاشير باع ماذا.
       </p>
@@ -210,7 +210,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       {failure && (
         <p
           data-testid="pos-devices-error"
-          className="mb-5 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
         </p>
@@ -219,19 +219,19 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       {paired && (
         <div
           data-testid="pos-paired-notice"
-          className="mb-5 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-4"
+          className="mb-5 rounded-2xl bg-codiq-success-soft px-4 py-4"
         >
-          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--codiq-success)]">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-success">
             <BadgeCheck className="h-4 w-4 shrink-0" />
             رُبط «{paired.label}» — رمزه
             <span
               dir="ltr"
-              className="rounded-md bg-[var(--codiq-surface)] px-2 py-0.5 font-mono text-sm font-bold tracking-widest text-[var(--codiq-success)]"
+              className="rounded-md bg-codiq-surface px-2 py-0.5 font-mono text-sm font-bold tracking-widest text-codiq-success"
             >
               {paired.deviceShort}
             </span>
           </p>
-          <p className="mt-1.5 text-xs leading-6 text-[var(--codiq-success)]">
+          <p className="mt-1.5 text-xs leading-6 text-codiq-success">
             هذا الرمز يظهر على كل فاتورة تصدر من هذا الكاشير — إن رأيته على وصل، فهذا الجهاز مصدره.
           </p>
         </div>
@@ -242,7 +242,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
         className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end"
         noValidate
       >
-        <label className="block flex-1 space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+        <label className="block flex-1 space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
           <span>اسم الجهاز</span>
           <Input
             data-testid="pos-device-label"
@@ -264,14 +264,14 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       </form>
 
       {devices === null ? (
-        !failure && <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        !failure && <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : devices.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           لا أجهزة بعد — اربط أول كاشير من النموذج أعلاه.
         </p>
       ) : (
         <>
-          <p className="mb-3 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+          <p className="mb-3 text-xs font-semibold text-codiq-text-secondary">
             {live === 0 ? "لا أجهزة مربوطة الآن." : `المربوط الآن: ${devicesPhrase(live)}.`}
           </p>
           <ul className="space-y-3" data-testid="pos-device-list">
@@ -279,25 +279,25 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
               <li
                 key={device.id}
                 data-testid={`pos-device-${device.deviceShort}`}
-                className={`rounded-2xl border border-[var(--codiq-border)] px-4 py-3 ${device.revokedAt ? "opacity-60" : ""}`}
+                className={`rounded-2xl border border-codiq-border px-4 py-3 ${device.revokedAt ? "opacity-60" : ""}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
                       <span className="truncate">{device.label}</span>
                       <span
                         dir="ltr"
-                        className="shrink-0 rounded-md bg-[var(--codiq-surface-sunken)] px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-[var(--codiq-text-secondary)]"
+                        className="shrink-0 rounded-md bg-codiq-surface-sunken px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-codiq-text-secondary"
                       >
                         {device.deviceShort}
                       </span>
                       {device.revokedAt && (
-                        <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                        <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-bold text-codiq-text-secondary">
                           مُلغى
                         </span>
                       )}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+                    <p className="mt-1 text-xs text-codiq-text-muted">
                       {device.lastSeenAt
                         ? `آخر استعمال: ${formatWhen(device.lastSeenAt)}`
                         : "لم يُستعمل بعد"}
@@ -313,8 +313,8 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
                       data-testid={`pos-revoke-${device.deviceShort}`}
                       className={
                         armed === device.id
-                          ? "shrink-0 rounded-xl font-bold text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)] hover:text-[var(--codiq-danger)]"
-                          : "shrink-0 rounded-xl text-[var(--codiq-text-muted)]"
+                          ? "shrink-0 rounded-xl font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                          : "shrink-0 rounded-xl text-codiq-text-muted"
                       }
                       onClick={() =>
                         armed === device.id ? void revoke(device.id) : armRevoke(device.id)
@@ -339,7 +339,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       <Link
         href={`/merchant/stores/${encodeURIComponent(storeSlug)}/till`}
         data-testid="pos-open-till"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[var(--codiq-accent)] hover:text-[var(--codiq-accent-hover)]"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-codiq-accent hover:text-codiq-accent-hover"
       >
         <ScanBarcode className="h-4 w-4" /> افتح شاشة الكاشير
       </Link>
@@ -352,15 +352,15 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
   const { rows: shortfalls, failure, busy, review } = queue;
 
   return (
-    <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <PackageMinus className="h-4 w-4" /> الكاشير
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">فروقات المخزون</h2>
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">فروقات المخزون</h2>
       {/* The one sentence that matters — what a shortfall IS and what to do
           about it. The sale itself was accepted on purpose: refusing a sale
           whose goods already left the shop deletes a fact. */}
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         بيعٌ في الكاشير تجاوز المخزون المسجّل — راجع الرفّ وصحّح الكمية من المخزون، ثم علّم السجل
         كمُراجَع.
       </p>
@@ -368,42 +368,42 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
       {failure && (
         <p
           data-testid="pos-shortfalls-error"
-          className="mb-5 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
         </p>
       )}
 
       {shortfalls === null ? (
-        !failure && <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        !failure && <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : shortfalls.length === 0 ? (
-        <p data-testid="pos-shortfalls-empty" className="text-sm text-[var(--codiq-text-muted)]">
+        <p data-testid="pos-shortfalls-empty" className="text-sm text-codiq-text-muted">
           لا فروقات — المخزون والرفّ متطابقان.
         </p>
       ) : (
         <ul className="space-y-3" data-testid="pos-shortfall-list">
           {shortfalls.map((row) => (
-            <li key={row.id} className="rounded-2xl border border-[var(--codiq-border)] px-4 py-3">
+            <li key={row.id} className="rounded-2xl border border-codiq-border px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
                     <span className="truncate">
                       {row.variant?.product.name ?? "صنف محذوف"}
                       {row.variant?.name ? (
-                        <span className="font-semibold text-[var(--codiq-text-secondary)]">
+                        <span className="font-semibold text-codiq-text-secondary">
                           {" "}
                           — {row.variant.name}
                         </span>
                       ) : null}
                     </span>
-                    <span className="shrink-0 rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--codiq-danger)]">
+                    <span className="shrink-0 rounded-full bg-codiq-danger-soft px-2.5 py-0.5 text-[11px] font-bold text-codiq-danger">
                       الفرق: {piecesPhrase(row.shortfallQty)}
                     </span>
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+                  <p className="mt-1 text-xs font-semibold text-codiq-text-secondary">
                     بِيع: {count.format(row.soldQty)} · كان المتاح: {count.format(row.availableQty)}
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--codiq-text-muted)]">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-codiq-text-muted">
                     {row.variant?.sku ? (
                       <span dir="ltr" className="font-mono">
                         {row.variant.sku}

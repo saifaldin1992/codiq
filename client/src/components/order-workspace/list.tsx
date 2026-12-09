@@ -297,14 +297,14 @@ export function OrderList({
       : null;
   return (
     <section className="space-y-5" dir="rtl">
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-6">
+      <div className="rounded-[26px] bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold text-[var(--codiq-accent)]">
+            <p className="text-xs font-bold text-codiq-accent">
               طلبات {scope.kind === "merchant" ? "المتجر الحالي" : "المنصة"}
             </p>
-            <h2 className="mt-1 text-xl font-bold text-[var(--codiq-text)]">{mode.title}</h2>
-            <p className="mt-1 text-sm leading-6 text-[var(--codiq-text-muted)]">
+            <h2 className="mt-1 text-xl font-bold text-codiq-text">{mode.title}</h2>
+            <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
               {scope.kind === "merchant"
                 ? "تعرض القائمة طلبات متجر الجلسة فقط."
                 : "إشراف عالمي للقراءة فقط على طلبات المتاجر."}
@@ -316,13 +316,13 @@ export function OrderList({
                 data-testid="orders-export-csv"
                 href={exportHref}
                 download
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)] transition hover:bg-[var(--codiq-canvas)]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-accent transition hover:bg-codiq-canvas"
               >
                 <FileDown className="h-3.5 w-3.5" />
                 تصدير CSV
               </a>
             ) : null}
-            <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text-muted)]">
+            <span className="rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-bold text-codiq-text-muted">
               {activeFilterLabel}
             </span>
           </div>
@@ -340,7 +340,7 @@ export function OrderList({
                 type="button"
                 onClick={() => selectStatusChip(chip.value)}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-[var(--codiq-accent)] text-white shadow-sm" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-accent-soft)] hover:text-[var(--codiq-accent-hover)]"}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-codiq-accent text-white shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
               >
                 {chip.label}
               </button>
@@ -354,11 +354,11 @@ export function OrderList({
             role="group"
             aria-label="تصفية بالوسوم الداخلية"
           >
-            <span className="text-[11px] font-bold text-[#8391A4]">وسوم داخلية:</span>
+            <span className="text-[11px] font-bold text-codiq-text-muted">وسوم داخلية:</span>
             <button
               type="button"
               onClick={() => selectTagChip("")}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-[#39507A] text-white" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-accent-soft)]"}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-[#39507A] text-white" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft"}`}
             >
               بلا تصفية
             </button>
@@ -369,7 +369,7 @@ export function OrderList({
                 data-testid={`order-tag-filter-${tag}`}
                 aria-pressed={tagFilter === tag}
                 onClick={() => selectTagChip(tag)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-[#39507A] text-white" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-border-strong)]"}`}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-[#39507A] text-white" : "bg-codiq-neutral-soft text-codiq-text-secondary hover:bg-codiq-border-strong"}`}
               >
                 {tag}
               </button>
@@ -380,11 +380,11 @@ export function OrderList({
           single-order state machine, so this is a convenience, never a shortcut. */}
         {scope.kind === "merchant" ? (
           <div
-            className="mt-4 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-3.5"
+            className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-3.5"
             data-testid="orders-bulk-bar"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <label className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
                 <input
                   type="checkbox"
                   data-testid="orders-bulk-select-all"
@@ -393,13 +393,13 @@ export function OrderList({
                     selectableIds.length > 0 && selectableIds.every((id) => selected.includes(id))
                   }
                   onChange={toggleSelectAll}
-                  className="h-4 w-4 accent-[var(--codiq-accent)]"
+                  className="h-4 w-4 accent-codiq-accent"
                 />
                 تحديد الكل
               </label>
               <span
                 data-testid="orders-bulk-count"
-                className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]"
+                className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover"
               >
                 {selectedVisible.length} محدد
               </span>
@@ -408,7 +408,7 @@ export function OrderList({
                 data-testid="orders-bulk-status"
                 value={bulkStatus}
                 onChange={(event) => setBulkStatus(event.target.value as OrderStatus | "")}
-                className="rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent"
               >
                 <option value="">اختر الحالة الهدف</option>
                 {Object.entries(statuses).map(([value, status]) => (
@@ -423,7 +423,7 @@ export function OrderList({
                 data-testid="orders-bulk-run"
                 disabled={bulkBusy || !bulkStatus || !selectedVisible.length || overBulkLimit}
                 onClick={requestBulkTransition}
-                className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
               >
                 {bulkBusy ? (
                   <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -459,7 +459,7 @@ export function OrderList({
                   size="sm"
                   variant="ghost"
                   onClick={() => setSelected([])}
-                  className="rounded-xl text-[var(--codiq-text-muted)]"
+                  className="rounded-xl text-codiq-text-muted"
                 >
                   إلغاء التحديد
                 </Button>
@@ -478,7 +478,7 @@ export function OrderList({
                   <DialogTitle className="text-base font-bold text-[#8A2F2F]">
                     تأكيد إجراء لا رجعة فيه
                   </DialogTitle>
-                  <DialogDescription className="mt-2 text-sm leading-7 text-[var(--codiq-text-secondary)]">
+                  <DialogDescription className="mt-2 text-sm leading-7 text-codiq-text-secondary">
                     {confirmTerminal ? (
                       <>
                         سيُنقل{" "}
@@ -528,11 +528,11 @@ export function OrderList({
               />
             ) : null}
             {overBulkLimit ? (
-              <p className="mt-2 text-[11px] font-bold text-[var(--codiq-danger)]">
+              <p className="mt-2 text-[11px] font-bold text-codiq-danger">
                 الحد الأقصى {BULK_ORDER_LIMIT} طلباً في العملية الواحدة — قلّل التحديد.
               </p>
             ) : (
-              <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+              <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">
                 يُنفَّذ كل طلب على حدة عبر نفس آلة الحالات وحراسة الإصدار؛ الطلبات غير المؤهلة تُرفض
                 وحدها من دون التأثير على البقية.
               </p>
@@ -540,7 +540,7 @@ export function OrderList({
             {bulkSummary ? (
               <div
                 data-testid="orders-bulk-summary"
-                className="mt-3 rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-3 text-xs leading-6 text-[#35577F]"
+                className="mt-3 rounded-2xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-3 text-xs leading-6 text-[#35577F]"
               >
                 <p className="font-bold">
                   نُقل {bulkSummary.succeeded}، تعذّر {bulkSummary.failed} من أصل{" "}
@@ -551,7 +551,7 @@ export function OrderList({
                     {bulkSummary.results
                       .filter((result) => !result.ok)
                       .map((result) => (
-                        <li key={result.orderId} className="text-[var(--codiq-danger-hover)]">
+                        <li key={result.orderId} className="text-codiq-danger-hover">
                           {result.orderNumber ?? result.orderId} —{" "}
                           {bulkFailureLabels[result.code] ?? result.message ?? result.code}
                         </li>
@@ -565,13 +565,13 @@ export function OrderList({
         <form onSubmit={applyFilters} className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <FilterField label="البحث برقم الطلب">
             <div className="relative">
-              <Search className="absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
+              <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
               <input
                 aria-label="البحث برقم الطلب"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="مثال: ORD-1001"
-                className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] py-2.5 pr-9 pl-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10"
+                className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
               />
             </div>
           </FilterField>
@@ -581,7 +581,7 @@ export function OrderList({
               value={from}
               onChange={(event) => setFrom(event.target.value)}
               type="date"
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
           </FilterField>
           <FilterField label="إلى تاريخ">
@@ -590,7 +590,7 @@ export function OrderList({
               value={to}
               onChange={(event) => setTo(event.target.value)}
               type="date"
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
           </FilterField>
           {scope.kind === "platform" ? (
@@ -601,7 +601,7 @@ export function OrderList({
                   value={storeSlug}
                   onChange={(event) => setStoreSlug(event.target.value)}
                   placeholder="store-slug"
-                  className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                  className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                 />
               </FilterField>
               <FilterField label="معرّف التاجر">
@@ -610,7 +610,7 @@ export function OrderList({
                   value={merchantId}
                   onChange={(event) => setMerchantId(event.target.value)}
                   placeholder="UUID"
-                  className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                  className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                 />
               </FilterField>
             </>
@@ -620,7 +620,7 @@ export function OrderList({
               aria-label="الحالة"
               value={selectedStatus}
               onChange={(event) => setSelectedStatus(event.target.value as OrderStatus | "")}
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             >
               <option value="">كل الحالات</option>
               {Object.entries(statuses).map(([value, status]) => (
@@ -633,7 +633,7 @@ export function OrderList({
           <div className="flex items-end gap-2">
             <Button
               type="submit"
-              className="rounded-xl bg-[var(--codiq-accent)] px-4 hover:bg-[var(--codiq-accent-hover)]"
+              className="rounded-xl bg-codiq-accent px-4 hover:bg-codiq-accent-hover"
             >
               تطبيق
             </Button>
@@ -652,7 +652,7 @@ export function OrderList({
               variant="outline"
               size="sm"
               onClick={() => void load()}
-              className="border-[var(--codiq-danger-border)] text-[var(--codiq-danger-hover)]"
+              className="border-codiq-danger-border text-codiq-danger-hover"
             >
               إعادة المحاولة
             </Button>
@@ -666,7 +666,7 @@ export function OrderList({
           {visibleOrders.map((order) => (
             <article
               key={order.id}
-              className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm transition hover:border-[#BED3EF] sm:p-5"
+              className="rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm transition hover:border-[#BED3EF] sm:p-5"
             >
               <div className="flex items-start gap-3">
                 {scope.kind === "merchant" ? (
@@ -676,7 +676,7 @@ export function OrderList({
                     aria-label={`تحديد الطلب ${order.orderNumber}`}
                     checked={selected.includes(order.id)}
                     onChange={() => toggleSelected(order.id)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-[var(--codiq-accent)]"
+                    className="mt-1 h-4 w-4 shrink-0 accent-codiq-accent"
                   />
                 ) : null}
                 <button
@@ -687,15 +687,15 @@ export function OrderList({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-bold text-[var(--codiq-text)]">{order.orderNumber}</p>
+                        <p className="font-bold text-codiq-text">{order.orderNumber}</p>
                         <StatusBadge status={order.status} />
                       </div>
-                      <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--codiq-text-muted)]">
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-codiq-text-muted">
                         <UserRound className="h-3.5 w-3.5" />
                         {order.customerName}
                       </p>
                       {scope.kind === "platform" && order.store ? (
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--codiq-text-muted)]">
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-codiq-text-muted">
                           <Store className="h-3.5 w-3.5" />
                           {order.store.name} · {order.store.merchant?.businessName ?? ""}
                         </p>
@@ -708,7 +708,7 @@ export function OrderList({
                           {order.internalTags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-secondary)]"
+                              className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary"
                             >
                               {tag}
                             </span>
@@ -717,8 +717,8 @@ export function OrderList({
                       ) : null}
                     </div>
                     <div className="text-left">
-                      <p className="font-bold text-[#253A58]">{formatAmount(order.totalIqd)}</p>
-                      <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-[var(--codiq-text-muted)]">
+                      <p className="font-bold text-codiq-text">{formatAmount(order.totalIqd)}</p>
+                      <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-codiq-text-muted">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {formatDate(order.createdAt)}
                       </p>
@@ -730,10 +730,10 @@ export function OrderList({
           ))}
         </div>
       ) : (
-        <div className="rounded-[24px] bg-[var(--codiq-surface)] p-8 text-center shadow-sm">
+        <div className="rounded-[24px] bg-codiq-surface p-8 text-center shadow-sm">
           <PackageOpen className="mx-auto h-7 w-7 text-[#9AA8BB]" />
           <p className="mt-3 font-bold text-[#465977]">لا توجد طلبات تطابق المرشحات الحالية.</p>
-          <p className="mt-1 text-sm text-[var(--codiq-text-muted)]">
+          <p className="mt-1 text-sm text-codiq-text-muted">
             {tagFilter
               ? `لا يحمل أي طلب في المتجر الوسم «${tagFilter}» مع بقية المرشحات — البحث يشمل كل طلبات المتجر لا الصفحة المعروضة.`
               : "يمكنك مسح المرشحات أو تجربة نطاق تاريخ مختلف."}
@@ -747,7 +747,7 @@ export function OrderList({
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(cursors, true)}
-            className="rounded-xl border-[var(--codiq-border-strong)]"
+            className="rounded-xl border-codiq-border-strong"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

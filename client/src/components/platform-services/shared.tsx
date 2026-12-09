@@ -60,12 +60,12 @@ export const SERVICE_STATE_LABELS: Record<ServiceState, string> = {
 
 export const stateTone = (state: string) =>
   state === "available" || state === "AVAILABLE"
-    ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"
+    ? "bg-codiq-success-soft text-codiq-success"
     : state === "coming_soon" || state === "COMING_SOON"
-      ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]"
-      : "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]";
+      ? "bg-codiq-accent-soft text-codiq-accent-on-soft"
+      : "bg-codiq-warning-soft text-codiq-warning";
 
 export const input =
-  "w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]";
+  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent";
 
-export const label = "mb-1 block text-xs font-bold text-[var(--codiq-text-muted)]";
+export const label = "mb-1 block text-xs font-bold text-codiq-text-muted";

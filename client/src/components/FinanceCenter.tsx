@@ -47,11 +47,11 @@ function TotalsCards({ totals }: { totals: Totals }) {
       {cards.map((card) => (
         <div
           key={card.label}
-          className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-3.5 shadow-sm"
+          className="rounded-2xl bg-codiq-surface px-4 py-3.5 shadow-sm"
         >
-          <p className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">{card.label}</p>
+          <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
           <p
-            className="mt-1 text-lg font-bold text-[var(--codiq-text)]"
+            className="mt-1 text-lg font-bold text-codiq-text"
             data-testid={`finance-total-${card.label}`}
           >
             {card.value}
@@ -212,11 +212,11 @@ export function FinanceCenter() {
   return (
     <div className="max-w-[1030px] space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Banknote className="h-4 w-4" /> السجل المالي — قيود لا تُعدَّل ولا تُحذف
         </p>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>من</span>
             <Input
               type="date"
@@ -226,7 +226,7 @@ export function FinanceCenter() {
               dir="ltr"
             />
           </label>
-          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>إلى</span>
             <Input
               type="date"
@@ -240,27 +240,27 @@ export function FinanceCenter() {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {notice ? (
         <p
           data-testid="finance-notice"
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
         >
           {notice}
         </p>
       ) : null}
       {report === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -269,7 +269,7 @@ export function FinanceCenter() {
           <TotalsCards totals={report.totals} />
           <div className="space-y-2">
             {report.merchants.length === 0 ? (
-              <p className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-4 text-sm text-[var(--codiq-text-muted)] shadow-sm">
+              <p className="rounded-2xl bg-codiq-surface px-4 py-4 text-sm text-codiq-text-muted shadow-sm">
                 لا توجد قيود مالية في هذه الفترة.
               </p>
             ) : null}
@@ -277,22 +277,22 @@ export function FinanceCenter() {
               <div
                 key={merchant.merchantId}
                 data-testid={`finance-merchant-${merchant.email}`}
-                className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+                className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+                    <p className="truncate text-sm font-bold text-codiq-text">
                       {merchant.businessName}
                     </p>
-                    <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                    <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
                       {merchant.email}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[var(--codiq-text-muted)]">
+                    <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                       مبيعات: {money.format(merchant.totals.subtotalIqd)} د.ع
                     </span>
-                    <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 font-bold text-[var(--codiq-accent-hover)]">
+                    <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 font-bold text-codiq-accent-hover">
                       عمولة: {money.format(merchant.totals.commissionIqd)} د.ع
                     </span>
                     {/* 19-د: delivery is outside the commission base by design (ADR-006), so
@@ -302,7 +302,7 @@ export function FinanceCenter() {
                         which is the shape of the shift rather than a verdict on it. */}
                     {merchant.deliveryToSubtotalBps === null ? null : (
                       <span
-                        className={`rounded-full px-2.5 py-1 ${merchant.deliveryToSubtotalBps > 10000 ? "bg-[var(--codiq-danger-soft)] font-bold text-[var(--codiq-danger)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-muted)]"}`}
+                        className={`rounded-full px-2.5 py-1 ${merchant.deliveryToSubtotalBps > 10000 ? "bg-codiq-danger-soft font-bold text-codiq-danger" : "bg-codiq-surface-sunken text-codiq-text-muted"}`}
                         title="نسبة أجور التوصيل إلى المبيعات في هذه الفترة"
                       >
                         توصيل/مبيعات: {(merchant.deliveryToSubtotalBps / 100).toFixed(1)}%
@@ -311,7 +311,7 @@ export function FinanceCenter() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="rounded-xl border-[var(--codiq-border-strong)]"
+                      className="rounded-xl border-codiq-border-strong"
                       onClick={() => void openHistory(merchant)}
                     >
                       التسويات
@@ -320,7 +320,7 @@ export function FinanceCenter() {
                       data-testid={`finance-settle-${merchant.email}`}
                       size="sm"
                       disabled={busy}
-                      className="rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
+                      className="rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
                       onClick={() => void openSettle(merchant)}
                     >
                       تسوية الفترة
@@ -329,7 +329,7 @@ export function FinanceCenter() {
                 </div>
                 {settleFor?.merchantId === merchant.merchantId ? (
                   <form
-                    className="mt-3 space-y-2 rounded-xl bg-[var(--codiq-surface-sunken)] p-3"
+                    className="mt-3 space-y-2 rounded-xl bg-codiq-surface-sunken p-3"
                     onSubmit={(event) => {
                       event.preventDefault();
                       void settle(
@@ -341,9 +341,9 @@ export function FinanceCenter() {
                     {preview ? (
                       <div
                         data-testid="finance-settle-preview"
-                        className="rounded-xl bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+                        className="rounded-xl bg-codiq-surface px-4 py-3 shadow-sm"
                       >
-                        <p className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+                        <p className="text-[11px] font-semibold text-codiq-text-muted">
                           المبلغ الذي ستحوّله للتاجر عن الفترة{" "}
                           <span dir="ltr">
                             {dateOnly(preview.periodFrom)} → {dateOnly(preview.periodTo)}
@@ -351,11 +351,11 @@ export function FinanceCenter() {
                         </p>
                         <p
                           data-testid="finance-settle-amount"
-                          className="mt-1 text-2xl font-black tabular-nums text-[var(--codiq-text)]"
+                          className="mt-1 text-2xl font-black tabular-nums text-codiq-text"
                         >
                           {money.format(preview.netPayoutIqd)} د.ع
                         </p>
-                        <p className="mt-1 text-[11px] leading-6 text-[var(--codiq-text-muted)]">
+                        <p className="mt-1 text-[11px] leading-6 text-codiq-text-muted">
                           مبيعات {money.format(preview.subtotalIqd)} + توصيل{" "}
                           {money.format(preview.deliveryFeeIqd)} − نقاط{" "}
                           {money.format(preview.loyaltyDiscountIqd)} − عمولة{" "}
@@ -365,7 +365,7 @@ export function FinanceCenter() {
                         {preview.platformDiscountIqd ? (
                           <p
                             data-testid="finance-settle-platform-coupons"
-                            className="mt-1 text-[11px] leading-6 text-[var(--codiq-accent)]"
+                            className="mt-1 text-[11px] leading-6 text-codiq-accent"
                           >
                             منها {money.format(preview.platformDiscountIqd)} د.ع كوبونات السوق:
                             دفعها المتسوّقون أقلّ، وتتحمّلها المنصّة للتاجر.
@@ -373,7 +373,7 @@ export function FinanceCenter() {
                         ) : null}
                       </div>
                     ) : (
-                      <p className="text-xs text-[var(--codiq-text-muted)]">
+                      <p className="text-xs text-codiq-text-muted">
                         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ حساب
                         المبلغ…
                       </p>
@@ -388,7 +388,7 @@ export function FinanceCenter() {
                         data-testid="finance-settle-confirm"
                         size="sm"
                         disabled={busy || !preview}
-                        className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
+                        className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
                       >
                         تأكيد التسوية
                       </Button>
@@ -408,22 +408,22 @@ export function FinanceCenter() {
                   </form>
                 ) : null}
                 {history?.merchant.merchantId === merchant.merchantId ? (
-                  <div className="mt-3 space-y-1.5 rounded-xl bg-[var(--codiq-surface-sunken)] p-3">
+                  <div className="mt-3 space-y-1.5 rounded-xl bg-codiq-surface-sunken p-3">
                     {history.rows.length === 0 ? (
-                      <p className="text-xs text-[var(--codiq-text-muted)]">
+                      <p className="text-xs text-codiq-text-muted">
                         لا توجد تسويات مسجلة لهذا التاجر.
                       </p>
                     ) : null}
                     {history.rows.map((row) => (
                       <p
                         key={row.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)] shadow-sm"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-codiq-surface px-3 py-2 text-xs text-codiq-text-secondary shadow-sm"
                       >
                         <span dir="ltr">
                           {dateOnly(row.periodFrom)} → {dateOnly(row.periodTo)}
                         </span>
                         <span>
-                          <b className="text-[var(--codiq-text)]">
+                          <b className="text-codiq-text">
                             المحوَّل: {money.format(row.netPayoutIqd ?? 0)} د.ع
                           </b>{" "}
                           · طلبات: {row.ordersCount} · عمولة: {money.format(row.commissionIqd)} د.ع
@@ -445,9 +445,9 @@ export function FinanceCenter() {
         </>
       ) : null}
 
-      <div className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-          <Scale className="h-4 w-4 text-[var(--codiq-accent)]" /> تسوية إرجاع خارج نافذة الـ15
+      <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
+        <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+          <Scale className="h-4 w-4 text-codiq-accent" /> تسوية إرجاع خارج نافذة الـ15
           يوماً (قيد يدوي لا يُعدَّل)
         </p>
         <div className="flex flex-wrap items-center gap-2">

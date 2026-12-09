@@ -90,39 +90,39 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
   const canSchedule = Boolean(form.startsAt && form.endsAt && form.messageAr.trim().length >= 3);
   return (
     <div
-      className="mt-4 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+      className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4"
       data-testid="store-maintenance-windows"
     >
-      <p className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-        <Palmtree className="h-4 w-4 text-[var(--codiq-warning)]" /> صيانة مجدولة
+      <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+        <Palmtree className="h-4 w-4 text-codiq-warning" /> صيانة مجدولة
       </p>
-      <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+      <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">
         سمِّ ساعةً بتوقيت بغداد: يُغلق المتجر للزبائن برسالتك حين تأتي ويُفتح حين تمضي — لوحتك تعمل
         طوال الوقت.
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label className="block text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block text-xs font-bold text-codiq-text-secondary">
           من
           <input
             type="datetime-local"
             data-testid="store-window-starts"
             value={form.startsAt}
             onChange={(event) => setForm({ ...form, startsAt: event.target.value })}
-            className="mt-1.5 w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+            className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
           />
         </label>
-        <label className="block text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block text-xs font-bold text-codiq-text-secondary">
           إلى
           <input
             type="datetime-local"
             data-testid="store-window-ends"
             value={form.endsAt}
             onChange={(event) => setForm({ ...form, endsAt: event.target.value })}
-            className="mt-1.5 w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+            className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
           />
         </label>
       </div>
-      <label className="mt-3 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+      <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
         رسالتك للزبائن أثناء الصيانة
         <textarea
           data-testid="store-window-message"
@@ -131,7 +131,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
           rows={2}
           onChange={(event) => setForm({ ...form, messageAr: event.target.value })}
           placeholder="مثال: نرتّب المخزن — نعود الساعة الرابعة فجراً"
-          className="mt-1.5 w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+          className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
         />
       </label>
       <Button
@@ -140,12 +140,12 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
         disabled={saving || !canSchedule}
         data-testid="store-window-submit"
         onClick={() => void schedule()}
-        className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+        className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
       >
         سجّل النافذة
       </Button>
       {windows && windows.length > 0 ? (
-        <ul className="mt-3 divide-y divide-[var(--codiq-border)] rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)]">
+        <ul className="mt-3 divide-y divide-codiq-border rounded-xl border border-codiq-border bg-codiq-surface">
           {windows.map((row) => (
             <li
               key={row.id}
@@ -154,7 +154,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
             >
               <span>
                 <span
-                  className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${row.phase === "active" ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]" : "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]"}`}
+                  className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${row.phase === "active" ? "bg-codiq-warning-soft text-codiq-warning" : "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
                 >
                   {WINDOW_PHASE_LABELS[row.phase]}
                 </span>{" "}
@@ -164,7 +164,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
                 · {row.messageAr}
                 {row.createdByKind === "platform_owner" ||
                 row.createdByKind === "platform_staff" ? (
-                  <span className="mr-1 text-[var(--codiq-text-muted)]">(من المنصّة)</span>
+                  <span className="mr-1 text-codiq-text-muted">(من المنصّة)</span>
                 ) : null}
               </span>
               {row.createdByKind === "merchant" || row.createdByKind === "staff" ? (
@@ -184,12 +184,12 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
         </ul>
       ) : null}
       {failure ? (
-        <p className="mt-2 text-[11px] font-bold text-[var(--codiq-danger)]">{failure}</p>
+        <p className="mt-2 text-[11px] font-bold text-codiq-danger">{failure}</p>
       ) : null}
       {notice && !failure ? (
         <p
           data-testid="store-window-notice"
-          className="mt-2 text-[11px] font-bold text-[var(--codiq-success)]"
+          className="mt-2 text-[11px] font-bold text-codiq-success"
         >
           {notice}
         </p>

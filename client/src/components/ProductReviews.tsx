@@ -50,7 +50,7 @@ export function Stars({ rating, label }: { rating: number; label?: string }) {
         <Star
           key={star}
           aria-hidden="true"
-          className={`h-4 w-4 ${star <= rating ? "fill-[var(--codiq-rating)] text-[var(--codiq-rating)]" : "text-[var(--codiq-rating-empty)]"}`}
+          className={`h-4 w-4 ${star <= rating ? "fill-codiq-rating text-codiq-rating" : "text-codiq-rating-empty"}`}
         />
       ))}
     </span>
@@ -127,7 +127,7 @@ export function ProductReviews({
 
   if (failure)
     return (
-      <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
         <CircleAlert className="h-4 w-4" /> {failure}
       </p>
     );
@@ -171,7 +171,7 @@ export function ProductReviews({
                   <span className="w-3 tabular-nums">{score}</span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--storefront-border)]">
                     <span
-                      className="block h-full rounded-full bg-[var(--codiq-rating)]"
+                      className="block h-full rounded-full bg-codiq-rating"
                       style={{ width: `${share}%` }}
                     />
                   </span>
@@ -224,7 +224,7 @@ export function ProductReviews({
                       variant="outline"
                       disabled={busy}
                       data-testid="review-withdraw-confirm"
-                      className="h-8 rounded-lg text-[12px] font-bold text-[var(--codiq-danger)]"
+                      className="h-8 rounded-lg text-[12px] font-bold text-codiq-danger"
                       onClick={() => void withdraw(review.id)}
                     >
                       تأكيد السحب
@@ -287,7 +287,7 @@ export function ProductReviews({
                 />
                 <Star
                   aria-hidden="true"
-                  className={`h-6 w-6 ${star <= rating ? "fill-[var(--codiq-rating)] text-[var(--codiq-rating)]" : "text-[var(--codiq-rating-empty)]"}`}
+                  className={`h-6 w-6 ${star <= rating ? "fill-codiq-rating text-codiq-rating" : "text-codiq-rating-empty"}`}
                 />
                 <span className="sr-only">{star} من 5</span>
               </label>
@@ -299,7 +299,7 @@ export function ProductReviews({
             maxLength={2000}
             rows={3}
             placeholder="ما الذي أعجبك، وما الذي لم يعجبك؟"
-            className="w-full rounded-xl border border-[var(--storefront-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--storefront-text)] outline-none focus:border-[var(--storefront-accent)]"
+            className="w-full rounded-xl border border-[var(--storefront-border)] bg-codiq-surface px-3 py-2 text-sm text-[var(--storefront-text)] outline-none focus:border-[var(--storefront-accent)]"
           />
           {notice ? (
             <p className="text-[13px] font-semibold text-[var(--storefront-accent)]">{notice}</p>

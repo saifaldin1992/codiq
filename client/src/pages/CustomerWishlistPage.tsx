@@ -114,7 +114,7 @@ export default function CustomerWishlistPage() {
         <Heart className="h-5 w-5" /> قائمة رغباتي
       </h1>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
@@ -146,9 +146,9 @@ export default function CustomerWishlistPage() {
                 <p className="mt-0.5 text-xs text-[var(--storefront-muted)]">
                   {money.format(item.priceIqd)} د.ع ·{" "}
                   {item.inStock ? (
-                    <span className="font-bold text-[var(--codiq-success)]">متوفر</span>
+                    <span className="font-bold text-codiq-success">متوفر</span>
                   ) : (
-                    <span className="font-bold text-[var(--codiq-danger)]">غير متوفر حالياً</span>
+                    <span className="font-bold text-codiq-danger">غير متوفر حالياً</span>
                   )}
                 </p>
               </div>
@@ -158,7 +158,7 @@ export default function CustomerWishlistPage() {
                   variant="ghost"
                   disabled={busyId === item.variantId}
                   onClick={() => void remove(item)}
-                  className="rounded-xl text-[var(--codiq-text-secondary)]"
+                  className="rounded-xl text-codiq-text-secondary"
                   aria-label={`احذف ${item.productName} من قائمتي`}
                 >
                   <Trash2 className="h-4 w-4" />

@@ -33,7 +33,7 @@ export function MarketCartPage() {
   if (!shopper)
     return (
       <div className="space-y-3" data-testid="market-cart">
-        <p className="text-sm text-[var(--codiq-text-secondary)]">
+        <p className="text-sm text-codiq-text-secondary">
           سجّل الدخول لتحفظ سلتك وتطلب من كل المتاجر.
         </p>
         <MarketSignIn />
@@ -43,7 +43,7 @@ export function MarketCartPage() {
   if (!cart)
     return (
       <p
-        className="py-10 text-center text-sm text-[var(--codiq-text-muted)]"
+        className="py-10 text-center text-sm text-codiq-text-muted"
         data-testid="market-cart"
       >
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
@@ -59,7 +59,7 @@ export function MarketCartPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             تصفّح المنتجات
           </Link>
@@ -85,7 +85,7 @@ export function MarketCartPage() {
   return (
     <div className="space-y-4" data-testid="market-cart">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">
+        <h1 className="text-xl font-black text-codiq-text">
           السلة ({cart.count.toLocaleString("ar-IQ")})
         </h1>
         <button
@@ -94,7 +94,7 @@ export function MarketCartPage() {
             if (window.confirm("سيتم حذف جميع المنتجات من سلتك. لا يمكن التراجع."))
               void run("clear", "/api/market/cart", { method: "DELETE" });
           }}
-          className="text-xs font-bold text-[var(--codiq-danger)]"
+          className="text-xs font-bold text-codiq-danger"
           data-testid="market-cart-clear"
         >
           إفراغ السلة
@@ -102,19 +102,19 @@ export function MarketCartPage() {
       </div>
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
           data-testid="market-cart-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {anyPriceMoved ? (
-        <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--codiq-warning-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-warning)]">
+        <div className="flex items-center justify-between gap-2 rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">
           تغيّرت أسعار بعض المنتجات منذ أضفتها.
           <button
             type="button"
             onClick={() => void run("accept", "/api/market/cart/accept-prices", { method: "POST" })}
-            className="shrink-0 rounded-full bg-[var(--codiq-surface)] px-3 py-1 font-bold"
+            className="shrink-0 rounded-full bg-codiq-surface px-3 py-1 font-bold"
             data-testid="market-cart-accept-prices"
           >
             اعتمد الأسعار الجديدة
@@ -124,21 +124,21 @@ export function MarketCartPage() {
       {cart.stores.map((group) => (
         <section
           key={group.store.slug}
-          className="space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+          className="space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
           data-testid={`market-cart-store-${group.store.slug}`}
         >
           <Link
             href={`/s/${encodeURIComponent(group.store.slug)}`}
-            className="flex items-center gap-2 text-sm font-black text-[var(--codiq-text)]"
+            className="flex items-center gap-2 text-sm font-black text-codiq-text"
           >
             {group.store.logoUrl ? (
               <img src={group.store.logoUrl} alt="" className="h-8 w-8 rounded-xl object-cover" />
             ) : (
-              <Store className="h-5 w-5 text-[var(--codiq-accent)]" />
+              <Store className="h-5 w-5 text-codiq-accent" />
             )}{" "}
             {group.store.name}
           </Link>
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {group.lines.map((line) => (
               <Line
                 key={line.id}
@@ -156,28 +156,28 @@ export function MarketCartPage() {
               />
             ))}
           </ul>
-          <div className="flex items-center justify-between border-t border-[var(--codiq-border)] pt-3">
-            <span className="text-xs text-[var(--codiq-text-muted)]">المجموع الفرعيّ</span>
-            <span className="text-base font-black text-[var(--codiq-text)]">
+          <div className="flex items-center justify-between border-t border-codiq-border pt-3">
+            <span className="text-xs text-codiq-text-muted">المجموع الفرعيّ</span>
+            <span className="text-base font-black text-codiq-text">
               {iqd(group.subtotalIqd)}
             </span>
           </div>
           {group.ready ? (
             <Link
               href={`/checkout/${encodeURIComponent(group.store.slug)}`}
-              className="block w-full rounded-full bg-[var(--codiq-accent)] py-3 text-center text-sm font-black text-[var(--codiq-surface)]"
+              className="block w-full rounded-full bg-codiq-accent py-3 text-center text-sm font-black text-codiq-surface"
               data-testid={`market-cart-checkout-${group.store.slug}`}
             >
               إتمام الشراء من {group.store.name}
             </Link>
           ) : (
-            <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-center text-xs text-[var(--codiq-text-secondary)]">
+            <p className="rounded-2xl bg-codiq-surface-sunken px-3 py-2 text-center text-xs text-codiq-text-secondary">
               عدّل المنتجات المعلَّمة أعلاه لإتمام الشراء من هذا المتجر.
             </p>
           )}
         </section>
       ))}
-      <Link href="/" className="block text-center text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/" className="block text-center text-xs font-bold text-codiq-accent">
         أضف المزيد
       </Link>
     </div>
@@ -200,47 +200,47 @@ function Line({
     <li className="flex gap-3 py-3" data-testid={`market-cart-line-${line.id}`}>
       <Link
         href={`/p/${line.product.id}`}
-        className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--codiq-surface-sunken)]"
+        className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-codiq-surface-sunken"
       >
         {line.product.imageUrl ? (
           <img src={line.product.imageUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full items-center justify-center text-[var(--codiq-text-muted)]">
+          <span className="flex h-full items-center justify-center text-codiq-text-muted">
             <Package className="h-6 w-6" />
           </span>
         )}
       </Link>
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="line-clamp-2 text-xs font-bold text-[var(--codiq-text)]">
+        <p className="line-clamp-2 text-xs font-bold text-codiq-text">
           {line.product.name}
         </p>
         {line.variant.name ? (
-          <p className="text-[11px] text-[var(--codiq-text-muted)]">{line.variant.name}</p>
+          <p className="text-[11px] text-codiq-text-muted">{line.variant.name}</p>
         ) : null}
         {line.addons.length ? (
-          <p className="text-[11px] text-[var(--codiq-text-muted)]">
+          <p className="text-[11px] text-codiq-text-muted">
             + {line.addons.map((addon) => addon.name).join("، ")}
           </p>
         ) : null}
         {line.product.isPreorder ? (
-          <p className="text-[11px] font-bold text-[var(--codiq-accent)]">طلب مسبق</p>
+          <p className="text-[11px] font-bold text-codiq-accent">طلب مسبق</p>
         ) : null}
-        <p className="text-sm font-black text-[var(--codiq-text)]">
+        <p className="text-sm font-black text-codiq-text">
           {line.listPriceIqd && line.problem !== "price_changed" ? (
-            <span className="ml-1 text-[11px] font-semibold text-[var(--codiq-text-muted)] line-through">
+            <span className="ml-1 text-[11px] font-semibold text-codiq-text-muted line-through">
               {iqd(line.listPriceIqd)}
             </span>
           ) : null}
           {iqd(line.unitPriceIqd)}
           {line.problem === "price_changed" ? (
-            <span className="mr-1 text-[11px] font-semibold text-[var(--codiq-warning)]">
+            <span className="mr-1 text-[11px] font-semibold text-codiq-warning">
               ← {iqd(line.livePriceIqd)}
             </span>
           ) : null}
         </p>
         {line.problem ? (
           <p
-            className="text-[11px] font-semibold text-[var(--codiq-danger)]"
+            className="text-[11px] font-semibold text-codiq-danger"
             data-testid="market-cart-line-problem"
           >
             {PROBLEM_TEXT[line.problem]}
@@ -250,7 +250,7 @@ function Line({
           </p>
         ) : null}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 rounded-full border border-[var(--codiq-border)] px-1">
+          <div className="flex items-center gap-2 rounded-full border border-codiq-border px-1">
             <button
               type="button"
               aria-label="زيادة"
@@ -288,7 +288,7 @@ function Line({
             disabled={busy}
             data-testid="market-cart-remove"
           >
-            <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+            <Trash2 className="h-4 w-4 text-codiq-danger" />
           </button>
         </div>
       </div>

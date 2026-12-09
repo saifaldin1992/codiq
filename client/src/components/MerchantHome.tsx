@@ -145,13 +145,13 @@ function Delta({
 }) {
   if (yesterday === 0 && today === 0)
     return (
-      <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+      <span className="text-[11px] font-semibold text-codiq-text-muted">
         لا شيء أمس ولا اليوم
       </span>
     );
   if (yesterday === 0)
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--codiq-success)]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-codiq-success">
         <TrendingUp className="h-3 w-3" />
         جديد اليوم — لا شيء أمس
       </span>
@@ -159,7 +159,7 @@ function Delta({
   const pct = Math.round(((today - yesterday) / yesterday) * 100);
   if (pct === 0)
     return (
-      <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+      <span className="text-[11px] font-semibold text-codiq-text-muted">
         كالأمس تماماً
       </span>
     );
@@ -167,7 +167,7 @@ function Delta({
   const good = invert ? !up : up;
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[11px] font-bold ${good ? "text-[var(--codiq-success)]" : "text-[var(--codiq-danger)]"}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-bold ${good ? "text-codiq-success" : "text-codiq-danger"}`}
     >
       {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
       {number.format(Math.abs(pct))}٪ مقارنة بالأمس
@@ -191,15 +191,15 @@ function Kpi({
   return (
     <article
       data-testid={testId}
-      className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold text-[var(--codiq-text-secondary)]">{label}</p>
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+        <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
           <Icon className="h-4 w-4" strokeWidth={1.9} />
         </span>
       </div>
-      <p className="mt-3 text-2xl font-black tabular-nums tracking-[-0.02em] text-[var(--codiq-text)]">
+      <p className="mt-3 text-2xl font-black tabular-nums tracking-[-0.02em] text-codiq-text">
         {value}
       </p>
       <div className="mt-2">{children}</div>
@@ -215,21 +215,21 @@ function Bars({
   empty: string;
 }) {
   const max = Math.max(1, ...rows.map((row) => row.count));
-  if (!rows.length) return <p className="text-xs text-[var(--codiq-text-muted)]">{empty}</p>;
+  if (!rows.length) return <p className="text-xs text-codiq-text-muted">{empty}</p>;
   return (
     <ul className="space-y-2">
       {rows.map((row) => (
         <li key={row.label} className="text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-[var(--codiq-text)]">{row.label}</span>
-            <span className="tabular-nums text-[var(--codiq-text-muted)]">
+            <span className="font-semibold text-codiq-text">{row.label}</span>
+            <span className="tabular-nums text-codiq-text-muted">
               {number.format(row.count)}
               {row.hint ? ` · ${row.hint}` : ""}
             </span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--codiq-neutral-soft)]">
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-codiq-neutral-soft">
             <div
-              className="h-full rounded-full bg-[var(--codiq-accent)]"
+              className="h-full rounded-full bg-codiq-accent"
               style={{ width: `${Math.max(3, (row.count / max) * 100)}%` }}
             />
           </div>
@@ -253,10 +253,10 @@ function Panel({
   return (
     <section
       data-testid={testId}
-      className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
     >
-      <h3 className="text-sm font-black text-[var(--codiq-text)]">{title}</h3>
-      <p className="mt-0.5 text-[11px] text-[var(--codiq-text-muted)]">{hint}</p>
+      <h3 className="text-sm font-black text-codiq-text">{title}</h3>
+      <p className="mt-0.5 text-[11px] text-codiq-text-muted">{hint}</p>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -353,7 +353,7 @@ export function MerchantHome({
   if (!storeSlug)
     return (
       <div
-        className="max-w-[640px] rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[var(--codiq-text-secondary)]"
+        className="max-w-[640px] rounded-2xl border border-codiq-border bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary"
         dir="rtl"
       >
         اختر متجراً عبر مبدّل المتاجر لعرض رئيسيته.
@@ -363,7 +363,7 @@ export function MerchantHome({
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-4 text-sm text-[var(--codiq-danger)]"
+        className="rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm text-codiq-danger"
         dir="rtl"
       >
         {error}{" "}
@@ -380,7 +380,7 @@ export function MerchantHome({
     );
   if (!home)
     return (
-      <div className="flex items-center gap-2 text-sm text-[var(--codiq-text-muted)]" dir="rtl">
+      <div className="flex items-center gap-2 text-sm text-codiq-text-muted" dir="rtl">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ تحميل رئيسية المتجر…
       </div>
@@ -401,12 +401,12 @@ export function MerchantHome({
       {!store.verifiedAt ? (
         <div
           data-testid="home-verify-banner"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-warning-soft px-4 py-3 text-sm"
         >
-          <div className="flex items-center gap-2 text-[var(--codiq-warning)]">
+          <div className="flex items-center gap-2 text-codiq-warning">
             <BadgeCheck className="h-5 w-5" />
             <span className="font-bold">وثّق متجرك</span>
-            <span className="text-[var(--codiq-text-secondary)]">
+            <span className="text-codiq-text-secondary">
               أكمل بيانات التواصل والعنوان في واجهة المتجر؛ يمنح فريق Codiq شارة التوثيق بعد
               مراجعتها.
             </span>
@@ -414,7 +414,7 @@ export function MerchantHome({
           <Button
             type="button"
             size="sm"
-            className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+            className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
             onClick={() => navigate(dashboard("/settings/storefront"))}
           >
             أكمل البيانات
@@ -424,30 +424,30 @@ export function MerchantHome({
       {promo ? (
         <div
           data-testid="home-promo"
-          className="relative overflow-hidden rounded-[24px] border border-[var(--codiq-accent-soft)] bg-[linear-gradient(120deg,var(--codiq-accent-soft),var(--codiq-surface))] p-5"
+          className="relative overflow-hidden rounded-[24px] border border-codiq-accent-soft bg-[linear-gradient(120deg,var(--codiq-accent-soft),var(--codiq-surface))] p-5"
         >
           <button
             type="button"
             aria-label="إخفاء إعلان واجهة المتجر"
             onClick={dismissPromo}
-            className="absolute left-3 top-3 rounded-full p-1 text-[var(--codiq-text-muted)] hover:bg-white/70"
+            className="absolute left-3 top-3 rounded-full p-1 text-codiq-text-muted hover:bg-white/70"
           >
             <X className="h-4 w-4" />
           </button>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--codiq-surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent)]">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-codiq-surface px-2.5 py-1 text-[11px] font-bold text-codiq-accent">
             <Sparkles className="h-3.5 w-3.5" />
             وصل للتو
           </p>
-          <h2 className="mt-3 text-lg font-black text-[var(--codiq-text)]">
+          <h2 className="mt-3 text-lg font-black text-codiq-text">
             واجهة متجرك… بنسخة جديدة
           </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-7 text-[var(--codiq-text-secondary)]">
+          <p className="mt-1 max-w-2xl text-sm leading-7 text-codiq-text-secondary">
             ارفع صورك الكبيرة، اكتب إعلانك، رتّب أقسام الرئيسية، أضف تواصلك وسياساتك — وكل تعديل
             يظهر في متجرك فوراً.
           </p>
           <Button
             type="button"
-            className="mt-4 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+            className="mt-4 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
             onClick={() => navigate(dashboard("/settings/storefront"))}
           >
             <LayoutTemplate className="ml-2 h-4 w-4" />
@@ -458,10 +458,10 @@ export function MerchantHome({
 
       <section
         data-testid="home-identity"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
             {store.hasLogo ? (
               <img
                 src={`/api/store/${encodeURIComponent(store.slug)}/logo`}
@@ -473,13 +473,13 @@ export function MerchantHome({
             )}
           </span>
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-lg font-black text-[var(--codiq-text)]">
+            <p className="flex items-center gap-2 text-lg font-black text-codiq-text">
               {store.name}
               {store.verifiedAt ? (
-                <BadgeCheck className="h-4 w-4 text-[var(--codiq-accent)]" aria-label="موثّق" />
+                <BadgeCheck className="h-4 w-4 text-codiq-accent" aria-label="موثّق" />
               ) : null}
             </p>
-            <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+            <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
               {store.customDomain ?? storeUrl.replace(/^https?:\/\//, "")}
             </p>
           </div>
@@ -487,10 +487,10 @@ export function MerchantHome({
         <div className="flex items-center gap-6">
           {home.wallet ? (
             <div>
-              <p className="text-[11px] font-bold text-[var(--codiq-text-muted)]">
+              <p className="text-[11px] font-bold text-codiq-text-muted">
                 الرصيد (دينار عراقي)
               </p>
-              <p className="text-lg font-black tabular-nums text-[var(--codiq-text)]">
+              <p className="text-lg font-black tabular-nums text-codiq-text">
                 {money(home.wallet.pendingNetIqd)}
               </p>
             </div>
@@ -516,7 +516,7 @@ export function MerchantHome({
               target="_blank"
               rel="noreferrer"
               data-testid="home-open-store"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--codiq-accent)] px-3 text-sm font-bold text-white hover:bg-[var(--codiq-accent-hover)]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-codiq-accent px-3 text-sm font-bold text-white hover:bg-codiq-accent-hover"
             >
               <ExternalLink className="h-4 w-4" />
               الانتقال إلى المتجر
@@ -544,7 +544,7 @@ export function MerchantHome({
           icon={Users}
         >
           <Delta today={today.visitors} yesterday={yesterday.visitors} />
-          <p className="mt-1 text-[10px] text-[var(--codiq-text-muted)]">
+          <p className="mt-1 text-[10px] text-codiq-text-muted">
             زوار فريدون تقريبياً؛ {number.format(today.visits)} زيارة اليوم.
           </p>
         </Kpi>
@@ -555,7 +555,7 @@ export function MerchantHome({
           icon={BarChart3}
         >
           {today.conversionPct === null ? (
-            <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+            <span className="text-[11px] font-semibold text-codiq-text-muted">
               لا زوار بعد لحساب النسبة
             </span>
           ) : (
@@ -566,11 +566,11 @@ export function MerchantHome({
 
       <section
         data-testid="home-today"
-        className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+        className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-black text-[var(--codiq-text)]">ماذا يحدث اليوم؟</h2>
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--codiq-text-muted)]">
+          <h2 className="text-base font-black text-codiq-text">ماذا يحدث اليوم؟</h2>
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-codiq-text-muted">
             <CalendarDays className="h-4 w-4" />
             {todayLabel}
             {store.city ? (
@@ -587,7 +587,7 @@ export function MerchantHome({
             <button
               type="button"
               onClick={() => navigate(dashboard("/orders/action-needed"))}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--codiq-accent-soft)] px-3 py-1.5 text-[var(--codiq-accent-on-soft)] hover:bg-[var(--codiq-accent)] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-codiq-accent-on-soft hover:bg-codiq-accent hover:text-white"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               {number.format(newToday)} طلب جديد اليوم
@@ -598,7 +598,7 @@ export function MerchantHome({
               <button
                 type="button"
                 onClick={() => navigate(dashboard("/orders"))}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--codiq-warning-soft)] px-3 py-1.5 text-[var(--codiq-warning)]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-codiq-warning-soft px-3 py-1.5 text-codiq-warning"
               >
                 <Wallet className="h-3.5 w-3.5" />
                 {number.format(awaitingTransfer)} طلب بانتظار التحويل
@@ -609,7 +609,7 @@ export function MerchantHome({
             <button
               type="button"
               onClick={() => navigate(dashboard("/products/inventory"))}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ${home.lowStock.count ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ${home.lowStock.count ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
             >
               <Boxes className="h-3.5 w-3.5" />
               {home.lowStock.count
@@ -618,7 +618,7 @@ export function MerchantHome({
             </button>
           </li>
           <li>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-[var(--codiq-text-secondary)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-codiq-text-secondary">
               <Users className="h-3.5 w-3.5" />
               {store.guestCheckoutEnabled ? "الشراء كضيف مفعّل" : "الشراء يتطلب حساباً"}
             </span>
@@ -633,12 +633,12 @@ export function MerchantHome({
         <div className="space-y-5">
           <section
             data-testid="home-indicators"
-            className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+            className="rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
           >
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-base font-black text-[var(--codiq-text)]">مؤشرات رئيسية</h2>
-                <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                <h2 className="text-base font-black text-codiq-text">مؤشرات رئيسية</h2>
+                <p className="text-[11px] text-codiq-text-muted">
                   {loading
                     ? "جارٍ التحديث…"
                     : "طلبات المتجر الإلكترونية في المدى المختار — لا الكاشير."}
@@ -652,24 +652,24 @@ export function MerchantHome({
                 }}
                 aria-label="نطاق التاريخ"
               >
-                <label className="flex items-center gap-1.5 font-bold text-[var(--codiq-text-secondary)]">
+                <label className="flex items-center gap-1.5 font-bold text-codiq-text-secondary">
                   من
                   <input
                     type="date"
                     value={from}
                     max={to}
                     onChange={(event) => setFrom(event.target.value)}
-                    className="h-9 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-canvas)] px-2 font-semibold"
+                    className="h-9 rounded-xl border border-codiq-border bg-codiq-canvas px-2 font-semibold"
                   />
                 </label>
-                <label className="flex items-center gap-1.5 font-bold text-[var(--codiq-text-secondary)]">
+                <label className="flex items-center gap-1.5 font-bold text-codiq-text-secondary">
                   إلى
                   <input
                     type="date"
                     value={to}
                     min={from}
                     onChange={(event) => setTo(event.target.value)}
-                    className="h-9 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-canvas)] px-2 font-semibold"
+                    className="h-9 rounded-xl border border-codiq-border bg-codiq-canvas px-2 font-semibold"
                   />
                 </label>
               </form>
@@ -718,7 +718,7 @@ export function MerchantHome({
                       <div
                         key={row.hour}
                         title={`${String(row.hour).padStart(2, "0")}:00 · ${number.format(row.count)}`}
-                        className="flex-1 rounded-t bg-[var(--codiq-accent)]"
+                        className="flex-1 rounded-t bg-codiq-accent"
                         style={{
                           height: `${Math.max(row.count ? 8 : 2, (row.count / hourMax) * 100)}%`,
                           opacity: row.count ? 1 : 0.25,
@@ -727,7 +727,7 @@ export function MerchantHome({
                     ))}
                   </div>
                   <div
-                    className="mt-1 flex justify-between text-[10px] text-[var(--codiq-text-muted)]"
+                    className="mt-1 flex justify-between text-[10px] text-codiq-text-muted"
                     dir="ltr"
                   >
                     <span>00:00</span>
@@ -751,24 +751,24 @@ export function MerchantHome({
                         className="flex items-center justify-between gap-2"
                       >
                         <span className="flex items-center gap-2">
-                          <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--codiq-neutral-soft)] text-[10px] font-black text-[var(--codiq-text-secondary)]">
+                          <span className="grid h-6 w-6 place-items-center rounded-full bg-codiq-neutral-soft text-[10px] font-black text-codiq-text-secondary">
                             {index + 1}
                           </span>
-                          <span className="font-semibold text-[var(--codiq-text)]">{row.name}</span>
+                          <span className="font-semibold text-codiq-text">{row.name}</span>
                         </span>
-                        <span className="tabular-nums text-[var(--codiq-text-muted)]">
+                        <span className="tabular-nums text-codiq-text-muted">
                           {number.format(row.units)} قطعة · {money(row.revenueIqd)}
                         </span>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <div className="text-xs text-[var(--codiq-text-muted)]">
+                  <div className="text-xs text-codiq-text-muted">
                     لا مبيعات في هذه الفترة.{" "}
                     <button
                       type="button"
                       onClick={() => navigate(dashboard("/products/add"))}
-                      className="font-bold text-[var(--codiq-accent)] hover:underline"
+                      className="font-bold text-codiq-accent hover:underline"
                     >
                       أضف منتجك الأول
                     </button>
@@ -785,17 +785,17 @@ export function MerchantHome({
                     {home.mostViewed.map((row, index) => (
                       <li key={row.productId} className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2">
-                          <Eye className="h-3.5 w-3.5 text-[var(--codiq-text-muted)]" />
-                          <span className="font-semibold text-[var(--codiq-text)]">{row.name}</span>
+                          <Eye className="h-3.5 w-3.5 text-codiq-text-muted" />
+                          <span className="font-semibold text-codiq-text">{row.name}</span>
                         </span>
-                        <span className="tabular-nums text-[var(--codiq-text-muted)]">
+                        <span className="tabular-nums text-codiq-text-muted">
                           {number.format(row.views)} زيارة
                         </span>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <p className="text-xs text-[var(--codiq-text-muted)]">
+                  <p className="text-xs text-codiq-text-muted">
                     لا زيارات مسجّلة بعد — تُعدّ منذ اليوم.
                   </p>
                 )}
@@ -810,10 +810,10 @@ export function MerchantHome({
                     {home.lowStock.products.map((row) => (
                       <li key={row.id} className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2">
-                          <AlertTriangle className="h-3.5 w-3.5 text-[var(--codiq-danger)]" />
-                          <span className="font-semibold text-[var(--codiq-text)]">{row.name}</span>
+                          <AlertTriangle className="h-3.5 w-3.5 text-codiq-danger" />
+                          <span className="font-semibold text-codiq-text">{row.name}</span>
                         </span>
-                        <span className="tabular-nums text-[var(--codiq-text-muted)]">
+                        <span className="tabular-nums text-codiq-text-muted">
                           {number.format(row.stockQuantity)} / حد{" "}
                           {number.format(row.lowStockThreshold)}
                         </span>
@@ -824,7 +824,7 @@ export function MerchantHome({
                         <button
                           type="button"
                           onClick={() => navigate(dashboard("/products/inventory"))}
-                          className="font-bold text-[var(--codiq-accent)] hover:underline"
+                          className="font-bold text-codiq-accent hover:underline"
                         >
                           و{number.format(home.lowStock.count - home.lowStock.products.length)}{" "}
                           غيرها — افتح المخزون
@@ -833,7 +833,7 @@ export function MerchantHome({
                     ) : null}
                   </ul>
                 ) : (
-                  <p className="text-xs text-[var(--codiq-text-muted)]">لا منتج تحت حدّه.</p>
+                  <p className="text-xs text-codiq-text-muted">لا منتج تحت حدّه.</p>
                 )}
               </Panel>
             </div>
@@ -841,11 +841,11 @@ export function MerchantHome({
 
           <section
             data-testid="home-orders"
-            className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+            className="rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
           >
             <Tabs defaultValue="orders">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <TabsList className="rounded-xl bg-[var(--codiq-neutral-soft)]">
+                <TabsList className="rounded-xl bg-codiq-neutral-soft">
                   <TabsTrigger value="orders" className="rounded-lg">
                     الطلبات
                   </TabsTrigger>
@@ -856,7 +856,7 @@ export function MerchantHome({
                 <button
                   type="button"
                   onClick={() => navigate(dashboard("/orders"))}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent hover:underline"
                 >
                   قائمة إدارة الطلبات
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -867,7 +867,7 @@ export function MerchantHome({
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-right text-[11px] font-bold text-[var(--codiq-text-muted)]">
+                        <tr className="text-right text-[11px] font-bold text-codiq-text-muted">
                           <th className="py-2">الطلب</th>
                           <th>الزبون</th>
                           <th>الحالة</th>
@@ -878,38 +878,38 @@ export function MerchantHome({
                       </thead>
                       <tbody>
                         {home.recentOrders.map((order) => (
-                          <tr key={order.id} className="border-t border-[var(--codiq-border)]">
+                          <tr key={order.id} className="border-t border-codiq-border">
                             <td className="py-2.5">
                               <button
                                 type="button"
                                 onClick={() => navigate(dashboard(`/orders/${order.id}`))}
-                                className="font-bold text-[var(--codiq-accent)] hover:underline"
+                                className="font-bold text-codiq-accent hover:underline"
                                 dir="ltr"
                               >
                                 {order.orderNumber}
                               </button>
                             </td>
-                            <td className="font-semibold text-[var(--codiq-text)]">
+                            <td className="font-semibold text-codiq-text">
                               {order.customerName}
                             </td>
                             <td>
-                              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 font-bold text-[var(--codiq-text-secondary)]">
+                              <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 font-bold text-codiq-text-secondary">
                                 {STATUS_LABEL[order.status] ?? order.status}
                               </span>
                             </td>
-                            <td className="text-[var(--codiq-text-secondary)]">
+                            <td className="text-codiq-text-secondary">
                               {PAYMENT_LABEL[order.paymentMethodCode] ?? order.paymentMethodCode}
                               {order.paymentStatus === "awaiting_transfer" ||
                               order.paymentStatus === "awaiting_payment" ? (
-                                <span className="mr-1 rounded-full bg-[var(--codiq-warning-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--codiq-warning)]">
+                                <span className="mr-1 rounded-full bg-codiq-warning-soft px-1.5 py-0.5 text-[10px] font-bold text-codiq-warning">
                                   {PAYMENT_STATUS_LABEL[order.paymentStatus]}
                                 </span>
                               ) : null}
                             </td>
-                            <td className="font-black tabular-nums text-[var(--codiq-text)]">
+                            <td className="font-black tabular-nums text-codiq-text">
                               {money(order.totalIqd)}
                             </td>
-                            <td className="text-[var(--codiq-text-muted)]">
+                            <td className="text-codiq-text-muted">
                               <Clock3 className="ml-1 inline h-3 w-3" />
                               {new Intl.DateTimeFormat("ar-IQ", {
                                 hour: "2-digit",
@@ -925,7 +925,7 @@ export function MerchantHome({
                     </table>
                   </div>
                 ) : (
-                  <p className="text-xs text-[var(--codiq-text-muted)]">
+                  <p className="text-xs text-codiq-text-muted">
                     لا طلبات بعد. أضف منتجات وشارك رابط متجرك لتحصل على أول طلب.
                   </p>
                 )}
@@ -943,20 +943,20 @@ export function MerchantHome({
                       ].includes(row.status)
                     )
                     .map((row) => (
-                      <div key={row.status} className="rounded-2xl bg-[var(--codiq-canvas)] p-3">
-                        <p className="font-bold text-[var(--codiq-text-muted)]">
+                      <div key={row.status} className="rounded-2xl bg-codiq-canvas p-3">
+                        <p className="font-bold text-codiq-text-muted">
                           {STATUS_LABEL[row.status]}
                         </p>
-                        <p className="mt-1 text-base font-black tabular-nums text-[var(--codiq-text)]">
+                        <p className="mt-1 text-base font-black tabular-nums text-codiq-text">
                           {money(row.totalIqd)}
                         </p>
-                        <p className="text-[10px] text-[var(--codiq-text-muted)]">
+                        <p className="text-[10px] text-codiq-text-muted">
                           {number.format(row.count)} طلب
                         </p>
                       </div>
                     ))}
                   {!home.byStatus.length ? (
-                    <p className="text-[var(--codiq-text-muted)]">لا مبيعات في هذه الفترة.</p>
+                    <p className="text-codiq-text-muted">لا مبيعات في هذه الفترة.</p>
                   ) : null}
                 </div>
               </TabsContent>
@@ -969,16 +969,16 @@ export function MerchantHome({
             ? ((wallet) => (
                 <section
                   data-testid="home-balance"
-                  className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+                  className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
                 >
-                  <p className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-                    <Wallet className="h-4 w-4 text-[var(--codiq-accent)]" />
+                  <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+                    <Wallet className="h-4 w-4 text-codiq-accent" />
                     الرصيد المتاح
                   </p>
-                  <p className="mt-2 text-2xl font-black tabular-nums text-[var(--codiq-text)]">
+                  <p className="mt-2 text-2xl font-black tabular-nums text-codiq-text">
                     {money(wallet.pendingNetIqd)}
                   </p>
-                  <p className="mt-1 text-[11px] text-[var(--codiq-text-muted)]">
+                  <p className="mt-1 text-[11px] text-codiq-text-muted">
                     {wallet.pendingOrders
                       ? `صافي ${number.format(wallet.pendingOrders)} طلب مكتمل لم يُسوَّ بعد.`
                       : "لا مبالغ بانتظار التسوية."}
@@ -1000,40 +1000,40 @@ export function MerchantHome({
             : null}
           <section
             data-testid="home-address"
-            className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+            className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
           >
-            <p className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-              <MapPin className="h-4 w-4 text-[var(--codiq-accent)]" />
+            <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+              <MapPin className="h-4 w-4 text-codiq-accent" />
               عنوان المتجر
             </p>
             {store.addressLine || store.city ? (
-              <p className="mt-2 text-sm leading-6 text-[var(--codiq-text)]">
+              <p className="mt-2 text-sm leading-6 text-codiq-text">
                 {[store.addressLine, store.city].filter(Boolean).join("، ")}
               </p>
             ) : (
-              <p className="mt-2 text-xs leading-6 text-[var(--codiq-text-muted)]">
+              <p className="mt-2 text-xs leading-6 text-codiq-text-muted">
                 لم تكتب عنوان متجرك بعد — يظهر لزبائنك في تذييل المتجر.
               </p>
             )}
             {store.supportPhone ? (
-              <p className="mt-1 text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+              <p className="mt-1 text-xs text-codiq-text-muted" dir="ltr">
                 {store.supportPhone}
               </p>
             ) : null}
             <button
               type="button"
               onClick={() => navigate(dashboard("/settings/storefront"))}
-              className="mt-3 text-xs font-bold text-[var(--codiq-accent)] hover:underline"
+              className="mt-3 text-xs font-bold text-codiq-accent hover:underline"
             >
               {store.addressLine ? "تعديل" : "أضف العنوان"}
             </button>
           </section>
           <section
             data-testid="home-settings"
-            className="rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+            className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
           >
-            <p className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-              <Settings2 className="h-4 w-4 text-[var(--codiq-accent)]" />
+            <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+              <Settings2 className="h-4 w-4 text-codiq-accent" />
               الإعدادات
             </p>
             <ul className="mt-3 space-y-1 text-sm">
@@ -1047,16 +1047,16 @@ export function MerchantHome({
                   <button
                     type="button"
                     onClick={() => navigate(dashboard(path as string))}
-                    className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-right font-semibold text-[var(--codiq-text)] hover:bg-[var(--codiq-canvas)]"
+                    className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-right font-semibold text-codiq-text hover:bg-codiq-canvas"
                   >
                     <span className="flex items-center gap-2">
                       {(() => {
                         const I = Icon as LucideIcon;
-                        return <I className="h-4 w-4 text-[var(--codiq-text-muted)]" />;
+                        return <I className="h-4 w-4 text-codiq-text-muted" />;
                       })()}
                       {label as string}
                     </span>
-                    <ArrowLeft className="h-3.5 w-3.5 text-[var(--codiq-text-muted)]" />
+                    <ArrowLeft className="h-3.5 w-3.5 text-codiq-text-muted" />
                   </button>
                 </li>
               ))}

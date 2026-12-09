@@ -74,7 +74,7 @@ export function MarketCampaignPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             الرئيسيّة
           </Link>
@@ -83,14 +83,14 @@ export function MarketCampaignPage() {
     );
   if (!page)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   const { campaign } = page;
   return (
     <div className="space-y-5" data-testid="market-campaign">
-      <section className="space-y-2 rounded-[26px] bg-[var(--codiq-accent)] p-5 text-[var(--codiq-surface)] shadow-sm">
+      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-codiq-surface shadow-sm">
         <p className="inline-flex items-center gap-1 text-xs font-bold opacity-90">
           <Megaphone className="h-4 w-4" />{" "}
           {campaign.status === "live"
@@ -116,12 +116,12 @@ export function MarketCampaignPage() {
 
       <section className="space-y-3" data-testid="market-campaign-now">
         <div className="flex items-end justify-between gap-2">
-          <h2 className="inline-flex items-center gap-1 text-base font-black text-[var(--codiq-text)]">
-            <Zap className="h-5 w-5 text-[var(--codiq-danger)]" /> عرض الساعة
+          <h2 className="inline-flex items-center gap-1 text-base font-black text-codiq-text">
+            <Zap className="h-5 w-5 text-codiq-danger" /> عرض الساعة
           </h2>
           {page.current ? (
             <span
-              className="rounded-full bg-[var(--codiq-danger-soft)] px-3 py-1 text-xs font-black text-[var(--codiq-danger)]"
+              className="rounded-full bg-codiq-danger-soft px-3 py-1 text-xs font-black text-codiq-danger"
               data-testid="market-campaign-countdown"
             >
               ينتهي خلال <Countdown until={page.current.endsAt} />
@@ -136,13 +136,13 @@ export function MarketCampaignPage() {
               ))}
             </div>
           ) : (
-            <p className="rounded-[20px] bg-[var(--codiq-surface)] p-4 text-center text-xs text-[var(--codiq-text-muted)]">
+            <p className="rounded-[20px] bg-codiq-surface p-4 text-center text-xs text-codiq-text-muted">
               لا منتجات في هذه الساعة.
             </p>
           )
         ) : (
           <p
-            className="rounded-[20px] bg-[var(--codiq-surface)] p-4 text-center text-xs text-[var(--codiq-text-muted)]"
+            className="rounded-[20px] bg-codiq-surface p-4 text-center text-xs text-codiq-text-muted"
             data-testid="market-campaign-no-hour"
           >
             {page.upcoming[0] ? (
@@ -158,14 +158,14 @@ export function MarketCampaignPage() {
 
       {page.upcoming.length ? (
         <section className="space-y-3" data-testid="market-campaign-upcoming">
-          <h2 className="inline-flex items-center gap-1 text-base font-black text-[var(--codiq-text)]">
-            <Clock className="h-5 w-5 text-[var(--codiq-accent)]" /> العروض القادمة
+          <h2 className="inline-flex items-center gap-1 text-base font-black text-codiq-text">
+            <Clock className="h-5 w-5 text-codiq-accent" /> العروض القادمة
           </h2>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
             {page.upcoming.map((slot) => (
               <span
                 key={slot.id}
-                className="shrink-0 rounded-2xl bg-[var(--codiq-surface)] px-4 py-3 text-xs font-bold text-[var(--codiq-text)] shadow-sm"
+                className="shrink-0 rounded-2xl bg-codiq-surface px-4 py-3 text-xs font-bold text-codiq-text shadow-sm"
               >
                 {slot.title ?? "عرض"} — {hourLabel(slot.startsAt)}
               </span>
@@ -173,7 +173,7 @@ export function MarketCampaignPage() {
           </div>
           {page.upcoming[0]?.products?.length ? (
             <>
-              <p className="text-xs text-[var(--codiq-text-secondary)]">
+              <p className="text-xs text-codiq-text-secondary">
                 في العرض القادم (السعر الحاليّ حتّى يبدأ):
               </p>
               <div className="grid grid-cols-2 gap-3">
@@ -188,17 +188,17 @@ export function MarketCampaignPage() {
 
       {page.days.length ? (
         <section
-          className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+          className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
           data-testid="market-campaign-days"
         >
-          <h2 className="inline-flex items-center gap-1 text-base font-black text-[var(--codiq-text)]">
-            <CalendarDays className="h-5 w-5 text-[var(--codiq-accent)]" /> جدول الأيام
+          <h2 className="inline-flex items-center gap-1 text-base font-black text-codiq-text">
+            <CalendarDays className="h-5 w-5 text-codiq-accent" /> جدول الأيام
           </h2>
           <ol className="space-y-1.5">
             {page.days.map((day) => (
               <li
                 key={day.day}
-                className={`flex items-start justify-between gap-2 rounded-2xl px-3 py-2 text-xs ${day.isToday ? "bg-[var(--codiq-accent-soft)] font-bold text-[var(--codiq-accent)]" : day.isPast ? "text-[var(--codiq-text-muted)]" : "text-[var(--codiq-text)]"}`}
+                className={`flex items-start justify-between gap-2 rounded-2xl px-3 py-2 text-xs ${day.isToday ? "bg-codiq-accent-soft font-bold text-codiq-accent" : day.isPast ? "text-codiq-text-muted" : "text-codiq-text"}`}
                 data-testid={day.isToday ? "market-campaign-today" : undefined}
               >
                 <span>
@@ -208,7 +208,7 @@ export function MarketCampaignPage() {
                 <span className="text-left">
                   {day.title}
                   {day.note ? (
-                    <span className="block text-[11px] font-normal text-[var(--codiq-text-secondary)]">
+                    <span className="block text-[11px] font-normal text-codiq-text-secondary">
                       {day.note}
                     </span>
                   ) : null}
@@ -221,7 +221,7 @@ export function MarketCampaignPage() {
 
       {page.stores.length ? (
         <section className="space-y-2">
-          <h2 className="text-base font-black text-[var(--codiq-text)]">المتاجر المشاركة</h2>
+          <h2 className="text-base font-black text-codiq-text">المتاجر المشاركة</h2>
           <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {page.stores.map((store) => (
               <StoreShelfCard key={store.slug} store={store} />
@@ -258,7 +258,7 @@ export function CampaignCards() {
         <Link
           key={campaign.slug}
           href={`/campaign/${encodeURIComponent(campaign.slug)}`}
-          className="block space-y-1 rounded-[24px] bg-[var(--codiq-accent)] p-4 text-[var(--codiq-surface)] shadow-sm"
+          className="block space-y-1 rounded-[24px] bg-codiq-accent p-4 text-codiq-surface shadow-sm"
           data-testid={`market-home-campaign-${campaign.slug}`}
         >
           <p className="inline-flex items-center gap-1 text-[11px] font-bold opacity-90">
@@ -299,16 +299,16 @@ function WheelCard() {
   return (
     <Link
       href="/wheel"
-      className="flex items-center justify-between rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+      className="flex items-center justify-between rounded-[24px] bg-codiq-surface p-4 shadow-sm"
       data-testid="market-home-wheel"
     >
       <span>
-        <span className="block text-sm font-black text-[var(--codiq-text)]">{open.title}</span>
-        <span className="text-xs text-[var(--codiq-text-secondary)]">
+        <span className="block text-sm font-black text-codiq-text">{open.title}</span>
+        <span className="text-xs text-codiq-text-secondary">
           لفّة مجانيّة كلّ يوم — جرّب حظّك
         </span>
       </span>
-      <Sparkles className="h-7 w-7 text-[var(--codiq-accent)]" />
+      <Sparkles className="h-7 w-7 text-codiq-accent" />
     </Link>
   );
 }

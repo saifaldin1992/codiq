@@ -71,10 +71,10 @@ function Headline({
   const up = change.changePercent !== null && change.changePercent > 0;
   const down = change.changePercent !== null && change.changePercent < 0;
   return (
-    <div className="break-inside-avoid rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3.5">
-      <p className="text-[11px] font-semibold text-[var(--codiq-text-secondary)]">{label}</p>
-      <p className="mt-1 text-2xl font-black tabular-nums text-[var(--codiq-text)]">{shown}</p>
-      <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+    <div className="break-inside-avoid rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3.5">
+      <p className="text-[11px] font-semibold text-codiq-text-secondary">{label}</p>
+      <p className="mt-1 text-2xl font-black tabular-nums text-codiq-text">{shown}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-codiq-text-secondary">
         {change.changePercent === null ? (
           // No previous month to compare against — said plainly rather than
           // dressed up as growth.
@@ -82,16 +82,16 @@ function Headline({
         ) : (
           <>
             {up ? (
-              <TrendingUp className="h-3.5 w-3.5 text-[var(--codiq-success)]" aria-hidden="true" />
+              <TrendingUp className="h-3.5 w-3.5 text-codiq-success" aria-hidden="true" />
             ) : down ? (
               <TrendingDown
-                className="h-3.5 w-3.5 text-[var(--codiq-negative-icon)]"
+                className="h-3.5 w-3.5 text-codiq-negative-icon"
                 aria-hidden="true"
               />
             ) : null}
             <span
               className={
-                up ? "text-[var(--codiq-success)]" : down ? "text-[var(--codiq-negative)]" : ""
+                up ? "text-codiq-success" : down ? "text-codiq-negative" : ""
               }
             >
               {change.changePercent > 0 ? "+" : ""}
@@ -131,11 +131,11 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[900px] space-y-4" dir="rtl">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Sparkles className="h-4 w-4" /> شهرك في Codiq
         </p>
         <div className="flex items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>الشهر</span>
             <Input
               type="month"
@@ -157,27 +157,27 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
       </div>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {!report && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
 
       {report ? (
-        <article className="space-y-4 rounded-3xl bg-[var(--codiq-surface)] p-5 shadow-sm print:rounded-none print:p-0 print:shadow-none">
-          <header className="border-b border-[var(--codiq-border)] pb-3">
-            <p className="text-lg font-black text-[var(--codiq-text)]">{report.store.name}</p>
-            <p className="text-sm font-semibold text-[var(--codiq-text-secondary)]">
+        <article className="space-y-4 rounded-3xl bg-codiq-surface p-5 shadow-sm print:rounded-none print:p-0 print:shadow-none">
+          <header className="border-b border-codiq-border pb-3">
+            <p className="text-lg font-black text-codiq-text">{report.store.name}</p>
+            <p className="text-sm font-semibold text-codiq-text-secondary">
               {monthName(report.month.key)}
             </p>
           </header>
 
           {report.empty ? (
-            <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-6 text-center text-sm text-[var(--codiq-text-secondary)]">
+            <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-6 text-center text-sm text-codiq-text-secondary">
               لا توجد حركة مسجّلة في هذا الشهر. لا شيء نقوله بعد — والصفحة لن تخترع لك أرقاماً.
             </p>
           ) : (
@@ -194,18 +194,18 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
               </div>
 
               {report.achievements.length ? (
-                <section className="break-inside-avoid rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3.5">
-                  <p className="text-xs font-bold text-[var(--codiq-accent-hover)]">
+                <section className="break-inside-avoid rounded-2xl bg-codiq-accent-soft px-4 py-3.5">
+                  <p className="text-xs font-bold text-codiq-accent-hover">
                     إنجازات هذا الشهر
                   </p>
                   <ul className="mt-2 space-y-1.5">
                     {report.achievements.map((item) => (
                       <li
                         key={item.code}
-                        className="flex items-start gap-2 text-[13px] font-semibold text-[var(--codiq-text)]"
+                        className="flex items-start gap-2 text-[13px] font-semibold text-codiq-text"
                       >
                         <Sparkles
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--codiq-accent)]"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-codiq-accent"
                           aria-hidden="true"
                         />
                         {item.text}
@@ -216,7 +216,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
               ) : null}
 
               {report.bestDay ? (
-                <p className="break-inside-avoid rounded-2xl border border-[var(--codiq-border)] px-4 py-3 text-[13px] font-semibold text-[var(--codiq-text)]">
+                <p className="break-inside-avoid rounded-2xl border border-codiq-border px-4 py-3 text-[13px] font-semibold text-codiq-text">
                   أفضل يوم: <b className="font-black">{dayName(report.bestDay.date)}</b> —{" "}
                   {money.format(report.bestDay.orders)} طلب بقيمة{" "}
                   {money.format(report.bestDay.revenueIqd)} د.ع
@@ -225,12 +225,12 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
 
               {report.topProducts.length ? (
                 <section className="break-inside-avoid">
-                  <p className="mb-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
+                  <p className="mb-2 text-xs font-bold text-codiq-text-secondary">
                     الأكثر مبيعاً
                   </p>
                   <table className="w-full border-collapse text-[13px]">
                     <thead>
-                      <tr className="border-y border-[var(--codiq-border)] text-[11px] text-[var(--codiq-text-secondary)]">
+                      <tr className="border-y border-codiq-border text-[11px] text-codiq-text-secondary">
                         <th className="py-1.5 text-start font-semibold">المنتج</th>
                         <th className="py-1.5 text-center font-semibold">القطع</th>
                         <th className="py-1.5 text-end font-semibold">الإيراد</th>
@@ -240,12 +240,12 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
                       {report.topProducts.map((product, index) => (
                         <tr
                           key={`${product.productId ?? "gone"}-${index}`}
-                          className="border-b border-[var(--codiq-border)]"
+                          className="border-b border-codiq-border"
                         >
                           <td className="py-1.5 text-start font-semibold">
                             {product.productName}
                             {product.variantName ? (
-                              <span className="text-[var(--codiq-text-secondary)]">
+                              <span className="text-codiq-text-secondary">
                                 {" "}
                                 — {product.variantName}
                               </span>
@@ -266,7 +266,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
             </>
           )}
 
-          <footer className="border-t border-[var(--codiq-border)] pt-2.5 text-[11px] text-[var(--codiq-text-muted)]">
+          <footer className="border-t border-codiq-border pt-2.5 text-[11px] text-codiq-text-muted">
             الأرقام محسوبة من سجل متجرك على Codiq للفترة {report.month.key} — نفس المصدر الذي تقرأ
             منه شاشة التحليلات.
           </footer>

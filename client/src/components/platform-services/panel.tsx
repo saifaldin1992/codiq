@@ -30,12 +30,12 @@ export function PlatformServicesPanel() {
   ];
   return (
     <section className="space-y-5" dir="rtl" data-testid="platform-services">
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
-        <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--codiq-text)]">
-          <Power className="h-5 w-5 text-[var(--codiq-accent)]" />
+      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
+          <Power className="h-5 w-5 text-codiq-accent" />
           الخدمات والإتاحة
         </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--codiq-text-muted)]">
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
           ما تقدّمه المنصّة، وهل هو متاح الآن ولمن — من هنا كإعدادات لا كود. الأعلى يغلب: قيدُ
           المنصّة فوق التاجر فوق المتجر فوق الحالة الافتراضيّة فوق علم الطرح.
         </p>
@@ -45,7 +45,7 @@ export function PlatformServicesPanel() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === t.id ? "bg-[var(--codiq-accent)] text-[var(--codiq-brand-ink)]" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === t.id ? "bg-codiq-accent text-codiq-brand-ink" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
               data-testid={`tab-${t.id}`}
             >
               {t.label}
@@ -55,14 +55,14 @@ export function PlatformServicesPanel() {
         {notice ? (
           <p
             role="status"
-            className={`mt-4 rounded-xl px-3 py-2 text-sm font-semibold ${notice.failed ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+            className={`mt-4 rounded-xl px-3 py-2 text-sm font-semibold ${notice.failed ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
             data-testid="services-notice"
           >
             {notice.message}
           </p>
         ) : null}
       </div>
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
         {tab === "services" ? (
           <ServicesTab notify={notify} />
         ) : tab === "overrides" ? (

@@ -68,7 +68,7 @@ function Trend({ current, previous }: { current: number; previous: number }) {
   const Icon = up ? TrendingUp : TrendingDown;
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[11px] font-bold ${up ? "text-[var(--codiq-success)]" : "text-[#B34B43]"}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-bold ${up ? "text-codiq-success" : "text-[#B34B43]"}`}
     >
       <Icon className="h-3 w-3" />
       {Math.abs(delta).toFixed(delta >= 10 || delta <= -10 ? 0 : 1)}٪ عن المدة السابقة
@@ -88,12 +88,12 @@ function Metric({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5">
-      <p className="text-[12px] font-semibold text-[var(--codiq-text-muted)]">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-[var(--codiq-text)]">
+    <div className="rounded-[20px] border border-codiq-border bg-codiq-surface p-5">
+      <p className="text-[12px] font-semibold text-codiq-text-muted">{label}</p>
+      <p className="mt-2 text-2xl font-bold text-codiq-text">
         {value}
         {suffix ? (
-          <span className="mr-1 text-sm font-semibold text-[#6B7A93]">{suffix}</span>
+          <span className="mr-1 text-sm font-semibold text-codiq-text-muted">{suffix}</span>
         ) : null}
       </p>
       {children ? <div className="mt-1.5">{children}</div> : null}
@@ -113,15 +113,15 @@ function Scheduled({
   detail: string;
 }) {
   return (
-    <div className="rounded-[20px] border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] p-5">
-      <div className="flex items-center gap-2 text-[var(--codiq-text-secondary)]">
+    <div className="rounded-[20px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-5">
+      <div className="flex items-center gap-2 text-codiq-text-secondary">
         <Icon className="h-4 w-4" />
-        <p className="text-sm font-bold text-[var(--codiq-text)]">{title}</p>
-        <span className="rounded-full bg-[var(--codiq-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
+        <p className="text-sm font-bold text-codiq-text">{title}</p>
+        <span className="rounded-full bg-codiq-surface px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
           قريباً — المرحلة {phase}
         </span>
       </div>
-      <p className="mt-2 text-[13px] leading-6 text-[var(--codiq-text-muted)]">{detail}</p>
+      <p className="mt-2 text-[13px] leading-6 text-codiq-text-muted">{detail}</p>
     </div>
   );
 }
@@ -158,7 +158,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       {failure ? (
         <p
           role="alert"
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <CircleAlert className="h-4 w-4" />
           {failure}
@@ -167,7 +167,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
 
       {/* 1 — what is waiting on HIM. First, because it is the only part he must act on. */}
       <section>
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Clock className="h-4 w-4" />
           ما ينتظر قرارك
         </p>
@@ -175,7 +175,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           {overview && waiting.length === 0 ? (
             <p
               data-testid="owner-home-clear"
-              className="rounded-[20px] border border-[#D8EEDF] bg-[var(--codiq-success-soft)] px-4 py-3.5 text-sm font-semibold text-[var(--codiq-success)]"
+              className="rounded-[20px] border border-[#D8EEDF] bg-codiq-success-soft px-4 py-3.5 text-sm font-semibold text-codiq-success"
             >
               لا شيء ينتظر قرارك الآن.
             </p>
@@ -190,13 +190,13 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 type="button"
                 data-testid={`owner-home-awaiting-${row.key}`}
                 onClick={() => navigate(row.href)}
-                className="flex w-full items-center gap-4 rounded-[20px] border border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] px-4 py-3.5 text-right transition hover:border-[#E4BE84]"
+                className="flex w-full items-center gap-4 rounded-[20px] border border-codiq-warning-border bg-codiq-surface px-4 py-3.5 text-right transition hover:border-[#E4BE84]"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-surface)] text-[#A9741F]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-[#A9741F]">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-[var(--codiq-text)]">
+                  <span className="block text-sm font-bold text-codiq-text">
                     {meta.label} · {money.format(row.count)}
                   </span>
                   <span className="mt-0.5 block text-[12px] text-[#6B7A93]">{meta.hint}</span>
@@ -211,7 +211,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       {/* 2 — commercial pulse, over a window he chooses. */}
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
             <Activity className="h-4 w-4" />
             نبض تجاري
           </p>
@@ -224,7 +224,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 variant={days === option ? "default" : "outline"}
                 data-testid={`owner-home-period-${option}`}
                 onClick={() => setDays(option)}
-                className={`h-8 rounded-xl px-3 text-[12px] ${days === option ? "bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]" : ""}`}
+                className={`h-8 rounded-xl px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
               >
                 {option} يوماً
               </Button>
@@ -262,7 +262,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           />
           <Metric label="التجار" value={overview ? money.format(overview.scale.merchants) : "—"}>
             {overview ? (
-              <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+              <span className="text-[11px] font-semibold text-codiq-text-muted">
                 {money.format(overview.scale.activeMerchants)} نشط ·{" "}
                 {money.format(overview.scale.activeStores)} متجر نشط
               </span>
@@ -278,7 +278,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       </section>
       {/* 3 — the parts with no honest data source yet, named rather than blank. */}
       <section>
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <ClipboardList className="h-4 w-4" />
           ما لم يُبنَ بعد
         </p>
@@ -298,7 +298,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
         </div>
       </section>
 
-      <p className="flex items-center gap-1.5 text-[11px] text-[var(--codiq-text-muted)]">
+      <p className="flex items-center gap-1.5 text-[11px] text-codiq-text-muted">
         <Store className="h-3 w-3" />
         كل رقم أعلاه مجموع من قاعدة البيانات كاملةً، لا عدّ صفحة واحدة في المتصفح.
       </p>

@@ -20,15 +20,15 @@ export function MarketEmptyState({
 }) {
   return (
     <div
-      className="flex flex-col items-center gap-3 rounded-[28px] bg-[var(--codiq-surface)] px-6 py-12 text-center shadow-sm"
+      className="flex flex-col items-center gap-3 rounded-[28px] bg-codiq-surface px-6 py-12 text-center shadow-sm"
       data-testid={testId}
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
         <Icon className="h-7 w-7" />
       </span>
-      <p className="text-base font-bold text-[var(--codiq-text)]">{title}</p>
+      <p className="text-base font-bold text-codiq-text">{title}</p>
       {body ? (
-        <p className="max-w-[320px] text-sm leading-6 text-[var(--codiq-text-muted)]">{body}</p>
+        <p className="max-w-[320px] text-sm leading-6 text-codiq-text-muted">{body}</p>
       ) : null}
       {action}
     </div>

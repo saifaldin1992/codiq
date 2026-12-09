@@ -79,10 +79,10 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
 
   return (
     <div
-      className="space-y-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-3"
+      className="space-y-3 rounded-2xl bg-codiq-surface-sunken p-3"
       data-testid="market-instalments"
     >
-      <p className="text-xs text-[var(--codiq-text-secondary)]">
+      <p className="text-xs text-codiq-text-secondary">
         يُقسَّط ثمن المنتجات {iqd(offer.goodsIqd)}
         {offer.cashPrice ? " — بسعر الكاش بلا رسوم" : ""}. رسوم التوصيل تُدفع نقداً عند الاستلام.
       </p>
@@ -90,10 +90,10 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
         {offer.lenders.map((entry) => (
           <label
             key={entry.id}
-            className={`block rounded-2xl border p-3 ${lenderId === entry.id ? "border-[var(--codiq-accent)] bg-[var(--codiq-surface)]" : "border-[var(--codiq-border)]"} ${entry.available ? "" : "opacity-60"}`}
+            className={`block rounded-2xl border p-3 ${lenderId === entry.id ? "border-codiq-accent bg-codiq-surface" : "border-codiq-border"} ${entry.available ? "" : "opacity-60"}`}
             data-testid={`market-instalments-lender-${entry.id}`}
           >
-            <span className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+            <span className="flex items-center gap-2 text-sm font-bold text-codiq-text">
               <input
                 type="radio"
                 name="lender"
@@ -108,13 +108,13 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
               {entry.name}
             </span>
             {entry.available ? (
-              <span className="text-[11px] text-[var(--codiq-text-muted)]">
+              <span className="text-[11px] text-codiq-text-muted">
                 السعة المتاحة {iqd(entry.capacityIqd ?? 0)} · أقلّ مدّة{" "}
                 {entry.minMonths.toLocaleString("ar-IQ")} أشهر
               </span>
             ) : (
               <span
-                className="text-[11px] text-[var(--codiq-danger)]"
+                className="text-[11px] text-codiq-danger"
                 data-testid="market-instalments-reason"
               >
                 {entry.reason}
@@ -134,16 +134,16 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
                 setMonths(term.months);
                 onPlan(null);
               }}
-              className={`rounded-2xl border p-2 text-right ${months === term.months ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)]"}`}
+              className={`rounded-2xl border p-2 text-right ${months === term.months ? "border-codiq-accent bg-codiq-accent-soft" : "border-codiq-border bg-codiq-surface"}`}
               data-testid={`market-instalments-term-${term.months}`}
             >
-              <span className="block text-xs font-bold text-[var(--codiq-text)]">
+              <span className="block text-xs font-bold text-codiq-text">
                 {term.months.toLocaleString("ar-IQ")} أشهر
               </span>
-              <span className="block text-sm font-black text-[var(--codiq-accent)]">
+              <span className="block text-sm font-black text-codiq-accent">
                 {iqd(term.monthlyIqd)} / شهر
               </span>
-              <span className="text-[10px] text-[var(--codiq-text-muted)]">
+              <span className="text-[10px] text-codiq-text-muted">
                 {term.feeIqd
                   ? `رسوم ${iqd(term.feeIqd)} · الإجماليّ ${iqd(term.totalIqd)}`
                   : "بلا رسوم"}
@@ -157,7 +157,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
           type="button"
           onClick={() => void sendCode()}
           disabled={sending}
-          className="w-full rounded-full border border-[var(--codiq-accent)] py-2 text-xs font-bold text-[var(--codiq-accent)]"
+          className="w-full rounded-full border border-codiq-accent py-2 text-xs font-bold text-codiq-accent"
           data-testid="market-instalments-send"
         >
           {sending ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} أرسل رمز
@@ -166,7 +166,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
       ) : null}
       {plan ? (
         <div className="space-y-2" data-testid="market-instalments-plan">
-          <p className="text-xs font-semibold text-[var(--codiq-text)]">
+          <p className="text-xs font-semibold text-codiq-text">
             {plan.months.toLocaleString("ar-IQ")} أشهر × {iqd(plan.monthlyIqd)} — أرسلنا الرمز إلى{" "}
             <span dir="ltr">{plan.sentTo}</span>
           </p>
@@ -177,14 +177,14 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
             autoComplete="one-time-code"
             placeholder="رمز من ٦ أرقام"
             dir="ltr"
-            className="w-full rounded-2xl border border-[var(--codiq-border)] px-3 py-2 text-center text-lg tracking-[0.4em]"
+            className="w-full rounded-2xl border border-codiq-border px-3 py-2 text-center text-lg tracking-[0.4em]"
             data-testid="market-instalments-code"
           />
         </div>
       ) : null}
       {failure ? (
         <p
-          className="flex items-center gap-2 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 text-xs font-semibold text-codiq-danger"
           data-testid="market-instalments-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}

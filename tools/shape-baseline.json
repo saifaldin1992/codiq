@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 293,
+  "longLines": 289,
   "oversizeFiles": 95,
   "longFunctions": 430
  },
@@ -962,7 +962,7 @@
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketSupportPanel.tsx": {
-   "longLines": 2,
+   "longLines": 1,
    "oversize": 295,
    "longFunctions": 4
   },
@@ -1197,7 +1197,7 @@
    "longFunctions": 1
   },
   "client/src/components/platform-services/services.tsx": {
-   "longLines": 1,
+   "longLines": 0,
    "oversize": 0,
    "longFunctions": 2
   },
@@ -1287,7 +1287,7 @@
    "longFunctions": 2
   },
   "client/src/market/components/ProductCard.tsx": {
-   "longLines": 1,
+   "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
   },
@@ -1352,7 +1352,7 @@
    "longFunctions": 1
   },
   "client/src/market/pages/MarketProductPage.tsx": {
-   "longLines": 1,
+   "longLines": 0,
    "oversize": 213,
    "longFunctions": 1
   },

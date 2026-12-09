@@ -39,7 +39,7 @@ export function LegalLinks({ className = "" }: { className?: string }) {
 export function LegalConsentNote({ merchant = false }: { merchant?: boolean }) {
   return (
     <p
-      className="text-center text-xs leading-6 text-[var(--codiq-text-secondary)]"
+      className="text-center text-xs leading-6 text-codiq-text-secondary"
       data-testid="legal-consent-note"
     >
       بالمتابعة فإنك توافق على <LegalLink slug={merchant ? "merchant-terms" : "terms"} />

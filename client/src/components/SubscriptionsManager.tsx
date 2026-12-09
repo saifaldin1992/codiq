@@ -128,63 +128,63 @@ export function SubscriptionsManager() {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <CreditCard className="h-4 w-4" /> اشتراكات التجار — إسناد يدوي حتى مرحلة الفوترة
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {notice ? (
         <p
           data-testid="subscription-notice"
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
         >
           {notice}
         </p>
       ) : null}
       {merchants === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {merchants?.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">لا يوجد تجار بعد.</p>
+        <p className="text-sm text-codiq-text-muted">لا يوجد تجار بعد.</p>
       ) : null}
       <div className="space-y-2">
         {merchants?.map((merchant) => (
           <div
             key={merchant.id}
             data-testid={`subscription-row-${merchant.email}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#263650]">{merchant.businessName}</p>
-              <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+              <p className="truncate text-sm font-bold text-codiq-text">{merchant.businessName}</p>
+              <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
                 {merchant.email}
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+              <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted">
                 متاجر: {merchant.storeCount}
               </span>
-              <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]">
+              <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
                 {merchant.plan?.name ?? "بلا خطة"}
               </span>
               {merchant.isTrial && merchant.subscriptionEndsAt ? (
                 <span
                   data-testid="subscription-trial-badge"
-                  className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]"
+                  className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-secondary"
                 >
                   تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}
                 </span>
@@ -199,7 +199,7 @@ export function SubscriptionsManager() {
               />
               <select
                 data-testid="subscription-plan-select"
-                className="rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs font-semibold"
+                className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
                 value={merchant.plan?.code ?? ""}
                 disabled={busy}
                 onChange={(event) => void assign(merchant.id, event.target.value)}

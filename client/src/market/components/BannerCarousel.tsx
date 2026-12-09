@@ -62,7 +62,7 @@ export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; t
         {banners.map((banner, at) => {
           const href = marketHref(banner.link);
           const body = (
-            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-[24px] bg-[var(--codiq-accent)] text-[var(--codiq-surface)] shadow-sm">
+            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-[24px] bg-codiq-accent text-codiq-surface shadow-sm">
               {banner.imageUrl ? (
                 <img
                   src={banner.imageUrl}
@@ -79,7 +79,7 @@ export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; t
                 </div>
               )}
               {banner.isAd ? (
-                <span className="absolute left-3 top-3 rounded-full bg-[var(--codiq-surface)]/85 px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text)]">
+                <span className="absolute left-3 top-3 rounded-full bg-codiq-surface/85 px-2 py-0.5 text-[10px] font-bold text-codiq-text">
                   إعلان
                 </span>
               ) : null}
@@ -113,7 +113,7 @@ export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; t
           {banners.map((banner, at) => (
             <span
               key={banner.id}
-              className={`h-1.5 rounded-full transition-all ${at === index ? "w-5 bg-[var(--codiq-accent)]" : "w-1.5 bg-[var(--codiq-border-strong)]"}`}
+              className={`h-1.5 rounded-full transition-all ${at === index ? "w-5 bg-codiq-accent" : "w-1.5 bg-codiq-border-strong"}`}
             />
           ))}
         </div>

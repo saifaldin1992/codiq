@@ -39,22 +39,22 @@ const STATE: Record<ReturnRequest["status"], { label: string; meaning: string; t
   requested: {
     label: "بانتظار رد التاجر",
     meaning: "وصل طلبك ولم يُجب عليه بعد.",
-    tint: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
+    tint: "bg-codiq-warning-soft text-codiq-warning",
   },
   approved: {
     label: "تمت الموافقة",
     meaning: "وافق التاجر وأُرجع الطلب.",
-    tint: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    tint: "bg-codiq-success-soft text-codiq-success",
   },
   rejected: {
     label: "مرفوض",
     meaning: "رفض التاجر الطلب، والسبب مذكور أدناه.",
-    tint: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
+    tint: "bg-codiq-danger-soft text-codiq-danger",
   },
   withdrawn: {
     label: "سحبتَه",
     meaning: "سحبتَ هذا الطلب قبل أن يُجاب عليه.",
-    tint: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+    tint: "bg-codiq-neutral-soft text-codiq-text-secondary",
   },
 };
 
@@ -127,7 +127,7 @@ export default function CustomerReturnsPage() {
         <RotateCcw className="h-5 w-5" /> إرجاعاتي
       </h1>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}

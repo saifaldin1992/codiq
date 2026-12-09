@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 export type AttributeGroup = { group: string; rows: Array<{ key: string; value: string }> };
 
 const input =
-  "h-9 w-full rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2.5 text-xs text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]";
+  "h-9 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2.5 text-xs text-codiq-text outline-none focus:border-codiq-accent";
 
 export function AttributesEditor({
   value,
@@ -23,12 +23,12 @@ export function AttributesEditor({
   return (
     <div
       data-testid="attributes-editor"
-      className="rounded-2xl border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] p-4 text-right"
+      className="rounded-2xl border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-4 text-right"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-bold text-[var(--codiq-text-secondary)]">
+        <span className="text-sm font-bold text-codiq-text-secondary">
           خصائص المنتج{" "}
-          <span className="text-xs font-semibold text-[var(--codiq-text-muted)]">(اختياري)</span>
+          <span className="text-xs font-semibold text-codiq-text-muted">(اختياري)</span>
         </span>
         <Button
           type="button"
@@ -42,14 +42,14 @@ export function AttributesEditor({
           مجموعة
         </Button>
       </div>
-      <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
+      <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
         مثال: مجموعة «النوتة العطرية» بصفوف «المقدمة: برغموت»، «القلب: ياسمين»، «القاعدة: مسك». تظهر
         تحت «تفاصيل المنتج» في متجرك.
       </p>
       {value.map((group, gi) => (
         <div
           key={gi}
-          className="mt-3 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3"
+          className="mt-3 rounded-xl border border-codiq-border bg-codiq-surface p-3"
         >
           <div className="flex items-center gap-2">
             <input
@@ -65,7 +65,7 @@ export function AttributesEditor({
               size="sm"
               variant="ghost"
               aria-label="حذف المجموعة"
-              className="h-8 shrink-0 rounded-lg text-[var(--codiq-danger)]"
+              className="h-8 shrink-0 rounded-lg text-codiq-danger"
               onClick={() => onChange(value.filter((_, i) => i !== gi))}
             >
               <Trash2 className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function AttributesEditor({
                   variant="ghost"
                   aria-label="حذف الصف"
                   disabled={group.rows.length <= 1}
-                  className="h-8 shrink-0 rounded-lg text-[var(--codiq-text-muted)]"
+                  className="h-8 shrink-0 rounded-lg text-codiq-text-muted"
                   onClick={() => update(gi, { rows: group.rows.filter((_, i) => i !== ri) })}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -119,7 +119,7 @@ export function AttributesEditor({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 rounded-lg text-xs text-[var(--codiq-accent)]"
+              className="h-8 rounded-lg text-xs text-codiq-accent"
               disabled={group.rows.length >= 20}
               onClick={() => update(gi, { rows: [...group.rows, { key: "", value: "" }] })}
             >

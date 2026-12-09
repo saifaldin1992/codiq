@@ -3,7 +3,7 @@ import { Package } from "lucide-react";
 import { MarketEmptyState } from "../../MarketEmptyState";
 
 const PILL =
-  "rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]";
+  "rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface";
 
 /**
  * «Not found» only when the server said 404. A timeout on a weak connection used to say the

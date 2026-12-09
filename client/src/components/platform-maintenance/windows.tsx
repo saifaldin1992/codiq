@@ -110,11 +110,11 @@ export function MaintenanceTab({
 
   return (
     <div className="space-y-5" data-testid="maintenance-tab">
-      <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4">
-        <p className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
-          <CalendarClock className="h-4 w-4 text-[var(--codiq-accent)]" /> نافذة صيانة جديدة
+      <div className="rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
+          <CalendarClock className="h-4 w-4 text-codiq-accent" /> نافذة صيانة جديدة
         </p>
-        <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
+        <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
           تبدأ وتنتهي بنفسها بتوقيت بغداد. التجّار الذين تمسّهم يصلهم إشعار عند التسجيل وعند
           الانتهاء؛ الزبائن يقرؤون رسالتك حيث تتوقّف الخدمة.
         </p>
@@ -244,7 +244,7 @@ export function MaintenanceTab({
           size="sm"
           disabled={saving || !canSubmit}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+          className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           data-testid="window-submit"
         >
           {saving ? (
@@ -257,26 +257,26 @@ export function MaintenanceTab({
       </div>
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-bold text-[var(--codiq-text)]">
+          <p className="text-sm font-bold text-codiq-text">
             {live ? "النوافذ القادمة والجارية" : "كلّ النوافذ"}
           </p>
           <button
             type="button"
             onClick={() => setLive((current) => !current)}
-            className="text-xs font-bold text-[var(--codiq-accent)]"
+            className="text-xs font-bold text-codiq-accent"
             data-testid="window-toggle-live"
           >
             {live ? "أظهر المنتهية والملغاة" : "القادمة والجارية فقط"}
           </button>
         </div>
         {!windows ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : windows.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             لا نافذةَ صيانة{live ? " قادمة أو جارية" : ""}.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)] rounded-[20px] border border-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border rounded-[20px] border border-codiq-border">
             {windows.map((row) => (
               <li
                 key={row.id}
@@ -284,18 +284,18 @@ export function MaintenanceTab({
                 data-testid="window-row"
               >
                 <div className="min-w-0">
-                  <p className="font-semibold text-[var(--codiq-text)]">
+                  <p className="font-semibold text-codiq-text">
                     {row.subject}{" "}
                     <span
                       className={`mr-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${phaseTone(row.phase)}`}
                     >
                       {PHASE_LABELS[row.phase]}
                     </span>{" "}
-                    <span className="text-xs text-[var(--codiq-text-muted)]">
+                    <span className="text-xs text-codiq-text-muted">
                       {SCOPE_LABELS[row.scope]}
                     </span>
                   </p>
-                  <p className="text-xs text-[var(--codiq-text-muted)]">
+                  <p className="text-xs text-codiq-text-muted">
                     <span dir="ltr">
                       {row.startsAtLocal} → {row.endsAtLocal}
                     </span>{" "}

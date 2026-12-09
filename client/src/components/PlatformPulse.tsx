@@ -54,10 +54,10 @@ function Figure({
   onOpen?: () => void;
 }) {
   const colours = {
-    good: "border-[#D8EEDF] bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
-    warn: "border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] text-[#A9741F]",
-    bad: "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger-hover)]",
-    plain: "border-[var(--codiq-border)] bg-[var(--codiq-surface)] text-[var(--codiq-text)]",
+    good: "border-[#D8EEDF] bg-codiq-success-soft text-codiq-success",
+    warn: "border-codiq-warning-border bg-codiq-surface text-[#A9741F]",
+    bad: "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger-hover",
+    plain: "border-codiq-border bg-codiq-surface text-codiq-text",
   }[tone];
   return (
     <div className={`rounded-[20px] border p-5 ${colours}`}>
@@ -139,7 +139,7 @@ export function PlatformPulse() {
   return (
     <div className="space-y-5" dir="rtl" data-testid="platform-pulse">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Activity className="h-4 w-4" />
           صحة المنصة
         </p>
@@ -152,7 +152,7 @@ export function PlatformPulse() {
               variant={days === option ? "default" : "outline"}
               data-testid={`pulse-window-${option}`}
               onClick={() => setDays(option)}
-              className={`h-8 rounded-xl px-3 text-[12px] ${days === option ? "bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]" : ""}`}
+              className={`h-8 rounded-xl px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
             >
               {option} يوماً
             </Button>
@@ -163,7 +163,7 @@ export function PlatformPulse() {
       {failure ? (
         <p
           role="alert"
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <CircleAlert className="h-4 w-4" />
           {failure}
@@ -201,15 +201,15 @@ export function PlatformPulse() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5">
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--codiq-text-muted)]">
+        <div className="rounded-[20px] border border-codiq-border bg-codiq-surface p-5">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-codiq-text-muted">
             <UserPlus className="h-3.5 w-3.5" />
             من التسجيل إلى أول طلب
           </p>
-          <p className="mt-2 text-2xl font-bold text-[var(--codiq-text)]">
+          <p className="mt-2 text-2xl font-bold text-codiq-text">
             {conversionRate === null ? "—" : `${money.format(conversionRate)}٪`}
           </p>
-          <p className="mt-1.5 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+          <p className="mt-1.5 text-[11px] leading-5 text-codiq-text-muted">
             {pulse
               ? pulse.conversion.registered === 0
                 ? "لا تسجيلات جديدة خلال المدة — فلا نسبة تُحسب."
@@ -217,13 +217,13 @@ export function PlatformPulse() {
               : ""}
           </p>
         </div>
-        <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5">
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--codiq-text-muted)]">
+        <div className="rounded-[20px] border border-codiq-border bg-codiq-surface p-5">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-codiq-text-muted">
             <TrendingUp className="h-3.5 w-3.5" />
             أسرع المتاجر نمواً
           </p>
           {pulse && pulse.fastestGrowing.length === 0 ? (
-            <p className="mt-2 text-[13px] text-[#8A97AC]">لا متجر نما عن المدة السابقة.</p>
+            <p className="mt-2 text-[13px] text-codiq-text-muted">لا متجر نما عن المدة السابقة.</p>
           ) : (
             <ul className="mt-2 space-y-1.5">
               {(pulse?.fastestGrowing ?? []).map((store) => (
@@ -231,10 +231,10 @@ export function PlatformPulse() {
                   key={store.storeId}
                   className="flex items-center justify-between gap-3 text-[13px]"
                 >
-                  <span className="min-w-0 truncate font-bold text-[var(--codiq-text)]">
+                  <span className="min-w-0 truncate font-bold text-codiq-text">
                     {store.storeName}
                   </span>
-                  <span className="shrink-0 font-semibold text-[var(--codiq-success)]">
+                  <span className="shrink-0 font-semibold text-codiq-success">
                     {money.format(store.previous)} ← {money.format(store.current)} طلباً
                   </span>
                 </li>
@@ -246,7 +246,7 @@ export function PlatformPulse() {
 
       {cohort ? (
         <div
-          className="rounded-[20px] border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] p-5"
+          className="rounded-[20px] border border-codiq-border-strong bg-codiq-canvas p-5"
           data-testid="pulse-cohort"
         >
           <div className="flex items-center justify-between gap-3">
@@ -258,23 +258,23 @@ export function PlatformPulse() {
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 rounded-xl text-[var(--codiq-text-muted)]"
+              className="h-8 rounded-xl text-codiq-text-muted"
               onClick={() => setCohort(null)}
             >
               إغلاق
             </Button>
           </div>
           {cohort.merchants.length === 0 ? (
-            <p className="mt-2 text-[13px] text-[#6B7A93]">لا أحد في هذه الفئة الآن.</p>
+            <p className="mt-2 text-[13px] text-codiq-text-muted">لا أحد في هذه الفئة الآن.</p>
           ) : (
             <ul className="mt-3 space-y-1.5">
               {cohort.merchants.map((merchant) => (
                 <li
                   key={merchant.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--codiq-surface)] px-3.5 py-2.5 text-[13px]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-codiq-surface px-3.5 py-2.5 text-[13px]"
                 >
-                  <span className="font-bold text-[#33435D]">{merchant.businessName}</span>
-                  <span dir="ltr" className="text-[12px] text-[var(--codiq-text-muted)]">
+                  <span className="font-bold text-codiq-text">{merchant.businessName}</span>
+                  <span dir="ltr" className="text-[12px] text-codiq-text-muted">
                     {merchant.email}
                   </span>
                 </li>
@@ -290,7 +290,7 @@ export function PlatformPulse() {
         </div>
       ) : null}
 
-      <p className="flex items-start gap-1.5 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+      <p className="flex items-start gap-1.5 text-[11px] leading-5 text-codiq-text-muted">
         <Info className="mt-0.5 h-3 w-3 shrink-0" />
         التعريفات أعلاه تأتي من الخادم نفسه، لا من هذه الشاشة — فلا يمكن أن يختلف ما يُحسب عمّا
         يُقرأ.

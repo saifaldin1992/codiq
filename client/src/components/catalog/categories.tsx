@@ -105,13 +105,13 @@ function ParentCategorySelect({
   );
   return (
     <label className="block text-right">
-      <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
         {label}
       </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)]"
+        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text"
       >
         <option value="">تصنيف رئيسي (بلا أب)</option>
         {options.map(({ category, depth }) => (
@@ -140,17 +140,17 @@ function CategoryTreeRow({
 }) {
   return (
     <div
-      className="flex items-center justify-between gap-3 rounded-xl border border-[var(--codiq-border)] px-4 py-3"
+      className="flex items-center justify-between gap-3 rounded-xl border border-codiq-border px-4 py-3"
       style={{ marginRight: (depth - 1) * 24 }}
     >
       <span className="flex items-center gap-2 text-sm font-semibold text-[#354761]">
         {depth > 1 ? (
           <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#9DACC2]" />
         ) : (
-          <FolderTree className="h-3.5 w-3.5 shrink-0 text-[var(--codiq-text-muted)]" />
+          <FolderTree className="h-3.5 w-3.5 shrink-0 text-codiq-text-muted" />
         )}
         {category.name}
-        <span className="text-xs font-normal text-[var(--codiq-text-muted)]">
+        <span className="text-xs font-normal text-codiq-text-muted">
           {category._count?.products ?? 0} منتج{childCount ? ` · ${childCount} فرع` : ""}
         </span>
       </span>
@@ -253,14 +253,14 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   }
   if (!storeSlug)
     return (
-      <div className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm text-[var(--codiq-danger-hover)]">
+      <div className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm text-codiq-danger-hover">
         يلزم اختيار متجر صريح قبل إدارة التصنيفات.
       </div>
     );
   return (
     <div className="space-y-5" dir="rtl">
       {message ? (
-        <div className="rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -294,9 +294,9 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
         />
       ) : null}
       <div className="grid gap-5 lg:grid-cols-2">
-        <form onSubmit={create} className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-sm">
-          <h2 className="font-bold text-[var(--codiq-text)]">تصنيف جديد</h2>
-          <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
+        <form onSubmit={create} className="rounded-[26px] bg-codiq-surface p-6 shadow-sm">
+          <h2 className="font-bold text-codiq-text">تصنيف جديد</h2>
+          <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
             يبقى الاسم فريدًا داخل المتجر الحالي فقط، ويمكن وضع التصنيف تحت تصنيف أب حتى ثلاثة
             مستويات.
           </p>
@@ -317,19 +317,19 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           <Button
             disabled={busy}
             type="submit"
-            className="mt-4 rounded-xl bg-[var(--codiq-accent)]"
+            className="mt-4 rounded-xl bg-codiq-accent"
           >
             إضافة التصنيف
           </Button>
         </form>
         <form
           onSubmit={saveEdit}
-          className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-sm"
+          className="rounded-[26px] bg-codiq-surface p-6 shadow-sm"
         >
-          <h2 className="font-bold text-[var(--codiq-text)]">تعديل تصنيف</h2>
+          <h2 className="font-bold text-codiq-text">تعديل تصنيف</h2>
           <div className="mt-5 space-y-4">
             <label className="block text-right">
-              <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
                 التصنيف
               </span>
               <select
@@ -342,7 +342,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
                   setRenamed(picked?.name ?? "");
                   setEditedParentId(picked?.parentCategoryId ?? "");
                 }}
-                className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
               >
                 <option value="">اختر تصنيفًا</option>
                 {tree.map(({ category, depth }) => (
@@ -372,15 +372,15 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           <Button
             disabled={busy || !selectedId}
             type="submit"
-            className="mt-4 rounded-xl bg-[var(--codiq-accent)]"
+            className="mt-4 rounded-xl bg-codiq-accent"
           >
             حفظ التعديلات
           </Button>
         </form>
       </div>
-      <section className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-sm">
-        <h2 className="font-bold text-[var(--codiq-text)]">شجرة تصنيفات المتجر</h2>
-        <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
+      <section className="rounded-[26px] bg-codiq-surface p-6 shadow-sm">
+        <h2 className="font-bold text-codiq-text">شجرة تصنيفات المتجر</h2>
+        <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
           التصنيفات الفرعية تظهر بإزاحة تحت تصنيفها الأب. لا يمكن حذف تصنيف له فروع أو منتجات.
         </p>
         <div className="mt-4 space-y-2">
@@ -395,7 +395,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
             />
           ))}
           {!categories.length ? (
-            <p className="text-sm text-[var(--codiq-text-muted)]">لا توجد تصنيفات بعد.</p>
+            <p className="text-sm text-codiq-text-muted">لا توجد تصنيفات بعد.</p>
           ) : null}
         </div>
       </section>

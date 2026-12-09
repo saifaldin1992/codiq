@@ -43,7 +43,7 @@ type Held = {
 };
 
 const tab = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`;
+  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
 const worth = (coupon: Coupon) =>
   coupon.kind === "percent"
     ? `خصم ${coupon.percentOff?.toLocaleString("ar-IQ")}%${coupon.maxDiscountIqd ? ` حتّى ${iqd(coupon.maxDiscountIqd)}` : ""}`
@@ -62,10 +62,10 @@ function CouponCard({
 }) {
   return (
     <div
-      className={`flex items-stretch overflow-hidden rounded-[22px] bg-[var(--codiq-surface)] shadow-sm ${faded ? "opacity-60" : ""}`}
+      className={`flex items-stretch overflow-hidden rounded-[22px] bg-codiq-surface shadow-sm ${faded ? "opacity-60" : ""}`}
       data-testid={`market-coupon-${coupon.code}`}
     >
-      <div className="flex w-24 shrink-0 flex-col items-center justify-center gap-1 bg-[var(--codiq-accent-soft)] p-2 text-center text-[var(--codiq-accent)]">
+      <div className="flex w-24 shrink-0 flex-col items-center justify-center gap-1 bg-codiq-accent-soft p-2 text-center text-codiq-accent">
         <Ticket className="h-6 w-6" />
         <span className="text-xs font-black">
           {coupon.kind === "percent"
@@ -76,16 +76,16 @@ function CouponCard({
       <div className="min-w-0 flex-1 space-y-1 p-3">
         <Link
           href={`/coupons/${encodeURIComponent(coupon.code)}`}
-          className="block text-sm font-black text-[var(--codiq-text)]"
+          className="block text-sm font-black text-codiq-text"
         >
           {coupon.title}
         </Link>
-        <p className="text-[11px] text-[var(--codiq-text-secondary)]">
+        <p className="text-[11px] text-codiq-text-secondary">
           {worth(coupon)}
           {coupon.minSubtotalIqd ? ` — لطلب من ${iqd(coupon.minSubtotalIqd)}` : ""}
           {coupon.allStores ? "" : " — في متاجر محدّدة"}
         </p>
-        <p className="text-[10px] text-[var(--codiq-text-muted)]">
+        <p className="text-[10px] text-codiq-text-muted">
           صالح حتّى {until(coupon.endsAt)}
           {coupon.remaining !== null ? ` — بقي ${coupon.remaining.toLocaleString("ar-IQ")}` : ""}
         </p>
@@ -138,7 +138,7 @@ export function MarketCouponsPage() {
   }
   return (
     <div className="space-y-4" data-testid="market-coupons">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">الكوبونات</h1>
+      <h1 className="text-xl font-black text-codiq-text">الكوبونات</h1>
       <div className="flex flex-wrap gap-2">
         {[
           ["offers", "المتاحة"],
@@ -160,7 +160,7 @@ export function MarketCouponsPage() {
       </div>
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
           data-testid="market-coupons-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -168,7 +168,7 @@ export function MarketCouponsPage() {
       ) : null}
       {which === "offers" ? (
         !offers ? (
-          <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-center text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : (
@@ -187,14 +187,14 @@ export function MarketCouponsPage() {
                   coupon={coupon}
                   action={
                     coupon.claimed ? (
-                      <p className="text-[11px] font-bold text-[var(--codiq-success)]">
+                      <p className="text-[11px] font-bold text-codiq-success">
                         في كوبوناتك
                       </p>
                     ) : (
                       <button
                         type="button"
                         onClick={() => void claim(coupon.code)}
-                        className="rounded-full bg-[var(--codiq-accent)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-surface)]"
+                        className="rounded-full bg-codiq-accent px-4 py-1.5 text-xs font-bold text-codiq-surface"
                         data-testid={`market-coupon-claim-${coupon.code}`}
                       >
                         احصل عليه
@@ -206,7 +206,7 @@ export function MarketCouponsPage() {
             </div>
             {offers.forPoints.length ? (
               <>
-                <h2 className="text-base font-black text-[var(--codiq-text)]">استبدل نقاطك</h2>
+                <h2 className="text-base font-black text-codiq-text">استبدل نقاطك</h2>
                 <div className="space-y-3">
                   {offers.forPoints.map((coupon) => (
                     <CouponCard
@@ -215,7 +215,7 @@ export function MarketCouponsPage() {
                       action={
                         <Link
                           href="/points"
-                          className="text-[11px] font-bold text-[var(--codiq-accent)]"
+                          className="text-[11px] font-bold text-codiq-accent"
                         >
                           {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة — من «نقاطي»
                         </Link>
@@ -232,7 +232,7 @@ export function MarketCouponsPage() {
       ) : (
         <>
           {!held.items ? (
-            <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+            <p className="text-center text-sm text-codiq-text-muted">
               <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
             </p>
           ) : null}
@@ -253,12 +253,12 @@ export function MarketCouponsPage() {
                   entry.usedOrderId ? (
                     <Link
                       href={`/orders/${entry.usedOrderId}`}
-                      className="text-[11px] font-bold text-[var(--codiq-accent)]"
+                      className="text-[11px] font-bold text-codiq-accent"
                     >
                       استُخدم في طلب
                     </Link>
                   ) : walletTab === "active" ? (
-                    <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                    <p className="text-[11px] text-codiq-text-muted">
                       اختره عند إتمام الطلب
                     </p>
                   ) : null
@@ -297,7 +297,7 @@ export function MarketCouponPage() {
     return <MarketEmptyState icon={Ticket} title="الكوبون غير متاح" body={failure} />;
   if (!page)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -318,7 +318,7 @@ export function MarketCouponPage() {
   }
   return (
     <div className="space-y-4" data-testid="market-coupon-page">
-      <section className="space-y-2 rounded-[26px] bg-[var(--codiq-accent)] p-5 text-center text-[var(--codiq-surface)] shadow-sm">
+      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-center text-codiq-surface shadow-sm">
         <Ticket className="mx-auto h-8 w-8" />
         <h1 className="text-xl font-black">{coupon.title}</h1>
         <p className="text-sm">
@@ -330,7 +330,7 @@ export function MarketCouponPage() {
           onClick={() => {
             void navigator.clipboard?.writeText(coupon.code).then(() => setCopied(true));
           }}
-          className="mx-auto inline-flex items-center gap-1 rounded-full bg-[var(--codiq-surface)] px-4 py-1.5 font-mono text-sm font-black text-[var(--codiq-accent)]"
+          className="mx-auto inline-flex items-center gap-1 rounded-full bg-codiq-surface px-4 py-1.5 font-mono text-sm font-black text-codiq-accent"
           dir="ltr"
         >
           <Copy className="h-4 w-4" /> {coupon.code}
@@ -339,34 +339,34 @@ export function MarketCouponPage() {
         <p className="text-xs opacity-90">صالح حتّى {until(coupon.endsAt)}</p>
       </section>
       {coupon.description ? (
-        <p className="rounded-[20px] bg-[var(--codiq-surface)] p-4 text-xs leading-6 text-[var(--codiq-text-secondary)]">
+        <p className="rounded-[20px] bg-codiq-surface p-4 text-xs leading-6 text-codiq-text-secondary">
           {coupon.description}
         </p>
       ) : null}
       {coupon.pointsCost > 0 ? (
         <Link
           href="/points"
-          className="block rounded-full bg-[var(--codiq-accent)] py-3 text-center text-sm font-bold text-[var(--codiq-surface)]"
+          className="block rounded-full bg-codiq-accent py-3 text-center text-sm font-bold text-codiq-surface"
         >
           استبدله بـ {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة
         </Link>
       ) : coupon.claimed ? (
-        <p className="rounded-full bg-[var(--codiq-success-soft)] py-3 text-center text-sm font-bold text-[var(--codiq-success)]">
+        <p className="rounded-full bg-codiq-success-soft py-3 text-center text-sm font-bold text-codiq-success">
           في كوبوناتك — اختره عند إتمام الطلب
         </p>
       ) : (
         <button
           type="button"
           onClick={() => void claim()}
-          className="w-full rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-bold text-[var(--codiq-surface)]"
+          className="w-full rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface"
           data-testid="market-coupon-page-claim"
         >
           احصل عليه
         </button>
       )}
-      {failure ? <p className="text-center text-xs text-[var(--codiq-danger)]">{failure}</p> : null}
+      {failure ? <p className="text-center text-xs text-codiq-danger">{failure}</p> : null}
       <section className="space-y-2">
-        <h2 className="text-base font-black text-[var(--codiq-text)]">
+        <h2 className="text-base font-black text-codiq-text">
           {page.stores ? "يعمل في هذه المتاجر" : "يعمل في كلّ متاجر السوق"}
         </h2>
         {page.stores ? (
@@ -402,7 +402,7 @@ export function MarketPointsPage() {
   if (!shopper) return <MarketSignIn />;
   if (!points)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -434,7 +434,7 @@ export function MarketPointsPage() {
     : 100;
   return (
     <div className="space-y-4" data-testid="market-points">
-      <section className="space-y-2 rounded-[26px] bg-[var(--codiq-accent)] p-5 text-[var(--codiq-surface)] shadow-sm">
+      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-codiq-surface shadow-sm">
         <p className="inline-flex items-center gap-1 text-xs font-bold opacity-90">
           <Crown className="h-4 w-4" /> مستوى {points.tier.label}
           {points.tier.multiplierPct > 100
@@ -452,9 +452,9 @@ export function MarketPointsPage() {
         ) : null}
         {points.next ? (
           <div className="space-y-1">
-            <div className="h-2 overflow-hidden rounded-full bg-[var(--codiq-surface)]/30">
+            <div className="h-2 overflow-hidden rounded-full bg-codiq-surface/30">
               <div
-                className="h-2 rounded-full bg-[var(--codiq-surface)]"
+                className="h-2 rounded-full bg-codiq-surface"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -466,13 +466,13 @@ export function MarketPointsPage() {
           <p className="text-[11px] opacity-90">أعلى مستوى — شكراً لك.</p>
         )}
       </section>
-      <p className="rounded-[20px] bg-[var(--codiq-surface)] p-3 text-xs text-[var(--codiq-text-secondary)]">
+      <p className="rounded-[20px] bg-codiq-surface p-3 text-xs text-codiq-text-secondary">
         تكسب نقطة عن كلّ {points.earnRule.iqdPerPoint.toLocaleString("ar-IQ")} دينار تدفعها ثمناً
         للمنتجات، عند استلام الطلب، ومضاعفة حسب مستواك.
       </p>
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
           data-testid="market-points-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -480,7 +480,7 @@ export function MarketPointsPage() {
       ) : null}
       {notice ? (
         <p
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
           data-testid="market-points-notice"
         >
           {notice}
@@ -488,7 +488,7 @@ export function MarketPointsPage() {
       ) : null}
       {shop.length ? (
         <section className="space-y-2">
-          <h2 className="text-base font-black text-[var(--codiq-text)]">استبدل نقاطك</h2>
+          <h2 className="text-base font-black text-codiq-text">استبدل نقاطك</h2>
           {shop.map((coupon) => (
             <CouponCard
               key={coupon.id}
@@ -498,7 +498,7 @@ export function MarketPointsPage() {
                   type="button"
                   disabled={points.spendable < coupon.pointsCost}
                   onClick={() => void redeem(coupon)}
-                  className="rounded-full bg-[var(--codiq-accent)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-surface)] disabled:opacity-50"
+                  className="rounded-full bg-codiq-accent px-4 py-1.5 text-xs font-bold text-codiq-surface disabled:opacity-50"
                   data-testid={`market-points-redeem-${coupon.code}`}
                 >
                   استبدل بـ {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة
@@ -508,13 +508,13 @@ export function MarketPointsPage() {
           ))}
         </section>
       ) : null}
-      <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-        <h2 className="text-sm font-black text-[var(--codiq-text)]">المستويات</h2>
+      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+        <h2 className="text-sm font-black text-codiq-text">المستويات</h2>
         <ul className="grid grid-cols-2 gap-2">
           {points.tiers.map((tier) => (
             <li
               key={tier.code}
-              className={`rounded-2xl p-2 text-xs ${tier.code === points.tier.code ? "bg-[var(--codiq-accent-soft)] font-bold text-[var(--codiq-accent)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-2xl p-2 text-xs ${tier.code === points.tier.code ? "bg-codiq-accent-soft font-bold text-codiq-accent" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
             >
               {tier.label} — من {tier.minPoints.toLocaleString("ar-IQ")} نقطة
               {tier.multiplierPct > 100
@@ -525,24 +525,24 @@ export function MarketPointsPage() {
         </ul>
       </section>
       <section
-        className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-points-history"
       >
-        <h2 className="text-sm font-black text-[var(--codiq-text)]">سجلّ النقاط</h2>
+        <h2 className="text-sm font-black text-codiq-text">سجلّ النقاط</h2>
         {points.history.length === 0 ? (
-          <p className="text-xs text-[var(--codiq-text-muted)]">لا حركة بعد.</p>
+          <p className="text-xs text-codiq-text-muted">لا حركة بعد.</p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {points.history.map((row) => (
               <li key={row.id} className="flex justify-between gap-2 py-2 text-xs">
                 <span>
-                  <span className="block text-[var(--codiq-text)]">{row.label}</span>
-                  <span className="text-[10px] text-[var(--codiq-text-muted)]">
+                  <span className="block text-codiq-text">{row.label}</span>
+                  <span className="text-[10px] text-codiq-text-muted">
                     {new Date(row.createdAt).toLocaleDateString("ar-IQ")}
                   </span>
                 </span>
                 <span
-                  className={`font-black ${row.delta > 0 ? "text-[var(--codiq-success)]" : "text-[var(--codiq-danger)]"}`}
+                  className={`font-black ${row.delta > 0 ? "text-codiq-success" : "text-codiq-danger"}`}
                 >
                   {row.delta > 0 ? "+" : ""}
                   {row.delta.toLocaleString("ar-IQ")}

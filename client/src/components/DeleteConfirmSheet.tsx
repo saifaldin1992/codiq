@@ -504,18 +504,18 @@ export function DeleteConfirmSheet({
         dir="rtl"
         showCloseButton={false}
         data-testid="delete-confirm-sheet"
-        className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 text-right shadow-[0_-12px_44px_rgba(31,55,98,0.14)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_rgba(31,55,98,0.18)]"
+        className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-codiq-surface bg-codiq-surface p-6 text-right shadow-[0_-12px_44px_rgba(31,55,98,0.14)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_rgba(31,55,98,0.18)]"
       >
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-danger-soft)] text-[#B44B40]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-danger-soft text-[#B44B40]">
             <Trash2 className="h-5 w-5" strokeWidth={1.8} />
           </span>
           <div className="min-w-0 flex-1">
-            <DialogTitle className="text-lg font-bold text-[#15233E]">{heading.title}</DialogTitle>
-            <DialogDescription className="mt-1 truncate text-sm text-[var(--codiq-text-secondary)]">
+            <DialogTitle className="text-lg font-bold text-codiq-text">{heading.title}</DialogTitle>
+            <DialogDescription className="mt-1 truncate text-sm text-codiq-text-secondary">
               {target.label}
               {target.secondary ? (
-                <span className="mr-2 text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                <span className="mr-2 text-xs text-codiq-text-muted" dir="ltr">
                   {target.secondary}
                 </span>
               ) : null}
@@ -537,14 +537,14 @@ export function DeleteConfirmSheet({
           <p
             data-testid="delete-sheet-denied"
             role="alert"
-            className="mt-5 rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-4 text-sm leading-7 text-[#8E3B34]"
+            className="mt-5 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm leading-7 text-[#8E3B34]"
           >
             {denied}
           </p>
         ) : (
           <ul
             data-testid="delete-sheet-consequences"
-            className="mt-5 space-y-2.5 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-sm leading-7 text-[var(--codiq-text-secondary)]"
+            className="mt-5 space-y-2.5 rounded-2xl bg-codiq-surface-sunken p-4 text-sm leading-7 text-codiq-text-secondary"
           >
             {lines.map((line) => (
               <li key={line} className="flex gap-2">
@@ -556,7 +556,7 @@ export function DeleteConfirmSheet({
               </li>
             ))}
             {loadingPreview ? (
-              <li className="flex items-center gap-2 text-xs text-[var(--codiq-text-muted)]">
+              <li className="flex items-center gap-2 text-xs text-codiq-text-muted">
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                 جارٍ قراءة أثر الإزالة من الخادم…
               </li>
@@ -568,7 +568,7 @@ export function DeleteConfirmSheet({
           <div
             data-testid="delete-sheet-conflict"
             role="alert"
-            className="mt-4 rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-4 text-sm leading-7 text-[#8E3B34]"
+            className="mt-4 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm leading-7 text-[#8E3B34]"
           >
             <p className="flex items-start gap-2 font-semibold">
               <CircleAlert className="mt-1 h-4 w-4 shrink-0" />
@@ -585,7 +585,7 @@ export function DeleteConfirmSheet({
                   size="sm"
                   disabled={busy !== null}
                   data-testid="delete-sheet-deactivate"
-                  className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                  className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                   onClick={() => void deactivate()}
                 >
                   {busy === "deactivate" ? (
@@ -683,7 +683,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
   return (
     <div
       data-testid="trash-undo-bar"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]"
     >
       <p className="min-w-0">
         نُقل «{label}» إلى سلة المحذوفات.{" "}
@@ -691,7 +691,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
           ? "ويبقى محفوظاً لسجلاتك — لا يُحذف نهائياً."
           : `يُحذف نهائياً بعد ${days}.`}
         {failure ? (
-          <span className="mt-1 block text-[13px] font-semibold text-[var(--codiq-danger)]">
+          <span className="mt-1 block text-[13px] font-semibold text-codiq-danger">
             {failure}
           </span>
         ) : null}
@@ -717,7 +717,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
           type="button"
           size="sm"
           variant="ghost"
-          className="rounded-xl text-[var(--codiq-text-muted)]"
+          className="rounded-xl text-codiq-text-muted"
           onClick={onDismiss}
         >
           إخفاء

@@ -70,32 +70,32 @@ const ACTION_NOUN: Record<string, string> = {
 const ACTION_STYLE: Record<string, { icon: LucideIcon; tint: string; ring: string }> = {
   soft_deleted: {
     icon: Trash2,
-    tint: "bg-[var(--codiq-danger-soft)] text-[#B44B40]",
+    tint: "bg-codiq-danger-soft text-[#B44B40]",
     ring: "bg-[#E9B7B1]",
   },
   restored: {
     icon: RotateCcw,
-    tint: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    tint: "bg-codiq-success-soft text-codiq-success",
     ring: "bg-[#A9D5BE]",
   },
   purged: {
     icon: Trash2,
-    tint: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]",
-    ring: "bg-[var(--codiq-border-strong)]",
+    tint: "bg-codiq-neutral-soft text-codiq-text-muted",
+    ring: "bg-codiq-border-strong",
   },
   purge_blocked: {
     icon: TriangleAlert,
-    tint: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
+    tint: "bg-codiq-warning-soft text-codiq-warning",
     ring: "bg-[#E4C79A]",
   },
   "verification.granted": {
     icon: BadgeCheck,
-    tint: "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]",
+    tint: "bg-codiq-accent-soft text-codiq-accent-hover",
     ring: "bg-[#AFC9EC]",
   },
   "verification.revoked": {
     icon: BadgeX,
-    tint: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
+    tint: "bg-codiq-warning-soft text-codiq-warning",
     ring: "bg-[#E4C79A]",
   },
 };
@@ -185,7 +185,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug || !base) {
     return (
       <div
-        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
+        className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -196,17 +196,17 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <section
-      className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
+      className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
       dir="rtl"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-neutral-soft text-codiq-text-secondary">
             <History className="h-5 w-5" strokeWidth={1.8} />
           </span>
           <div>
-            <h2 className="font-bold text-[var(--codiq-text)]">سجل النشاط</h2>
-            <p className="mt-1 max-w-xl text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <h2 className="font-bold text-codiq-text">سجل النشاط</h2>
+            <p className="mt-1 max-w-xl text-xs leading-6 text-codiq-text-muted">
               من أزال ماذا ومتى، ومن استعاده. السجل لا يُعدَّل ولا يُحذف، ويبقى بعد تنقية العنصر
               نفسه.
             </p>
@@ -218,7 +218,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
             data-testid="activity-entity-filter"
             value={entityType}
             onChange={(event) => setEntityType(event.target.value)}
-            className="rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-xs font-semibold text-[var(--codiq-text)]"
+            className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs font-semibold text-codiq-text"
           >
             {ENTITY_FILTERS.map((filter) => (
               <option key={filter.value} value={filter.value}>
@@ -230,8 +230,8 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
       </div>
 
       {loading ? (
-        <p className="mt-6 flex items-center gap-2 text-sm text-[var(--codiq-text-secondary)]">
-          <LoaderCircle className="h-4 w-4 animate-spin text-[var(--codiq-accent)]" />
+        <p className="mt-6 flex items-center gap-2 text-sm text-codiq-text-secondary">
+          <LoaderCircle className="h-4 w-4 animate-spin text-codiq-accent" />
           جارٍ تحميل سجل النشاط…
         </p>
       ) : null}
@@ -239,14 +239,14 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
       {failure ? (
         <p
           data-testid="activity-error"
-          className="mt-6 rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm leading-7 text-[var(--codiq-danger-hover)]"
+          className="mt-6 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft px-4 py-3 text-sm leading-7 text-codiq-danger-hover"
         >
           {failure}
         </p>
       ) : null}
 
       {!loading && !failure && !events.length ? (
-        <p className="mt-6 text-sm text-[var(--codiq-text-muted)]">
+        <p className="mt-6 text-sm text-codiq-text-muted">
           لا نشاط مسجّل بعد في هذا المتجر.
         </p>
       ) : null}
@@ -271,11 +271,11 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
                   <Icon className="h-4 w-4" strokeWidth={1.8} />
                 </span>
                 <div className="min-w-0 flex-1 pt-1.5">
-                  <p className="text-sm leading-7 text-[var(--codiq-text)]">
+                  <p className="text-sm leading-7 text-codiq-text">
                     <span className="font-bold">{ACTION_NOUN[event.action] ?? event.action}</span>{" "}
                     {ENTITY_NOUN[event.entityType] ?? event.entityType} «{event.entityLabel}»
                     {event.entitySecondary ? (
-                      <span className="mr-1.5 text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                      <span className="mr-1.5 text-xs text-codiq-text-muted" dir="ltr">
                         {event.entitySecondary}
                       </span>
                     ) : null}
@@ -285,11 +285,11 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
                     // travels to the merchant. This is where it arrives — without
                     // it that warning would be asking him to self-censor for an
                     // audience that never reads him.
-                    <p className="mt-1 rounded-xl bg-[var(--codiq-canvas)] px-3 py-2 text-[13px] leading-6 text-[var(--codiq-text-secondary)]">
+                    <p className="mt-1 rounded-xl bg-codiq-canvas px-3 py-2 text-[13px] leading-6 text-codiq-text-secondary">
                       {event.metadata.note}
                     </p>
                   ) : null}
-                  <p className="mt-0.5 text-xs text-[var(--codiq-text-muted)]">
+                  <p className="mt-0.5 text-xs text-codiq-text-muted">
                     {event.actorLabel} ({ACTOR_KIND[event.actorKind] ?? event.actorKind}) ·{" "}
                     <time dateTime={event.createdAt}>{whenLabel(event.createdAt)}</time>
                   </p>

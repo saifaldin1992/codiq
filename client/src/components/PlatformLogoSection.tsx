@@ -53,27 +53,27 @@ export function PlatformLogoSection() {
 
   return (
     <section
-      className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-6"
+      className="rounded-[24px] border border-codiq-border bg-codiq-surface p-6"
       dir="rtl"
       data-testid="platform-logo-section"
     >
       <div className="flex items-start gap-4">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
           <ImageUp className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-base font-bold text-[var(--codiq-text)]">شعار المنصة</p>
-          <p className="mt-1 text-sm leading-7 text-[var(--codiq-text-muted)]">
+          <p className="text-base font-bold text-codiq-text">شعار المنصة</p>
+          <p className="mt-1 text-sm leading-7 text-codiq-text-muted">
             يُقرأ من مكان واحد، فتغييره هنا يغيّره في رؤوس اللوحات الثلاث والصفحة التعريفية وبطاقة
             الدخول وتذييل المتاجر.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-4">
-            <div className="grid h-20 w-20 place-items-center rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-2">
+            <div className="grid h-20 w-20 place-items-center rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-2">
               <BrandMark className="h-full w-full" />
             </div>
-            <div className="text-sm text-[var(--codiq-text-muted)]">
-              <p className="font-semibold text-[var(--codiq-text)]">
+            <div className="text-sm text-codiq-text-muted">
+              <p className="font-semibold text-codiq-text">
                 {logo ? "شعارك المرفوع" : "الشعار الافتراضي المدمج"}
               </p>
               <p className="mt-0.5 text-[12px]">
@@ -100,7 +100,7 @@ export function PlatformLogoSection() {
               data-testid="platform-logo-upload"
               disabled={busy !== null}
               onClick={() => fileInput.current?.click()}
-              className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+              className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
             >
               <ImageUp className="ml-1 h-4 w-4" />
               {busy === "upload" ? "جارٍ الرفع…" : logo ? "استبدال الشعار" : "رفع شعار"}
@@ -124,7 +124,7 @@ export function PlatformLogoSection() {
             <p
               role="alert"
               data-testid="platform-logo-error"
-              className="mt-4 flex items-start gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-danger)]"
+              className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
             >
               <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
               {failure}
@@ -133,15 +133,15 @@ export function PlatformLogoSection() {
           {done ? (
             <p
               data-testid="platform-logo-done"
-              className="mt-4 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+              className="mt-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
             >
               {done}
             </p>
           ) : null}
 
           {/* Said before the upload, not discovered after it. */}
-          <div className="mt-5 rounded-2xl border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] px-4 py-3.5 text-[13px] leading-7 text-[var(--codiq-text-secondary)]">
-            <p className="flex items-center gap-1.5 font-bold text-[var(--codiq-text)]">
+          <div className="mt-5 rounded-2xl border border-dashed border-codiq-border-strong bg-codiq-surface-sunken px-4 py-3.5 text-[13px] leading-7 text-codiq-text-secondary">
+            <p className="flex items-center gap-1.5 font-bold text-codiq-text">
               <Info className="h-3.5 w-3.5" />
               ثلاثة مواضع لا يغيّرها الرفع
             </p>

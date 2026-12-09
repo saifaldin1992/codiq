@@ -55,13 +55,13 @@ export function MarketPartnerEnterPage() {
     <div className="space-y-3 py-10 text-center" data-testid="market-partner-enter">
       {failure ? (
         <p
-          className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center justify-center gap-2 text-sm font-semibold text-codiq-danger"
           data-testid="market-partner-enter-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> ندخلك إلى السوق…
         </p>
       )}
@@ -92,16 +92,16 @@ export function PartnerLinkCard() {
   }
   return (
     <section
-      className="flex items-center justify-between gap-3 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+      className="flex items-center justify-between gap-3 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
       data-testid="market-partner-card"
     >
       <span className="flex items-center gap-2 text-sm">
-        <Link2 className="h-5 w-5 text-[var(--codiq-accent)]" />
+        <Link2 className="h-5 w-5 text-codiq-accent" />
         {link.linked ? (
           <span>
-            <span className="block font-bold text-[var(--codiq-text)]">مربوط بـ{link.name}</span>
+            <span className="block font-bold text-codiq-text">مربوط بـ{link.name}</span>
             <span
-              className="text-[11px] text-[var(--codiq-text-muted)]"
+              className="text-[11px] text-codiq-text-muted"
               data-testid="market-partner-synced"
             >
               آخر مزامنة{" "}
@@ -111,7 +111,7 @@ export function PartnerLinkCard() {
             </span>
           </span>
         ) : (
-          <span className="text-[var(--codiq-text-secondary)]">
+          <span className="text-codiq-text-secondary">
             افتح السوق من داخل {link.name} لربط حسابك.
           </span>
         )}
@@ -120,7 +120,7 @@ export function PartnerLinkCard() {
         <button
           type="button"
           onClick={() => void unlink()}
-          className="text-xs font-bold text-[var(--codiq-danger)]"
+          className="text-xs font-bold text-codiq-danger"
           data-testid="market-partner-unlink"
         >
           فكّ الربط
@@ -201,7 +201,7 @@ export function PartnerPayButton({
   const closed = state && ["refused", "expired", "replaced"].includes(state.status);
   return (
     <div
-      className="space-y-2 rounded-2xl bg-[var(--codiq-surface-sunken)] p-3"
+      className="space-y-2 rounded-2xl bg-codiq-surface-sunken p-3"
       data-testid="market-partner-pay"
     >
       {!link || closed ? (
@@ -209,7 +209,7 @@ export function PartnerPayButton({
           type="button"
           onClick={() => void create()}
           disabled={busy || !addressId}
-          className="w-full rounded-full bg-[var(--codiq-accent)] py-2.5 text-sm font-black text-[var(--codiq-surface)] disabled:opacity-50"
+          className="w-full rounded-full bg-codiq-accent py-2.5 text-sm font-black text-codiq-surface disabled:opacity-50"
           data-testid="market-partner-pay-create"
         >
           {busy ? (
@@ -223,13 +223,13 @@ export function PartnerPayButton({
         <>
           <a
             href={link.deepLink}
-            className="flex items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-2.5 text-sm font-black text-[var(--codiq-surface)]"
+            className="flex items-center justify-center gap-2 rounded-full bg-codiq-accent py-2.5 text-sm font-black text-codiq-surface"
             data-testid="market-partner-pay-open"
           >
             <ExternalLink className="h-4 w-4" /> افتح {link.partner} وادفع {iqd(link.amountIqd)}
           </a>
           <p
-            className="text-center text-[11px] text-[var(--codiq-text-muted)]"
+            className="text-center text-[11px] text-codiq-text-muted"
             data-testid="market-partner-pay-waiting"
           >
             <LoaderCircle className="ml-1 inline h-3 w-3 animate-spin" /> ننتظر تأكيد الدفع من
@@ -245,14 +245,14 @@ export function PartnerPayButton({
       )}
       {closed ? (
         <p
-          className="text-xs font-semibold text-[var(--codiq-danger)]"
+          className="text-xs font-semibold text-codiq-danger"
           data-testid="market-partner-pay-refused"
         >
           {(state?.refusal && REFUSALS[state.refusal]) ?? "لم يكتمل الدفع عبر التطبيق."}
         </p>
       ) : null}
       {failure ? (
-        <p className="text-xs font-semibold text-[var(--codiq-danger)]">{failure}</p>
+        <p className="text-xs font-semibold text-codiq-danger">{failure}</p>
       ) : null}
     </div>
   );

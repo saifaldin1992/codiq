@@ -147,12 +147,12 @@ function PlanCard({
   return (
     <div
       data-testid={`plan-card-${plan.code}`}
-      className={`rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm ${plan.isActive ? "" : "opacity-60"}`}
+      className={`rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm ${plan.isActive ? "" : "opacity-60"}`}
     >
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <p className="text-base font-bold text-[var(--codiq-text)]">{plan.name}</p>
-          <p className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+          <p className="text-base font-bold text-codiq-text">{plan.name}</p>
+          <p className="text-xs text-codiq-text-muted" dir="ltr">
             {plan.code}
           </p>
         </div>
@@ -160,20 +160,20 @@ function PlanCard({
           {plan.isRecommended ? (
             <span
               data-testid={`plan-recommended-badge-${plan.code}`}
-              className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]"
+              className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover"
             >
               توصية المنصة
             </span>
           ) : null}
           <span
             data-testid={`plan-status-${plan.code}`}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${plan.isActive ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${plan.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
           >
             {plan.isActive ? "نشطة" : "مؤرشفة"}
           </span>
         </div>
       </div>
-      <label className="mb-3 block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
         <span>السعر الشهري (دينار عراقي)</span>
         <Input
           data-testid={`plan-price-${plan.code}`}
@@ -183,7 +183,7 @@ function PlanCard({
           dir="ltr"
         />
       </label>
-      <label className="mb-3 block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+      <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
         <span>عمولة المنصة (نقاط أساس — 100 = 1%)</span>
         <Input
           data-testid={`plan-commission-${plan.code}`}
@@ -209,14 +209,14 @@ function PlanCard({
         ))}
       </div>
       {failure ? (
-        <p className="mt-3 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]">
+        <p className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
           {failure}
         </p>
       ) : null}
       {notice ? (
         <p
           data-testid={`plan-saved-${plan.code}`}
-          className="mt-3 rounded-xl bg-[var(--codiq-success-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-success)]"
+          className="mt-3 rounded-xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
         >
           {notice}
         </p>
@@ -226,7 +226,7 @@ function PlanCard({
         disabled={busy}
         onClick={() => void save()}
         size="sm"
-        className="mt-3 w-full rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
+        className="mt-3 w-full rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
       >
         حفظ الخطة
       </Button>
@@ -240,21 +240,21 @@ function PlanCard({
         aria-checked={plan.isRecommended}
         disabled={busy || !plan.isActive}
         onClick={() => void toggleRecommended()}
-        className={`mt-2 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-start text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${plan.isRecommended ? "border-[#BFD6F5] bg-[var(--codiq-canvas)] text-[var(--codiq-accent-hover)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-surface-sunken)]"}`}
+        className={`mt-2 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-start text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${plan.isRecommended ? "border-[#BFD6F5] bg-codiq-canvas text-codiq-accent-hover" : "border-codiq-border bg-codiq-surface text-codiq-text-secondary hover:bg-codiq-surface-sunken"}`}
       >
         <span className="flex items-center gap-1.5">
           <Sparkles className="h-4 w-4" /> توصية المنصة
         </span>
         <span
           aria-hidden="true"
-          className={`relative h-5 w-9 shrink-0 rounded-full transition ${plan.isRecommended ? "bg-[var(--codiq-accent)]" : "bg-[var(--codiq-border-strong)]"}`}
+          className={`relative h-5 w-9 shrink-0 rounded-full transition ${plan.isRecommended ? "bg-codiq-accent" : "bg-codiq-border-strong"}`}
         >
           <span
-            className={`absolute top-[2px] h-4 w-4 rounded-full bg-[var(--codiq-surface)] shadow transition-[inset-inline-start] duration-200 ${plan.isRecommended ? "start-[18px]" : "start-[2px]"}`}
+            className={`absolute top-[2px] h-4 w-4 rounded-full bg-codiq-surface shadow transition-[inset-inline-start] duration-200 ${plan.isRecommended ? "start-[18px]" : "start-[2px]"}`}
           />
         </span>
       </button>
-      <p className="mt-1.5 text-[11px] leading-5 text-[var(--codiq-text-secondary)]">
+      <p className="mt-1.5 text-[11px] leading-5 text-codiq-text-secondary">
         {plan.isActive
           ? "خطة واحدة فقط يمكن أن تحمل هذه الشارة؛ تفعيلها هنا يلغيها عن البقية."
           : "أعِد تفعيل الخطة قبل ترشيحها."}
@@ -265,7 +265,7 @@ function PlanCard({
         onClick={() => void toggleArchive()}
         size="sm"
         variant="outline"
-        className={`mt-2 w-full rounded-xl ${plan.isActive ? "border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]" : "border-[#CFE3D8] text-[var(--codiq-success)] hover:bg-[var(--codiq-success-soft)]"}`}
+        className={`mt-2 w-full rounded-xl ${plan.isActive ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft" : "border-[#CFE3D8] text-codiq-success hover:bg-codiq-success-soft"}`}
       >
         {plan.isActive ? (
           <>
@@ -277,14 +277,14 @@ function PlanCard({
           </>
         )}
       </Button>
-      <p className="mt-2 text-center text-[11px] text-[var(--codiq-text-muted)]">
+      <p className="mt-2 text-center text-[11px] text-codiq-text-muted">
         {money.format(plan.monthlyPriceIqd)} د.ع / شهرياً حالياً
         {plan.version ? ` · الإصدار ${plan.version}` : ""}
       </p>
       {plan.subscribers?.onOlderVersions ? (
         <p
           data-testid={`plan-older-subscribers-${plan.code}`}
-          className="mt-1 text-center text-[11px] font-semibold text-[var(--codiq-warning)]"
+          className="mt-1 text-center text-[11px] font-semibold text-codiq-warning"
         >
           {plan.subscribers.onOlderVersions} مشترك على إصدار أقدم — يحتفظون بشروطهم حتى التجديد
         </p>
@@ -347,13 +347,13 @@ function CreatePlanForm({
   return (
     <div
       data-testid="plan-create-card"
-      className="rounded-[24px] border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] p-5"
+      className="rounded-[24px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-5"
     >
-      <p className="mb-4 flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
-        <Plus className="h-4 w-4 text-[var(--codiq-accent)]" /> إنشاء خطة جديدة
+      <p className="mb-4 flex items-center gap-2 text-sm font-bold text-codiq-text">
+        <Plus className="h-4 w-4 text-codiq-accent" /> إنشاء خطة جديدة
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
           <span>رمز الخطة (إنجليزي)</span>
           <Input
             data-testid="plan-create-code"
@@ -363,7 +363,7 @@ function CreatePlanForm({
             dir="ltr"
           />
         </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
           <span>اسم الخطة</span>
           <Input
             data-testid="plan-create-name"
@@ -371,7 +371,7 @@ function CreatePlanForm({
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
           />
         </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
           <span>السعر الشهري (دينار عراقي)</span>
           <Input
             data-testid="plan-create-price"
@@ -381,7 +381,7 @@ function CreatePlanForm({
             dir="ltr"
           />
         </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
           <span>عمولة المنصة (نقاط أساس)</span>
           <Input
             data-testid="plan-create-commission"
@@ -391,7 +391,7 @@ function CreatePlanForm({
             dir="ltr"
           />
         </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
           <span>ترتيب العرض</span>
           <Input
             data-testid="plan-create-sort"
@@ -422,7 +422,7 @@ function CreatePlanForm({
       {failure ? (
         <p
           data-testid="plan-create-error"
-          className="mt-3 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
         >
           {failure}
         </p>
@@ -430,7 +430,7 @@ function CreatePlanForm({
       {notice ? (
         <p
           data-testid="plan-create-success"
-          className="mt-3 rounded-xl bg-[var(--codiq-success-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-success)]"
+          className="mt-3 rounded-xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
         >
           {notice}
         </p>
@@ -440,7 +440,7 @@ function CreatePlanForm({
         disabled={busy}
         onClick={() => void create()}
         size="sm"
-        className="mt-4 w-full rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
+        className="mt-4 w-full rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
       >
         <Plus className="ml-1 h-4 w-4" /> إنشاء الخطة
       </Button>
@@ -470,25 +470,25 @@ export function PlansManager() {
   return (
     <div className="max-w-[1030px] space-y-5">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Layers3 className="h-4 w-4" /> خطط الاشتراك — حدود تُفرض على الخادم عند كل عملية
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {plans === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}

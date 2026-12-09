@@ -304,7 +304,7 @@ export default function StorefrontProductPage() {
             <p
               role="status"
               data-testid="product-availability"
-              className={`mt-2 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${available ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-amber-50 text-amber-800"}`}
+              className={`mt-2 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${available ? "bg-codiq-success-soft text-codiq-success" : "bg-amber-50 text-amber-800"}`}
             >
               {available ? (
                 <>

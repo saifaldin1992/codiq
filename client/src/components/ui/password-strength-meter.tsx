@@ -54,11 +54,11 @@ import {
  * «can I press the button?» — since «غير مقبولة» and «ضعيفة» drew identically.
  */
 const LEVEL_STYLE: Record<StrengthLevel, { fill: string; text: string }> = {
-  0: { fill: "bg-[var(--codiq-danger)]", text: "text-[var(--codiq-danger)]" },
-  1: { fill: "bg-[var(--codiq-warning)]", text: "text-[var(--codiq-warning)]" },
-  2: { fill: "bg-[var(--codiq-warning)]", text: "text-[var(--codiq-warning)]" },
-  3: { fill: "bg-[var(--codiq-success)]", text: "text-[var(--codiq-success)]" },
-  4: { fill: "bg-[var(--codiq-success)]", text: "text-[var(--codiq-success)]" },
+  0: { fill: "bg-codiq-danger", text: "text-codiq-danger" },
+  1: { fill: "bg-codiq-warning", text: "text-codiq-warning" },
+  2: { fill: "bg-codiq-warning", text: "text-codiq-warning" },
+  3: { fill: "bg-codiq-success", text: "text-codiq-success" },
+  4: { fill: "bg-codiq-success", text: "text-codiq-success" },
 };
 
 const SEGMENTS = 4;
@@ -101,7 +101,7 @@ export function PasswordStrengthMeter({
               key={index}
               className={cn(
                 "h-full flex-1 rounded-full transition-colors duration-200",
-                index < filled ? style.fill : "bg-[var(--codiq-border)]"
+                index < filled ? style.fill : "bg-codiq-border"
               )}
             />
           ))}
@@ -128,7 +128,7 @@ export function PasswordStrengthMeter({
       {/* The reason, when the server would refuse it — said once, in place. */}
       {assessment.reason && (
         <p
-          className="text-xs font-medium text-[var(--codiq-danger)]"
+          className="text-xs font-medium text-codiq-danger"
           data-testid="password-strength-reason"
         >
           {assessment.reason}
@@ -143,10 +143,10 @@ export function PasswordStrengthMeter({
               className={cn(
                 "flex items-center gap-1.5 text-xs",
                 check.met
-                  ? "text-[var(--codiq-success)]"
+                  ? "text-codiq-success"
                   : check.required
-                    ? "text-[var(--codiq-text-secondary)]"
-                    : "text-[var(--codiq-text-muted)]"
+                    ? "text-codiq-text-secondary"
+                    : "text-codiq-text-muted"
               )}
             >
               {check.met ? (
@@ -159,7 +159,7 @@ export function PasswordStrengthMeter({
                 {/* Says plainly which two are rules and which two are advice, so
                     nobody thinks he must satisfy all four. */}
                 {!check.required && (
-                  <span className="text-[var(--codiq-text-muted)]"> — اختياري</span>
+                  <span className="text-codiq-text-muted"> — اختياري</span>
                 )}
               </span>
             </li>
@@ -167,7 +167,7 @@ export function PasswordStrengthMeter({
         </ul>
       )}
 
-      <p className="text-xs text-[var(--codiq-text-muted)]">
+      <p className="text-xs text-codiq-text-muted">
         نصيحة: عبارة قصيرة تتذكرها أنت وحدك — مثل «شجرة الرمان في بيت جدي» — أقوى من كلمة قصيرة
         معقّدة، وأسهل في التذكّر.
       </p>

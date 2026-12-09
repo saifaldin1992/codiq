@@ -18,9 +18,9 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 type Report = { ok: (message: string) => void; fail: (message: string) => void };
 
 export function PlatformMarketSupportPanel() {
@@ -51,7 +51,7 @@ export function PlatformMarketSupportPanel() {
               setNotice(null);
             }}
             data-testid={`market-support-tab-${entry.id}`}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {entry.label}
           </button>
@@ -59,7 +59,7 @@ export function PlatformMarketSupportPanel() {
       </div>
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-support-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -67,7 +67,7 @@ export function PlatformMarketSupportPanel() {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-support-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
@@ -143,14 +143,14 @@ function HelpTab({ report }: { report: Report }) {
   }
   if (!sections)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   return (
     <div className="space-y-4">
       <section className={card} data-testid="market-support-contacts">
-        <h3 className="font-bold text-[var(--codiq-text)]">بيانات التواصل مع الدعم</h3>
+        <h3 className="font-bold text-codiq-text">بيانات التواصل مع الدعم</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <input
             value={contacts.whatsapp ?? ""}
@@ -201,7 +201,7 @@ function HelpTab({ report }: { report: Report }) {
 
       {draft ? (
         <section className={card} data-testid="market-support-article-form">
-          <h3 className="font-bold text-[var(--codiq-text)]">
+          <h3 className="font-bold text-codiq-text">
             {draft.id ? "تعديل سؤال" : "سؤال جديد"}
           </h3>
           <select
@@ -260,7 +260,7 @@ function HelpTab({ report }: { report: Report }) {
                 onChange={(event) =>
                   setDraft({ ...draft, position: Number(event.target.value) || 0 })
                 }
-                className="w-20 rounded-lg border border-[var(--codiq-border)] px-2 py-1"
+                className="w-20 rounded-lg border border-codiq-border px-2 py-1"
               />
             </label>
           </div>
@@ -298,9 +298,9 @@ function HelpTab({ report }: { report: Report }) {
           data-testid={`market-support-section-${section.slug}`}
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-bold text-[var(--codiq-text)]">
+            <h3 className="font-bold text-codiq-text">
               {section.title}{" "}
-              <span className="text-xs font-normal text-[var(--codiq-text-muted)]">
+              <span className="text-xs font-normal text-codiq-text-muted">
                 ({section.articles.length.toLocaleString("ar-IQ")})
               </span>
             </h3>
@@ -333,7 +333,7 @@ function HelpTab({ report }: { report: Report }) {
               ) : null}
             </div>
           </div>
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {section.articles.map((article) => (
               <li key={article.id} className="flex items-start justify-between gap-3 py-2">
                 <button
@@ -351,10 +351,10 @@ function HelpTab({ report }: { report: Report }) {
                   }
                   className="min-w-0 text-right"
                 >
-                  <p className="text-sm font-semibold text-[var(--codiq-text)]">
+                  <p className="text-sm font-semibold text-codiq-text">
                     {article.question}
                   </p>
-                  <p className="text-xs text-[var(--codiq-text-muted)]">
+                  <p className="text-xs text-codiq-text-muted">
                     {[article.isQuick ? "حلّ سريع" : null, article.isPublished ? null : "مسودّة"]
                       .filter(Boolean)
                       .join(" — ")}
@@ -372,7 +372,7 @@ function HelpTab({ report }: { report: Report }) {
                       "حُذف السؤال."
                     )
                   }
-                  className="text-[var(--codiq-danger)]"
+                  className="text-codiq-danger"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -383,7 +383,7 @@ function HelpTab({ report }: { report: Report }) {
       ))}
 
       <section className={card}>
-        <h3 className="font-bold text-[var(--codiq-text)]">قسم جديد</h3>
+        <h3 className="font-bold text-codiq-text">قسم جديد</h3>
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <input
             value={newSection.title}
@@ -470,18 +470,18 @@ function MessagesTab({ report }: { report: Report }) {
             type="button"
             aria-pressed={status === value}
             onClick={() => setStatus(value)}
-            className={`rounded-full px-3 py-1 text-xs font-bold ${status === value ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1 text-xs font-bold ${status === value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {value === "new" ? "جديدة" : "تمّت معالجتها"}
           </button>
         ))}
       </div>
       {!messages ? (
-        <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />
+        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />
       ) : messages.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">لا رسائل.</p>
+        <p className="text-sm text-codiq-text-muted">لا رسائل.</p>
       ) : (
-        <ul className="divide-y divide-[var(--codiq-border)]">
+        <ul className="divide-y divide-codiq-border">
           {messages.map((message) => (
             <li
               key={message.id}
@@ -489,15 +489,15 @@ function MessagesTab({ report }: { report: Report }) {
               data-testid={`market-support-message-${message.id}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold text-[var(--codiq-text)]">
+                <p className="text-sm font-bold text-codiq-text">
                   {KIND_LABEL[message.kind] ?? message.kind}: {message.name} —{" "}
                   <span dir="ltr">{message.phone}</span>
                 </p>
-                <span className="text-xs text-[var(--codiq-text-muted)]">
+                <span className="text-xs text-codiq-text-muted">
                   {new Date(message.createdAt).toLocaleString("ar-IQ")}
                 </span>
               </div>
-              <p className="whitespace-pre-line text-sm text-[var(--codiq-text-secondary)]">
+              <p className="whitespace-pre-line text-sm text-codiq-text-secondary">
                 {message.body}
               </p>
               {message.status === "new" ? (
@@ -521,7 +521,7 @@ function MessagesTab({ report }: { report: Report }) {
                   تمّت المعالجة
                 </Button>
               ) : (
-                <p className="text-xs text-[var(--codiq-success)]">
+                <p className="text-xs text-codiq-success">
                   عولجت{" "}
                   {message.handledAt ? new Date(message.handledAt).toLocaleDateString("ar-IQ") : ""}
                   {message.handledNote ? ` — ${message.handledNote}` : ""}
@@ -564,16 +564,16 @@ function FeedbackTab() {
       .then(setData)
       .catch((error: Error) => setFailure(error.message));
   }, []);
-  if (failure) return <p className="text-sm text-[var(--codiq-danger)]">{failure}</p>;
+  if (failure) return <p className="text-sm text-codiq-danger">{failure}</p>;
   if (!data)
-    return <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />;
+    return <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />;
   const top = Math.max(1, ...data.distribution.map((row) => row.count));
   return (
     <section className={card} data-testid="market-support-feedback">
-      <p className="text-2xl font-black text-[var(--codiq-text)]">
+      <p className="text-2xl font-black text-codiq-text">
         {data.average === null ? "—" : data.average.toLocaleString("ar-IQ")}{" "}
-        <Star className="inline h-5 w-5 fill-[var(--codiq-rating)] text-[var(--codiq-rating)]" />{" "}
-        <span className="text-sm font-normal text-[var(--codiq-text-muted)]">
+        <Star className="inline h-5 w-5 fill-codiq-rating text-codiq-rating" />{" "}
+        <span className="text-sm font-normal text-codiq-text-muted">
           من {data.count.toLocaleString("ar-IQ")} تقييم
         </span>
       </p>
@@ -581,9 +581,9 @@ function FeedbackTab() {
         {[...data.distribution].reverse().map((row) => (
           <div key={row.stars} className="flex items-center gap-2 text-xs">
             <span className="w-6">{row.stars.toLocaleString("ar-IQ")}★</span>
-            <span className="h-2 flex-1 rounded-full bg-[var(--codiq-surface-sunken)]">
+            <span className="h-2 flex-1 rounded-full bg-codiq-surface-sunken">
               <span
-                className="block h-2 rounded-full bg-[var(--codiq-rating)]"
+                className="block h-2 rounded-full bg-codiq-rating"
                 style={{ width: `${(row.count / top) * 100}%` }}
               />
             </span>
@@ -591,15 +591,15 @@ function FeedbackTab() {
           </div>
         ))}
       </div>
-      <ul className="divide-y divide-[var(--codiq-border)]">
+      <ul className="divide-y divide-codiq-border">
         {data.feedback.map((row) => (
           <li key={row.id} className="py-2 text-sm">
-            <p className="font-semibold text-[var(--codiq-text)]">
+            <p className="font-semibold text-codiq-text">
               {row.stars.toLocaleString("ar-IQ")}★{" "}
               {row.likedLabels.length ? `— ${row.likedLabels.join("، ")}` : ""}
             </p>
-            {row.note ? <p className="text-[var(--codiq-text-secondary)]">{row.note}</p> : null}
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            {row.note ? <p className="text-codiq-text-secondary">{row.note}</p> : null}
+            <p className="text-xs text-codiq-text-muted">
               {new Date(row.createdAt).toLocaleDateString("ar-IQ")}
             </p>
           </li>

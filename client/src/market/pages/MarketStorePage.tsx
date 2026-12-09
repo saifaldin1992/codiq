@@ -94,7 +94,7 @@ export function MarketStorePage() {
         action={
           <Link
             href="/stores"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             تصفّح المتاجر
           </Link>
@@ -102,10 +102,10 @@ export function MarketStorePage() {
       />
     );
   if (failure)
-    return <p className="py-10 text-center text-sm text-[var(--codiq-danger)]">{failure}</p>;
+    return <p className="py-10 text-center text-sm text-codiq-danger">{failure}</p>;
   if (!data)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -131,7 +131,7 @@ export function MarketStorePage() {
 
   return (
     <div className="-mx-4 -mt-4 space-y-4" data-testid="market-store-page">
-      <div className="relative h-36 bg-[var(--codiq-accent-soft)]">
+      <div className="relative h-36 bg-codiq-accent-soft">
         {store.coverUrl ? (
           <img src={store.coverUrl} alt="" className="h-full w-full object-cover" />
         ) : null}
@@ -139,45 +139,45 @@ export function MarketStorePage() {
           type="button"
           onClick={() => void share()}
           aria-label="مشاركة"
-          className="absolute left-3 top-3 rounded-full bg-[var(--codiq-surface)] p-2 text-[var(--codiq-text)] shadow"
+          className="absolute left-3 top-3 rounded-full bg-codiq-surface p-2 text-codiq-text shadow"
           data-testid="market-store-share"
         >
           <Share2 className="h-4 w-4" />
         </button>
         {copied ? (
-          <span className="absolute left-14 top-4 rounded-full bg-[var(--codiq-surface)] px-2 py-1 text-[11px] font-bold text-[var(--codiq-success)]">
+          <span className="absolute left-14 top-4 rounded-full bg-codiq-surface px-2 py-1 text-[11px] font-bold text-codiq-success">
             نُسخ الرابط
           </span>
         ) : null}
       </div>
 
-      <section className="relative mx-4 -mt-12 space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm">
+      <section className="relative mx-4 -mt-12 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         <div className="flex items-start gap-3">
           {store.logoUrl ? (
             <img
               src={store.logoUrl}
               alt=""
-              className="-mt-10 h-20 w-20 shrink-0 rounded-[22px] border-4 border-[var(--codiq-surface)] bg-[var(--codiq-surface)] object-cover shadow"
+              className="-mt-10 h-20 w-20 shrink-0 rounded-[22px] border-4 border-codiq-surface bg-codiq-surface object-cover shadow"
             />
           ) : (
-            <span className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-[22px] border-4 border-[var(--codiq-surface)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)] shadow">
+            <span className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-[22px] border-4 border-codiq-surface bg-codiq-accent-soft text-codiq-accent shadow">
               <Store className="h-8 w-8" />
             </span>
           )}
           <div className="min-w-0 flex-1">
             <h1
-              className="flex items-center gap-1 text-lg font-black text-[var(--codiq-text)]"
+              className="flex items-center gap-1 text-lg font-black text-codiq-text"
               data-testid="market-store-name"
             >
               <span className="line-clamp-2 break-words">{store.name}</span>
               {store.marks.includes("verified") ? (
                 <BadgeCheck
-                  className="h-5 w-5 shrink-0 text-[var(--codiq-accent)]"
+                  className="h-5 w-5 shrink-0 text-codiq-accent"
                   aria-label="متجر موثّق"
                 />
               ) : null}
             </h1>
-            <p className="truncate text-xs text-[var(--codiq-text-muted)]">
+            <p className="truncate text-xs text-codiq-text-muted">
               {[store.businessType, place].filter(Boolean).join(" · ")}
             </p>
           </div>
@@ -188,17 +188,17 @@ export function MarketStorePage() {
           {reputation.tier ? (
             <TierChip tier={reputation.tier} />
           ) : (
-            <span className="text-[11px] text-[var(--codiq-text-muted)]">
+            <span className="text-[11px] text-codiq-text-muted">
               التقييم العامّ لم يُحتسب بعد
             </span>
           )}
           <MarkChips marks={store.marks} limit={4} />
         </div>
         {store.headline ? (
-          <p className="text-sm font-semibold text-[var(--codiq-text)]">{store.headline}</p>
+          <p className="text-sm font-semibold text-codiq-text">{store.headline}</p>
         ) : null}
         {store.closedForOrders ? (
-          <p className="rounded-2xl bg-[var(--codiq-warning-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-warning)]">
+          <p className="rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">
             {store.closedForOrders}
           </p>
         ) : null}
@@ -227,7 +227,7 @@ export function MarketStorePage() {
 
         <a
           href={store.storefrontPath}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-bold text-[var(--codiq-surface)]"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface"
           data-testid="market-store-visit"
         >
           <Store className="h-4 w-4" /> تسوّق من المتجر
@@ -235,7 +235,7 @@ export function MarketStorePage() {
       </section>
 
       <section
-        className="mx-4 space-y-2 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="mx-4 space-y-2 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-store-badges"
       >
         <button
@@ -244,8 +244,8 @@ export function MarketStorePage() {
           className="flex w-full items-center justify-between"
           data-testid="market-store-badges-open"
         >
-          <span className="text-sm font-black text-[var(--codiq-text)]">شارات المتجر</span>
-          <span className="flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]">
+          <span className="text-sm font-black text-codiq-text">شارات المتجر</span>
+          <span className="flex items-center gap-1 text-xs font-bold text-codiq-accent">
             {earned.length.toLocaleString("ar-IQ")} من {data.badges.length.toLocaleString("ar-IQ")}{" "}
             <ChevronLeft className="h-4 w-4" />
           </span>
@@ -257,7 +257,7 @@ export function MarketStorePage() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[var(--codiq-text-muted)]">لم يكسب المتجر شارات بعد.</p>
+          <p className="text-xs text-codiq-text-muted">لم يكسب المتجر شارات بعد.</p>
         )}
       </section>
 
@@ -270,7 +270,7 @@ export function MarketStorePage() {
           action={
             <Link
               href={`/s/${encodeURIComponent(store.slug)}/products`}
-              className="text-xs font-bold text-[var(--codiq-accent)]"
+              className="text-xs font-bold text-codiq-accent"
               data-testid="market-store-all-products"
             >
               عرض الكل
@@ -295,14 +295,14 @@ export function MarketStorePage() {
       </div>
 
       <section
-        className="mx-4 space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="mx-4 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-store-hours"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">أوقات الدوام</h2>
+          <h2 className="text-sm font-black text-codiq-text">أوقات الدوام</h2>
           {hours.openNow === null ? null : (
             <span
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${hours.openNow ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${hours.openNow ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
               data-testid="market-store-open-now"
             >
               {hours.openNow ? "مفتوح الآن" : "مغلق الآن"}
@@ -310,7 +310,7 @@ export function MarketStorePage() {
           )}
         </div>
         {hours.openNow === null ? (
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             لم يحدّد المتجر أوقات الدوام بعد.
           </p>
         ) : (
@@ -318,7 +318,7 @@ export function MarketStorePage() {
             {hours.days.map((day) => (
               <li
                 key={day.weekday}
-                className={`flex justify-between text-xs ${day.weekday === today ? "font-bold text-[var(--codiq-text)]" : "text-[var(--codiq-text-secondary)]"}`}
+                className={`flex justify-between text-xs ${day.weekday === today ? "font-bold text-codiq-text" : "text-codiq-text-secondary"}`}
               >
                 <span>{WEEKDAYS[day.weekday]}</span>
                 <span dir="ltr">{day.opensAt ? `${day.opensAt} – ${day.closesAt}` : "مغلق"}</span>
@@ -329,12 +329,12 @@ export function MarketStorePage() {
       </section>
 
       <section
-        className="mx-4 space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="mx-4 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-store-details"
       >
-        <h2 className="text-sm font-black text-[var(--codiq-text)]">عن المتجر</h2>
+        <h2 className="text-sm font-black text-codiq-text">عن المتجر</h2>
         {store.about ? (
-          <p className="text-sm leading-6 text-[var(--codiq-text-secondary)]">{store.about}</p>
+          <p className="text-sm leading-6 text-codiq-text-secondary">{store.about}</p>
         ) : null}
         <Detail
           icon={CreditCard}
@@ -361,7 +361,7 @@ export function MarketStorePage() {
               href={`https://www.openstreetmap.org/?mlat=${store.location.latitude}&mlon=${store.location.longitude}#map=17/${store.location.latitude}/${store.location.longitude}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--codiq-border)] px-3 py-2 text-xs font-bold text-[var(--codiq-text)]"
+              className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-3 py-2 text-xs font-bold text-codiq-text"
               data-testid="market-store-directions"
             >
               <ExternalLink className="h-3.5 w-3.5" /> الاتجاهات إلى المتجر
@@ -372,7 +372,7 @@ export function MarketStorePage() {
               href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--codiq-border)] px-3 py-2 text-xs font-bold text-[var(--codiq-text)]"
+              className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-3 py-2 text-xs font-bold text-codiq-text"
             >
               <MessageCircle className="h-3.5 w-3.5" /> تواصل مع المتجر
             </a>
@@ -381,21 +381,21 @@ export function MarketStorePage() {
       </section>
 
       <section
-        className="mx-4 space-y-3 rounded-[26px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="mx-4 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-store-reviews"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">تقييمات المتجر</h2>
+          <h2 className="text-sm font-black text-codiq-text">تقييمات المتجر</h2>
           {store.ratingCount ? (
             <RatingInline rating={store.rating} count={store.ratingCount} />
           ) : null}
         </div>
         {!reviews ? (
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : reviews.reviews.length === 0 ? (
-          <p className="text-xs text-[var(--codiq-text-muted)]">لا توجد تقييمات بعد.</p>
+          <p className="text-xs text-codiq-text-muted">لا توجد تقييمات بعد.</p>
         ) : (
           <ul className="space-y-3">
             {reviews.reviews.map((review) => (
@@ -406,7 +406,7 @@ export function MarketStorePage() {
         {reviews?.nextCursor ? (
           <Link
             href={`/s/${encodeURIComponent(store.slug)}/reviews`}
-            className="block text-center text-xs font-bold text-[var(--codiq-accent)]"
+            className="block text-center text-xs font-bold text-codiq-accent"
             data-testid="market-store-reviews-more"
           >
             عرض المزيد من التقييمات
@@ -428,11 +428,11 @@ export function MarketStorePage() {
 
 function Stat({ icon: Icon, label, value }: { icon: typeof Clock3; label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-2 py-2.5">
-      <dt className="flex items-center justify-center gap-1 text-[10px] text-[var(--codiq-text-muted)]">
+    <div className="rounded-2xl bg-codiq-surface-sunken px-2 py-2.5">
+      <dt className="flex items-center justify-center gap-1 text-[10px] text-codiq-text-muted">
         <Icon className="h-3 w-3" /> {label}
       </dt>
-      <dd className="mt-1 text-sm font-black text-[var(--codiq-text)]">{value}</dd>
+      <dd className="mt-1 text-sm font-black text-codiq-text">{value}</dd>
     </div>
   );
 }
@@ -448,10 +448,10 @@ function Detail({
 }) {
   return (
     <p className="flex items-start gap-2 text-xs">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--codiq-accent)]" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-codiq-accent" />
       <span>
-        <span className="font-bold text-[var(--codiq-text)]">{label}: </span>
-        <span className="text-[var(--codiq-text-secondary)]">{value}</span>
+        <span className="font-bold text-codiq-text">{label}: </span>
+        <span className="text-codiq-text-secondary">{value}</span>
       </span>
     </p>
   );
@@ -461,7 +461,7 @@ function BadgePill({ badge }: { badge: BadgeView }) {
   const Icon = BADGE_ICONS[badge.code];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.level ? TIER_CLASSES[badge.level] : "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent"}`}
     >
       <Icon className="h-3.5 w-3.5" /> {badge.title}
     </span>
@@ -470,25 +470,25 @@ function BadgePill({ badge }: { badge: BadgeView }) {
 
 export function ReviewItem({ review }: { review: Review }) {
   return (
-    <li className="space-y-1 border-b border-[var(--codiq-border)] pb-3 last:border-0 last:pb-0">
+    <li className="space-y-1 border-b border-codiq-border pb-3 last:border-0 last:pb-0">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-bold text-[var(--codiq-text)]">{review.author}</span>
+        <span className="font-bold text-codiq-text">{review.author}</span>
         <span
-          className="inline-flex items-center gap-0.5 text-[var(--codiq-rating)]"
+          className="inline-flex items-center gap-0.5 text-codiq-rating"
           aria-label={`${review.rating} من 5`}
         >
           {Array.from({ length: 5 }, (_, index) => (
             <Star
               key={index}
-              className={`h-3 w-3 ${index < review.rating ? "fill-[var(--codiq-rating)]" : "text-[var(--codiq-rating-empty)]"}`}
+              className={`h-3 w-3 ${index < review.rating ? "fill-codiq-rating" : "text-codiq-rating-empty"}`}
             />
           ))}
         </span>
       </div>
       {review.body ? (
-        <p className="text-xs leading-5 text-[var(--codiq-text-secondary)]">{review.body}</p>
+        <p className="text-xs leading-5 text-codiq-text-secondary">{review.body}</p>
       ) : null}
-      <p className="text-[10px] text-[var(--codiq-text-muted)]">
+      <p className="text-[10px] text-codiq-text-muted">
         {review.product.name} · {new Date(review.createdAt).toLocaleDateString("ar-IQ")}
       </p>
     </li>
@@ -510,25 +510,25 @@ function BadgeSheet({
     <ModalOverlay
       label="شارات المتجر"
       onClose={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--codiq-text)]/40"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-codiq-text/40"
       testId="market-badge-sheet"
     >
       <div
-        className="max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-t-[28px] bg-[var(--codiq-surface)] p-5"
+        className="max-h-[85vh] w-full max-w-[560px] overflow-y-auto rounded-t-[28px] bg-codiq-surface p-5"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-base font-black text-[var(--codiq-text)]">شارات المتجر</p>
+          <p className="text-base font-black text-codiq-text">شارات المتجر</p>
           <button
             type="button"
             aria-label="إغلاق"
-            className="rounded-full p-2 text-[var(--codiq-text-muted)]"
+            className="rounded-full p-2 text-codiq-text-muted"
             onClick={onClose}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="mb-4 text-xs text-[var(--codiq-text-muted)]">
+        <p className="mb-4 text-xs text-codiq-text-muted">
           {score !== null
             ? `النتيجة العامّة ${Math.round(score).toLocaleString("ar-IQ")} من ١٠٠${tier ? `، المستوى ${tier}` : ""}`
             : "النتيجة العامّة لم تُحتسب بعد"}{" "}
@@ -541,24 +541,24 @@ function BadgeSheet({
             return (
               <li
                 key={badge.code}
-                className={`flex items-start gap-3 rounded-2xl p-3 ${badge.earned ? "bg-[var(--codiq-surface-sunken)]" : "opacity-55"}`}
+                className={`flex items-start gap-3 rounded-2xl p-3 ${badge.earned ? "bg-codiq-surface-sunken" : "opacity-55"}`}
                 data-testid={`market-badge-${badge.code}`}
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.level ? TIER_CLASSES[badge.level] : "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]"}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent"}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[var(--codiq-text)]">
+                  <p className="text-sm font-bold text-codiq-text">
                     {badge.title}
                     {badge.level ? ` · ${TIER_LABELS[badge.level]}` : ""}
                   </p>
-                  <p className="text-xs leading-5 text-[var(--codiq-text-muted)]">
+                  <p className="text-xs leading-5 text-codiq-text-muted">
                     {badge.description}
                   </p>
                   <p
-                    className={`mt-0.5 text-[10px] font-bold ${badge.earned ? "text-[var(--codiq-success)]" : "text-[var(--codiq-text-muted)]"}`}
+                    className={`mt-0.5 text-[10px] font-bold ${badge.earned ? "text-codiq-success" : "text-codiq-text-muted"}`}
                   >
                     {badge.earned ? "محقّقة" : "غير محقّقة بعد"}
                   </p>

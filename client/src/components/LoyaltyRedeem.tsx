@@ -159,7 +159,7 @@ export function LoyaltyRedeem({
               step={1}
               value={points}
               onChange={(event) => apply(Number(event.target.value))}
-              className="w-28 rounded-xl border border-[var(--storefront-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-sm tabular-nums outline-none focus:border-[var(--storefront-accent)]"
+              className="w-28 rounded-xl border border-[var(--storefront-border)] bg-codiq-surface px-3 py-1.5 text-sm tabular-nums outline-none focus:border-[var(--storefront-accent)]"
               aria-label={`النقاط المصروفة، بحد أقصى ${state.balance}`}
             />
             <span>نقطة</span>
@@ -174,7 +174,7 @@ export function LoyaltyRedeem({
         </>
       ) : null}
       {applied.discountIqd > 0 ? (
-        <p className="mt-1.5 text-[13px] font-bold text-[var(--codiq-success)]">
+        <p className="mt-1.5 text-[13px] font-bold text-codiq-success">
           خصم {money.format(applied.discountIqd)} دينار على قيمة المنتجات
           {/* Said plainly, because it is the question every shopper asks next. */}
           <span className="font-normal text-[var(--storefront-muted)]">

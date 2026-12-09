@@ -32,10 +32,10 @@ const TABS = [
 ];
 
 const TONE: Record<string, string> = {
-  completed: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
-  cancelled: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
-  rejected: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
-  returned: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+  completed: "bg-codiq-success-soft text-codiq-success",
+  cancelled: "bg-codiq-danger-soft text-codiq-danger",
+  rejected: "bg-codiq-danger-soft text-codiq-danger",
+  returned: "bg-codiq-neutral-soft text-codiq-text-secondary",
 };
 
 export function MarketOrdersPage() {
@@ -50,7 +50,7 @@ export function MarketOrdersPage() {
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-orders">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">طلباتي</h1>
+      <h1 className="text-xl font-black text-codiq-text">طلباتي</h1>
       <div className="flex gap-2">
         {TABS.map((entry) => (
           <button
@@ -58,14 +58,14 @@ export function MarketOrdersPage() {
             type="button"
             aria-pressed={tab === entry.value}
             onClick={() => setTab(entry.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === entry.value ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === entry.value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`}
           >
             {entry.label}
           </button>
         ))}
       </div>
       {!list.items ? (
-        <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-center text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -81,30 +81,30 @@ export function MarketOrdersPage() {
           <li key={order.id}>
             <Link
               href={`/orders/${order.id}`}
-              className="block space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+              className="block space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
               data-testid={`market-order-${order.id}`}
             >
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1 text-sm font-black text-[var(--codiq-text)]">
-                  <Store className="h-4 w-4 text-[var(--codiq-accent)]" /> {order.store.name}
+                <span className="flex items-center gap-1 text-sm font-black text-codiq-text">
+                  <Store className="h-4 w-4 text-codiq-accent" /> {order.store.name}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[order.status] ?? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]"}`}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[order.status] ?? "bg-codiq-accent-soft text-codiq-accent"}`}
                 >
                   {order.statusLabel}
                 </span>
               </div>
-              <p className="truncate text-xs text-[var(--codiq-text-secondary)]">
+              <p className="truncate text-xs text-codiq-text-secondary">
                 {order.preview.join("، ")}
                 {order.itemCount > order.preview.length
                   ? ` و${(order.itemCount - order.preview.length).toLocaleString("ar-IQ")} منتج آخر`
                   : ""}
               </p>
-              <div className="flex justify-between text-xs text-[var(--codiq-text-muted)]">
+              <div className="flex justify-between text-xs text-codiq-text-muted">
                 <span>
                   طلب #{order.orderNumber} — {new Date(order.createdAt).toLocaleDateString("ar-IQ")}
                 </span>
-                <span className="font-bold text-[var(--codiq-text)]">{iqd(order.totalIqd)}</span>
+                <span className="font-bold text-codiq-text">{iqd(order.totalIqd)}</span>
               </div>
             </Link>
           </li>

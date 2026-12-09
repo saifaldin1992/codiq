@@ -18,8 +18,8 @@ type ThreadPage = {
   nextCursor: string | null;
 };
 const card = [
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)]",
-  "bg-[var(--codiq-surface)] p-5 shadow-sm",
+  "space-y-3 rounded-[24px] border border-codiq-border",
+  "bg-codiq-surface p-5 shadow-sm",
 ].join(" ");
 
 const ABOUT = [
@@ -45,7 +45,7 @@ function Notices() {
       {list.rows?.length === 0 ? <p className="text-sm">لا إعلانات.</p> : null}
       <ul className="space-y-2">
         {list.rows?.map((notice) => (
-          <li key={notice.id} className="rounded-xl border border-[var(--codiq-border)] p-3">
+          <li key={notice.id} className="rounded-xl border border-codiq-border p-3">
             <button
               type="button"
               onClick={() => open(notice)}
@@ -54,7 +54,7 @@ function Notices() {
             >
               {notice.title}
               {!notice.read && !opened.has(notice.id) ? (
-                <span className="ms-2 text-xs text-[var(--codiq-accent)]">جديد</span>
+                <span className="ms-2 text-xs text-codiq-accent">جديد</span>
               ) : null}
             </button>
             {opened.has(notice.id) ? (
@@ -76,8 +76,8 @@ function StoreConversation({ storeSlug }: { storeSlug: string }) {
       <h2 className="flex items-center gap-2 text-lg font-black">
         <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق Codiq
       </h2>
-      <p className="text-xs text-[var(--codiq-text-muted)]">{ABOUT}</p>
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      <p className="text-xs text-codiq-text-muted">{ABOUT}</p>
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
       {page ? (
         <PlainThread
           messages={page.messages}

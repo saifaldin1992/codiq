@@ -81,7 +81,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div
-        className="max-w-[640px] rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
+        className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-[#35577F]"
         dir="rtl"
       >
         اختر متجراً عبر مبدّل المتاجر أولاً لإدارة بياناته.
@@ -92,30 +92,30 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[640px] space-y-4" dir="rtl">
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {notice ? (
-        <p className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]">
+        <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success">
           {notice}
         </p>
       ) : null}
       {store === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {store ? (
-        <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+        <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
                 <StoreIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-lg font-bold text-[var(--codiq-text)]">{store.name}</p>
-                <p className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                <p className="text-lg font-bold text-codiq-text">{store.name}</p>
+                <p className="text-xs text-codiq-text-muted" dir="ltr">
                   {store.slug}
                 </p>
               </div>
@@ -125,23 +125,23 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
 
           <form
             onSubmit={(event) => void rename(event)}
-            className="mt-6 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+            className="mt-6 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4"
           >
-            <label className="block text-xs font-bold text-[var(--codiq-text-secondary)]">
+            <label className="block text-xs font-bold text-codiq-text-secondary">
               اسم المتجر
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10"
+                className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
               />
             </label>
-            <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+            <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">
               تُعاد التسمية فوراً؛ رابط المتجر ثابت لا يتغيّر.
             </p>
             <Button
               type="submit"
               disabled={saving || name.trim() === store.name}
-              className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+              className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
             >
               {saving ? (
                 <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -152,13 +152,13 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
             </Button>
           </form>
 
-          <div className="mt-4 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4">
-            <p className="text-xs font-bold text-[var(--codiq-text-secondary)]">
+          <div className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
+            <p className="text-xs font-bold text-codiq-text-secondary">
               رابط المتجر العام
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <code
-                className="rounded-xl bg-[var(--codiq-surface)] px-3 py-2 text-sm font-semibold text-[var(--codiq-text)] shadow-sm"
+                className="rounded-xl bg-codiq-surface px-3 py-2 text-sm font-semibold text-codiq-text shadow-sm"
                 dir="ltr"
               >
                 /store/{store.slug}
@@ -168,7 +168,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
                 size="sm"
                 variant="outline"
                 onClick={() => void copyLink()}
-                className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)]"
+                className="rounded-xl border-codiq-border-strong text-codiq-accent"
               >
                 {copied ? (
                   <Check className="ml-1 h-3.5 w-3.5" />
@@ -181,12 +181,12 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
                 href={`/store/${encodeURIComponent(store.slug)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold text-[var(--codiq-accent)] hover:bg-[var(--codiq-neutral-soft)]"
+                className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold text-codiq-accent hover:bg-codiq-neutral-soft"
               >
                 <ExternalLink className="h-3.5 w-3.5" /> فتح
               </a>
             </div>
-            <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+            <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">
               انسخ رابط متجرك وشاركه مع زبائنك.
             </p>
           </div>

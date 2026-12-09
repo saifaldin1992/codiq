@@ -114,19 +114,19 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
   }
   if (!campaigns)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   return (
     <div className="max-w-[960px] space-y-4" data-testid="market-deals-panel">
-      <p className="rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-sm text-[var(--codiq-accent)]">
+      <p className="rounded-2xl bg-codiq-accent-soft px-4 py-3 text-sm text-codiq-accent">
         خلال ساعة العرض يُباع المنتج بسعره بعد الخصم في السوق وفي متجرك. الخصم على حساب متجرك، ولا
         يتغيّر شيء بعد بدء الساعة.
       </p>
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-deals-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -134,44 +134,44 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-deals-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
         </p>
       ) : null}
       {campaigns.length === 0 ? (
-        <p className="rounded-[24px] bg-[var(--codiq-surface)] p-6 text-sm text-[var(--codiq-text-muted)]">
+        <p className="rounded-[24px] bg-codiq-surface p-6 text-sm text-codiq-text-muted">
           لا حملات مفتوحة الآن.
         </p>
       ) : null}
       {campaigns.map((campaign) => (
         <section
           key={campaign.id}
-          className="space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+          className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
           data-testid={`market-deals-campaign-${campaign.slug}`}
         >
           <div>
-            <h3 className="font-bold text-[var(--codiq-text)]">{campaign.title}</h3>
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            <h3 className="font-bold text-codiq-text">{campaign.title}</h3>
+            <p className="text-xs text-codiq-text-muted">
               {when(campaign.startsAt)} — {when(campaign.endsAt)} · أقلّ خصم {campaign.minPercent}%
             </p>
           </div>
           {campaign.slots.length === 0 ? (
-            <p className="text-sm text-[var(--codiq-text-muted)]">لا ساعات عروض بعد.</p>
+            <p className="text-sm text-codiq-text-muted">لا ساعات عروض بعد.</p>
           ) : null}
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {campaign.slots.map((slot) => (
               <li key={slot.id} className="space-y-2 py-3">
-                <p className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--codiq-text)]">
-                  <Zap className="h-4 w-4 text-[var(--codiq-danger)]" />{" "}
+                <p className="inline-flex items-center gap-1 text-sm font-semibold text-codiq-text">
+                  <Zap className="h-4 w-4 text-codiq-danger" />{" "}
                   {slot.title ?? "عرض الساعة"} — {when(slot.startsAt)}
                   {slot.open ? "" : " (بدأت)"}
                 </p>
                 {slot.deals.map((deal) => (
                   <div
                     key={deal.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-sm"
                     data-testid={`market-deal-${deal.id}`}
                   >
                     <span>
@@ -183,7 +183,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                       )
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[var(--codiq-accent)]">
+                      <span className="text-xs font-bold text-codiq-accent">
                         {STATUS[deal.status] ?? deal.status}
                         {deal.decisionNote ? ` — ${deal.decisionNote}` : ""}
                       </span>
@@ -208,7 +208,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                           },
                         })
                       }
-                      className="h-10 min-w-[220px] rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm"
+                      className="h-10 min-w-[220px] rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm"
                       data-testid={`market-deal-product-${slot.id}`}
                     >
                       <option value="">اختر منتجاً</option>
@@ -234,7 +234,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                             },
                           })
                         }
-                        className="h-10 w-20 rounded-xl border border-[var(--codiq-border)] px-2"
+                        className="h-10 w-20 rounded-xl border border-codiq-border px-2"
                         data-testid={`market-deal-percent-${slot.id}`}
                       />
                       %

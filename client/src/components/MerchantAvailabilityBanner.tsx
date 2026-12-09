@@ -49,7 +49,7 @@ function BillingBanner({ billing }: { billing: NonNullable<BillingNotice> }) {
     <div
       role="status"
       data-testid="billing-notice"
-      className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${held ? "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "border-[var(--codiq-border)] bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"}`}
+      className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${held ? "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger" : "border-codiq-border bg-codiq-warning-soft text-codiq-warning"}`}
     >
       <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
@@ -131,13 +131,13 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
           key={incident.id}
           role="status"
           data-testid={`incident-notice-${incident.id}`}
-          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${incident.blocks || incident.severity === "critical" ? "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "border-[var(--codiq-border)] bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"}`}
+          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${incident.blocks || incident.severity === "critical" ? "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger" : "border-codiq-border bg-codiq-warning-soft text-codiq-warning"}`}
         >
           <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p className="font-bold">
               {incident.title}{" "}
-              <span className="mr-1 rounded-full bg-[var(--codiq-surface)] px-2 py-0.5 text-[11px] font-bold">
+              <span className="mr-1 rounded-full bg-codiq-surface px-2 py-0.5 text-[11px] font-bold">
                 {SEVERITY_LABEL[incident.severity]} ·{" "}
                 {STATUS_LABEL[incident.status] ?? incident.status}
               </span>
@@ -157,7 +157,7 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
           key={row.id}
           role="status"
           data-testid={`maintenance-notice-${row.id}`}
-          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${row.phase === "active" ? "border-[var(--codiq-border)] bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]" : "border-[var(--codiq-border)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]"}`}
+          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${row.phase === "active" ? "border-codiq-border bg-codiq-warning-soft text-codiq-warning" : "border-codiq-border bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
         >
           {row.phase === "active" ? (
             <Wrench className="mt-0.5 h-4 w-4 shrink-0" />

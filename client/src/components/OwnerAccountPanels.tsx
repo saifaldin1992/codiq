@@ -54,12 +54,12 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 const ltr = (value: string) => `\u2068${value}\u2069`;
 
 const CARD =
-  "max-w-[680px] rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9";
-const LABEL = "text-sm font-semibold text-[var(--codiq-text-secondary)]";
-const NOTE = "text-xs leading-6 text-[var(--codiq-text-muted)]";
+  "max-w-[680px] rounded-[26px] border border-codiq-border bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9";
+const LABEL = "text-sm font-semibold text-codiq-text-secondary";
+const NOTE = "text-xs leading-6 text-codiq-text-muted";
 const EYEBROW =
-  "mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]";
-const SUNKEN = "rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3";
+  "mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent";
+const SUNKEN = "rounded-2xl bg-codiq-surface-sunken px-4 py-3";
 
 const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const digits = new Intl.NumberFormat("ar-IQ");
@@ -68,7 +68,7 @@ function Failure({ message, testId }: { message: string; testId: string }) {
   return (
     <p
       data-testid={testId}
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {message}
     </p>
@@ -79,7 +79,7 @@ function Done({ message, testId }: { message: string; testId: string }) {
   return (
     <p
       data-testid={testId}
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
     >
       <ShieldCheck className="h-4 w-4 shrink-0" /> {message}
     </p>
@@ -258,10 +258,10 @@ export function OwnerTotpCard() {
         <p className={EYEBROW}>
           <KeyRound className="h-4 w-4" /> رموز الاستعادة
         </p>
-        <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">
+        <h2 className="mb-1 text-xl font-bold text-codiq-text">
           احفظ هذه الرموز الآن — لن تظهر مرة أخرى
         </h2>
-        <p className="mb-5 text-sm leading-7 text-[var(--codiq-text-muted)]">
+        <p className="mb-5 text-sm leading-7 text-codiq-text-muted">
           فُعّلت المصادقة الثنائية. كل رمز من هذه العشرة يدخلك <strong>مرة واحدة</strong> إذا فقدت
           هاتفك، ثم يُستهلك. أنت مالك المنصة ولا أحد فوقك يعيد لك الوصول — هذه الرموز هي طريقك
           الوحيد للعودة.
@@ -269,12 +269,12 @@ export function OwnerTotpCard() {
         <ol
           data-testid="owner-totp-code-list"
           dir="ltr"
-          className="grid gap-2 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-2"
+          className="grid gap-2 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2"
         >
           {codes.map((value) => (
             <li
               key={value}
-              className="select-all rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-center font-mono text-sm font-bold tracking-wider text-[var(--codiq-text)]"
+              className="select-all rounded-lg bg-codiq-surface px-3 py-2 text-center font-mono text-sm font-bold tracking-wider text-codiq-text"
             >
               {value}
             </li>
@@ -333,8 +333,8 @@ export function OwnerTotpCard() {
         {enabled ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}{" "}
         المصادقة الثنائية
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">طبقة ثانية على حسابك</h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">طبقة ثانية على حسابك</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         هذا الحساب يفتح المنصة كلها ولا أحد فوقه. عند التفعيل يطلب الدخول{" "}
         <strong>رمزاً متغيّراً</strong> من تطبيق مصادقة على هاتفك بعد كلمة المرور، فلا تكفي سرقة
         كلمة المرور وحدها.
@@ -350,7 +350,7 @@ export function OwnerTotpCard() {
         <div className={`mb-6 ${SUNKEN}`}>
           <p className={NOTE}>الحالة</p>
           <p
-            className="mt-0.5 text-sm font-bold text-[var(--codiq-text)]"
+            className="mt-0.5 text-sm font-bold text-codiq-text"
             data-testid="owner-totp-state"
           >
             {enabled
@@ -412,7 +412,7 @@ export function OwnerTotpCard() {
                 data-testid="owner-totp-qr"
                 width={232}
                 height={232}
-                className="rounded-2xl border border-[var(--codiq-border)]"
+                className="rounded-2xl border border-codiq-border"
               />
               <figcaption className={NOTE}>
                 افتح تطبيق المصادقة واختر «مسح رمز QR» ووجّه الكاميرا إلى هذه الصورة — يملأ كل شيء
@@ -422,21 +422,21 @@ export function OwnerTotpCard() {
           ) : null}
           <div className="space-y-3">
             <div className={SUNKEN}>
-              <p className="mb-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <p className="mb-1 text-xs font-bold text-codiq-text-secondary">
                 المفتاح السري
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <code
                   data-testid="owner-totp-secret"
                   dir="ltr"
-                  className="select-all break-all rounded-lg bg-[var(--codiq-surface)] px-2 py-1 font-mono text-sm font-bold tracking-wider text-[var(--codiq-text)]"
+                  className="select-all break-all rounded-lg bg-codiq-surface px-2 py-1 font-mono text-sm font-bold tracking-wider text-codiq-text"
                 >
                   {material.secret}
                 </code>
                 <button
                   type="button"
                   data-testid="owner-totp-copy-secret"
-                  className="rounded-lg border border-[var(--codiq-border)] px-2 py-1 text-xs font-bold text-[var(--codiq-text-secondary)] transition hover:bg-[var(--codiq-surface)]"
+                  className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
                   onClick={() => copy(material.secret, "نُسخ المفتاح — الصقه في تطبيق المصادقة.")}
                 >
                   نسخ
@@ -444,20 +444,20 @@ export function OwnerTotpCard() {
               </div>
             </div>
             <div className={SUNKEN}>
-              <p className="mb-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <p className="mb-1 text-xs font-bold text-codiq-text-secondary">
                 رابط otpauth (للتطبيقات التي تقبل لصق الرابط)
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <code
                   dir="ltr"
-                  className="select-all break-all rounded-lg bg-[var(--codiq-surface)] px-2 py-1 font-mono text-[11px] text-[var(--codiq-text-secondary)]"
+                  className="select-all break-all rounded-lg bg-codiq-surface px-2 py-1 font-mono text-[11px] text-codiq-text-secondary"
                 >
                   {material.uri}
                 </code>
                 <button
                   type="button"
                   data-testid="owner-totp-copy-uri"
-                  className="rounded-lg border border-[var(--codiq-border)] px-2 py-1 text-xs font-bold text-[var(--codiq-text-secondary)] transition hover:bg-[var(--codiq-surface)]"
+                  className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
                   onClick={() => copy(material.uri, "نُسخ الرابط — الصقه في تطبيق المصادقة.")}
                 >
                   نسخ
@@ -510,7 +510,7 @@ export function OwnerTotpCard() {
             setDone(null);
             setNotice(null);
           }}
-          className="text-sm font-bold text-[var(--codiq-text-secondary)] underline underline-offset-4 transition hover:text-[var(--codiq-danger)]"
+          className="text-sm font-bold text-codiq-text-secondary underline underline-offset-4 transition hover:text-codiq-danger"
         >
           تعطيل المصادقة الثنائية
         </button>
@@ -612,19 +612,19 @@ export function OwnerEmailCard() {
 
   return (
     <div className={CARD}>
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <AtSign className="h-4 w-4" /> بريد الدخول
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">تغيير بريدك الإلكتروني</h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير بريدك الإلكتروني</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         هذا هو البريد الذي تدخل به إلى لوحة المالك. تغييره <strong>لا يغيّر كلمة مرورك</strong> ولا
         يُخرجك من جلستك — لكنه يطلب كلمة مرورك الحالية، لأن من يملك تغيير بريدك يملك حسابك.
       </p>
 
-      <div className="mb-6 rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3">
+      <div className="mb-6 rounded-2xl bg-codiq-surface-sunken px-4 py-3">
         <p className={NOTE}>بريدك الحالي</p>
         <p
-          className="mt-0.5 text-sm font-bold text-[var(--codiq-text)]"
+          className="mt-0.5 text-sm font-bold text-codiq-text"
           dir="ltr"
           data-testid="owner-current-email"
         >
@@ -736,11 +736,11 @@ export function PlatformContactCard() {
 
   return (
     <div className={CARD}>
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <Phone className="h-4 w-4" /> معلومات التواصل
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">ما تعرضه المنصة للعالم</h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">ما تعرضه المنصة للعالم</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         هذه هي القنوات المنشورة في تذييل الصفحة التعريفية. ما تحفظه هنا يظهر للزوار مباشرة —{" "}
         <strong>ليست بريد دخولك ولا كلمة مرورك</strong>، وتغييرها لا يمس حسابك.
       </p>
@@ -788,7 +788,7 @@ export function PlatformContactCard() {
           <div className="space-y-1.5">
             <label htmlFor="contact-whatsapp" className={LABEL}>
               رقم واتساب{" "}
-              <span className="font-normal text-[var(--codiq-text-muted)]">(اختياري)</span>
+              <span className="font-normal text-codiq-text-muted">(اختياري)</span>
             </label>
             <Input
               id="contact-whatsapp"

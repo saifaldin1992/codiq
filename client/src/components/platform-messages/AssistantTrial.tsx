@@ -23,7 +23,7 @@ type Usage = {
   estimatedUsd: number | null;
   ratings: { trial: Side; rest: Side };
 };
-const box = "rounded-xl border border-[var(--codiq-border)] p-3";
+const box = "rounded-xl border border-codiq-border p-3";
 const num = (value: number) => value.toLocaleString("en-US");
 const pct = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}٪`);
 const score = (value: number | null) => (value === null ? "—" : `${value} / 5`);
@@ -67,7 +67,7 @@ export function AssistantTrial() {
       .then(setUsage)
       .catch((failure: Error) => setError(failure.message));
   }, []);
-  if (error) return <p className="text-sm text-[var(--codiq-danger)]">{error}</p>;
+  if (error) return <p className="text-sm text-codiq-danger">{error}</p>;
   if (!usage) return <p className="text-sm">…</p>;
   return (
     <div className="space-y-3" data-testid="assistant-trial">

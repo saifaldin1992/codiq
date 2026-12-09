@@ -32,9 +32,9 @@ export function InviteExisting(props: { email: string; onSend: () => void; onCan
   return (
     <div
       data-testid="merchant-team-invite-confirm"
-      className="space-y-3 rounded-2xl bg-[var(--codiq-accent-soft)] p-4 text-sm leading-7 sm:col-span-2"
+      className="space-y-3 rounded-2xl bg-codiq-accent-soft p-4 text-sm leading-7 sm:col-span-2"
     >
-      <p className="text-[var(--codiq-text)]">{inviteText(props.email)}</p>
+      <p className="text-codiq-text">{inviteText(props.email)}</p>
       <div className="flex gap-2">
         <Button type="button" data-testid="merchant-team-invite" onClick={props.onSend}>
           أرسل الدعوة
@@ -55,7 +55,7 @@ export function InvitationLine({ member }: { member: Member }) {
   return (
     <p
       data-testid="merchant-team-invitation"
-      className="text-xs font-semibold text-[var(--codiq-warning)]"
+      className="text-xs font-semibold text-codiq-warning"
     >
       {text}
     </p>

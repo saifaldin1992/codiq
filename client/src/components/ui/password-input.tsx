@@ -64,8 +64,8 @@ export function PasswordInput({
           // are what a dark theme can move, and a password field that keeps a
           // light-mode grey in the dark is an invisible control on the one input
           // nobody can retype blind.
-          "absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-md text-[var(--codiq-text-muted)]",
-          "transition-colors hover:text-[var(--codiq-text-secondary)]",
+          "absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-md text-codiq-text-muted",
+          "transition-colors hover:text-codiq-text-secondary",
           "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           "disabled:pointer-events-none disabled:opacity-50"
         )}

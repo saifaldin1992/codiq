@@ -44,7 +44,7 @@ function SavedReplyList({ saved }: { saved: ReturnType<typeof useSavedReplies> }
       {saved.replies.map((reply) => (
         <li
           key={reply.id}
-          className="flex items-start justify-between gap-2 rounded-xl border border-[var(--codiq-border)] p-2"
+          className="flex items-start justify-between gap-2 rounded-xl border border-codiq-border p-2"
         >
           <span className="text-xs">
             <b>{reply.title}</b> — {reply.body}
@@ -54,7 +54,7 @@ function SavedReplyList({ saved }: { saved: ReturnType<typeof useSavedReplies> }
             aria-label={`احذف «${reply.title}»`}
             onClick={() => saved.remove(reply.id)}
           >
-            <Trash2 className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+            <Trash2 className="h-4 w-4 text-codiq-text-muted" />
           </button>
         </li>
       ))}
@@ -66,7 +66,7 @@ export function SavedRepliesManager({ saved }: { saved: ReturnType<typeof useSav
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const input =
-    "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-2 text-sm";
+    "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
   return (
     <details className="space-y-2" data-testid="saved-replies">
       <summary className="cursor-pointer text-sm font-black">

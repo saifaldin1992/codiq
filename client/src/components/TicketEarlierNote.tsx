@@ -3,7 +3,7 @@ export function TicketEarlierNote({ shown }: { shown?: boolean }) {
   if (!shown) return null;
   return (
     <p
-      className="text-center text-[11px] text-[var(--codiq-text-muted)]"
+      className="text-center text-[11px] text-codiq-text-muted"
       data-testid="ticket-earlier-comments"
     >
       تظهر آخر ٢٠٠ رسالة فقط.

@@ -36,7 +36,7 @@ const AUTHOR: Record<string, string> = {
   platform: "إدارة السوق",
 };
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 export function SupportTicketsWorkspace({
   kind,
@@ -101,7 +101,7 @@ export function SupportTicketsWorkspace({
             type="button"
             aria-pressed={filter === entry.value}
             onClick={() => setFilter(entry.value)}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${filter === entry.value ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${filter === entry.value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {entry.label}
           </button>
@@ -118,17 +118,17 @@ export function SupportTicketsWorkspace({
         ) : null}
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       <section className={card}>
         {!tickets ? (
-          <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />
+          <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />
         ) : tickets.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">لا تذاكر هنا.</p>
+          <p className="text-sm text-codiq-text-muted">لا تذاكر هنا.</p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {tickets.map((ticket) => (
               <li key={ticket.id}>
                 <button
@@ -138,11 +138,11 @@ export function SupportTicketsWorkspace({
                   data-testid={`support-ticket-row-${ticket.id}`}
                 >
                   <span className="space-y-0.5">
-                    <span className="block text-sm font-bold text-[var(--codiq-text)]">
+                    <span className="block text-sm font-bold text-codiq-text">
                       #{ticket.number} — {ticket.typeLabel}
                       {ticket.subject ? `: ${ticket.subject}` : ""}
                     </span>
-                    <span className="block text-xs text-[var(--codiq-text-muted)]">
+                    <span className="block text-xs text-codiq-text-muted">
                       طلب {ticket.order.orderNumber}
                       {kind === "platform" ? ` — ${ticket.store.name}` : ""} —{" "}
                       {new Date(ticket.updatedAt).toLocaleString("ar-IQ")}
@@ -150,11 +150,11 @@ export function SupportTicketsWorkspace({
                   </span>
                   <span className="flex items-center gap-2">
                     {ticket.escalated ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-warning-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-warning)]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[11px] font-bold text-codiq-warning">
                         <ShieldAlert className="h-3 w-3" /> مصعَّدة
                       </span>
                     ) : null}
-                    <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-accent)]">
+                    <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent">
                       {ticket.statusLabel}
                     </span>
                   </span>
@@ -254,7 +254,7 @@ function TicketDetail({
   }
   if (!view)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         {failure ?? (
           <>
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
@@ -268,29 +268,29 @@ function TicketDetail({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1 text-sm font-bold text-[var(--codiq-accent)]"
+        className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" /> كلّ التذاكر
       </button>
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-[var(--codiq-text)]">
+          <h3 className="text-base font-bold text-codiq-text">
             تذكرة #{ticket.number} — {ticket.typeLabel}
           </h3>
           <span
-            className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-xs font-bold text-[var(--codiq-accent)]"
+            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-xs font-bold text-codiq-accent"
             data-testid="support-ticket-status"
           >
             {ticket.statusLabel}
           </span>
         </div>
         {ticket.subject ? (
-          <p className="text-sm font-semibold text-[var(--codiq-text)]">{ticket.subject}</p>
+          <p className="text-sm font-semibold text-codiq-text">{ticket.subject}</p>
         ) : null}
-        <p className="whitespace-pre-line text-sm text-[var(--codiq-text-secondary)]">
+        <p className="whitespace-pre-line text-sm text-codiq-text-secondary">
           {ticket.description}
         </p>
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-xs text-codiq-text-muted">
           طلب {order.orderNumber} — {order.customerName}
           {order.recipientPhone ? (
             <>
@@ -312,7 +312,7 @@ function TicketDetail({
                 <img
                   src={paths.image(attachment.id)}
                   alt={`مرفق من ${AUTHOR[attachment.authorKind] ?? ""}`}
-                  className="h-20 w-20 rounded-xl border border-[var(--codiq-border)] object-cover"
+                  className="h-20 w-20 rounded-xl border border-codiq-border object-cover"
                 />
               </a>
             ))}
@@ -320,10 +320,10 @@ function TicketDetail({
         ) : null}
       </section>
       <section className={card}>
-        <h3 className="font-bold text-[var(--codiq-text)]">المحادثة</h3>
+        <h3 className="font-bold text-codiq-text">المحادثة</h3>
         <TicketEarlierNote shown={ticket.earlierComments} />
         {ticket.comments.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             لا ردود بعد. الزبون ينتظر ردّك الأوّل.
           </p>
         ) : (
@@ -331,13 +331,13 @@ function TicketDetail({
             {ticket.comments.map((comment) => (
               <li
                 key={comment.id}
-                className={`rounded-2xl p-3 text-sm ${comment.side === "shopper" ? "bg-[var(--codiq-surface-sunken)]" : "bg-[var(--codiq-accent-soft)]"}`}
+                className={`rounded-2xl p-3 text-sm ${comment.side === "shopper" ? "bg-codiq-surface-sunken" : "bg-codiq-accent-soft"}`}
               >
-                <p className="text-xs font-bold text-[var(--codiq-text-secondary)]">
+                <p className="text-xs font-bold text-codiq-text-secondary">
                   {AUTHOR[comment.authorKind] ?? comment.authorKind} —{" "}
                   {new Date(comment.createdAt).toLocaleString("ar-IQ")}
                 </p>
-                <p className="whitespace-pre-line text-[var(--codiq-text)]">{comment.body}</p>
+                <p className="whitespace-pre-line text-codiq-text">{comment.body}</p>
               </li>
             ))}
           </ul>
@@ -350,7 +350,7 @@ function TicketDetail({
               rows={3}
               maxLength={3000}
               placeholder="اكتب ردّك للزبون"
-              className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
               data-testid="support-ticket-reply"
             />
             <div className="flex flex-wrap gap-2">
@@ -391,7 +391,7 @@ function TicketDetail({
                 </Button>
               ) : null}
               {paths.attach ? (
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--codiq-border)] px-3 py-2 text-sm font-semibold">
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-codiq-border px-3 py-2 text-sm font-semibold">
                   <ImagePlus className="h-4 w-4" /> صورة
                   <input
                     type="file"
@@ -428,11 +428,11 @@ function TicketDetail({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-[var(--codiq-text-muted)]">التذكرة مغلقة.</p>
+          <p className="text-sm text-codiq-text-muted">التذكرة مغلقة.</p>
         )}
         {failure ? (
           <p
-            className="text-sm font-semibold text-[var(--codiq-danger)]"
+            className="text-sm font-semibold text-codiq-danger"
             data-testid="support-ticket-error"
           >
             {failure}

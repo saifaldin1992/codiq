@@ -69,34 +69,34 @@ export function EmailComplaintsSection() {
 
   return (
     <section
-      className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
+      className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
       data-testid="email-complaints"
     >
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <MailWarning className="h-4 w-4" /> الشكاوى على البريد
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">
         من ضغط «هذا بريد مزعج»، وعلى أيّ متجر
       </h2>
-      <p className="mb-4 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <p className="mb-4 text-sm leading-7 text-codiq-text-muted">
         يصلنا من Resend فور وقوعه، ويُوقف عنوان الشاكي عن ذلك المتجر تلقائياً. ليصل شيء هنا: في لوحة
         Resend ← Webhooks ← أضف
         <code
-          className="mx-1 break-all rounded bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[12px]"
+          className="mx-1 break-all rounded bg-codiq-neutral-soft px-1.5 py-0.5 text-[12px]"
           dir="ltr"
         >
           {window.location.origin}/api/webhooks/resend
         </code>
         بحدث{" "}
         <code
-          className="mx-1 rounded bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[12px]"
+          className="mx-1 rounded bg-codiq-neutral-soft px-1.5 py-0.5 text-[12px]"
           dir="ltr"
         >
           email.complained
         </code>
         ، وضع سرّه في أسرار الخادم على Cloudflare باسم{" "}
         <code
-          className="mx-1 rounded bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[12px]"
+          className="mx-1 rounded bg-codiq-neutral-soft px-1.5 py-0.5 text-[12px]"
           dir="ltr"
         >
           CODIQ_RESEND_WEBHOOK_SECRET
@@ -104,28 +104,28 @@ export function EmailComplaintsSection() {
         .
       </p>
       {failure ? (
-        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
         </p>
       ) : null}
       {rows === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : null}
       {rows?.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           لا شكاوى — أو لم يُربط الـwebhook بعد.
         </p>
       ) : null}
       <ul className="space-y-3" data-testid="email-complaints-list">
         {rows?.map((row) => (
-          <li key={row.id} className="rounded-2xl border border-[var(--codiq-border)] px-4 py-3">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+          <li key={row.id} className="rounded-2xl border border-codiq-border px-4 py-3">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
               <span dir="ltr">{row.email}</span>
-              <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+              <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-semibold text-codiq-text-secondary">
                 {row.store.name}
               </span>
             </p>
-            <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+            <p className="mt-1 text-xs text-codiq-text-muted">
               {row.note ? `«${row.note}» · ` : ""}
               {dateTime.format(new Date(row.reportedAt))}
             </p>

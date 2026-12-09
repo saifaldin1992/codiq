@@ -95,7 +95,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div
-        className="max-w-[640px] rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-6 text-[#35577F]"
+        className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-[#35577F]"
         dir="rtl"
       >
         اختر متجراً من «متاجري» قبل قراءة العملاء.
@@ -144,14 +144,14 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[860px] space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UsersRound className="h-4 w-4" /> عملاء المتجر الحالي — شرائح وبحث داخل صفحة واحدة
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
@@ -162,7 +162,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             key={chip.value || "all"}
             type="button"
             onClick={() => setSegment(chip.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-[var(--codiq-accent)] text-white shadow-sm" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-accent-soft)] hover:text-[var(--codiq-accent-hover)]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-codiq-accent text-white shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
           >
             {chip.label}
           </button>
@@ -176,35 +176,35 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         className="flex max-w-md items-center gap-2"
       >
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
+          <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
           <input
             aria-label="البحث في العملاء"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="بحث بالاسم أو الهاتف أو البريد…"
-            className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] py-2.5 pr-9 pl-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10"
+            className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
           />
         </div>
         <Button
           type="submit"
           size="sm"
-          className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+          className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
         >
           بحث
         </Button>
       </form>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {customers === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {customers !== null && customers.length === 0 ? (
-        <p className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)] shadow-sm">
+        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
           لا يوجد عملاء ضمن هذه الشريحة.
         </p>
       ) : null}
@@ -212,34 +212,34 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         {customers?.map((customer) => (
           <div
             key={customer.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
                 <UserRound className="h-4.5 w-4.5" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+                <p className="truncate text-sm font-bold text-codiq-text">
                   {customer.fullName}
                   {customer.isActive ? null : (
                     <span
                       data-testid="customer-blocked"
-                      className="mr-2 rounded-full bg-[var(--codiq-danger-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-danger)]"
+                      className="mr-2 rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-codiq-danger"
                     >
                       محظور
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                <p className="mt-0.5 truncate text-xs text-codiq-text-muted" dir="ltr">
                   {[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-semibold">
-              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[var(--codiq-text-muted)]">
+              <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                 الطلبات: {customer.ordersCount}
               </span>
-              <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[var(--codiq-text-muted)]">
+              <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                 سجّل: {dateFormat.format(new Date(customer.createdAt))}
               </span>
               {customer.isActive ? (
@@ -250,7 +250,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
                       onChange={(event) => setReason(event.target.value.slice(0, 200))}
                       placeholder="السبب (اختياري)"
                       aria-label="سبب الحظر"
-                      className="h-8 w-40 rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 text-[11px] text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                      className="h-8 w-40 rounded-lg border border-codiq-border bg-codiq-surface px-2 text-[11px] text-codiq-text outline-none focus:border-codiq-accent"
                     />
                     <Button
                       type="button"
@@ -258,7 +258,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
                       disabled={busy}
                       data-testid="customer-block-confirm"
                       onClick={() => void setAccess(customer, false)}
-                      className="h-8 rounded-lg bg-[var(--codiq-danger)] px-2.5 text-[11px] font-bold text-white hover:bg-[var(--codiq-danger)]"
+                      className="h-8 rounded-lg bg-codiq-danger px-2.5 text-[11px] font-bold text-white hover:bg-codiq-danger"
                     >
                       تأكيد الحظر
                     </Button>
@@ -283,7 +283,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
                     disabled={busy}
                     data-testid="customer-block"
                     onClick={() => setBlocking(customer.id)}
-                    className="h-8 rounded-lg px-2.5 text-[11px] font-bold text-[var(--codiq-danger)]"
+                    className="h-8 rounded-lg px-2.5 text-[11px] font-bold text-codiq-danger"
                   >
                     <Ban className="ml-1 h-3.5 w-3.5" />
                     حظر
@@ -297,7 +297,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
                   disabled={busy}
                   data-testid="customer-unblock"
                   onClick={() => void setAccess(customer, true)}
-                  className="h-8 rounded-lg px-2.5 text-[11px] font-bold text-[var(--codiq-success)]"
+                  className="h-8 rounded-lg px-2.5 text-[11px] font-bold text-codiq-success"
                 >
                   <UserRoundCheck className="ml-1 h-3.5 w-3.5" />
                   رفع الحظر
@@ -314,7 +314,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(nextCursor)}
-            className="rounded-xl border-[var(--codiq-border-strong)]"
+            className="rounded-xl border-codiq-border-strong"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

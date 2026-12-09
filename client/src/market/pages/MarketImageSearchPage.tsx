@@ -48,7 +48,7 @@ export function PhotoPickerButton({
         type="button"
         onClick={() => input.current?.click()}
         aria-label="البحث بالصورة"
-        className={className ?? "shrink-0 text-[var(--codiq-accent)]"}
+        className={className ?? "shrink-0 text-codiq-accent"}
         data-testid={testId}
       >
         <Camera className="h-5 w-5" />
@@ -105,32 +105,32 @@ export function MarketImageSearchPage() {
   return (
     <div className="space-y-4" data-testid="market-image-search">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">البحث بالصورة</h1>
+        <h1 className="text-xl font-black text-codiq-text">البحث بالصورة</h1>
         {photo ? (
           <PhotoPickerButton
             onPick={setPhoto}
             testId="market-image-search-again"
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)] shadow-sm"
+            className="inline-flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-accent shadow-sm"
           />
         ) : null}
       </div>
       {!photo ? (
-        <div className="space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-6 text-center shadow-sm">
-          <Camera className="mx-auto h-10 w-10 text-[var(--codiq-accent)]" />
-          <p className="text-sm font-bold text-[var(--codiq-text)]">
+        <div className="space-y-3 rounded-[24px] bg-codiq-surface p-6 text-center shadow-sm">
+          <Camera className="mx-auto h-10 w-10 text-codiq-accent" />
+          <p className="text-sm font-bold text-codiq-text">
             صوّر شيئاً أو اختر صورة، ونريك منتجات تشبهه.
           </p>
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             نقارن الألوان والنقشة والشكل. لا نحتفظ بصورتك.
           </p>
           <PhotoPickerButton
             onPick={setPhoto}
             testId="market-image-search-pick"
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--codiq-accent)] px-4 py-2 text-sm font-bold text-[var(--codiq-surface)]"
+            className="inline-flex items-center gap-2 rounded-full bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-surface"
           />
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-[22px] bg-[var(--codiq-surface)] p-3 shadow-sm">
+        <div className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm">
           {preview ? (
             <img
               src={preview}
@@ -139,7 +139,7 @@ export function MarketImageSearchPage() {
               data-testid="market-image-search-preview"
             />
           ) : null}
-          <p className="text-xs text-[var(--codiq-text-secondary)]">
+          <p className="text-xs text-codiq-text-secondary">
             {results ? (
               `${results.length.toLocaleString("ar-IQ")} منتج يشبه صورتك`
             ) : failure ? (
@@ -175,7 +175,7 @@ export function MarketImageSearchPage() {
             <div key={product.id} className="relative" data-testid="market-image-search-result">
               <ProductCard product={product} />
               <span
-                className="absolute left-2 top-2 rounded-full bg-[var(--codiq-surface)] px-2 py-0.5 text-[10px] font-black text-[var(--codiq-accent)] shadow"
+                className="absolute left-2 top-2 rounded-full bg-codiq-surface px-2 py-0.5 text-[10px] font-black text-codiq-accent shadow"
                 data-testid="market-image-search-similarity"
               >
                 تشابه {product.similarity.toLocaleString("ar-IQ")}٪

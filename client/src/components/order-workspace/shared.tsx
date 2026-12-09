@@ -166,17 +166,17 @@ export type Mode = ListMode | DetailMode;
 export const ACTION_NEEDED_STATUSES: readonly OrderStatus[] = ["new", "processing"];
 
 export const statuses: Record<OrderStatus, { label: string; className: string }> = {
-  new: { label: "جديدة", className: "bg-[var(--codiq-accent-soft)] text-[#1B64C4]" },
-  processing: { label: "قيد المعالجة", className: "bg-[var(--codiq-warning-soft)] text-[#A76B13]" },
-  preparation: { label: "قيد التجهيز", className: "bg-[var(--codiq-accent-soft)] text-[#6955B7]" },
-  out_for_delivery: { label: "قيد التوصيل", className: "bg-[#EAF8F9] text-[#237C85]" },
+  new: { label: "جديدة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
+  processing: { label: "قيد المعالجة", className: "bg-codiq-warning-soft text-[#A76B13]" },
+  preparation: { label: "قيد التجهيز", className: "bg-codiq-accent-soft text-[#6955B7]" },
+  out_for_delivery: { label: "قيد التوصيل", className: "bg-codiq-success-soft text-[#237C85]" },
   completed: {
     label: "مكتملة",
-    className: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    className: "bg-codiq-success-soft text-codiq-success",
   },
-  cancelled: { label: "ملغاة", className: "bg-[var(--codiq-danger-soft)] text-[#B44B40]" },
-  rejected: { label: "مرفوضة", className: "bg-[var(--codiq-danger-soft)] text-[#B52D46]" },
-  returned: { label: "مرتجعة", className: "bg-[var(--codiq-danger-soft)] text-[#825541]" },
+  cancelled: { label: "ملغاة", className: "bg-codiq-danger-soft text-[#B44B40]" },
+  rejected: { label: "مرفوضة", className: "bg-codiq-danger-soft text-codiq-danger" },
+  returned: { label: "مرتجعة", className: "bg-codiq-danger-soft text-[#825541]" },
 };
 
 // Mirrors the `transitions` table in phase1-backend/src/services/order-lifecycle.service.ts.
@@ -212,17 +212,17 @@ export const prescriptionBadges: Record<PrescriptionStatus, { label: string; cla
   {
     pending_upload: {
       label: "بانتظار رفع الوصفة",
-      className: "bg-[var(--codiq-warning-soft)] text-[#A76B13]",
+      className: "bg-codiq-warning-soft text-[#A76B13]",
     },
     pending_review: {
       label: "وصفة قيد المراجعة",
-      className: "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]",
+      className: "bg-codiq-accent-soft text-codiq-accent-hover",
     },
     approved: {
       label: "وصفة معتمدة",
-      className: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+      className: "bg-codiq-success-soft text-codiq-success",
     },
-    rejected: { label: "وصفة مرفوضة", className: "bg-[var(--codiq-danger-soft)] text-[#B52D46]" },
+    rejected: { label: "وصفة مرفوضة", className: "bg-codiq-danger-soft text-codiq-danger" },
   };
 
 export class ApiError extends Error {
@@ -301,17 +301,17 @@ export function Notice({
 }) {
   const tone =
     kind === "error"
-      ? "border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger-hover)]"
+      ? "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger-hover"
       : kind === "success"
-        ? "border-[#CCE8D8] bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"
-        : "border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] text-[#35577F]";
+        ? "border-[#CCE8D8] bg-codiq-success-soft text-codiq-success"
+        : "border-codiq-border-strong bg-codiq-canvas text-[#35577F]";
   return <div className={`rounded-2xl border px-4 py-3 text-sm leading-6 ${tone}`}>{children}</div>;
 }
 
 export function LoadingCard({ text = "جارٍ تحميل الطلبات…" }: { text?: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)] shadow-sm">
-      <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
+    <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary shadow-sm">
+      <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
       {text}
     </div>
   );
@@ -332,7 +332,7 @@ export function errorMessage(error: unknown) {
 export function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-bold text-[#60708A]">{label}</span>
+      <span className="mb-1.5 block text-[11px] font-bold text-codiq-text-secondary">{label}</span>
       {children}
     </label>
   );

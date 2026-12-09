@@ -26,9 +26,9 @@ export function StoreShelf({
     <section className="space-y-2" data-testid={testId}>
       <div className="flex items-end justify-between gap-2">
         <div>
-          <h2 className="text-base font-black text-[var(--codiq-text)]">{title}</h2>
+          <h2 className="text-base font-black text-codiq-text">{title}</h2>
           {subtitle ? (
-            <p className="text-[11px] text-[var(--codiq-text-muted)]">{subtitle}</p>
+            <p className="text-[11px] text-codiq-text-muted">{subtitle}</p>
           ) : null}
         </div>
         {action}
@@ -40,7 +40,7 @@ export function StoreShelf({
           ))}
         </div>
       ) : (
-        <p className="py-6 text-center text-xs text-[var(--codiq-text-muted)]">
+        <p className="py-6 text-center text-xs text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       )}

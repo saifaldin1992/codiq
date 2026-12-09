@@ -35,9 +35,9 @@ type Report = {
 };
 
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const money = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
 const EMPTY = {
   code: "",
@@ -131,17 +131,17 @@ export function PlatformMarketCouponsPanel() {
           ].map(([label, value]) => (
             <div
               key={label}
-              className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4"
+              className="rounded-[20px] border border-codiq-border bg-codiq-surface p-4"
             >
-              <p className="text-xs text-[var(--codiq-text-muted)]">{label}</p>
-              <p className="text-lg font-black text-[var(--codiq-text)]">{value}</p>
+              <p className="text-xs text-codiq-text-muted">{label}</p>
+              <p className="text-lg font-black text-codiq-text">{value}</p>
             </div>
           ))}
         </section>
       ) : null}
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-coupons-admin-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -149,15 +149,15 @@ export function PlatformMarketCouponsPanel() {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-coupons-admin-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
         </p>
       ) : null}
       <section className={card}>
-        <h3 className="font-bold text-[var(--codiq-text)]">كوبون جديد</h3>
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <h3 className="font-bold text-codiq-text">كوبون جديد</h3>
+        <p className="text-xs text-codiq-text-muted">
           كوبون السوق على حساب المنصّة: يدفع المتسوّق أقلّ، ويُدفع للمتجر كامل المبلغ.
         </p>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -186,7 +186,7 @@ export function PlatformMarketCouponsPanel() {
             <option value="percent">نسبة %</option>
             <option value="fixed">مبلغ ثابت</option>
           </select>
-          <label className="text-xs text-[var(--codiq-text-secondary)]">
+          <label className="text-xs text-codiq-text-secondary">
             {draft.kind === "percent" ? "النسبة %" : "المبلغ (د.ع)"}
             <input
               type="number"
@@ -197,7 +197,7 @@ export function PlatformMarketCouponsPanel() {
               data-testid="coupon-new-value"
             />
           </label>
-          <label className="text-xs text-[var(--codiq-text-secondary)]">
+          <label className="text-xs text-codiq-text-secondary">
             أقصى خصم (اختياريّ)
             <input
               type="number"
@@ -207,7 +207,7 @@ export function PlatformMarketCouponsPanel() {
               className={input}
             />
           </label>
-          <label className="text-xs text-[var(--codiq-text-secondary)]">
+          <label className="text-xs text-codiq-text-secondary">
             أقلّ طلب
             <input
               type="number"
@@ -217,7 +217,7 @@ export function PlatformMarketCouponsPanel() {
               className={input}
             />
           </label>
-          <label className="text-xs text-[var(--codiq-text-secondary)]">
+          <label className="text-xs text-codiq-text-secondary">
             صالح لمدّة (يوم)
             <input
               type="number"
@@ -228,7 +228,7 @@ export function PlatformMarketCouponsPanel() {
               className={input}
             />
           </label>
-          <label className="text-xs text-[var(--codiq-text-secondary)]">
+          <label className="text-xs text-codiq-text-secondary">
             الكمّيّة (اختياريّ)
             <input
               type="number"
@@ -238,7 +238,7 @@ export function PlatformMarketCouponsPanel() {
               className={input}
             />
           </label>
-          <label className="text-xs text-[var(--codiq-text-secondary)]">
+          <label className="text-xs text-codiq-text-secondary">
             سعره بالنقاط (٠ = مجّانيّ)
             <input
               type="number"
@@ -269,9 +269,9 @@ export function PlatformMarketCouponsPanel() {
         {!coupons ? (
           <LoaderCircle className="h-5 w-5 animate-spin" />
         ) : coupons.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">لا كوبونات بعد.</p>
+          <p className="text-sm text-codiq-text-muted">لا كوبونات بعد.</p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {coupons.map((coupon) => (
               <li
                 key={coupon.id}
@@ -283,7 +283,7 @@ export function PlatformMarketCouponsPanel() {
                     {coupon.code}
                   </span>{" "}
                   — {coupon.title}
-                  <span className="block text-xs text-[var(--codiq-text-muted)]">
+                  <span className="block text-xs text-codiq-text-muted">
                     {coupon.kind === "percent"
                       ? `${coupon.percentOff}%`
                       : money(coupon.amountOffIqd ?? 0)}

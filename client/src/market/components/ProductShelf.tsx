@@ -20,7 +20,7 @@ export function ProductShelf({
   return (
     <section className="space-y-2" data-testid={testId}>
       <div className="flex items-end justify-between gap-2">
-        <h2 className="text-base font-black text-[var(--codiq-text)]">{title}</h2>
+        <h2 className="text-base font-black text-codiq-text">{title}</h2>
         {action}
       </div>
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">

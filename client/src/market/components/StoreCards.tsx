@@ -14,11 +14,11 @@ function StoreLogo({ store, size }: { store: MarketStoreCard; size: "sm" | "md" 
       src={store.logoUrl}
       alt=""
       loading="lazy"
-      className={`${box} shrink-0 rounded-2xl border-2 border-[var(--codiq-surface)] bg-[var(--codiq-surface)] object-cover shadow-sm`}
+      className={`${box} shrink-0 rounded-2xl border-2 border-codiq-surface bg-codiq-surface object-cover shadow-sm`}
     />
   ) : (
     <span
-      className={`${box} flex shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--codiq-surface)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)] shadow-sm`}
+      className={`${box} flex shrink-0 items-center justify-center rounded-2xl border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent shadow-sm`}
     >
       <Store className="h-6 w-6" />
     </span>
@@ -33,10 +33,10 @@ export function StoreShelfCard({ store }: { store: MarketStoreCard }) {
   return (
     <Link
       href={`/s/${encodeURIComponent(store.slug)}`}
-      className="block w-[168px] shrink-0 overflow-hidden rounded-[22px] bg-[var(--codiq-surface)] shadow-sm"
+      className="block w-[168px] shrink-0 overflow-hidden rounded-[22px] bg-codiq-surface shadow-sm"
       data-testid={`market-store-card-${store.slug}`}
     >
-      <div className="relative h-[72px] bg-[var(--codiq-accent-soft)]">
+      <div className="relative h-[72px] bg-codiq-accent-soft">
         {store.coverUrl ? (
           <img src={store.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : null}
@@ -45,21 +45,21 @@ export function StoreShelfCard({ store }: { store: MarketStoreCard }) {
         </div>
       </div>
       <div className="space-y-1 px-3 pb-3 pt-7">
-        <p className="flex items-center gap-1 truncate text-sm font-bold text-[var(--codiq-text)]">
+        <p className="flex items-center gap-1 truncate text-sm font-bold text-codiq-text">
           <span className="truncate">{store.name}</span>
           {store.marks.includes("verified") ? (
             <BadgeCheck
-              className="h-4 w-4 shrink-0 text-[var(--codiq-accent)]"
+              className="h-4 w-4 shrink-0 text-codiq-accent"
               aria-label="موثّق"
             />
           ) : null}
         </p>
-        <p className="truncate text-[11px] text-[var(--codiq-text-muted)]">
+        <p className="truncate text-[11px] text-codiq-text-muted">
           {store.businessType ?? placeOf(store)}
         </p>
         <RatingInline rating={store.rating} count={store.ratingCount} />
         {store.distanceKm !== null ? (
-          <p className="text-[11px] font-semibold text-[var(--codiq-accent)]">
+          <p className="text-[11px] font-semibold text-codiq-accent">
             {store.distanceKm.toLocaleString("ar-IQ")} كم
           </p>
         ) : null}
@@ -72,21 +72,21 @@ export function StoreListRow({ store }: { store: MarketStoreCard }) {
   return (
     <Link
       href={`/s/${encodeURIComponent(store.slug)}`}
-      className="flex items-center gap-3 rounded-[22px] bg-[var(--codiq-surface)] p-3 shadow-sm"
+      className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm"
       data-testid={`market-store-row-${store.slug}`}
     >
       <StoreLogo store={store} size="md" />
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="flex items-center gap-1 text-sm font-bold text-[var(--codiq-text)]">
+        <p className="flex items-center gap-1 text-sm font-bold text-codiq-text">
           <span className="truncate">{store.name}</span>
           {store.marks.includes("verified") ? (
             <BadgeCheck
-              className="h-4 w-4 shrink-0 text-[var(--codiq-accent)]"
+              className="h-4 w-4 shrink-0 text-codiq-accent"
               aria-label="موثّق"
             />
           ) : null}
         </p>
-        <p className="flex items-center gap-2 truncate text-[11px] text-[var(--codiq-text-muted)]">
+        <p className="flex items-center gap-2 truncate text-[11px] text-codiq-text-muted">
           {store.businessType ? <span>{store.businessType}</span> : null}
           {placeOf(store) ? (
             <span className="inline-flex items-center gap-0.5">
@@ -98,13 +98,13 @@ export function StoreListRow({ store }: { store: MarketStoreCard }) {
         <div className="flex flex-wrap items-center gap-2">
           <RatingInline rating={store.rating} count={store.ratingCount} />
           {store.medianResponseMinutes !== null ? (
-            <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--codiq-text-muted)]">
+            <span className="inline-flex items-center gap-0.5 text-[11px] text-codiq-text-muted">
               <Clock3 className="h-3 w-3" /> يردّ خلال{" "}
               {store.medianResponseMinutes.toLocaleString("ar-IQ")} د
             </span>
           ) : null}
           {store.distanceKm !== null ? (
-            <span className="text-[11px] font-semibold text-[var(--codiq-accent)]">
+            <span className="text-[11px] font-semibold text-codiq-accent">
               {store.distanceKm.toLocaleString("ar-IQ")} كم
             </span>
           ) : null}

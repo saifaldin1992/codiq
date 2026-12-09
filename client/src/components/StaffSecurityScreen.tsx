@@ -13,7 +13,7 @@ export function StaffSecurityScreen({
       {mustChangePassword ? (
         <p
           data-testid="staff-must-change-password"
-          className="max-w-[760px] rounded-2xl bg-[var(--codiq-danger-soft)] px-5 py-4 text-sm font-semibold leading-7 text-[var(--codiq-danger)]"
+          className="max-w-[760px] rounded-2xl bg-codiq-danger-soft px-5 py-4 text-sm font-semibold leading-7 text-codiq-danger"
         >
           كلمة المرور الحالية اختارها التاجر عند إضافتك. غيّرها هنا لتفتح بقية اللوحة — بعدها لا
           يعرفها غيرك.

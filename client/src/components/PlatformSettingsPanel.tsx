@@ -45,17 +45,17 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
   }
 
   return (
-    <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <UserCheck className="h-4 w-4" /> سياسة التسجيل الذاتي للتجار
       </p>
       {failure ? (
-        <p className="mb-3 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="mb-3 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {mode === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -65,7 +65,7 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
             type="button"
             disabled={busy}
             onClick={() => void switchMode("auto")}
-            className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-[var(--codiq-accent)] text-white" : "bg-[var(--codiq-canvas)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-codiq-accent text-white" : "bg-codiq-canvas text-codiq-text-secondary"}`}
           >
             تفعيل تلقائي
           </button>
@@ -73,11 +73,11 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
             type="button"
             disabled={busy}
             onClick={() => void switchMode("manual")}
-            className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-[var(--codiq-accent)] text-white" : "bg-[var(--codiq-canvas)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-codiq-accent text-white" : "bg-codiq-canvas text-codiq-text-secondary"}`}
           >
             بموافقتي أولاً
           </button>
-          <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
+          <p className="text-xs leading-6 text-codiq-text-muted">
             {mode === "auto"
               ? "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية."
               : "التسجيلات الجديدة تنتظر موافقتك؛ لا دخول ولا متجر فعال قبلها."}
@@ -87,7 +87,7 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
       <button
         type="button"
         onClick={() => navigate("/platform/dashboard/merchants/registration-requests")}
-        className="mt-4 text-xs font-bold text-[var(--codiq-accent)] underline-offset-4 hover:underline"
+        className="mt-4 text-xs font-bold text-codiq-accent underline-offset-4 hover:underline"
       >
         فتح طابور طلبات التسجيل ←
       </button>
@@ -107,19 +107,19 @@ function ScheduledSection({
   detail: string;
 }) {
   return (
-    <div className="rounded-[26px] border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] p-6">
+    <div className="rounded-[26px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-6">
       <div className="flex items-start gap-3.5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
           <Icon className="h-4.5 w-4.5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-bold text-[var(--codiq-text)]">{title}</p>
-            <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-muted)]">
+            <p className="text-sm font-bold text-codiq-text">{title}</p>
+            <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-muted">
               قريباً — المرحلة {phase}
             </span>
           </div>
-          <p className="mt-1.5 text-xs leading-6 text-[var(--codiq-text-muted)]">{detail}</p>
+          <p className="mt-1.5 text-xs leading-6 text-codiq-text-muted">{detail}</p>
         </div>
       </div>
     </div>

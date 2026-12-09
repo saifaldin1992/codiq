@@ -31,7 +31,7 @@ const request: Call = async (url, init = {}) => {
 
 function ErrorLine({ text }: { text: string | null }) {
   return text ? (
-    <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+    <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
     </p>
   ) : null;
@@ -54,7 +54,7 @@ function ProductPicker({ base, onPick }: { base: string; onPick: (item: Item) =>
   return (
     <div className="space-y-2">
       <label className="relative block">
-        <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
+        <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
         <Input
           aria-label="ابحث عن منتجٍ لإضافته"
           placeholder="ابحث عن منتجٍ لإضافته"
@@ -68,9 +68,9 @@ function ProductPicker({ base, onPick }: { base: string; onPick: (item: Item) =>
           key={item.id}
           type="button"
           onClick={() => onPick(item)}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-sm hover:bg-[var(--codiq-surface-sunken)]"
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-sm hover:bg-codiq-surface-sunken"
         >
-          <Plus className="h-4 w-4 text-[var(--codiq-accent)]" /> {item.name}
+          <Plus className="h-4 w-4 text-codiq-accent" /> {item.name}
         </button>
       ))}
     </div>
@@ -80,7 +80,7 @@ function ProductPicker({ base, onPick }: { base: string; onPick: (item: Item) =>
 function ItemRow(props: { item: Item; index: number; count: number; move: (to: number) => void }) {
   const { item, index, count, move } = props;
   return (
-    <li className="flex items-center gap-2 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-sm">
+    <li className="flex items-center gap-2 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-sm">
       <span className="min-w-0 flex-1 truncate">
         {item.name}
         {item.isActive ? "" : " · مخفيّ، لا يظهر للزبون"}
@@ -131,7 +131,7 @@ function CollectionHeader(props: {
       </Button>
       <Button
         variant="ghost"
-        className="text-[var(--codiq-danger)]"
+        className="text-codiq-danger"
         onClick={() => window.confirm(`حذف «${collection.title}»؟ تبقى منتجاتها.`) && remove()}
       >
         حذف
@@ -163,7 +163,7 @@ function CollectionCard(props: { collection: Collection; base: string; onChanged
   return (
     <li
       data-testid="store-collection"
-      className="space-y-3 rounded-[22px] bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="space-y-3 rounded-[22px] bg-codiq-surface p-5 shadow-sm"
     >
       <CollectionHeader
         collection={collection}
@@ -245,11 +245,11 @@ export function StoreCollectionsPanel({ storeSlug = "" }: { storeSlug?: string }
   };
   return (
     <div className="max-w-[860px] space-y-5" dir="rtl">
-      <p className="text-sm leading-7 text-[var(--codiq-text-secondary)]">{INTRO}</p>
+      <p className="text-sm leading-7 text-codiq-text-secondary">{INTRO}</p>
       <NewCollection base={base} onChanged={changed} />
       <ErrorLine text={error} />
       {collections && !collections.length ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">{EMPTY}</p>
+        <p className="text-sm text-codiq-text-muted">{EMPTY}</p>
       ) : null}
       <ul className="space-y-4">
         {collections?.map((collection) => (

@@ -163,39 +163,39 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
   }
 
   return (
-    <section className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+    <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-warning-soft text-codiq-warning">
           <RotateCcw className="h-5 w-5" />
         </span>
         <div>
-          <h2 className="font-bold text-[var(--codiq-text)]">فحص المرتجعات</h2>
-          <p className="mt-0.5 text-xs leading-6 text-[var(--codiq-text-muted)]">
+          <h2 className="font-bold text-codiq-text">فحص المرتجعات</h2>
+          <p className="mt-0.5 text-xs leading-6 text-codiq-text-muted">
             بضاعة مرتجعة بانتظار قرارك — افحصها، ثم أرجِع السليم للرف أو اشطب التالف؛ لا ترجع للبيع
             قبل ذلك.
           </p>
         </div>
       </div>
-      <p className="mt-3 rounded-2xl bg-[var(--codiq-canvas)] px-4 py-2.5 text-[11px] leading-6 text-[var(--codiq-text-muted)]">
+      <p className="mt-3 rounded-2xl bg-codiq-canvas px-4 py-2.5 text-[11px] leading-6 text-codiq-text-muted">
         تشمل القائمة مرتجعات المتجر الإلكتروني؛ مرتجعات الكاشير تُعدَّل يدوياً من شاشة المخزون.
       </p>
       {failure ? (
         <p
           data-testid="inventory-returns-error"
-          className="mt-3 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="mt-3 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           {failure}
         </p>
       ) : null}
       {rows === null && !failure ? (
-        <p className="mt-4 text-sm text-[var(--codiq-text-muted)]">
+        <p className="mt-4 text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {rows !== null && rows.length === 0 ? (
         <p
           data-testid="inventory-returns-empty"
-          className="mt-4 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm text-[var(--codiq-success)]"
+          className="mt-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm text-codiq-success"
         >
           لا مرتجعات بانتظار الفحص.
         </p>
@@ -208,15 +208,15 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
             return (
               <li
                 key={row.id}
-                className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+                className="rounded-2xl border border-codiq-border bg-codiq-surface-sunken p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-bold text-[var(--codiq-text)]">
+                    <p className="font-bold text-codiq-text">
                       {row.productName ?? "صنف محذوف"}
                       {row.variantName ? ` — ${row.variantName}` : ""}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+                    <p className="mt-1 text-xs text-codiq-text-muted">
                       {piecesPhrase(row.quantity)} · الطلب {row.orderNumber}
                       {row.sku ? (
                         <>
@@ -233,14 +233,14 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${row.stockDeducted ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${row.stockDeducted ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-success-soft text-codiq-success"}`}
                   >
                     {row.stockDeducted ? "خرجت من المخزون عند الاكتمال" : "لم تُخصم من المخزون"}
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <label className="block">
-                    <span className="mb-1 block text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                    <span className="mb-1 block text-[11px] font-bold text-codiq-text-secondary">
                       التالف منها
                     </span>
                     <input
@@ -253,14 +253,14 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         setDamaged((current) => ({ ...current, [row.id]: event.target.value }));
                         setArmed(null);
                       }}
-                      className="w-24 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                      className="w-24 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                     />
                   </label>
                   {writeOffQty > 0 ? (
                     <label className="block min-w-[200px] flex-1">
-                      <span className="mb-1 block text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                      <span className="mb-1 block text-[11px] font-bold text-codiq-text-secondary">
                         سبب الإتلاف{" "}
-                        <span className="font-medium text-[var(--codiq-text-muted)]">
+                        <span className="font-medium text-codiq-text-muted">
                           (اختياري)
                         </span>
                       </span>
@@ -274,7 +274,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                           setReason((current) => ({ ...current, [row.id]: event.target.value }));
                           setArmed(null);
                         }}
-                        className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                       />
                     </label>
                   ) : null}
@@ -288,7 +288,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         : undefined
                     }
                     onClick={() => void resolve(row)}
-                    className={`rounded-xl ${armed === row.id ? "bg-[var(--codiq-danger)] hover:bg-[var(--codiq-danger)]" : writeOffQty > 0 ? "bg-[var(--codiq-warning)] hover:bg-[var(--codiq-warning)]" : "bg-[var(--codiq-success)] hover:bg-[var(--codiq-success)]"}`}
+                    className={`rounded-xl ${armed === row.id ? "bg-codiq-danger hover:bg-codiq-danger" : writeOffQty > 0 ? "bg-codiq-warning hover:bg-codiq-warning" : "bg-codiq-success hover:bg-codiq-success"}`}
                   >
                     {busy === row.id ? (
                       <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -298,7 +298,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                     {armed === row.id ? "متأكد؟ اضغط ثانية" : resolveLabel(row)}
                   </Button>
                   {trashedBlocked ? (
-                    <p className="text-[11px] leading-5 text-[var(--codiq-danger)]">
+                    <p className="text-[11px] leading-5 text-codiq-danger">
                       الصنف في سلة المحذوفات — استرجعه أولاً ثم أرجِع مخزونه.
                     </p>
                   ) : null}

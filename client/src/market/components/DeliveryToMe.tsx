@@ -40,7 +40,7 @@ export function DeliveryToMe({ storeSlug }: { storeSlug: string }) {
   if (!quote) return null;
   return (
     <p
-      className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold ${quote.available ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"}`}
+      className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold ${quote.available ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
       data-testid="market-delivery-to-me"
     >
       <Truck className="h-4 w-4 shrink-0" />

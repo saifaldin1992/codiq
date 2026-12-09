@@ -52,9 +52,9 @@ type QueueWin = {
 type Coupon = { id: string; code: string; title: string };
 
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const KIND: Record<string, string> = {
   nothing: "حظّ أوفر",
   points: "نقاط",
@@ -144,7 +144,7 @@ export function PlatformMarketWheelPanel() {
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-wheel">
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-wheel-admin-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -152,7 +152,7 @@ export function PlatformMarketWheelPanel() {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-wheel-admin-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
@@ -160,7 +160,7 @@ export function PlatformMarketWheelPanel() {
       ) : null}
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-[var(--codiq-text-secondary)]">
+          <p className="text-sm text-codiq-text-secondary">
             {wheel ? "تُدار هنا أحدث عجلة. عجلة جديدة تبدأ موسماً جديداً بجوائزه." : "لا عجلة بعد."}
           </p>
           <Button
@@ -185,7 +185,7 @@ export function PlatformMarketWheelPanel() {
         <>
           <section className={card}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-bold text-[var(--codiq-text)]">{wheel.title}</h3>
+              <h3 className="font-bold text-codiq-text">{wheel.title}</h3>
               <Button
                 variant={wheel.isOpen ? "outline" : "default"}
                 onClick={() =>
@@ -205,7 +205,7 @@ export function PlatformMarketWheelPanel() {
             </div>
             {report ? (
               <p
-                className="text-sm font-semibold text-[var(--codiq-text)]"
+                className="text-sm font-semibold text-codiq-text"
                 data-testid="wheel-report"
               >
                 {report.spins.toLocaleString("ar-IQ")} لفّة ·{" "}
@@ -216,7 +216,7 @@ export function PlatformMarketWheelPanel() {
                 {(report.wins.shipping ?? 0).toLocaleString("ar-IQ")} بالطريق)
               </p>
             ) : null}
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            <p className="text-xs text-codiq-text-muted">
               لفّات يوميّة {wheel.dailyFreeSpins} · لفّة إضافيّة لكلّ{" "}
               {wheel.iqdPerExtraSpin.toLocaleString("ar-IQ")} د.ع (حتّى{" "}
               {wheel.maxExtraSpinsPerOrder} للطلب) · أقصى فوز {wheel.maxWinsPerShopper} · مهلة
@@ -224,12 +224,12 @@ export function PlatformMarketWheelPanel() {
             </p>
           </section>
           <section className={card} data-testid="wheel-prizes">
-            <h3 className="font-bold text-[var(--codiq-text)]">
+            <h3 className="font-bold text-codiq-text">
               الجوائز (الأوزان والمخزون لا تصل المتسوّق)
             </h3>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-right text-xs text-[var(--codiq-text-muted)]">
+                <tr className="text-right text-xs text-codiq-text-muted">
                   <th>الجائزة</th>
                   <th>النوع</th>
                   <th>الوزن</th>
@@ -245,7 +245,7 @@ export function PlatformMarketWheelPanel() {
                       .filter((entry) => entry.isActive)
                       .reduce((sum, entry) => sum + entry.weight, 0) || 1;
                   return (
-                    <tr key={row.id} className="border-t border-[var(--codiq-border)]">
+                    <tr key={row.id} className="border-t border-codiq-border">
                       <td className="py-2">{row.label}</td>
                       <td>{KIND[row.kind]}</td>
                       <td>
@@ -265,7 +265,7 @@ export function PlatformMarketWheelPanel() {
                                 "حُفظ الوزن."
                               );
                           }}
-                          className="w-20 rounded-lg border border-[var(--codiq-border)] px-2 py-1"
+                          className="w-20 rounded-lg border border-codiq-border px-2 py-1"
                         />
                       </td>
                       <td>
@@ -402,11 +402,11 @@ export function PlatformMarketWheelPanel() {
             </div>
           </section>
           <section className={card} data-testid="wheel-queue">
-            <h3 className="font-bold text-[var(--codiq-text)]">جوائز للإرسال</h3>
+            <h3 className="font-bold text-codiq-text">جوائز للإرسال</h3>
             {queue.length === 0 ? (
-              <p className="text-sm text-[var(--codiq-text-muted)]">لا جوائز بانتظار الإرسال.</p>
+              <p className="text-sm text-codiq-text-muted">لا جوائز بانتظار الإرسال.</p>
             ) : (
-              <ul className="divide-y divide-[var(--codiq-border)]">
+              <ul className="divide-y divide-codiq-border">
                 {queue.map((win) => (
                   <li
                     key={win.id}
@@ -459,7 +459,7 @@ export function PlatformMarketWheelPanel() {
             )}
           </section>
           <section className={card}>
-            <h3 className="font-bold text-[var(--codiq-text)]">سجلّ متسوّق (للدعم)</h3>
+            <h3 className="font-bold text-codiq-text">سجلّ متسوّق (للدعم)</h3>
             <div className="flex gap-2">
               <input
                 value={phone}
@@ -482,7 +482,7 @@ export function PlatformMarketWheelPanel() {
               </Button>
             </div>
             {support ? (
-              <ul className="text-xs text-[var(--codiq-text-secondary)]">
+              <ul className="text-xs text-codiq-text-secondary">
                 {support.spins.map((row) => (
                   <li key={row.id}>
                     {new Date(row.at).toLocaleString("ar-IQ")} — {row.prizeLabel}

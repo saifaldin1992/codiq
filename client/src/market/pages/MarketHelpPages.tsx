@@ -35,14 +35,14 @@ import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
 
 const tabClass = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`;
-const card = "space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm";
+  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
+const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
 const input =
-  "w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)]";
+  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 const primary =
-  "flex w-full items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-bold text-[var(--codiq-surface)] disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
 const loading = (
-  <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+  <p className="text-center text-sm text-codiq-text-muted">
     <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
   </p>
 );
@@ -50,7 +50,7 @@ const loading = (
 function Failure({ text }: { text: string | null }) {
   return text ? (
     <p
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
       data-testid="market-help-error"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
@@ -77,7 +77,7 @@ export function MarketFavouritesPage() {
   const list = tab === "products" ? productsList : storesList;
   return (
     <div className="space-y-4" data-testid="market-favourites">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">المفضّلة</h1>
+      <h1 className="text-xl font-black text-codiq-text">المفضّلة</h1>
       <div className="flex gap-2">
         <button
           type="button"
@@ -108,7 +108,7 @@ export function MarketFavouritesPage() {
             action={
               <Link
                 href="/"
-                className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+                className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
               >
                 تسوّق الآن
               </Link>
@@ -122,7 +122,7 @@ export function MarketFavouritesPage() {
             action={
               <Link
                 href="/stores"
-                className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+                className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
               >
                 تصفّح المتاجر
               </Link>
@@ -217,12 +217,12 @@ export function MarketNotificationsPage() {
   return (
     <div className="space-y-4" data-testid="market-notifications">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-[var(--codiq-text)]">الإشعارات</h1>
+        <h1 className="text-xl font-black text-codiq-text">الإشعارات</h1>
         {unread ? (
           <button
             type="button"
             onClick={() => void readAll()}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]"
+            className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
             data-testid="market-notifications-read-all"
           >
             <CheckCheck className="h-4 w-4" /> تحديد الكلّ كمقروء
@@ -243,11 +243,11 @@ export function MarketNotificationsPage() {
             <button
               type="button"
               onClick={() => void open(item)}
-              className={`flex w-full items-start gap-3 rounded-[20px] p-3 text-right shadow-sm ${item.read ? "bg-[var(--codiq-surface)]" : "bg-[var(--codiq-accent-soft)]"}`}
+              className={`flex w-full items-start gap-3 rounded-[20px] p-3 text-right shadow-sm ${item.read ? "bg-codiq-surface" : "bg-codiq-accent-soft"}`}
               data-testid={`market-notification-${item.key}`}
               data-read={item.read ? "1" : "0"}
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--codiq-surface)] text-[var(--codiq-accent)]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-codiq-surface text-codiq-accent">
                 {item.kind === "return" ? (
                   <RotateCcw className="h-4 w-4" />
                 ) : (
@@ -256,18 +256,18 @@ export function MarketNotificationsPage() {
               </span>
               <span className="min-w-0 flex-1 space-y-0.5">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-black text-[var(--codiq-text)]">{item.title}</span>
+                  <span className="text-sm font-black text-codiq-text">{item.title}</span>
                   {!item.read ? (
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full bg-[var(--codiq-danger)]"
+                      className="h-2 w-2 shrink-0 rounded-full bg-codiq-danger"
                       aria-label="غير مقروء"
                     />
                   ) : null}
                 </span>
-                <span className="block text-xs leading-5 text-[var(--codiq-text-secondary)]">
+                <span className="block text-xs leading-5 text-codiq-text-secondary">
                   {item.body}
                 </span>
-                <span className="block text-[10px] text-[var(--codiq-text-muted)]">
+                <span className="block text-[10px] text-codiq-text-muted">
                   {new Date(item.at).toLocaleString("ar-IQ")}
                 </span>
               </span>
@@ -306,12 +306,12 @@ type HelpCenter = {
 function Answer({ article }: { article: HelpArticle }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border-b border-[var(--codiq-border)] last:border-0">
+    <div className="border-b border-codiq-border last:border-0">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-2 py-3 text-right text-sm font-bold text-[var(--codiq-text)]"
+        className="flex w-full items-center justify-between gap-2 py-3 text-right text-sm font-bold text-codiq-text"
         data-testid={`market-help-q-${article.id}`}
       >
         {article.question}
@@ -319,7 +319,7 @@ function Answer({ article }: { article: HelpArticle }) {
       </button>
       {open ? (
         <p
-          className="whitespace-pre-line pb-3 text-xs leading-6 text-[var(--codiq-text-secondary)]"
+          className="whitespace-pre-line pb-3 text-xs leading-6 text-codiq-text-secondary"
           data-testid={`market-help-a-${article.id}`}
         >
           {article.answer}
@@ -349,7 +349,7 @@ export function MarketHelpPage() {
   const contacts = help?.contacts;
   return (
     <div className="space-y-4" data-testid="market-help">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">كيف نساعدك؟</h1>
+      <h1 className="text-xl font-black text-codiq-text">كيف نساعدك؟</h1>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -357,8 +357,8 @@ export function MarketHelpPage() {
         }}
         role="search"
       >
-        <label className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface)] px-3 py-2.5 shadow-sm">
-          <Search className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+        <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+          <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={query}
             onChange={(event) => {
@@ -378,11 +378,11 @@ export function MarketHelpPage() {
         loading
       ) : help.query ? (
         <section className={card} data-testid="market-help-results">
-          <p className="text-sm font-black text-[var(--codiq-text)]">نتائج «{help.query}»</p>
+          <p className="text-sm font-black text-codiq-text">نتائج «{help.query}»</p>
           {help.results.length ? (
             help.results.map((article) => <Answer key={article.id} article={article} />)
           ) : (
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            <p className="text-xs text-codiq-text-muted">
               لم نجد إجابة. جرّب كلمات أخرى أو تواصل معنا.
             </p>
           )}
@@ -391,7 +391,7 @@ export function MarketHelpPage() {
         <>
           {help.quick.length ? (
             <section className={card} data-testid="market-help-quick">
-              <p className="text-sm font-black text-[var(--codiq-text)]">حلول سريعة</p>
+              <p className="text-sm font-black text-codiq-text">حلول سريعة</p>
               {help.quick.map((article) => (
                 <Answer key={article.id} article={article} />
               ))}
@@ -403,7 +403,7 @@ export function MarketHelpPage() {
               className={card}
               data-testid={`market-help-section-${section.slug}`}
             >
-              <p className="text-sm font-black text-[var(--codiq-text)]">{section.title}</p>
+              <p className="text-sm font-black text-codiq-text">{section.title}</p>
               {section.articles.map((article) => (
                 <Answer key={article.id} article={article} />
               ))}
@@ -412,16 +412,16 @@ export function MarketHelpPage() {
         </>
       )}
       <section className={card} data-testid="market-help-contact">
-        <p className="text-sm font-black text-[var(--codiq-text)]">ما زلت تحتاج مساعدة؟</p>
+        <p className="text-sm font-black text-codiq-text">ما زلت تحتاج مساعدة؟</p>
         {contacts?.hours ? (
-          <p className="text-xs text-[var(--codiq-text-secondary)]">
+          <p className="text-xs text-codiq-text-secondary">
             أوقات العمل: {contacts.hours}
           </p>
         ) : null}
         <div className="grid gap-2">
           <Link
             href="/help/contact"
-            className="flex items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="flex items-center justify-center gap-2 rounded-full bg-codiq-accent py-2.5 text-sm font-bold text-codiq-surface"
             data-testid="market-help-contact-form"
           >
             <Send className="h-4 w-4" /> راسلنا
@@ -431,7 +431,7 @@ export function MarketHelpPage() {
               href={`https://wa.me/${contacts.whatsapp.replace(/[^\d]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] py-2.5 text-sm font-bold text-[var(--codiq-text)]"
+              className="flex items-center justify-center gap-2 rounded-full border border-codiq-border py-2.5 text-sm font-bold text-codiq-text"
             >
               <MessageCircle className="h-4 w-4" /> واتساب
             </a>
@@ -440,7 +440,7 @@ export function MarketHelpPage() {
             <div className="flex gap-2">
               <a
                 href={`tel:${contacts.phone}`}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] py-2.5 text-sm font-bold text-[var(--codiq-text)]"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full border border-codiq-border py-2.5 text-sm font-bold text-codiq-text"
               >
                 <Phone className="h-4 w-4" /> <span dir="ltr">{displayPhone(contacts.phone)}</span>
               </a>
@@ -452,21 +452,21 @@ export function MarketHelpPage() {
                     ?.writeText(displayPhone(contacts.phone ?? ""))
                     .then(() => setCopied(true));
                 }}
-                className="rounded-full border border-[var(--codiq-border)] px-4 text-[var(--codiq-text)]"
+                className="rounded-full border border-codiq-border px-4 text-codiq-text"
               >
                 <Copy className="h-4 w-4" />
               </button>
             </div>
           ) : null}
           {copied ? (
-            <p className="text-center text-[11px] font-bold text-[var(--codiq-success)]">
+            <p className="text-center text-[11px] font-bold text-codiq-success">
               نُسخ الرقم
             </p>
           ) : null}
           {contacts?.email ? (
             <a
               href={`mailto:${contacts.email}`}
-              className="flex items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] py-2.5 text-sm font-bold text-[var(--codiq-text)]"
+              className="flex items-center justify-center gap-2 rounded-full border border-codiq-border py-2.5 text-sm font-bold text-codiq-text"
             >
               <Mail className="h-4 w-4" /> {contacts.email}
             </a>
@@ -507,7 +507,7 @@ export function MarketContactPage() {
         action={
           <Link
             href="/help"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             العودة للمساعدة
           </Link>
@@ -542,10 +542,10 @@ export function MarketContactPage() {
       className="space-y-4"
       data-testid="market-contact"
     >
-      <Link href="/help" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/help" className="text-xs font-bold text-codiq-accent">
         ← المساعدة
       </Link>
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">تواصل معنا</h1>
+      <h1 className="text-xl font-black text-codiq-text">تواصل معنا</h1>
       <section className={card}>
         <div className="flex flex-wrap gap-2">
           {kinds.map((entry) => (
@@ -561,7 +561,7 @@ export function MarketContactPage() {
             </button>
           ))}
         </div>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           الاسم
           <input
             value={name}
@@ -572,7 +572,7 @@ export function MarketContactPage() {
             data-testid="market-contact-name"
           />
         </label>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رقم الهاتف
           <input
             value={phone}
@@ -585,7 +585,7 @@ export function MarketContactPage() {
             data-testid="market-contact-phone"
           />
         </label>
-        <label className="block space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رسالتك
           <textarea
             value={body}
@@ -597,7 +597,7 @@ export function MarketContactPage() {
             data-testid="market-contact-body"
           />
         </label>
-        <p className="text-[11px] text-[var(--codiq-text-muted)]">
+        <p className="text-[11px] text-codiq-text-muted">
           {body.trim().length < 10
             ? "اكتب ١٠ أحرف على الأقلّ."
             : `${body.trim().length.toLocaleString("ar-IQ")} / ٢٠٠٠`}
@@ -646,7 +646,7 @@ export function MarketFeedbackPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             الرئيسيّة
           </Link>
@@ -671,9 +671,9 @@ export function MarketFeedbackPage() {
   }
   return (
     <div className="space-y-4" data-testid="market-feedback">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">قيّم التطبيق</h1>
+      <h1 className="text-xl font-black text-codiq-text">قيّم التطبيق</h1>
       <section className={`${card} text-center`}>
-        <p className="text-sm font-bold text-[var(--codiq-text)]">ما رأيك بتجربتك في السوق؟</p>
+        <p className="text-sm font-bold text-codiq-text">ما رأيك بتجربتك في السوق؟</p>
         <div className="flex justify-center">
           <Stars
             value={stars}
@@ -682,7 +682,7 @@ export function MarketFeedbackPage() {
             testId="market-feedback-stars"
           />
         </div>
-        {prompt ? <p className="text-sm font-black text-[var(--codiq-text)]">{prompt}</p> : null}
+        {prompt ? <p className="text-sm font-black text-codiq-text">{prompt}</p> : null}
         {stars ? (
           <div className="flex flex-wrap justify-center gap-1.5">
             {likes.map((like) => {

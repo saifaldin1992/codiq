@@ -34,16 +34,16 @@ const valueText = (setting: Pick<Setting, "type">, value: number | boolean) =>
   setting.type === "boolean" ? (value ? "مسموح" : "غير مسموح") : String(value);
 const sourceTone = (source: Setting["source"]) =>
   source === "platform"
-    ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"
+    ? "bg-codiq-danger-soft text-codiq-danger"
     : source === "plan"
-      ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]"
+      ? "bg-codiq-accent-soft text-codiq-accent-on-soft"
       : source === "merchant" || source === "store"
-        ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"
-        : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]";
+        ? "bg-codiq-success-soft text-codiq-success"
+        : "bg-codiq-neutral-soft text-codiq-text-secondary";
 
 export function MerchantConfigPanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug)
-    return <p className="text-sm text-[var(--codiq-text-muted)]">اختر متجرًا أولًا.</p>;
+    return <p className="text-sm text-codiq-text-muted">اختر متجرًا أولًا.</p>;
   return <MerchantConfigCard storeSlug={storeSlug} />;
 }
 
@@ -94,30 +94,30 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
 
   return (
     <section className="space-y-4" dir="rtl" data-testid="merchant-config">
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-        <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--codiq-text)]">
-          <SlidersHorizontal className="h-5 w-5 text-[var(--codiq-accent)]" />
+      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
+          <SlidersHorizontal className="h-5 w-5 text-codiq-accent" />
           التهيئة
         </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--codiq-text-muted)]">
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
           ما ينطبق على متجرك ومَن قرّره: المنصّة، ثمّ خطّتك، ثمّ حسابك، ثمّ المتجر نفسه. السقوف تضيق
           ولا تتّسع، والسماح يُغلق ولا يُفتح — فلا تكسر إعداداتك ما فوقها.
         </p>
         {notice ? (
           <p
             role="status"
-            className={`mt-4 rounded-xl px-3 py-2 text-sm font-semibold ${notice.failed ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+            className={`mt-4 rounded-xl px-3 py-2 text-sm font-semibold ${notice.failed ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
             data-testid="config-notice"
           >
             {notice.message}
           </p>
         ) : null}
       </div>
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-2 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-4">
+      <div className="rounded-[26px] bg-codiq-surface p-2 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-4">
         {!settings ? (
-          <p className="p-4 text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+          <p className="p-4 text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {settings.map((setting) => (
               <li
                 key={setting.code}
@@ -125,15 +125,15 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                 data-testid={`config-${setting.code}`}
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[var(--codiq-text)]" title={setting.code}>
+                  <p className="text-sm font-bold text-codiq-text" title={setting.code}>
                     {setting.label}
                   </p>
-                  <p className="mt-0.5 text-xs leading-5 text-[var(--codiq-text-muted)]">
+                  <p className="mt-0.5 text-xs leading-5 text-codiq-text-muted">
                     {setting.description}
                   </p>
                   <p className="mt-2 text-sm">
                     <span
-                      className="font-bold text-[var(--codiq-text)]"
+                      className="font-bold text-codiq-text"
                       data-testid={`config-value-${setting.code}`}
                     >
                       {valueText(setting, setting.value)}
@@ -144,12 +144,12 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                     >
                       {setting.sourceLabel}
                     </span>{" "}
-                    <span className="text-[11px] text-[var(--codiq-text-muted)]">
+                    <span className="text-[11px] text-codiq-text-muted">
                       {setting.ruleLabel}
                     </span>
                   </p>
                   {setting.chain.length ? (
-                    <p className="mt-1 text-[11px] text-[var(--codiq-text-muted)]">
+                    <p className="mt-1 text-[11px] text-codiq-text-muted">
                       السلسلة:{" "}
                       {setting.chain
                         .map((entry) => `${entry.label} ${valueText(setting, entry.value)}`)
@@ -159,7 +159,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                 </div>
                 {setting.canOverride ? (
                   <div className="flex flex-col gap-2">
-                    <span className="text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                    <span className="text-[11px] font-bold text-codiq-text-secondary">
                       رأيك لكلّ متاجرك
                       {setting.merchantValue !== null
                         ? ` — الآن: ${valueText(setting, setting.merchantValue)}`
@@ -171,7 +171,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         onChange={(event) =>
                           setDrafts({ ...drafts, [setting.code]: event.target.value })
                         }
-                        className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm"
                         data-testid={`config-input-${setting.code}`}
                       >
                         <option value="">— اختر —</option>
@@ -187,7 +187,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         onChange={(event) =>
                           setDrafts({ ...drafts, [setting.code]: event.target.value })
                         }
-                        className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm"
                         dir="ltr"
                         data-testid={`config-input-${setting.code}`}
                       />
@@ -198,7 +198,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         size="sm"
                         disabled={busy !== null || !(drafts[setting.code] ?? "")}
                         onClick={() => void save(setting, drafts[setting.code] ?? "")}
-                        className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                         data-testid={`config-save-${setting.code}`}
                       >
                         {busy === setting.code ? (
@@ -222,7 +222,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                     </div>
                   </div>
                 ) : (
-                  <p className="self-center text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+                  <p className="self-center text-[11px] leading-5 text-codiq-text-muted">
                     يقرّره ما فوقك — لا رأيَ للتاجر هنا.
                   </p>
                 )}

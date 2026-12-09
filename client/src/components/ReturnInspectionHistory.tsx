@@ -31,15 +31,15 @@ const ACTOR: Record<string, string> = { merchant: "التاجر", staff: "موظ
 const DISPOSITION: Record<InspectedReturn["disposition"], { label: string; className: string }> = {
   restocked: {
     label: "أُعيد كله للمخزون",
-    className: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    className: "bg-codiq-success-soft text-codiq-success",
   },
   written_off: {
     label: "شُطب كله",
-    className: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
+    className: "bg-codiq-danger-soft text-codiq-danger",
   },
   split: {
     label: "قُسّم",
-    className: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-text-secondary)]",
+    className: "bg-codiq-warning-soft text-codiq-text-secondary",
   },
 };
 
@@ -97,36 +97,36 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
 
   return (
     <section
-      className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6"
+      className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
       data-testid="return-inspection-history"
     >
-      <h2 className="flex items-center gap-2 font-black text-[var(--codiq-text)]">
-        <ClipboardCheck className="h-5 w-5 text-[var(--codiq-accent)]" />
+      <h2 className="flex items-center gap-2 font-black text-codiq-text">
+        <ClipboardCheck className="h-5 w-5 text-codiq-accent" />
         قرارات الفحص السابقة
       </h2>
-      <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
+      <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
         ما قرّرته أنت أو موظفوك في المرتجعات: كم أُعيد، وكم شُطب، ولماذا.
       </p>
 
       {failure ? (
-        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-[var(--codiq-danger)]">
+        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-codiq-danger">
           <CircleAlert className="h-4 w-4 shrink-0" />
           {failure}
         </p>
       ) : null}
       {rows === null && !failure ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-[var(--codiq-text-muted)]">
+        <p className="mt-4 flex items-center gap-2 text-sm text-codiq-text-muted">
           <LoaderCircle className="h-4 w-4 animate-spin" />
           جارٍ التحميل…
         </p>
       ) : null}
       {rows?.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--codiq-text-muted)]">لم يُفحص مرتجع بعد.</p>
+        <p className="mt-4 text-sm text-codiq-text-muted">لم يُفحص مرتجع بعد.</p>
       ) : null}
 
       {rows?.length ? (
         <ul
-          className="mt-4 divide-y divide-[var(--codiq-border)]"
+          className="mt-4 divide-y divide-codiq-border"
           data-testid="return-inspection-history-list"
         >
           {rows.map((row) => {
@@ -135,31 +135,31 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
               <li key={row.id} className="py-3" data-testid="return-inspection-decision">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[var(--codiq-text)]">
+                    <p className="text-sm font-bold text-codiq-text">
                       {row.productName}
                       {row.variantName ? (
-                        <span className="text-[var(--codiq-text-muted)]"> · {row.variantName}</span>
+                        <span className="text-codiq-text-muted"> · {row.variantName}</span>
                       ) : null}
                       <span
-                        className="mr-2 font-mono text-[11px] text-[var(--codiq-text-muted)]"
+                        className="mr-2 font-mono text-[11px] text-codiq-text-muted"
                         dir="ltr"
                       >
                         {row.sku}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs text-[var(--codiq-text-secondary)]">
+                    <p className="mt-0.5 text-xs text-codiq-text-secondary">
                       طلب <span dir="ltr">{row.orderNumber}</span> · {row.quantity} قطعة: أُعيد{" "}
                       {row.restockedQuantity}، شُطب {row.writtenOffQuantity}
                     </p>
                     {row.inspectionNote ? (
                       <p
-                        className="mt-1 text-xs leading-5 text-[var(--codiq-text)]"
+                        className="mt-1 text-xs leading-5 text-codiq-text"
                         data-testid="return-inspection-note"
                       >
                         «{row.inspectionNote}»
                       </p>
                     ) : null}
-                    <p className="mt-0.5 text-[11px] text-[var(--codiq-text-muted)]">
+                    <p className="mt-0.5 text-[11px] text-codiq-text-muted">
                       {ACTOR[row.inspectedByKind] ?? row.inspectedByKind} ·{" "}
                       {dateTime.format(new Date(row.inspectedAt))}
                     </p>

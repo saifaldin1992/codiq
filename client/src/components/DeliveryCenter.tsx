@@ -142,14 +142,14 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <section className="space-y-5" dir="rtl" data-testid="delivery-center">
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--codiq-text)]">
-              <Truck className="h-5 w-5 text-[var(--codiq-accent)]" />
+            <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
+              <Truck className="h-5 w-5 text-codiq-accent" />
               التسليم ونقد الاستلام
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--codiq-text-muted)]">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
               لكلّ ناقل: ما خرج، ما وصل، ما حصّله من الزبائن، وما استلمته أنت منه. الفرق هو ما
               تطالبه به.
             </p>
@@ -157,7 +157,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           <div className="flex flex-wrap gap-2">
             <a
               href={manifestHref}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm font-semibold text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-surface-sunken)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-semibold text-codiq-text-secondary hover:bg-codiq-surface-sunken"
               data-testid="manifest-download"
             >
               <FileDown className="h-4 w-4" />
@@ -178,35 +178,35 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-muted)]">
+            <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
               من
             </span>
             <input
               type="date"
               value={from}
               onChange={(event) => setFrom(event.target.value)}
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-muted)]">
+            <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
               إلى
             </span>
             <input
               type="date"
               value={to}
               onChange={(event) => setTo(event.target.value)}
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm"
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-muted)]">
+            <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
               الناقل
             </span>
             <select
               value={courier}
               onChange={(event) => setCourier(event.target.value)}
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm"
             >
               <option value="">كلّ الناقلين</option>
               {couriers.map((name) => (
@@ -218,13 +218,13 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           </label>
         </div>
         {failure ? (
-          <p className="mt-4 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--codiq-danger)]">
+          <p className="mt-4 rounded-xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger">
             {failure}
           </p>
         ) : null}
         {message ? (
           <p
-            className="mt-4 rounded-xl bg-[var(--codiq-success-soft)] px-3 py-2 text-sm font-semibold text-[var(--codiq-success)]"
+            className="mt-4 rounded-xl bg-codiq-success-soft px-3 py-2 text-sm font-semibold text-codiq-success"
             data-testid="delivery-notice"
           >
             {message}
@@ -241,23 +241,23 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
               ["حصّله الناقلون", iqd(report.totals.collectedIqd)],
               ["ما زال عندهم", iqd(report.totals.outstandingIqd)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-[20px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-                <p className="text-xs font-bold text-[var(--codiq-text-muted)]">{label}</p>
-                <p className="mt-1 text-lg font-bold text-[var(--codiq-text)]" dir="ltr">
+              <div key={label} className="rounded-[20px] bg-codiq-surface p-4 shadow-sm">
+                <p className="text-xs font-bold text-codiq-text-muted">{label}</p>
+                <p className="mt-1 text-lg font-bold text-codiq-text" dir="ltr">
                   {value}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm">
-            <h3 className="mb-3 text-base font-bold text-[var(--codiq-text-secondary)]">
+          <div className="overflow-x-auto rounded-[24px] bg-codiq-surface p-5 shadow-sm">
+            <h3 className="mb-3 text-base font-bold text-codiq-text-secondary">
               حسب الناقل
             </h3>
             {report.couriers.length ? (
               <table className="w-full text-sm" data-testid="courier-table">
                 <thead>
-                  <tr className="text-right text-xs font-bold text-[var(--codiq-text-muted)]">
+                  <tr className="text-right text-xs font-bold text-codiq-text-muted">
                     <th className="py-2">الناقل</th>
                     <th>خرج</th>
                     <th>وصل</th>
@@ -270,8 +270,8 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                 </thead>
                 <tbody>
                   {report.couriers.map((row) => (
-                    <tr key={row.courierName} className="border-t border-[var(--codiq-border)]">
-                      <td className="py-2 font-semibold text-[var(--codiq-text)]">
+                    <tr key={row.courierName} className="border-t border-codiq-border">
+                      <td className="py-2 font-semibold text-codiq-text">
                         {row.courierName}
                       </td>
                       <td>{row.handedOver}</td>
@@ -283,7 +283,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                       <td
                         dir="ltr"
                         className={
-                          row.outstandingIqd > 0 ? "font-bold text-[var(--codiq-danger)]" : ""
+                          row.outstandingIqd > 0 ? "font-bold text-codiq-danger" : ""
                         }
                       >
                         {iqd(row.outstandingIqd)}
@@ -293,17 +293,17 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                 </tbody>
               </table>
             ) : (
-              <p className="text-sm text-[var(--codiq-text-muted)]">
+              <p className="text-sm text-codiq-text-muted">
                 لم يُسلَّم طردٌ لناقلٍ في هذه المدّة. يُسجَّل الناقل عند نقل الطلب إلى «قيد
                 التوصيل».
               </p>
             )}
           </div>
 
-          <div className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm">
+          <div className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2 text-base font-bold text-[var(--codiq-text-secondary)]">
-                <Banknote className="h-4 w-4 text-[var(--codiq-accent)]" />
+              <h3 className="flex items-center gap-2 text-base font-bold text-codiq-text-secondary">
+                <Banknote className="h-4 w-4 text-codiq-accent" />
                 نقدٌ لم تستلمه بعد ({report.outstandingTotal})
               </h3>
               <div className="flex gap-2">
@@ -328,7 +328,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                 <Button
                   type="button"
                   size="sm"
-                  className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                  className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                   disabled={marking || selected.size === 0}
                   onClick={() => void markReceived()}
                   data-testid="mark-received"
@@ -339,7 +339,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
               </div>
             </div>
             {allOutstanding.length ? (
-              <ul className="mt-3 divide-y divide-[var(--codiq-border)]">
+              <ul className="mt-3 divide-y divide-codiq-border">
                 {allOutstanding.map((row) => (
                   <li
                     key={row.id}
@@ -352,15 +352,15 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                         onChange={() => toggle(row.id)}
                         className="h-4 w-4"
                       />
-                      <span className="font-semibold text-[var(--codiq-text)]">
+                      <span className="font-semibold text-codiq-text">
                         {row.orderNumber}
                       </span>
-                      <span className="text-[var(--codiq-text-muted)]">
+                      <span className="text-codiq-text-muted">
                         {row.courierName}
                         {row.trackingNumber ? ` · ${row.trackingNumber}` : ""}
                       </span>
                     </label>
-                    <span className="text-[var(--codiq-text-muted)]">
+                    <span className="text-codiq-text-muted">
                       {new Date(row.handedOverAt).toLocaleDateString("ar-IQ")}
                     </span>
                     <span className="font-bold" dir="ltr">
@@ -370,13 +370,13 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-[var(--codiq-text-muted)]">
+              <p className="mt-3 text-sm text-codiq-text-muted">
                 لا نقدَ معلّقاً في هذه المدّة.
               </p>
             )}
             {report.outstandingTotal > allOutstanding.length ? (
               <p
-                className="mt-2 text-xs text-[var(--codiq-text-muted)]"
+                className="mt-2 text-xs text-codiq-text-muted"
                 data-testid="outstanding-truncated"
               >
                 يُعرض أوّل {allOutstanding.length} من {report.outstandingTotal} — علّم ما استلمته
@@ -386,7 +386,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           </div>
         </>
       ) : loading ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : null}
     </section>
   );

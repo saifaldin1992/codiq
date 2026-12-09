@@ -58,8 +58,8 @@ function Input({
         // HeroUI skin: the FILLED field — sunken ground, 2px transparent
         // border, generous 2xl radius; focus turns the border accent and the
         // ground white so the active field visibly lifts. Tokens only.
-        "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 h-11 w-full min-w-0 rounded-2xl border-2 border-transparent bg-[var(--codiq-surface-sunken)] px-4 py-1 text-base transition-[color,background-color,border-color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        "focus:border-[var(--codiq-accent)] focus:bg-[var(--codiq-surface)] focus:ring-4 focus:ring-[var(--codiq-accent-soft)]",
+        "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 h-11 w-full min-w-0 rounded-2xl border-2 border-transparent bg-codiq-surface-sunken px-4 py-1 text-base transition-[color,background-color,border-color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        "focus:border-codiq-accent focus:bg-codiq-surface focus:ring-4 focus:ring-codiq-accent-soft",
         "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
         className
       )}

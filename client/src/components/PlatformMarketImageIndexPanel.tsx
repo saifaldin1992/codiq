@@ -49,23 +49,23 @@ export function PlatformMarketImageIndexPanel() {
   return (
     <div className="max-w-[760px] space-y-4" data-testid="platform-market-image-index">
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="image-index-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
         </p>
       ) : null}
-      <section className="space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-        <h2 className="flex items-center gap-2 text-base font-black text-[var(--codiq-text)]">
-          <ScanSearch className="h-5 w-5 text-[var(--codiq-accent)]" /> فهرس البحث بالصورة
+      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+        <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">
+          <ScanSearch className="h-5 w-5 text-codiq-accent" /> فهرس البحث بالصورة
         </h2>
-        <p className="text-xs text-[var(--codiq-text-secondary)]">
+        <p className="text-xs text-codiq-text-secondary">
           لكلّ منتج معروض في السوق «بصمة» لصورته الرئيسيّة (الألوان والنقشة والشكل) يقارنها البحث
           بصورة المتسوّق. تُحسب عند رفع الصورة؛ هنا ما فاتها.
         </p>
@@ -73,27 +73,27 @@ export function PlatformMarketImageIndexPanel() {
           <LoaderCircle className="h-5 w-5 animate-spin" />
         ) : (
           <dl className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl bg-[var(--codiq-surface-sunken)] p-3">
-              <dt className="text-[11px] text-[var(--codiq-text-muted)]">مفهرسة</dt>
+            <div className="rounded-2xl bg-codiq-surface-sunken p-3">
+              <dt className="text-[11px] text-codiq-text-muted">مفهرسة</dt>
               <dd
-                className="text-lg font-black text-[var(--codiq-text)]"
+                className="text-lg font-black text-codiq-text"
                 data-testid="image-index-indexed"
               >
                 {status.indexed.toLocaleString("ar-IQ")}
               </dd>
             </div>
-            <div className="rounded-2xl bg-[var(--codiq-surface-sunken)] p-3">
-              <dt className="text-[11px] text-[var(--codiq-text-muted)]">بانتظار الفهرسة</dt>
+            <div className="rounded-2xl bg-codiq-surface-sunken p-3">
+              <dt className="text-[11px] text-codiq-text-muted">بانتظار الفهرسة</dt>
               <dd
-                className="text-lg font-black text-[var(--codiq-text)]"
+                className="text-lg font-black text-codiq-text"
                 data-testid="image-index-pending"
               >
                 {status.pending.toLocaleString("ar-IQ")}
               </dd>
             </div>
-            <div className="rounded-2xl bg-[var(--codiq-surface-sunken)] p-3">
-              <dt className="text-[11px] text-[var(--codiq-text-muted)]">التغطية</dt>
-              <dd className="text-lg font-black text-[var(--codiq-text)]">
+            <div className="rounded-2xl bg-codiq-surface-sunken p-3">
+              <dt className="text-[11px] text-codiq-text-muted">التغطية</dt>
+              <dd className="text-lg font-black text-codiq-text">
                 {total ? Math.round((status.indexed / total) * 100).toLocaleString("ar-IQ") : "—"}٪
               </dd>
             </div>
@@ -109,7 +109,7 @@ export function PlatformMarketImageIndexPanel() {
             {running ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} فهرسة ٢٠٠ منتج
           </Button>
           {status ? (
-            <span className="text-[11px] text-[var(--codiq-text-muted)]">
+            <span className="text-[11px] text-codiq-text-muted">
               النموذج: {status.model}
             </span>
           ) : null}

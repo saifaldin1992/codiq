@@ -87,16 +87,16 @@ export default function UnsubscribePage() {
 
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-12">
-      <section className="w-full rounded-[28px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-7 shadow-sm sm:p-9">
+      <section className="w-full rounded-[28px] border border-codiq-border bg-codiq-surface p-7 shadow-sm sm:p-9">
         {loading ? (
-          <p className="flex items-center gap-3 text-sm text-[var(--codiq-text-secondary)]">
-            <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
+          <p className="flex items-center gap-3 text-sm text-codiq-text-secondary">
+            <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
             جارٍ فتح الرابط…
           </p>
         ) : error && !state ? (
           <>
-            <h1 className="text-xl font-black text-[var(--codiq-text)]">تعذّر فتح الرابط</h1>
-            <p role="alert" className="mt-3 text-sm leading-6 text-[var(--codiq-text-secondary)]">
+            <h1 className="text-xl font-black text-codiq-text">تعذّر فتح الرابط</h1>
+            <p role="alert" className="mt-3 text-sm leading-6 text-codiq-text-secondary">
               {error}
             </p>
             <Button type="button" onClick={() => void load()} className="mt-6 rounded-xl">
@@ -107,18 +107,18 @@ export default function UnsubscribePage() {
           <>
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-7 w-7 text-emerald-600" />
-              <h1 className="text-xl font-black text-[var(--codiq-text)]">تم إلغاء الاشتراك</h1>
+              <h1 className="text-xl font-black text-codiq-text">تم إلغاء الاشتراك</h1>
             </div>
-            <p className="mt-3 text-sm leading-6 text-[var(--codiq-text-secondary)]">
-              لن تصلك رسائل تسويقية من <strong className="text-[#15233E]">{storeName}</strong> بعد
+            <p className="mt-3 text-sm leading-6 text-codiq-text-secondary">
+              لن تصلك رسائل تسويقية من <strong className="text-codiq-text">{storeName}</strong> بعد
               الآن على{" "}
               <span dir="ltr" className="font-mono text-xs">
                 {state?.email}
               </span>
               .
             </p>
-            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] p-4 text-sm leading-6 text-[#2C4364]">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--codiq-accent)]" />
+            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft p-4 text-sm leading-6 text-[#2C4364]">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-codiq-accent" />
               <span>
                 إشعارات طلباتك تبقى تصلك كالمعتاد — تأكيد الطلب، وتغيّر حالته، وخروج المندوب. هذا
                 الإلغاء يخصّ الرسائل التسويقية من هذا المتجر وحده.
@@ -128,19 +128,19 @@ export default function UnsubscribePage() {
         ) : (
           <>
             <div className="flex items-center gap-3">
-              <BellOff className="h-7 w-7 text-[var(--codiq-accent)]" />
-              <h1 className="text-xl font-black text-[#15233E]">إلغاء الرسائل التسويقية</h1>
+              <BellOff className="h-7 w-7 text-codiq-accent" />
+              <h1 className="text-xl font-black text-codiq-text">إلغاء الرسائل التسويقية</h1>
             </div>
-            <p className="mt-3 text-sm leading-6 text-[var(--codiq-text-secondary)]">
+            <p className="mt-3 text-sm leading-6 text-codiq-text-secondary">
               سيتوقف إرسال الرسائل التسويقية من{" "}
-              <strong className="text-[var(--codiq-text)]">{storeName}</strong> إلى{" "}
+              <strong className="text-codiq-text">{storeName}</strong> إلى{" "}
               <span dir="ltr" className="font-mono text-xs">
                 {state?.email}
               </span>
               .
             </p>
-            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] p-4 text-sm leading-6 text-[#2C4364]">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--codiq-accent)]" />
+            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft p-4 text-sm leading-6 text-[#2C4364]">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-codiq-accent" />
               <span>
                 <strong>إشعارات طلباتك لن تتأثر.</strong> تأكيد الطلب وتغيّر حالته وخروج المندوب
                 تبقى تصلك — وهذا الإلغاء يخصّ هذا المتجر وحده، لا بقية المتاجر.
@@ -151,12 +151,12 @@ export default function UnsubscribePage() {
               disabled={busy}
               onClick={() => void confirm()}
               data-testid="unsubscribe-confirm"
-              className="mt-6 rounded-xl bg-[var(--codiq-accent)] font-black hover:bg-[var(--codiq-accent-hover)]"
+              className="mt-6 rounded-xl bg-codiq-accent font-black hover:bg-codiq-accent-hover"
             >
               {busy ? "جارٍ الإلغاء…" : "تأكيد إلغاء الاشتراك"}
             </Button>
             {error ? (
-              <p role="alert" className="mt-3 text-xs font-bold text-[var(--codiq-danger-hover)]">
+              <p role="alert" className="mt-3 text-xs font-bold text-codiq-danger-hover">
                 {error}
               </p>
             ) : null}

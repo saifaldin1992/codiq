@@ -117,9 +117,9 @@ function OverridesEditor({
   const [draft, setDraft] = useState<Map<string, "allow" | "deny">>(initial);
 
   return (
-    <div className="mt-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4">
+    <div className="mt-3 rounded-2xl bg-codiq-surface-sunken p-4">
       <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[#44526A]">
-        <ShieldCheck className="h-4 w-4 text-[var(--codiq-accent)]" /> استثناءات الصلاحيات (سماح/منع
+        <ShieldCheck className="h-4 w-4 text-codiq-accent" /> استثناءات الصلاحيات (سماح/منع
         فوق الدور)
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -128,12 +128,12 @@ function OverridesEditor({
           return (
             <label
               key={code}
-              className="flex items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2 text-xs font-semibold text-[#44526A] shadow-sm"
+              className="flex items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2 text-xs font-semibold text-[#44526A] shadow-sm"
             >
               <span>{PERMISSION_LABELS[code]}</span>
               <select
                 data-testid={`override-${code}`}
-                className="rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 py-1 text-xs"
+                className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1 text-xs"
                 value={value}
                 onChange={(event) => {
                   const next = new Map(draft);
@@ -154,7 +154,7 @@ function OverridesEditor({
         size="sm"
         disabled={busy}
         data-testid="save-overrides"
-        className="mt-3 rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
+        className="mt-3 rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
         onClick={() =>
           onSave(
             Array.from(draft.entries()).map(([permissionCode, effect]) => ({
@@ -292,7 +292,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug) {
     return (
-      <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 text-sm font-semibold text-[var(--codiq-danger)] shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
         اختر متجرًا من «متاجري» قبل إدارة الفريق.
       </div>
     );
@@ -330,8 +330,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           }}
         />
       ) : null}
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UserPlus className="h-4 w-4" /> إنشاء موظف بكلمة مرور مؤقتة (D14-05)
         </p>
         <h2 className="mb-5 text-xl font-bold text-[#263650]">إضافة عضو إلى فريق المتجر الحالي</h2>
@@ -361,7 +361,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
               name="roleCode"
               required
               defaultValue="store_staff"
-              className="h-9 w-full rounded-md border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 text-sm"
+              className="h-9 w-full rounded-md border border-codiq-border-strong bg-codiq-surface px-3 text-sm"
             >
               <option value="store_staff">{ROLE_LABELS.store_staff}</option>
               <option value="store_manager">{ROLE_LABELS.store_manager}</option>
@@ -371,7 +371,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             <Button
               data-testid="team-create-submit"
               disabled={busy}
-              className="rounded-xl bg-[var(--codiq-accent)] text-white hover:bg-[var(--codiq-accent-hover)]"
+              className="rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "إنشاء الموظف"}
             </Button>
@@ -390,16 +390,16 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         ) : null}
       </div>
 
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="mb-5 flex items-center justify-between">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
             <UsersRound className="h-4 w-4" /> أعضاء الفريق
           </p>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
@@ -407,7 +407,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         {failure ? (
           <p
             data-testid="team-error"
-            className="mb-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+            className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           >
             <CircleAlert className="h-4 w-4" /> {failure}
           </p>
@@ -415,16 +415,16 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         {/* الموظف يصل بدعوة لا من الصفحة التعريفية (قرار المالك — رابط
             /staff/login حُذف منها)، فهذه هي الدعوة: التاجر ينسخها ويرسلها
             لموظفه على واتساب مع بريده وكلمة المرور المؤقتة. */}
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-xs font-semibold text-[var(--codiq-accent-on-soft)]">
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-accent-soft px-4 py-3 text-xs font-semibold text-codiq-accent-on-soft">
           <span>رابط دخول موظفيك:</span>
           <code
             dir="ltr"
-            className="rounded-lg bg-[var(--codiq-surface)] px-2 py-1 font-bold"
+            className="rounded-lg bg-codiq-surface px-2 py-1 font-bold"
           >{`${window.location.origin}/staff/login`}</code>
           <button
             type="button"
             data-testid="team-copy-staff-link"
-            className="rounded-lg border border-[var(--codiq-accent-on-soft)] px-2 py-1 font-bold transition hover:bg-[var(--codiq-surface)]"
+            className="rounded-lg border border-codiq-accent-on-soft px-2 py-1 font-bold transition hover:bg-codiq-surface"
             onClick={() => {
               void navigator.clipboard
                 ?.writeText(`${window.location.origin}/staff/login`)
@@ -438,17 +438,17 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         {notice ? (
           <p
             data-testid="team-notice"
-            className="mb-4 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+            className="mb-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           >
             {notice}
           </p>
         ) : null}
         {team === null && !failure ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : null}
         {/* ق-96: كان «أنشئي» — خطاب بالمؤنث في نص يقرأه التاجر، وهو مصدر الترجمة في P27-9. */}
         {team?.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             لا يوجد أعضاء بعد؛ أنشئ أول موظف من النموذج أعلاه.
           </p>
         ) : null}
@@ -457,7 +457,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             <div
               key={membership.id}
               data-testid={`team-row-${membership.staff.email}`}
-              className={`rounded-2xl border px-4 py-4 ${membership.isActive ? "border-[var(--codiq-border)] bg-[var(--codiq-surface)]" : "border-dashed border-[#E3B7BD] bg-[#FFF8F8]"}`}
+              className={`rounded-2xl border px-4 py-4 ${membership.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-[#E3B7BD] bg-[#FFF8F8]"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -465,14 +465,14 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     {membership.staff.displayName}
                   </p>
                   {membership.invitationPending ? <TeamInvitationBadge /> : null}
-                  <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                  <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
                     {membership.staff.email}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
                     data-testid="team-role-select"
-                    className="rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs font-semibold"
+                    className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
                     value={membership.roleCode}
                     disabled={busy}
                     onChange={(event) =>
@@ -494,8 +494,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     data-testid="team-active-toggle"
                     className={
                       membership.isActive
-                        ? "rounded-xl border-[#E3B7BD] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
-                        : "rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[#1F5C41]"
+                        ? "rounded-xl border-[#E3B7BD] text-codiq-danger hover:bg-codiq-danger-soft"
+                        : "rounded-xl bg-codiq-success text-white hover:bg-[#1F5C41]"
                     }
                     onClick={() =>
                       void run(
@@ -536,7 +536,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="rounded-xl text-[var(--codiq-text-secondary)]"
+                    className="rounded-xl text-codiq-text-secondary"
                     onClick={() => setExpanded(expanded === membership.id ? null : membership.id)}
                   >
                     {expanded === membership.id ? "إخفاء الصلاحيات" : "الصلاحيات"}
@@ -544,18 +544,18 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]">
+                <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
                   {ROLE_LABELS[membership.roleCode]}
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${membership.isActive ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${membership.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
                 >
                   {membership.isActive ? "نشطة" : "موقوفة"}
                 </span>
                 {membership.permissions.map((permission) => (
                   <span
                     key={permission}
-                    className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[#65748B]"
+                    className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-[#65748B]"
                   >
                     {PERMISSION_LABELS[permission as StorePermissionCode] ?? permission}
                   </span>

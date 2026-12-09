@@ -10,7 +10,7 @@ import type { OrderDetail } from "./detail";
 export function OrderTotals({ order }: { order: OrderDetail }) {
   return (
     <section
-      className="space-y-1.5 rounded-[24px] bg-[var(--codiq-surface)] p-4 text-sm shadow-sm"
+      className="space-y-1.5 rounded-[24px] bg-codiq-surface p-4 text-sm shadow-sm"
       data-testid="market-order-totals"
     >
       <Line label="المجموع الفرعيّ" value={iqd(order.subtotalIqd)} />
@@ -32,8 +32,8 @@ export function OrderTotals({ order }: { order: OrderDetail }) {
       />
       <div
         className={
-          "flex justify-between border-t border-[var(--codiq-border)] pt-2 " +
-          "text-base font-black text-[var(--codiq-text)]"
+          "flex justify-between border-t border-codiq-border pt-2 " +
+          "text-base font-black text-codiq-text"
         }
       >
         <span>الإجماليّ</span>
@@ -45,9 +45,9 @@ export function OrderTotals({ order }: { order: OrderDetail }) {
 
 function Line({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between text-[var(--codiq-text-secondary)]">
+    <div className="flex justify-between text-codiq-text-secondary">
       <span>{label}</span>
-      <span className="font-bold text-[var(--codiq-text)]">{value}</span>
+      <span className="font-bold text-codiq-text">{value}</span>
     </div>
   );
 }
@@ -76,10 +76,10 @@ export function OnlinePaymentCard({
 }) {
   return (
     <section
-      className="space-y-1.5 rounded-[24px] bg-[var(--codiq-surface)] p-4 text-sm shadow-sm"
+      className="space-y-1.5 rounded-[24px] bg-codiq-surface p-4 text-sm shadow-sm"
       data-testid="market-order-online-payment"
     >
-      <p className="font-black text-[var(--codiq-text)]">
+      <p className="font-black text-codiq-text">
         {payment.method === "card"
           ? "الدفع بالبطاقة"
           : payment.method === "partner"
@@ -87,19 +87,19 @@ export function OnlinePaymentCard({
             : "الدفع بالأقساط"}
       </p>
       <p
-        className="text-xs font-bold text-[var(--codiq-accent)]"
+        className="text-xs font-bold text-codiq-accent"
         data-testid="market-order-online-status"
       >
         {ONLINE_STATUS[payment.status] ?? payment.status}
       </p>
       {payment.method === "instalments" && payment.months && payment.monthlyIqd ? (
-        <p className="text-xs text-[var(--codiq-text-secondary)]">
+        <p className="text-xs text-codiq-text-secondary">
           {payment.months.toLocaleString("ar-IQ")} أشهر × {iqd(payment.monthlyIqd)} — ورسوم التوصيل{" "}
           {iqd(deliveryFeeIqd)} نقداً عند الاستلام.
         </p>
       ) : null}
       {payment.refundedIqd ? (
-        <p className="text-xs text-[var(--codiq-success)]">
+        <p className="text-xs text-codiq-success">
           {payment.method === "instalments"
             ? "لم تعد الخطّة تغطّي شيئاً من هذا الطلب"
             : `يُعاد ${iqd(payment.refundedIqd)}`}
@@ -109,7 +109,7 @@ export function OnlinePaymentCard({
       (payment.status === "pending" || payment.status === "failed") ? (
         <Link
           href={`/pay/${payment.id}`}
-          className="inline-block rounded-full bg-[var(--codiq-accent)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-surface)]"
+          className="inline-block rounded-full bg-codiq-accent px-4 py-1.5 text-xs font-bold text-codiq-surface"
           data-testid="market-order-pay-now"
         >
           أكمل الدفع

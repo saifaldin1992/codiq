@@ -31,7 +31,7 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
   return (
     <div className="mt-2">
       <label
-        className="text-[11px] font-semibold text-[var(--codiq-text-muted)]"
+        className="text-[11px] font-semibold text-codiq-text-muted"
         htmlFor="team-store-switch"
       >
         متاجر التاجر
@@ -41,7 +41,7 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
         data-testid="team-store-switch"
         value={current}
         onChange={(event) => void move(event.target.value)}
-        className="mt-1 h-9 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 text-xs"
+        className="mt-1 h-9 w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 text-xs"
       >
         {stores.map((store) => (
           <option key={store.slug} value={store.slug} disabled={!store.isActive}>
@@ -49,7 +49,7 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
           </option>
         ))}
       </select>
-      {error ? <p className="mt-1 text-[11px] text-[var(--codiq-danger)]">{error}</p> : null}
+      {error ? <p className="mt-1 text-[11px] text-codiq-danger">{error}</p> : null}
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function ProductEditor({
   );
   const [attributes, setAttributes] = useState<AttributeGroup[]>(product.attributes ?? []);
   return (
-    <div className="mt-4 grid gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 sm:grid-cols-2">
+    <div className="mt-4 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2">
       <Input label="الاسم" value={name} onChange={(event) => setName(event.target.value)} />
       <Input
         label="السعر"
@@ -60,24 +60,24 @@ export function ProductEditor({
         onChange={(event) => setThreshold(event.target.value)}
       />
       <label className="block text-right sm:col-span-2">
-        <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
           الوصف
         </span>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           rows={3}
-          className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm"
+          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
         />
       </label>
       <label className="block text-right sm:col-span-2">
-        <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
           التصنيف
         </span>
         <select
           value={categoryId}
           onChange={(event) => setCategoryId(event.target.value)}
-          className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm"
+          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
         >
           <option value="">بلا تصنيف</option>
           {categories.map((category) => (

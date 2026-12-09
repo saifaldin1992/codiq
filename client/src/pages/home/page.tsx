@@ -187,16 +187,16 @@ export default function Home() {
       className="cq-reveal"
     >
       <p
-        className="text-xs font-bold tracking-[0.16em] text-[var(--codiq-accent)]"
+        className="text-xs font-bold tracking-[0.16em] text-codiq-accent"
         dir="ltr"
         style={{ textAlign: "start" }}
       >
         {STORY_BEATS[index].eyebrow}
       </p>
-      <h3 className="mt-3 text-[1.55rem] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[1.9rem]">
+      <h3 className="mt-3 text-[1.55rem] font-bold leading-[1.4] tracking-[-0.03em] text-codiq-text sm:text-[1.9rem]">
         {STORY_BEATS[index].title}
       </h3>
-      <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
+      <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
         {STORY_BEATS[index].text}
       </p>
       {index === 0 ? (
@@ -204,7 +204,7 @@ export default function Home() {
           {STOREFRONT_CAPABILITIES.map((capability) => (
             <li
               key={capability}
-              className="rounded-full border border-[var(--codiq-accent-soft)] bg-[var(--codiq-surface)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--codiq-text-secondary)]"
+              className="rounded-full border border-codiq-accent-soft bg-codiq-surface px-3 py-1.5 text-[12.5px] font-semibold text-codiq-text-secondary"
             >
               {capability}
             </li>
@@ -220,7 +220,7 @@ export default function Home() {
     if (index === 0) return <StorefrontPanel active={beats[0].revealed} />;
     if (index === 1) {
       return (
-        <div className="rounded-[28px] border border-[var(--codiq-neutral-soft)] bg-[var(--codiq-surface)] p-7 shadow-[0_14px_40px_rgba(31,55,98,0.05)]">
+        <div className="rounded-[28px] border border-codiq-neutral-soft bg-codiq-surface p-7 shadow-[0_14px_40px_rgba(31,55,98,0.05)]">
           <OrderRail active={beats[1].revealed} />
         </div>
       );
@@ -232,10 +232,10 @@ export default function Home() {
     // No `overflow-x: hidden` here on purpose: it would turn this element into a
     // scrollport and quietly break BOTH sticky surfaces — the nav and the
     // product-story stage. Sections clip their own bleed.
-    <div dir="rtl" className="min-h-screen bg-[var(--codiq-canvas)] font-sans text-[#17233A]">
+    <div dir="rtl" className="min-h-screen bg-codiq-canvas font-sans text-codiq-text">
       {/* 1 ------------------------------------------------------------ sticky nav */}
       <header
-        className={`cq-nav sticky top-0 z-40 border-b bg-white/85 backdrop-blur-xl ${navElevated ? "border-[var(--codiq-border-strong)] shadow-[0_10px_30px_rgba(28,52,96,0.07)]" : "border-transparent"}`}
+        className={`cq-nav sticky top-0 z-40 border-b bg-white/85 backdrop-blur-xl ${navElevated ? "border-codiq-border-strong shadow-[0_10px_30px_rgba(28,52,96,0.07)]" : "border-transparent"}`}
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2.5 sm:px-5 sm:py-4">
           {/* Owner correction (2026-09-01, amending ق-138): the lockup reads in
@@ -246,7 +246,7 @@ export default function Home() {
           <div dir="ltr" className="flex shrink-0 items-center gap-2.5">
             <BrandMark className="h-8 w-8 rounded-xl sm:h-10 sm:w-10" />
             {/* The wordmark steps aside below `sm`; the mark itself never leaves. */}
-            <p className="hidden text-lg font-bold tracking-[-0.04em] text-[var(--codiq-text)] sm:block sm:text-xl">
+            <p className="hidden text-lg font-bold tracking-[-0.04em] text-codiq-text sm:block sm:text-xl">
               Codiq
             </p>
           </div>
@@ -270,14 +270,14 @@ export default function Home() {
                 event.preventDefault();
                 scrollToSection("pricing");
               }}
-              className="shrink-0 rounded-xl px-1.5 py-2 text-[12px] text-[var(--codiq-text-secondary)] transition hover:bg-[var(--codiq-canvas)] hover:text-[var(--codiq-accent)] sm:px-3 sm:text-sm"
+              className="shrink-0 rounded-xl px-1.5 py-2 text-[12px] text-codiq-text-secondary transition hover:bg-codiq-canvas hover:text-codiq-accent sm:px-3 sm:text-sm"
             >
               الأسعار
             </a>
             <Button
               variant="ghost"
               onClick={() => navigate("/merchant/login")}
-              className="h-9 shrink-0 rounded-xl px-1.5 text-[12px] text-[var(--codiq-text-secondary)] sm:h-10 sm:px-3 sm:text-sm"
+              className="h-9 shrink-0 rounded-xl px-1.5 text-[12px] text-codiq-text-secondary sm:h-10 sm:px-3 sm:text-sm"
             >
               دخول التاجر
             </Button>
@@ -287,7 +287,7 @@ export default function Home() {
             <Button
               onClick={() => navigate("/platform/login")}
               variant="outline"
-              className="cq-cta--ghost h-9 shrink-0 rounded-xl border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-1.5 text-[12px] text-[var(--codiq-accent)] sm:h-10 sm:px-3 sm:text-sm"
+              className="cq-cta--ghost h-9 shrink-0 rounded-xl border-codiq-border-strong bg-codiq-surface px-1.5 text-[12px] text-codiq-accent sm:h-10 sm:px-3 sm:text-sm"
             >
               لوحة المنصة
             </Button>
@@ -299,7 +299,7 @@ export default function Home() {
               data-shown={navCtaShown ? "true" : "false"}
               aria-hidden={navCtaShown ? undefined : "true"}
               tabIndex={navCtaShown ? undefined : -1}
-              className="cq-nav-cta cq-cta hidden h-9 shrink-0 rounded-xl bg-[var(--codiq-accent)] px-3 text-[12px] font-bold text-white hover:bg-[var(--codiq-accent-hover)] sm:inline-flex sm:h-10 sm:text-sm"
+              className="cq-nav-cta cq-cta hidden h-9 shrink-0 rounded-xl bg-codiq-accent px-3 text-[12px] font-bold text-white hover:bg-codiq-accent-hover sm:inline-flex sm:h-10 sm:text-sm"
             >
               ابدأ مجاناً
             </Button>
@@ -315,18 +315,18 @@ export default function Home() {
         />
         <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 text-center lg:pb-20 lg:pt-16">
           <Reveal>
-            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--codiq-border-strong)] bg-[var(--codiq-accent-soft)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-accent-hover)]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-codiq-border-strong bg-codiq-accent-soft px-4 py-1.5 text-xs font-bold text-codiq-accent-hover">
               <LayoutGrid className="h-3.5 w-3.5" /> منصة عراقية لبناء المتاجر الإلكترونية
             </p>
           </Reveal>
           <Reveal delay={90}>
-            <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-[var(--codiq-text)] sm:text-[3.4rem] sm:leading-[1.18]">
+            <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-codiq-text sm:text-[3.4rem] sm:leading-[1.18]">
               أطلق متجرك الإلكتروني في العراق{" "}
-              <span className="whitespace-nowrap text-[var(--codiq-accent)]">خلال دقائق</span>
+              <span className="whitespace-nowrap text-codiq-accent">خلال دقائق</span>
             </h1>
           </Reveal>
           <Reveal delay={170}>
-            <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-8 text-[var(--codiq-text-secondary)] sm:text-[17px] sm:leading-9">
+            <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-8 text-codiq-text-secondary sm:text-[17px] sm:leading-9">
               كل ما تحتاجه لتبيع في العراق — من رفع أول منتج حتى تحصيل ثمنه — في منصة واحدة
               بالعربية: متاجر متعددة، فريق بصلاحيات دقيقة، إشعارات موثوقة، ومالية شفافة بسجل غير
               قابل للتلاعب.
@@ -336,21 +336,21 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button
                 onClick={() => scrollToSection("signup")}
-                className="cq-cta rounded-2xl bg-[var(--codiq-accent)] px-8 py-6 text-base font-bold text-white hover:bg-[var(--codiq-accent-hover)]"
+                className="cq-cta rounded-2xl bg-codiq-accent px-8 py-6 text-base font-bold text-white hover:bg-codiq-accent-hover"
               >
                 ابدأ مجاناً <ArrowLeft className="mr-2 h-5 w-5" />
               </Button>
               <Button
                 variant="outline"
                 onClick={() => scrollToSection("pricing")}
-                className="cq-cta--ghost rounded-2xl border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-8 py-6 text-base font-bold text-[var(--codiq-text)]"
+                className="cq-cta--ghost rounded-2xl border-codiq-border-strong bg-codiq-surface px-8 py-6 text-base font-bold text-codiq-text"
               >
                 شاهد الأسعار
               </Button>
             </div>
           </Reveal>
           <Reveal delay={320}>
-            <p className="mt-6 text-[13px] font-semibold leading-7 text-[var(--codiq-text-muted)]">
+            <p className="mt-6 text-[13px] font-semibold leading-7 text-codiq-text-muted">
               بلا بطاقة ائتمان · واجهة عربية كاملة RTL · الدفع عند الاستلام جاهز من أول يوم
             </p>
           </Reveal>
@@ -369,14 +369,14 @@ export default function Home() {
       {/* 3 --------------------------- product-story: one sticky stage, three beats */}
       <section
         id="product"
-        className="border-y border-[var(--codiq-border)] bg-[var(--codiq-surface)]"
+        className="border-y border-codiq-border bg-codiq-surface"
       >
         <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
+            <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
               متجر أمام زبونك. لوحة تحكم خلفه.
             </h2>
-            <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
+            <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
               وبينهما دورة حياة طلب واحدة يفرضها الخادم على الجميع — لا استثناءات ولا حالات مخفية.
             </p>
           </Reveal>
@@ -421,10 +421,10 @@ export default function Home() {
       {/* 4 --------------------------------------- pillars: a ruled type ledger */}
       <section className="mx-auto max-w-4xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
+          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
             يفرضها الخادم. لا الواجهة.
           </h2>
-          <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
+          <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
             أربع ركائز تعمل تحت كل شاشة تراها في اللوحة.
           </p>
         </Reveal>
@@ -432,12 +432,12 @@ export default function Home() {
           {PILLARS.map((pillar, index) => (
             <Reveal key={pillar.title} delay={index * 80}>
               <div
-                className={`grid gap-2 py-7 sm:grid-cols-[220px_1fr] sm:gap-10 ${index > 0 ? "border-t border-[var(--codiq-border)]" : ""}`}
+                className={`grid gap-2 py-7 sm:grid-cols-[220px_1fr] sm:gap-10 ${index > 0 ? "border-t border-codiq-border" : ""}`}
               >
-                <p className="text-[1.15rem] font-bold leading-7 tracking-[-0.02em] text-[var(--codiq-text)]">
+                <p className="text-[1.15rem] font-bold leading-7 tracking-[-0.02em] text-codiq-text">
                   {pillar.title}
                 </p>
-                <p className="text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
+                <p className="text-[15px] leading-8 text-codiq-text-secondary">
                   {pillar.text}
                 </p>
               </div>
@@ -448,10 +448,10 @@ export default function Home() {
 
       {/* 5 ---------------- proof band: real numbers + payment honesty, one card */}
       <section className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
-        <div className="grid gap-12 rounded-[32px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-7 py-10 shadow-[0_16px_44px_rgba(31,55,98,0.05)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-12 lg:py-14">
+        <div className="grid gap-12 rounded-[32px] border border-codiq-border bg-codiq-surface px-7 py-10 shadow-[0_16px_44px_rgba(31,55,98,0.05)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-12 lg:py-14">
           <div>
             <Reveal>
-              <h2 className="text-[1.6rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.1rem]">
+              <h2 className="text-[1.6rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.1rem]">
                 أرقام من داخل المنصة، لا من إعلان.
               </h2>
             </Reveal>
@@ -482,15 +482,15 @@ export default function Home() {
                 label="أقل عمولة معلنة على الطلبات المكتملة — تُقرأ الآن من خطط المنصة"
               />
             </div>
-            <ul className="mt-9 grid gap-3 border-t border-[var(--codiq-neutral-soft)] pt-7">
+            <ul className="mt-9 grid gap-3 border-t border-codiq-neutral-soft pt-7">
               {TRUST_FACTS.slice(0, 2).map((fact, index) => (
                 <Reveal
                   as="li"
                   key={fact}
                   delay={index * 80}
-                  className="flex items-start gap-2.5 text-[13.5px] leading-7 text-[var(--codiq-text-secondary)]"
+                  className="flex items-start gap-2.5 text-[13.5px] leading-7 text-codiq-text-secondary"
                 >
-                  <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+                  <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-codiq-accent-soft text-codiq-accent">
                     <Check size={12} strokeWidth={3} />
                   </span>
                   {fact}
@@ -502,19 +502,19 @@ export default function Home() {
           <div className="space-y-7">
             <div>
               <p className="mb-3 text-[13px] font-bold text-[#3C6B52]">متاح الآن في كل متجر</p>
-              <div className="cq-pay cq-pay--live rounded-[20px] border border-[#CDE7D9] bg-[var(--codiq-success-soft)] p-4">
+              <div className="cq-pay cq-pay--live rounded-[20px] border border-[#CDE7D9] bg-codiq-success-soft p-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-surface)] text-[var(--codiq-success)]">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-success">
                     <Banknote className="h-5 w-5" />
                   </span>
                   <p className="min-w-0 flex-1 text-[15px] font-bold text-[#1C4532]">
                     الدفع عند الاستلام
                   </p>
-                  <span className="shrink-0 rounded-full bg-[var(--codiq-success)] px-3 py-1 text-[11px] font-bold text-white">
+                  <span className="shrink-0 rounded-full bg-codiq-success px-3 py-1 text-[11px] font-bold text-white">
                     متاح الآن
                   </span>
                 </div>
-                <p className="mt-2.5 text-[12.5px] leading-6 text-[var(--codiq-success-hover)] sm:ps-14">
+                <p className="mt-2.5 text-[12.5px] leading-6 text-codiq-success-hover sm:ps-14">
                   مفعّل في متجرك منذ لحظة إنشائه، بأسعار توصيل تضبطها لكل محافظة.
                 </p>
               </div>
@@ -527,14 +527,14 @@ export default function Home() {
               <ul className="grid gap-2.5">
                 {UPCOMING_PAYMENTS.map((method, index) => (
                   <Reveal as="li" key={method.name} delay={index * 80}>
-                    <div className="cq-pay flex h-full items-center gap-2.5 rounded-2xl border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)] px-3.5 py-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]">
+                    <div className="cq-pay flex h-full items-center gap-2.5 rounded-2xl border border-dashed border-codiq-border-strong bg-codiq-surface-sunken px-3.5 py-3">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-codiq-neutral-soft text-codiq-text-muted">
                         <method.icon className="h-4 w-4" />
                       </span>
-                      <span className="min-w-0 text-[13px] font-bold text-[var(--codiq-text-secondary)]">
+                      <span className="min-w-0 text-[13px] font-bold text-codiq-text-secondary">
                         {method.name}
                       </span>
-                      <span className="ms-auto shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-secondary)]">
+                      <span className="ms-auto shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary">
                         قريباً
                       </span>
                     </div>
@@ -553,11 +553,11 @@ export default function Home() {
               */}
               <p
                 data-testid="payments-disclaimer"
-                className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--codiq-warning-border)] bg-[var(--codiq-warning-soft)] px-4 py-3.5 text-[13.5px] font-semibold leading-7 text-[var(--codiq-text-secondary)]"
+                className="mt-4 flex items-start gap-2.5 rounded-2xl border border-codiq-warning-border bg-codiq-warning-soft px-4 py-3.5 text-[13.5px] font-semibold leading-7 text-codiq-text-secondary"
               >
                 <TriangleAlert
                   aria-hidden="true"
-                  className="mt-1 h-4 w-4 shrink-0 text-[var(--codiq-warning)]"
+                  className="mt-1 h-4 w-4 shrink-0 text-codiq-warning"
                 />
                 <span>
                   الدفع الإلكتروني — كي كارد، زين كاش، والمحافظ العراقية — ضمن خطة تطوير المنصة و
@@ -573,10 +573,10 @@ export default function Home() {
       {/* 6 --------------------------------------------- how: a typographic rail */}
       <section id="how" className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-[var(--codiq-text)] sm:text-[2.5rem]">
+          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
             من التسجيل إلى أول طلب. جلسة واحدة.
           </h2>
-          <p className="mt-4 text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
+          <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
             كل خطوة منها شاشة موجودة اليوم في المنصة.
           </p>
         </Reveal>
@@ -589,28 +589,28 @@ export default function Home() {
               compositor-only scaleX, painted full under reduced motion. */}
           <div
             aria-hidden="true"
-            className="cq-steprail__rule hidden h-0.5 rounded-full bg-[var(--codiq-border-strong)] lg:block"
+            className="cq-steprail__rule hidden h-0.5 rounded-full bg-codiq-border-strong lg:block"
           />
           <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, index) => (
               <Reveal key={step.title} delay={index * 100}>
                 <div>
                   <p
-                    className="text-[3.2rem] font-bold leading-none tracking-[-0.03em] text-[var(--codiq-text-muted)] opacity-40"
+                    className="text-[3.2rem] font-bold leading-none tracking-[-0.03em] text-codiq-text-muted opacity-40"
                     dir="ltr"
                     style={{ textAlign: "start" }}
                   >
                     {STEP_NUMERALS[index]}
                   </p>
-                  <p className="mt-4 text-[15px] font-bold text-[#20304C]">{step.title}</p>
-                  <p className="mt-2 text-[13px] leading-7 text-[var(--codiq-text-secondary)]">
+                  <p className="mt-4 text-[15px] font-bold text-codiq-text">{step.title}</p>
+                  <p className="mt-2 text-[13px] leading-7 text-codiq-text-secondary">
                     {step.text}
                   </p>
                   {index === STEPS.length - 1 ? (
                     <button
                       type="button"
                       onClick={() => scrollToSection("signup")}
-                      className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-[var(--codiq-accent-hover)] transition hover:text-[var(--codiq-accent)]"
+                      className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-codiq-accent-hover transition hover:text-codiq-accent"
                     >
                       ابدأ الآن <ArrowLeft className="h-4 w-4" />
                     </button>
@@ -641,23 +641,23 @@ export default function Home() {
         />
         <div className="relative mx-auto max-w-3xl px-5 py-20">
           <Reveal className="text-center">
-            <h2 className="text-[1.9rem] font-bold leading-[1.35] tracking-[-0.035em] text-[var(--codiq-text)] sm:text-[2.6rem]">
+            <h2 className="text-[1.9rem] font-bold leading-[1.35] tracking-[-0.035em] text-codiq-text sm:text-[2.6rem]">
               ابدأ تجارتك اليوم.
             </h2>
-            <p className="mx-auto mt-4 max-w-lg text-[15px] leading-8 text-[var(--codiq-text-secondary)]">
+            <p className="mx-auto mt-4 max-w-lg text-[15px] leading-8 text-codiq-text-secondary">
               أنشئ حسابك ومتجرك الأول في خطوة واحدة — تبدأ على الخطة المجانية وتستطيع الترقية متى
               شئت.
             </p>
           </Reveal>
           <Reveal delay={100} className="mt-10">
-            <div className="rounded-[28px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-8 shadow-[0_26px_64px_rgba(31,55,98,0.10)] sm:p-10">
-              <h3 className="text-xl font-bold tracking-[-0.03em] text-[var(--codiq-text)]">
+            <div className="rounded-[28px] border border-codiq-border bg-codiq-surface p-8 shadow-[0_26px_64px_rgba(31,55,98,0.10)] sm:p-10">
+              <h3 className="text-xl font-bold tracking-[-0.03em] text-codiq-text">
                 سجّل تاجراً جديداً
               </h3>
               {selectedPlan ? (
                 <p
                   data-testid="selected-plan-chip"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-accent-soft)] px-4 py-1.5 text-xs font-bold text-[var(--codiq-accent-hover)]"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-codiq-accent-soft px-4 py-1.5 text-xs font-bold text-codiq-accent-hover"
                 >
                   الخطة المختارة: {selectedPlan.name}
                   {/* The glyph stays 14px, but the hit area is 24×24 with a
@@ -667,7 +667,7 @@ export default function Home() {
                     type="button"
                     onClick={() => setSelectedPlan(null)}
                     aria-label="إلغاء اختيار الخطة"
-                    className="-my-1 -ms-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[var(--codiq-accent-hover)]/80 transition hover:bg-white/70 hover:text-[var(--codiq-accent-hover)]"
+                    className="-my-1 -ms-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-codiq-accent-hover/80 transition hover:bg-white/70 hover:text-codiq-accent-hover"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -682,25 +682,25 @@ export default function Home() {
       </section>
 
       {/* 9 ----------------------------------------------------------------- footer */}
-      <footer className="border-t border-[var(--codiq-border)] bg-[var(--codiq-surface)]">
+      <footer className="border-t border-codiq-border bg-codiq-surface">
         <div className="mx-auto max-w-6xl px-5 py-9">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div dir="ltr" className="flex items-center gap-2.5">
               <BrandMark className="h-8 w-8 rounded-lg" />
-              <p className="text-sm font-bold tracking-[-0.03em] text-[var(--codiq-text)]">Codiq</p>
+              <p className="text-sm font-bold tracking-[-0.03em] text-codiq-text">Codiq</p>
               <p
-                className="text-xs font-semibold leading-6 text-[var(--codiq-text-secondary)]"
+                className="text-xs font-semibold leading-6 text-codiq-text-secondary"
                 dir="rtl"
               >
                 منصة المتاجر الإلكترونية في العراق
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--codiq-text-muted)]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-codiq-text-muted">
               {/* PC-1: the contact links are the owner's to set from his dashboard; one left
                   empty is not shown (ق-253). The staff door left this page (P27-18). */}
               {contact.email ? (
                 <a
-                  className="transition hover:text-[var(--codiq-accent)]"
+                  className="transition hover:text-codiq-accent"
                   href={`mailto:${contact.email}`}
                   dir="ltr"
                   data-testid="footer-contact-email"
@@ -710,7 +710,7 @@ export default function Home() {
               ) : null}
               {contact.phone ? (
                 <a
-                  className="transition hover:text-[var(--codiq-accent)]"
+                  className="transition hover:text-codiq-accent"
                   href={`tel:${contact.phone}`}
                   dir="ltr"
                   data-testid="footer-contact-phone"
@@ -720,7 +720,7 @@ export default function Home() {
               ) : null}
               {contact.whatsapp ? (
                 <a
-                  className="transition hover:text-[var(--codiq-accent)]"
+                  className="transition hover:text-codiq-accent"
                   href={whatsappLink(contact.whatsapp)}
                   target="_blank"
                   rel="noreferrer"

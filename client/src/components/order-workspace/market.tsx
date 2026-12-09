@@ -103,21 +103,21 @@ export function OrderMarketPanel({
   }
   return (
     <section
-      className="space-y-4 rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="space-y-4 rounded-[24px] bg-codiq-surface p-5 shadow-sm"
       data-testid="order-market-panel"
     >
-      <h3 className="text-base font-bold text-[var(--codiq-text)]">السوق</h3>
+      <h3 className="text-base font-bold text-codiq-text">السوق</h3>
       <MessageCustomerForm storeSlug={scope.storeSlug} orderId={orderId} />
       {stageOpen ? (
         <label className="block space-y-1.5 text-sm">
-          <span className="font-semibold text-[var(--codiq-text-secondary)]">
+          <span className="font-semibold text-codiq-text-secondary">
             مرحلة التوصيل التي يراها الزبون
           </span>
           <select
             value={view.deliveryStage ?? ""}
             disabled={busy}
             onChange={(event) => void setStage(event.target.value)}
-            className="h-11 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3"
+            className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3"
             data-testid="order-market-stage"
           >
             <option value="">بلا تفصيل</option>
@@ -131,7 +131,7 @@ export function OrderMarketPanel({
       ) : null}
       {handoverOpen ? (
         <form onSubmit={(event) => void confirm(event)} className="space-y-2">
-          <p className="text-sm font-semibold text-[var(--codiq-text-secondary)]">
+          <p className="text-sm font-semibold text-codiq-text-secondary">
             {pickup
               ? "اطلب من الزبون رمز الاستلام وأدخله لتسليم الطلب"
               : "أدخل رمز الاستلام الذي يعطيه الزبون للمندوب"}
@@ -144,7 +144,7 @@ export function OrderMarketPanel({
               dir="ltr"
               placeholder="0000"
               aria-label="رمز الاستلام"
-              className="h-11 w-32 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-center text-lg font-bold tracking-[0.3em]"
+              className="h-11 w-32 rounded-xl border border-codiq-border bg-codiq-surface px-3 text-center text-lg font-bold tracking-[0.3em]"
               data-testid="order-market-code"
             />
             <Button
@@ -155,7 +155,7 @@ export function OrderMarketPanel({
               تأكيد التسليم
             </Button>
           </div>
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             المحاولات المتبقّية: {view.handover?.attemptsLeft}
           </p>
         </form>
@@ -163,7 +163,7 @@ export function OrderMarketPanel({
       {message ? <Notice kind={message.kind}>{message.text}</Notice> : null}
       {view.cancelReason ? (
         <p
-          className="text-sm text-[var(--codiq-text-secondary)]"
+          className="text-sm text-codiq-text-secondary"
           data-testid="order-market-cancel-reason"
         >
           سبب إلغاء الزبون: <b>{view.cancelReason}</b>
@@ -171,17 +171,17 @@ export function OrderMarketPanel({
       ) : null}
       {view.rating ? (
         <div className="space-y-1 text-sm" data-testid="order-market-rating">
-          <p className="font-semibold text-[var(--codiq-text)]">
+          <p className="font-semibold text-codiq-text">
             تقييم الزبون: المتجر {view.rating.storeStars}/5
             {view.rating.deliveryStars ? `، التوصيل ${view.rating.deliveryStars}/5` : ""}
           </p>
           {view.rating.tagLabels.length ? (
-            <p className="text-xs text-[var(--codiq-text-secondary)]">
+            <p className="text-xs text-codiq-text-secondary">
               {view.rating.tagLabels.join("، ")}
             </p>
           ) : null}
           {view.rating.note ? (
-            <p className="text-xs text-[var(--codiq-text)]">{view.rating.note}</p>
+            <p className="text-xs text-codiq-text">{view.rating.note}</p>
           ) : null}
         </div>
       ) : null}

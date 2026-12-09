@@ -28,6 +28,13 @@ const HEX = /#[0-9A-Fa-f]{6}\b/g;
  * Reported so phase 21 sizes the real job rather than the visible half of it.
  */
 const LITERAL = /\b(?:bg|text|border|fill|ring|from|to|via)-(?:white|black)\b/g;
+/**
+ * One spelling per role. Since 2026-12-09 the roles are Tailwind colours
+ * (`--color-codiq-*` in index.css), so `text-[var(--codiq-accent)]` is the same
+ * colour as `text-codiq-accent`, eleven characters longer. Two spellings drift
+ * and push lines past the length limit, so the long one is refused.
+ */
+const LONG_ROLE = /\b[a-z-]+-\[var\(--codiq-[a-z-]+\)\]/g;
 
 /**
  * Files that predate the token layer, with the number of raw colours each still
@@ -60,6 +67,12 @@ for (const file of walk(CLIENT_SRC)) {
   const count = (source.match(HEX) ?? []).length;
   literals += (source.match(LITERAL) ?? []).length;
   const allowed = LEGACY[relative];
+  const longRoles = source.match(LONG_ROLE) ?? [];
+  if (longRoles.length)
+    failures.push(
+      `${relative}: ${longRoles[0]} — write the role as a colour: ` +
+        `${longRoles[0].replace(/-\[var\(--(codiq-[a-z-]+)\)\]$/, "-$1")}`
+    );
 
   if (count === 0) {
     if (allowed !== undefined)
@@ -71,7 +84,7 @@ for (const file of walk(CLIENT_SRC)) {
     failures.push(
       `${relative}: ${count} raw colour${count === 1 ? "" : "s"} in a file with no legacy allowance.\n` +
         `    Every screen written from now on names a ROLE, not a colour:\n` +
-        `    text-[#1E6FDB] → text-[var(--codiq-accent)] · bg-[#FFF0F1] → bg-[var(--codiq-danger-soft)]\n` +
+        `    text-[#1E6FDB] → text-codiq-accent · bg-[#FFF0F1] → bg-codiq-danger-soft\n` +
         `    The roles are defined and explained at the top of client/src/index.css.`
     );
   } else if (count > allowed) {

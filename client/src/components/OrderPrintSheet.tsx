@@ -120,11 +120,11 @@ export function OrderPrintSheet({
   }, [storeSlug, ids]);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0B1A2F]/45 print:static print:overflow-visible print:bg-[var(--codiq-surface)]">
-      <div className="mx-auto my-6 max-w-[820px] rounded-3xl bg-[var(--codiq-surface)] p-5 shadow-xl print:my-0 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0B1A2F]/45 print:static print:overflow-visible print:bg-codiq-surface">
+      <div className="mx-auto my-6 max-w-[820px] rounded-3xl bg-codiq-surface p-5 shadow-xl print:my-0 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
         {/* شريط الأدوات لا يُطبع: الورقة يجب أن تخرج كما يراها الزبون لا كما يراها التاجر. */}
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
-          <p className="text-sm font-bold text-[var(--codiq-accent-strong)]">
+          <p className="text-sm font-bold text-codiq-accent-strong">
             {KIND_LABELS[kind]} — {orderIds.length} طلب
           </p>
           <div className="flex gap-2">
@@ -132,7 +132,7 @@ export function OrderPrintSheet({
               size="sm"
               variant="ghost"
               onClick={onClose}
-              className="rounded-xl text-[var(--codiq-text-secondary)]"
+              className="rounded-xl text-codiq-text-secondary"
             >
               إغلاق
             </Button>
@@ -148,18 +148,18 @@ export function OrderPrintSheet({
         </div>
 
         {failure ? (
-          <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)] print:hidden">
+          <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger print:hidden">
             <CircleAlert className="h-4 w-4" /> {failure}
           </p>
         ) : null}
         {!sheet && !failure ? (
-          <p className="text-sm text-[var(--codiq-text-muted)] print:hidden">
+          <p className="text-sm text-codiq-text-muted print:hidden">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التجهيز…
           </p>
         ) : null}
 
         {sheet ? (
-          <div className="space-y-4 text-[var(--codiq-text)] print:space-y-0">
+          <div className="space-y-4 text-codiq-text print:space-y-0">
             {kind === "picking" ? (
               <PickingList sheet={sheet} />
             ) : (
@@ -180,17 +180,17 @@ export function OrderPrintSheet({
 
 /** كل مستند صفحة قائمة بذاتها: عنوان زبون مقصوص بين ورقتين هو طرد ضائع. */
 const SHEET =
-  "break-inside-avoid border border-[var(--codiq-border-strong)] rounded-2xl p-4 print:rounded-none print:border-black/40 print:break-after-page print:last:break-after-auto";
+  "break-inside-avoid border border-codiq-border-strong rounded-2xl p-4 print:rounded-none print:border-black/40 print:break-after-page print:last:break-after-auto";
 
 function Header({ sheet }: { sheet: Sheet }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-[var(--codiq-border-strong)] pb-2.5">
+    <div className="flex items-start justify-between gap-3 border-b border-codiq-border-strong pb-2.5">
       <div>
         <p className="text-base font-black">{sheet.store.name}</p>
-        <p className="text-[11px] text-[var(--codiq-text-secondary)]">{sheet.store.businessName}</p>
+        <p className="text-[11px] text-codiq-text-secondary">{sheet.store.businessName}</p>
       </div>
       {sheet.store.contactPhone ? (
-        <p className="text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+        <p className="text-[11px] font-semibold text-codiq-text-secondary">
           للاستفسار: <Ltr>{sheet.store.contactPhone}</Ltr>
         </p>
       ) : null}
@@ -222,7 +222,7 @@ function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
           <Address order={order} />
         </div>
         <div className="shrink-0 text-left">
-          <p className="text-[11px] font-semibold text-[var(--codiq-text-secondary)]">رقم الطلب</p>
+          <p className="text-[11px] font-semibold text-codiq-text-secondary">رقم الطلب</p>
           <p className="text-xl font-black">
             <Ltr>{order.orderNumber}</Ltr>
           </p>
@@ -237,7 +237,7 @@ function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
           ملاحظة الزبون: {order.customerNote}
         </p>
       ) : null}
-      <p className="mt-2 text-[11px] text-[var(--codiq-text-secondary)]">
+      <p className="mt-2 text-[11px] text-codiq-text-secondary">
         {order.items.reduce((count, item) => count + item.quantity, 0)} قطعة ·{" "}
         {stamp(order.createdAt)}
       </p>
@@ -253,7 +253,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
         <div className="min-w-0">
           <Address order={order} />
         </div>
-        <div className="text-left text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+        <div className="text-left text-[11px] font-semibold text-codiq-text-secondary">
           <p>
             فاتورة رقم <Ltr>{order.orderNumber}</Ltr>
           </p>
@@ -262,7 +262,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
       </div>
       <table className="mt-3 w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-y border-[var(--codiq-border-strong)] text-[11px] text-[var(--codiq-text-secondary)]">
+          <tr className="border-y border-codiq-border-strong text-[11px] text-codiq-text-secondary">
             <th className="py-1.5 text-start font-semibold">الصنف</th>
             <th className="py-1.5 text-center font-semibold">الكمية</th>
             <th className="py-1.5 text-end font-semibold">السعر</th>
@@ -271,11 +271,11 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
         </thead>
         <tbody>
           {order.items.map((item) => (
-            <tr key={item.id} className="border-b border-[var(--codiq-neutral-soft)]">
+            <tr key={item.id} className="border-b border-codiq-neutral-soft">
               <td className="py-1.5 text-start font-semibold">
                 {item.productName}
                 {item.variantName ? (
-                  <span className="text-[var(--codiq-text-secondary)]"> — {item.variantName}</span>
+                  <span className="text-codiq-text-secondary"> — {item.variantName}</span>
                 ) : null}
               </td>
               <td className="py-1.5 text-center tabular-nums">{money.format(item.quantity)}</td>
@@ -314,7 +314,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
         </div>
       </dl>
       {order.customerNote ? (
-        <p className="mt-2 text-[12px] leading-6 text-[var(--codiq-text-secondary)]">
+        <p className="mt-2 text-[12px] leading-6 text-codiq-text-secondary">
           ملاحظة الزبون: {order.customerNote}
         </p>
       ) : null}
@@ -325,7 +325,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between">
-      <dt className="text-[var(--codiq-text-secondary)]">{label}</dt>
+      <dt className="text-codiq-text-secondary">{label}</dt>
       <dd className="font-semibold tabular-nums">{value}</dd>
     </div>
   );
@@ -339,12 +339,12 @@ function PickingList({ sheet }: { sheet: Sheet }) {
         قائمة تجهيز — {money.format(sheet.totals.orders)} طلب · {money.format(sheet.totals.units)}{" "}
         قطعة
       </p>
-      <p className="text-[11px] text-[var(--codiq-text-secondary)]">
+      <p className="text-[11px] text-codiq-text-secondary">
         مجمّعة عبر الطلبات المحددة: كل صنف مرة واحدة بمجموع كميته.
       </p>
       <table className="mt-2.5 w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-y border-[var(--codiq-border-strong)] text-[11px] text-[var(--codiq-text-secondary)]">
+          <tr className="border-y border-codiq-border-strong text-[11px] text-codiq-text-secondary">
             <th className="w-10 py-1.5 text-center font-semibold">✓</th>
             <th className="py-1.5 text-start font-semibold">الصنف</th>
             <th className="py-1.5 text-start font-semibold">SKU</th>
@@ -353,7 +353,7 @@ function PickingList({ sheet }: { sheet: Sheet }) {
         </thead>
         <tbody>
           {sheet.picking.map((line) => (
-            <tr key={line.key} className="border-b border-[var(--codiq-neutral-soft)]">
+            <tr key={line.key} className="border-b border-codiq-neutral-soft">
               {/* مربع فارغ يُعلَّم بالقلم: الورقة أداة عمل لا تقرير. */}
               <td className="py-2 text-center">
                 <span className="inline-block h-4 w-4 border border-[#12233C]" />
@@ -361,10 +361,10 @@ function PickingList({ sheet }: { sheet: Sheet }) {
               <td className="py-2 text-start font-semibold">
                 {line.productName}
                 {line.variantName ? (
-                  <span className="text-[var(--codiq-text-secondary)]"> — {line.variantName}</span>
+                  <span className="text-codiq-text-secondary"> — {line.variantName}</span>
                 ) : null}
               </td>
-              <td className="py-2 text-start text-[11px] text-[var(--codiq-text-secondary)]">
+              <td className="py-2 text-start text-[11px] text-codiq-text-secondary">
                 {line.sku ? <Ltr>{line.sku}</Ltr> : "—"}
               </td>
               <td className="py-2 text-end text-base font-black tabular-nums">

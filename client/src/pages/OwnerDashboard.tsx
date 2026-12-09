@@ -109,15 +109,15 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col" dir="rtl">
-      <div className="border-b border-[var(--codiq-border)] px-5 pb-5 pt-6">
+      <div className="border-b border-codiq-border px-5 pb-5 pt-6">
         <div className="flex items-center gap-3">
           {/* ق-138 lockup rules: mark BEFORE word — the row is dir=ltr so the
               mark sits left even in this RTL shell; wordmark «Codiq». */}
           <div dir="ltr" className="flex items-center gap-3">
             <BrandMark className="h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
             <div>
-              <p className="text-[22px] font-bold tracking-[-0.04em] text-[#15233E]">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-[var(--codiq-text-muted)]" dir="rtl">
+              <p className="text-[22px] font-bold tracking-[-0.04em] text-codiq-text">Codiq</p>
+              <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="rtl">
                 لوحة مالك المنصة
               </p>
             </div>
@@ -129,7 +129,7 @@ function SidebarContent({
         <button
           type="button"
           onClick={() => changePage(primaryEntry.path)}
-          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)] shadow-[inset_-3px_0_0_#1E6FDB]" : "text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-canvas)]"}`}
+          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_#1E6FDB]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
           aria-current={matchesPath(location, primaryEntry.path) ? "page" : undefined}
         >
           <LayoutDashboard className="h-[18px] w-[18px]" strokeWidth={1.9} />
@@ -151,7 +151,7 @@ function SidebarContent({
             return (
               <AccordionItem key={group.id} value={group.id} className="border-0">
                 <AccordionTrigger
-                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-[var(--codiq-neutral-soft)] text-[#1A5CAC]" : "text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-canvas)]"}`}
+                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-codiq-neutral-soft text-[#1A5CAC]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
                 >
                   <span className="flex items-center gap-3 text-sm font-semibold">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
@@ -159,7 +159,7 @@ function SidebarContent({
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className="pb-1 pt-1">
-                  <div className="mr-5 border-r border-[var(--codiq-border)] py-1 pr-3">
+                  <div className="mr-5 border-r border-codiq-border py-1 pr-3">
                     <div className="space-y-0.5">
                       {group.entries.map((entry) => (
                         <NavLeaf
@@ -178,14 +178,14 @@ function SidebarContent({
         </Accordion>
       </nav>
 
-      <div className="m-3 rounded-[20px] bg-[var(--codiq-canvas)] p-3.5">
+      <div className="m-3 rounded-[20px] bg-codiq-canvas p-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm">
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-surface text-codiq-accent shadow-sm">
             <CircleUserRound className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-[var(--codiq-text)]">مالك المنصة</p>
-            <p className="truncate text-[11px] text-[var(--codiq-text-muted)]">وصول كامل للمنصة</p>
+            <p className="truncate text-xs font-bold text-codiq-text">مالك المنصة</p>
+            <p className="truncate text-[11px] text-codiq-text-muted">وصول كامل للمنصة</p>
           </div>
         </div>
       </div>
@@ -208,16 +208,16 @@ function NavLeaf({
     <button
       type="button"
       onClick={() => onNavigate(entry.path)}
-      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-[var(--codiq-surface)] font-bold text-[var(--codiq-accent)] shadow-sm" : "font-medium text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-surface)] hover:text-[var(--codiq-text)]"}`}
+      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-codiq-surface font-bold text-codiq-accent shadow-sm" : "font-medium text-codiq-text-muted hover:bg-codiq-surface hover:text-codiq-text"}`}
       aria-current={active ? "page" : undefined}
     >
       <span>{entry.label}</span>
       {badge ? (
-        <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)]">
+        <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
           {badge}
         </span>
       ) : active ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-[var(--codiq-accent)]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" />
       ) : null}
     </button>
   );
@@ -313,8 +313,8 @@ export default function OwnerDashboard() {
 
   if (gate === "checking") {
     return (
-      <main dir="rtl" className="grid min-h-screen place-items-center bg-[var(--codiq-canvas)] p-5">
-        <p className="text-sm font-semibold text-[var(--codiq-text-secondary)]">
+      <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+        <p className="text-sm font-semibold text-codiq-text-secondary">
           جارٍ التحقق من الجلسة…
         </p>
       </main>
@@ -322,8 +322,8 @@ export default function OwnerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--codiq-canvas)] text-[#17233A] lg:flex" dir="rtl">
-      <aside className="sticky top-0 z-30 hidden h-screen w-[310px] shrink-0 border-l border-[var(--codiq-border)] bg-[var(--codiq-surface)] shadow-[-14px_0_34px_rgba(36,52,82,0.035)] lg:block">
+    <div className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex" dir="rtl">
+      <aside className="sticky top-0 z-30 hidden h-screen w-[310px] shrink-0 border-l border-codiq-border bg-codiq-surface shadow-[-14px_0_34px_rgba(36,52,82,0.035)] lg:block">
         <SidebarContent location={location} navigate={navigate} closeMobile={() => undefined} />
       </aside>
 
@@ -336,7 +336,7 @@ export default function OwnerDashboard() {
         />
       ) : null}
       <aside
-        className={`fixed inset-y-0 right-0 z-50 w-[310px] border-l border-[var(--codiq-border)] bg-[var(--codiq-surface)] transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed inset-y-0 right-0 z-50 w-[310px] border-l border-codiq-border bg-codiq-surface transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="absolute left-3 top-3 z-10">
           <Button
@@ -366,27 +366,27 @@ export default function OwnerDashboard() {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="mr-auto flex items-center gap-2 rounded-full bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-muted)] shadow-sm">
-            <BadgeCheck className="h-4 w-4 text-[var(--codiq-accent)]" /> منصة Codiq
+          <div className="mr-auto flex items-center gap-2 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-muted shadow-sm">
+            <BadgeCheck className="h-4 w-4 text-codiq-accent" /> منصة Codiq
           </div>
         </header>
 
         <section
-          className="relative mx-5 overflow-hidden rounded-[28px] bg-[var(--codiq-surface)] px-6 py-7 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-9 lg:mx-10"
+          className="relative mx-5 overflow-hidden rounded-[28px] bg-codiq-surface px-6 py-7 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-9 lg:mx-10"
           style={{
             backgroundImage: "linear-gradient(110deg, #FFFFFF 40%, #EEF4FF 78%, #DCE9FF 100%)",
           }}
         >
           <div className="relative z-10 max-w-xl">
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[var(--codiq-text-muted)]">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-codiq-text-muted">
               <span>{currentPage.group}</span>
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span className="text-[var(--codiq-accent)]">{currentPage.label}</span>
+              <span className="text-codiq-accent">{currentPage.label}</span>
             </div>
-            <h1 className="text-3xl font-bold tracking-[-0.04em] text-[var(--codiq-text)] sm:text-[34px]">
+            <h1 className="text-3xl font-bold tracking-[-0.04em] text-codiq-text sm:text-[34px]">
               {currentPage.label}
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-7 text-[var(--codiq-text-secondary)]">
+            <p className="mt-3 max-w-md text-sm leading-7 text-codiq-text-secondary">
               {isManualMerchantPage
                 ? "إنشاء يدوي فعلي مقيد بجلسة مالك المنصة، وينشئ التاجر النشط ومتجره الأول ضمن معاملة واحدة."
                 : orderMode
@@ -398,7 +398,7 @@ export default function OwnerDashboard() {
                       : "هيكل تنقل المرحلة الثانية للوحة مالك المنصة. هذه الصفحة تجريبية ولا تعرض بيانات تشغيلية أو إجراءات فعلية."}
             </p>
           </div>
-          <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-[var(--codiq-accent)]/80" />
+          <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
         </section>
 
         <section className="mx-5 py-7 sm:mx-8 lg:mx-10 lg:py-8">
@@ -445,29 +445,29 @@ export default function OwnerDashboard() {
           ) : location === "/platform/dashboard/account/sessions-devices" ? (
             <AccountSecurityPanel view="sessions" />
           ) : isManualMerchantPage ? (
-            <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-              <p className="mb-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+            <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+              <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
                 إضافة يدوية آمنة
               </p>
               <h2 className="mb-5 text-xl font-bold text-[#263650]">إنشاء تاجر نشط ومتجره الأول</h2>
               <ManualMerchantForm />
             </div>
           ) : (
-            <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+            <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <p className="text-lg font-bold text-[var(--codiq-text)]">
+              <p className="text-lg font-bold text-codiq-text">
                 {comingSoon
                   ? `مساحة ${currentPage.label} قادمة ضمن الخطة`
                   : `مساحة ${currentPage.label} جاهزة للربط لاحقًا`}
               </p>
-              <p className="mt-2 max-w-sm text-sm leading-7 text-[var(--codiq-text-muted)]">
+              <p className="mt-2 max-w-sm text-sm leading-7 text-codiq-text-muted">
                 {comingSoon
                   ? `هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`
                   : "الغرض من هذه المرحلة هو التحقق من هيكل التنقل وسلامة الوصول إلى الصفحة فقط. لا توجد بيانات حقيقية أو أزرار تشغيلية في هذه الشاشة."}
               </p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-muted)]">
+              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted">
                 <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
               </div>
             </div>

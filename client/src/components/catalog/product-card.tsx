@@ -20,7 +20,7 @@ function PublicationChip({ product }: { product: Product }) {
   return (
     <span
       data-testid={`product-status-${product.sku}`}
-      className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-warning)]"
+      className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning"
     >
       {product.isDraft ? "مسودّة — لا يراها الزبائن" : "مخفيّ عن الزبائن"}
     </span>
@@ -30,7 +30,7 @@ function PublicationChip({ product }: { product: Product }) {
 function ProductSummary({ product, base }: { product: Product; base: string | null }) {
   return (
     <div className="flex items-start gap-4">
-      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--codiq-accent-soft)] text-xs text-[#416B9E]">
+      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-codiq-accent-soft text-xs text-[#416B9E]">
         {product.images[0] ? (
           <img
             src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
@@ -43,24 +43,24 @@ function ProductSummary({ product, base }: { product: Product; base: string | nu
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-bold text-[var(--codiq-text)]">{product.name}</h3>
+          <h3 className="font-bold text-codiq-text">{product.name}</h3>
           {product.requiresPrescription ? (
-            <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
+            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
               بوصفة طبية
             </span>
           ) : null}
           <PublicationChip product={product} />
           <span
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-[var(--codiq-danger-soft)] text-[#B44B40]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-codiq-danger-soft text-[#B44B40]" : "bg-codiq-success-soft text-codiq-success"}`}
           >
             {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
           </span>
         </div>
-        <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+        <p className="mt-1 text-xs text-codiq-text-muted">
           SKU: {product.sku} · {money.format(product.priceIqd)} د.ع · الكمية:{" "}
           {product.stockQuantity}
         </p>
-        <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+        <p className="mt-1 text-xs text-codiq-text-muted">
           {product.category?.name ?? "بلا تصنيف"} · {product.images.length} صورة
         </p>
       </div>
@@ -121,7 +121,7 @@ function ProductActions({
       </Button>
       <Button
         {...action(`product-delete-${product.sku}`, actions.onRemove)}
-        className="border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
+        className="border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />
         إزالة
@@ -151,7 +151,7 @@ export function CatalogProductCard(props: {
 }) {
   const { product, base } = props;
   return (
-    <article className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm">
+    <article className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm">
       <ProductSummary product={product} base={base} />
       {props.editing ? (
         <ProductEditor

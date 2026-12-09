@@ -46,7 +46,7 @@ function AddressInput({
 }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="text-sm font-bold text-[var(--codiq-text-secondary)]">
+      <label htmlFor={id} className="text-sm font-bold text-codiq-text-secondary">
         {label}
       </label>
       <Input
@@ -108,7 +108,7 @@ export function AddressForm({
       <div className="space-y-2">
         <label
           htmlFor={`${idPrefix}-governorate`}
-          className="text-sm font-bold text-[var(--codiq-text-secondary)]"
+          className="text-sm font-bold text-codiq-text-secondary"
         >
           المحافظة
         </label>
@@ -118,7 +118,7 @@ export function AddressForm({
           required
           value={draft.governorate}
           onChange={(event) => set({ governorate: event.target.value })}
-          className="h-11 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+          className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
         >
           <option value="" disabled>
             {loadingAreas
@@ -134,7 +134,7 @@ export function AddressForm({
           ))}
         </select>
         {!loadingAreas && areas.length === 0 ? (
-          <p role="alert" className="text-xs leading-5 text-[var(--codiq-danger)]">
+          <p role="alert" className="text-xs leading-5 text-codiq-danger">
             هذا المتجر لم يفعّل التوصيل إلى أي محافظة بعد، فلا يمكن إتمام الطلب. تواصل مع المتجر.
           </p>
         ) : null}

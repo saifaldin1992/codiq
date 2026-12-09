@@ -93,14 +93,14 @@ export default function PasswordResetRequest() {
   }
 
   return (
-    <main dir="rtl" className="grid min-h-screen place-items-center bg-[var(--codiq-canvas)] p-5">
+    <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md">
-        <div className="rounded-[28px] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.08)] sm:p-9">
-          <h1 className="text-2xl font-bold text-[var(--codiq-text)]">{copy.title}</h1>
+        <div className="rounded-[28px] bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.08)] sm:p-9">
+          <h1 className="text-2xl font-bold text-codiq-text">{copy.title}</h1>
 
           {outcome === null ? (
             <form onSubmit={submit}>
-              <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
                 {storeSlug
                   ? "أدخل البريد الإلكتروني الذي سجّلته في هذا المتجر، ونرسل لك رابطاً لاختيار كلمة سر جديدة."
                   : "أدخل بريدك الإلكتروني، ونرسل لك رابطاً لاختيار كلمة سر جديدة."}
@@ -110,13 +110,13 @@ export default function PasswordResetRequest() {
                   Said here because the RESPONSE cannot say it — it has to read
                   the same for every address. */}
               {storeSlug ? (
-                <p className="mt-2 text-[12px] leading-5 text-[var(--codiq-text-muted)]">
+                <p className="mt-2 text-[12px] leading-5 text-codiq-text-muted">
                   إن لم تكن قد سجّلت بريداً إلكترونياً في هذا المتجر، تواصل مع المتجر لاستعادة
                   حسابك.
                 </p>
               ) : null}
               <div className="mt-6">
-                <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+                <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                   <span>البريد الإلكتروني</span>
                   <Input
                     data-testid="reset-request-email"
@@ -132,7 +132,7 @@ export default function PasswordResetRequest() {
                 <p
                   role="alert"
                   data-testid="reset-request-error"
-                  className="mt-4 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-danger)]"
+                  className="mt-4 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
                 >
                   {error}
                 </p>
@@ -140,7 +140,7 @@ export default function PasswordResetRequest() {
               <Button
                 disabled={pending}
                 data-testid="reset-request-submit"
-                className="mt-6 h-11 w-full rounded-xl bg-[var(--codiq-accent)] text-base text-[var(--codiq-surface)] hover:bg-[var(--codiq-accent-hover)]"
+                className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 {pending ? "جارٍ الإرسال…" : "أرسل رابط الاستعادة"}
               </Button>
@@ -150,24 +150,24 @@ export default function PasswordResetRequest() {
                carried in two words: the same sentence is true for an address we
                know and one we have never seen. */
             <div data-testid="reset-request-queued" role="status" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-success)]">
+              <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-success">
                 إن كان هذا البريد مسجّلاً لدينا، فسيصلك رابط لاختيار كلمة سر جديدة خلال دقائق.
               </p>
-              <p className="text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="text-sm leading-6 text-codiq-text-muted">
                 الرابط صالح لمدة 45 دقيقة ولمرة واحدة فقط، وعند استخدامه تُنهى كل الجلسات المفتوحة
                 على حسابك.
               </p>
-              <p className="text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="text-sm leading-6 text-codiq-text-muted">
                 لم تجد الرسالة؟ تحقق من مجلد الرسائل غير المرغوب فيها قبل أن تطلب رابطاً جديداً.
               </p>
             </div>
           ) : (
             /* The honest branch. Never «راجع بريدك» when nothing was sent. */
             <div data-testid="reset-request-unavailable" role="status" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-warning)]">
+              <p className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-warning">
                 قناة البريد غير مفعّلة على المنصة حالياً، فلم نرسل أي رسالة ولم يتغيّر شيء في حسابك.
               </p>
-              <p className="text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="text-sm leading-6 text-codiq-text-muted">
                 {storeSlug
                   ? "تواصل مع المتجر لاستعادة حسابك، أو أعد المحاولة لاحقاً."
                   : "تواصل مع إدارة Codiq لاستعادة حسابك، أو أعد المحاولة لاحقاً."}
@@ -175,11 +175,11 @@ export default function PasswordResetRequest() {
             </div>
           )}
 
-          <p className="mt-7 text-center text-sm text-[var(--codiq-text-muted)]">
+          <p className="mt-7 text-center text-sm text-codiq-text-muted">
             <Link
               href={copy.loginPath}
               data-testid="reset-request-back"
-              className="font-bold text-[var(--codiq-accent)] hover:underline"
+              className="font-bold text-codiq-accent hover:underline"
             >
               العودة إلى تسجيل الدخول
             </Link>
@@ -188,7 +188,7 @@ export default function PasswordResetRequest() {
         {/* ق-138 lockup rules: mark before word (dir=ltr), wordmark «Codiq». */}
         <div
           dir="ltr"
-          className="mt-6 flex items-center justify-center gap-2 text-[var(--codiq-text-muted)]"
+          className="mt-6 flex items-center justify-center gap-2 text-codiq-text-muted"
         >
           <BrandMark className="h-5 w-5" />
           <span className="text-[13px] font-semibold">Codiq</span>

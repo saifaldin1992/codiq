@@ -25,7 +25,7 @@ const TABS = [
   ["rejected", "مرفوضة"],
 ] as const;
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 export function PlatformMarketReelsPanel() {
   const [status, setStatus] = useState<(typeof TABS)[number][0]>("pending");
@@ -74,7 +74,7 @@ export function PlatformMarketReelsPanel() {
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-reels">
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="platform-reels-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -82,7 +82,7 @@ export function PlatformMarketReelsPanel() {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="platform-reels-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
@@ -103,24 +103,24 @@ export function PlatformMarketReelsPanel() {
       {!reels ? (
         <LoaderCircle className="h-5 w-5 animate-spin" />
       ) : !reels.length ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]" data-testid="platform-reels-empty">
+        <p className="text-sm text-codiq-text-muted" data-testid="platform-reels-empty">
           لا فيديوهات هنا.
         </p>
       ) : (
         reels.map((reel) => (
           <section key={reel.id} className={card} data-testid="platform-reel-row">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-black text-[var(--codiq-text)]">{reel.store.name}</h3>
-              <span className="text-xs text-[var(--codiq-text-muted)]">
+              <h3 className="text-sm font-black text-codiq-text">{reel.store.name}</h3>
+              <span className="text-xs text-codiq-text-muted">
                 {new Date(reel.createdAt).toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" })} ·{" "}
                 {(reel.videoByteSize / 1048576).toFixed(1)} MB
               </span>
             </div>
             {reel.caption ? (
-              <p className="text-sm text-[var(--codiq-text)]">{reel.caption}</p>
+              <p className="text-sm text-codiq-text">{reel.caption}</p>
             ) : null}
             {reel.product ? (
-              <p className="text-xs text-[var(--codiq-text-secondary)]">
+              <p className="text-xs text-codiq-text-secondary">
                 المنتج: {reel.product.name}
               </p>
             ) : null}
@@ -129,10 +129,10 @@ export function PlatformMarketReelsPanel() {
               controls
               playsInline
               preload="metadata"
-              className="max-h-96 rounded-2xl bg-[var(--codiq-text)]"
+              className="max-h-96 rounded-2xl bg-codiq-text"
             />
             {reel.decisionNote ? (
-              <p className="text-xs text-[var(--codiq-text-secondary)]">
+              <p className="text-xs text-codiq-text-secondary">
                 ملاحظة: {reel.decisionNote}
               </p>
             ) : null}
@@ -145,7 +145,7 @@ export function PlatformMarketReelsPanel() {
                   }
                   placeholder="سبب الرفض (يراه المتجر)"
                   maxLength={300}
-                  className="min-w-[220px] flex-1 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+                  className="min-w-[220px] flex-1 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
                   data-testid="platform-reel-note"
                 />
                 <Button
@@ -183,7 +183,7 @@ export function PlatformMarketReelsPanel() {
                 }
                 placeholder="سبب الإيقاف"
                 maxLength={300}
-                className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
               />
             ) : null}
           </section>

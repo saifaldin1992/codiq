@@ -21,7 +21,7 @@ type Broadcast = {
   createdAt: string;
 };
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
 const n = (value: number) => value.toLocaleString("ar-IQ");
 const governorateName = (key: string | null) =>
   GOVERNORATES.find((entry) => entry.key === key)?.ar ?? key;
@@ -126,7 +126,7 @@ function Composer({ onSent }: { onSent: () => void }) {
       <Button size="sm" disabled={!title.trim() || !body.trim()} onClick={send}>
         أرسل الإعلان
       </Button>
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
     </div>
   );
 }
@@ -136,12 +136,12 @@ export function PlatformBroadcasts() {
   return (
     <div className="space-y-4" data-testid="platform-broadcasts">
       <Composer onSent={() => void list.reload()} />
-      {list.failure ? <p className="text-sm text-[var(--codiq-danger)]">{list.failure}</p> : null}
+      {list.failure ? <p className="text-sm text-codiq-danger">{list.failure}</p> : null}
       <ul className="space-y-2">
         {list.rows?.map((row) => (
-          <li key={row.id} className="rounded-xl border border-[var(--codiq-border)] p-3">
+          <li key={row.id} className="rounded-xl border border-codiq-border p-3">
             <p className="font-bold">{row.title}</p>
-            <p className="text-xs text-[var(--codiq-text-muted)]" data-testid="broadcast-reads">
+            <p className="text-xs text-codiq-text-muted" data-testid="broadcast-reads">
               {audienceOf(row)} · قرأه {n(row.reads)} من {n(row.recipients)}
             </p>
             <p className="mt-1 whitespace-pre-wrap text-sm">{row.body}</p>

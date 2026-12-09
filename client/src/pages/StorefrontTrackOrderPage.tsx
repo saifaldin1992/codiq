@@ -84,20 +84,20 @@ export default function StorefrontTrackOrderPage() {
     <section className="mx-auto max-w-2xl space-y-6">
       <Link
         href={`/store/${storeSlug}`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B6F99] hover:text-[var(--codiq-accent)]"
+        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B6F99] hover:text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" />
         العودة للكتالوج
       </Link>
 
-      <div className="overflow-hidden rounded-[30px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] shadow-[0_18px_48px_rgba(35,63,104,.08)]">
-        <div className="bg-[var(--codiq-accent-soft)] px-6 py-7 sm:px-9">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent)] text-white">
+      <div className="overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_rgba(35,63,104,.08)]">
+        <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-white">
             <PackageSearch className="h-5 w-5" />
           </div>
-          <p className="mt-5 text-sm font-bold text-[var(--codiq-accent)]">تتبّع الطلب</p>
-          <h1 className="mt-1 text-3xl font-black text-[var(--codiq-accent-strong)]">أين طلبي؟</h1>
-          <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
+          <p className="mt-5 text-sm font-bold text-codiq-accent">تتبّع الطلب</p>
+          <h1 className="mt-1 text-3xl font-black text-codiq-accent-strong">أين طلبي؟</h1>
+          <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
             تابع حالة طلبك دون تسجيل دخول. أدخل رقم الطلب ورقم الهاتف الذي استخدمته عند الطلب.
           </p>
         </div>
@@ -110,7 +110,7 @@ export default function StorefrontTrackOrderPage() {
             <div
               role="alert"
               aria-live="assertive"
-              className="rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-surface)] px-4 py-3 text-sm font-bold text-[#A34A44]"
+              className="rounded-2xl border border-codiq-danger-border bg-codiq-surface px-4 py-3 text-sm font-bold text-[#A34A44]"
             >
               {formError}
             </div>
@@ -129,7 +129,7 @@ export default function StorefrontTrackOrderPage() {
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="track-phone" className="text-sm font-bold text-[#345273]">
+            <label htmlFor="track-phone" className="text-sm font-bold text-codiq-text-secondary">
               رقم الهاتف
             </label>
             <Input
@@ -147,12 +147,12 @@ export default function StorefrontTrackOrderPage() {
             type="submit"
             disabled={pending}
             data-testid="track-submit"
-            className="h-12 w-full rounded-xl bg-[var(--codiq-accent)] text-base font-black hover:bg-[var(--codiq-accent-hover)]"
+            className="h-12 w-full rounded-xl bg-codiq-accent text-base font-black hover:bg-codiq-accent-hover"
           >
             <Search className="ml-2 h-4 w-4" />
             {pending ? "جارٍ البحث…" : "تتبّع الطلب"}
           </Button>
-          <p className="text-center text-xs leading-6 text-[var(--codiq-text-muted)]">
+          <p className="text-center text-xs leading-6 text-codiq-text-muted">
             لا تُعرض هنا أي بيانات شخصية أو عنوان تفصيلي — حالة الطلب ومساره فقط.
           </p>
         </form>
@@ -198,13 +198,13 @@ export default function StorefrontTrackOrderPage() {
               </div>
             </div>
           </div>
-          <div className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6">
+          <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
             <h3 className="font-black text-[#2C4364]">مسار الطلب</h3>
             {order.statusTimeline.length ? (
-              <ol className="mt-5 space-y-5 border-r-2 border-[var(--codiq-border-strong)] pr-4">
+              <ol className="mt-5 space-y-5 border-r-2 border-codiq-border-strong pr-4">
                 {order.statusTimeline.map((event, index) => (
                   <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
-                    <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-[var(--codiq-surface)] bg-[var(--codiq-accent)]" />
+                    <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-codiq-surface bg-codiq-accent" />
                     <p className="text-sm font-black text-[#304969]">
                       {statusLabel[event.toStatus] ?? event.toStatus}
                     </p>
@@ -213,17 +213,17 @@ export default function StorefrontTrackOrderPage() {
                 ))}
               </ol>
             ) : (
-              <p className="mt-4 text-sm leading-6 text-[var(--codiq-text-muted)]">
+              <p className="mt-4 text-sm leading-6 text-codiq-text-muted">
                 لا توجد تحديثات على المسار بعد.
               </p>
             )}
-            <p className="mt-6 rounded-2xl bg-[var(--codiq-canvas)] p-3 text-xs leading-5 text-[var(--codiq-text-muted)]">
+            <p className="mt-6 rounded-2xl bg-codiq-canvas p-3 text-xs leading-5 text-codiq-text-muted">
               يعرض هذا المسار حالة الطلب وتوقيتها فقط، دون ملاحظات داخلية أو جهات تشغيل.
             </p>
           </div>
         </div>
       ) : searched && !formError ? (
-        <p className="rounded-[24px] border border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] p-6 text-center text-sm leading-7 text-[var(--codiq-text-muted)]">
+        <p className="rounded-[24px] border border-dashed border-codiq-border-strong bg-codiq-surface p-6 text-center text-sm leading-7 text-codiq-text-muted">
           {NO_MATCH}
         </p>
       ) : null}

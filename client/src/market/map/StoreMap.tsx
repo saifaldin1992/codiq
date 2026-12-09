@@ -213,7 +213,7 @@ export function StoreMap({
       ref={host}
       className={
         className ??
-        "h-[60vh] min-h-[320px] w-full overflow-hidden rounded-[24px] bg-[var(--codiq-surface-sunken)]"
+        "h-[60vh] min-h-[320px] w-full overflow-hidden rounded-[24px] bg-codiq-surface-sunken"
       }
       data-testid="market-map"
     />

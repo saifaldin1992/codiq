@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Ban, BellOff, Bell, CheckCircle2, Star } from "lucide-react";
 import { STATUS_LABELS, type Conversation, type RatingInput, type ThreadSide } from "./types";
 
-const chip = "flex items-center gap-1 text-xs font-bold text-[var(--codiq-text-secondary)]";
+const chip = "flex items-center gap-1 text-xs font-bold text-codiq-text-secondary";
 
 function BlockButton({
   conversation,
@@ -20,7 +20,7 @@ function BlockButton({
   if (blocked && !blocked.byMe)
     return (
       <span
-        className="text-xs text-[var(--codiq-text-muted)]"
+        className="text-xs text-codiq-text-muted"
         data-testid="message-blocked-by-other"
       >
         الطرف الآخر أوقف هذه المحادثة.
@@ -54,7 +54,7 @@ export function DeskBar({
   const closed = conversation.status === "closed";
   return (
     <div className="space-y-1.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--codiq-text-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-codiq-text-secondary">
         <span data-testid="message-status">{STATUS_LABELS[conversation.status]}</span>
         <div className="flex flex-wrap items-center gap-3">
           {closed ? null : (
@@ -80,7 +80,7 @@ export function DeskBar({
       </div>
       {side !== "store" && conversation.typicalReply && !closed ? (
         <p
-          className="text-[11px] text-[var(--codiq-text-muted)]"
+          className="text-[11px] text-codiq-text-muted"
           data-testid="message-typical-reply"
         >
           يردّ هذا المتجر عادةً {conversation.typicalReply}.
@@ -104,7 +104,7 @@ function Stars({ value, onPick }: { value: number; onPick: (score: number) => vo
           data-testid={`message-rating-star-${score}`}
         >
           <Star
-            className={`h-6 w-6 ${score <= value ? "fill-[var(--codiq-warning)] text-[var(--codiq-warning)]" : "text-[var(--codiq-text-muted)]"}`}
+            className={`h-6 w-6 ${score <= value ? "fill-codiq-warning text-codiq-warning" : "text-codiq-text-muted"}`}
           />
         </button>
       ))}
@@ -119,7 +119,7 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const choice = (on: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-bold ${resolved === on ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "border-[var(--codiq-border)] text-[var(--codiq-text)]"}`;
+    `rounded-full border px-3 py-1.5 text-xs font-bold ${resolved === on ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border text-codiq-text"}`;
   const submit = async () => {
     if (resolved === null || !score) return;
     setBusy(true);
@@ -128,10 +128,10 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
   };
   return (
     <div
-      className="space-y-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4"
+      className="space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
       data-testid="message-rating-form"
     >
-      <p className="text-sm font-black text-[var(--codiq-text)]">هل حُلّت مشكلتك؟</p>
+      <p className="text-sm font-black text-codiq-text">هل حُلّت مشكلتك؟</p>
       <div className="flex gap-2">
         <button type="button" className={choice(true)} onClick={() => setResolved(true)}>
           نعم
@@ -140,7 +140,7 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
           لا
         </button>
       </div>
-      <p className="text-sm font-black text-[var(--codiq-text)]">كيف تقيّم الخدمة؟</p>
+      <p className="text-sm font-black text-codiq-text">كيف تقيّم الخدمة؟</p>
       <Stars value={score} onPick={setScore} />
       <textarea
         value={comment}
@@ -149,13 +149,13 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
         rows={2}
         placeholder="ملاحظة للمتجر (اختياريّ)"
         aria-label="ملاحظة"
-        className="w-full resize-none rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+        className="w-full resize-none rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
       />
       <button
         type="button"
         disabled={busy || resolved === null || !score}
         onClick={() => void submit()}
-        className="rounded-full bg-[var(--codiq-accent)] px-4 py-2 text-xs font-bold text-[var(--codiq-surface)] disabled:opacity-50"
+        className="rounded-full bg-codiq-accent px-4 py-2 text-xs font-bold text-codiq-surface disabled:opacity-50"
         data-testid="message-rating-submit"
       >
         أرسل التقييم
@@ -169,7 +169,7 @@ export function ClosedNote({ conversation }: { conversation: Conversation }) {
   const { rating } = conversation;
   return (
     <p
-      className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)]"
+      className="rounded-2xl bg-codiq-surface-sunken px-3 py-2 text-xs text-codiq-text-secondary"
       data-testid="message-closed-note"
     >
       انتهت هذه المحادثة. اكتب رسالة جديدة لتفتحها من جديد.

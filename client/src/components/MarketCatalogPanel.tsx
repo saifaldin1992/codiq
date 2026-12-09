@@ -63,7 +63,7 @@ function CategorySelect({
     <select
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
-      className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+      className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
       data-testid={testId}
     >
       <option value="">{emptyLabel}</option>
@@ -112,7 +112,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
     load().catch((error: Error) => setFailure(error.message));
   }, [base, load]);
 
-  if (!base) return <p className="text-sm text-[var(--codiq-text-muted)]">اختر متجراً أولاً.</p>;
+  if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   const tree = mapping?.marketCategories ?? [];
   const nameOf = (id: number | null) =>
     id === null
@@ -148,7 +148,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
     <div className="max-w-[960px] space-y-5" data-testid="market-catalog-panel">
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-catalog-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -156,32 +156,32 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-catalog-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
         </p>
       ) : null}
 
-      <section className="space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-        <p className="text-base font-bold text-[var(--codiq-text)]">ربط تصنيفاتك بفئات السوق</p>
-        <p className="text-sm text-[var(--codiq-text-secondary)]">
+      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+        <p className="text-base font-bold text-codiq-text">ربط تصنيفاتك بفئات السوق</p>
+        <p className="text-sm text-codiq-text-secondary">
           يبحث الزبون في السوق بفئات موحّدة لكل المتاجر. اربط كل تصنيف عندك بالفئة المناسبة، فتظهر
           منتجاته فيها.
         </p>
         {!mapping ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : mapping.categories.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             لا توجد تصنيفات في متجرك بعد. يمكنك اختيار فئة السوق لكل منتج مباشرة أدناه.
           </p>
         ) : (
           <ul className="space-y-2">
             {mapping.categories.map((row) => (
               <li key={row.id} className="grid items-center gap-2 sm:grid-cols-2">
-                <span className="text-sm font-semibold text-[var(--codiq-text)]">{row.name}</span>
+                <span className="text-sm font-semibold text-codiq-text">{row.name}</span>
                 <CategorySelect
                   tree={tree}
                   value={row.marketCategoryId}
@@ -195,27 +195,27 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
         )}
       </section>
 
-      <section className="space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-        <p className="text-base font-bold text-[var(--codiq-text)]">منتجاتك في السوق</p>
+      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+        <p className="text-base font-bold text-codiq-text">منتجاتك في السوق</p>
         {!rows ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : null}
-        <ul className="divide-y divide-[var(--codiq-border)]">
+        <ul className="divide-y divide-codiq-border">
           {rows?.map((row) => (
             <li key={row.id} className="py-3" data-testid={`market-catalog-row-${row.id}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[var(--codiq-text)]">{row.name}</p>
-                  <p className="text-xs text-[var(--codiq-text-muted)]">
+                  <p className="truncate text-sm font-bold text-codiq-text">{row.name}</p>
+                  <p className="text-xs text-codiq-text-muted">
                     {row.priceIqd.toLocaleString("ar-IQ")} د.ع
                     {row.compareAtPriceIqd
                       ? ` · قبل الخصم ${row.compareAtPriceIqd.toLocaleString("ar-IQ")}`
                       : ""}{" "}
                     ·{" "}
                     {nameOf(row.effectiveMarketCategoryId) ?? (
-                      <span className="font-semibold text-[var(--codiq-warning)]">
+                      <span className="font-semibold text-codiq-warning">
                         بلا فئة في السوق
                       </span>
                     )}
@@ -329,10 +329,10 @@ function ProductEditor({
   };
 
   const input =
-    "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+    "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
   return (
     <div
-      className="mt-3 space-y-4 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4"
+      className="mt-3 space-y-4 rounded-2xl bg-codiq-surface-sunken p-4"
       data-testid="market-product-editor"
     >
       <div className="grid gap-3 sm:grid-cols-2">
@@ -387,7 +387,7 @@ function ProductEditor({
           {TAGS.map((tag) => (
             <label
               key={tag.code}
-              className="flex items-center gap-1 rounded-full bg-[var(--codiq-surface)] px-3 py-1.5 text-xs"
+              className="flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-1.5 text-xs"
             >
               <input
                 type="checkbox"
@@ -500,7 +500,7 @@ function ProductEditor({
               aria-label="حذف"
               onClick={() => set({ specs: draft.specs.filter((_, at) => at !== index) })}
             >
-              <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+              <Trash2 className="h-4 w-4 text-codiq-danger" />
             </button>
           </div>
         ))}
@@ -570,7 +570,7 @@ function ProductEditor({
               aria-label="حذف"
               onClick={() => setAddons(addons.filter((_, at) => at !== index))}
             >
-              <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+              <Trash2 className="h-4 w-4 text-codiq-danger" />
             </button>
           </div>
         ))}

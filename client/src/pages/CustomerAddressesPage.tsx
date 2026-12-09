@@ -153,8 +153,8 @@ export default function CustomerAddressesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-[var(--storefront-accent)]">حسابي</p>
-          <h1 className="mt-1 text-3xl font-black text-[var(--codiq-text)]">عناويني</h1>
-          <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
+          <h1 className="mt-1 text-3xl font-black text-codiq-text">عناويني</h1>
+          <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
             العناوين التي تختار منها عند إتمام الطلب. عدّل ما تغيّر، واحذف ما لم يعد لك.
           </p>
         </div>
@@ -183,10 +183,10 @@ export default function CustomerAddressesPage() {
             event.preventDefault();
             void save();
           }}
-          className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6"
+          className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
         >
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 font-black text-[var(--codiq-text)]">
+            <h2 className="flex items-center gap-2 font-black text-codiq-text">
               <MapPin className="h-5 w-5 text-[var(--storefront-accent)]" />
               {editing.id === "new" ? "عنوان جديد" : "تعديل العنوان"}
             </h2>
@@ -252,23 +252,23 @@ export default function CustomerAddressesPage() {
             <li
               key={address.id}
               data-testid="address-card"
-              className={`rounded-2xl border p-4 ${address.isDefault ? "border-[var(--storefront-accent)] bg-[var(--codiq-canvas)]" : "border-[var(--codiq-border)] bg-[var(--codiq-surface)]"}`}
+              className={`rounded-2xl border p-4 ${address.isDefault ? "border-[var(--storefront-accent)] bg-codiq-canvas" : "border-codiq-border bg-codiq-surface"}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-black text-[var(--codiq-text)]">
+                  <p className="flex items-center gap-2 font-black text-codiq-text">
                     {address.recipientName}
                     {address.isDefault ? (
-                      <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] text-[var(--storefront-accent)]">
+                      <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-[var(--storefront-accent)]">
                         افتراضي
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-[var(--codiq-text-muted)]">
+                  <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
                     {address.fullAddress}، {address.city}، {governorateLabel(address.governorate)}
                   </p>
                   <p
-                    className="mt-1 text-xs font-bold text-[var(--codiq-text-secondary)]"
+                    className="mt-1 text-xs font-bold text-codiq-text-secondary"
                     dir="ltr"
                   >
                     {address.phoneContactNormalized}
@@ -308,7 +308,7 @@ export default function CustomerAddressesPage() {
                         disabled={busy}
                         data-testid="address-delete-confirm"
                         onClick={() => void remove(address)}
-                        className="rounded-xl bg-[var(--codiq-danger)] text-xs font-bold text-white hover:bg-[var(--codiq-danger)]"
+                        className="rounded-xl bg-codiq-danger text-xs font-bold text-white hover:bg-codiq-danger"
                       >
                         تأكيد الحذف
                       </Button>
@@ -333,7 +333,7 @@ export default function CustomerAddressesPage() {
                         setEditing(null);
                         setConfirmDelete(address.id);
                       }}
-                      className="rounded-xl text-xs font-bold text-[var(--codiq-danger)]"
+                      className="rounded-xl text-xs font-bold text-codiq-danger"
                     >
                       <Trash2 className="ml-1 h-3.5 w-3.5" />
                       حذف
@@ -344,7 +344,7 @@ export default function CustomerAddressesPage() {
               {confirmDelete === address.id ? (
                 <p
                   role="alert"
-                  className="mt-3 flex items-center gap-2 text-xs text-[var(--codiq-danger)]"
+                  className="mt-3 flex items-center gap-2 text-xs text-codiq-danger"
                 >
                   <CircleAlert className="h-4 w-4 shrink-0" />
                   يُحذف العنوان من حسابك ولا يمسّ طلباتك السابقة.

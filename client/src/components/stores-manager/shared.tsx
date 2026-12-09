@@ -30,11 +30,11 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function StatusPill({ isActive }: { isActive: boolean }) {
   return isActive ? (
-    <span className="rounded-full bg-[var(--codiq-success-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-success)]">
+    <span className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success">
       نشط
     </span>
   ) : (
-    <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-[11px] font-bold text-[#B44B40]">
+    <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-[#B44B40]">
       معطّل
     </span>
   );

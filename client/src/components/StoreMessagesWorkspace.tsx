@@ -23,8 +23,8 @@ const FILTERS = [
   { value: "closed", label: "منتهية" },
 ];
 const card = [
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)]",
-  "bg-[var(--codiq-surface)] p-5 shadow-sm",
+  "space-y-3 rounded-[24px] border border-codiq-border",
+  "bg-codiq-surface p-5 shadow-sm",
 ].join(" ");
 
 function useInbox(storeSlug: string, filter: string) {
@@ -76,7 +76,7 @@ function ServiceLine({ service }: { service: ServiceFigures | null }) {
     `وحُلّت ${number(satisfaction.resolvedShare)}٪ ` +
     `(${number(satisfaction.ratings)} تقييم في ٩٠ يوماً)`;
   return (
-    <p className="text-xs text-[var(--codiq-text-secondary)]" data-testid="store-service-figures">
+    <p className="text-xs text-codiq-text-secondary" data-testid="store-service-figures">
       {service.typicalReply ? `تردّ عادةً ${service.typicalReply}` : "لا قياس لسرعة ردّك بعد"}
       {" · "}
       {satisfaction.ratings ? rated : "لا تقييمات بعد"}
@@ -90,28 +90,28 @@ function InboxRow({ item, onOpen }: { item: Conversation; onOpen: () => void }) 
       <button
         type="button"
         onClick={onOpen}
-        className="w-full space-y-1 rounded-2xl border border-[var(--codiq-border)] p-3 text-right"
+        className="w-full space-y-1 rounded-2xl border border-codiq-border p-3 text-right"
         data-testid="store-conversation"
       >
         <span className="flex items-center justify-between gap-2 text-sm font-black">
           <span>
             {item.customer?.name ?? "زبون"}
             {item.customer?.channel === "storefront" ? (
-              <span className="mr-1 text-[10px] font-semibold text-[var(--codiq-text-muted)]">
+              <span className="mr-1 text-[10px] font-semibold text-codiq-text-muted">
                 (واجهة المتجر)
               </span>
             ) : null}
           </span>
-          <span className="text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+          <span className="text-[11px] font-semibold text-codiq-text-muted">
             {STATUS_LABELS[item.status]}
           </span>
         </span>
-        <span className="block truncate text-xs text-[var(--codiq-text-secondary)]">
+        <span className="block truncate text-xs text-codiq-text-secondary">
           {item.lastMessage?.deleted ? "حُذفت هذه الرسالة" : item.lastMessage?.body}
         </span>
         {item.unread ? (
           <span
-            className="text-[11px] font-bold text-[var(--codiq-danger)]"
+            className="text-[11px] font-bold text-codiq-danger"
             data-testid="store-conversation-unread"
           >
             رسالة جديدة
@@ -185,7 +185,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
       <Failure text={inbox.failure} />
       {!inbox.items && !inbox.failure ? <LoaderCircle className="mx-auto animate-spin" /> : null}
       {inbox.items?.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">لا محادثات هنا.</p>
+        <p className="text-sm text-codiq-text-muted">لا محادثات هنا.</p>
       ) : null}
       <ul className="space-y-2">
         {inbox.items?.map((item) => (
@@ -232,14 +232,14 @@ export function MessageCustomerForm({
         rows={2}
         aria-label="رسالة إلى الزبون"
         placeholder="اكتب رسالة إلى الزبون عن هذا الطلب…"
-        className="w-full rounded-xl border border-[var(--codiq-border)] p-2 text-sm"
+        className="w-full rounded-xl border border-codiq-border p-2 text-sm"
       />
       <Button size="sm" disabled={!text.trim()} onClick={send}>
         أرسل إلى الزبون
       </Button>
       {sent ? (
         <a
-          className="block text-xs font-bold text-[var(--codiq-accent)] underline"
+          className="block text-xs font-bold text-codiq-accent underline"
           href={`/merchant/dashboard/orders/messages?c=${sent}`}
         >
           أُرسلت — افتح المحادثة من «رسائل الزبائن»

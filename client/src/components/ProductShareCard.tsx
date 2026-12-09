@@ -249,19 +249,19 @@ export function ProductShareCard({
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#0B1A2F]/50 p-4">
-      <div className="w-full max-w-sm space-y-3 rounded-3xl bg-[var(--codiq-surface)] p-4 shadow-xl">
+      <div className="w-full max-w-sm space-y-3 rounded-3xl bg-codiq-surface p-4 shadow-xl">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-bold text-[var(--codiq-accent-strong)]">صورة جاهزة للنشر</p>
+          <p className="text-sm font-bold text-codiq-accent-strong">صورة جاهزة للنشر</p>
           <Button
             size="sm"
             variant="ghost"
             onClick={onClose}
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             إغلاق
           </Button>
         </div>
-        <div className="relative overflow-hidden rounded-2xl bg-[var(--codiq-accent-strong)]">
+        <div className="relative overflow-hidden rounded-2xl bg-codiq-accent-strong">
           <canvas
             ref={canvasRef}
             width={WIDTH}
@@ -272,16 +272,16 @@ export function ProductShareCard({
           />
           {busy ? (
             <div className="absolute inset-0 grid place-items-center bg-white/70">
-              <LoaderCircle className="h-6 w-6 animate-spin text-[var(--codiq-accent)]" />
+              <LoaderCircle className="h-6 w-6 animate-spin text-codiq-accent" />
             </div>
           ) : null}
         </div>
         {failure ? (
-          <p className="flex items-center gap-2 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-[13px] font-semibold text-[var(--codiq-danger)]">
+          <p className="flex items-center gap-2 rounded-xl bg-codiq-danger-soft px-3 py-2 text-[13px] font-semibold text-codiq-danger">
             <CircleAlert className="h-4 w-4" /> {failure}
           </p>
         ) : null}
-        <p className="text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+        <p className="text-[11px] leading-5 text-codiq-text-muted">
           السعر والاسم مأخوذان من المنتج كما هو الآن. إن غيّرتهما، أعد توليد الصورة.
         </p>
         <div className="flex gap-2">
@@ -289,7 +289,7 @@ export function ProductShareCard({
             type="button"
             disabled={!blob}
             onClick={() => void share()}
-            className="flex-1 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+            className="flex-1 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             <Share2 className="ml-1 h-4 w-4" /> مشاركة
           </Button>

@@ -58,14 +58,14 @@ export default function LegalPage() {
   return (
     <Shell>
       {error ? (
-        <p className="text-[var(--codiq-danger)]">{error}</p>
+        <p className="text-codiq-danger">{error}</p>
       ) : !doc ? (
-        <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-[var(--codiq-text-muted)]" />
+        <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-codiq-text-muted" />
       ) : (
         <article>
-          <h1 className="text-2xl font-bold text-[var(--codiq-text)]">{doc.title}</h1>
+          <h1 className="text-2xl font-bold text-codiq-text">{doc.title}</h1>
           {doc.publishedAt ? (
-            <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+            <p className="mt-1 text-xs text-codiq-text-muted">
               النسخة {doc.version} — نُشرت{" "}
               {new Date(doc.publishedAt).toLocaleDateString("ar-IQ", { dateStyle: "long" })}
             </p>
@@ -81,17 +81,17 @@ export default function LegalPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main dir="rtl" className="min-h-screen bg-[var(--codiq-canvas)] px-4 py-10">
-      <div className="mx-auto max-w-3xl rounded-3xl bg-[var(--codiq-surface)] p-6 shadow-sm sm:p-10">
+    <main dir="rtl" className="min-h-screen bg-codiq-canvas px-4 py-10">
+      <div className="mx-auto max-w-3xl rounded-3xl bg-codiq-surface p-6 shadow-sm sm:p-10">
         <nav className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-          <Link href="/" className="font-semibold text-[var(--codiq-accent)]">
+          <Link href="/" className="font-semibold text-codiq-accent">
             الرئيسية
           </Link>
           {LEGAL_PAGES.map((entry) => (
             <Link
               key={entry.slug}
               href={legalPath(entry.slug)}
-              className="text-[var(--codiq-text-secondary)]"
+              className="text-codiq-text-secondary"
             >
               {entry.label}
             </Link>

@@ -131,9 +131,9 @@ function OverridesEditor({
   const [draft, setDraft] = useState<Record<string, "allow" | "deny">>(initial);
 
   return (
-    <div className="mt-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4">
-      <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-        <ShieldCheck className="h-4 w-4 text-[var(--codiq-accent)]" /> استثناءات الصلاحيات (سماح/منع
+    <div className="mt-3 rounded-2xl bg-codiq-surface-sunken p-4">
+      <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+        <ShieldCheck className="h-4 w-4 text-codiq-accent" /> استثناءات الصلاحيات (سماح/منع
         فوق الدور)
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -142,12 +142,12 @@ function OverridesEditor({
           return (
             <label
               key={code}
-              className="flex items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2 text-xs font-semibold text-[var(--codiq-text-secondary)] shadow-sm"
+              className="flex items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2 text-xs font-semibold text-codiq-text-secondary shadow-sm"
             >
               <span>{PERMISSION_LABELS[code]}</span>
               <select
                 data-testid={`platform-override-${code}`}
-                className="rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1 text-xs"
+                className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1 text-xs"
                 value={value}
                 onChange={(event) => {
                   const next: Record<string, "allow" | "deny"> = { ...draft };
@@ -211,36 +211,36 @@ export function AuditTimeline() {
   }, [loadPage]);
 
   return (
-    <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <ScrollText className="h-4 w-4" /> سجل التدقيق
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">من فعل ماذا، وعلى أي كيان</h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">من فعل ماذا، وعلى أي كيان</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         سجل إلحاقي لا يُعدَّل ولا يُحذف — كل إجراء لمالك المنصة أو لعضو من الطاقم يُقيَّد هنا لحظة
         وقوعه.
       </p>
       {failure ? (
-        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
         </p>
       ) : null}
       {events === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : null}
       {events?.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">لا أحداث بعد.</p>
+        <p className="text-sm text-codiq-text-muted">لا أحداث بعد.</p>
       ) : null}
       <ul className="space-y-3" data-testid="platform-audit-list">
         {events?.map((event) => (
-          <li key={event.id} className="rounded-2xl border border-[var(--codiq-border)] px-4 py-3">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+          <li key={event.id} className="rounded-2xl border border-codiq-border px-4 py-3">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
               <span>{ACTION_LABELS[event.action] ?? event.action}</span>
-              <span className="shrink-0 rounded-full bg-[var(--codiq-neutral-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+              <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-semibold text-codiq-text-secondary">
                 {event.entityLabel || event.entityType}
               </span>
             </p>
-            <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+            <p className="mt-1 text-xs text-codiq-text-muted">
               بواسطة {event.actorLabel || ACTOR_LABELS[event.actorKind] || event.actorKind}
               {event.actorLabel
                 ? ` (${ACTOR_LABELS[event.actorKind] ?? event.actorKind})`
@@ -375,15 +375,15 @@ export function PlatformTeamManager() {
         <AuditTimeline />
       ) : (
         <>
-          <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-            <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+          <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+            <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
               <UserPlus className="h-4 w-4" /> إنشاء عضو بكلمة مرور مؤقتة
             </p>
-            <h2 className="mb-5 text-xl font-bold text-[var(--codiq-text)]">
+            <h2 className="mb-5 text-xl font-bold text-codiq-text">
               إضافة عضو إلى طاقم المنصة
             </h2>
             <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+              <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                 <span>البريد الإلكتروني</span>
                 <Input
                   data-testid="platform-team-create-email"
@@ -392,7 +392,7 @@ export function PlatformTeamManager() {
                   required
                 />
               </label>
-              <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+              <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                 <span>الاسم الظاهر</span>
                 <Input
                   data-testid="platform-team-create-name"
@@ -401,7 +401,7 @@ export function PlatformTeamManager() {
                   minLength={2}
                 />
               </label>
-              <div className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+              <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                 <label htmlFor="platform-team-create-password-field">
                   كلمة مرور مؤقتة (8 خانات فأكثر)
                 </label>
@@ -413,14 +413,14 @@ export function PlatformTeamManager() {
                   minLength={8}
                 />
               </div>
-              <label className="block space-y-1.5 text-sm font-semibold text-[var(--codiq-text-secondary)]">
+              <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                 <span>الدور</span>
                 <select
                   data-testid="platform-team-create-role"
                   name="roleCode"
                   required
                   defaultValue="registrations_admin"
-                  className="h-9 w-full rounded-md border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm"
+                  className="h-9 w-full rounded-md border border-codiq-border bg-codiq-surface px-3 text-sm"
                 >
                   <option value="registrations_admin">{ROLE_LABELS.registrations_admin}</option>
                   <option value="accountant">{ROLE_LABELS.accountant}</option>
@@ -439,16 +439,16 @@ export function PlatformTeamManager() {
             </form>
           </div>
 
-          <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+          <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
             <div className="mb-5 flex items-center justify-between">
-              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
                 <UsersRound className="h-4 w-4" /> أعضاء الطاقم
               </p>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => void load()}
-                className="rounded-xl text-[var(--codiq-text-secondary)]"
+                className="rounded-xl text-codiq-text-secondary"
               >
                 <RefreshCw className="ml-1 h-4 w-4" /> تحديث
               </Button>
@@ -456,21 +456,21 @@ export function PlatformTeamManager() {
             {failure ? (
               <p
                 data-testid="platform-team-error"
-                className="mb-4 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+                className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
               >
                 <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
               </p>
             ) : null}
-            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-xs font-semibold text-[var(--codiq-accent-on-soft)]">
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-accent-soft px-4 py-3 text-xs font-semibold text-codiq-accent-on-soft">
               <span>رابط دخول الطاقم:</span>
               <code
                 dir="ltr"
-                className="rounded-lg bg-[var(--codiq-surface)] px-2 py-1 font-bold"
+                className="rounded-lg bg-codiq-surface px-2 py-1 font-bold"
               >{`${window.location.origin}/platform/staff/login`}</code>
               <button
                 type="button"
                 data-testid="platform-team-copy-login-link"
-                className="rounded-lg border border-[var(--codiq-accent-on-soft)] px-2 py-1 font-bold transition hover:bg-[var(--codiq-surface)]"
+                className="rounded-lg border border-codiq-accent-on-soft px-2 py-1 font-bold transition hover:bg-codiq-surface"
                 onClick={() => {
                   void navigator.clipboard
                     ?.writeText(`${window.location.origin}/platform/staff/login`)
@@ -484,16 +484,16 @@ export function PlatformTeamManager() {
             {notice ? (
               <p
                 data-testid="platform-team-notice"
-                className="mb-4 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+                className="mb-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
               >
                 {notice}
               </p>
             ) : null}
             {team === null && !failure ? (
-              <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+              <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
             ) : null}
             {team?.length === 0 ? (
-              <p className="text-sm text-[var(--codiq-text-muted)]">
+              <p className="text-sm text-codiq-text-muted">
                 لا أعضاء بعد؛ أنشئ أول عضو من النموذج أعلاه.
               </p>
             ) : null}
@@ -502,21 +502,21 @@ export function PlatformTeamManager() {
                 <div
                   key={member.id}
                   data-testid={`platform-team-row-${member.email}`}
-                  className={`rounded-2xl border px-4 py-4 ${member.isActive ? "border-[var(--codiq-border)] bg-[var(--codiq-surface)]" : "border-dashed border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)]"}`}
+                  className={`rounded-2xl border px-4 py-4 ${member.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-danger-border bg-codiq-danger-soft"}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+                      <p className="truncate text-sm font-bold text-codiq-text">
                         {member.displayName}
                       </p>
-                      <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                      <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
                         {member.email}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <select
                         data-testid="platform-team-role-select"
-                        className="rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs font-semibold"
+                        className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
                         value={member.roleCode}
                         disabled={busy}
                         onChange={(event) =>
@@ -541,8 +541,8 @@ export function PlatformTeamManager() {
                         data-testid="platform-team-active-toggle"
                         className={
                           member.isActive
-                            ? "rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
-                            : "rounded-xl border-[var(--codiq-border)] text-[var(--codiq-success)] hover:bg-[var(--codiq-success-soft)]"
+                            ? "rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                            : "rounded-xl border-codiq-border text-codiq-success hover:bg-codiq-success-soft"
                         }
                         onClick={() =>
                           void run(
@@ -567,8 +567,8 @@ export function PlatformTeamManager() {
                         data-testid="platform-team-totp-reset"
                         className={
                           armed === `totp:${member.id}`
-                            ? "rounded-xl font-bold text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)] hover:text-[var(--codiq-danger)]"
-                            : "rounded-xl text-[var(--codiq-text-secondary)]"
+                            ? "rounded-xl font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                            : "rounded-xl text-codiq-text-secondary"
                         }
                         onClick={() =>
                           armed === `totp:${member.id}`
@@ -596,8 +596,8 @@ export function PlatformTeamManager() {
                         data-testid="platform-team-remove"
                         className={
                           armed === `remove:${member.id}`
-                            ? "rounded-xl font-bold text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)] hover:text-[var(--codiq-danger)]"
-                            : "rounded-xl text-[var(--codiq-text-secondary)]"
+                            ? "rounded-xl font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                            : "rounded-xl text-codiq-text-secondary"
                         }
                         onClick={() =>
                           armed === `remove:${member.id}`
@@ -617,7 +617,7 @@ export function PlatformTeamManager() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="rounded-xl text-[var(--codiq-text-secondary)]"
+                        className="rounded-xl text-codiq-text-secondary"
                         onClick={() => setExpanded(expanded === member.id ? null : member.id)}
                       >
                         {expanded === member.id ? "إخفاء الصلاحيات" : "الصلاحيات"}
@@ -625,23 +625,23 @@ export function PlatformTeamManager() {
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-on-soft)]">
+                    <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft">
                       {ROLE_LABELS[member.roleCode]}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${member.isActive ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"}`}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${member.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
                     >
                       {member.isActive ? "نشطة" : "موقوفة"}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${member.totpEnrolled ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"}`}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${member.totpEnrolled ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
                     >
                       {member.totpEnrolled ? "مفعّل" : "بانتظار التفعيل"}
                     </span>
                     {member.permissions.map((permission) => (
                       <span
                         key={permission}
-                        className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]"
+                        className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-secondary"
                       >
                         {PERMISSION_LABELS[permission as PlatformPermissionCode] ?? permission}
                       </span>

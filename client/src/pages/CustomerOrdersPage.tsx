@@ -90,9 +90,9 @@ export default function CustomerOrdersPage() {
     <section className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-bold text-[var(--codiq-accent)]">حسابي</p>
-          <h1 className="mt-1 text-3xl font-black text-[var(--codiq-text)]">طلباتي</h1>
-          <p className="mt-2 text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm font-bold text-codiq-accent">حسابي</p>
+          <h1 className="mt-1 text-3xl font-black text-codiq-text">طلباتي</h1>
+          <p className="mt-2 text-sm text-codiq-text-muted">
             تُعرض الطلبات الخاصة بحسابك في هذا المتجر فقط.
           </p>
         </div>
@@ -103,7 +103,7 @@ export default function CustomerOrdersPage() {
           role="status"
           aria-live="polite"
           data-testid="reorder-notice"
-          className="rounded-[24px] border border-[var(--codiq-warning-border)] bg-[var(--codiq-warning-soft)] px-5 py-4 text-sm leading-6 text-[var(--codiq-warning)]"
+          className="rounded-[24px] border border-codiq-warning-border bg-codiq-warning-soft px-5 py-4 text-sm leading-6 text-codiq-warning"
         >
           {inlineNotice}
         </p>
@@ -112,7 +112,7 @@ export default function CustomerOrdersPage() {
         {orders.map((order) => (
           <article
             key={order.id}
-            className="rounded-[23px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-[0_10px_28px_rgba(37,67,108,.05)] transition hover:border-[var(--codiq-border-strong)]"
+            className="rounded-[23px] border border-codiq-border bg-codiq-surface p-5 shadow-[0_10px_28px_rgba(37,67,108,.05)] transition hover:border-codiq-border-strong"
           >
             {/* The row link stays a link, and the reorder action sits BESIDE it — a
         button nested inside an anchor would be an invalid, unusable control. */}
@@ -125,8 +125,8 @@ export default function CustomerOrdersPage() {
                 <ChevronLeft className="h-5 w-5 text-[#7090B4]" />
               </div>
             </Link>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--codiq-neutral-soft)] pt-4">
-              <span className="rounded-full bg-[var(--codiq-accent-soft)] px-3 py-1 text-xs font-black text-[var(--codiq-accent)]">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-codiq-neutral-soft pt-4">
+              <span className="rounded-full bg-codiq-accent-soft px-3 py-1 text-xs font-black text-codiq-accent">
                 {statusLabel[order.status] ?? order.status}
               </span>
               <div className="flex items-center gap-3">
@@ -136,7 +136,7 @@ export default function CustomerOrdersPage() {
                   variant="outline"
                   data-testid={`reorder-button-${order.orderNumber}`}
                   disabled={pendingOrderId === order.id}
-                  className="rounded-xl border-[var(--codiq-border-strong)] font-bold text-[var(--codiq-accent)] hover:bg-[var(--codiq-neutral-soft)]"
+                  className="rounded-xl border-codiq-border-strong font-bold text-codiq-accent hover:bg-codiq-neutral-soft"
                   onClick={() => void reorder(order.id)}
                 >
                   <RotateCcw className="ml-1.5 h-4 w-4" />

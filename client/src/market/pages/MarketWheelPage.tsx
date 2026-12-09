@@ -59,7 +59,7 @@ type Win = {
 };
 
 const tab = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`;
+  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
 const SEGMENT_TONES = [
   "var(--codiq-accent)",
   "var(--codiq-accent-soft)",
@@ -77,7 +77,7 @@ function WheelDisk({ segments, rotation }: { segments: Segment[]; rotation: numb
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[320px]">
       <span
-        className="absolute left-1/2 top-0 z-10 -translate-x-1/2 border-x-[12px] border-t-[20px] border-x-transparent border-t-[var(--codiq-danger)]"
+        className="absolute left-1/2 top-0 z-10 -translate-x-1/2 border-x-[12px] border-t-[20px] border-x-transparent border-t-codiq-danger"
         aria-hidden="true"
       />
       <svg
@@ -227,7 +227,7 @@ export function MarketWheelPage() {
     return failure ? (
       <MarketEmptyState icon={Sparkles} title="تعذّر تحميل العجلة" body={failure} />
     ) : (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -247,7 +247,7 @@ export function MarketWheelPage() {
   const state = page.state;
   return (
     <div className="space-y-4" data-testid="market-wheel">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">{page.wheel.title}</h1>
+      <h1 className="text-xl font-black text-codiq-text">{page.wheel.title}</h1>
       <div className="flex flex-wrap gap-2">
         {[
           ["wheel", "العجلة"],
@@ -274,7 +274,7 @@ export function MarketWheelPage() {
         <>
           {page.codesGone ? (
             <p
-              className="rounded-2xl bg-[var(--codiq-warning-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-warning)]"
+              className="rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning"
               data-testid="market-wheel-codes-gone"
             >
               الأكواد خلصت لهذا الموسم — تابعنا لجوائز جديدة.
@@ -283,7 +283,7 @@ export function MarketWheelPage() {
           <WheelDisk segments={page.segments} rotation={rotation} />
           {shopper && state ? (
             <p
-              className="text-center text-sm font-bold text-[var(--codiq-text)]"
+              className="text-center text-sm font-bold text-codiq-text"
               data-testid="market-wheel-left"
             >
               {state.spinsLeft ? (
@@ -299,7 +299,7 @@ export function MarketWheelPage() {
             type="button"
             disabled={spinning || Boolean(shopper && state && !state.spinsLeft)}
             onClick={() => void spin()}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3.5 text-base font-black text-[var(--codiq-surface)] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3.5 text-base font-black text-codiq-surface disabled:opacity-50"
             data-testid="market-wheel-spin"
           >
             {spinning ? (
@@ -311,7 +311,7 @@ export function MarketWheelPage() {
           </button>
           {failure ? (
             <p
-              className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+              className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
               data-testid="market-wheel-error"
             >
               <CircleAlert className="h-4 w-4" /> {failure}
@@ -319,22 +319,22 @@ export function MarketWheelPage() {
           ) : null}
           {result ? (
             <section
-              className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 text-center shadow-sm"
+              className="space-y-2 rounded-[24px] bg-codiq-surface p-4 text-center shadow-sm"
               data-testid="market-wheel-result"
             >
-              {result.win ? <Gift className="mx-auto h-8 w-8 text-[var(--codiq-accent)]" /> : null}
+              {result.win ? <Gift className="mx-auto h-8 w-8 text-codiq-accent" /> : null}
               <p
-                className="text-lg font-black text-[var(--codiq-text)]"
+                className="text-lg font-black text-codiq-text"
                 data-testid="market-wheel-result-prize"
               >
                 {result.prize.label}
               </p>
-              <p className="text-xs text-[var(--codiq-text-secondary)]">{result.message}</p>
+              <p className="text-xs text-codiq-text-secondary">{result.message}</p>
               {result.win ? (
                 <div className="flex gap-2">
                   <Link
                     href="/wheel?tab=prizes"
-                    className="flex-1 rounded-full bg-[var(--codiq-accent)] py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+                    className="flex-1 rounded-full bg-codiq-accent py-2.5 text-sm font-bold text-codiq-surface"
                     data-testid="market-wheel-claim-link"
                   >
                     استلم جائزتك
@@ -342,7 +342,7 @@ export function MarketWheelPage() {
                   <button
                     type="button"
                     onClick={() => void share()}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--codiq-border)] px-4 text-sm font-bold text-[var(--codiq-text)]"
+                    className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-4 text-sm font-bold text-codiq-text"
                     data-testid="market-wheel-share"
                   >
                     <Share2 className="h-4 w-4" /> شارك
@@ -352,10 +352,10 @@ export function MarketWheelPage() {
             </section>
           ) : null}
           <section
-            className="space-y-1 rounded-[24px] bg-[var(--codiq-surface)] p-4 text-xs leading-6 text-[var(--codiq-text-secondary)] shadow-sm"
+            className="space-y-1 rounded-[24px] bg-codiq-surface p-4 text-xs leading-6 text-codiq-text-secondary shadow-sm"
             data-testid="market-wheel-how"
           >
-            <p className="text-sm font-black text-[var(--codiq-text)]">شلون تلعب؟</p>
+            <p className="text-sm font-black text-codiq-text">شلون تلعب؟</p>
             {page.wheel.howToPlay ? (
               <p className="whitespace-pre-line">{page.wheel.howToPlay}</p>
             ) : null}
@@ -364,7 +364,7 @@ export function MarketWheelPage() {
               إضافيّة عن كلّ {page.wheel.iqdPerExtraSpin.toLocaleString("ar-IQ")} دينار في طلب يصلك.
             </p>
             <p>استلم جائزتك خلال {page.wheel.claimDays.toLocaleString("ar-IQ")} أيّام من ربحها.</p>
-            <Link href="/wheel/log" className="font-bold text-[var(--codiq-accent)]">
+            <Link href="/wheel/log" className="font-bold text-codiq-accent">
               سجلّ لفّاتي
             </Link>
           </section>
@@ -413,7 +413,7 @@ function WheelPrizes() {
   return (
     <div className="space-y-3" data-testid="market-wheel-prizes">
       {failure ? (
-        <p className="rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]">
+        <p className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
           {failure}
         </p>
       ) : null}
@@ -425,40 +425,40 @@ function WheelPrizes() {
       {list.items?.map((win) => (
         <div
           key={win.id}
-          className="space-y-1.5 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+          className="space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
           data-testid={`market-wheel-win-${win.id}`}
         >
           <div className="flex items-center justify-between">
-            <p className="text-sm font-black text-[var(--codiq-text)]">{win.prize.label}</p>
+            <p className="text-sm font-black text-codiq-text">{win.prize.label}</p>
             <span
-              className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-accent)]"
+              className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent"
               data-testid={`market-wheel-win-status-${win.id}`}
             >
               {win.statusLabel}
             </span>
           </div>
           {win.code ? (
-            <p className="text-xs text-[var(--codiq-text-secondary)]">
+            <p className="text-xs text-codiq-text-secondary">
               الكود:{" "}
               <span dir="ltr" className="font-mono font-black">
                 {win.code}
               </span>{" "}
               — موجود في{" "}
-              <Link href="/coupons?tab=active" className="font-bold text-[var(--codiq-accent)]">
+              <Link href="/coupons?tab=active" className="font-bold text-codiq-accent">
                 كوبوناتك
               </Link>
             </p>
           ) : null}
           {win.status === "pending" ? (
             <>
-              <p className="text-[11px] text-[var(--codiq-text-muted)]">
+              <p className="text-[11px] text-codiq-text-muted">
                 استلمها قبل {new Date(win.claimBy).toLocaleDateString("ar-IQ")}
               </p>
               {win.prize.kind === "physical" ? (
                 <select
                   value={addressId}
                   onChange={(event) => setAddressId(event.target.value)}
-                  className="w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm"
+                  className="w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
                 >
                   {addresses.map((address) => (
                     <option key={address.id} value={address.id}>
@@ -470,7 +470,7 @@ function WheelPrizes() {
               <button
                 type="button"
                 onClick={() => void claim(win)}
-                className="w-full rounded-full bg-[var(--codiq-accent)] py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+                className="w-full rounded-full bg-codiq-accent py-2.5 text-sm font-bold text-codiq-surface"
                 data-testid={`market-wheel-claim-${win.id}`}
               >
                 استلم
@@ -503,7 +503,7 @@ function WheelBoard() {
     <div className="space-y-3" data-testid="market-wheel-board">
       {board.me ? (
         <p
-          className="rounded-[20px] bg-[var(--codiq-accent-soft)] p-3 text-center text-sm font-bold text-[var(--codiq-accent)]"
+          className="rounded-[20px] bg-codiq-accent-soft p-3 text-center text-sm font-bold text-codiq-accent"
           data-testid="market-wheel-my-rank"
         >
           <Medal className="ml-1 inline h-4 w-4" />{" "}
@@ -515,11 +515,11 @@ function WheelBoard() {
       {board.board.length === 0 ? (
         <MarketEmptyState icon={Trophy} title="لا فائزين بعد" body="كن أوّل الفائزين." />
       ) : (
-        <ol className="divide-y divide-[var(--codiq-border)] overflow-hidden rounded-[22px] bg-[var(--codiq-surface)] shadow-sm">
+        <ol className="divide-y divide-codiq-border overflow-hidden rounded-[22px] bg-codiq-surface shadow-sm">
           {board.board.map((row) => (
             <li
               key={`${row.rank}-${row.name}`}
-              className={`flex items-center justify-between gap-2 px-4 py-2.5 text-sm ${row.isMe ? "bg-[var(--codiq-accent-soft)] font-bold" : ""}`}
+              className={`flex items-center justify-between gap-2 px-4 py-2.5 text-sm ${row.isMe ? "bg-codiq-accent-soft font-bold" : ""}`}
             >
               <span className="flex items-center gap-2">
                 <span
@@ -530,7 +530,7 @@ function WheelBoard() {
                 </span>
                 {row.name}
               </span>
-              <span className="text-xs text-[var(--codiq-text-secondary)]">
+              <span className="text-xs text-codiq-text-secondary">
                 {row.wins.toLocaleString("ar-IQ")} جائزة
               </span>
             </li>
@@ -554,29 +554,29 @@ export function MarketWheelLogPage() {
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-wheel-log">
-      <Link href="/wheel" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/wheel" className="text-xs font-bold text-codiq-accent">
         ← العجلة
       </Link>
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">سجلّ لفّاتي</h1>
+      <h1 className="text-xl font-black text-codiq-text">سجلّ لفّاتي</h1>
       {!list.items ? (
         <LoaderCircle className="mx-auto h-5 w-5 animate-spin" />
       ) : list.items.length === 0 ? (
         <MarketEmptyState icon={Sparkles} title="لم تلفّ العجلة بعد" />
       ) : (
-        <ul className="divide-y divide-[var(--codiq-border)] overflow-hidden rounded-[22px] bg-[var(--codiq-surface)] shadow-sm">
+        <ul className="divide-y divide-codiq-border overflow-hidden rounded-[22px] bg-codiq-surface shadow-sm">
           {list.items.map((row) => (
             <li key={row.id} className="flex justify-between gap-2 px-4 py-2.5 text-xs">
               <span>
                 <span
-                  className={`block font-bold ${row.won ? "text-[var(--codiq-success)]" : "text-[var(--codiq-text)]"}`}
+                  className={`block font-bold ${row.won ? "text-codiq-success" : "text-codiq-text"}`}
                 >
                   {row.prizeLabel}
                 </span>
-                <span className="text-[10px] text-[var(--codiq-text-muted)]">
+                <span className="text-[10px] text-codiq-text-muted">
                   {row.kind === "free" ? "لفّة مجانيّة" : "لفّة من طلب"}
                 </span>
               </span>
-              <span className="text-[10px] text-[var(--codiq-text-muted)]">
+              <span className="text-[10px] text-codiq-text-muted">
                 {new Date(row.at).toLocaleString("ar-IQ")}
               </span>
             </li>

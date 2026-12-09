@@ -95,7 +95,7 @@ export default function StorefrontPreviewPage() {
       <p
         role="status"
         data-testid="preview-banner"
-        className="flex items-start gap-2 rounded-2xl bg-[var(--codiq-warning-soft)] p-4 text-sm font-bold text-[var(--codiq-warning)]"
+        className="flex items-start gap-2 rounded-2xl bg-codiq-warning-soft p-4 text-sm font-bold text-codiq-warning"
       >
         <Eye className="mt-0.5 h-4 w-4 shrink-0" />
         معاينة — هذا المنتج لم يُنشر بعد ولا يراه الزبائن. ينتهي هذا الرابط{" "}

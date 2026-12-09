@@ -110,16 +110,16 @@ export function InventoryMovementsPanel({
 
   return (
     <section
-      className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6"
+      className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
       data-testid="inventory-movements"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-black text-[var(--codiq-text)]">
-            <History className="h-5 w-5 text-[var(--codiq-accent)]" />
+          <h2 className="flex items-center gap-2 font-black text-codiq-text">
+            <History className="h-5 w-5 text-codiq-accent" />
             حركة المخزون
           </h2>
-          <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
+          <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
             كل زيادة ونقصان، وسببه. يبقى السجل حتى بعد حذف المنتج.
           </p>
         </div>
@@ -128,7 +128,7 @@ export function InventoryMovementsPanel({
             data-testid="inventory-movements-filter"
             value={productId}
             onChange={(event) => setProductId(event.target.value)}
-            className="h-10 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+            className="h-10 rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
           >
             <option value="">كل المنتجات</option>
             {products.map((product) => (
@@ -141,26 +141,26 @@ export function InventoryMovementsPanel({
       </div>
 
       {failure ? (
-        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-[var(--codiq-danger)]">
+        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-codiq-danger">
           <CircleAlert className="h-4 w-4 shrink-0" />
           {failure}
         </p>
       ) : null}
       {rows === null && !failure ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-[var(--codiq-text-muted)]">
+        <p className="mt-4 flex items-center gap-2 text-sm text-codiq-text-muted">
           <LoaderCircle className="h-4 w-4 animate-spin" />
           جارٍ التحميل…
         </p>
       ) : null}
       {rows?.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--codiq-text-muted)]">
+        <p className="mt-4 text-sm text-codiq-text-muted">
           لا حركة بعد{productId ? " على هذا المنتج" : ""}.
         </p>
       ) : null}
 
       {rows?.length ? (
         <ul
-          className="mt-4 divide-y divide-[var(--codiq-border)]"
+          className="mt-4 divide-y divide-codiq-border"
           data-testid="inventory-movements-list"
         >
           {rows.map((row) => (
@@ -170,27 +170,27 @@ export function InventoryMovementsPanel({
               data-testid="inventory-movement"
             >
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[var(--codiq-text)]">
+                <p className="text-sm font-bold text-codiq-text">
                   {row.productName}
                   {row.variantName ? (
-                    <span className="text-[var(--codiq-text-muted)]"> · {row.variantName}</span>
+                    <span className="text-codiq-text-muted"> · {row.variantName}</span>
                   ) : null}
                   <span
-                    className="mr-2 font-mono text-[11px] text-[var(--codiq-text-muted)]"
+                    className="mr-2 font-mono text-[11px] text-codiq-text-muted"
                     dir="ltr"
                   >
                     {row.variantSku ?? row.productSku}
                   </span>
                 </p>
-                <p className="mt-0.5 text-xs leading-5 text-[var(--codiq-text-secondary)]">
+                <p className="mt-0.5 text-xs leading-5 text-codiq-text-secondary">
                   {Object.hasOwn(REASON_TEXT, row.reason) ? REASON_TEXT[row.reason] : row.reason}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[var(--codiq-text-muted)]">
+                <p className="mt-0.5 text-[11px] text-codiq-text-muted">
                   {dateTime.format(new Date(row.createdAt))}
                 </p>
               </div>
               <span
-                className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${row.delta < 0 ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+                className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${row.delta < 0 ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
                 dir="ltr"
               >
                 {row.delta < 0 ? (

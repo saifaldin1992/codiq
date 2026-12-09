@@ -33,10 +33,10 @@ export const BADGE_ICONS: Record<BadgeCode, LucideIcon> = {
 };
 
 export const TIER_CLASSES: Record<MarketTier, string> = {
-  bronze: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
-  silver: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
-  gold: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-rating)]",
-  platinum: "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]",
+  bronze: "bg-codiq-warning-soft text-codiq-warning",
+  silver: "bg-codiq-neutral-soft text-codiq-text-secondary",
+  gold: "bg-codiq-warning-soft text-codiq-rating",
+  platinum: "bg-codiq-accent-soft text-codiq-accent",
 };
 
 export function TierChip({ tier, prefix = "متجر" }: { tier: MarketTier; prefix?: string }) {
@@ -68,9 +68,9 @@ export function MarkChips({ marks, limit = 3 }: { marks: GrantedMark[]; limit?: 
         return (
           <span
             key={mark}
-            className="inline-flex items-center gap-0.5 rounded-full bg-[var(--codiq-surface-sunken)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--codiq-text-secondary)]"
+            className="inline-flex items-center gap-0.5 rounded-full bg-codiq-surface-sunken px-1.5 py-0.5 text-[10px] font-semibold text-codiq-text-secondary"
           >
-            <Icon className="h-3 w-3 text-[var(--codiq-accent)]" /> {MARK_LABELS[mark]}
+            <Icon className="h-3 w-3 text-codiq-accent" /> {MARK_LABELS[mark]}
           </span>
         );
       })}
@@ -80,12 +80,12 @@ export function MarkChips({ marks, limit = 3 }: { marks: GrantedMark[]; limit?: 
 
 export function RatingInline({ rating, count }: { rating: number | null; count: number }) {
   if (rating === null || count === 0)
-    return <span className="text-[11px] text-[var(--codiq-text-muted)]">لا تقييمات بعد</span>;
+    return <span className="text-[11px] text-codiq-text-muted">لا تقييمات بعد</span>;
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
-      <Star className="h-3.5 w-3.5 fill-[var(--codiq-rating)] text-[var(--codiq-rating)]" />
+    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-codiq-text-secondary">
+      <Star className="h-3.5 w-3.5 fill-codiq-rating text-codiq-rating" />
       {rating.toLocaleString("ar-IQ", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{" "}
-      <span className="font-normal text-[var(--codiq-text-muted)]">
+      <span className="font-normal text-codiq-text-muted">
         ({count.toLocaleString("ar-IQ")})
       </span>
     </span>

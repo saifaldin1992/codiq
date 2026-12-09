@@ -92,7 +92,7 @@ export function MarketHomePage() {
       {failure ? <Welcome /> : null}
       {sections?.map((section) => {
         const all = (href: string) => (
-          <Link href={href} className="text-xs font-bold text-[var(--codiq-accent)]">
+          <Link href={href} className="text-xs font-bold text-codiq-accent">
             عرض الكل
           </Link>
         );
@@ -109,7 +109,7 @@ export function MarketHomePage() {
             return section.categories?.length ? (
               <section key={section.id} className="space-y-2" data-testid="market-home-categories">
                 <div className="flex items-end justify-between">
-                  <h2 className="text-base font-black text-[var(--codiq-text)]">
+                  <h2 className="text-base font-black text-codiq-text">
                     {section.title ?? "الفئات"}
                   </h2>
                   {all("/categories")}
@@ -119,7 +119,7 @@ export function MarketHomePage() {
                     <Link
                       key={category.slug}
                       href={`/c/${category.slug}`}
-                      className="shrink-0 rounded-2xl bg-[var(--codiq-surface)] px-4 py-3 text-xs font-bold text-[var(--codiq-text)] shadow-sm"
+                      className="shrink-0 rounded-2xl bg-codiq-surface px-4 py-3 text-xs font-bold text-codiq-text shadow-sm"
                     >
                       {category.name}
                     </Link>
@@ -168,26 +168,26 @@ export function MarketHomePage() {
           case "collections":
             return section.collections?.length ? (
               <section key={section.id} className="space-y-2" data-testid="market-home-collections">
-                <h2 className="text-base font-black text-[var(--codiq-text)]">{section.title}</h2>
+                <h2 className="text-base font-black text-codiq-text">{section.title}</h2>
                 <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
                   {section.collections.map((collection) => (
                     <Link
                       key={collection.slug}
                       href={`/collection/${collection.slug}`}
-                      className="w-[220px] shrink-0 space-y-1 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+                      className="w-[220px] shrink-0 space-y-1 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
                       data-testid={`market-home-collection-${collection.slug}`}
                     >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
                         {collection.kind === "discount" ? (
                           <Percent className="h-4 w-4" />
                         ) : (
                           <Sparkles className="h-4 w-4" />
                         )}
                       </span>
-                      <p className="text-sm font-black text-[var(--codiq-text)]">
+                      <p className="text-sm font-black text-codiq-text">
                         {collection.title}
                       </p>
-                      <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                      <p className="text-[11px] text-codiq-text-muted">
                         {collection.headlineDiscountPercent
                           ? `خصومات لحدّ ${collection.headlineDiscountPercent.toLocaleString("ar-IQ")}% · `
                           : ""}
@@ -201,16 +201,16 @@ export function MarketHomePage() {
           case "malls":
             return section.malls?.length ? (
               <section key={section.id} className="space-y-2" data-testid="market-home-malls">
-                <h2 className="text-base font-black text-[var(--codiq-text)]">{section.title}</h2>
+                <h2 className="text-base font-black text-codiq-text">{section.title}</h2>
                 <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
                   {section.malls.map((mall) => (
                     <Link
                       key={mall.slug}
                       href={`/mall/${mall.slug}`}
-                      className="w-[200px] shrink-0 space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+                      className="w-[200px] shrink-0 space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
                     >
-                      <p className="flex items-center gap-1 text-sm font-black text-[var(--codiq-text)]">
-                        <Building2 className="h-4 w-4 text-[var(--codiq-accent)]" /> {mall.name}
+                      <p className="flex items-center gap-1 text-sm font-black text-codiq-text">
+                        <Building2 className="h-4 w-4 text-codiq-accent" /> {mall.name}
                       </p>
                       <div className="flex -space-x-2 space-x-reverse">
                         {mall.logos.map((logo) =>
@@ -219,19 +219,19 @@ export function MarketHomePage() {
                               key={logo.slug}
                               src={logo.logoUrl}
                               alt=""
-                              className="h-8 w-8 rounded-full border-2 border-[var(--codiq-surface)] object-cover"
+                              className="h-8 w-8 rounded-full border-2 border-codiq-surface object-cover"
                             />
                           ) : (
                             <span
                               key={logo.slug}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--codiq-surface)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]"
+                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent"
                             >
                               <Store className="h-4 w-4" />
                             </span>
                           )
                         )}
                       </div>
-                      <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                      <p className="text-[11px] text-codiq-text-muted">
                         {mall.stores.toLocaleString("ar-IQ")} متجر
                       </p>
                     </Link>
@@ -279,7 +279,7 @@ export function MarketHomePage() {
           action={
             <Link
               href="/favourites?tab=stores"
-              className="text-xs font-bold text-[var(--codiq-accent)]"
+              className="text-xs font-bold text-codiq-accent"
             >
               عرض الكل
             </Link>
@@ -289,7 +289,7 @@ export function MarketHomePage() {
       {sections ? (
         <Link
           href="/categories"
-          className="flex items-center justify-between rounded-[22px] bg-[var(--codiq-surface)] p-4 text-sm font-bold text-[var(--codiq-text)] shadow-sm"
+          className="flex items-center justify-between rounded-[22px] bg-codiq-surface p-4 text-sm font-bold text-codiq-text shadow-sm"
         >
           تصفّح كل الفئات <ChevronLeft className="h-4 w-4" />
         </Link>
@@ -307,14 +307,14 @@ function Welcome() {
   ];
   return (
     <div className="space-y-4" data-testid="market-home-welcome">
-      <section className="rounded-[28px] bg-[var(--codiq-accent)] p-6 text-[var(--codiq-surface)] shadow-sm">
+      <section className="rounded-[28px] bg-codiq-accent p-6 text-codiq-surface shadow-sm">
         <p className="text-xs font-bold opacity-80">أهلاً بك في السوق</p>
         <h1 className="mt-2 text-2xl font-black leading-tight">
           تسوّق من كل متاجر العراق بسلّة وحدة
         </h1>
         <Link
           href="/stores"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--codiq-surface)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-accent)]"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-codiq-surface px-5 py-2.5 text-sm font-bold text-codiq-accent"
           data-testid="market-home-browse-stores"
         >
           <Store className="h-4 w-4" /> تصفّح المتاجر
@@ -324,9 +324,9 @@ function Welcome() {
         {promises.map(({ icon: Icon, text }) => (
           <li
             key={text}
-            className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface)] p-3 text-xs font-semibold text-[var(--codiq-text-secondary)] shadow-sm"
+            className="flex items-center gap-2 rounded-2xl bg-codiq-surface p-3 text-xs font-semibold text-codiq-text-secondary shadow-sm"
           >
-            <Icon className="h-5 w-5 shrink-0 text-[var(--codiq-accent)]" /> {text}
+            <Icon className="h-5 w-5 shrink-0 text-codiq-accent" /> {text}
           </li>
         ))}
       </ul>
@@ -357,7 +357,7 @@ function NearbyShelf() {
             limit: 10,
           })}
           action={
-            <Link href="/map" className="text-xs font-bold text-[var(--codiq-accent)]">
+            <Link href="/map" className="text-xs font-bold text-codiq-accent">
               الخريطة
             </Link>
           }
@@ -366,17 +366,17 @@ function NearbyShelf() {
       <div className="grid grid-cols-2 gap-2">
         <Link
           href="/map"
-          className="flex items-center gap-2 rounded-[20px] bg-[var(--codiq-surface)] p-3 text-sm font-bold text-[var(--codiq-text)] shadow-sm"
+          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
           data-testid="market-home-map"
         >
-          <MapIcon className="h-5 w-5 text-[var(--codiq-accent)]" /> خريطة المتاجر
+          <MapIcon className="h-5 w-5 text-codiq-accent" /> خريطة المتاجر
         </Link>
         <Link
           href="/route"
-          className="flex items-center gap-2 rounded-[20px] bg-[var(--codiq-surface)] p-3 text-sm font-bold text-[var(--codiq-text)] shadow-sm"
+          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
           data-testid="market-home-route"
         >
-          <Navigation className="h-5 w-5 text-[var(--codiq-accent)]" /> على طريقك
+          <Navigation className="h-5 w-5 text-codiq-accent" /> على طريقك
         </Link>
       </div>
     </section>

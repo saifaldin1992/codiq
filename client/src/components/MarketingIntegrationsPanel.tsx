@@ -33,7 +33,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none transition focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10";
+  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";
 
 function Field({
   label,
@@ -46,11 +46,11 @@ function Field({
 }) {
   return (
     <label className="block text-right">
-      <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
         {label}
       </span>
       {children}
-      <span className="mt-1.5 block text-[11px] leading-5 text-[var(--codiq-text-muted)]" dir="rtl">
+      <span className="mt-1.5 block text-[11px] leading-5 text-codiq-text-muted" dir="rtl">
         {hint}
       </span>
     </label>
@@ -118,7 +118,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
   if (!storeSlug)
     return (
       <div
-        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
+        className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -128,10 +128,10 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
   if (!settings && !failure)
     return (
       <div
-        className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]"
+        className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary"
         dir="rtl"
       >
-        <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
+        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
         جارٍ تحميل إعدادات التكاملات…
       </div>
     );
@@ -141,7 +141,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
       {failure ? (
         <p
           data-testid="integrations-error"
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <ShieldAlert className="h-4 w-4" /> {failure}
         </p>
@@ -149,22 +149,22 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
       {message ? (
         <p
           data-testid="integrations-notice"
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
         >
           {message}
         </p>
       ) : null}
       <form
         onSubmit={save}
-        className="space-y-5 rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
+        className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
       >
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
             <Megaphone className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-[var(--codiq-text)]">البكسلات الإعلانية</h2>
-            <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <h2 className="font-bold text-codiq-text">البكسلات الإعلانية</h2>
+            <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
               Meta وTikTok وGoogle Analytics 4 — تُحقن الأكواد الرسمية في صفحات المتجر (الواجهة
               العامة) فقط، ولا تُحمَّل أبداً داخل لوحات التحكم. الأحداث المرسلة: زيارة الصفحة،
               الإضافة إلى السلة، وإتمام الشراء (بلا عدّ مزدوج عند إعادة المحاولة).
@@ -203,14 +203,14 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             />
           </Field>
         </div>
-        <label className="flex items-center justify-between rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-3">
-          <span className="text-sm font-bold text-[var(--codiq-text)]">
+        <label className="flex items-center justify-between rounded-2xl bg-codiq-surface-sunken px-4 py-3">
+          <span className="text-sm font-bold text-codiq-text">
             تفعيل حقن البكسلات في صفحات المتجر
           </span>
           <input
             data-testid="pixels-enabled-toggle"
             type="checkbox"
-            className="h-5 w-5 accent-[var(--codiq-accent)]"
+            className="h-5 w-5 accent-codiq-accent"
             checked={enabledDraft}
             onChange={(event) => setEnabledDraft(event.target.checked)}
           />
@@ -220,7 +220,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             disabled={busy}
             type="submit"
             data-testid="pixels-save"
-            className="rounded-xl bg-[var(--codiq-accent)] px-5"
+            className="rounded-xl bg-codiq-accent px-5"
           >
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -240,8 +240,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             تحديث
           </Button>
         </div>
-        <p className="flex items-start gap-2 rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-xs leading-6 text-[var(--codiq-text-muted)]">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--codiq-accent)]" />
+        <p className="flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-xs leading-6 text-codiq-text-muted">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-codiq-accent" />
           يتحقق الخادم من صيغة كل معرّف بدقة قبل الحفظ — أي محتوى خارج الصيغة الرسمية يُرفض. إرسال
           الأحداث من الخادم (Conversions API) مؤجل صراحة إلى مراحل 24/25.
         </p>

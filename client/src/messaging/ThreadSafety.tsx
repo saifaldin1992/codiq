@@ -14,8 +14,8 @@ const REASONS: { value: ReportInput["reason"]; label: string }[] = [
   { value: "other", label: "سبب آخر" },
 ];
 const field =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs";
-const small = "flex items-center gap-1 text-[10px] text-[var(--codiq-text-muted)]";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs";
+const small = "flex items-center gap-1 text-[10px] text-codiq-text-muted";
 
 /** The reason and an optional note; a failure stays on the thread and the form stays open. */
 function ReportForm({
@@ -60,7 +60,7 @@ function ReportForm({
         className={field}
       />
       <div className="flex gap-3 text-xs font-bold">
-        <button type="submit" className="text-[var(--codiq-danger)]">
+        <button type="submit" className="text-codiq-danger">
           أرسل البلاغ
         </button>
         <button type="button" onClick={onCancel}>
@@ -113,7 +113,7 @@ export function EscalationLine({
   if (escalation && !escalation.resolvedAt)
     return (
       <p
-        className="text-[11px] font-bold text-[var(--codiq-accent)]"
+        className="text-[11px] font-bold text-codiq-accent"
         data-testid="message-escalated"
       >
         المحادثة لدى دعم Codiq — سيردّ الفريق هنا.
@@ -124,7 +124,7 @@ export function EscalationLine({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 text-xs font-bold text-[var(--codiq-text-secondary)]"
+        className="flex items-center gap-1 text-xs font-bold text-codiq-text-secondary"
         data-testid="message-escalate"
       >
         <LifeBuoy className="h-3.5 w-3.5" /> اطلب دعم Codiq
@@ -151,7 +151,7 @@ export function EscalationLine({
         className={`${field} min-w-0 flex-1`}
         data-testid="message-escalate-reason"
       />
-      <button type="submit" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <button type="submit" className="text-xs font-bold text-codiq-accent">
         ارفع المحادثة
       </button>
     </form>

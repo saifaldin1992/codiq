@@ -91,15 +91,15 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
 
   return (
     <div
-      className="mt-4 rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+      className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4"
       data-testid="store-status-panel"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-          <Palmtree className="h-4 w-4 text-[var(--codiq-warning)]" /> حالة المتجر
+        <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+          <Palmtree className="h-4 w-4 text-codiq-warning" /> حالة المتجر
         </p>
         <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status === "active" ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"}`}
+          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status === "active" ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
           data-testid="store-status-badge"
         >
           {status === "suspended"
@@ -108,7 +108,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
         </span>
       </div>
       {status === "suspended" ? (
-        <p className="mt-2 text-[11px] leading-5 text-[var(--codiq-danger)]">
+        <p className="mt-2 text-[11px] leading-5 text-codiq-danger">
           أوقفت المنصّة هذا المتجر — تواصل مع الدعم لرفع الإيقاف.
         </p>
       ) : (
@@ -117,7 +117,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
             {STATUS_OPTIONS.map((option) => (
               <label
                 key={option.value}
-                className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 ${status === option.value ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)]" : "border-[var(--codiq-border)]"}`}
+                className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 ${status === option.value ? "border-codiq-accent bg-codiq-accent-soft" : "border-codiq-border"}`}
               >
                 <input
                   type="radio"
@@ -130,17 +130,17 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
                   data-testid={`store-status-${option.value}`}
                 />
                 <span>
-                  <span className="block text-xs font-bold text-[var(--codiq-text)]">
+                  <span className="block text-xs font-bold text-codiq-text">
                     {option.label}
                   </span>
-                  <span className="block text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+                  <span className="block text-[11px] leading-5 text-codiq-text-muted">
                     {option.detail}
                   </span>
                 </span>
               </label>
             ))}
           </div>
-          <label className="mt-3 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+          <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
             رسالتك للزبائن (تظهر في الإجازة والصيانة)
             <textarea
               data-testid="store-status-message"
@@ -149,18 +149,18 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
               rows={2}
               onChange={(event) => setMessage(event.target.value)}
               placeholder="مثال: نعود بعد العيد — طلباتكم تصلنا وننفّذها حال العودة."
-              className="mt-1.5 w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm font-normal text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-normal text-codiq-text outline-none focus:border-codiq-accent"
             />
           </label>
           {status === "maintenance" ? (
-            <label className="mt-3 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+            <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
               موعد العودة (اختياريّ)
               <input
                 type="datetime-local"
                 data-testid="store-status-until"
                 value={until}
                 onChange={(event) => setUntil(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm font-normal text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-normal text-codiq-text outline-none focus:border-codiq-accent"
               />
             </label>
           ) : null}
@@ -170,19 +170,19 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
             disabled={!loaded || saving}
             data-testid="store-status-save"
             onClick={() => void save(status as Exclude<StoreStatus, "suspended">)}
-            className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+            className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             {saving ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}حفظ الحالة
           </Button>
         </>
       )}
       {failure ? (
-        <p className="mt-2 text-[11px] font-bold text-[var(--codiq-danger)]">{failure}</p>
+        <p className="mt-2 text-[11px] font-bold text-codiq-danger">{failure}</p>
       ) : null}
       {notice && !failure ? (
         <p
           data-testid="store-status-notice"
-          className="mt-2 text-[11px] font-bold text-[var(--codiq-success)]"
+          className="mt-2 text-[11px] font-bold text-codiq-success"
         >
           {notice}
         </p>

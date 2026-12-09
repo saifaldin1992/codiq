@@ -123,10 +123,10 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
   }
 
   if (!storeSlug)
-    return <p className="text-sm text-[var(--codiq-text-muted)]">اختر متجرًا أولًا.</p>;
+    return <p className="text-sm text-codiq-text-muted">اختر متجرًا أولًا.</p>;
   if (!settings && !failure)
     return (
-      <div className="flex items-center gap-2 text-sm text-[var(--codiq-text-muted)]">
+      <div className="flex items-center gap-2 text-sm text-codiq-text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ التحميل…
       </div>
@@ -140,20 +140,20 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6">
+      <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-[var(--codiq-accent)]" />
-          <h2 className="font-black text-[var(--codiq-text)]">برنامج النقاط</h2>
+          <Sparkles className="h-5 w-5 text-codiq-accent" />
+          <h2 className="font-black text-codiq-text">برنامج النقاط</h2>
         </div>
-        <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
+        <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
           يكسب الزبون نقاطًا مع كل طلب يستلمه، ويخصمها من طلبٍ لاحق. النقاط تُحتسب على قيمة المنتجات
           دون أجرة التوصيل.
         </p>
 
-        <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4">
+        <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-codiq-surface-sunken p-4">
           <span>
-            <span className="block font-bold text-[var(--codiq-text)]">تشغيل البرنامج</span>
-            <span className="mt-1 block text-xs leading-5 text-[var(--codiq-text-muted)]">
+            <span className="block font-bold text-codiq-text">تشغيل البرنامج</span>
+            <span className="mt-1 block text-xs leading-5 text-codiq-text-muted">
               وهو متوقف افتراضيًا، فلا يرى الزبون بطاقة استبدال النقاط حتى تُشغّله.
             </span>
           </span>
@@ -165,7 +165,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
               setEnabled(event.target.checked);
               setNotice(null);
             }}
-            className="h-5 w-5 shrink-0 accent-[var(--codiq-accent)]"
+            className="h-5 w-5 shrink-0 accent-codiq-accent"
           />
         </label>
 
@@ -173,7 +173,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
           <div className="space-y-2">
             <label
               htmlFor="loyalty-earn"
-              className="text-sm font-bold text-[var(--codiq-text-secondary)]"
+              className="text-sm font-bold text-codiq-text-secondary"
             >
               نقاط عن كل ١٠٠٠ دينار
             </label>
@@ -186,16 +186,16 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
                 setEarnDraft(event.target.value.replace(/\D/g, ""));
                 setNotice(null);
               }}
-              className="h-11 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
-            <p className="text-xs leading-5 text-[var(--codiq-text-muted)]">
+            <p className="text-xs leading-5 text-codiq-text-muted">
               رقم صحيح بين ٠ و{numberFormat.format(EARN_MAX)}.
             </p>
           </div>
           <div className="space-y-2">
             <label
               htmlFor="loyalty-value"
-              className="text-sm font-bold text-[var(--codiq-text-secondary)]"
+              className="text-sm font-bold text-codiq-text-secondary"
             >
               قيمة النقطة عند الاستبدال (دينار)
             </label>
@@ -208,9 +208,9 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
                 setValueDraft(event.target.value.replace(/\D/g, ""));
                 setNotice(null);
               }}
-              className="h-11 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
-            <p className="text-xs leading-5 text-[var(--codiq-text-muted)]">
+            <p className="text-xs leading-5 text-codiq-text-muted">
               رقم صحيح بين {POINT_VALUE_MIN} و{numberFormat.format(POINT_VALUE_MAX)} دينار.
             </p>
           </div>
@@ -219,7 +219,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
         {costPer1000 !== null ? (
           <p
             data-testid="loyalty-cost"
-            className={`mt-4 rounded-2xl p-3.5 text-sm leading-6 ${overCap ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+            className={`mt-4 rounded-2xl p-3.5 text-sm leading-6 ${overCap ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             كل ١٠٠٠ دينار مبيعات تمنح الزبون ما قيمته{" "}
             <strong>{numberFormat.format(costPer1000)} دينار</strong> عند الاستبدال.
@@ -232,7 +232,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
         {/* ق-146. Said here because a merchant's first instinct on seeing a
             bill is to cut the point value, and he needs to know that doing so
             does not reach back into what shoppers are already holding. */}
-        <p className="mt-4 text-xs leading-6 text-[var(--codiq-text-muted)]">
+        <p className="mt-4 text-xs leading-6 text-codiq-text-muted">
           تغيير المعدّل يسري على ما يُكسب من الآن فصاعدًا. أمّا النقاط التي يملكها زبائنك فتبقى
           بقيمتها يوم كُسبت — فخفض القيمة لا يمسّ ما هو محجوز عندهم.
         </p>
@@ -240,14 +240,14 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
         {failure ? (
           <p
             role="alert"
-            className="mt-4 flex items-center gap-2 text-sm text-[var(--codiq-danger)]"
+            className="mt-4 flex items-center gap-2 text-sm text-codiq-danger"
           >
             <CircleAlert className="h-4 w-4 shrink-0" />
             {failure}
           </p>
         ) : null}
         {notice ? (
-          <p role="status" className="mt-4 text-sm font-bold text-[var(--codiq-success)]">
+          <p role="status" className="mt-4 text-sm font-bold text-codiq-success">
             {notice}
           </p>
         ) : null}

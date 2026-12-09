@@ -39,10 +39,10 @@ function inline(text: string): ReactNode {
 
 export function LegalText({ text }: { text: string }) {
   return (
-    <div className="space-y-4 text-[15px] leading-8 text-[var(--codiq-text)]">
+    <div className="space-y-4 text-[15px] leading-8 text-codiq-text">
       {blocksOf(text).map((block, index) =>
         block.kind === "h" ? (
-          <h2 key={index} className="pt-3 text-lg font-bold text-[var(--codiq-text)]">
+          <h2 key={index} className="pt-3 text-lg font-bold text-codiq-text">
             {inline(block.lines[0])}
           </h2>
         ) : block.kind === "ul" ? (

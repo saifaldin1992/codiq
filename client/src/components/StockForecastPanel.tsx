@@ -56,26 +56,26 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
   return (
     <section className="max-w-[1030px] space-y-3" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <PackageSearch className="h-4 w-4" /> متى ينفد مخزونك
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {!forecasts && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ الحساب…
         </p>
       ) : null}
@@ -83,7 +83,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
       {forecasts ? (
         <>
           {forecasts.length === 0 ? (
-            <p className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)] shadow-sm">
+            <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
               لا يوجد منتج بيعه الأخير كافٍ لتقدير موعد نفاده. التقدير يحتاج حركة بيع فعلية، وبدونها
               لا نخمّن.
             </p>
@@ -92,15 +92,15 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
               {forecasts.map((row) => (
                 <li
                   key={row.variantId ?? row.productId}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+                    <p className="truncate text-sm font-bold text-codiq-text">
                       {row.name}
                     </p>
                     {/* The evidence, beside the estimate: this is what makes the estimate
                        judgeable. */}
-                    <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+                    <p className="mt-1 text-xs text-codiq-text-muted">
                       {row.sku ? (
                         <>
                           <span dir="ltr">{row.sku}</span> ·{" "}
@@ -115,7 +115,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${urgent(row.daysRemaining) ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${urgent(row.daysRemaining) ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
                   >
                     {/* «~» is not decoration: it is the claim being made. */}
                     يكفي ~{number.format(row.daysRemaining ?? 0)} يوماً
@@ -124,7 +124,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
               ))}
             </ul>
           )}
-          <p className="text-[11px] leading-5 text-[var(--codiq-text-muted)]">
+          <p className="text-[11px] leading-5 text-codiq-text-muted">
             هذه قائمة بما يوشك أن ينفد، لا جرد للمخزون. المنتج غير الموجود هنا لم يُبَع بما يكفي
             لتقدير معدله — وهذا لا يعني أن مخزونه وافر.
           </p>

@@ -105,8 +105,8 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
 
   return (
     <div className="space-y-5" data-testid="overrides-tab">
-      <div className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4">
-        <p className="text-sm font-bold text-[var(--codiq-text)]">تجاوز جديد</p>
+      <div className="rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
+        <p className="text-sm font-bold text-codiq-text">تجاوز جديد</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block">
             <span className={label}>النطاق</span>
@@ -218,7 +218,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
           size="sm"
           disabled={saving || !form.subjectCode || form.reason.trim().length < 3}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+          className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           data-testid="override-submit"
         >
           {saving ? (
@@ -230,15 +230,15 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
         </Button>
       </div>
       <div>
-        <p className="mb-2 text-sm font-bold text-[var(--codiq-text)]">التجاوزات الحيّة</p>
+        <p className="mb-2 text-sm font-bold text-codiq-text">التجاوزات الحيّة</p>
         {!overrides ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : overrides.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             لا تجاوزَ حيّاً — كلّ شيء على حالته الافتراضيّة.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)] rounded-[20px] border border-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border rounded-[20px] border border-codiq-border">
             {overrides.map((row) => (
               <li
                 key={row.id}
@@ -246,9 +246,9 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                 data-testid="override-row"
               >
                 <div>
-                  <p className="font-semibold text-[var(--codiq-text)]">
+                  <p className="font-semibold text-codiq-text">
                     {row.subject.name}{" "}
-                    <span className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                    <span className="text-xs text-codiq-text-muted" dir="ltr">
                       {row.subject.code}
                     </span>{" "}
                     <span
@@ -257,7 +257,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                       {OVERRIDE_LABELS[row.state as keyof typeof OVERRIDE_LABELS] ?? row.state}
                     </span>
                   </p>
-                  <p className="text-xs text-[var(--codiq-text-muted)]">
+                  <p className="text-xs text-codiq-text-muted">
                     {row.scope === "platform"
                       ? "المنصّة كلّها"
                       : row.scope === "merchant"

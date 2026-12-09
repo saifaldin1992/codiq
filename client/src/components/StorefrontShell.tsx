@@ -233,7 +233,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         NotFound), so mounting it again here would show it twice. */}
       <a
         href="#storefront-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--codiq-surface)] focus:px-4 focus:py-3 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-codiq-surface focus:px-4 focus:py-3 focus:shadow-lg"
       >
         تجاوز إلى المحتوى
       </a>
@@ -600,7 +600,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
           role="status"
           className="border-b border-[var(--storefront-border)] bg-[var(--storefront-accent-soft)]"
         >
-          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-accent-on-soft)] sm:px-6">
+          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3 text-sm font-semibold leading-6 text-codiq-accent-on-soft sm:px-6">
             <Pause className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{config.availability.platform.maintenance.message}</span>
           </div>
@@ -610,9 +610,9 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         <div
           data-testid="storefront-vacation-banner"
           role="status"
-          className="border-b border-[var(--codiq-warning-border)] bg-[var(--codiq-warning-soft)]"
+          className="border-b border-codiq-warning-border bg-codiq-warning-soft"
         >
-          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3 text-sm font-semibold leading-6 text-[var(--codiq-warning)] sm:px-6">
+          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3 text-sm font-semibold leading-6 text-codiq-warning sm:px-6">
             <Palmtree className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{config.vacation.message}</span>
           </div>
@@ -625,7 +625,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
           aria-live="polite"
           className="border-b border-[var(--storefront-border)] bg-[var(--storefront-accent-soft)]"
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold text-[var(--codiq-accent-on-soft)] sm:px-6">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold text-codiq-accent-on-soft sm:px-6">
             <span>{notice}</span>
             <button
               type="button"

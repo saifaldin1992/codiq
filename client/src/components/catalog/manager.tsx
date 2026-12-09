@@ -337,7 +337,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   if (mode === "import-export") return <CsvTransferPanel storeSlug={storeSlug} />;
   if (!storeSlug)
     return (
-      <div className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]">
+      <div className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover">
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجرًا من «متاجري» قبل إدارة المنتجات. لا تُحمّل واجهة المنتجات بيانات من دون سياق متجر
         صريح.
@@ -345,8 +345,8 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     );
   if (loading)
     return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]">
-        <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
+      <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
+        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
         جارٍ تحميل كتالوج المتجر…
       </div>
     );
@@ -368,7 +368,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         />
       ) : null}
       {message ? (
-        <div className="rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -403,15 +403,15 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       {mode === "add" ? (
         <form
           onSubmit={createProduct}
-          className="space-y-5 rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
+          className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
         >
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
               <PackagePlus className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-bold text-[var(--codiq-text)]">إضافة منتج فعلي</h2>
-              <p className="text-xs text-[var(--codiq-text-muted)]">
+              <h2 className="font-bold text-codiq-text">إضافة منتج فعلي</h2>
+              <p className="text-xs text-codiq-text-muted">
                 سيُربط المنتج والتصنيف والصور والمخزون بالمتجر الحالي فقط.
               </p>
             </div>
@@ -456,7 +456,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               }
             />
             <label className="block text-right">
-              <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
                 التصنيف
               </span>
               <select
@@ -464,7 +464,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 onChange={(event) =>
                   setNewProduct({ ...newProduct, categoryId: event.target.value })
                 }
-                className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)]"
+                className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text"
               >
                 <option value="">بلا تصنيف</option>
                 {categories.map((category) => (
@@ -476,7 +476,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             </label>
           </div>
           <label className="block text-right">
-            <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+            <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
               الوصف
             </span>
             <textarea
@@ -485,14 +485,14 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 setNewProduct({ ...newProduct, description: event.target.value })
               }
               rows={4}
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
           </label>
           <AttributesEditor
             value={newProduct.attributes}
             onChange={(attributes) => setNewProduct({ ...newProduct, attributes })}
           />
-          <label className="flex items-start gap-3 rounded-2xl border border-[#E4D9F3] bg-[var(--codiq-surface-sunken)] p-4 text-right">
+          <label className="flex items-start gap-3 rounded-2xl border border-[#E4D9F3] bg-codiq-surface-sunken p-4 text-right">
             <input
               type="checkbox"
               data-testid="product-requires-prescription"
@@ -504,13 +504,13 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             />
             <span>
               <span className="block text-sm font-bold text-[#4B3E7E]">منتج بوصفة طبية</span>
-              <span className="mt-1 block text-xs leading-6 text-[var(--codiq-text-muted)]">
+              <span className="mt-1 block text-xs leading-6 text-codiq-text-muted">
                 يطلب المتجر من الزبون رفع صورة الوصفة بعد إنشاء الطلب، ولا يمكن نقل الطلب إلى «قيد
                 المعالجة» قبل اعتمادها.
               </span>
             </span>
           </label>
-          <label className="block rounded-2xl border border-dashed border-[#B8CBE8] bg-[var(--codiq-surface-sunken)] p-4 text-right">
+          <label className="block rounded-2xl border border-dashed border-[#B8CBE8] bg-codiq-surface-sunken p-4 text-right">
             <span className="mb-2 flex items-center gap-2 text-sm font-bold text-[#38557C]">
               <ImagePlus className="h-4 w-4" />
               صور المنتج
@@ -520,9 +520,9 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               accept="image/jpeg,image/png,image/webp"
               multiple
               onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
-              className="block w-full text-xs text-[var(--codiq-text-muted)]"
+              className="block w-full text-xs text-codiq-text-muted"
             />
-            <span className="mt-2 block text-[11px] text-[var(--codiq-text-muted)]">
+            <span className="mt-2 block text-[11px] text-codiq-text-muted">
               JPEG / PNG / WebP، 5 MB لكل صورة، و8 صور كحد أقصى.{" "}
               {files.length ? `تم اختيار ${files.length} صورة.` : ""}
             </span>
@@ -530,7 +530,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           <Button
             disabled={busy}
             type="submit"
-            className="rounded-xl bg-[var(--codiq-accent)] px-5"
+            className="rounded-xl bg-codiq-accent px-5"
           >
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -557,7 +557,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             />
           ))}
           {!lowStock.length ? (
-            <div className="rounded-[24px] bg-[var(--codiq-success-soft)] p-6 text-sm text-[var(--codiq-success)]">
+            <div className="rounded-[24px] bg-codiq-success-soft p-6 text-sm text-codiq-success">
               لا توجد تنبيهات نفاد أو انخفاض مخزون حاليًا.
             </div>
           ) : null}
@@ -575,7 +575,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 ? `${products.length} منتج يطابق «${activeQuery}» في كامل المتجر`
                 : `${products.length} منتج في المتجر الحالي`}
               {searching ? (
-                <span className="ms-2 text-xs font-semibold text-[var(--codiq-text-muted)]">
+                <span className="ms-2 text-xs font-semibold text-codiq-text-muted">
                   جارٍ البحث…
                 </span>
               ) : null}
@@ -587,7 +587,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 value={listFilter}
                 onChange={(event) => setListFilter(event.target.value)}
                 placeholder="ابحث بالاسم أو SKU…"
-                className="w-52 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                className="w-52 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent"
               />
               {listFilter ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setListFilter("")}>
@@ -605,7 +605,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           {tooShort ? (
             <div
               data-testid="product-search-min-length"
-              className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]"
+              className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted"
             >
               {SHORT_QUERY_MESSAGE}
             </div>
@@ -634,7 +634,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 />
               ))}
               {!products.length ? (
-                <div className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]">
+                <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
                   {activeQuery
                     ? "لا يطابق أي منتج هذه التصفية."
                     : "لا توجد منتجات بعد. استخدم «إضافة منتج» لإنشاء أول منتج فعلي."}

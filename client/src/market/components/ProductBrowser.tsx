@@ -109,12 +109,12 @@ export function ProductBrowser({
         <button
           type="button"
           onClick={() => setSheet(true)}
-          className="inline-flex items-center gap-1 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text)]"
+          className="inline-flex items-center gap-1 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"
           data-testid="market-filters-open"
         >
           <SlidersHorizontal className="h-4 w-4" /> الفلاتر{" "}
           {active ? (
-            <span className="rounded-full bg-[var(--codiq-accent)] px-1.5 text-[10px] text-[var(--codiq-surface)]">
+            <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-surface">
               {active.toLocaleString("ar-IQ")}
             </span>
           ) : null}
@@ -123,7 +123,7 @@ export function ProductBrowser({
           value={sort}
           onChange={(event) => setSort(event.target.value as Sort)}
           aria-label="رتّب حسب"
-          className="rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text)]"
+          className="rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text"
           data-testid="market-products-sort"
         >
           {sorts.map((option) => (
@@ -134,10 +134,10 @@ export function ProductBrowser({
         </select>
       </div>
       {list.failure ? (
-        <p className="text-center text-sm text-[var(--codiq-danger)]">{list.failure}</p>
+        <p className="text-center text-sm text-codiq-danger">{list.failure}</p>
       ) : null}
       {!list.items && !list.failure ? (
-        <p className="py-8 text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="py-8 text-center text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -152,7 +152,7 @@ export function ProductBrowser({
               <button
                 type="button"
                 onClick={() => setFilters(EMPTY)}
-                className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+                className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
               >
                 مسح الفلاتر
               </button>
@@ -209,19 +209,19 @@ function FilterSheet({
     <ModalOverlay
       label="الفلاتر"
       onClose={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--codiq-text)]/40"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-codiq-text/40"
       testId="market-filter-sheet"
     >
       <div
-        className="max-h-[88vh] w-full max-w-[560px] space-y-5 overflow-y-auto rounded-t-[28px] bg-[var(--codiq-surface)] p-5"
+        className="max-h-[88vh] w-full max-w-[560px] space-y-5 overflow-y-auto rounded-t-[28px] bg-codiq-surface p-5"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <p className="text-base font-black text-[var(--codiq-text)]">الفلاتر</p>
+          <p className="text-base font-black text-codiq-text">الفلاتر</p>
           <button
             type="button"
             aria-label="إغلاق"
-            className="rounded-full p-2 text-[var(--codiq-text-muted)]"
+            className="rounded-full p-2 text-codiq-text-muted"
             onClick={onClose}
           >
             <X className="h-5 w-5" />
@@ -239,23 +239,23 @@ function FilterSheet({
               onChange={(event) => set({ minPrice: event.target.value.replace(/[^\d]/g, "") })}
               inputMode="numeric"
               placeholder="أقل سعر"
-              className="w-full rounded-xl border border-[var(--codiq-border)] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-codiq-border px-3 py-2 text-sm"
               data-testid="market-filter-min-price"
             />
-            <span className="text-[var(--codiq-text-muted)]">–</span>
+            <span className="text-codiq-text-muted">–</span>
             <input
               value={draft.maxPrice}
               onChange={(event) => set({ maxPrice: event.target.value.replace(/[^\d]/g, "") })}
               inputMode="numeric"
               placeholder="أعلى سعر"
-              className="w-full rounded-xl border border-[var(--codiq-border)] px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-codiq-border px-3 py-2 text-sm"
               data-testid="market-filter-max-price"
             />
           </div>
           {priceError ? (
-            <p className="text-xs text-[var(--codiq-danger)]">{priceError}</p>
+            <p className="text-xs text-codiq-danger">{priceError}</p>
           ) : (
-            <p className="text-[11px] text-[var(--codiq-text-muted)]">
+            <p className="text-[11px] text-codiq-text-muted">
               اتركه فارغاً لعرض كل الأسعار.
             </p>
           )}
@@ -314,7 +314,7 @@ function FilterSheet({
               testId="market-filter-deliverable"
             />
           ) : (
-            <p className="text-[11px] text-[var(--codiq-text-muted)]">
+            <p className="text-[11px] text-codiq-text-muted">
               اختر محافظتك من «التوصيل إلى» لعرض ما يوصَّل إليك فقط.
             </p>
           )}
@@ -324,7 +324,7 @@ function FilterSheet({
             type="button"
             disabled={priceError !== null}
             onClick={() => onApply(draft)}
-            className="flex-1 rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-bold text-[var(--codiq-surface)] disabled:opacity-50"
+            className="flex-1 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-50"
             data-testid="market-filter-apply"
           >
             تطبيق
@@ -332,7 +332,7 @@ function FilterSheet({
           <button
             type="button"
             onClick={() => onApply(EMPTY)}
-            className="rounded-full border border-[var(--codiq-border)] px-5 py-3 text-sm font-bold text-[var(--codiq-text)]"
+            className="rounded-full border border-codiq-border px-5 py-3 text-sm font-bold text-codiq-text"
           >
             مسح
           </button>
@@ -345,7 +345,7 @@ function FilterSheet({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-bold text-[var(--codiq-text)]">{title}</p>
+      <p className="text-sm font-bold text-codiq-text">{title}</p>
       {children}
     </div>
   );
@@ -370,7 +370,7 @@ function Chips<T extends string>({
           type="button"
           onClick={() => onPick(option.value)}
           aria-pressed={value === option.value}
-          className={`rounded-full border px-3 py-1.5 text-xs font-bold ${value === option.value ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "border-[var(--codiq-border)] text-[var(--codiq-text-secondary)]"}`}
+          className={`rounded-full border px-3 py-1.5 text-xs font-bold ${value === option.value ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border text-codiq-text-secondary"}`}
         >
           {option.label}
         </button>
@@ -391,7 +391,7 @@ function Toggle({
   testId?: string;
 }) {
   return (
-    <label className="flex items-center justify-between rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2.5 text-sm text-[var(--codiq-text)]">
+    <label className="flex items-center justify-between rounded-xl bg-codiq-surface-sunken px-3 py-2.5 text-sm text-codiq-text">
       {label}
       <input
         type="checkbox"

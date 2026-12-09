@@ -139,15 +139,15 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug)
     return (
-      <div className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]">
+      <div className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover">
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجرًا من «متاجري» قبل إدارة الكوبونات.
       </div>
     );
   if (loading)
     return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]">
-        <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
+      <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
+        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
         جارٍ تحميل كوبونات المتجر…
       </div>
     );
@@ -155,7 +155,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="space-y-5" dir="rtl">
       {message ? (
-        <div className="rounded-2xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-canvas)] px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]">
           {message}
         </div>
       ) : null}
@@ -191,15 +191,15 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       <form
         onSubmit={submit}
-        className="space-y-5 rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
+        className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
       >
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
             <TicketPercent className="h-5 w-5" />
           </span>
           <div>
             <h2 className="font-bold text-[#273753]">{editingId ? "تعديل كوبون" : "كوبون جديد"}</h2>
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            <p className="text-xs text-codiq-text-muted">
               الخصم يُطبق على مجموع المنتجات فقط؛ «الشحن المجاني» يصفّر رسوم التوصيل ولا يمس الخصم.
               «الإيقاف» يُبقيه في هذه القائمة، و«الإزالة» تنقله إلى سلة المحذوفات ويتحرر رمزه فوراً
               — وسجل استخداماته يبقى محفوظاً في الحالتين.
@@ -302,7 +302,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
             disabled={busy}
             type="submit"
             data-testid="coupon-submit"
-            className="rounded-xl bg-[var(--codiq-accent)] px-5"
+            className="rounded-xl bg-codiq-accent px-5"
           >
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -328,7 +328,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
       </form>
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-bold text-[var(--codiq-text-secondary)]">
+          <p className="text-sm font-bold text-codiq-text-secondary">
             {coupons.length} كوبون معروض{nextCursor ? " — وهناك المزيد" : ""}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
@@ -340,22 +340,22 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
           <article
             key={coupon.id}
             data-testid={`coupon-row-${coupon.code}`}
-            className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm"
+            className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-black text-[var(--codiq-text)]">{coupon.code}</h3>
-                  <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent)]">
+                  <h3 className="font-black text-codiq-text">{coupon.code}</h3>
+                  <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent">
                     {kindLabels[coupon.kind]}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${coupon.isActive ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-danger-soft)] text-[#B44B40]"}`}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-[#B44B40]"}`}
                   >
                     {coupon.isActive ? "فعّال" : "موقوف"}
                   </span>
                 </div>
-                <p className="mt-2 text-xs text-[var(--codiq-text-muted)]">
+                <p className="mt-2 text-xs text-codiq-text-muted">
                   {couponValueLabel(coupon)}
                   {coupon.minSubtotalIqd
                     ? ` · حد أدنى ${money.format(coupon.minSubtotalIqd)} د.ع`
@@ -363,7 +363,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   {coupon.maxUsesTotal ? ` · حد كلي ${coupon.maxUsesTotal}` : ""}
                   {coupon.maxUsesPerCustomer ? ` · ${coupon.maxUsesPerCustomer} لكل زبون` : ""}
                 </p>
-                <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+                <p className="mt-1 text-xs text-codiq-text-muted">
                   استُخدم {coupon.redemptionCount} مرة
                   {coupon.startsAt
                     ? ` · يبدأ ${new Date(coupon.startsAt).toLocaleDateString("ar-IQ")}`
@@ -392,8 +392,8 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   data-testid={`coupon-toggle-${coupon.code}`}
                   className={
                     coupon.isActive
-                      ? "border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
-                      : "border-[#CCE8D8] text-[var(--codiq-success)] hover:bg-[var(--codiq-success-soft)]"
+                      ? "border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
+                      : "border-[#CCE8D8] text-codiq-success hover:bg-codiq-success-soft"
                   }
                   onClick={() => void toggleActive(coupon)}
                 >
@@ -406,7 +406,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   size="sm"
                   disabled={busy}
                   data-testid={`coupon-delete-${coupon.code}`}
-                  className="border-[var(--codiq-danger-border)] text-[#B34B43] hover:bg-[var(--codiq-danger-soft)]"
+                  className="border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
                   onClick={() => {
                     setMessage(null);
                     setUndo(null);
@@ -421,7 +421,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
           </article>
         ))}
         {!coupons.length ? (
-          <div className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]">
+          <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
             لا توجد كوبونات بعد. أنشئ أول كوبون لتفعيل الخصومات في المتجر.
           </div>
         ) : null}

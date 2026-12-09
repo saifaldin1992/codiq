@@ -115,10 +115,10 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const card =
-  "rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm sm:p-6";
+  "rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm sm:p-6";
 const field =
-  "h-11 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]";
-const label = "block space-y-1.5 text-xs font-bold text-[var(--codiq-text-secondary)]";
+  "h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent";
+const label = "block space-y-1.5 text-xs font-bold text-codiq-text-secondary";
 
 function Card({
   icon: Icon,
@@ -136,12 +136,12 @@ function Card({
   return (
     <section data-testid={testId} className={card}>
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
           <Icon className="h-5 w-5" />
         </span>
         <div>
-          <h2 className="text-base font-black text-[var(--codiq-text)]">{title}</h2>
-          <p className="mt-0.5 text-xs leading-6 text-[var(--codiq-text-muted)]">{hint}</p>
+          <h2 className="text-base font-black text-codiq-text">{title}</h2>
+          <p className="mt-0.5 text-xs leading-6 text-codiq-text-muted">{hint}</p>
         </div>
       </div>
       <div className="mt-5">{children}</div>
@@ -166,16 +166,16 @@ function SaveRow({
         type="submit"
         size="sm"
         disabled={busy}
-        className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
       >
         {busy ? "جارٍ الحفظ…" : labelText}
       </Button>
       {error ? (
-        <p role="alert" className="text-xs font-bold text-[var(--codiq-danger)]">
+        <p role="alert" className="text-xs font-bold text-codiq-danger">
           {error}
         </p>
       ) : notice ? (
-        <p role="status" className="text-xs font-bold text-[var(--codiq-success)]">
+        <p role="status" className="text-xs font-bold text-codiq-success">
           {notice}
         </p>
       ) : null}
@@ -272,15 +272,15 @@ function IdentityCard({
       testId="storefront-identity"
     >
       <div className="flex flex-wrap items-center gap-4">
-        <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-canvas)]">
+        <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-codiq-border bg-codiq-canvas">
           {settings.logo ? (
             <img src={settings.logo.url} alt="شعار المتجر" className="h-full w-full object-cover" />
           ) : (
-            <ShoppingBag className="h-7 w-7 text-[var(--codiq-text-muted)]" />
+            <ShoppingBag className="h-7 w-7 text-codiq-text-muted" />
           )}
         </div>
         <div className="space-y-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-xs font-bold text-[var(--codiq-text-secondary)] hover:border-[var(--codiq-accent)]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text-secondary hover:border-codiq-accent">
             <Upload className="h-4 w-4" />
             {logoBusy ? "جارٍ الرفع…" : settings.logo ? "استبدال الشعار" : "رفع شعار"}
             <input
@@ -301,18 +301,18 @@ function IdentityCard({
               variant="ghost"
               size="sm"
               disabled={logoBusy}
-              className="text-[var(--codiq-danger)]"
+              className="text-codiq-danger"
               onClick={() => void removeLogo()}
             >
               <Trash2 className="ml-1 h-4 w-4" />
               حذف الشعار
             </Button>
           ) : null}
-          <p className="text-[11px] text-[var(--codiq-text-muted)]">
+          <p className="text-[11px] text-codiq-text-muted">
             PNG أو JPEG أو WebP، حتى 5 MB. يُحسب على مساحة الصور في خطتك.
           </p>
           {logoError ? (
-            <p role="alert" className="text-xs font-bold text-[var(--codiq-danger)]">
+            <p role="alert" className="text-xs font-bold text-codiq-danger">
               {logoError}
             </p>
           ) : null}
@@ -339,7 +339,7 @@ function IdentityCard({
         </label>
         <label className={label}>
           عنوان الترحيب{" "}
-          <span className="font-semibold text-[var(--codiq-text-muted)]">(اختياري)</span>
+          <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
           <input
             data-testid="storefront-headline"
             value={headline}
@@ -351,7 +351,7 @@ function IdentityCard({
         </label>
         <label className={`${label} sm:col-span-2`}>
           سطر تحت العنوان{" "}
-          <span className="font-semibold text-[var(--codiq-text-muted)]">(اختياري)</span>
+          <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
           <input
             value={subline}
             onChange={(event) => setSubline(event.target.value)}
@@ -408,7 +408,7 @@ function AnnouncementCard({
             className={field}
           />
         </label>
-        <label className="mt-3 flex items-center gap-3 text-sm font-bold text-[var(--codiq-text-secondary)]">
+        <label className="mt-3 flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
           <Switch
             data-testid="announcement-switch"
             checked={enabled}
@@ -501,7 +501,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
       testId="storefront-banners"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold text-[var(--codiq-text-secondary)]">
+        <span className="text-xs font-bold text-codiq-text-secondary">
           موضع الصور الجديدة:
         </span>
         {(["hero", "mid"] as const).map((target) => (
@@ -511,13 +511,13 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
             data-testid={`banner-placement-${target}`}
             aria-pressed={placement === target}
             onClick={() => setPlacement(target)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${placement === target ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "border-[var(--codiq-border)] text-[var(--codiq-text-secondary)] hover:border-[var(--codiq-accent)]"}`}
+            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${placement === target ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text-secondary hover:border-codiq-accent"}`}
           >
             {PLACEMENT_LABEL[target]}
           </button>
         ))}
       </div>
-      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--codiq-accent)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--codiq-accent-hover)]">
+      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-white hover:bg-codiq-accent-hover">
         <Upload className="h-4 w-4" />
         {busy ? "جارٍ الرفع…" : "رفع صور"}
         <input
@@ -533,24 +533,24 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
           }}
         />
       </label>
-      <p className="mt-2 text-[11px] text-[var(--codiq-text-muted)]">
+      <p className="mt-2 text-[11px] text-codiq-text-muted">
         {placement === "hero"
           ? "الأفضل 1600×700 بكسل أو أعرض."
           : "الأفضل 1600×450 بكسل — شريط عريض وقصير."}{" "}
         {banners ? `${chosen.length} / ${MAX_PER_PLACEMENT}` : ""}
       </p>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-[var(--codiq-danger)]">
+        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
           {error}
         </p>
       ) : null}
       {banners === null ? (
-        <p className="mt-4 flex items-center gap-2 text-xs text-[var(--codiq-text-muted)]">
+        <p className="mt-4 flex items-center gap-2 text-xs text-codiq-text-muted">
           <LoaderCircle className="h-4 w-4 animate-spin" />
           جارٍ التحميل…
         </p>
       ) : banners.length === 0 ? (
-        <p className="mt-4 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-xs leading-6 text-[var(--codiq-text-muted)]">
+        <p className="mt-4 rounded-2xl bg-codiq-surface-sunken p-4 text-xs leading-6 text-codiq-text-muted">
           لا صور بعد — تظهر رئيسية متجرك بلا سلايدر حتى ترفع أول صورة.
         </p>
       ) : (
@@ -560,9 +560,9 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
             if (!group.length) return null;
             return (
               <section key={target} data-testid={`banner-group-${target}`}>
-                <h3 className="text-xs font-black text-[var(--codiq-text-secondary)]">
+                <h3 className="text-xs font-black text-codiq-text-secondary">
                   {PLACEMENT_LABEL[target]}{" "}
-                  <span className="font-bold text-[var(--codiq-text-muted)]">({group.length})</span>
+                  <span className="font-bold text-codiq-text-muted">({group.length})</span>
                 </h3>
                 <ul className="mt-2 space-y-3">
                   {group.map((banner, index) => (
@@ -632,7 +632,7 @@ function BannerRow({
   return (
     <li
       data-testid="banner-row"
-      className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row ${banner.isActive ? "border-[var(--codiq-border)] bg-[var(--codiq-surface)]" : "border-dashed border-[var(--codiq-border-strong)] bg-[var(--codiq-surface-sunken)]"}`}
+      className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row ${banner.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-border-strong bg-codiq-surface-sunken"}`}
     >
       <img
         src={banner.url}
@@ -646,26 +646,26 @@ function BannerRow({
           onSave({ linkUrl: link.trim(), altText: alt.trim() });
         }}
       >
-        <label className="space-y-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+        <label className="space-y-1 text-[11px] font-bold text-codiq-text-secondary">
           رابط عند النقر{" "}
-          <span className="font-semibold text-[var(--codiq-text-muted)]">(اختياري، https)</span>
+          <span className="font-semibold text-codiq-text-muted">(اختياري، https)</span>
           <input
             value={link}
             onChange={(event) => setLink(event.target.value)}
             dir="ltr"
             placeholder="https://…"
-            className="h-9 w-full rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 text-xs outline-none focus:border-[var(--codiq-accent)]"
+            className="h-9 w-full rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
           />
         </label>
-        <label className="space-y-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+        <label className="space-y-1 text-[11px] font-bold text-codiq-text-secondary">
           وصف الصورة{" "}
-          <span className="font-semibold text-[var(--codiq-text-muted)]">(لقارئ الشاشة)</span>
+          <span className="font-semibold text-codiq-text-muted">(لقارئ الشاشة)</span>
           <input
             value={alt}
             onChange={(event) => setAlt(event.target.value)}
             maxLength={200}
             placeholder="مثال: عرض العيد"
-            className="h-9 w-full rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 text-xs outline-none focus:border-[var(--codiq-accent)]"
+            className="h-9 w-full rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
           />
         </label>
         <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
@@ -737,14 +737,14 @@ function BannerRow({
             size="sm"
             variant="ghost"
             disabled={busy}
-            className="h-8 rounded-lg text-xs text-[var(--codiq-danger)]"
+            className="h-8 rounded-lg text-xs text-codiq-danger"
             onClick={onDelete}
           >
             <Trash2 className="ml-1 h-4 w-4" />
             حذف
           </Button>
           {!banner.isActive ? (
-            <span className="text-[11px] font-bold text-[var(--codiq-text-muted)]">
+            <span className="text-[11px] font-bold text-codiq-text-muted">
               مخفية عن الزبائن
             </span>
           ) : null}
@@ -799,7 +799,7 @@ function SectionsCard({
           {sections.map((section, index) => (
             <li
               key={section.key}
-              className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--codiq-border)] p-2.5"
+              className="flex flex-wrap items-center gap-2 rounded-2xl border border-codiq-border p-2.5"
             >
               <Switch
                 checked={section.enabled}
@@ -812,11 +812,11 @@ function SectionsCard({
                   )
                 }
               />
-              <span className="w-40 text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <span className="w-40 text-xs font-bold text-codiq-text-secondary">
                 {SECTION_HINT[section.key]}
               </span>
               {TITLELESS_SECTIONS.includes(section.key) ? (
-                <span className="flex-1 text-xs text-[var(--codiq-text-muted)]">بلا عنوان</span>
+                <span className="flex-1 text-xs text-codiq-text-muted">بلا عنوان</span>
               ) : (
                 <input
                   value={section.title}
@@ -829,7 +829,7 @@ function SectionsCard({
                   }
                   maxLength={60}
                   aria-label={`عنوان ${SECTION_HINT[section.key]}`}
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 text-xs outline-none focus:border-[var(--codiq-accent)]"
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
                 />
               )}
               <span className="flex items-center gap-1">
@@ -1109,7 +1109,7 @@ function PoliciesCard({
     });
   }, [settings.policyReturn, settings.policyDelivery, settings.policyPrivacy]);
   const area =
-    "min-h-28 w-full resize-y rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3 text-sm leading-6 text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]";
+    "min-h-28 w-full resize-y rounded-xl border border-codiq-border bg-codiq-surface p-3 text-sm leading-6 text-codiq-text outline-none focus:border-codiq-accent";
   return (
     <Card
       icon={ScrollText}
@@ -1189,7 +1189,7 @@ function PagesCard({
     setPages(settings.customPages ?? []);
   }, [settings.customPages]);
   const area =
-    "min-h-28 w-full resize-y rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3 text-sm leading-6 text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]";
+    "min-h-28 w-full resize-y rounded-xl border border-codiq-border bg-codiq-surface p-3 text-sm leading-6 text-codiq-text outline-none focus:border-codiq-accent";
   const set = (index: number, patch: Partial<CustomPage>) =>
     setPages((current) => current.map((page, at) => (at === index ? { ...page, ...patch } : page)));
   return (
@@ -1212,7 +1212,7 @@ function PagesCard({
         }}
       >
         {pages.length === 0 ? (
-          <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-xs leading-6 text-[var(--codiq-text-muted)]">
+          <p className="rounded-2xl bg-codiq-surface-sunken p-4 text-xs leading-6 text-codiq-text-muted">
             لا صفحات بعد. «من نحن» أول ما يبحث عنه زبون جديد.
           </p>
         ) : null}
@@ -1221,7 +1221,7 @@ function PagesCard({
             <li
               key={index}
               data-testid="custom-page-row"
-              className="space-y-2 rounded-2xl border border-[var(--codiq-border)] p-3"
+              className="space-y-2 rounded-2xl border border-codiq-border p-3"
             >
               <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                 <label className={label}>
@@ -1236,7 +1236,7 @@ function PagesCard({
                 </label>
                 <label className={label}>
                   رابطها{" "}
-                  <span className="font-semibold text-[var(--codiq-text-muted)]">(إنجليزي)</span>
+                  <span className="font-semibold text-codiq-text-muted">(إنجليزي)</span>
                   <input
                     value={page.slug}
                     onChange={(event) => set(index, { slug: event.target.value })}
@@ -1251,7 +1251,7 @@ function PagesCard({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-9 rounded-lg text-xs text-[var(--codiq-danger)]"
+                    className="h-9 rounded-lg text-xs text-codiq-danger"
                     onClick={() => setPages((current) => current.filter((_, at) => at !== index))}
                   >
                     <Trash2 className="ml-1 h-4 w-4" />
@@ -1285,7 +1285,7 @@ function PagesCard({
             <Plus className="ml-1 h-4 w-4" />
             أضف صفحة
           </Button>
-          <span className="text-[11px] text-[var(--codiq-text-muted)]">{pages.length} / 6</span>
+          <span className="text-[11px] text-codiq-text-muted">{pages.length} / 6</span>
         </div>
         <SaveRow busy={busy} notice={notice} error={error} labelText="حفظ الصفحات" />
       </form>
@@ -1310,7 +1310,7 @@ function CheckoutCard({
       hint="هل يشتري الزبون من دون حساب؟ مفعّل افتراضياً: الزبون يكتب اسمه وهاتفه وعنوانه، ويمكنه لاحقاً اختيار كلمة مرور لحفظ طلباته."
       testId="storefront-checkout"
     >
-      <label className="flex items-center gap-3 text-sm font-bold text-[var(--codiq-text-secondary)]">
+      <label className="flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
         <Switch
           data-testid="guest-checkout-switch"
           checked={settings.guestCheckoutEnabled}
@@ -1326,11 +1326,11 @@ function CheckoutCard({
         {settings.guestCheckoutEnabled ? "الشراء كضيف مفعّل" : "الطلب يتطلب تسجيل الدخول"}
       </label>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-[var(--codiq-danger)]">
+        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
           {error}
         </p>
       ) : notice ? (
-        <p role="status" className="mt-2 text-xs font-bold text-[var(--codiq-success)]">
+        <p role="status" className="mt-2 text-xs font-bold text-codiq-success">
           {notice}
         </p>
       ) : null}
@@ -1361,7 +1361,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
   }, [base]);
   if (!storeSlug || !base)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]" dir="rtl">
+      <p className="text-sm text-codiq-text-muted" dir="rtl">
         اختر متجراً لتحرير واجهته.
       </p>
     );
@@ -1369,7 +1369,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-4 text-sm text-[var(--codiq-danger)]"
+        className="rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm text-codiq-danger"
         dir="rtl"
       >
         {error}
@@ -1377,7 +1377,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
     );
   if (!settings)
     return (
-      <p className="flex items-center gap-2 text-sm text-[var(--codiq-text-muted)]" dir="rtl">
+      <p className="flex items-center gap-2 text-sm text-codiq-text-muted" dir="rtl">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ تحميل واجهة المتجر…
       </p>
@@ -1388,15 +1388,15 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       : `/store/${storeSlug}`;
   return (
     <div className="max-w-[960px] space-y-5" dir="rtl" data-testid="storefront-settings">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-accent-soft)] px-5 py-4">
-        <p className="text-sm leading-6 text-[var(--codiq-text-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-codiq-border bg-codiq-accent-soft px-5 py-4">
+        <p className="text-sm leading-6 text-codiq-text-secondary">
           كل ما تحفظه هنا يظهر في متجرك فوراً. افتحه في تبويب آخر وقارن.
         </p>
         <a
           href={storeUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--codiq-surface)] px-3 py-2 text-sm font-bold text-[var(--codiq-accent)] shadow-sm hover:bg-white"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-codiq-surface px-3 py-2 text-sm font-bold text-codiq-accent shadow-sm hover:bg-white"
         >
           <ExternalLink className="h-4 w-4" />
           افتح المتجر

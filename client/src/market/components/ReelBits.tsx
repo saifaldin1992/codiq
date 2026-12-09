@@ -64,7 +64,7 @@ function useReelAdd(product: MarketProductCard) {
 export function ReelProductCard({ product }: { product: MarketProductCard }) {
   const { state, failure, direct, add } = useReelAdd(product);
   return (
-    <div className="space-y-1 rounded-2xl bg-[var(--codiq-surface)] p-2 text-[var(--codiq-text)]">
+    <div className="space-y-1 rounded-2xl bg-codiq-surface p-2 text-codiq-text">
       <div className="flex items-center gap-3">
         <Link
           href={`/p/${product.id}`}
@@ -74,15 +74,15 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
           {product.imageUrl ? (
             <img src={product.imageUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
           ) : (
-            <ShoppingBag className="h-8 w-8 text-[var(--codiq-accent)]" />
+            <ShoppingBag className="h-8 w-8 text-codiq-accent" />
           )}
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-bold">{product.name}</span>
-            <span className="text-sm font-black text-[var(--codiq-accent)]">
+            <span className="text-sm font-black text-codiq-accent">
               {iqd(product.priceIqd)}
             </span>
             {product.compareAtPriceIqd && product.compareAtPriceIqd > product.priceIqd ? (
-              <span className="mr-1 text-[11px] text-[var(--codiq-text-muted)] line-through">
+              <span className="mr-1 text-[11px] text-codiq-text-muted line-through">
                 {iqd(product.compareAtPriceIqd)}
               </span>
             ) : null}
@@ -92,7 +92,7 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
           type="button"
           onClick={() => void add()}
           disabled={state === "adding" || !product.isAvailable}
-          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--codiq-accent)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-surface)] disabled:opacity-60"
+          className="flex shrink-0 items-center gap-1 rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface disabled:opacity-60"
           data-testid="market-reel-add"
         >
           {state === "adding" ? (
@@ -106,13 +106,13 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
       {state === "added" ? (
         <p role="status" className="text-xs font-semibold" data-testid="market-reel-added">
           أُضيف إلى السلة ·{" "}
-          <Link href="/cart" className="font-bold text-[var(--codiq-accent)]">
+          <Link href="/cart" className="font-bold text-codiq-accent">
             افتح السلة
           </Link>
         </p>
       ) : null}
       {failure ? (
-        <p role="alert" className="text-xs font-semibold text-[var(--codiq-danger)]">
+        <p role="alert" className="text-xs font-semibold text-codiq-danger">
           {failure}
         </p>
       ) : null}
@@ -124,7 +124,7 @@ function ShelfCard({ reel, rank }: { reel: MarketReel; rank?: number }) {
   return (
     <Link
       href={`/reels/${reel.id}`}
-      className="relative h-56 w-32 shrink-0 overflow-hidden rounded-2xl bg-[var(--codiq-text)]"
+      className="relative h-56 w-32 shrink-0 overflow-hidden rounded-2xl bg-codiq-text"
       data-testid="market-reels-shelf-item"
     >
       {reel.posterUrl ? (
@@ -135,18 +135,18 @@ function ShelfCard({ reel, rank }: { reel: MarketReel; rank?: number }) {
           loading="lazy"
         />
       ) : (
-        <Clapperboard className="m-auto mt-16 h-8 w-8 text-[var(--codiq-surface)]" />
+        <Clapperboard className="m-auto mt-16 h-8 w-8 text-codiq-surface" />
       )}
       {rank ? (
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-[var(--codiq-accent)] px-2 py-0.5 text-[11px] font-black text-[var(--codiq-surface)]">
+        <span className="absolute right-1.5 top-1.5 rounded-full bg-codiq-accent px-2 py-0.5 text-[11px] font-black text-codiq-surface">
           #{rank}
         </span>
       ) : null}
-      <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-[var(--codiq-text)]/70 px-2 py-0.5 text-[10px] font-bold text-[var(--codiq-surface)]">
+      <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-codiq-text/70 px-2 py-0.5 text-[10px] font-bold text-codiq-surface">
         <Eye className="h-3 w-3" />
         {reel.views}
       </span>
-      <span className="absolute inset-x-0 bottom-0 space-y-0.5 bg-gradient-to-t from-[var(--codiq-text)] to-transparent p-1.5 pt-6 text-[var(--codiq-surface)]">
+      <span className="absolute inset-x-0 bottom-0 space-y-0.5 bg-gradient-to-t from-codiq-text to-transparent p-1.5 pt-6 text-codiq-surface">
         <span className="flex items-center gap-1 text-[10px] font-bold">
           {reel.store.logoUrl ? (
             <img src={reel.store.logoUrl} alt="" className="h-4 w-4 rounded-full object-cover" />
@@ -197,9 +197,9 @@ export function ReelsShelf({
   return (
     <section className="space-y-2" data-testid={testId}>
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-black text-[var(--codiq-text)]">{title}</h2>
+        <h2 className="text-base font-black text-codiq-text">{title}</h2>
         {trending ? null : (
-          <Link href={all} className="text-xs font-bold text-[var(--codiq-accent)]">
+          <Link href={all} className="text-xs font-bold text-codiq-accent">
             الكل
           </Link>
         )}
@@ -227,7 +227,7 @@ export function ReelsSearch() {
   }
   return (
     <form onSubmit={submit} className="relative" role="search">
-      <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--codiq-text-muted)]" />
+      <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-codiq-text-muted" />
       <input
         type="search"
         value={words}
@@ -235,7 +235,7 @@ export function ReelsSearch() {
         placeholder="ابحث في الريلز: منتج، متجر…"
         aria-label="ابحث في الريلز"
         maxLength={80}
-        className="w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 pl-3 pr-9 text-sm"
+        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface py-2.5 pl-3 pr-9 text-sm"
         data-testid="market-reels-search"
       />
     </form>

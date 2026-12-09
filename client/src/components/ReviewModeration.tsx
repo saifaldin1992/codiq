@@ -103,21 +103,21 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[1030px] space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Star className="h-4 w-4" /> مراجعات منتجاتك
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
 
       {/* Said before he acts, not after he is surprised. */}
-      <p className="rounded-2xl bg-[var(--codiq-accent-soft)] px-4 py-3 text-[13px] leading-6 text-[var(--codiq-text)]">
+      <p className="rounded-2xl bg-codiq-accent-soft px-4 py-3 text-[13px] leading-6 text-codiq-text">
         تستطيع إخفاء <b className="font-bold">نصّ</b> أي مراجعة — لا تقييمها. النجوم تبقى ضمن معدل
         منتجك، وواجهة المتجر تذكر أن هناك مراجعة مخفية. هذا ما يجعل تقييمك ذا قيمة أمام الزبون: لو
         استطاع أي تاجر حذف النجمة الواحدة، لما صدّق أحد الخمس نجوم. سبب الإخفاء يُسجَّل في سجل نشاط
@@ -125,17 +125,17 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
       </p>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {!reviews && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {reviews && reviews.length === 0 ? (
-        <p className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)] shadow-sm">
+        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
           لا مراجعات بعد.
         </p>
       ) : null}
@@ -144,7 +144,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
         {(reviews ?? []).map((review) => (
           <li
             key={review.id}
-            className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+            className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -157,18 +157,18 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     <Star
                       key={star}
                       aria-hidden="true"
-                      className={`h-3.5 w-3.5 ${star <= review.rating ? "fill-[var(--codiq-rating)] text-[var(--codiq-rating)]" : "text-[var(--codiq-rating-empty)]"}`}
+                      className={`h-3.5 w-3.5 ${star <= review.rating ? "fill-codiq-rating text-codiq-rating" : "text-codiq-rating-empty"}`}
                     />
                   ))}
                 </span>
-                <span className="text-sm font-bold text-[var(--codiq-text)]">
+                <span className="text-sm font-bold text-codiq-text">
                   {review.product.name}
                 </span>
-                <span className="text-[11px] text-[var(--codiq-text-muted)]">
+                <span className="text-[11px] text-codiq-text-muted">
                   {review.customer.fullName} · {day(review.createdAt)}
                 </span>
                 {review.hiddenAt ? (
-                  <span className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--codiq-warning)]">
+                  <span className="rounded-full bg-codiq-warning-soft px-2.5 py-0.5 text-[11px] font-bold text-codiq-warning">
                     النص مخفي
                   </span>
                 ) : null}
@@ -193,7 +193,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     setReasonFor(review.id);
                     setReason("");
                   }}
-                  className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                  className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                 >
                   <EyeOff className="ml-1 h-3.5 w-3.5" />
                   إخفاء النص
@@ -202,16 +202,16 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
             </div>
 
             {review.body ? (
-              <p className="mt-1.5 text-[13px] leading-6 text-[var(--codiq-text-secondary)]">
+              <p className="mt-1.5 text-[13px] leading-6 text-codiq-text-secondary">
                 {review.body}
               </p>
             ) : (
-              <p className="mt-1.5 text-[13px] italic text-[var(--codiq-text-muted)]">
+              <p className="mt-1.5 text-[13px] italic text-codiq-text-muted">
                 تقييم بلا نص.
               </p>
             )}
             {review.hiddenReason ? (
-              <p className="mt-1 text-[11px] text-[var(--codiq-text-muted)]">
+              <p className="mt-1 text-[11px] text-codiq-text-muted">
                 سبب الإخفاء: {review.hiddenReason}
               </p>
             ) : null}
@@ -222,10 +222,10 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                   event.preventDefault();
                   void setHidden(review, true, reason.trim());
                 }}
-                className="mt-2.5 space-y-2 rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2.5"
+                className="mt-2.5 space-y-2 rounded-xl bg-codiq-surface-sunken px-3 py-2.5"
               >
                 <label className="block space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+                  <span className="text-[11px] font-bold text-codiq-text-secondary">
                     سبب الإخفاء (مطلوب)
                   </span>
                   <input
@@ -234,7 +234,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     maxLength={500}
                     required
                     placeholder="مثال: لغة مسيئة، أو مراجعة عن منتج آخر"
-                    className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                    className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                   />
                 </label>
                 <div className="flex gap-2">
@@ -242,7 +242,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     type="submit"
                     size="sm"
                     disabled={busyId === review.id || !reason.trim()}
-                    className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+                    className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                   >
                     تأكيد الإخفاء
                   </Button>
@@ -251,7 +251,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     size="sm"
                     variant="ghost"
                     onClick={() => setReasonFor(null)}
-                    className="rounded-xl text-[var(--codiq-text-secondary)]"
+                    className="rounded-xl text-codiq-text-secondary"
                   >
                     إلغاء
                   </Button>

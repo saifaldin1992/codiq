@@ -37,11 +37,11 @@ export function FavouriteHeart({
         }
         void toggleFavourite(productId, !on).catch(() => undefined);
       }}
-      className={`flex h-8 w-8 items-center justify-center rounded-full bg-[var(--codiq-surface)] shadow-sm ${className}`}
+      className={`flex h-8 w-8 items-center justify-center rounded-full bg-codiq-surface shadow-sm ${className}`}
       data-testid={`market-favourite-${productId}`}
     >
       <Heart
-        className={`h-4 w-4 ${on ? "fill-[var(--codiq-danger)] text-[var(--codiq-danger)]" : "text-[var(--codiq-text-secondary)]"}`}
+        className={`h-4 w-4 ${on ? "fill-codiq-danger text-codiq-danger" : "text-codiq-text-secondary"}`}
       />
     </button>
   );
@@ -67,7 +67,7 @@ function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
           .catch(() => undefined)
           .finally(() => setBusy(false));
       }}
-      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent-soft text-codiq-accent" : "bg-codiq-accent text-codiq-surface"}`}
       data-testid="market-store-follow"
     >
       {on ? <UserCheck className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}{" "}

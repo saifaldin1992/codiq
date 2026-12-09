@@ -126,7 +126,7 @@ export function PlatformMarketPanel() {
               onClick={() => setStatus(tab.status)}
               aria-pressed={status === tab.status}
               data-testid={`platform-market-tab-${tab.status}`}
-              className={`rounded-full px-3 py-1.5 text-sm font-bold ${status === tab.status ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-full px-3 py-1.5 text-sm font-bold ${status === tab.status ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
             >
               {tab.label}
             </button>
@@ -156,25 +156,25 @@ export function PlatformMarketPanel() {
         </Button>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="platform-market-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
         </p>
       ) : null}
       {!rows ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {rows?.length === 0 ? (
-        <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-4 py-8 text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-8 text-center text-sm text-codiq-text-muted">
           لا توجد متاجر هنا.
         </p>
       ) : null}
@@ -182,7 +182,7 @@ export function PlatformMarketPanel() {
         {rows?.map((row) => (
           <li
             key={row.id}
-            className="space-y-3 rounded-[22px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm"
+            className="space-y-3 rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm"
             data-testid={`platform-market-row-${row.slug}`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -190,18 +190,18 @@ export function PlatformMarketPanel() {
                 {row.logoUrl ? (
                   <img src={row.logoUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
                 ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
                     <Store className="h-5 w-5" />
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+                  <p className="truncate text-sm font-bold text-codiq-text">
                     {row.name}{" "}
                     {row.verified ? (
-                      <span className="text-xs text-[var(--codiq-accent)]">· موثّق</span>
+                      <span className="text-xs text-codiq-accent">· موثّق</span>
                     ) : null}
                   </p>
-                  <p className="truncate text-xs text-[var(--codiq-text-muted)]">
+                  <p className="truncate text-xs text-codiq-text-muted">
                     {[
                       row.businessType,
                       row.location,
@@ -211,7 +211,7 @@ export function PlatformMarketPanel() {
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                  <p className="text-[11px] text-codiq-text-muted">
                     منذ {dateOf(row.statusAt)} · النتيجة{" "}
                     {row.score !== null ? Math.round(row.score) : "—"} · {row.completedOrders} طلب
                     مكتمل
@@ -223,7 +223,7 @@ export function PlatformMarketPanel() {
                   href={`/market/s/${encodeURIComponent(row.slug)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="self-center text-xs font-bold text-[var(--codiq-accent)]"
+                  className="self-center text-xs font-bold text-codiq-accent"
                 >
                   {row.status === "listed" ? "صفحته في السوق" : ""}
                 </a>
@@ -231,7 +231,7 @@ export function PlatformMarketPanel() {
                   href={`/store/${encodeURIComponent(row.slug)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="self-center text-xs font-bold text-[var(--codiq-accent)]"
+                  className="self-center text-xs font-bold text-codiq-accent"
                 >
                   المتجر
                 </a>
@@ -270,12 +270,12 @@ export function PlatformMarketPanel() {
               </div>
             </div>
             {row.note ? (
-              <p className="rounded-xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)]">
+              <p className="rounded-xl bg-codiq-surface-sunken px-3 py-2 text-xs text-codiq-text-secondary">
                 الملاحظة: {row.note}
               </p>
             ) : null}
             {row.status === "listed" ? (
-              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--codiq-border)] pt-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2 border-t border-codiq-border pt-3 text-xs">
                 <FlagButton
                   on={row.isBrand}
                   onClick={() =>
@@ -358,7 +358,7 @@ function FlagButton({
       onClick={onClick}
       aria-pressed={on}
       data-testid={testId}
-      className={`rounded-full border px-3 py-1.5 font-bold ${on ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "border-[var(--codiq-border)] text-[var(--codiq-text-secondary)]"}`}
+      className={`rounded-full border px-3 py-1.5 font-bold ${on ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text-secondary"}`}
     >
       {children}
     </button>

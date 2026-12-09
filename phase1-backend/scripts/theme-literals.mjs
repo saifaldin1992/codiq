@@ -14,7 +14,7 @@
  *   border-white     58  → 59 of the lines carrying it also carry `bg-white`:
  *                          it is the edge of the white card itself. Collapses.
  *   text-white       76  → INK, and every sample sits on a coloured fill:
- *                          `bg-[var(--codiq-accent)] text-white`. Left alone —
+ *                          `bg-codiq-accent text-white`. Left alone —
  *                          collapsing it inverts the label on every primary
  *                          button the moment a dark theme exists.
  *   bg-black/50       9  → a modal scrim, always with opacity. Left alone twice
@@ -25,12 +25,13 @@
  * THE OPACITY TRAP
  * ============================================================================
  *
- * `bg-white/70` CANNOT become `bg-[var(--codiq-surface)]/70`. Tailwind composes
- * an opacity modifier by splitting a colour into channels, and it cannot do
- * that to a `var()` whose value it never sees — the modifier is silently
- * dropped and a translucent panel turns opaque. Twenty-two of those exist, and
- * every one is skipped by construction: the pattern requires the utility to end
- * at a word boundary that is not `/`.
+ * `bg-white/70` was skipped because, under Tailwind 3, an opacity modifier on a
+ * `var()` was silently dropped and a translucent panel turned opaque. Tailwind
+ * 4 composes it with `color-mix()` (seen in the built CSS on 2026-12-09:
+ * `bg-codiq-accent/80` → `color-mix(in oklab, var(--codiq-accent) 80%, …)`),
+ * so the trap is gone; the skip stays until a slice converts those panels on
+ * purpose and checks each one on screen. The pattern still requires the
+ * utility to end at a word boundary that is not `/`.
  *
  * Dry by default. `--apply` writes.
  *
@@ -74,7 +75,7 @@ for (const file of walk(CLIENT_SRC)) {
   let count = 0;
   const after = before.replace(COLLAPSIBLE, (whole, utility) => {
     count += 1;
-    return `${utility}-[var(--codiq-surface)]`;
+    return `${utility}-codiq-surface`;
   });
   leftInk += (after.match(INK) ?? []).length;
   leftScrim += (after.match(SCRIM) ?? []).length;

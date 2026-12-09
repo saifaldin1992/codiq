@@ -406,8 +406,8 @@ export default function StorefrontCheckoutPage() {
   }
 
   const card =
-    "rounded-[26px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 sm:p-6";
-  const heading = "font-black text-[var(--codiq-text)]";
+    "rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6";
+  const heading = "font-black text-codiq-text";
   const canSubmit = guestMode
     ? Boolean(guestName.trim() && guestPhone.trim() && addressComplete && knownDelivery)
     : showAddressForm
@@ -417,11 +417,11 @@ export default function StorefrontCheckoutPage() {
   return (
     <section className="space-y-6">
       <div>
-        <p className="text-sm font-bold text-[var(--codiq-accent)]">إتمام الطلب</p>
-        <h1 className="mt-1 text-2xl font-black text-[var(--codiq-text)] sm:text-3xl">
+        <p className="text-sm font-bold text-codiq-accent">إتمام الطلب</p>
+        <h1 className="mt-1 text-2xl font-black text-codiq-text sm:text-3xl">
           تأكيد الطلب
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-muted)]">
+        <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
           يحجز الخادم الكميات ويتحقق من السلة ورسوم التوصيل عند التأكيد.
         </p>
       </div>
@@ -474,7 +474,7 @@ export default function StorefrontCheckoutPage() {
           {accountExists ? (
             <Link
               href={`/store/${slug}/account/login?returnTo=${encodeURIComponent(`/store/${slug}/checkout`)}`}
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--codiq-accent)] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-codiq-accent hover:underline"
             >
               <UserRound className="h-4 w-4" />
               سجّل الدخول بهذا الرقم لإتمام الطلب
@@ -491,19 +491,19 @@ export default function StorefrontCheckoutPage() {
             <section className={card} data-testid="guest-checkout">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <UserRound className="h-5 w-5 text-[var(--codiq-accent)]" />
+                  <UserRound className="h-5 w-5 text-codiq-accent" />
                   <h2 className={heading}>بياناتك</h2>
                 </div>
                 <Link
                   href={`/store/${slug}/account/login?returnTo=${encodeURIComponent(`/store/${slug}/checkout`)}`}
                   data-testid="guest-login-link"
-                  className="text-sm font-bold text-[var(--codiq-accent)] hover:underline"
+                  className="text-sm font-bold text-codiq-accent hover:underline"
                 >
                   لديك حساب؟ سجّل الدخول
                 </Link>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="space-y-2 text-sm font-bold text-[var(--codiq-text-secondary)]">
+                <label className="space-y-2 text-sm font-bold text-codiq-text-secondary">
                   الاسم الكامل
                   <Input
                     data-testid="guest-name"
@@ -514,7 +514,7 @@ export default function StorefrontCheckoutPage() {
                     className="h-11 rounded-xl"
                   />
                 </label>
-                <label className="space-y-2 text-sm font-bold text-[var(--codiq-text-secondary)]">
+                <label className="space-y-2 text-sm font-bold text-codiq-text-secondary">
                   رقم الهاتف
                   <Input
                     data-testid="guest-phone"
@@ -528,9 +528,9 @@ export default function StorefrontCheckoutPage() {
                     className="h-11 rounded-xl text-left"
                   />
                 </label>
-                <label className="space-y-2 text-sm font-bold text-[var(--codiq-text-secondary)] sm:col-span-2">
+                <label className="space-y-2 text-sm font-bold text-codiq-text-secondary sm:col-span-2">
                   البريد الإلكتروني{" "}
-                  <span className="text-xs font-semibold text-[var(--codiq-text-muted)]">
+                  <span className="text-xs font-semibold text-codiq-text-muted">
                     (اختياري — لتصلك تأكيدات الطلب)
                   </span>
                   <Input
@@ -544,7 +544,7 @@ export default function StorefrontCheckoutPage() {
                   />
                 </label>
               </div>
-              <p className="mt-3 text-xs leading-6 text-[var(--codiq-text-muted)]">
+              <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
                 لا يلزم إنشاء حساب. بعد الطلب يمكنك اختيار كلمة مرور لحفظ طلباتك تحت رقمك.
               </p>
             </section>
@@ -552,7 +552,7 @@ export default function StorefrontCheckoutPage() {
           <section className={card}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <MapPin className="h-5 w-5 text-[var(--codiq-accent)]" />
+                <MapPin className="h-5 w-5 text-codiq-accent" />
                 <h2 className={heading}>عنوان التسليم</h2>
               </div>
               {customer ? (
@@ -560,7 +560,7 @@ export default function StorefrontCheckoutPage() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="font-bold text-[var(--codiq-accent)]"
+                  className="font-bold text-codiq-accent"
                   onClick={() => {
                     setShowAddressForm((visible) => !visible);
                     setPageError(null);
@@ -591,7 +591,7 @@ export default function StorefrontCheckoutPage() {
                 {addresses.map((address) => (
                   <label
                     key={address.id}
-                    className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition ${selectedAddressId === address.id ? "border-[var(--codiq-accent)] bg-[var(--codiq-canvas)]" : "border-[var(--codiq-border)] hover:border-[var(--codiq-border-strong)]"}`}
+                    className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition ${selectedAddressId === address.id ? "border-codiq-accent bg-codiq-canvas" : "border-codiq-border hover:border-codiq-border-strong"}`}
                   >
                     <input
                       type="radio"
@@ -599,22 +599,22 @@ export default function StorefrontCheckoutPage() {
                       value={address.id}
                       checked={selectedAddressId === address.id}
                       onChange={() => setSelectedAddressId(address.id)}
-                      className="mt-1 h-4 w-4 accent-[var(--codiq-accent)]"
+                      className="mt-1 h-4 w-4 accent-codiq-accent"
                     />
                     <span className="min-w-0">
-                      <span className="flex items-center gap-2 font-black text-[var(--codiq-text)]">
+                      <span className="flex items-center gap-2 font-black text-codiq-text">
                         {address.recipientName}
                         {address.isDefault ? (
-                          <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] text-[var(--codiq-accent)]">
+                          <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-codiq-accent">
                             افتراضي
                           </span>
                         ) : null}
                       </span>
-                      <span className="mt-1 block text-sm leading-6 text-[var(--codiq-text-muted)]">
+                      <span className="mt-1 block text-sm leading-6 text-codiq-text-muted">
                         {address.fullAddress}، {address.city}، {address.governorate}
                       </span>
                       <span
-                        className="mt-1 block text-xs font-bold text-[var(--codiq-text-secondary)]"
+                        className="mt-1 block text-xs font-bold text-codiq-text-secondary"
                         dir="ltr"
                       >
                         {address.phoneContactNormalized}
@@ -624,21 +624,21 @@ export default function StorefrontCheckoutPage() {
                 ))}
               </fieldset>
             ) : (
-              <div className="mt-5 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-sm leading-6 text-[var(--codiq-text-secondary)]">
+              <div className="mt-5 rounded-2xl bg-codiq-surface-sunken p-4 text-sm leading-6 text-codiq-text-secondary">
                 لا يوجد عنوان محفوظ. اختر «عنوان جديد» لإضافة عنوان التسليم.
               </div>
             )}
           </section>
           <section className={card} data-testid="payment-method">
             <div className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-[var(--codiq-accent)]" />
+              <Wallet className="h-5 w-5 text-codiq-accent" />
               <h2 className={heading}>طريقة الدفع</h2>
             </div>
             {methods.length <= 1 ? (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] p-4 text-sm">
-                <Banknote className="h-5 w-5 text-[var(--codiq-success)]" />
-                <span className="font-bold text-[var(--codiq-text)]">{method.displayName}</span>
-                <span className="text-xs text-[var(--codiq-text-muted)]">
+              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-codiq-surface-sunken p-4 text-sm">
+                <Banknote className="h-5 w-5 text-codiq-success" />
+                <span className="font-bold text-codiq-text">{method.displayName}</span>
+                <span className="text-xs text-codiq-text-muted">
                   {method.kind === "cod"
                     ? "تدفع نقداً للمندوب عند التسليم."
                     : "تحويل يدوي قبل التسليم."}
@@ -650,7 +650,7 @@ export default function StorefrontCheckoutPage() {
                 {methods.map((entry) => (
                   <label
                     key={entry.code}
-                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition ${paymentMethodCode === entry.code ? "border-[var(--codiq-accent)] bg-[var(--codiq-canvas)]" : "border-[var(--codiq-border)] hover:border-[var(--codiq-border-strong)]"}`}
+                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition ${paymentMethodCode === entry.code ? "border-codiq-accent bg-codiq-canvas" : "border-codiq-border hover:border-codiq-border-strong"}`}
                   >
                     <input
                       type="radio"
@@ -658,18 +658,18 @@ export default function StorefrontCheckoutPage() {
                       value={entry.code}
                       checked={paymentMethodCode === entry.code}
                       onChange={() => setPaymentMethodCode(entry.code)}
-                      className="h-4 w-4 accent-[var(--codiq-accent)]"
+                      className="h-4 w-4 accent-codiq-accent"
                     />
                     {entry.kind === "cod" ? (
-                      <Banknote className="h-5 w-5 text-[var(--codiq-success)]" />
+                      <Banknote className="h-5 w-5 text-codiq-success" />
                     ) : (
-                      <Wallet className="h-5 w-5 text-[var(--codiq-accent)]" />
+                      <Wallet className="h-5 w-5 text-codiq-accent" />
                     )}
                     <span className="min-w-0">
-                      <span className="block font-bold text-[var(--codiq-text)]">
+                      <span className="block font-bold text-codiq-text">
                         {entry.displayName}
                       </span>
-                      <span className="block text-xs text-[var(--codiq-text-muted)]">
+                      <span className="block text-xs text-codiq-text-muted">
                         {entry.kind === "cod"
                           ? "تدفع نقداً للمندوب عند التسليم."
                           : "تحوّل المبلغ قبل التسليم ويؤكد المتجر استلامه."}
@@ -682,7 +682,7 @@ export default function StorefrontCheckoutPage() {
             {method.kind === "manual_transfer" ? (
               <div
                 data-testid="transfer-instructions"
-                className="mt-4 rounded-2xl bg-[var(--codiq-accent-soft)] p-4 text-sm leading-7 text-[var(--codiq-text)]"
+                className="mt-4 rounded-2xl bg-codiq-accent-soft p-4 text-sm leading-7 text-codiq-text"
               >
                 <p>حوّل المبلغ الإجمالي إلى {method.displayName}:</p>
                 {method.walletNumber ? (
@@ -696,9 +696,9 @@ export default function StorefrontCheckoutPage() {
                   </p>
                 ) : null}
                 {method.instructions ? (
-                  <p className="text-[var(--codiq-text-secondary)]">{method.instructions}</p>
+                  <p className="text-codiq-text-secondary">{method.instructions}</p>
                 ) : null}
-                <p className="text-xs text-[var(--codiq-text-muted)]">
+                <p className="text-xs text-codiq-text-muted">
                   يبقى الطلب «بانتظار التحويل» حتى يؤكد المتجر استلام المبلغ.
                 </p>
               </div>
@@ -707,9 +707,9 @@ export default function StorefrontCheckoutPage() {
           <section className={card}>
             <label htmlFor="checkout-note" className={heading}>
               ملاحظة للتوصيل{" "}
-              <span className="text-xs font-bold text-[var(--codiq-text-muted)]">(اختياري)</span>
+              <span className="text-xs font-bold text-codiq-text-muted">(اختياري)</span>
             </label>
-            <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
               مثل: اتصل قبل الوصول · الشقة فوق الصيدلية · هدية، لا تضع الفاتورة.
             </p>
             <textarea
@@ -719,15 +719,15 @@ export default function StorefrontCheckoutPage() {
               onChange={(event) => setNote(event.target.value.slice(0, 500))}
               rows={3}
               maxLength={500}
-              className="mt-3 w-full resize-y rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3 text-sm leading-6 text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="mt-3 w-full resize-y rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm leading-6 text-codiq-text outline-none focus:border-codiq-accent"
               placeholder="اكتب ما يحتاج المندوب معرفته…"
             />
-            <p className="mt-1 text-left text-[11px] text-[var(--codiq-text-muted)]" dir="ltr">
+            <p className="mt-1 text-left text-[11px] text-codiq-text-muted" dir="ltr">
               {note.length}/500
             </p>
           </section>
         </div>
-        <aside className="h-fit rounded-[26px] bg-[var(--codiq-accent-strong)] p-6 text-white shadow-lg">
+        <aside className="h-fit rounded-[26px] bg-codiq-accent-strong p-6 text-white shadow-lg">
           <div className="flex items-center gap-2">
             <PackageCheck className="h-5 w-5" />
             <h2 className="font-black">ملخص الطلب</h2>
@@ -776,7 +776,7 @@ export default function StorefrontCheckoutPage() {
                   value={couponDraft}
                   onChange={(event) => setCouponDraft(event.target.value)}
                   placeholder="أدخل رمز الكوبون"
-                  className="h-10 min-w-0 flex-1 rounded-xl border-0 bg-white/90 px-3 text-sm text-[var(--codiq-text)] outline-none placeholder:text-[var(--codiq-text-muted)]"
+                  className="h-10 min-w-0 flex-1 rounded-xl border-0 bg-white/90 px-3 text-sm text-codiq-text outline-none placeholder:text-codiq-text-muted"
                 />
                 <Button
                   type="button"
@@ -863,7 +863,7 @@ export default function StorefrontCheckoutPage() {
             type="submit"
             data-testid="checkout-submit"
             disabled={submitting || loadingAddresses || loadingQuote || !canSubmit}
-            className="mt-5 h-12 w-full rounded-xl bg-[var(--codiq-surface)] font-black text-[var(--codiq-accent-strong)] hover:bg-[var(--codiq-accent-soft)]"
+            className="mt-5 h-12 w-full rounded-xl bg-codiq-surface font-black text-codiq-accent-strong hover:bg-codiq-accent-soft"
           >
             <CheckCircle2 className="ml-2 h-4 w-4" />
             {submitting

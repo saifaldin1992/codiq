@@ -72,7 +72,7 @@ export function OrderWhatsappPanel({
 
   if (failure)
     return (
-      <section className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm">
+      <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
         <Notice kind="error">{failure}</Notice>
       </section>
     );
@@ -98,19 +98,19 @@ export function OrderWhatsappPanel({
   return (
     <section
       data-testid="order-whatsapp-panel"
-      className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm sm:p-6"
+      className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MessageSquareText className="h-4 w-4 text-[var(--codiq-success)]" />
-          <h3 className="text-base font-bold text-[var(--codiq-text)]">التواصل عبر واتساب</h3>
+          <MessageSquareText className="h-4 w-4 text-codiq-success" />
+          <h3 className="text-base font-bold text-codiq-text">التواصل عبر واتساب</h3>
         </div>
-        <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+        <span className="rounded-full bg-codiq-neutral-soft px-3 py-1 text-[11px] font-bold text-codiq-text-secondary">
           إرسال يدوي — يفتح تطبيقك برسالة جاهزة
         </span>
       </div>
       {!panel.waReady ? (
-        <p className="mt-4 rounded-2xl bg-[var(--codiq-canvas)] px-4 py-3 text-sm leading-7 text-[var(--codiq-text-secondary)]">
+        <p className="mt-4 rounded-2xl bg-codiq-canvas px-4 py-3 text-sm leading-7 text-codiq-text-secondary">
           {panel.reason === "no_phone" ? (
             "لا يوجد رقم هاتف مسجل لهذا الطلب — أُنشئ من نقطة البيع أو دون رقم."
           ) : (
@@ -125,14 +125,14 @@ export function OrderWhatsappPanel({
       ) : (
         <div className="mt-4 space-y-3">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-text-secondary)]">
+            <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
               المناسبة
             </span>
             <select
               data-testid="order-whatsapp-template"
               value={selected?.key}
               onChange={(event) => setSelectedKey(event.target.value)}
-              className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             >
               {panel.templates.map((template) => (
                 <option key={template.key} value={template.key}>
@@ -141,8 +141,8 @@ export function OrderWhatsappPanel({
               ))}
             </select>
           </label>
-          <div className="rounded-2xl bg-[var(--codiq-success-soft)] p-3.5 text-sm leading-7 text-[var(--codiq-success)]">
-            <p className="mb-1 text-[11px] font-bold text-[var(--codiq-success)]">
+          <div className="rounded-2xl bg-codiq-success-soft p-3.5 text-sm leading-7 text-codiq-success">
+            <p className="mb-1 text-[11px] font-bold text-codiq-success">
               نص الرسالة كما سيصل الزبون — إلى{" "}
               <span dir="ltr" className="inline-block">
                 {panel.recipientPhone}
@@ -157,7 +157,7 @@ export function OrderWhatsappPanel({
               target="_blank"
               rel="noreferrer"
               onClick={() => recordSend(selected.key)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--codiq-success)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--codiq-success)]"
+              className="inline-flex items-center gap-2 rounded-xl bg-codiq-success px-5 py-2.5 text-sm font-bold text-white transition hover:bg-codiq-success"
             >
               <MessageSquareText className="h-4 w-4" /> أرسل عبر واتساب
             </a>
@@ -165,11 +165,11 @@ export function OrderWhatsappPanel({
         </div>
       )}
       {panel.sends.length ? (
-        <div className="mt-4 border-t border-[var(--codiq-border)] pt-3">
-          <p className="text-[11px] font-bold text-[var(--codiq-text-muted)]">آخر الإرسالات</p>
+        <div className="mt-4 border-t border-codiq-border pt-3">
+          <p className="text-[11px] font-bold text-codiq-text-muted">آخر الإرسالات</p>
           <ul
             data-testid="order-whatsapp-sends"
-            className="mt-2 space-y-1.5 text-xs leading-6 text-[var(--codiq-text-secondary)]"
+            className="mt-2 space-y-1.5 text-xs leading-6 text-codiq-text-secondary"
           >
             {panel.sends.slice(0, 5).map((send) => {
               const label =

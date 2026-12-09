@@ -5,15 +5,15 @@ import { PasswordInputWithMeter } from "@/components/ui/password-input-with-mete
 import { CircleAlert, LoaderCircle } from "lucide-react";
 
 const field =
-  "w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)]";
+  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 export const primary =
-  "w-full rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-black text-[var(--codiq-surface)] disabled:opacity-50";
-export const quiet = "w-full text-xs font-bold text-[var(--codiq-accent)]";
+  "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
+export const quiet = "w-full text-xs font-bold text-codiq-accent";
 
 export function Problem({ text }: { text: string | null }) {
   return text ? (
     <p
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
       data-testid="market-account-error"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
@@ -56,7 +56,7 @@ export function TextField({ label, value, onChange, testId, kind = "name" }: Fie
   };
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-xs font-bold text-[var(--codiq-text-secondary)]">
+      <label htmlFor={id} className="text-xs font-bold text-codiq-text-secondary">
         {label}
       </label>
       {kind === "password" ? (

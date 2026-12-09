@@ -13,23 +13,23 @@ import { TicketEarlierNote } from "../../components/TicketEarlierNote";
 import type { TicketCard, TicketView, Options } from "../ticket-types";
 import { MoreButton } from "../components/MoreButton";
 
-const card = "space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm";
+const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
 const input =
-  "w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2.5 text-sm text-[var(--codiq-text)]";
+  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 const primary =
-  "flex w-full items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-bold text-[var(--codiq-surface)] disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
 const secondary =
-  "flex w-full items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-text)]";
+  "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
 const TONE: Record<string, string> = {
-  awaiting_customer: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
-  resolved: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
-  closed: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+  awaiting_customer: "bg-codiq-warning-soft text-codiq-warning",
+  resolved: "bg-codiq-success-soft text-codiq-success",
+  closed: "bg-codiq-neutral-soft text-codiq-text-secondary",
 };
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
     <p
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
       data-testid="market-ticket-error"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
@@ -98,10 +98,10 @@ export function MarketTicketsPage() {
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-tickets">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">تذاكر الدعم</h1>
+      <h1 className="text-xl font-black text-codiq-text">تذاكر الدعم</h1>
       {summary ? (
         <p
-          className="text-xs text-[var(--codiq-text-secondary)]"
+          className="text-xs text-codiq-text-secondary"
           data-testid="market-tickets-summary"
         >
           مفتوحة: {summary.open.toLocaleString("ar-IQ")}
@@ -118,7 +118,7 @@ export function MarketTicketsPage() {
             type="button"
             aria-pressed={tab === value}
             onClick={() => navigate(value === "open" ? "/tickets" : "/tickets?tab=closed")}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === value ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`}
             data-testid={`market-tickets-tab-${value}`}
           >
             {value === "open" ? "المفتوحة" : "المغلقة"}
@@ -126,7 +126,7 @@ export function MarketTicketsPage() {
         ))}
       </div>
       {!list.items ? (
-        <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-center text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -142,25 +142,25 @@ export function MarketTicketsPage() {
           <li key={ticket.id}>
             <Link
               href={`/tickets/${ticket.id}`}
-              className="block space-y-1.5 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+              className="block space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
               data-testid={`market-ticket-${ticket.id}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-black text-[var(--codiq-text)]">
+                <span className="text-sm font-black text-codiq-text">
                   #{ticket.number} — {ticket.typeLabel}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]"}`}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent"}`}
                 >
                   {ticket.statusLabel}
                 </span>
               </div>
-              <p className="text-xs text-[var(--codiq-text-secondary)]">
+              <p className="text-xs text-codiq-text-secondary">
                 {ticket.store.name} — طلب {ticket.order.orderNumber}
               </p>
               {ticket.newReplies ? (
                 <p
-                  className="text-[11px] font-bold text-[var(--codiq-danger)]"
+                  className="text-[11px] font-bold text-codiq-danger"
                   data-testid={`market-ticket-new-${ticket.id}`}
                 >
                   ردود جديدة
@@ -215,7 +215,7 @@ export function MarketNewTicketPage() {
         action={
           <Link
             href="/orders"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             طلباتي
           </Link>
@@ -232,14 +232,14 @@ export function MarketNewTicketPage() {
           eligibility.ticketId ? (
             <Link
               href={`/tickets/${eligibility.ticketId}`}
-              className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+              className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
             >
               عرض التذكرة
             </Link>
           ) : (
             <Link
               href="/help"
-              className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+              className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
             >
               المساعدة
             </Link>
@@ -284,17 +284,17 @@ export function MarketNewTicketPage() {
       className="space-y-4"
       data-testid="market-ticket-new"
     >
-      <Link href={`/orders/${orderId}`} className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href={`/orders/${orderId}`} className="text-xs font-bold text-codiq-accent">
         ← الطلب
       </Link>
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">تذكرة دعم جديدة</h1>
+      <h1 className="text-xl font-black text-codiq-text">تذكرة دعم جديدة</h1>
       {eligibility?.until ? (
-        <p className="text-xs text-[var(--codiq-text-muted)]">
+        <p className="text-xs text-codiq-text-muted">
           يمكنك فتح التذكرة حتّى {new Date(eligibility.until).toLocaleString("ar-IQ")}.
         </p>
       ) : null}
       <section className={card}>
-        <p className="text-sm font-black text-[var(--codiq-text)]">ما نوع المشكلة؟</p>
+        <p className="text-sm font-black text-codiq-text">ما نوع المشكلة؟</p>
         <div className="flex flex-wrap gap-1.5">
           {options?.types.map((entry) => (
             <button
@@ -302,7 +302,7 @@ export function MarketNewTicketPage() {
               type="button"
               aria-pressed={type === entry.code}
               onClick={() => setType(entry.code)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold ${type === entry.code ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]"}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold ${type === entry.code ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
               data-testid={`market-ticket-type-${entry.code}`}
             >
               {entry.label}
@@ -326,7 +326,7 @@ export function MarketNewTicketPage() {
           className={input}
           data-testid="market-ticket-description"
         />
-        <p className="text-[11px] text-[var(--codiq-text-muted)]">
+        <p className="text-[11px] text-codiq-text-muted">
           {description.trim().length < 10
             ? "١٠ أحرف على الأقلّ."
             : `${description.trim().length.toLocaleString("ar-IQ")} / ٣٠٠٠`}
@@ -385,7 +385,7 @@ export function MarketTicketPage() {
     return failure ? (
       <MarketEmptyState icon={LifeBuoy} title="التذكرة غير موجودة" body={failure} />
     ) : (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -420,16 +420,16 @@ export function MarketTicketPage() {
   const { ticket } = view;
   return (
     <div className="space-y-4" data-testid="market-ticket-page">
-      <Link href="/tickets" className="text-xs font-bold text-[var(--codiq-accent)]">
+      <Link href="/tickets" className="text-xs font-bold text-codiq-accent">
         ← تذاكر الدعم
       </Link>
       <section className={card}>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-black text-[var(--codiq-text)]">
+          <p className="text-sm font-black text-codiq-text">
             #{ticket.number} — {ticket.typeLabel}
           </p>
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]"}`}
+            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent"}`}
             data-testid="market-ticket-status"
           >
             {ticket.statusLabel}
@@ -437,14 +437,14 @@ export function MarketTicketPage() {
         </div>
         <Link
           href={`/orders/${ticket.order.id}`}
-          className="text-xs font-bold text-[var(--codiq-accent)]"
+          className="text-xs font-bold text-codiq-accent"
         >
           {ticket.store.name} — طلب {ticket.order.orderNumber}
         </Link>
         {ticket.subject ? (
-          <p className="text-sm font-semibold text-[var(--codiq-text)]">{ticket.subject}</p>
+          <p className="text-sm font-semibold text-codiq-text">{ticket.subject}</p>
         ) : null}
-        <p className="whitespace-pre-line text-xs leading-6 text-[var(--codiq-text-secondary)]">
+        <p className="whitespace-pre-line text-xs leading-6 text-codiq-text-secondary">
           {ticket.description}
         </p>
         {ticket.attachments.length ? (
@@ -471,7 +471,7 @@ export function MarketTicketPage() {
         {ticket.comments.map((comment) => (
           <div
             key={comment.id}
-            className={`max-w-[85%] rounded-[20px] p-3 text-xs leading-6 ${comment.side === "shopper" ? "mr-auto bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "ml-auto bg-[var(--codiq-surface)] text-[var(--codiq-text)] shadow-sm"}`}
+            className={`max-w-[85%] rounded-[20px] p-3 text-xs leading-6 ${comment.side === "shopper" ? "mr-auto bg-codiq-accent text-codiq-surface" : "ml-auto bg-codiq-surface text-codiq-text shadow-sm"}`}
           >
             <p className="text-[10px] font-bold opacity-80">
               {comment.side === "shopper" ? "أنت" : "فريق الدعم"} —{" "}
@@ -483,7 +483,7 @@ export function MarketTicketPage() {
       </section>
       {view.askResolved ? (
         <section className={card} data-testid="market-ticket-confirm">
-          <p className="text-sm font-black text-[var(--codiq-text)]">هل حُلّت مشكلتك؟</p>
+          <p className="text-sm font-black text-codiq-text">هل حُلّت مشكلتك؟</p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -539,7 +539,7 @@ export function MarketTicketPage() {
         </section>
       ) : view.replyHint ? (
         <p
-          className="rounded-2xl bg-[var(--codiq-surface)] p-3 text-center text-xs text-[var(--codiq-text-muted)]"
+          className="rounded-2xl bg-codiq-surface p-3 text-center text-xs text-codiq-text-muted"
           data-testid="market-ticket-hint"
         >
           {view.replyHint}

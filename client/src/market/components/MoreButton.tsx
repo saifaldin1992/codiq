@@ -8,7 +8,7 @@ import { LoaderCircle } from "lucide-react";
 
 const SPIN = "ml-1 inline h-4 w-4 animate-spin";
 const LOOK =
-  "w-full rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-accent)]";
+  "w-full rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-accent";
 
 interface PagedList {
   nextCursor: string | null;
@@ -22,7 +22,7 @@ interface PagedList {
 function MoreFailure({ text }: { text: string | null }) {
   if (!text) return null;
   return (
-    <p role="alert" className="text-center text-xs font-bold text-[var(--codiq-danger)]">
+    <p role="alert" className="text-center text-xs font-bold text-codiq-danger">
       تعذّر تحميل المزيد — {text}
     </p>
   );
@@ -62,5 +62,5 @@ export function MoreButton({
 export function MoreOnScroll({ list }: { list: PagedList }) {
   if (list.moreFailure) return <MoreButton list={list} />;
   if (!list.loadingMore) return null;
-  return <p className="py-4 text-center text-xs text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>;
+  return <p className="py-4 text-center text-xs text-codiq-text-muted">جارٍ التحميل…</p>;
 }

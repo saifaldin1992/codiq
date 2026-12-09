@@ -33,12 +33,12 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
 
   return (
     <div className="max-w-[760px]">
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <CalendarClock className="h-4 w-4" /> خارطة الطريق
         </p>
-        <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">ما الذي يُبنى بعد</h2>
-        <p className="mb-7 text-sm leading-7 text-[var(--codiq-text-muted)]">
+        <h2 className="mb-1 text-xl font-bold text-codiq-text">ما الذي يُبنى بعد</h2>
+        <p className="mb-7 text-sm leading-7 text-codiq-text-muted">
           هذه الوجهات مجدولة ولم تُبنَ بعد. كانت موزّعة داخل القوائم بشارة «قريباً» على واحدة من كل
           ثلاث — فجمعناها هنا. لا شيء أُخفي: كل واحدة تذكر مرحلتها، ورابطها يعمل ويقول الشيء نفسه.
         </p>
@@ -46,11 +46,11 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
         <div className="space-y-6">
           {phases.map((phase) => (
             <section key={phase}>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--codiq-text-secondary)]">
-                <span className="rounded-full bg-[var(--codiq-accent-soft)] px-3 py-1 text-xs font-bold text-[var(--codiq-accent-on-soft)]">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
+                <span className="rounded-full bg-codiq-accent-soft px-3 py-1 text-xs font-bold text-codiq-accent-on-soft">
                   المرحلة {phase}
                 </span>
-                <span className="text-xs font-medium text-[var(--codiq-text-muted)]">
+                <span className="text-xs font-medium text-codiq-text-muted">
                   {byPhase.get(phase)!.length} وجهات
                 </span>
               </h3>
@@ -58,12 +58,12 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
                 {byPhase.get(phase)!.map((entry) => (
                   <li
                     key={entry.path}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--codiq-border)] px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border px-4 py-3"
                   >
-                    <span className="text-sm font-semibold text-[var(--codiq-text)]">
+                    <span className="text-sm font-semibold text-codiq-text">
                       {entry.label}
                     </span>
-                    <span className="text-xs font-medium text-[var(--codiq-text-muted)]">
+                    <span className="text-xs font-medium text-codiq-text-muted">
                       {comingSoonLabel(entry.status) ?? ""}
                     </span>
                   </li>

@@ -49,7 +49,7 @@ export function MarketRatingsPage() {
   const list = tab === "pending" ? pending : mine;
   return (
     <div className="space-y-4" data-testid="market-ratings">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">تقييماتي</h1>
+      <h1 className="text-xl font-black text-codiq-text">تقييماتي</h1>
       <div className="flex gap-2">
         {(
           [
@@ -62,7 +62,7 @@ export function MarketRatingsPage() {
             type="button"
             aria-pressed={tab === value}
             onClick={() => setTab(value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === value ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`}
             data-testid={`market-ratings-tab-${value}`}
           >
             {label}
@@ -70,7 +70,7 @@ export function MarketRatingsPage() {
         ))}
       </div>
       {!list.items ? (
-        <p className="text-center text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-center text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -87,21 +87,21 @@ export function MarketRatingsPage() {
               <li key={row.id}>
                 <Link
                   href={`/orders/${row.id}`}
-                  className="block space-y-1.5 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+                  className="block space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
                   data-testid={`market-pending-${row.id}`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-black text-[var(--codiq-text)]">
+                    <span className="text-sm font-black text-codiq-text">
                       {row.store.name}
                     </span>
-                    <span className="rounded-full bg-[var(--codiq-accent)] px-3 py-1 text-[11px] font-bold text-[var(--codiq-surface)]">
+                    <span className="rounded-full bg-codiq-accent px-3 py-1 text-[11px] font-bold text-codiq-surface">
                       قيّم الآن
                     </span>
                   </div>
-                  <p className="truncate text-xs text-[var(--codiq-text-secondary)]">
+                  <p className="truncate text-xs text-codiq-text-secondary">
                     {row.preview.join("، ")}
                   </p>
-                  <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                  <p className="text-[11px] text-codiq-text-muted">
                     طلب #{row.orderNumber} — التقييم متاح حتّى{" "}
                     {new Date(row.rateBy).toLocaleDateString("ar-IQ")}
                   </p>
@@ -112,22 +112,22 @@ export function MarketRatingsPage() {
               <li key={row.id}>
                 <Link
                   href={`/orders/${row.order.id}`}
-                  className="block space-y-1.5 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+                  className="block space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
                   data-testid={`market-rated-${row.order.id}`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-black text-[var(--codiq-text)]">
+                    <span className="text-sm font-black text-codiq-text">
                       {row.order.store.name}
                     </span>
                     <Stars value={row.storeStars} label="تقييم المتجر" />
                   </div>
                   {row.tagLabels.length ? (
-                    <p className="text-xs text-[var(--codiq-text-secondary)]">
+                    <p className="text-xs text-codiq-text-secondary">
                       {row.tagLabels.join("، ")}
                     </p>
                   ) : null}
-                  {row.note ? <p className="text-xs text-[var(--codiq-text)]">{row.note}</p> : null}
-                  <p className="text-[11px] text-[var(--codiq-text-muted)]">
+                  {row.note ? <p className="text-xs text-codiq-text">{row.note}</p> : null}
+                  <p className="text-[11px] text-codiq-text-muted">
                     طلب #{row.order.orderNumber} —{" "}
                     {new Date(row.createdAt).toLocaleDateString("ar-IQ")}
                   </p>

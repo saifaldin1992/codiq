@@ -68,7 +68,7 @@ function LoginForm({ onDone, go }: FormProps) {
       <button
         type="button"
         onClick={() => go("register")}
-        className="w-full rounded-full border border-[var(--codiq-accent)] py-2.5 text-sm font-black text-[var(--codiq-accent)]"
+        className="w-full rounded-full border border-codiq-accent py-2.5 text-sm font-black text-codiq-accent"
         data-testid="market-sign-in-to-register"
       >
         حساب جديد
@@ -133,7 +133,7 @@ function ForgotForm({ go }: FormProps) {
   if (sent)
     return (
       <div className="space-y-3" data-testid="market-forgot-sent">
-        <p className="rounded-2xl bg-[var(--codiq-accent-soft)] px-3 py-3 text-sm text-[var(--codiq-text)]">
+        <p className="rounded-2xl bg-codiq-accent-soft px-3 py-3 text-sm text-codiq-text">
           إن كان هذا البريد مؤكَّداً لحساب في السوق، فقد أرسلنا إليه رابطاً لاختيار كلمة مرور جديدة.
           الرابط صالح لمدة قصيرة ولمرة واحدة.
         </p>
@@ -179,16 +179,16 @@ export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }
   const Shown = FORMS[mode];
   return (
     <section
-      className="space-y-4 rounded-[26px] bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="space-y-4 rounded-[26px] bg-codiq-surface p-5 shadow-sm"
       data-testid="market-sign-in"
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
           <Phone className="h-6 w-6" />
         </span>
         <div>
-          <p className="text-base font-black text-[var(--codiq-text)]">{title}</p>
-          <p className="text-xs text-[var(--codiq-text-muted)]">{subtitle}</p>
+          <p className="text-base font-black text-codiq-text">{title}</p>
+          <p className="text-xs text-codiq-text-muted">{subtitle}</p>
         </div>
       </div>
       <Shown onDone={onDone} go={setMode} />

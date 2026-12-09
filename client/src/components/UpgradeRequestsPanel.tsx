@@ -24,14 +24,14 @@ type RequestRow = {
 const money = new Intl.NumberFormat("ar-IQ");
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const STATUS_BADGES: Record<RequestRow["status"], { label: string; className: string }> = {
-  pending: { label: "قيد المراجعة", className: "bg-[var(--codiq-warning-soft)] text-[#A76B13]" },
+  pending: { label: "قيد المراجعة", className: "bg-codiq-warning-soft text-[#A76B13]" },
   approved: {
     label: "معتمد",
-    className: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    className: "bg-codiq-success-soft text-codiq-success",
   },
   rejected: {
     label: "مرفوض",
-    className: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
+    className: "bg-codiq-danger-soft text-codiq-danger",
   },
 };
 
@@ -50,22 +50,22 @@ function RequestCard({
   return (
     <div
       data-testid={`upgrade-request-row-${request.id}`}
-      className={`rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm ${request.status === "pending" ? "" : "opacity-70"}`}
+      className={`rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm ${request.status === "pending" ? "" : "opacity-70"}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+          <p className="truncate text-sm font-bold text-codiq-text">
             {request.merchant.businessName}
           </p>
-          <p className="truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+          <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
             {request.merchant.email}
           </p>
         </div>
         <div className="text-left">
-          <p className="text-sm font-bold text-[var(--codiq-accent)]">
+          <p className="text-sm font-bold text-codiq-accent">
             إلى خطة «{request.requestedPlan.name}»
           </p>
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             {request.requestedPlan.monthlyPriceIqd === 0
               ? "مجانية"
               : `${money.format(request.requestedPlan.monthlyPriceIqd)} د.ع شهرياً`}
@@ -76,12 +76,12 @@ function RequestCard({
         </span>
       </div>
       {request.note ? (
-        <p className="mt-2 rounded-xl bg-[var(--codiq-canvas)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)]">
+        <p className="mt-2 rounded-xl bg-codiq-canvas px-3 py-2 text-xs text-codiq-text-secondary">
           {request.note}
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] text-[var(--codiq-text-muted)]">
+        <p className="text-[11px] text-codiq-text-muted">
           أُرسل: {dateFormat.format(new Date(request.createdAt))}
           {request.decidedAt ? ` · حُسم: ${dateFormat.format(new Date(request.decidedAt))}` : ""}
         </p>
@@ -95,7 +95,7 @@ function RequestCard({
               disabled={busy}
               onClick={() => void onDecide(request.id, "approve", paid)}
               size="sm"
-              className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
+              className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
             >
               <Check className="ml-1 h-4 w-4" /> اعتماد
             </Button>
@@ -105,7 +105,7 @@ function RequestCard({
               onClick={() => void onDecide(request.id, "reject", false)}
               size="sm"
               variant="outline"
-              className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+              className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
             >
               <X className="ml-1 h-4 w-4" /> رفض
             </Button>
@@ -184,14 +184,14 @@ export function UpgradeRequestsPanel() {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <ArrowUpCircle className="h-4 w-4" /> طلبات الترقية — اعتماد يدوي حتى مرحلة الفوترة
         </p>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
@@ -199,7 +199,7 @@ export function UpgradeRequestsPanel() {
       {failure ? (
         <p
           data-testid="upgrade-requests-error"
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
@@ -207,18 +207,18 @@ export function UpgradeRequestsPanel() {
       {notice ? (
         <p
           data-testid="upgrade-requests-notice"
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
         >
           {notice}
         </p>
       ) : null}
       {requests === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {requests !== null && pendingCount === 0 ? (
-        <p data-testid="upgrade-requests-empty" className="text-sm text-[var(--codiq-text-muted)]">
+        <p data-testid="upgrade-requests-empty" className="text-sm text-codiq-text-muted">
           لا توجد طلبات قيد المراجعة حالياً.
         </p>
       ) : null}
@@ -234,7 +234,7 @@ export function UpgradeRequestsPanel() {
       </div>
       {decided.length > 0 ? (
         <>
-          <p className="pt-2 text-xs font-bold text-[var(--codiq-text-muted)]">طلبات محسومة</p>
+          <p className="pt-2 text-xs font-bold text-codiq-text-muted">طلبات محسومة</p>
           <div className="space-y-2">
             {decided.map((request) => (
               <RequestCard key={request.id} request={request} onDecide={decide} busy={busy} />

@@ -130,7 +130,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
 
   if (!caps && !failure)
     return (
-      <p className="mt-3 flex items-center gap-2 text-xs text-[var(--codiq-text-muted)]">
+      <p className="mt-3 flex items-center gap-2 text-xs text-codiq-text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ تحميل سقوف الرسائل…
       </p>
@@ -138,18 +138,18 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
 
   return (
     <section
-      className="mt-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4"
+      className="mt-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
       data-testid="store-messaging-caps"
     >
-      <h3 className="flex items-center gap-2 text-sm font-black text-[var(--codiq-text)]">
-        <Gauge className="h-4 w-4 text-[var(--codiq-accent)]" />
+      <h3 className="flex items-center gap-2 text-sm font-black text-codiq-text">
+        <Gauge className="h-4 w-4 text-codiq-accent" />
         سقوف الرسائل اليومية
       </h3>
-      <p className="mt-1 text-xs leading-5 text-[var(--codiq-text-muted)]">
+      <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
         تُشدّ على متجرٍ بعينه دون نشر. فوق أيّ سقفٍ تُؤجَّل الرسالة إلى الغد ولا تُحذف.
       </p>
       {failure ? (
-        <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-[var(--codiq-danger)]">
+        <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-codiq-danger">
           <CircleAlert className="h-4 w-4 shrink-0" />
           {failure}
         </p>
@@ -158,7 +158,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {FIELDS.map((field) => (
             <label key={field.key} className="space-y-1">
-              <span className="block text-xs font-bold text-[var(--codiq-text-secondary)]">
+              <span className="block text-xs font-bold text-codiq-text-secondary">
                 {field.label}
               </span>
               <input
@@ -172,9 +172,9 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
                   }));
                   setNotice(null);
                 }}
-                className="h-10 w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+                className="h-10 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
               />
-              <span className="block text-[11px] leading-4 text-[var(--codiq-text-muted)]">
+              <span className="block text-[11px] leading-4 text-codiq-text-muted">
                 {field.hint} ({field.min}–{field.max})
               </span>
             </label>
@@ -182,7 +182,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
         </div>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-3 text-xs font-bold text-[var(--codiq-success)]">
+        <p role="status" className="mt-3 text-xs font-bold text-codiq-success">
           {notice}
         </p>
       ) : null}

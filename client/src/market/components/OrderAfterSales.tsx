@@ -51,16 +51,16 @@ function loadAfterSalesOptions() {
   return optionsRequest;
 }
 
-const card = "space-y-3 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm";
+const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
 const primary =
-  "flex w-full items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3 text-sm font-bold text-[var(--codiq-surface)] disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
 const secondary =
-  "flex w-full items-center justify-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] py-2.5 text-sm font-bold text-[var(--codiq-text)]";
+  "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
     <p
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
       data-testid="market-after-sales-error"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
@@ -84,7 +84,7 @@ function ReasonList({
       {reasons.map((reason) => (
         <label
           key={reason.code}
-          className={`flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm ${value === reason.code ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] font-bold text-[var(--codiq-text)]" : "border-[var(--codiq-border)] text-[var(--codiq-text-secondary)]"}`}
+          className={`flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm ${value === reason.code ? "border-codiq-accent bg-codiq-accent-soft font-bold text-codiq-text" : "border-codiq-border text-codiq-text-secondary"}`}
         >
           <input
             type="radio"
@@ -92,7 +92,7 @@ function ReasonList({
             value={reason.code}
             checked={value === reason.code}
             onChange={() => onChange(reason.code)}
-            className="accent-[var(--codiq-accent)]"
+            className="accent-codiq-accent"
             data-testid={`${name}-${reason.code}`}
           />
           {reason.label}
@@ -124,7 +124,7 @@ export function Stars({
         const on = stars <= value;
         const icon = (
           <Star
-            className={`h-7 w-7 ${on ? "fill-[var(--codiq-warning)] text-[var(--codiq-warning)]" : "text-[var(--codiq-border)]"}`}
+            className={`h-7 w-7 ${on ? "fill-codiq-warning text-codiq-warning" : "text-codiq-border"}`}
           />
         );
         return onChange ? (
@@ -164,15 +164,15 @@ export function HandoverCode({ code, pickup }: { code: string; pickup: boolean }
   }, [code]);
   return (
     <section className={`${card} text-center`} data-testid="market-handover">
-      <p className="text-sm font-black text-[var(--codiq-text)]">رمز الاستلام</p>
-      <p className="text-xs text-[var(--codiq-text-secondary)]">
+      <p className="text-sm font-black text-codiq-text">رمز الاستلام</p>
+      <p className="text-xs text-codiq-text-secondary">
         {pickup
           ? "اعرضه على موظّف المتجر عند الاستلام."
           : "أعطه للمندوب عند استلام طلبك، ولا تشاركه قبل ذلك."}
       </p>
       <p
         dir="ltr"
-        className="text-4xl font-black tracking-[0.4em] text-[var(--codiq-accent)]"
+        className="text-4xl font-black tracking-[0.4em] text-codiq-accent"
         data-testid="market-handover-code"
       >
         {code}
@@ -202,7 +202,7 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`${secondary} text-[var(--codiq-danger)]`}
+        className={`${secondary} text-codiq-danger`}
         data-testid="market-order-cancel"
       >
         <XCircle className="h-4 w-4" /> إلغاء الطلب
@@ -225,7 +225,7 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
   }
   return (
     <section className={card} data-testid="market-cancel-form">
-      <p className="text-sm font-black text-[var(--codiq-text)]">لماذا تريد إلغاء الطلب؟</p>
+      <p className="text-sm font-black text-codiq-text">لماذا تريد إلغاء الطلب؟</p>
       {options ? (
         <ReasonList
           reasons={options.cancelReasons}
@@ -234,7 +234,7 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
           name="cancel-reason"
         />
       ) : (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />
+        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-codiq-text-muted" />
       )}
       <textarea
         value={details}
@@ -242,14 +242,14 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
         maxLength={500}
         rows={2}
         placeholder="تفاصيل إضافيّة (اختياريّ)"
-        className="w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3 text-sm text-[var(--codiq-text)]"
+        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm text-codiq-text"
       />
       <Failure text={failure} />
       <button
         type="button"
         disabled={!reason || busy}
         onClick={() => void submit()}
-        className={`${primary} bg-[var(--codiq-danger)]`}
+        className={`${primary} bg-codiq-danger`}
         data-testid="market-cancel-submit"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} تأكيد الإلغاء
@@ -305,15 +305,15 @@ export function RateOrder({
       <section className={card} data-testid="market-rating-summary">
         {current ? (
           <>
-            <p className="text-sm font-black text-[var(--codiq-text)]">تقييمك</p>
+            <p className="text-sm font-black text-codiq-text">تقييمك</p>
             <Stars value={current.storeStars} label="تقييم المتجر" />
             {current.tagLabels.length ? (
-              <p className="text-xs text-[var(--codiq-text-secondary)]">
+              <p className="text-xs text-codiq-text-secondary">
                 {current.tagLabels.join("، ")}
               </p>
             ) : null}
             {current.note ? (
-              <p className="text-xs text-[var(--codiq-text)]">{current.note}</p>
+              <p className="text-xs text-codiq-text">{current.note}</p>
             ) : null}
             <button
               type="button"
@@ -326,9 +326,9 @@ export function RateOrder({
           </>
         ) : (
           <>
-            <p className="text-sm font-black text-[var(--codiq-text)]">كيف كانت تجربتك؟</p>
+            <p className="text-sm font-black text-codiq-text">كيف كانت تجربتك؟</p>
             {rateBy ? (
-              <p className="text-xs text-[var(--codiq-text-muted)]">
+              <p className="text-xs text-codiq-text-muted">
                 يمكنك التقييم حتّى {new Date(rateBy).toLocaleDateString("ar-IQ")}
               </p>
             ) : null}
@@ -372,7 +372,7 @@ export function RateOrder({
   }
   return (
     <section className={card} data-testid="market-rating-form">
-      <p className="text-sm font-black text-[var(--codiq-text)]">قيّم المتجر</p>
+      <p className="text-sm font-black text-codiq-text">قيّم المتجر</p>
       <Stars
         value={storeStars}
         onChange={setStoreStars}
@@ -381,7 +381,7 @@ export function RateOrder({
       />
       {!pickup ? (
         <>
-          <p className="text-sm font-black text-[var(--codiq-text)]">قيّم التوصيل</p>
+          <p className="text-sm font-black text-codiq-text">قيّم التوصيل</p>
           <Stars
             value={deliveryStars}
             onChange={setDeliveryStars}
@@ -402,7 +402,7 @@ export function RateOrder({
                 onClick={() =>
                   setTags(on ? tags.filter((code) => code !== tag.code) : [...tags, tag.code])
                 }
-                className={`rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]"}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
                 data-testid={`market-rate-tag-${tag.code}`}
               >
                 {tag.label}
@@ -412,11 +412,11 @@ export function RateOrder({
         </div>
       ) : null}
       {products.length ? (
-        <div className="space-y-2 border-t border-[var(--codiq-border)] pt-3">
-          <p className="text-sm font-black text-[var(--codiq-text)]">قيّم المنتجات</p>
+        <div className="space-y-2 border-t border-codiq-border pt-3">
+          <p className="text-sm font-black text-codiq-text">قيّم المنتجات</p>
           {products.map(([productId, name]) => (
             <div key={productId} className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs text-[var(--codiq-text)]">{name}</span>
+              <span className="truncate text-xs text-codiq-text">{name}</span>
               <Stars
                 value={productStars[productId] ?? 0}
                 onChange={(stars) => setProductStars({ ...productStars, [productId]: stars })}
@@ -433,7 +433,7 @@ export function RateOrder({
         maxLength={1000}
         rows={3}
         placeholder="اكتب ملاحظتك (اختياريّ)"
-        className="w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3 text-sm text-[var(--codiq-text)]"
+        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm text-codiq-text"
         data-testid="market-rate-note"
       />
       <Failure text={failure} />
@@ -498,18 +498,18 @@ export function ReturnOrder({
   const shown =
     request && request.status !== "withdrawn" ? (
       <section className={card} data-testid="market-return-status">
-        <p className="text-sm font-black text-[var(--codiq-text)]">
+        <p className="text-sm font-black text-codiq-text">
           طلب الإرجاع:{" "}
           <span data-testid="market-return-status-label">
             {RETURN_STATUS[request.status] ?? request.status}
           </span>
         </p>
-        <p className="text-xs text-[var(--codiq-text-secondary)]">السبب: {request.reason}</p>
+        <p className="text-xs text-codiq-text-secondary">السبب: {request.reason}</p>
         {request.decisionNote ? (
-          <p className="text-xs text-[var(--codiq-text)]">ردّ المتجر: {request.decisionNote}</p>
+          <p className="text-xs text-codiq-text">ردّ المتجر: {request.decisionNote}</p>
         ) : null}
         {request.status === "approved" ? (
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             سيتواصل معك المتجر لاستلام المنتج وردّ المبلغ.
           </p>
         ) : null}
@@ -541,7 +541,7 @@ export function ReturnOrder({
           <RotateCcw className="h-4 w-4" /> طلب إرجاع
         </button>
         {state.returnBy ? (
-          <p className="text-center text-[11px] text-[var(--codiq-text-muted)]">
+          <p className="text-center text-[11px] text-codiq-text-muted">
             الإرجاع متاح حتّى {new Date(state.returnBy).toLocaleDateString("ar-IQ")}
           </p>
         ) : null}
@@ -550,7 +550,7 @@ export function ReturnOrder({
   }
   return (
     <section className={card} data-testid="market-return-form">
-      <p className="text-sm font-black text-[var(--codiq-text)]">ما سبب الإرجاع؟</p>
+      <p className="text-sm font-black text-codiq-text">ما سبب الإرجاع؟</p>
       {options ? (
         <ReasonList
           reasons={options.returnReasons}
@@ -559,7 +559,7 @@ export function ReturnOrder({
           name="return-reason"
         />
       ) : (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-[var(--codiq-text-muted)]" />
+        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-codiq-text-muted" />
       )}
       <textarea
         value={details}
@@ -567,7 +567,7 @@ export function ReturnOrder({
         maxLength={500}
         rows={2}
         placeholder={reason === "other" ? "اكتب السبب" : "تفاصيل تساعد المتجر (اختياريّ)"}
-        className="w-full rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3 text-sm text-[var(--codiq-text)]"
+        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm text-codiq-text"
         data-testid="market-return-details"
       />
       <Failure text={failure} />

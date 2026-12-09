@@ -34,7 +34,7 @@ export function MarketSectionPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             عودة للرئيسية
           </Link>
@@ -43,7 +43,7 @@ export function MarketSectionPage() {
     );
   return (
     <div className="space-y-4" data-testid="market-section-page">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">{SECTION_TITLES[key]}</h1>
+      <h1 className="text-xl font-black text-codiq-text">{SECTION_TITLES[key]}</h1>
       <ProductBrowser
         key={key}
         base={section.base}
@@ -85,7 +85,7 @@ export function MarketCollectionPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             عودة للرئيسية
           </Link>
@@ -94,13 +94,13 @@ export function MarketCollectionPage() {
     );
   if (!collection)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   return (
     <div className="space-y-4" data-testid="market-collection-page">
-      <section className="space-y-2 rounded-[24px] bg-[var(--codiq-accent)] p-5 text-[var(--codiq-surface)]">
+      <section className="space-y-2 rounded-[24px] bg-codiq-accent p-5 text-codiq-surface">
         <p className="flex items-center gap-1 text-xs font-bold opacity-85">
           {collection.kind === "discount" ? (
             <>
@@ -122,7 +122,7 @@ export function MarketCollectionPage() {
         ) : null}
         {collection.subtitle ? <p className="text-sm opacity-90">{collection.subtitle}</p> : null}
         {collection.endsAt ? (
-          <span className="inline-block rounded-full bg-[var(--codiq-surface)] px-3 py-1">
+          <span className="inline-block rounded-full bg-codiq-surface px-3 py-1">
             <Countdown until={collection.endsAt} testId="market-collection-countdown" />
           </span>
         ) : null}
@@ -162,7 +162,7 @@ export function MarketMallPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             عودة للرئيسية
           </Link>
@@ -171,18 +171,18 @@ export function MarketMallPage() {
     );
   if (!data)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   return (
     <div className="space-y-5" data-testid="market-mall-page">
       <section className="space-y-1">
-        <h1 className="flex items-center gap-2 text-xl font-black text-[var(--codiq-text)]">
-          <Building2 className="h-6 w-6 text-[var(--codiq-accent)]" /> {data.mall.name}
+        <h1 className="flex items-center gap-2 text-xl font-black text-codiq-text">
+          <Building2 className="h-6 w-6 text-codiq-accent" /> {data.mall.name}
         </h1>
         {data.mall.description ? (
-          <p className="text-sm text-[var(--codiq-text-secondary)]">{data.mall.description}</p>
+          <p className="text-sm text-codiq-text-secondary">{data.mall.description}</p>
         ) : null}
       </section>
       {data.stores.length === 0 ? (
@@ -194,7 +194,7 @@ export function MarketMallPage() {
       ) : (
         <>
           <section className="space-y-2" data-testid="market-mall-stores">
-            <h2 className="text-sm font-black text-[var(--codiq-text)]">متاجر المول</h2>
+            <h2 className="text-sm font-black text-codiq-text">متاجر المول</h2>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
               {data.stores.map((store) => (
                 <Link
@@ -210,11 +210,11 @@ export function MarketMallPage() {
                       className="h-14 w-14 rounded-2xl object-cover shadow-sm"
                     />
                   ) : (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
                       <Store className="h-6 w-6" />
                     </span>
                   )}
-                  <span className="line-clamp-2 text-[10px] font-semibold text-[var(--codiq-text-secondary)]">
+                  <span className="line-clamp-2 text-[10px] font-semibold text-codiq-text-secondary">
                     {store.name}
                   </span>
                 </Link>

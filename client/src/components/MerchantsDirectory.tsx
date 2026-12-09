@@ -153,16 +153,16 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
   function statusBadge(merchant: MerchantRow) {
     if (pendingIds.has(merchant.id))
       return (
-        <span className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[#A76B13]">
+        <span className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-[#A76B13]">
           بانتظار الموافقة
         </span>
       );
     return merchant.isActive ? (
-      <span className="rounded-full bg-[var(--codiq-success-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-success)]">
+      <span className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success">
         نشط
       </span>
     ) : (
-      <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2.5 py-1 text-[11px] font-bold text-[#B44B40]">
+      <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-[#B44B40]">
         موقوف
       </span>
     );
@@ -171,7 +171,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
   return (
     <div className="max-w-[1030px] space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UsersRound className="h-4 w-4" /> دليل التجار — التفعيل والإيقاف وإدارة الاشتراك من مكان
           واحد
         </p>
@@ -179,38 +179,38 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-[var(--codiq-text-secondary)]"
+          className="rounded-xl text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
       </div>
       <div className="relative max-w-md">
-        <Search className="absolute right-3 top-3 h-4 w-4 text-[var(--codiq-text-muted)]" />
+        <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
         <input
           aria-label="البحث في التجار"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="بحث ضمن المعروض بالاسم أو البريد…"
-          className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] py-2.5 pr-9 pl-3 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)] focus:ring-4 focus:ring-[var(--codiq-accent)]/10"
+          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
         />
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {notice ? (
-        <p className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]">
+        <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success">
           {notice}
         </p>
       ) : null}
       {merchants === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
       {merchants !== null && filtered.length === 0 ? (
-        <p className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)] shadow-sm">
+        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
           لا يوجد تجار مطابقون.
         </p>
       ) : null}
@@ -220,22 +220,22 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
           return (
             <div
               key={merchant.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+                  <p className="truncate text-sm font-bold text-codiq-text">
                     {merchant.businessName}
                   </p>
                   {statusBadge(merchant)}
                 </div>
-                <p className="mt-1 truncate text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                <p className="mt-1 truncate text-xs text-codiq-text-muted" dir="ltr">
                   {merchant.email}
                 </p>
                 {merchant.ownerName || merchant.phone ? (
                   <p
                     data-testid={`merchant-contact-${merchant.email}`}
-                    className="mt-0.5 truncate text-xs text-[var(--codiq-text-secondary)]"
+                    className="mt-0.5 truncate text-xs text-codiq-text-secondary"
                   >
                     {merchant.ownerName ?? "—"}
                     {merchant.phone ? (
@@ -248,10 +248,10 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="flex items-center gap-1 rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--codiq-text-muted)]">
+                <span className="flex items-center gap-1 rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted">
                   <Store className="h-3 w-3" /> متاجر: {merchant.storeCount}
                 </span>
-                <span className="rounded-full bg-[var(--codiq-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-accent-hover)]">
+                <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
                   {merchant.plan?.name ?? "بلا خطة"}
                 </span>
                 {pending ? (
@@ -260,7 +260,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       size="sm"
                       disabled={busyId !== null}
                       onClick={() => void decide(merchant, "approve")}
-                      className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
+                      className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
                     >
                       {busyId === merchant.id ? (
                         <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -272,7 +272,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       disabled={busyId !== null}
                       variant="outline"
                       onClick={() => void decide(merchant, "reject")}
-                      className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                      className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                     >
                       إيقاف
                     </Button>
@@ -287,7 +287,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       setSuspendingId(suspendingId === merchant.id ? null : merchant.id);
                       setSuspendReason("");
                     }}
-                    className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+                    className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                   >
                     <ShieldOff className="ml-1 h-3.5 w-3.5" /> إيقاف التاجر
                   </Button>
@@ -297,7 +297,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     data-testid={`merchant-resume-${merchant.id}`}
                     disabled={busyId !== null}
                     onClick={() => void setSuspension(merchant, false)}
-                    className="rounded-xl bg-[var(--codiq-success)] text-white hover:bg-[var(--codiq-success-hover)]"
+                    className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
                   >
                     {busyId === merchant.id ? (
                       <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -311,16 +311,16 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                   size="sm"
                   variant="outline"
                   onClick={() => navigate("/platform/dashboard/subscriptions")}
-                  className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)]"
+                  className="rounded-xl border-codiq-border-strong text-codiq-accent"
                 >
                   <CreditCard className="ml-1 h-3.5 w-3.5" /> إدارة الاشتراك
                 </Button>
               </div>
               {suspendingId === merchant.id ? (
-                <div className="flex w-full flex-wrap items-end gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] p-3">
-                  <label className="flex-1 space-y-1 text-xs font-bold text-[var(--codiq-text-secondary)]">
+                <div className="flex w-full flex-wrap items-end gap-2 rounded-2xl bg-codiq-danger-soft p-3">
+                  <label className="flex-1 space-y-1 text-xs font-bold text-codiq-text-secondary">
                     سبب الإيقاف{" "}
-                    <span className="font-semibold text-[var(--codiq-text-muted)]">
+                    <span className="font-semibold text-codiq-text-muted">
                       (يُقرأ لاحقاً في سجلّ التدقيق وعند رفع الإيقاف)
                     </span>
                     <input
@@ -329,7 +329,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       onChange={(event) => setSuspendReason(event.target.value)}
                       maxLength={300}
                       placeholder="مثال: طلبات لا تصل الزبائن — بلاغان"
-                      className="h-9 w-full rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 text-xs outline-none focus:border-[var(--codiq-accent)]"
+                      className="h-9 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
                     />
                   </label>
                   <Button
@@ -337,7 +337,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     data-testid={`merchant-suspend-confirm-${merchant.id}`}
                     disabled={busyId !== null || suspendReason.trim().length < 3}
                     onClick={() => void setSuspension(merchant, true)}
-                    className="rounded-xl bg-[var(--codiq-danger)] text-white hover:bg-[var(--codiq-danger-hover)]"
+                    className="rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
                   >
                     {busyId === merchant.id ? (
                       <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -349,11 +349,11 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     variant="ghost"
                     disabled={busyId !== null}
                     onClick={() => setSuspendingId(null)}
-                    className="rounded-xl text-[var(--codiq-text-secondary)]"
+                    className="rounded-xl text-codiq-text-secondary"
                   >
                     إلغاء
                   </Button>
-                  <p className="w-full text-[11px] leading-5 text-[var(--codiq-text-secondary)]">
+                  <p className="w-full text-[11px] leading-5 text-codiq-text-secondary">
                     الإيقاف يُغلق متاجره أمام الزبائن وينهي جلساته وجلسات موظفيه فوراً. طلباته
                     وقيوده المالية ورصيده لا تُمسّ — الإيقاف بوّابةٌ على التصرّف لا على السجلّ.
                   </p>
@@ -369,7 +369,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
         onLoad={(cursor) => void load(cursor)}
         testId="merchants-more"
       />
-      <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
+      <p className="text-xs leading-6 text-codiq-text-muted">
         الحذف النهائي غير متاح بتصميم النظام المالي (سجل لا يُعدَّل ولا يُحذف). طلبٌ معلّق يُحسم
         بالتفعيل أو الرفض، وتاجرٌ مُفعّل يُوقَف بسببٍ مكتوب ويُرفع عنه الإيقاف من الزرّ نفسه (ق-225)
         — وكل قرارٍ منها سطرٌ في سجلّ تدقيق المنصّة.

@@ -26,13 +26,13 @@ type BuyBoxProps = {
 };
 
 const addButton =
-  "flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--codiq-accent)] py-3 " +
-  "text-sm font-black text-[var(--codiq-surface)] disabled:bg-[var(--codiq-neutral-soft)] " +
-  "disabled:text-[var(--codiq-text-muted)]";
+  "flex flex-1 items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 " +
+  "text-sm font-black text-codiq-surface disabled:bg-codiq-neutral-soft " +
+  "disabled:text-codiq-text-muted";
 const miniBar =
   "fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto w-full " +
   "max-w-[560px] px-4";
-const note = "text-center text-[11px] text-[var(--codiq-text-muted)]";
+const note = "text-center text-[11px] text-codiq-text-muted";
 
 /** Whether the element shows in the strip between the sticky header and the tab bar. */
 function useOnScreen(ref: RefObject<HTMLElement | null>) {
@@ -78,7 +78,7 @@ function AddButton({ props, testId }: { props: BuyBoxProps; testId: string }) {
 function QuantityStepper({ props }: { props: BuyBoxProps }) {
   const { quantity, onQuantity } = props;
   return (
-    <div className="flex items-center gap-2 rounded-full border border-[var(--codiq-border)] px-1">
+    <div className="flex items-center gap-2 rounded-full border border-codiq-border px-1">
       <button
         type="button"
         aria-label="زيادة"
@@ -114,20 +114,20 @@ function BuyBoxNotes({ props }: { props: BuyBoxProps }) {
     <>
       {added ? (
         <p
-          className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--codiq-success)]"
+          className="flex items-center justify-between gap-2 text-xs font-semibold text-codiq-success"
           data-testid="market-product-added"
         >
           <span className="flex items-center gap-1">
             <CircleCheck className="h-4 w-4" /> {added}
           </span>
-          <Link href="/cart" className="font-bold text-[var(--codiq-accent)]">
+          <Link href="/cart" className="font-bold text-codiq-accent">
             افتح السلة
           </Link>
         </p>
       ) : null}
       {addFailure ? (
         <p
-          className="flex items-center gap-1 text-xs font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-1 text-xs font-semibold text-codiq-danger"
           data-testid="market-product-add-error"
         >
           <CircleAlert className="h-4 w-4" /> {addFailure}
@@ -159,7 +159,7 @@ export function ProductBuyBox(props: BuyBoxProps) {
     <>
       <div
         ref={box}
-        className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-3 shadow-sm"
+        className="space-y-2 rounded-[24px] bg-codiq-surface p-3 shadow-sm"
         data-testid="market-product-buy-box"
       >
         <div className="flex items-center gap-3">
@@ -170,11 +170,11 @@ export function ProductBuyBox(props: BuyBoxProps) {
       </div>
       {boxOnScreen ? null : (
         <div className={miniBar} data-testid="market-product-mini-bar">
-          <div className="flex items-center gap-3 rounded-full bg-[var(--codiq-surface)] p-1.5 shadow-lg">
+          <div className="flex items-center gap-3 rounded-full bg-codiq-surface p-1.5 shadow-lg">
             {props.added ? (
               <Link
                 href="/cart"
-                className="flex items-center gap-1 px-2 text-xs font-bold text-[var(--codiq-success)]"
+                className="flex items-center gap-1 px-2 text-xs font-bold text-codiq-success"
               >
                 <CircleCheck className="h-4 w-4" /> في السلة · افتحها
               </Link>

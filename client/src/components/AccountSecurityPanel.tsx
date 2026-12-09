@@ -136,19 +136,19 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
   }
 
   return (
-    <div className="max-w-[680px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="max-w-[680px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <ShieldCheck className="h-4 w-4" /> أمان الحساب
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">تغيير كلمة المرور</h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير كلمة المرور</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         عند التغيير تُنهى <strong>كل الجلسات الأخرى</strong> — أي جهاز آخر داخل على حسابك يخرج
         فوراً. جلستك الحالية تبقى، فلن تُخرَج من الجهاز الذي بين يديك.
       </p>
       {/* ق-218: a merchant whose first password was typed by whoever created his
           account lands here from the login itself. The rest of the dashboard is
           refused until this form is submitted, so the reason has to be on it. */}
-      <p className="mb-6 rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm leading-7 text-[var(--codiq-text-secondary)]">
+      <p className="mb-6 rounded-2xl bg-codiq-warning-soft px-4 py-3 text-sm leading-7 text-codiq-text-secondary">
         إذا أنشأ حسابَك أحدٌ من فريق المنصة، فكلمة المرور الحالية <strong>يعرفها هو</strong>. غيّرها
         الآن لتصير لك وحدك — بقية اللوحة تُفتح فور تغييرها.
       </p>
@@ -157,7 +157,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
         <div className="space-y-1.5">
           <label
             htmlFor="current-password"
-            className="text-sm font-semibold text-[var(--codiq-text-secondary)]"
+            className="text-sm font-semibold text-codiq-text-secondary"
           >
             كلمة المرور الحالية
           </label>
@@ -174,7 +174,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
         <div className="space-y-1.5">
           <label
             htmlFor="new-password"
-            className="text-sm font-semibold text-[var(--codiq-text-secondary)]"
+            className="text-sm font-semibold text-codiq-text-secondary"
           >
             كلمة المرور الجديدة
           </label>
@@ -193,7 +193,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
         <div className="space-y-1.5">
           <label
             htmlFor="confirm-password"
-            className="text-sm font-semibold text-[var(--codiq-text-secondary)]"
+            className="text-sm font-semibold text-codiq-text-secondary"
           >
             تأكيد كلمة المرور الجديدة
           </label>
@@ -207,7 +207,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
           />
           {mismatch && (
             <p
-              className="text-xs font-medium text-[var(--codiq-danger)]"
+              className="text-xs font-medium text-codiq-danger"
               data-testid="password-mismatch"
             >
               الكلمتان غير متطابقتين.
@@ -218,7 +218,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
         {failure && (
           <p
             data-testid="password-change-error"
-            className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+            className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           >
             <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
           </p>
@@ -226,7 +226,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
         {done !== null && (
           <p
             data-testid="password-change-done"
-            className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+            className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           >
             <ShieldCheck className="h-4 w-4 shrink-0" />
             {/* The count is stated because it is EVIDENCE. «تم التغيير» is a
@@ -289,46 +289,46 @@ function SessionsCard() {
   const others = (sessions ?? []).filter((session) => !session.current).length;
 
   return (
-    <div className="max-w-[860px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="max-w-[860px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
         <MonitorSmartphone className="h-4 w-4" /> الجلسات والأجهزة
       </p>
-      <h2 className="mb-1 text-xl font-bold text-[var(--codiq-text)]">
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">
         ما الذي يدخل إلى حسابك الآن
       </h2>
-      <p className="mb-6 text-sm leading-7 text-[var(--codiq-text-muted)]">
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         هذه القائمة تجيب على سؤال واحد: <strong>هل هنا شيء ليس أنت؟</strong> جلستك الحالية موسومة،
         كي لا تُنهيها بالخطأ.
       </p>
 
       {failure && (
-        <p className="mb-5 flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
         </p>
       )}
 
       {sessions === null ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : (
         <>
           <ul className="space-y-3" data-testid="session-list">
             {sessions.map((session) => (
               <li
                 key={session.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--codiq-border)] px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
+                  <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
                     <span className="truncate" dir="ltr">
                       {deviceLabel(session.device)}
                     </span>
                     {session.current && (
-                      <span className="shrink-0 rounded-full bg-[var(--codiq-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-accent-on-soft)]">
+                      <span className="shrink-0 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft">
                         هذه الجلسة
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">
+                  <p className="mt-1 text-xs text-codiq-text-muted">
                     آخر نشاط: {formatWhen(session.lastSeenAt)} · بدأت:{" "}
                     {formatWhen(session.createdAt)}
                   </p>

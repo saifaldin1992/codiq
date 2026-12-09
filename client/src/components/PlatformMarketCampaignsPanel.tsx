@@ -45,9 +45,9 @@ type Deal = {
 };
 
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const when = (iso: string) =>
   new Date(iso).toLocaleString("ar-IQ", {
     day: "numeric",
@@ -114,7 +114,7 @@ export function PlatformMarketCampaignsPanel() {
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-campaigns">
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-campaigns-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -122,7 +122,7 @@ export function PlatformMarketCampaignsPanel() {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-campaigns-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
@@ -140,7 +140,7 @@ export function PlatformMarketCampaignsPanel() {
       ) : (
         <>
           <section className={card}>
-            <h3 className="font-bold text-[var(--codiq-text)]">حملة جديدة</h3>
+            <h3 className="font-bold text-codiq-text">حملة جديدة</h3>
             <div className="grid gap-2 sm:grid-cols-2">
               <input
                 value={draft.title}
@@ -173,11 +173,11 @@ export function PlatformMarketCampaignsPanel() {
                   onChange={(event) =>
                     setDraft({ ...draft, minPercent: Number(event.target.value) })
                   }
-                  className="w-20 rounded-lg border border-[var(--codiq-border)] px-2 py-1"
+                  className="w-20 rounded-lg border border-codiq-border px-2 py-1"
                 />
                 %
               </label>
-              <label className="space-y-1 text-xs text-[var(--codiq-text-secondary)]">
+              <label className="space-y-1 text-xs text-codiq-text-secondary">
                 تبدأ
                 <input
                   type="datetime-local"
@@ -187,7 +187,7 @@ export function PlatformMarketCampaignsPanel() {
                   data-testid="campaign-new-starts"
                 />
               </label>
-              <label className="space-y-1 text-xs text-[var(--codiq-text-secondary)]">
+              <label className="space-y-1 text-xs text-codiq-text-secondary">
                 تنتهي
                 <input
                   type="datetime-local"
@@ -210,9 +210,9 @@ export function PlatformMarketCampaignsPanel() {
             {!rows ? (
               <LoaderCircle className="h-5 w-5 animate-spin" />
             ) : rows.length === 0 ? (
-              <p className="text-sm text-[var(--codiq-text-muted)]">لا حملات بعد.</p>
+              <p className="text-sm text-codiq-text-muted">لا حملات بعد.</p>
             ) : (
-              <ul className="divide-y divide-[var(--codiq-border)]">
+              <ul className="divide-y divide-codiq-border">
                 {rows.map((row) => (
                   <li key={row.id}>
                     <button
@@ -222,22 +222,22 @@ export function PlatformMarketCampaignsPanel() {
                       data-testid={`campaign-row-${row.slug}`}
                     >
                       <span>
-                        <span className="block font-bold text-[var(--codiq-text)]">
+                        <span className="block font-bold text-codiq-text">
                           {row.title}
                         </span>
-                        <span className="text-xs text-[var(--codiq-text-muted)]">
+                        <span className="text-xs text-codiq-text-muted">
                           {when(row.startsAt)} — {when(row.endsAt)} · {row.slots} ساعة · {row.days}{" "}
                           يوم
                         </span>
                       </span>
                       <span className="flex gap-2 text-xs font-bold">
                         {row.pendingDeals ? (
-                          <span className="rounded-full bg-[var(--codiq-warning-soft)] px-2 py-0.5 text-[var(--codiq-warning)]">
+                          <span className="rounded-full bg-codiq-warning-soft px-2 py-0.5 text-codiq-warning">
                             {row.pendingDeals} عرض بانتظارك
                           </span>
                         ) : null}
                         <span
-                          className={`rounded-full px-2 py-0.5 ${row.isPublished ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]" : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]"}`}
+                          className={`rounded-full px-2 py-0.5 ${row.isPublished ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
                         >
                           {row.isPublished ? "منشورة" : "مسودّة"}
                         </span>
@@ -308,21 +308,21 @@ function CampaignEditor({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1 text-sm font-bold text-[var(--codiq-accent)]"
+        className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" /> كلّ الحملات
       </button>
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-lg font-bold text-[var(--codiq-text)]">{c.title}</h3>
-            <p className="text-xs text-[var(--codiq-text-muted)]">
+            <h3 className="text-lg font-bold text-codiq-text">{c.title}</h3>
+            <p className="text-xs text-codiq-text-muted">
               {when(c.startsAt)} — {when(c.endsAt)} · أقلّ خصم {c.minPercent}% ·{" "}
               <a
                 href={`/market/campaign/${c.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-[var(--codiq-accent)]"
+                className="font-bold text-codiq-accent"
               >
                 صفحة الحملة
               </a>
@@ -347,11 +347,11 @@ function CampaignEditor({
         </div>
       </section>
       <section className={card} data-testid="campaign-deals">
-        <h3 className="font-bold text-[var(--codiq-text)]">عروض بانتظار الموافقة</h3>
+        <h3 className="font-bold text-codiq-text">عروض بانتظار الموافقة</h3>
         {deals.length === 0 ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">لا عروض بانتظارك.</p>
+          <p className="text-sm text-codiq-text-muted">لا عروض بانتظارك.</p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {deals.map((deal) => (
               <li
                 key={deal.id}
@@ -403,8 +403,8 @@ function CampaignEditor({
         )}
       </section>
       <section className={card} data-testid="campaign-slots">
-        <h3 className="font-bold text-[var(--codiq-text)]">ساعات «عرض الساعة»</h3>
-        <ul className="divide-y divide-[var(--codiq-border)]">
+        <h3 className="font-bold text-codiq-text">ساعات «عرض الساعة»</h3>
+        <ul className="divide-y divide-codiq-border">
           {detail.slots.map((row) => (
             <li key={row.id} className="flex items-center justify-between gap-2 py-2 text-sm">
               <span>
@@ -423,7 +423,7 @@ function CampaignEditor({
                     "حُذفت الساعة."
                   )
                 }
-                className="text-[var(--codiq-danger)]"
+                className="text-codiq-danger"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -474,7 +474,7 @@ function CampaignEditor({
         </div>
       </section>
       <section className={card} data-testid="campaign-days">
-        <h3 className="font-bold text-[var(--codiq-text)]">جدول الأيام</h3>
+        <h3 className="font-bold text-codiq-text">جدول الأيام</h3>
         {days.map((day, index) => (
           <div key={index} className="grid gap-2 sm:grid-cols-[160px_1fr_1fr_auto]">
             <input
@@ -513,7 +513,7 @@ function CampaignEditor({
               type="button"
               aria-label="حذف اليوم"
               onClick={() => setDays(days.filter((_, at) => at !== index))}
-              className="text-[var(--codiq-danger)]"
+              className="text-codiq-danger"
             >
               <Trash2 className="h-4 w-4" />
             </button>

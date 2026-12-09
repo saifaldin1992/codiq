@@ -34,9 +34,9 @@ const STATUS: Record<string, string> = {
   rejected: "مرفوض",
 };
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -133,7 +133,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
     <div className="max-w-[1030px] space-y-4" data-testid="merchant-market-reels">
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="merchant-reels-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -141,7 +141,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="merchant-reels-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
@@ -153,14 +153,14 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         onSubmit={(event) => void upload(event)}
         data-testid="merchant-reels-form"
       >
-        <h2 className="flex items-center gap-2 text-base font-black text-[var(--codiq-text)]">
-          <Clapperboard className="h-5 w-5 text-[var(--codiq-accent)]" /> فيديو جديد
+        <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">
+          <Clapperboard className="h-5 w-5 text-codiq-accent" /> فيديو جديد
         </h2>
-        <p className="text-xs text-[var(--codiq-text-secondary)]">
+        <p className="text-xs text-codiq-text-secondary">
           MP4 أو WebM أو MOV، حتى ٣٠ ميغابايت. يفضَّل عموديّاً وأقلّ من دقيقة. يراجعه السوق قبل
           النشر.
         </p>
-        <label className="block text-xs font-bold text-[var(--codiq-text)]">
+        <label className="block text-xs font-bold text-codiq-text">
           الفيديو
           <input
             ref={videoInput}
@@ -172,7 +172,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
             data-testid="merchant-reels-video"
           />
         </label>
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--codiq-accent)] px-3 py-2.5 text-xs font-bold text-[var(--codiq-accent)]">
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-codiq-accent px-3 py-2.5 text-xs font-bold text-codiq-accent">
           <Camera className="h-4 w-4" /> صوّر البضاعة الآن بكاميرا الهاتف
           <input
             type="file"
@@ -186,7 +186,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
             }}
           />
         </label>
-        <label className="block text-xs font-bold text-[var(--codiq-text)]">
+        <label className="block text-xs font-bold text-codiq-text">
           صورة الغلاف (اختياريّة)
           <input
             name="poster"
@@ -195,7 +195,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
             className={input}
           />
         </label>
-        <label className="block text-xs font-bold text-[var(--codiq-text)]">
+        <label className="block text-xs font-bold text-codiq-text">
           وصف قصير
           <input
             name="caption"
@@ -204,7 +204,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
             data-testid="merchant-reels-caption"
           />
         </label>
-        <label className="block text-xs font-bold text-[var(--codiq-text)]">
+        <label className="block text-xs font-bold text-codiq-text">
           المنتج الظاهر في الفيديو
           <select
             name="productId"
@@ -230,29 +230,29 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         </Button>
       </form>
       <section className={card}>
-        <h2 className="text-base font-black text-[var(--codiq-text)]">فيديوهاتك</h2>
+        <h2 className="text-base font-black text-codiq-text">فيديوهاتك</h2>
         {!reels ? (
           <LoaderCircle className="h-5 w-5 animate-spin" />
         ) : !reels.length ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">لم ترفع فيديو بعد.</p>
+          <p className="text-sm text-codiq-text-muted">لم ترفع فيديو بعد.</p>
         ) : (
-          <ul className="divide-y divide-[var(--codiq-border)]">
+          <ul className="divide-y divide-codiq-border">
             {reels.map((reel) => (
               <li key={reel.id} className="space-y-2 py-3" data-testid="merchant-reel-row">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="min-w-0">
-                    <span className="block text-sm font-bold text-[var(--codiq-text)]">
+                    <span className="block text-sm font-bold text-codiq-text">
                       {reel.caption || "بلا وصف"}
                       {reel.product ? ` — ${reel.product.name}` : ""}
                     </span>
                     <span
-                      className="text-xs text-[var(--codiq-text-secondary)]"
+                      className="text-xs text-codiq-text-secondary"
                       data-testid="merchant-reel-status"
                     >
                       {STATUS[reel.status] ?? reel.status}
                     </span>
                     {reel.status === "approved" ? (
-                      <span className="text-xs text-[var(--codiq-text-muted)]">
+                      <span className="text-xs text-codiq-text-muted">
                         {" "}
                         · {reel.viewCount} مشاهدة · {reel.likeCount} إعجاب
                       </span>
@@ -277,7 +277,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
                   </span>
                 </div>
                 {reel.status === "rejected" && reel.decisionNote ? (
-                  <p className="rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs text-[var(--codiq-danger)]">
+                  <p className="rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs text-codiq-danger">
                     سبب الرفض: {reel.decisionNote}
                   </p>
                 ) : null}
@@ -286,7 +286,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
                     src={`/api/merchant/stores/${slug}/market-reels/${reel.id}/video`}
                     controls
                     playsInline
-                    className="max-h-96 rounded-2xl bg-[var(--codiq-text)]"
+                    className="max-h-96 rounded-2xl bg-codiq-text"
                   />
                 ) : null}
               </li>

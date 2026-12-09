@@ -43,25 +43,25 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
     }
   }
 
-  if (!services) return <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>;
+  if (!services) return <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>;
   return (
     <div className="space-y-4" data-testid="services-tab">
       {services.map((service) => (
         <div
           key={service.code}
-          className="rounded-[20px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-4"
+          className="rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-base font-bold text-[var(--codiq-text)]">
+              <p className="text-base font-bold text-codiq-text">
                 {service.name}{" "}
-                <span className="text-xs font-medium text-[var(--codiq-text-muted)]" dir="ltr">
+                <span className="text-xs font-medium text-codiq-text-muted" dir="ltr">
                   {service.code}
                 </span>
               </p>
-              <p className="mt-0.5 text-xs text-[var(--codiq-text-muted)]">{service.description}</p>
+              <p className="mt-0.5 text-xs text-codiq-text-muted">{service.description}</p>
             </div>
-            <label className="flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
+            <label className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
               الحالة الافتراضيّة
               <select
                 value={service.state}
@@ -81,25 +81,25 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
             </label>
           </div>
           {service.dependencies.length ? (
-            <p className="mt-2 text-[11px] text-[var(--codiq-text-muted)]">
+            <p className="mt-2 text-[11px] text-codiq-text-muted">
               تعتمد على:{" "}
               {service.dependencies
                 .map((d) => `${d.target}${d.note ? ` — ${d.note}` : ""}`)
                 .join(" · ")}
             </p>
           ) : null}
-          <ul className="mt-3 divide-y divide-[var(--codiq-border)]">
+          <ul className="mt-3 divide-y divide-codiq-border">
             {service.capabilities.map((capability) => (
               <li
                 key={capability.code}
                 className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
               >
                 <div>
-                  <span className="font-semibold text-[var(--codiq-text)]">{capability.name}</span>{" "}
-                  <span className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+                  <span className="font-semibold text-codiq-text">{capability.name}</span>{" "}
+                  <span className="text-xs text-codiq-text-muted" dir="ltr">
                     {capability.code}
                   </span>
-                  <p className="text-xs text-[var(--codiq-text-muted)]">{capability.description}</p>
+                  <p className="text-xs text-codiq-text-muted">{capability.description}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span

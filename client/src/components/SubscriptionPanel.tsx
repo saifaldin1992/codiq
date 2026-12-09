@@ -78,27 +78,27 @@ export function SubscriptionPanel() {
 
   return (
     <div className="max-w-[860px] space-y-5">
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="mb-5 flex items-center justify-between">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
             <Gauge className="h-4 w-4" /> اشتراكك واستهلاكك الفعلي
           </p>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
         </div>
         {failure ? (
-          <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+          <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
             <CircleAlert className="h-4 w-4" /> {failure}
           </p>
         ) : null}
         {view === null && !failure ? (
-          <p className="text-sm text-[var(--codiq-text-muted)]">
+          <p className="text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
           </p>
         ) : null}
@@ -106,16 +106,16 @@ export function SubscriptionPanel() {
           <>
             <div
               data-testid="subscription-plan"
-              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--codiq-accent-soft)] px-5 py-4"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-codiq-accent-soft px-5 py-4"
             >
               <div className="flex items-center gap-3">
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-surface)] text-[var(--codiq-accent)] shadow-sm">
+                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-surface text-codiq-accent shadow-sm">
                   <BadgeCheck className="h-5 w-5" />
                 </div>
                 <div>
                   {/* ق-181: a trial is NAMED — a merchant used to read a paid plan's name and
                       its monthly price with no word that the month was free or when it ended. */}
-                  <p className="text-lg font-bold text-[var(--codiq-text)]">
+                  <p className="text-lg font-bold text-codiq-text">
                     {view.subscription?.isTrial ? (
                       <>تجربة مجانية على خطة «{view.plan.name}»</>
                     ) : (
@@ -124,7 +124,7 @@ export function SubscriptionPanel() {
                   </p>
                   {view.subscription?.isTrial && view.subscription.endsAt ? (
                     <p
-                      className="text-xs text-[var(--codiq-text-muted)]"
+                      className="text-xs text-codiq-text-muted"
                       data-testid="subscription-trial"
                     >
                       مجاناً حتى {dayFormat.format(new Date(view.subscription.endsAt))} — يبقى{" "}
@@ -132,7 +132,7 @@ export function SubscriptionPanel() {
                       الخطة المجانية ما لم تطلب ترقية.
                     </p>
                   ) : (
-                    <p className="text-xs text-[var(--codiq-text-secondary)]">
+                    <p className="text-xs text-codiq-text-secondary">
                       {view.plan.monthlyPriceIqd === 0
                         ? "مجانية"
                         : `${money.format(view.plan.monthlyPriceIqd)} د.ع شهرياً`}
@@ -146,15 +146,15 @@ export function SubscriptionPanel() {
                   )}
                 </div>
               </div>
-              <p className="text-xs font-semibold text-[var(--codiq-text-secondary)]">
+              <p className="text-xs font-semibold text-codiq-text-secondary">
                 اطلب الترقية أو التخفيض من الأزرار أدناه — تصبح الحدود الجديدة نافذة فور موافقة
                 إدارة المنصة.
               </p>
             </div>
             {plans.some((plan) => plan.code !== view.plan.code) ? (
-              <div className="mb-6 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] px-5 py-4">
-                <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[var(--codiq-text-secondary)]">
-                  <ArrowUpCircle className="h-4 w-4 text-[var(--codiq-accent)]" /> تغيير الخطة
+              <div className="mb-6 rounded-2xl border border-codiq-border bg-codiq-surface-sunken px-5 py-4">
+                <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+                  <ArrowUpCircle className="h-4 w-4 text-codiq-accent" /> تغيير الخطة
                   (بموافقة إدارة المنصة)
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -168,7 +168,7 @@ export function SubscriptionPanel() {
                         onClick={() => void requestPlanChange(plan.code)}
                         size="sm"
                         variant="outline"
-                        className="rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-soft)]"
+                        className="rounded-xl border-codiq-border-strong text-codiq-accent hover:bg-codiq-accent-soft"
                       >
                         {plan.monthlyPriceIqd > view.plan.monthlyPriceIqd
                           ? `طلب ترقية إلى «${plan.name}»`
@@ -179,7 +179,7 @@ export function SubscriptionPanel() {
                 {requestNotice ? (
                   <p
                     data-testid="upgrade-request-notice"
-                    className="mt-3 rounded-xl bg-[var(--codiq-success-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-success)]"
+                    className="mt-3 rounded-xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
                   >
                     {requestNotice}
                   </p>
@@ -187,7 +187,7 @@ export function SubscriptionPanel() {
                 {requestFailure ? (
                   <p
                     data-testid="upgrade-request-error"
-                    className="mt-3 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+                    className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
                   >
                     {requestFailure}
                   </p>
@@ -202,17 +202,17 @@ export function SubscriptionPanel() {
                 return (
                   <div key={entitlement.feature} data-testid={`entitlement-${entitlement.feature}`}>
                     <div className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="font-semibold text-[#33435D]">{entitlement.label}</span>
+                      <span className="font-semibold text-codiq-text">{entitlement.label}</span>
                       <span
-                        className={`font-bold ${nearLimit ? "text-[var(--codiq-danger)]" : "text-[var(--codiq-text-secondary)]"}`}
+                        className={`font-bold ${nearLimit ? "text-codiq-danger" : "text-codiq-text-secondary"}`}
                         dir="ltr"
                       >
                         {entitlement.used} / {entitlement.limit}
                       </span>
                     </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-[var(--codiq-neutral-soft)]">
+                    <div className="h-2.5 overflow-hidden rounded-full bg-codiq-neutral-soft">
                       <div
-                        className={`h-full rounded-full transition-all ${nearLimit ? "bg-[#D96A6A]" : "bg-[var(--codiq-accent)]"}`}
+                        className={`h-full rounded-full transition-all ${nearLimit ? "bg-[#D96A6A]" : "bg-codiq-accent"}`}
                         style={{ width: `${Math.round(ratio * 100)}%` }}
                       />
                     </div>
@@ -221,7 +221,7 @@ export function SubscriptionPanel() {
                     {entitlement.feature === "max_monthly_orders" ? (
                       <p
                         data-testid="entitlement-orders-rule"
-                        className="mt-1 text-xs text-[var(--codiq-text-muted)]"
+                        className="mt-1 text-xs text-codiq-text-muted"
                       >
                         لا تُحسب الطلبات الملغاة والمرفوضة ضمن طلبات الشهر.
                       </p>

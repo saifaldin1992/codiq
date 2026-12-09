@@ -31,7 +31,7 @@ export function PlatformMessagesPanel({
   const [tab, setTab] = useState<Tab>(start ?? tabs[0]?.id ?? "desk");
   return (
     <div
-      className="max-w-[900px] space-y-4 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="max-w-[900px] space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
       data-testid="platform-messages"
     >
       <div className="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@ export function PlatformMessagesPanel({
             aria-pressed={tab === entry.id}
             onClick={() => setTab(entry.id)}
             data-testid={`platform-messages-tab-${entry.id}`}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {entry.label}
           </button>

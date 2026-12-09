@@ -121,7 +121,7 @@ export function MarketProductPage() {
         action={
           <Link
             href="/"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             تصفّح منتجات أخرى
           </Link>
@@ -129,10 +129,10 @@ export function MarketProductPage() {
       />
     );
   if (failure)
-    return <p className="py-10 text-center text-sm text-[var(--codiq-danger)]">{failure}</p>;
+    return <p className="py-10 text-center text-sm text-codiq-danger">{failure}</p>;
   if (!product)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -193,13 +193,13 @@ export function MarketProductPage() {
     <div className="space-y-5" data-testid="market-product-page">
       {product.category ? (
         <nav className="flex items-center gap-1 text-xs" aria-label="المسار">
-          <Link href="/categories" className="font-semibold text-[var(--codiq-accent)]">
+          <Link href="/categories" className="font-semibold text-codiq-accent">
             الفئات
           </Link>
-          <ChevronLeft className="h-3 w-3 text-[var(--codiq-text-muted)]" />
+          <ChevronLeft className="h-3 w-3 text-codiq-text-muted" />
           <Link
             href={`/c/${product.category.slug}`}
-            className="font-semibold text-[var(--codiq-accent)]"
+            className="font-semibold text-codiq-accent"
           >
             {product.category.name}
           </Link>
@@ -217,7 +217,7 @@ export function MarketProductPage() {
                 key={src}
                 type="button"
                 onClick={() => setZoom(src)}
-                className="aspect-square w-full shrink-0 snap-center bg-[var(--codiq-surface-sunken)]"
+                className="aspect-square w-full shrink-0 snap-center bg-codiq-surface-sunken"
                 aria-label={`صورة ${index + 1}`}
               >
                 <img
@@ -229,13 +229,13 @@ export function MarketProductPage() {
               </button>
             ))
           ) : (
-            <div className="flex aspect-square w-full items-center justify-center bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-muted)]">
+            <div className="flex aspect-square w-full items-center justify-center bg-codiq-surface-sunken text-codiq-text-muted">
               <Package className="h-12 w-12" />
             </div>
           )}
         </div>
         {images.length > 1 ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-[var(--codiq-surface)]/90 px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-text)]">
+          <span className="absolute bottom-3 left-3 rounded-full bg-codiq-surface/90 px-2 py-0.5 text-[11px] font-bold text-codiq-text">
             {images.length.toLocaleString("ar-IQ")} صور
           </span>
         ) : null}
@@ -243,13 +243,13 @@ export function MarketProductPage() {
           type="button"
           onClick={() => void share()}
           aria-label="مشاركة"
-          className="absolute left-3 top-3 rounded-full bg-[var(--codiq-surface)] p-2 shadow"
+          className="absolute left-3 top-3 rounded-full bg-codiq-surface p-2 shadow"
           data-testid="market-product-share"
         >
           <Share2 className="h-4 w-4" />
         </button>
         {copied ? (
-          <span className="absolute left-14 top-4 rounded-full bg-[var(--codiq-surface)] px-2 py-1 text-[11px] font-bold text-[var(--codiq-success)]">
+          <span className="absolute left-14 top-4 rounded-full bg-codiq-surface px-2 py-1 text-[11px] font-bold text-codiq-success">
             نُسخ الرابط
           </span>
         ) : null}
@@ -278,7 +278,7 @@ export function MarketProductPage() {
         </div>
         <div className="flex items-start justify-between gap-2">
           <h1
-            className="text-lg font-black leading-7 text-[var(--codiq-text)]"
+            className="text-lg font-black leading-7 text-codiq-text"
             data-testid="market-product-name"
           >
             {product.name}
@@ -286,13 +286,13 @@ export function MarketProductPage() {
           <FavouriteHeart productId={product.id} className="shrink-0" />
         </div>
         <div className="flex flex-wrap items-baseline gap-2" data-testid="market-product-price">
-          <span className="text-2xl font-black text-[var(--codiq-text)]">{iqd(price)}</span>
+          <span className="text-2xl font-black text-codiq-text">{iqd(price)}</span>
           {compare ? (
             <>
-              <span className="text-sm text-[var(--codiq-text-muted)] line-through">
+              <span className="text-sm text-codiq-text-muted line-through">
                 {iqd(compare)}
               </span>
-              <span className="rounded-full bg-[var(--codiq-danger-soft)] px-2 py-0.5 text-xs font-black text-[var(--codiq-danger)]">
+              <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-xs font-black text-codiq-danger">
                 خصم {discount.toLocaleString("ar-IQ")}%
               </span>
             </>
@@ -300,16 +300,16 @@ export function MarketProductPage() {
         </div>
         {product.instalments ? (
           <p
-            className="text-xs font-semibold text-[var(--codiq-text-secondary)]"
+            className="text-xs font-semibold text-codiq-text-secondary"
             data-testid="market-product-instalments"
           >
             أو من{" "}
-            <span className="font-black text-[var(--codiq-accent)]">
+            <span className="font-black text-codiq-accent">
               {iqd(product.instalments.fromMonthlyIqd)}
             </span>{" "}
             شهرياً · أقساط حتى {product.instalments.maxMonths.toLocaleString("ar-IQ")} شهراً
             {product.instalments.cashPrice ? (
-              <span className="mr-2 rounded-full bg-[var(--codiq-success-soft)] px-2 py-0.5 text-[10px] font-black text-[var(--codiq-success)]">
+              <span className="mr-2 rounded-full bg-codiq-success-soft px-2 py-0.5 text-[10px] font-black text-codiq-success">
                 أقساط بسعر الكاش
               </span>
             ) : null}
@@ -317,17 +317,17 @@ export function MarketProductPage() {
         ) : null}
         {product.deal ? (
           <p
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--codiq-danger-soft)] px-3 py-1 text-xs font-black text-[var(--codiq-danger)]"
+            className="inline-flex items-center gap-1 rounded-full bg-codiq-danger-soft px-3 py-1 text-xs font-black text-codiq-danger"
             data-testid="market-product-deal"
           >
             <Zap className="h-4 w-4" /> عرض الساعة ينتهي خلال{" "}
             <Countdown until={product.deal.endsAt} />
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--codiq-text-secondary)]">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-codiq-text-secondary">
           {product.rating !== null ? (
             <span className="inline-flex items-center gap-1">
-              <Star className="h-4 w-4 fill-[var(--codiq-rating)] text-[var(--codiq-rating)]" />{" "}
+              <Star className="h-4 w-4 fill-codiq-rating text-codiq-rating" />{" "}
               {product.rating.toLocaleString("ar-IQ", { maximumFractionDigits: 1 })} (
               {product.ratingCount.toLocaleString("ar-IQ")} تقييم)
             </span>
@@ -335,7 +335,7 @@ export function MarketProductPage() {
             <span>لا تقييمات بعد</span>
           )}
           {product.productScore !== null ? (
-            <span className="font-bold text-[var(--codiq-accent)]">
+            <span className="font-bold text-codiq-accent">
               تقييم المنتج {product.productScore.toLocaleString("ar-IQ")} من ١٠٠
             </span>
           ) : null}
@@ -345,7 +345,7 @@ export function MarketProductPage() {
         </div>
         {product.preorder ? (
           <div
-            className="rounded-2xl bg-[var(--codiq-accent-soft)] px-3 py-2 text-xs leading-6 text-[var(--codiq-accent)]"
+            className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs leading-6 text-codiq-accent"
             data-testid="market-product-preorder"
           >
             احجزه الآن قبل وصول الشحنة.
@@ -357,7 +357,7 @@ export function MarketProductPage() {
 
       {product.variants.length > 1 ? (
         <section className="space-y-2" data-testid="market-product-variants">
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">الخيارات</h2>
+          <h2 className="text-sm font-black text-codiq-text">الخيارات</h2>
           <div className="flex flex-wrap gap-2">
             {product.variants.map((row) => (
               <button
@@ -366,7 +366,7 @@ export function MarketProductPage() {
                 onClick={() => setVariantId(row.id)}
                 aria-pressed={row.id === variant?.id}
                 disabled={!row.isAvailable && !product.isPreorder}
-                className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]" : "border-[var(--codiq-border)] text-[var(--codiq-text)]"}`}
+                className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
               >
                 {row.name}
                 {!row.isAvailable ? " · نفد" : ""}
@@ -378,12 +378,12 @@ export function MarketProductPage() {
 
       {product.addons.length ? (
         <section className="space-y-2" data-testid="market-product-addons">
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">إضافات اختياريّة</h2>
+          <h2 className="text-sm font-black text-codiq-text">إضافات اختياريّة</h2>
           <ul className="space-y-1.5">
             {product.addons.map((addon) => (
               <li key={addon.id}>
-                <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2 text-xs shadow-sm">
-                  <span className="flex items-center gap-2 text-[var(--codiq-text)]">
+                <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2 text-xs shadow-sm">
+                  <span className="flex items-center gap-2 text-codiq-text">
                     <input
                       type="checkbox"
                       checked={addonIds.includes(addon.id)}
@@ -398,7 +398,7 @@ export function MarketProductPage() {
                     />{" "}
                     {addon.name}
                   </span>
-                  <span className="font-bold text-[var(--codiq-text)]">
+                  <span className="font-bold text-codiq-text">
                     + {iqd(addon.priceIqd)}
                   </span>
                 </label>
@@ -425,16 +425,16 @@ export function MarketProductPage() {
 
       <Link
         href={`/s/${encodeURIComponent(product.store.slug)}`}
-        className="flex items-center justify-between rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+        className="flex items-center justify-between rounded-[22px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-product-store"
       >
-        <span className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
-          <Store className="h-5 w-5 text-[var(--codiq-accent)]" /> {product.store.name}
+        <span className="flex items-center gap-2 text-sm font-bold text-codiq-text">
+          <Store className="h-5 w-5 text-codiq-accent" /> {product.store.name}
           {product.store.verified ? (
-            <BadgeCheck className="h-4 w-4 text-[var(--codiq-accent)]" />
+            <BadgeCheck className="h-4 w-4 text-codiq-accent" />
           ) : null}
         </span>
-        <span className="flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]">
+        <span className="flex items-center gap-1 text-xs font-bold text-codiq-accent">
           زيارة المتجر <ChevronLeft className="h-4 w-4" />
         </span>
       </Link>
@@ -442,10 +442,10 @@ export function MarketProductPage() {
       <ReelsShelf productId={product.id} title="شاهده بالفيديو" testId="market-product-reels" />
 
       {product.description ? (
-        <section className="space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">الوصف</h2>
+        <section className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm">
+          <h2 className="text-sm font-black text-codiq-text">الوصف</h2>
           <p
-            className={`whitespace-pre-line text-sm leading-7 text-[var(--codiq-text-secondary)] ${long && !expanded ? "line-clamp-5" : ""}`}
+            className={`whitespace-pre-line text-sm leading-7 text-codiq-text-secondary ${long && !expanded ? "line-clamp-5" : ""}`}
           >
             {product.description}
           </p>
@@ -453,7 +453,7 @@ export function MarketProductPage() {
             <button
               type="button"
               onClick={() => setExpanded((value) => !value)}
-              className="text-xs font-bold text-[var(--codiq-accent)]"
+              className="text-xs font-bold text-codiq-accent"
             >
               {expanded ? "عرض أقل" : "عرض المزيد"}
             </button>
@@ -463,15 +463,15 @@ export function MarketProductPage() {
 
       {product.specs.length ? (
         <section
-          className="space-y-2 rounded-[22px] bg-[var(--codiq-surface)] p-4 shadow-sm"
+          className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
           data-testid="market-product-specs"
         >
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">المواصفات</h2>
-          <dl className="divide-y divide-[var(--codiq-border)] text-xs">
+          <h2 className="text-sm font-black text-codiq-text">المواصفات</h2>
+          <dl className="divide-y divide-codiq-border text-xs">
             {product.specs.map((spec) => (
               <div key={`${spec.name}:${spec.value}`} className="flex justify-between gap-4 py-2">
-                <dt className="text-[var(--codiq-text-muted)]">{spec.name}</dt>
-                <dd className="text-left font-semibold text-[var(--codiq-text)]">{spec.value}</dd>
+                <dt className="text-codiq-text-muted">{spec.name}</dt>
+                <dd className="text-left font-semibold text-codiq-text">{spec.value}</dd>
               </div>
             ))}
           </dl>
@@ -495,13 +495,13 @@ export function MarketProductPage() {
         <ModalOverlay
           label="تكبير الصورة"
           onClose={() => setZoom(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--codiq-text)]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-codiq-text"
         >
           <img src={zoom} alt="" className="max-h-full max-w-full object-contain" />
           <button
             type="button"
             aria-label="إغلاق"
-            className="absolute left-4 top-4 rounded-full bg-[var(--codiq-surface)] p-2"
+            className="absolute left-4 top-4 rounded-full bg-codiq-surface p-2"
           >
             <X className="h-5 w-5" />
           </button>
@@ -519,10 +519,10 @@ function Chip({
   children: React.ReactNode;
 }) {
   const classes = {
-    accent: "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]",
-    warning: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]",
-    success: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
-    neutral: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]",
+    accent: "bg-codiq-accent-soft text-codiq-accent",
+    warning: "bg-codiq-warning-soft text-codiq-warning",
+    success: "bg-codiq-success-soft text-codiq-success",
+    neutral: "bg-codiq-neutral-soft text-codiq-text-secondary",
   }[tone];
   return (
     <span

@@ -29,7 +29,7 @@ const STATUS: Record<DeskThread["status"], string> = {
 };
 const FILTERS = [["", "الكلّ"], ...Object.entries(STATUS)] as const;
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
 
 function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
   const url = `/api/platform/messages/threads/${encodeURIComponent(id)}`;
@@ -55,7 +55,7 @@ function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.thread.store.name} · {STATUS[page.thread.status]}
         </p>
       ) : null}
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
       {page ? <PlainThread messages={page.messages} onSend={send} testId="desk-thread" /> : null}
     </div>
   );
@@ -96,7 +96,7 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
       <Button size="sm" disabled={!storeSlug.trim() || !body.trim()} onClick={start}>
         إرسال
       </Button>
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
     </details>
   );
 }
@@ -130,7 +130,7 @@ export function PlatformDesk() {
           </Button>
         ))}
       </div>
-      {list.failure ? <p className="text-sm text-[var(--codiq-danger)]">{list.failure}</p> : null}
+      {list.failure ? <p className="text-sm text-codiq-danger">{list.failure}</p> : null}
       {list.rows?.length === 0 ? <p className="text-sm">لا محادثات هنا.</p> : null}
       <ul className="space-y-2">
         {list.rows?.map((thread) => (
@@ -138,11 +138,11 @@ export function PlatformDesk() {
             <button
               type="button"
               onClick={() => setOpenId(thread.id)}
-              className="w-full rounded-xl border border-[var(--codiq-border)] p-3 text-start"
+              className="w-full rounded-xl border border-codiq-border p-3 text-start"
               data-testid="desk-row"
             >
               <span className="font-bold">{thread.store.name}</span>
-              <span className="text-xs text-[var(--codiq-text-muted)]">
+              <span className="text-xs text-codiq-text-muted">
                 {" "}
                 · {thread.merchantName} · {STATUS[thread.status]}
                 {thread.unread ? " · جديد" : ""}

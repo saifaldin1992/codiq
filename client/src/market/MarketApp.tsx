@@ -22,7 +22,7 @@ const MapPages = () => import("./pages/MarketMapPages");
 const LazyMap = lazy(() => MapPages().then((module) => ({ default: module.MarketMapPage })));
 const LazyRoute = lazy(() => MapPages().then((module) => ({ default: module.MarketRoutePage })));
 const loadingMap = (
-  <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">جارٍ تحميل الخريطة…</p>
+  <p className="py-10 text-center text-sm text-codiq-text-muted">جارٍ تحميل الخريطة…</p>
 );
 const MarketMapPage = () => (
   <Suspense fallback={loadingMap}>

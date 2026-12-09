@@ -125,33 +125,33 @@ export function MerchantStoreSwitcher({
 
   return (
     <div
-      className="mt-4 rounded-[18px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-1.5"
+      className="mt-4 rounded-[18px] border border-codiq-border bg-codiq-surface-sunken p-1.5"
       aria-label="مبدّل المتاجر"
     >
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2.5 rounded-[13px] bg-[var(--codiq-surface)] px-3 py-2.5 text-right shadow-sm"
+        className="flex w-full items-center gap-2.5 rounded-[13px] bg-codiq-surface px-3 py-2.5 text-right shadow-sm"
         aria-label="فتح مبدّل المتاجر"
         aria-expanded={open}
         aria-controls="merchant-store-switcher-panel"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+        <span className="grid h-8 w-8 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
           <StoreIcon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-bold text-[var(--codiq-text)]">
+          <span className="block truncate text-xs font-bold text-codiq-text">
             {loading ? "جارٍ تحميل المتاجر…" : (activeStore?.name ?? "متجر الجلسة الحالي")}
           </span>
-          <span className="block pt-0.5 text-[10px] text-[var(--codiq-text-muted)]">
+          <span className="block pt-0.5 text-[10px] text-codiq-text-muted">
             {activeStore?.slug ?? activeStoreSlug ?? "سياق التاجر"}
           </span>
         </span>
         {loading ? (
-          <LoaderCircle className="h-4 w-4 animate-spin text-[var(--codiq-accent)]" />
+          <LoaderCircle className="h-4 w-4 animate-spin text-codiq-accent" />
         ) : (
           <ChevronDown
-            className={`h-4 w-4 text-[var(--codiq-text-muted)] transition-transform ${open ? "rotate-180" : ""}`}
+            className={`h-4 w-4 text-codiq-text-muted transition-transform ${open ? "rotate-180" : ""}`}
           />
         )}
       </button>
@@ -159,13 +159,13 @@ export function MerchantStoreSwitcher({
       {open ? (
         <div
           id="merchant-store-switcher-panel"
-          className="mt-1.5 rounded-[13px] bg-[var(--codiq-surface)] p-2 shadow-sm"
+          className="mt-1.5 rounded-[13px] bg-codiq-surface p-2 shadow-sm"
           role="region"
           aria-label="خيارات المتاجر"
         >
           {loadingError ? (
             <div
-              className="rounded-xl border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-3 text-xs leading-5 text-[var(--codiq-danger-hover)]"
+              className="rounded-xl border border-codiq-danger-border bg-codiq-danger-soft p-3 text-xs leading-5 text-codiq-danger-hover"
               role="alert"
             >
               {loadingError}
@@ -191,7 +191,7 @@ export function MerchantStoreSwitcher({
                     data-store-switch-option={store.slug}
                     disabled={isCurrent || Boolean(busySlug)}
                     onClick={() => void switchStore(store)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-right text-xs transition-colors ${isCurrent ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]" : "text-[var(--codiq-text-secondary)] hover:bg-[var(--codiq-canvas)] disabled:opacity-60"}`}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-right text-xs transition-colors ${isCurrent ? "bg-codiq-accent-soft text-codiq-accent-hover" : "text-codiq-text-secondary hover:bg-codiq-canvas disabled:opacity-60"}`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{store.name}</span>
@@ -214,7 +214,7 @@ export function MerchantStoreSwitcher({
               setFormOpen((value) => !value);
               setFormError(null);
             }}
-            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-[#B9CAE5] px-3 py-2.5 text-right text-xs font-bold text-[var(--codiq-accent)] hover:bg-[var(--codiq-canvas)]"
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-[#B9CAE5] px-3 py-2.5 text-right text-xs font-bold text-codiq-accent hover:bg-codiq-canvas"
           >
             <Plus className="h-4 w-4" />
             إنشاء متجر جديد
@@ -222,20 +222,20 @@ export function MerchantStoreSwitcher({
           {formOpen ? (
             <form
               onSubmit={(event) => void createStore(event)}
-              className="mt-2 space-y-2 rounded-xl bg-[var(--codiq-surface-sunken)] p-3"
+              className="mt-2 space-y-2 rounded-xl bg-codiq-surface-sunken p-3"
               noValidate
             >
-              <label className="block text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+              <label className="block text-[11px] font-bold text-codiq-text-secondary">
                 اسم المتجر
                 <input
                   name="storeName"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2.5 py-2 text-xs outline-none focus:border-[var(--codiq-accent)]"
+                  className="mt-1 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2.5 py-2 text-xs outline-none focus:border-codiq-accent"
                   autoComplete="off"
                 />
               </label>
-              <label className="block text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+              <label className="block text-[11px] font-bold text-codiq-text-secondary">
                 رابط المتجر
                 <input
                   name="storeSlug"
@@ -243,17 +243,17 @@ export function MerchantStoreSwitcher({
                   value={slug}
                   onChange={(event) => setSlug(event.target.value)}
                   placeholder="my-store"
-                  className="mt-1 w-full rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2.5 py-2 text-left text-xs outline-none focus:border-[var(--codiq-accent)]"
+                  className="mt-1 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2.5 py-2 text-left text-xs outline-none focus:border-codiq-accent"
                   autoComplete="off"
                 />
               </label>
-              <p className="text-[10px] leading-5 text-[var(--codiq-text-muted)]">
+              <p className="text-[10px] leading-5 text-codiq-text-muted">
                 أحرف إنجليزية صغيرة وأرقام وشرطات، من 3 إلى 50 حرفاً.
               </p>
               {formError ? (
                 <p
                   role="alert"
-                  className="rounded-lg bg-[var(--codiq-danger-soft)] px-2.5 py-2 text-[11px] leading-5 text-[var(--codiq-danger-hover)]"
+                  className="rounded-lg bg-codiq-danger-soft px-2.5 py-2 text-[11px] leading-5 text-codiq-danger-hover"
                 >
                   {formError}
                 </p>
@@ -261,7 +261,7 @@ export function MerchantStoreSwitcher({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-lg bg-[var(--codiq-accent)] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+                className="w-full rounded-lg bg-codiq-accent px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
               >
                 {submitting ? "جارٍ إنشاء المتجر…" : "إنشاء المتجر"}
               </button>
@@ -270,7 +270,7 @@ export function MerchantStoreSwitcher({
           {status ? (
             <p
               role="status"
-              className="mt-2 rounded-lg bg-[var(--codiq-success-soft)] px-2.5 py-2 text-[11px] text-[var(--codiq-success)]"
+              className="mt-2 rounded-lg bg-codiq-success-soft px-2.5 py-2 text-[11px] text-codiq-success"
             >
               {status}
             </p>
@@ -278,7 +278,7 @@ export function MerchantStoreSwitcher({
           {!formOpen && formError ? (
             <p
               role="alert"
-              className="mt-2 rounded-lg bg-[var(--codiq-danger-soft)] px-2.5 py-2 text-[11px] text-[var(--codiq-danger-hover)]"
+              className="mt-2 rounded-lg bg-codiq-danger-soft px-2.5 py-2 text-[11px] text-codiq-danger-hover"
             >
               {formError}
             </p>

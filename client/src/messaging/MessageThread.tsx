@@ -38,16 +38,16 @@ function Bubble({
       className={`flex flex-col gap-1 ${message.mine ? "items-start" : "items-end"}`}
       data-testid={`message-${message.authorKind}`}
     >
-      <span className="text-[10px] font-bold text-[var(--codiq-text-muted)]">
+      <span className="text-[10px] font-bold text-codiq-text-muted">
         {AUTHOR_LABELS[message.authorKind]}
       </span>
       {message.deleted ? (
-        <p className="rounded-2xl bg-[var(--codiq-surface-sunken)] px-3 py-2 text-xs italic text-[var(--codiq-text-muted)]">
+        <p className="rounded-2xl bg-codiq-surface-sunken px-3 py-2 text-xs italic text-codiq-text-muted">
           حُذفت هذه الرسالة
         </p>
       ) : (
         <p
-          className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${message.mine ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface)] text-[var(--codiq-text)]"}`}
+          className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${message.mine ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text"}`}
         >
           {message.body}
         </p>
@@ -59,7 +59,7 @@ function Bubble({
         <button
           type="button"
           onClick={onDelete}
-          className="flex items-center gap-1 text-[10px] text-[var(--codiq-text-muted)]"
+          className="flex items-center gap-1 text-[10px] text-codiq-text-muted"
           data-testid="message-delete"
         >
           <Trash2 className="h-3 w-3" /> حذف
@@ -107,7 +107,7 @@ function Composer({
             if (picked) setText(picked.body);
           }}
           aria-label="ردّ جاهز"
-          className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs"
+          className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs"
           data-testid="message-saved-reply"
         >
           <option value="">ردّ جاهز…</option>
@@ -126,14 +126,14 @@ function Composer({
         rows={2}
         placeholder={disabled ? "المحادثة محظورة" : "اكتب رسالتك…"}
         aria-label="رسالتك"
-        className="min-w-0 flex-1 resize-none rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)]"
+        className="min-w-0 flex-1 resize-none rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm text-codiq-text"
         data-testid="message-input"
       />
       <button
         type="submit"
         disabled={disabled || busy || !text.trim()}
         aria-label="أرسل"
-        className="rounded-full bg-[var(--codiq-accent)] p-3 text-[var(--codiq-surface)] disabled:opacity-50"
+        className="rounded-full bg-codiq-accent p-3 text-codiq-surface disabled:opacity-50"
         data-testid="message-send"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -251,7 +251,7 @@ export function MessageThread({
         <button
           type="button"
           onClick={() => void state.loadOlder()}
-          className="w-full text-xs font-bold text-[var(--codiq-accent)]"
+          className="w-full text-xs font-bold text-codiq-accent"
         >
           رسائل أقدم
         </button>
@@ -285,7 +285,7 @@ export function MessageThread({
 export function Failure({ text }: { text: string | null }) {
   return text ? (
     <p
-      className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]"
+      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
       data-testid="message-error"
     >
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}

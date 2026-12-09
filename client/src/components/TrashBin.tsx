@@ -259,7 +259,7 @@ export function TrashBin({
   if (!storeSlug || !base) {
     return (
       <div
-        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
+        className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -270,15 +270,15 @@ export function TrashBin({
 
   return (
     <div className="max-w-[1030px] space-y-5" dir="rtl">
-      <div className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-neutral-soft text-codiq-text-secondary">
               <Archive className="h-5 w-5" strokeWidth={1.8} />
             </span>
             <div>
-              <h2 className="font-bold text-[var(--codiq-text)]">سلة المحذوفات</h2>
-              <p className="mt-1 max-w-xl text-xs leading-6 text-[var(--codiq-text-muted)]">
+              <h2 className="font-bold text-codiq-text">سلة المحذوفات</h2>
+              <p className="mt-1 max-w-xl text-xs leading-6 text-codiq-text-muted">
                 كل ما أزلته من متجرك يبقى هنا قابلاً للاستعادة حتى موعد تنقيته. والصفوف المرتبطة
                 بطلبات أو سجلات مالية تبقى محفوظة ولا تُنقّى أبداً.
               </p>
@@ -314,12 +314,12 @@ export function TrashBin({
                   setTab(entry.id);
                   setNotice(null);
                 }}
-                className={`shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-semibold transition-colors ${selected ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-hover)]" : "bg-[var(--codiq-canvas)] text-[var(--codiq-text-muted)] hover:bg-[var(--codiq-neutral-soft)]"}`}
+                className={`shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-semibold transition-colors ${selected ? "bg-codiq-accent-soft text-codiq-accent-hover" : "bg-codiq-canvas text-codiq-text-muted hover:bg-codiq-neutral-soft"}`}
               >
                 {entry.id === "activity" ? <History className="ml-1.5 inline h-3.5 w-3.5" /> : null}
                 {entry.label}
                 {entry.id === "activity" || !counts ? null : (
-                  <span className="mr-1.5 text-[11px] font-bold text-[var(--codiq-text-muted)]">
+                  <span className="mr-1.5 text-[11px] font-bold text-codiq-text-muted">
                     {ar(counts.get(entry.id as TrashEntityType) ?? 0)}
                   </span>
                 )}
@@ -332,7 +332,7 @@ export function TrashBin({
       {notice ? (
         <p
           data-testid="trash-notice"
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
         >
           {notice}
         </p>
@@ -350,22 +350,22 @@ export function TrashBin({
         ) : (
           <div className="space-y-3">
             {loading ? (
-              <div className="flex items-center gap-3 rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-secondary)]">
-                <LoaderCircle className="h-5 w-5 animate-spin text-[var(--codiq-accent)]" />
+              <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
+                <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
                 جارٍ تحميل سلة المحذوفات…
               </div>
             ) : null}
             {failure ? (
               <div
                 data-testid="trash-error"
-                className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
+                className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
               >
                 <CircleAlert className="mb-3 h-5 w-5" />
                 {failure}
               </div>
             ) : null}
             {!loading && !failure && !visible.length ? (
-              <div className="rounded-[24px] bg-[var(--codiq-surface)] p-7 text-sm text-[var(--codiq-text-muted)]">
+              <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
                 {cursor
                   ? "لا شيء في هذا القسم ضمن ما حُمّل حتى الآن — حمّل المزيد للمتابعة."
                   : "لا شيء في هذا القسم من سلة المحذوفات."}
@@ -527,15 +527,15 @@ function TrashRowCard({
   return (
     <article
       data-testid={`trash-row-${row.entityType}-${row.id}`}
-      className="rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-4 shadow-sm"
+      className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-bold text-[var(--codiq-text)]">{row.label}</h3>
+            <h3 className="font-bold text-codiq-text">{row.label}</h3>
             {row.secondary ? (
               <span
-                className="rounded-full bg-[var(--codiq-neutral-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-text-muted)]"
+                className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-muted"
                 dir="ltr"
               >
                 {row.secondary}
@@ -544,7 +544,7 @@ function TrashRowCard({
             {kept ? (
               <span
                 data-testid="trash-kept-badge"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-warning)]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning"
               >
                 <ShieldCheck className="h-3 w-3" />
                 محفوظ لسجلاتك
@@ -553,19 +553,19 @@ function TrashRowCard({
           </div>
           {/* The mandatory discriminator — two trashed rows may share a SKU. */}
           <p
-            className="mt-1.5 text-xs text-[var(--codiq-text-muted)]"
+            className="mt-1.5 text-xs text-codiq-text-muted"
             data-testid="trash-row-deleted-at"
           >
             أُزيل في <ExactMoment iso={row.deletedAt} />
             {row.deletedBy ? <> · حذفه {row.deletedBy}</> : null}
           </p>
           {kept ? (
-            <p className="mt-1 text-xs leading-6 text-[var(--codiq-warning)]">
+            <p className="mt-1 text-xs leading-6 text-codiq-warning">
               {row.keptReason ?? "مرتبط بسجلات أخرى."} لا يُحذف نهائياً، ويبقى متاحاً للاستعادة.
             </p>
           ) : (
             <p
-              className="mt-1 text-xs text-[var(--codiq-text-muted)]"
+              className="mt-1 text-xs text-codiq-text-muted"
               data-testid="trash-row-purge-in"
             >
               {purgeCountdown(row.purgeAt)}
@@ -577,7 +577,7 @@ function TrashRowCard({
             type="button"
             size="sm"
             variant="outline"
-            className="shrink-0 rounded-xl border-[var(--codiq-border-strong)] text-[var(--codiq-accent)] hover:bg-[var(--codiq-canvas)]"
+            className="shrink-0 rounded-xl border-codiq-border-strong text-codiq-accent hover:bg-codiq-canvas"
             disabled={busy}
             data-testid="trash-restore"
             onClick={() => void restore({})}
@@ -596,7 +596,7 @@ function TrashRowCard({
         <div
           data-testid="trash-conflict"
           role="alert"
-          className="mt-4 rounded-2xl border border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] p-4 text-sm leading-7 text-[var(--codiq-warning)]"
+          className="mt-4 rounded-2xl border border-codiq-warning-border bg-codiq-surface p-4 text-sm leading-7 text-codiq-warning"
         >
           <p className="flex items-start gap-2 font-semibold">
             <AlertTriangle className="mt-1 h-4 w-4 shrink-0" />
@@ -616,7 +616,7 @@ function TrashRowCard({
                     : "sku";
                 return (
                   <label key={key} className="block text-right">
-                    <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-warning)]">
+                    <span className="mb-1.5 block text-xs font-bold text-codiq-warning">
                       {conflict.scope === "variant" ? "رمز المتغيّر" : "رمز المنتج"} «{conflict.sku}
                       » يحمله الآن: {conflict.liveName}
                     </span>
@@ -627,7 +627,7 @@ function TrashRowCard({
                       onChange={(event) =>
                         setOverrides({ ...overrides, [key]: event.target.value })
                       }
-                      className="w-full rounded-xl border border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[#C99A3E]"
+                      className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-[#C99A3E]"
                     />
                   </label>
                 );
@@ -637,7 +637,7 @@ function TrashRowCard({
 
           {conflictCode === "COUPON_CODE_TAKEN" ? (
             <label className="mt-3 block text-right">
-              <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-warning)]">
+              <span className="mb-1.5 block text-xs font-bold text-codiq-warning">
                 رمز بديل للكوبون المستعاد
               </span>
               <input
@@ -645,21 +645,21 @@ function TrashRowCard({
                 value={overrides.code ?? ""}
                 dir="ltr"
                 onChange={(event) => setOverrides({ ...overrides, code: event.target.value })}
-                className="w-full rounded-xl border border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)] outline-none focus:border-[#C99A3E]"
+                className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-[#C99A3E]"
               />
             </label>
           ) : null}
 
           {conflictCode === "CATEGORY_NAME_TAKEN" && row.entityType === "product" ? (
             <label className="mt-3 block text-right">
-              <span className="mb-1.5 block text-xs font-bold text-[var(--codiq-warning)]">
+              <span className="mb-1.5 block text-xs font-bold text-codiq-warning">
                 تصنيف بديل للمنتج المستعاد
               </span>
               <select
                 data-testid="trash-conflict-category"
                 value={categoryChoice}
                 onChange={(event) => setCategoryChoice(event.target.value)}
-                className="w-full rounded-xl border border-[var(--codiq-warning-border)] bg-[var(--codiq-surface)] px-3.5 py-2.5 text-sm text-[var(--codiq-text)]"
+                className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text"
               >
                 <option value="">أعِده بلا تصنيف</option>
                 {(liveCategories ?? []).map((category) => (
@@ -694,7 +694,7 @@ function TrashRowCard({
               size="sm"
               disabled={busy}
               data-testid="trash-conflict-submit"
-              className="mt-3 rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+              className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
               onClick={submitOverrides}
             >
               {busy ? (

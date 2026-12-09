@@ -11,7 +11,7 @@ export function Countdown({ until, testId }: { until: string; testId?: string })
   const left = Math.max(0, new Date(until).getTime() - now);
   if (left === 0)
     return (
-      <span className="text-xs font-bold text-[var(--codiq-danger)]" data-testid={testId}>
+      <span className="text-xs font-bold text-codiq-danger" data-testid={testId}>
         انتهى العرض
       </span>
     );
@@ -25,7 +25,7 @@ export function Countdown({ until, testId }: { until: string; testId?: string })
       : `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   return (
     <span
-      className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-danger)]"
+      className="inline-flex items-center gap-1 text-xs font-bold text-codiq-danger"
       data-testid={testId}
     >
       <Timer className="h-4 w-4" /> ينتهي بعد <span dir="ltr">{parts}</span>

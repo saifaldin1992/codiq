@@ -63,7 +63,7 @@ const inStore =
     context.storeSlug ? (
       screen(context)
     ) : (
-      <p className="flex max-w-[760px] items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] p-4 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="flex max-w-[760px] items-center gap-2 rounded-2xl bg-codiq-danger-soft p-4 text-sm font-semibold text-codiq-danger">
         <CircleAlert className="h-4 w-4 shrink-0" />
         اختر متجراً من «متاجري» لفتح هذه الشاشة؛ فهي تقرأ بيانات متجر واحد.
       </p>
@@ -185,11 +185,11 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/account/security": () => <AccountSecurityPanel view="password" />,
   "/merchant/dashboard/account/sessions-devices": () => <AccountSecurityPanel view="sessions" />,
   "/merchant/dashboard/customers/add": ({ storeSlug }) => (
-    <div className="max-w-[760px] rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+    <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         إضافة يدوية مقيدة بالمتجر
       </p>
-      <h2 className="mb-5 text-xl font-bold text-[var(--codiq-text)]">
+      <h2 className="mb-5 text-xl font-bold text-codiq-text">
         إضافة عميل إلى المتجر الحالي
       </h2>
       <ManualCustomerForm storeSlug={storeSlug} />

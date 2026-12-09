@@ -75,7 +75,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug || !base)
     return (
       <div
-        className="rounded-[24px] border border-[var(--codiq-danger-border)] bg-[var(--codiq-danger-soft)] p-6 text-sm leading-7 text-[var(--codiq-danger-hover)]"
+        className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
         dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
@@ -87,7 +87,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
       {failure ? (
         <p
           data-testid="csv-error"
-          className="rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
         >
           {failure}
         </p>
@@ -95,20 +95,20 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
       {result ? (
         <p
           data-testid="csv-import-success"
-          className="rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
         >
           تم الاستيراد بالكامل: {result.createdProducts} منتج جديد و{result.createdVariants} متغير
           إضافي داخل المتجر الحالي.
         </p>
       ) : null}
-      <section className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
             <FileUp className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-[var(--codiq-text)]">استيراد منتجات من CSV</h2>
-            <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <h2 className="font-bold text-codiq-text">استيراد منتجات من CSV</h2>
+            <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
               صف لكل متغير مع تجميع بعمود product_sku؛ أول صف لكل منتج ينشئه (إنشاء فقط — SKU
               الموجود يُرفض). حتى 2000 صف وملف 2 MB بترميز UTF-8. category_path بصيغة «أب &gt; فرع
               &gt; ورقة» حتى ثلاثة مستويات. المعاينة إلزامية والتنفيذ كل-أو-لا-شيء.
@@ -126,14 +126,14 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
               setResult(null);
               setFailure(null);
             }}
-            className="block text-xs text-[var(--codiq-text-muted)]"
+            className="block text-xs text-codiq-text-muted"
           />
           <Button
             type="button"
             disabled={!file || busy}
             data-testid="csv-dryrun"
             onClick={() => void post(true)}
-            className="rounded-xl bg-[var(--codiq-accent)]"
+            className="rounded-xl bg-codiq-accent"
           >
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -147,7 +147,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             disabled={!file || busy || !preview || preview.errors.length > 0}
             data-testid="csv-commit"
             onClick={() => void post(false)}
-            className="rounded-xl bg-[var(--codiq-success)] hover:bg-[var(--codiq-success-hover)]"
+            className="rounded-xl bg-codiq-success hover:bg-codiq-success-hover"
           >
             تأكيد الاستيراد
           </Button>
@@ -156,7 +156,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           <div className="mt-5 space-y-3">
             <p
               data-testid="csv-dryrun-summary"
-              className="rounded-2xl bg-[var(--codiq-canvas)] px-4 py-3 text-sm font-semibold text-[#35577F]"
+              className="rounded-2xl bg-codiq-canvas px-4 py-3 text-sm font-semibold text-[#35577F]"
             >
               المعاينة: {preview.totalRows} صف بيانات — {preview.newProducts} منتج جديد و
               {preview.newVariants} متغير إضافي ·{" "}
@@ -166,13 +166,13 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
               .
             </p>
             {preview.errors.length ? (
-              <div className="overflow-x-auto rounded-2xl border border-[var(--codiq-danger-border)]">
+              <div className="overflow-x-auto rounded-2xl border border-codiq-danger-border">
                 <table
                   className="w-full min-w-[520px] text-right text-sm"
                   data-testid="csv-errors-table"
                 >
                   <thead>
-                    <tr className="bg-[var(--codiq-danger-soft)] text-[11px] font-bold text-[var(--codiq-danger-hover)]">
+                    <tr className="bg-codiq-danger-soft text-[11px] font-bold text-codiq-danger-hover">
                       <th className="px-3 py-2">الصف</th>
                       <th className="px-3 py-2">العمود</th>
                       <th className="px-3 py-2">الخطأ</th>
@@ -202,14 +202,14 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           </div>
         ) : null}
       </section>
-      <section className="rounded-[26px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
             <FileDown className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-[var(--codiq-text)]">تصدير المنتجات</h2>
-            <p className="mt-1 text-xs leading-6 text-[var(--codiq-text-muted)]">
+            <h2 className="font-bold text-codiq-text">تصدير المنتجات</h2>
+            <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
               ملف CSV ببث تدريجي بنفس أعمدة الاستيراد (يعاد استيراده كما هو) مع BOM لسلامة العربية
               في Excel.
             </p>
@@ -219,7 +219,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           data-testid="csv-export-products"
           href={`${base}/export/products.csv`}
           download
-          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-4 py-2.5 text-sm font-bold text-[var(--codiq-accent)] transition hover:bg-[var(--codiq-canvas)]"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong bg-codiq-surface px-4 py-2.5 text-sm font-bold text-codiq-accent transition hover:bg-codiq-canvas"
         >
           <FileDown className="h-4 w-4" />
           تنزيل products.csv

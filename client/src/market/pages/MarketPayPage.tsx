@@ -70,39 +70,39 @@ export function MarketPayPage() {
   }
   if (!payment)
     return failure ? (
-      <p className="rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger">
         {failure}
       </p>
     ) : (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
   const open = payment.status === "pending" || payment.status === "failed";
   return (
     <div className="space-y-4" data-testid="market-pay">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">الدفع الإلكترونيّ</h1>
-      <section className="space-y-2 rounded-[24px] bg-[var(--codiq-surface)] p-4 shadow-sm">
-        <p className="flex items-center gap-2 text-sm font-bold text-[var(--codiq-text)]">
-          <CreditCard className="h-5 w-5 text-[var(--codiq-accent)]" />{" "}
+      <h1 className="text-xl font-black text-codiq-text">الدفع الإلكترونيّ</h1>
+      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+        <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
+          <CreditCard className="h-5 w-5 text-codiq-accent" />{" "}
           {payment.order ? `طلب ${payment.order.orderNumber} من ${payment.order.storeName}` : "طلب"}
         </p>
-        <p className="text-2xl font-black text-[var(--codiq-text)]" data-testid="market-pay-amount">
+        <p className="text-2xl font-black text-codiq-text" data-testid="market-pay-amount">
           {iqd(payment.amountIqd)}
         </p>
         <p className="text-xs font-bold" data-testid="market-pay-status">
           {payment.status === "paid" ? (
-            <span className="text-[var(--codiq-success)]">
+            <span className="text-codiq-success">
               <CircleCheck className="ml-1 inline h-4 w-4" />
               {payment.statusLabel}
             </span>
           ) : payment.status === "expired" ? (
-            <span className="text-[var(--codiq-danger)]">
+            <span className="text-codiq-danger">
               <TimerOff className="ml-1 inline h-4 w-4" />
               {payment.statusLabel} — أُلغي الطلب ولم يُحتسب أيّ مبلغ.
             </span>
           ) : payment.status === "failed" ? (
-            <span className="text-[var(--codiq-danger)]">
+            <span className="text-codiq-danger">
               <CircleAlert className="ml-1 inline h-4 w-4" />
               {payment.statusLabel} — يمكنك المحاولة مرّة أخرى قبل{" "}
               {new Date(payment.expiresAt).toLocaleTimeString("ar-IQ", {
@@ -113,16 +113,16 @@ export function MarketPayPage() {
               .
             </span>
           ) : (
-            <span className="text-[var(--codiq-text-secondary)]">{payment.statusLabel}</span>
+            <span className="text-codiq-text-secondary">{payment.statusLabel}</span>
           )}
         </p>
       </section>
       {open && payment.testProvider ? (
         <section
-          className="space-y-3 rounded-[24px] border-2 border-dashed border-[var(--codiq-warning)] bg-[var(--codiq-warning-soft)] p-4"
+          className="space-y-3 rounded-[24px] border-2 border-dashed border-codiq-warning bg-codiq-warning-soft p-4"
           data-testid="market-pay-test-gateway"
         >
-          <p className="text-xs font-bold text-[var(--codiq-warning)]">
+          <p className="text-xs font-bold text-codiq-warning">
             بوابة دفع تجريبيّة — لا تُسحب أيّ أموال. في الإنتاج تظهر هنا صفحة البنك.
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -130,7 +130,7 @@ export function MarketPayPage() {
               type="button"
               disabled={busy}
               onClick={() => void answer("approve")}
-              className="rounded-full bg-[var(--codiq-accent)] py-2.5 text-sm font-black text-[var(--codiq-surface)]"
+              className="rounded-full bg-codiq-accent py-2.5 text-sm font-black text-codiq-surface"
               data-testid="market-pay-approve"
             >
               ادفع {iqd(payment.amountIqd)}
@@ -139,7 +139,7 @@ export function MarketPayPage() {
               type="button"
               disabled={busy}
               onClick={() => void answer("decline")}
-              className="rounded-full border border-[var(--codiq-danger)] py-2.5 text-sm font-bold text-[var(--codiq-danger)]"
+              className="rounded-full border border-codiq-danger py-2.5 text-sm font-bold text-codiq-danger"
               data-testid="market-pay-decline"
             >
               رفض البطاقة
@@ -148,14 +148,14 @@ export function MarketPayPage() {
         </section>
       ) : null}
       {failure ? (
-        <p className="rounded-2xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--codiq-danger)]">
+        <p className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
           {failure}
         </p>
       ) : null}
       {payment.order ? (
         <Link
           href={`/orders/${payment.order.id}`}
-          className="block rounded-full border border-[var(--codiq-accent)] py-2.5 text-center text-sm font-bold text-[var(--codiq-accent)]"
+          className="block rounded-full border border-codiq-accent py-2.5 text-center text-sm font-bold text-codiq-accent"
           data-testid="market-pay-order"
         >
           عرض الطلب

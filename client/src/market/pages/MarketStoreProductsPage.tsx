@@ -13,7 +13,7 @@ export function MarketStoreProductsPage() {
     <div className="space-y-4" data-testid="market-store-products-page">
       <Link
         href={`/s/${encodeURIComponent(slug)}`}
-        className="inline-flex items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]"
+        className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
       >
         <ChevronLeft className="h-4 w-4 rotate-180" /> رجوع للمتجر
       </Link>
@@ -24,8 +24,8 @@ export function MarketStoreProductsPage() {
         }}
         role="search"
       >
-        <label className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-surface)] px-3 py-2.5 shadow-sm">
-          <Search className="h-4 w-4 text-[var(--codiq-text-muted)]" />
+        <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+          <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

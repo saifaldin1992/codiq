@@ -127,7 +127,7 @@ export default function StorefrontCartPage() {
                   {formatIqd.format(item.priceSnapshotIqd)} د.ع
                 </p>
                 {!item.product?.isActive ? (
-                  <p className="mt-1 text-xs font-bold text-[var(--codiq-danger)]">
+                  <p className="mt-1 text-xs font-bold text-codiq-danger">
                     لم يعد هذا المنتج متاحاً؛ احذفه من السلة قبل إتمام الطلب.
                   </p>
                 ) : null}
@@ -164,7 +164,7 @@ export default function StorefrontCartPage() {
                       variant="ghost"
                       size="sm"
                       aria-label={`حذف ${item.product?.name ?? "المنتج"}`}
-                      className="text-[var(--codiq-danger)]"
+                      className="text-codiq-danger"
                       onClick={() => void remove(item.id)}
                     >
                       <Trash2 className="ml-1 h-4 w-4" />

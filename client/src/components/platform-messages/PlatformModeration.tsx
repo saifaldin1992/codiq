@@ -38,7 +38,7 @@ const AUTHORS: Record<string, string> = {
   assistant: "المساعد الآليّ",
   support: "دعم Codiq",
 };
-const box = "rounded-xl border border-[var(--codiq-border)] p-3";
+const box = "rounded-xl border border-codiq-border p-3";
 
 export function ReportsQueue() {
   const list = usePaged<Report>("/api/platform/messages/reports?status=open", "reports");
@@ -52,7 +52,7 @@ export function ReportsQueue() {
       {list.rows?.length === 0 ? <p className="text-sm">لا بلاغات مفتوحة.</p> : null}
       {list.rows?.map((report) => (
         <div key={report.id} className={box} data-testid="report-row">
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             {report.store.name} · أبلغ {PARTY[report.reporterKind]} · {REASONS[report.reason]}
             {report.note ? ` — ${report.note}` : ""}
           </p>
@@ -99,7 +99,7 @@ function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.conversation.store.name} ↔ {page.conversation.customerName}
         </p>
       ) : null}
-      {failure ? <p className="text-sm text-[var(--codiq-danger)]">{failure}</p> : null}
+      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
       <PlainThread messages={messages} onSend={send} testId="support-thread" />
     </div>
   );
@@ -120,7 +120,7 @@ export function EscalationsQueue() {
     );
   return (
     <div className="space-y-2" data-testid="escalations-queue">
-      <p className="text-xs text-[var(--codiq-text-muted)]">
+      <p className="text-xs text-codiq-text-muted">
         فتح محادثة مرفوعة يُسجَّل في سجلّ التدقيق باسمك، وكذلك كلّ ردّ وإنهاء.
       </p>
       {list.rows?.length === 0 ? <p className="text-sm">لا محادثات مرفوعة.</p> : null}
@@ -133,7 +133,7 @@ export function EscalationsQueue() {
           data-testid="escalation-row"
         >
           <p className="text-sm font-bold">{row.store.name}</p>
-          <p className="text-xs text-[var(--codiq-text-muted)]">
+          <p className="text-xs text-codiq-text-muted">
             رفعها {PARTY[row.escalatedBy]}: {row.escalationReason}
           </p>
         </button>

@@ -81,7 +81,7 @@ export function WishlistButton({
         <LoaderCircle className="h-4 w-4 animate-spin" />
       ) : (
         <Heart
-          className={`h-4 w-4 ${saved ? "fill-[var(--codiq-favourite)] text-[var(--codiq-favourite)]" : ""}`}
+          className={`h-4 w-4 ${saved ? "fill-codiq-favourite text-codiq-favourite" : ""}`}
         />
       )}
     </Button>

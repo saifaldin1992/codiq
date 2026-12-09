@@ -99,41 +99,41 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
 
   if (failure && !state)
     return (
-      <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
         <CircleAlert className="h-4 w-4" /> {failure}
       </p>
     );
   if (!state)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
 
   return (
-    <section className="space-y-4 rounded-3xl bg-[var(--codiq-surface)] px-5 py-5 shadow-sm">
+    <section className="space-y-4 rounded-3xl bg-codiq-surface px-5 py-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-2 text-sm font-black text-[var(--codiq-accent-strong)]">
+          <p className="flex items-center gap-2 text-sm font-black text-codiq-accent-strong">
             <BadgeCheck className="h-4 w-4" /> توثيق المتجر
           </p>
-          <p className="mt-0.5 text-xs text-[var(--codiq-text-secondary)]">
+          <p className="mt-0.5 text-xs text-codiq-text-secondary">
             شارة تمنحها المنصة وتظهر للزبائن في واجهة المتجر.
           </p>
         </div>
         {state.verified ? (
-          <span className="rounded-full bg-[var(--codiq-success-soft)] px-3 py-1 text-[11px] font-bold text-[var(--codiq-success)]">
+          <span className="rounded-full bg-codiq-success-soft px-3 py-1 text-[11px] font-bold text-codiq-success">
             موثّق منذ {state.verifiedAt ? day(state.verifiedAt) : "—"}
           </span>
         ) : (
-          <span className="rounded-full bg-[var(--codiq-neutral-soft)] px-3 py-1 text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+          <span className="rounded-full bg-codiq-neutral-soft px-3 py-1 text-[11px] font-bold text-codiq-text-secondary">
             غير موثّق
           </span>
         )}
       </div>
 
       {state.verified && state.verifiedBy ? (
-        <p className="text-xs text-[var(--codiq-text-secondary)]">
+        <p className="text-xs text-codiq-text-secondary">
           منحها: <b className="font-bold">{state.verifiedBy.displayName}</b>
         </p>
       ) : null}
@@ -142,26 +142,26 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
         {state.evidence.map((item) => (
           <li
             key={item.code}
-            className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--codiq-surface-sunken)] px-3.5 py-2.5"
+            className="flex items-center justify-between gap-3 rounded-2xl bg-codiq-surface-sunken px-3.5 py-2.5"
           >
-            <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-[var(--codiq-text)]">
+            <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-codiq-text">
               {/* The mark is never the only signal: the figure beside it says the same thing in
                  numbers. */}
               {item.met ? (
                 <Check
-                  className="h-4 w-4 shrink-0 text-[var(--codiq-success)]"
+                  className="h-4 w-4 shrink-0 text-codiq-success"
                   aria-hidden="true"
                 />
               ) : (
                 <X
-                  className="h-4 w-4 shrink-0 text-[var(--codiq-negative-icon)]"
+                  className="h-4 w-4 shrink-0 text-codiq-negative-icon"
                   aria-hidden="true"
                 />
               )}
               <span className="truncate">{item.label}</span>
             </span>
             <span
-              className={`shrink-0 text-[13px] font-black tabular-nums ${item.met ? "text-[var(--codiq-success)]" : "text-[var(--codiq-text-muted)]"}`}
+              className={`shrink-0 text-[13px] font-black tabular-nums ${item.met ? "text-codiq-success" : "text-codiq-text-muted"}`}
             >
               {shown(item)}
               <span className="sr-only">
@@ -173,14 +173,14 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
         ))}
       </ul>
 
-      <p className="text-xs font-semibold text-[var(--codiq-text-secondary)]">
+      <p className="text-xs font-semibold text-codiq-text-secondary">
         {state.meetsAll
           ? "يستوفي المتجر كل المعايير. القرار يبقى قرارك — الأرقام تدعمه ولا تتخذه."
           : "لا يستوفي المتجر كل المعايير بعد. تستطيع التوثيق رغم ذلك إن كان لديك سبب خارج الأرقام."}
       </p>
 
       <label className="block space-y-1">
-        <span className="text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+        <span className="text-[11px] font-bold text-codiq-text-secondary">
           ملاحظة (اختيارية، حتى 500 حرف)
         </span>
         <textarea
@@ -188,17 +188,17 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
           onChange={(event) => setNote(event.target.value)}
           maxLength={500}
           rows={2}
-          className="w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]"
+          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
           placeholder="مثال: زيارة ميدانية وتحقق من السجل التجاري"
         />
         {/* Said before he types it, not after: the note travels to the merchant. */}
-        <span className="block text-[11px] text-[var(--codiq-text-muted)]">
+        <span className="block text-[11px] text-codiq-text-muted">
           تظهر هذه الملاحظة للتاجر في سجل متجره. لا تضع فيها ما لا تريده أن يقرأه.
         </span>
       </label>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-[13px] font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-xl bg-codiq-danger-soft px-3 py-2 text-[13px] font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
@@ -210,7 +210,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             variant="outline"
             disabled={busy}
             onClick={() => void decide(false)}
-            className="rounded-xl border-[var(--codiq-danger-border)] text-[var(--codiq-danger)] hover:bg-[var(--codiq-danger-soft)]"
+            className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
           >
             {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}سحب التوثيق
           </Button>
@@ -219,7 +219,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             type="button"
             disabled={busy}
             onClick={() => void decide(true)}
-            className="rounded-xl bg-[var(--codiq-accent)] hover:bg-[var(--codiq-accent-hover)]"
+            className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             {busy ? (
               <LoaderCircle className="ml-1 h-4 w-4 animate-spin" />
@@ -235,7 +235,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             variant="ghost"
             disabled={busy}
             onClick={() => void decide(true)}
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             تحديث الملاحظة
           </Button>

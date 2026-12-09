@@ -202,14 +202,14 @@ export function OthersWaitingBanner({ count }: { count: number }) {
   return (
     <div
       data-testid="till-queue-others"
-      className="border-b border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-4 py-2.5 text-center text-sm font-bold text-[var(--codiq-text-secondary)]"
+      className="border-b border-codiq-border bg-codiq-surface px-4 py-2.5 text-center text-sm font-bold text-codiq-text-secondary"
     >
       يحفظ هذا الجهاز {salesPhrase(count)} سجّلها مستخدم آخر — تُرسَل باسمه حين يسجّل دخوله هنا.
     </div>
   );
 }
 
-const CARD = "w-full rounded-[26px] bg-[var(--codiq-surface)]";
+const CARD = "w-full rounded-[26px] bg-codiq-surface";
 /** Each dialog's box, as it was when the five were written by hand. */
 const PANELS = {
   chooser: `${CARD} max-w-[420px] p-7`,
@@ -217,7 +217,7 @@ const PANELS = {
   revoked: `${CARD} max-w-[420px] p-8 text-center`,
   done: `${CARD} max-w-[460px] p-8 text-center`,
   queue:
-    "flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-[26px] bg-[var(--codiq-surface)] p-6",
+    "flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-[26px] bg-codiq-surface p-6",
 } as const;
 
 /**

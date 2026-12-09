@@ -66,13 +66,13 @@ export function PlatformMarketPaymentsPanel() {
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-payments">
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {page?.mode === "fake" ? (
         <p
-          className="rounded-2xl bg-[var(--codiq-warning-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-warning)]"
+          className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-sm font-semibold text-codiq-warning"
           data-testid="payments-test-mode"
         >
           المزوّدون التجريبيّون مفعّلون — لا تُسحب أموال حقيقيّة. اربط البوابة وجهات التقسيط عند
@@ -80,7 +80,7 @@ export function PlatformMarketPaymentsPanel() {
         </p>
       ) : null}
       {page?.mode === "off" ? (
-        <p className="rounded-2xl bg-[var(--codiq-neutral-soft)] px-4 py-3 text-sm text-[var(--codiq-text-secondary)]">
+        <p className="rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-sm text-codiq-text-secondary">
           الدفع الإلكترونيّ غير مفعّل — السوق يقبل الدفع نقداً فقط.
         </p>
       ) : null}
@@ -99,11 +99,11 @@ export function PlatformMarketPaymentsPanel() {
       {!page ? (
         <LoaderCircle className="h-5 w-5 animate-spin" />
       ) : !page.payments.length ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">لا مدفوعات هنا.</p>
+        <p className="text-sm text-codiq-text-muted">لا مدفوعات هنا.</p>
       ) : (
-        <div className="overflow-x-auto rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)]">
+        <div className="overflow-x-auto rounded-[24px] border border-codiq-border bg-codiq-surface">
           <table className="w-full text-sm">
-            <thead className="text-xs text-[var(--codiq-text-muted)]">
+            <thead className="text-xs text-codiq-text-muted">
               <tr>
                 <th className="p-3 text-right">الطلب</th>
                 <th className="p-3 text-right">المتجر</th>
@@ -117,7 +117,7 @@ export function PlatformMarketPaymentsPanel() {
               {page.payments.map((row) => (
                 <tr
                   key={row.id}
-                  className="border-t border-[var(--codiq-border)]"
+                  className="border-t border-codiq-border"
                   data-testid="payments-row"
                 >
                   <td className="p-3 font-bold" dir="ltr">
@@ -130,20 +130,20 @@ export function PlatformMarketPaymentsPanel() {
                       : row.method === "partner"
                         ? "التطبيق الشريك"
                         : `أقساط ${row.months?.toLocaleString("ar-IQ") ?? ""} × ${row.monthlyIqd ? money(row.monthlyIqd) : ""}`}
-                    <span className="block text-[10px] text-[var(--codiq-text-muted)]">
+                    <span className="block text-[10px] text-codiq-text-muted">
                       {row.provider} · {row.shopperPhone}
                     </span>
                   </td>
                   <td className="p-3 font-black">
                     {money(row.amountIqd)}
                     {row.refundedIqd ? (
-                      <span className="block text-[10px] text-[var(--codiq-success)]">
+                      <span className="block text-[10px] text-codiq-success">
                         مُسترد {money(row.refundedIqd)}
                       </span>
                     ) : null}
                   </td>
                   <td className="p-3">{row.statusLabel}</td>
-                  <td className="p-3 text-xs text-[var(--codiq-text-muted)]">
+                  <td className="p-3 text-xs text-codiq-text-muted">
                     {new Date(row.createdAt).toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" })}
                   </td>
                 </tr>

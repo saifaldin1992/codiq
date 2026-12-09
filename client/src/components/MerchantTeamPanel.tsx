@@ -42,7 +42,7 @@ function RoleSelect(props: {
       aria-label={props.label}
       value={props.value}
       onChange={props.onChange}
-      className="h-10 rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 text-sm"
+      className="h-10 rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm"
     >
       <option value="manager">مدير</option>
       <option value="accountant">محاسب</option>
@@ -52,7 +52,7 @@ function RoleSelect(props: {
 
 function ErrorLine({ text }: { text: string | null }) {
   return text ? (
-    <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)] sm:col-span-2">
+    <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger sm:col-span-2">
       <CircleAlert className="h-4 w-4 shrink-0" /> {text}
     </p>
   ) : null;
@@ -115,7 +115,7 @@ function MemberFields(props: {
         required
       />
       <RoleSelect label="الدور" value={form.roleCode} onChange={set("roleCode")} />
-      <p className="text-xs leading-6 text-[var(--codiq-text-muted)] sm:col-span-2">
+      <p className="text-xs leading-6 text-codiq-text-muted sm:col-span-2">
         {ROLE_HINTS[form.roleCode]} يدخل من صفحة دخول الموظّفين في أيّ متجر من متاجرك.
       </p>
     </>
@@ -164,7 +164,7 @@ function AddMemberForm({ onAdded }: { onAdded: () => void }) {
     <form
       onSubmit={submit}
       data-testid="merchant-team-add"
-      className="grid gap-3 rounded-[22px] bg-[var(--codiq-surface)] p-5 shadow-sm sm:grid-cols-2"
+      className="grid gap-3 rounded-[22px] bg-codiq-surface p-5 shadow-sm sm:grid-cols-2"
     >
       <MemberFields form={form} set={set} />
       {existing ? (
@@ -192,11 +192,11 @@ function MemberRow({ member, onChanged }: { member: Member; onChanged: (error?: 
   return (
     <li
       data-testid="merchant-team-member"
-      className="flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--codiq-surface)] px-4 py-3 shadow-sm"
+      className="flex flex-wrap items-center gap-3 rounded-2xl bg-codiq-surface px-4 py-3 shadow-sm"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-[var(--codiq-text)]">{member.displayName}</p>
-        <p className="truncate text-xs text-[var(--codiq-text-muted)]">
+        <p className="truncate text-sm font-bold text-codiq-text">{member.displayName}</p>
+        <p className="truncate text-xs text-codiq-text-muted">
           {member.email}
           {member.passwordPending ? " · لم يغيّر كلمة المرور المؤقّتة بعد" : ""}
           {member.isActive || member.invitationPending ? "" : " · موقوف"}
@@ -229,7 +229,7 @@ function MemberRow({ member, onChanged }: { member: Member; onChanged: (error?: 
       <Button
         variant="ghost"
         size="sm"
-        className="text-[var(--codiq-danger)]"
+        className="text-codiq-danger"
         onClick={() => {
           if (window.confirm(`إزالة ${member.displayName} من فريقك؟ تنتهي جلساته فوراً.`))
             void act(`/${member.id}`, { method: "DELETE" });
@@ -260,18 +260,18 @@ export function MerchantTeamPanel() {
   };
   return (
     <div className="max-w-[860px] space-y-5" dir="rtl">
-      <p className="text-sm leading-7 text-[var(--codiq-text-secondary)]">
+      <p className="text-sm leading-7 text-codiq-text-secondary">
         فريقك الإداريّ يعمل فوق متاجرك كلّها. إدارة الفريق والاشتراك تبقى لك وحدك. الإيقاف وتغيير
         الدور والإزالة تسري فوراً، وكلّ عضو يشغل مقعداً من حدّ الفريق في خطّتك.
       </p>
       <AddMemberForm onAdded={() => changed()} />
       <ErrorLine text={error} />
       {members === null ? (
-        <p className="flex items-center gap-2 text-sm text-[var(--codiq-text-muted)]">
+        <p className="flex items-center gap-2 text-sm text-codiq-text-muted">
           <LoaderCircle className="h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : members.length === 0 ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">{EMPTY_TEAM}</p>
+        <p className="text-sm text-codiq-text-muted">{EMPTY_TEAM}</p>
       ) : (
         <ul className="space-y-2">
           {members.map((member) => (

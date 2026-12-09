@@ -90,12 +90,12 @@ export function MerchantCommandPaletteButton({ onOpen }: { onOpen: () => void })
       type="button"
       data-testid="global-search-open"
       onClick={onOpen}
-      className="inline-flex items-center gap-2 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--codiq-text-secondary)] shadow-sm transition hover:border-[#BED3EF] hover:text-[var(--codiq-accent-hover)]"
+      className="inline-flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm transition hover:border-[#BED3EF] hover:text-codiq-accent-hover"
     >
-      <Search className="h-4 w-4 text-[var(--codiq-accent)]" />
+      <Search className="h-4 w-4 text-codiq-accent" />
       <span>بحث شامل</span>
       <kbd
-        className="hidden rounded-md bg-[var(--codiq-neutral-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--codiq-text-muted)] sm:inline"
+        className="hidden rounded-md bg-codiq-neutral-soft px-1.5 py-0.5 text-[10px] font-bold text-codiq-text-muted sm:inline"
         dir="ltr"
       >
         Ctrl K
@@ -232,7 +232,7 @@ export function MerchantCommandPalette({
                 with aria-expanded / aria-controls / aria-activedescendant, so a
                 screen reader announces the active option and the result count
                 as the merchant types. A plain input announces none of that. */}
-            <div className="relative [&_[data-slot=command-input-wrapper]]:h-12 [&_[data-slot=command-input-wrapper]]:border-[var(--codiq-border)] [&_[data-slot=command-input-wrapper]]:px-4">
+            <div className="relative [&_[data-slot=command-input-wrapper]]:h-12 [&_[data-slot=command-input-wrapper]]:border-codiq-border [&_[data-slot=command-input-wrapper]]:px-4">
               <CommandInput
                 autoFocus
                 data-testid="global-search-input"
@@ -240,28 +240,28 @@ export function MerchantCommandPalette({
                 value={query}
                 onValueChange={setQuery}
                 placeholder="ابحث عن منتج أو طلب أو زبون…"
-                className="h-12 text-sm text-[var(--codiq-text)] placeholder:text-[#9AA8BB]"
+                className="h-12 text-sm text-codiq-text placeholder:text-[#9AA8BB]"
               />
               {loading ? (
-                <LoaderCircle className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--codiq-accent)]" />
+                <LoaderCircle className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-codiq-accent" />
               ) : null}
             </div>
             <CommandList className="max-h-[340px]">
               {!storeSlug ? (
-                <div className="px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)]">
+                <div className="px-4 py-6 text-center text-sm text-codiq-text-muted">
                   اختر متجراً من مبدّل المتاجر قبل البحث.
                 </div>
               ) : null}
               {storeSlug && tooShort ? (
                 <div
                   data-testid="global-search-min-length"
-                  className="px-4 py-6 text-center text-sm text-[var(--codiq-text-muted)]"
+                  className="px-4 py-6 text-center text-sm text-codiq-text-muted"
                 >
                   أدخل حرفين على الأقل للبحث.
                 </div>
               ) : null}
               {failure ? (
-                <div className="px-4 py-6 text-center text-sm font-semibold text-[var(--codiq-danger)]">
+                <div className="px-4 py-6 text-center text-sm font-semibold text-codiq-danger">
                   {failure}
                 </div>
               ) : null}
@@ -285,12 +285,12 @@ export function MerchantCommandPalette({
                       onSelect={() => go(product.href)}
                       className="cursor-pointer"
                     >
-                      <PackageSearch className="ml-2 h-4 w-4 text-[var(--codiq-accent)]" />
+                      <PackageSearch className="ml-2 h-4 w-4 text-codiq-accent" />
                       <span className="flex min-w-0 flex-1 flex-col text-right">
-                        <span className="truncate font-semibold text-[var(--codiq-text)]">
+                        <span className="truncate font-semibold text-codiq-text">
                           {product.name}
                         </span>
-                        <span className="truncate text-[11px] text-[var(--codiq-text-muted)]">
+                        <span className="truncate text-[11px] text-codiq-text-muted">
                           SKU: {product.sku} · {money.format(product.priceIqd)} د.ع
                           {product.isActive ? "" : " · غير منشور"}
                         </span>
@@ -309,12 +309,12 @@ export function MerchantCommandPalette({
                       onSelect={() => go(order.href)}
                       className="cursor-pointer"
                     >
-                      <Receipt className="ml-2 h-4 w-4 text-[var(--codiq-accent)]" />
+                      <Receipt className="ml-2 h-4 w-4 text-codiq-accent" />
                       <span className="flex min-w-0 flex-1 flex-col text-right">
-                        <span className="truncate font-semibold text-[var(--codiq-text)]">
+                        <span className="truncate font-semibold text-codiq-text">
                           {order.orderNumber}
                         </span>
-                        <span className="truncate text-[11px] text-[var(--codiq-text-muted)]">
+                        <span className="truncate text-[11px] text-codiq-text-muted">
                           {order.customerName} · {orderStatusLabels[order.status] ?? order.status} ·{" "}
                           {money.format(order.totalIqd)} د.ع
                         </span>
@@ -333,13 +333,13 @@ export function MerchantCommandPalette({
                       onSelect={() => go(customer.href)}
                       className="cursor-pointer"
                     >
-                      <UserRound className="ml-2 h-4 w-4 text-[var(--codiq-accent)]" />
+                      <UserRound className="ml-2 h-4 w-4 text-codiq-accent" />
                       <span className="flex min-w-0 flex-1 flex-col text-right">
-                        <span className="truncate font-semibold text-[var(--codiq-text)]">
+                        <span className="truncate font-semibold text-codiq-text">
                           {customer.fullName}
                         </span>
                         <span
-                          className="truncate text-[11px] text-[var(--codiq-text-muted)]"
+                          className="truncate text-[11px] text-codiq-text-muted"
                           dir="ltr"
                         >
                           {customer.phone ?? "—"}
@@ -352,7 +352,7 @@ export function MerchantCommandPalette({
             </CommandList>
             <p
               data-testid="global-search-footer"
-              className="border-t border-[var(--codiq-border)] px-4 py-2 text-[11px] leading-5 text-[var(--codiq-text-muted)]"
+              className="border-t border-codiq-border px-4 py-2 text-[11px] leading-5 text-codiq-text-muted"
             >
               نتائج متجر الجلسة فقط · البحث يشمل {searchedLabel} · حتى 5 نتائج لكل نوع
               {truncatedLabel ? (

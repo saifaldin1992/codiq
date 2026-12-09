@@ -51,9 +51,9 @@ export type IncidentView = {
 export { dashboardApi as api } from "@/lib/dashboard-api";
 
 export const input =
-  "w-full rounded-xl border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-3 py-2 text-sm text-[var(--codiq-text)] outline-none focus:border-[var(--codiq-accent)]";
+  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent";
 
-export const label = "mb-1 block text-xs font-bold text-[var(--codiq-text-muted)]";
+export const label = "mb-1 block text-xs font-bold text-codiq-text-muted";
 
 export const SCOPE_LABELS = {
   platform: "المنصّة كلّها",
@@ -72,10 +72,10 @@ export const PHASE_LABELS = {
 
 export const phaseTone = (phase: WindowView["phase"]) =>
   phase === "active"
-    ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"
+    ? "bg-codiq-warning-soft text-codiq-warning"
     : phase === "upcoming"
-      ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]"
-      : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]";
+      ? "bg-codiq-accent-soft text-codiq-accent-on-soft"
+      : "bg-codiq-neutral-soft text-codiq-text-secondary";
 
 export const STATUS_OPTIONS: { value: IncidentView["status"]; label: string }[] = [
   { value: "investigating", label: "قيد التحقيق" },
@@ -86,10 +86,10 @@ export const STATUS_OPTIONS: { value: IncidentView["status"]; label: string }[] 
 
 export const severityTone = (severity: IncidentView["severity"]) =>
   severity === "critical"
-    ? "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]"
+    ? "bg-codiq-danger-soft text-codiq-danger"
     : severity === "major"
-      ? "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]"
-      : "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-secondary)]";
+      ? "bg-codiq-warning-soft text-codiq-warning"
+      : "bg-codiq-neutral-soft text-codiq-text-secondary";
 
 /** Review batch 7, ت-١: a datetime-local wall clock is BAGHDAD's — the server prints it back so. */
 export const toIso = fromBaghdadInput;

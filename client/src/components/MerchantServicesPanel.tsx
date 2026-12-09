@@ -40,14 +40,14 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 const tone = (state: string) =>
   state === "AVAILABLE"
-    ? "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"
+    ? "bg-codiq-success-soft text-codiq-success"
     : state === "COMING_SOON"
-      ? "bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent-on-soft)]"
-      : "bg-[var(--codiq-warning-soft)] text-[var(--codiq-warning)]";
+      ? "bg-codiq-accent-soft text-codiq-accent-on-soft"
+      : "bg-codiq-warning-soft text-codiq-warning";
 
 export function MerchantServicesPanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug)
-    return <p className="text-sm text-[var(--codiq-text-muted)]">اختر متجرًا أولًا.</p>;
+    return <p className="text-sm text-codiq-text-muted">اختر متجرًا أولًا.</p>;
   return <MerchantServicesCard storeSlug={storeSlug} />;
 }
 
@@ -79,14 +79,14 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
 
   return (
     <section className="space-y-5" dir="rtl" data-testid="merchant-services">
-      <div className="rounded-[26px] bg-[var(--codiq-surface)] p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--codiq-text)]">
-              <LayoutGrid className="h-5 w-5 text-[var(--codiq-accent)]" />
+            <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
+              <LayoutGrid className="h-5 w-5 text-codiq-accent" />
               الخدمات
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--codiq-text-muted)]">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
               ما يعمل في متجرك الآن، وما ينتظر، وسبب كلّ حالة — كما تراه المنصّة لا كما تخمّنه
               الشاشة.
             </p>
@@ -104,7 +104,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
           </Button>
         </div>
         {failure ? (
-          <p className="mt-4 rounded-xl bg-[var(--codiq-danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--codiq-danger)]">
+          <p className="mt-4 rounded-xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger">
             {failure}
           </p>
         ) : null}
@@ -114,31 +114,31 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
           {services.map((service) => (
             <div
               key={service.code}
-              className="rounded-[24px] bg-[var(--codiq-surface)] p-5 shadow-sm"
+              className="rounded-[24px] bg-codiq-surface p-5 shadow-sm"
               data-testid={`merchant-service-${service.code}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-[var(--codiq-text)]">{service.name}</h3>
+                <h3 className="text-base font-bold text-codiq-text">{service.name}</h3>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone(service.state)}`}
                 >
                   {service.state === "AVAILABLE" ? "تعمل" : "فيها ما ينتظر"}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[var(--codiq-text-muted)]">{service.description}</p>
-              <ul className="mt-3 divide-y divide-[var(--codiq-border)]">
+              <p className="mt-1 text-xs text-codiq-text-muted">{service.description}</p>
+              <ul className="mt-3 divide-y divide-codiq-border">
                 {service.capabilities.map((capability) => (
                   <li
                     key={capability.code}
                     className="flex items-start justify-between gap-3 py-2 text-sm"
                   >
                     <div>
-                      <p className="font-semibold text-[var(--codiq-text)]">{capability.name}</p>
-                      <p className="text-xs text-[var(--codiq-text-muted)]">
+                      <p className="font-semibold text-codiq-text">{capability.name}</p>
+                      <p className="text-xs text-codiq-text-muted">
                         {capability.description}
                       </p>
                       {capability.state !== "AVAILABLE" && SOURCE_LABELS[capability.source] ? (
-                        <p className="mt-0.5 text-[11px] font-semibold text-[var(--codiq-warning)]">
+                        <p className="mt-0.5 text-[11px] font-semibold text-codiq-warning">
                           {SOURCE_LABELS[capability.source]}
                         </p>
                       ) : null}
@@ -156,7 +156,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
           ))}
         </div>
       ) : loading ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">جارٍ التحميل…</p>
+        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : null}
     </section>
   );

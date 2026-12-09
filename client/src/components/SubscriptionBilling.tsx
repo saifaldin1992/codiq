@@ -12,11 +12,11 @@ const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 const CHIPS: Record<Exclude<BillingState, "current">, { label: string; className: string }> = {
   past_due: {
     label: "متأخّر — في الإمهال",
-    className: "bg-[var(--codiq-warning-soft)] text-[var(--codiq-text-secondary)]",
+    className: "bg-codiq-warning-soft text-codiq-text-secondary",
   },
   suspended: {
     label: "معلَّق — المتجر في الصيانة للزبائن",
-    className: "bg-[var(--codiq-danger-soft)] text-[var(--codiq-danger)]",
+    className: "bg-codiq-danger-soft text-codiq-danger",
   },
 };
 
@@ -33,7 +33,7 @@ export function BillingChip({
     return (
       <span
         data-testid="billing-chip"
-        className="rounded-full bg-[var(--codiq-success-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-success)]"
+        className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success"
       >
         مدفوع حتى {dayFormat.format(new Date(paidThrough))}
       </span>
@@ -60,7 +60,7 @@ export function PaymentReceivedToggle({
   disabled?: boolean;
 }) {
   return (
-    <label className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+    <label className="flex items-center gap-1.5 text-[11px] font-semibold text-codiq-text-secondary">
       <input
         type="checkbox"
         data-testid="payment-received"
@@ -102,7 +102,7 @@ export function RecordPaymentForm({
     >
       <select
         aria-label="عدد الأشهر"
-        className="rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs font-semibold"
+        className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
         value={months}
         disabled={busy}
         onChange={(event) => setMonths(Number(event.target.value))}
@@ -117,7 +117,7 @@ export function RecordPaymentForm({
         aria-label="ملاحظة الدفعة"
         placeholder="ملاحظة (اختياري)"
         maxLength={300}
-        className="w-36 rounded-lg border border-[var(--codiq-border-strong)] bg-[var(--codiq-surface)] px-2 py-1.5 text-xs"
+        className="w-36 rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs"
         value={note}
         disabled={busy}
         onChange={(event) => setNote(event.target.value)}

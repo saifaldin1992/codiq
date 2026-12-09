@@ -25,17 +25,17 @@ type AdminDoc = {
 };
 
 const field =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] " +
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface " +
   "px-3 py-2 text-sm " +
-  "outline-none focus:border-[var(--codiq-accent)]";
+  "outline-none focus:border-codiq-accent";
 const INTRO = [
   "نصوص مبدئية مكتوبة للعراق. املأ ما بين [ ] (اسم الشركة، رقم التسجيل، المحافظة،",
   "وسائل التواصل) ويُستحسن أن يراجعها محامٍ قبل الإطلاق.",
   "كل حفظ ينشر نسخة جديدة وتبقى السابقة محفوظة.",
 ].join(" ");
 const statusRow =
-  "flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--codiq-text-secondary)]";
-const box = "max-h-[560px] overflow-y-auto rounded-xl border border-[var(--codiq-border)] p-4";
+  "flex flex-wrap items-center justify-between gap-2 text-xs text-codiq-text-secondary";
+const box = "max-h-[560px] overflow-y-auto rounded-xl border border-codiq-border p-4";
 const LEAVE_UNSAVED = "في هذه الصفحة تعديلات لم تُنشر، وتضيع إن انتقلت. أتنتقل؟";
 const dateText = (iso: string) =>
   new Date(iso).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
@@ -77,8 +77,8 @@ export function PlatformLegalPanel() {
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-legal">
       <header>
-        <h1 className="text-xl font-bold text-[var(--codiq-text)]">الشروط والخصوصية</h1>
-        <p className="mt-1 text-sm leading-7 text-[var(--codiq-text-secondary)]">{INTRO}</p>
+        <h1 className="text-xl font-bold text-codiq-text">الشروط والخصوصية</h1>
+        <p className="mt-1 text-sm leading-7 text-codiq-text-secondary">{INTRO}</p>
       </header>
       <LegalTabs
         kind={kind}
@@ -88,10 +88,10 @@ export function PlatformLegalPanel() {
           setKind(next);
         }}
       />
-      {error ? <p className="text-sm text-[var(--codiq-danger)]">{error}</p> : null}
+      {error ? <p className="text-sm text-codiq-danger">{error}</p> : null}
       {!docs ? (
         error ? null : (
-          <LoaderCircle className="h-6 w-6 animate-spin text-[var(--codiq-text-muted)]" />
+          <LoaderCircle className="h-6 w-6 animate-spin text-codiq-text-muted" />
         )
       ) : doc ? (
         <LegalEditor key={kind} doc={doc} onPublished={load} onDirty={markDirty} />
@@ -111,8 +111,8 @@ function LegalTabs({ kind, onPick }: { kind: LegalKind; onPick: (kind: LegalKind
           data-testid={`legal-tab-${page.slug}`}
           className={`rounded-full px-4 py-2 text-sm font-bold ${
             kind === page.kind
-              ? "bg-[var(--codiq-accent)] text-white"
-              : "bg-[var(--codiq-surface)] text-[var(--codiq-text)] shadow-sm"
+              ? "bg-codiq-accent text-white"
+              : "bg-codiq-surface text-codiq-text shadow-sm"
           }`}
         >
           {page.label}
@@ -167,7 +167,7 @@ function LegalEditor(props: {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-      <section className="space-y-3 rounded-3xl bg-[var(--codiq-surface)] p-5 shadow-sm">
+      <section className="space-y-3 rounded-3xl bg-codiq-surface p-5 shadow-sm">
         <EditorStatus current={doc.current} slug={page.slug} />
         <input
           className={field}
@@ -198,19 +198,19 @@ function LegalEditor(props: {
 function VersionList({ slug, versions }: { slug: string; versions: Version[] }) {
   return (
     <aside
-      className="rounded-3xl bg-[var(--codiq-surface)] p-5 shadow-sm"
+      className="rounded-3xl bg-codiq-surface p-5 shadow-sm"
       data-testid="legal-versions"
     >
-      <h2 className="text-sm font-bold text-[var(--codiq-text)]">النسخ المنشورة</h2>
+      <h2 className="text-sm font-bold text-codiq-text">النسخ المنشورة</h2>
       {versions.length ? (
-        <ul className="mt-3 space-y-2 text-xs text-[var(--codiq-text-secondary)]">
+        <ul className="mt-3 space-y-2 text-xs text-codiq-text-secondary">
           {versions.map((row) => (
-            <li key={row.id} className="rounded-xl bg-[var(--codiq-canvas)] p-2.5">
+            <li key={row.id} className="rounded-xl bg-codiq-canvas p-2.5">
               <a
                 href={`/legal/${slug}?version=${row.version}`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-bold text-[var(--codiq-accent)]"
+                className="font-bold text-codiq-accent"
               >
                 النسخة {row.version}
               </a>
@@ -220,7 +220,7 @@ function VersionList({ slug, versions }: { slug: string; versions: Version[] }) 
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-xs text-[var(--codiq-text-muted)]">
+        <p className="mt-3 text-xs text-codiq-text-muted">
           لا نسخ بعد — يُعرض النص المبدئي.
         </p>
       )}
@@ -240,7 +240,7 @@ function EditorStatus({ current, slug }: { current: LegalDocument; slug: Slug })
         href={legalPath(slug)}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1 font-bold text-[var(--codiq-accent)]"
+        className="inline-flex items-center gap-1 font-bold text-codiq-accent"
       >
         الصفحة العامة <ExternalLink className="h-3.5 w-3.5" />
       </a>
@@ -292,7 +292,7 @@ function BodyField(props: { body: string; preview: boolean; onChange: (body: str
           data-testid="legal-body"
         />
       )}
-      <p className="text-xs leading-6 text-[var(--codiq-text-muted)]">
+      <p className="text-xs leading-6 text-codiq-text-muted">
         سطر يبدأ بـ «## » عنوان قسم، و«- » بند في قائمة، والنص بين ** ** يظهر عريضاً.
         {unfilled ? ` بقي ${unfilled} موضعاً بين [ ] لم يُملأ.` : ""}
       </p>
@@ -302,6 +302,6 @@ function BodyField(props: { body: string; preview: boolean; onChange: (body: str
 
 function Notice({ notice }: { notice: { ok: boolean; text: string } | null }) {
   if (!notice) return null;
-  const tone = notice.ok ? "text-[var(--codiq-success)]" : "text-[var(--codiq-danger)]";
+  const tone = notice.ok ? "text-codiq-success" : "text-codiq-danger";
   return <p className={`text-sm ${tone}`}>{notice.text}</p>;
 }

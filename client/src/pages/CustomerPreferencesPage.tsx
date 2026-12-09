@@ -93,7 +93,7 @@ export default function CustomerPreferencesPage() {
               </p>
               <p className="mt-1 text-sm text-[var(--storefront-text)]">
                 {row.entry.value ? row.on : row.off}{" "}
-                <span className="mr-2 rounded-full bg-[var(--storefront-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--codiq-accent-on-soft)]">
+                <span className="mr-2 rounded-full bg-[var(--storefront-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft">
                   {SOURCE_TEXT[row.entry.source] ?? row.entry.sourceLabel}
                 </span>
               </p>

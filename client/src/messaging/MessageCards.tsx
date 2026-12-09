@@ -6,8 +6,8 @@ import { Link } from "wouter";
 import type { MessageCard, OrderCard, ThreadSide, TicketCard } from "./types";
 
 const box =
-  "space-y-1.5 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3";
-const linkClass = "inline-block text-xs font-bold text-[var(--codiq-accent)] underline";
+  "space-y-1.5 rounded-2xl border border-codiq-border bg-codiq-surface p-3";
+const linkClass = "inline-block text-xs font-bold text-codiq-accent underline";
 
 function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
   const linked = side !== "store";
@@ -15,14 +15,14 @@ function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
   const href = side === "shopper" ? `/orders/${card.orderId}` : card.link;
   return (
     <div className={box} data-testid="message-card-order">
-      <p className="text-sm font-black text-[var(--codiq-text)]">طلب {card.orderNumber}</p>
-      <p className="text-xs text-[var(--codiq-text-secondary)]">
+      <p className="text-sm font-black text-codiq-text">طلب {card.orderNumber}</p>
+      <p className="text-xs text-codiq-text-secondary">
         {card.statusLabel}
         {card.deliveryStage ? ` · ${card.deliveryStage}` : ""} ·{" "}
         {card.totalIqd.toLocaleString("ar-IQ")} د.ع
       </p>
       {linked && card.handoverCode ? (
-        <p className="text-xs text-[var(--codiq-text)]">
+        <p className="text-xs text-codiq-text">
           رمز الاستلام: <b dir="ltr">{card.handoverCode}</b>
         </p>
       ) : null}
@@ -43,9 +43,9 @@ function TicketBox({ card, linked }: { card: TicketCard; linked: boolean }) {
       : null;
   return (
     <div className={box} data-testid="message-card-ticket">
-      <p className="text-sm font-black text-[var(--codiq-text)]">الطلب {card.orderNumber}</p>
+      <p className="text-sm font-black text-codiq-text">الطلب {card.orderNumber}</p>
       {card.reason ? (
-        <p className="text-xs text-[var(--codiq-text-secondary)]">{card.reason}</p>
+        <p className="text-xs text-codiq-text-secondary">{card.reason}</p>
       ) : null}
       {linked && href ? (
         <Link href={href} className={linkClass}>
@@ -75,10 +75,10 @@ export function MessageCardView({
       <div className={box} data-testid="message-card-articles">
         {card.items.map((item) => (
           <details key={item.id} className="text-xs">
-            <summary className="cursor-pointer font-bold text-[var(--codiq-text)]">
+            <summary className="cursor-pointer font-bold text-codiq-text">
               {item.question}
             </summary>
-            <p className="mt-1 whitespace-pre-line text-[var(--codiq-text-secondary)]">
+            <p className="mt-1 whitespace-pre-line text-codiq-text-secondary">
               {item.answer}
             </p>
           </details>
@@ -93,7 +93,7 @@ export function MessageCardView({
           key={option.action}
           type="button"
           onClick={() => onAction(option.action)}
-          className="rounded-full border border-[var(--codiq-accent)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)]"
+          className="rounded-full border border-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-accent"
           data-testid={`message-action-${option.action}`}
         >
           {option.label}

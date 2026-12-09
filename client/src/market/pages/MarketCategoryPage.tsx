@@ -43,7 +43,7 @@ export function MarketCategoryPage() {
         action={
           <Link
             href="/categories"
-            className="rounded-full bg-[var(--codiq-accent)] px-5 py-2.5 text-sm font-bold text-[var(--codiq-surface)]"
+            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
           >
             كل الفئات
           </Link>
@@ -52,7 +52,7 @@ export function MarketCategoryPage() {
     );
   if (!page)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -60,10 +60,10 @@ export function MarketCategoryPage() {
   return (
     <div className="space-y-5" data-testid="market-category-page">
       <nav
-        className="flex items-center gap-1 text-xs text-[var(--codiq-text-muted)]"
+        className="flex items-center gap-1 text-xs text-codiq-text-muted"
         aria-label="المسار"
       >
-        <Link href="/categories" className="font-semibold text-[var(--codiq-accent)]">
+        <Link href="/categories" className="font-semibold text-codiq-accent">
           الفئات
         </Link>
         {page.parent ? (
@@ -71,7 +71,7 @@ export function MarketCategoryPage() {
             <ChevronLeft className="h-3 w-3" />
             <Link
               href={`/c/${page.parent.slug}`}
-              className="font-semibold text-[var(--codiq-accent)]"
+              className="font-semibold text-codiq-accent"
             >
               {page.parent.name}
             </Link>
@@ -79,7 +79,7 @@ export function MarketCategoryPage() {
         ) : null}
       </nav>
       <h1
-        className="text-xl font-black text-[var(--codiq-text)]"
+        className="text-xl font-black text-codiq-text"
         data-testid="market-category-title"
       >
         {page.category.name}
@@ -90,7 +90,7 @@ export function MarketCategoryPage() {
             <Link
               key={child.id}
               href={`/c/${child.slug}`}
-              className="shrink-0 rounded-full border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-1.5 text-xs font-bold text-[var(--codiq-text)]"
+              className="shrink-0 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"
             >
               {child.name}
             </Link>
@@ -99,7 +99,7 @@ export function MarketCategoryPage() {
       ) : null}
       {page.stores.length ? (
         <section className="space-y-2">
-          <h2 className="text-sm font-black text-[var(--codiq-text)]">متاجر هذا القسم</h2>
+          <h2 className="text-sm font-black text-codiq-text">متاجر هذا القسم</h2>
           <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
             {page.stores.map((store) => (
               <Link
@@ -112,14 +112,14 @@ export function MarketCategoryPage() {
                     src={store.logoUrl}
                     alt=""
                     loading="lazy"
-                    className="h-14 w-14 rounded-2xl bg-[var(--codiq-surface)] object-cover shadow-sm"
+                    className="h-14 w-14 rounded-2xl bg-codiq-surface object-cover shadow-sm"
                   />
                 ) : (
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--codiq-accent-soft)] text-[var(--codiq-accent)]">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
                     <Store className="h-6 w-6" />
                   </span>
                 )}
-                <span className="line-clamp-2 text-[10px] font-semibold text-[var(--codiq-text-secondary)]">
+                <span className="line-clamp-2 text-[10px] font-semibold text-codiq-text-secondary">
                   {store.name}
                 </span>
               </Link>

@@ -36,13 +36,13 @@ export function GuestPasswordCard() {
     <form
       onSubmit={(event) => void submit(event)}
       data-testid="guest-password-card"
-      className="rounded-[24px] border border-[var(--codiq-accent)] bg-[var(--codiq-accent-soft)] p-5"
+      className="rounded-[24px] border border-codiq-accent bg-codiq-accent-soft p-5"
     >
       <div className="flex items-center gap-2">
-        <KeyRound className="h-5 w-5 text-[var(--codiq-accent)]" />
-        <h2 className="font-black text-[var(--codiq-text)]">احفظ طلباتك بحساب</h2>
+        <KeyRound className="h-5 w-5 text-codiq-accent" />
+        <h2 className="font-black text-codiq-text">احفظ طلباتك بحساب</h2>
       </div>
-      <p className="mt-2 text-sm leading-6 text-[var(--codiq-text-secondary)]">
+      <p className="mt-2 text-sm leading-6 text-codiq-text-secondary">
         اشتريت كضيف. اختر كلمة مرور وسيصير رقم هاتفك
         {customer.phoneNormalized ? (
           <>
@@ -67,19 +67,19 @@ export function GuestPasswordCard() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="كلمة مرور من 8 أحرف على الأقل"
-            className="h-11 w-full rounded-xl bg-[var(--codiq-surface)]"
+            className="h-11 w-full rounded-xl bg-codiq-surface"
           />
         </div>
         <Button
           type="submit"
           disabled={busy || password.length < 8}
-          className="h-11 rounded-xl bg-[var(--codiq-accent)] font-bold hover:bg-[var(--codiq-accent-hover)]"
+          className="h-11 rounded-xl bg-codiq-accent font-bold hover:bg-codiq-accent-hover"
         >
           {busy ? "جارٍ الحفظ…" : "إنشاء كلمة مرور"}
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-[var(--codiq-danger)]">
+        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
           {error}
         </p>
       ) : null}

@@ -43,9 +43,9 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const input =
-  "w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] px-3 py-2 text-sm";
+  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
-  "space-y-3 rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-5 shadow-sm";
+  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 export function PlatformMarketContentPanel() {
   const [tab, setTab] = useState<Tab>("home");
@@ -75,7 +75,7 @@ export function PlatformMarketContentPanel() {
             }}
             aria-pressed={tab === entry.id}
             data-testid={`market-content-tab-${entry.id}`}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-[var(--codiq-accent)] text-[var(--codiq-surface)]" : "bg-[var(--codiq-surface-sunken)] text-[var(--codiq-text-secondary)]"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {entry.label}
           </button>
@@ -84,14 +84,14 @@ export function PlatformMarketContentPanel() {
           href="/market"
           target="_blank"
           rel="noopener noreferrer"
-          className="self-center text-sm font-bold text-[var(--codiq-accent)]"
+          className="self-center text-sm font-bold text-codiq-accent"
         >
           افتح السوق
         </a>
       </div>
       {failure ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           data-testid="market-content-error"
         >
           <CircleAlert className="h-4 w-4" /> {failure}
@@ -99,7 +99,7 @@ export function PlatformMarketContentPanel() {
       ) : null}
       {notice ? (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-success-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-success)]"
+          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
           data-testid="market-content-notice"
         >
           <CircleCheck className="h-4 w-4" /> {notice}
@@ -198,7 +198,7 @@ function HomeTab({ report }: { report: Report }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!sections)
     return (
-      <p className="text-sm text-[var(--codiq-text-muted)]">
+      <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -220,17 +220,17 @@ function HomeTab({ report }: { report: Report }) {
       .catch((error: Error) => report.fail(error.message));
   return (
     <section className={card} data-testid="market-content-home">
-      <p className="text-sm text-[var(--codiq-text-secondary)]">
+      <p className="text-sm text-codiq-text-secondary">
         رتّب كتل الصفحة الرئيسيّة كما يراها المتسوّق من الأعلى إلى الأسفل. الكتلة المطفأة لا تظهر.
       </p>
       <ul className="space-y-2">
         {sections.map((section, at) => (
           <li
             key={at}
-            className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--codiq-surface-sunken)] p-2"
+            className="flex flex-wrap items-center gap-2 rounded-xl bg-codiq-surface-sunken p-2"
             data-testid={`market-home-block-${at}`}
           >
-            <span className="w-24 text-xs font-bold text-[var(--codiq-text-secondary)]">
+            <span className="w-24 text-xs font-bold text-codiq-text-secondary">
               {KIND_LABELS[section.kind] ?? section.kind}
               {section.kind === "banners"
                 ? ` · ${String(section.config.placement) === "home_strip" ? "شريط" : "رئيسيّ"}`
@@ -275,7 +275,7 @@ function HomeTab({ report }: { report: Report }) {
               aria-label="حذف"
               onClick={() => setSections(sections.filter((_, index) => index !== at))}
             >
-              <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+              <Trash2 className="h-4 w-4 text-codiq-danger" />
             </button>
           </li>
         ))}
@@ -466,7 +466,7 @@ function BannersTab({ report }: { report: Report }) {
   return (
     <div className="space-y-4" data-testid="market-content-banners">
       <section className={card}>
-        <p className="text-base font-bold text-[var(--codiq-text)]">
+        <p className="text-base font-bold text-codiq-text">
           {draft.id ? "تعديل بنر" : "بنر جديد"}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -574,30 +574,30 @@ function BannersTab({ report }: { report: Report }) {
         {rows?.map((row) => (
           <li
             key={row.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
             data-testid={`banner-row-${row.id}`}
           >
-            <div className="h-14 w-28 overflow-hidden rounded-xl bg-[var(--codiq-accent-soft)]">
+            <div className="h-14 w-28 overflow-hidden rounded-xl bg-codiq-accent-soft">
               {row.imageUrl ? (
                 <img src={row.imageUrl} alt="" className="h-full w-full object-cover" />
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[var(--codiq-text)]">
+              <p className="truncate text-sm font-bold text-codiq-text">
                 {row.title}{" "}
                 {row.isActive ? (
                   ""
                 ) : (
-                  <span className="text-xs text-[var(--codiq-text-muted)]">· مطفأ</span>
+                  <span className="text-xs text-codiq-text-muted">· مطفأ</span>
                 )}
               </p>
-              <p className="text-xs text-[var(--codiq-text-muted)]">
+              <p className="text-xs text-codiq-text-muted">
                 {PLACEMENTS[row.placement]} · {LINKS[row.linkKind]}
                 {row.linkTarget ? `: ${row.linkTarget}` : ""} · {row.views.toLocaleString("ar-IQ")}{" "}
                 مشاهدة · {row.clicks.toLocaleString("ar-IQ")} نقرة
               </p>
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--codiq-accent)]">
+            <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-codiq-accent">
               <ImagePlus className="h-4 w-4" /> صورة
               <input
                 type="file"
@@ -628,7 +628,7 @@ function BannersTab({ report }: { report: Report }) {
               تعديل
             </Button>
             <button type="button" aria-label="حذف" onClick={() => void remove(row.id)}>
-              <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+              <Trash2 className="h-4 w-4 text-codiq-danger" />
             </button>
           </li>
         ))}
@@ -692,7 +692,7 @@ function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
               <button
                 type="button"
                 onClick={() => onPick(product)}
-                className="w-full rounded-lg bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-right text-xs"
+                className="w-full rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-right text-xs"
                 data-testid={`collection-pick-${product.id}`}
               >
                 + {product.name} · {product.store.name}
@@ -765,7 +765,7 @@ function CollectionsTab({ report }: { report: Report }) {
   return (
     <div className="space-y-4" data-testid="market-content-collections">
       <section className={card}>
-        <p className="text-base font-bold text-[var(--codiq-text)]">
+        <p className="text-base font-bold text-codiq-text">
           {draft.id ? "تعديل مجموعة" : "مجموعة أو خصم جديد"}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -839,7 +839,7 @@ function CollectionsTab({ report }: { report: Report }) {
           {items.map((item) => (
             <li
               key={item.productId}
-              className="flex justify-between rounded-lg bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-xs"
+              className="flex justify-between rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-xs"
             >
               {item.name}
               <button
@@ -849,7 +849,7 @@ function CollectionsTab({ report }: { report: Report }) {
                   setItems(items.filter((other) => other.productId !== item.productId))
                 }
               >
-                <Trash2 className="h-3.5 w-3.5 text-[var(--codiq-danger)]" />
+                <Trash2 className="h-3.5 w-3.5 text-codiq-danger" />
               </button>
             </li>
           ))}
@@ -879,16 +879,16 @@ function CollectionsTab({ report }: { report: Report }) {
         {rows?.map((row) => (
           <li
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
           >
             <div>
-              <p className="text-sm font-bold text-[var(--codiq-text)]">
+              <p className="text-sm font-bold text-codiq-text">
                 {row.title}{" "}
-                <span className="text-xs font-normal text-[var(--codiq-text-muted)]" dir="ltr">
+                <span className="text-xs font-normal text-codiq-text-muted" dir="ltr">
                   /{row.slug}
                 </span>
               </p>
-              <p className="text-xs text-[var(--codiq-text-muted)]">
+              <p className="text-xs text-codiq-text-muted">
                 {row.kind === "discount" ? "خصومات" : "مجموعة"} · {row.items.length} منتج
                 {row.endsAt ? ` · حتى ${new Date(row.endsAt).toLocaleString("ar-IQ")}` : ""}
                 {row.isActive ? "" : " · مطفأة"}
@@ -899,7 +899,7 @@ function CollectionsTab({ report }: { report: Report }) {
                 href={`/market/collection/${row.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="self-center text-xs font-bold text-[var(--codiq-accent)]"
+                className="self-center text-xs font-bold text-codiq-accent"
               >
                 عرض
               </a>
@@ -938,7 +938,7 @@ function CollectionsTab({ report }: { report: Report }) {
                       .catch((error: Error) => report.fail(error.message));
                 }}
               >
-                <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+                <Trash2 className="h-4 w-4 text-codiq-danger" />
               </button>
             </div>
           </li>
@@ -1070,7 +1070,7 @@ function MallsTab({ report }: { report: Report }) {
                         : [...stores, store]
                     )
                   }
-                  className="w-full rounded-lg bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-right text-xs"
+                  className="w-full rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-right text-xs"
                 >
                   + {store.name}
                 </button>
@@ -1082,7 +1082,7 @@ function MallsTab({ report }: { report: Report }) {
           {stores.map((store) => (
             <li
               key={store.slug}
-              className="flex justify-between rounded-lg bg-[var(--codiq-surface-sunken)] px-3 py-1.5 text-xs"
+              className="flex justify-between rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-xs"
             >
               {store.name}
               <button
@@ -1090,7 +1090,7 @@ function MallsTab({ report }: { report: Report }) {
                 aria-label="إزالة"
                 onClick={() => setStores(stores.filter((other) => other.slug !== store.slug))}
               >
-                <Trash2 className="h-3.5 w-3.5 text-[var(--codiq-danger)]" />
+                <Trash2 className="h-3.5 w-3.5 text-codiq-danger" />
               </button>
             </li>
           ))}
@@ -1116,11 +1116,11 @@ function MallsTab({ report }: { report: Report }) {
         {rows?.map((row) => (
           <li
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
           >
             <div>
-              <p className="text-sm font-bold text-[var(--codiq-text)]">{row.name}</p>
-              <p className="text-xs text-[var(--codiq-text-muted)]">
+              <p className="text-sm font-bold text-codiq-text">{row.name}</p>
+              <p className="text-xs text-codiq-text-muted">
                 {row.stores.length} متجر
                 {row.stores.some((store) => !store.listed)
                   ? ` · ${row.stores.filter((store) => !store.listed).length} خارج السوق لا تظهر`
@@ -1157,7 +1157,7 @@ function MallsTab({ report }: { report: Report }) {
                       .catch((error: Error) => report.fail(error.message));
                 }}
               >
-                <Trash2 className="h-4 w-4 text-[var(--codiq-danger)]" />
+                <Trash2 className="h-4 w-4 text-codiq-danger" />
               </button>
             </div>
           </li>
@@ -1229,7 +1229,7 @@ function CategoriesTab({ report }: { report: Report }) {
   return (
     <div className="space-y-4" data-testid="market-content-categories">
       <section className={card}>
-        <p className="text-base font-bold text-[var(--codiq-text)]">فئة جديدة</p>
+        <p className="text-base font-bold text-codiq-text">فئة جديدة</p>
         <div className="grid gap-2 sm:grid-cols-3">
           <input
             value={draft.name}
@@ -1265,7 +1265,7 @@ function CategoriesTab({ report }: { report: Report }) {
         {roots.map((root) => (
           <li
             key={root.id}
-            className="space-y-1 rounded-2xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-3"
+            className="space-y-1 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
           >
             <CategoryLine row={root} onChange={update} />
             <ul className="space-y-1 pr-6">
@@ -1303,7 +1303,7 @@ function CategoryLine({
         className={`${input} w-56`}
         aria-label="اسم الفئة"
       />
-      <span className="text-xs text-[var(--codiq-text-muted)]" dir="ltr">
+      <span className="text-xs text-codiq-text-muted" dir="ltr">
         /{row.slug}
       </span>
       <label className="flex items-center gap-1 text-xs">

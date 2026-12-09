@@ -47,14 +47,14 @@ function PlainComposer({
         maxLength={4000}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full rounded-xl border border-[var(--codiq-border)] bg-[var(--codiq-surface)] p-2 text-sm"
+        className="w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm"
         data-testid={`${testId}-input`}
       />
       <button
         type="submit"
         disabled={!draft.trim() || busy}
         aria-label="إرسال"
-        className="rounded-xl bg-[var(--codiq-accent)] p-2.5 text-[var(--codiq-surface)] disabled:opacity-50"
+        className="rounded-xl bg-codiq-accent p-2.5 text-codiq-surface disabled:opacity-50"
         data-testid={`${testId}-send`}
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -79,19 +79,19 @@ export function PlainThread({
     <div className="space-y-3" data-testid={testId}>
       <ol className="max-h-[420px] space-y-2 overflow-y-auto">
         {messages.length === 0 ? (
-          <li className="text-sm text-[var(--codiq-text-muted)]">لا رسائل بعد.</li>
+          <li className="text-sm text-codiq-text-muted">لا رسائل بعد.</li>
         ) : null}
         {messages.map((message) => (
           <li
             key={message.id}
-            className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.mine ? "ms-auto bg-[var(--codiq-accent-soft)]" : "bg-[var(--codiq-surface-sunken)]"}`}
+            className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.mine ? "ms-auto bg-codiq-accent-soft" : "bg-codiq-surface-sunken"}`}
           >
-            <p className="text-[11px] font-bold text-[var(--codiq-text-secondary)]">
+            <p className="text-[11px] font-bold text-codiq-text-secondary">
               {message.author} · {time(message.createdAt)}
             </p>
             <p className="whitespace-pre-wrap">
               {message.deleted ? (
-                <i className="text-[var(--codiq-text-muted)]">حُذفت</i>
+                <i className="text-codiq-text-muted">حُذفت</i>
               ) : (
                 message.body
               )}

@@ -17,10 +17,10 @@ const percent = new Intl.NumberFormat("ar-IQ", { style: "percent", maximumFracti
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
     label: "إتمام",
-    className: "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]",
+    className: "bg-codiq-success-soft text-codiq-success",
   },
-  order_returned: { label: "إرجاع", className: "bg-[var(--codiq-danger-soft)] text-[#B52D46]" },
-  manual_adjustment: { label: "تسوية يدوية", className: "bg-[#F6F1EE] text-[#825541]" },
+  order_returned: { label: "إرجاع", className: "bg-codiq-danger-soft text-codiq-danger" },
+  manual_adjustment: { label: "تسوية يدوية", className: "bg-codiq-danger-soft text-[#825541]" },
 };
 
 export function MerchantFinancePanel() {
@@ -123,11 +123,11 @@ export function MerchantFinancePanel() {
     <div className="max-w-[1030px] space-y-5">
       <MerchantWalletCard />
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--codiq-accent)]">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Banknote className="h-4 w-4" /> مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
         </p>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>من</span>
             <Input
               type="date"
@@ -137,7 +137,7 @@ export function MerchantFinancePanel() {
               dir="ltr"
             />
           </label>
-          <label className="block space-y-1 text-[11px] font-semibold text-[var(--codiq-text-secondary)]">
+          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>إلى</span>
             <Input
               type="date"
@@ -152,19 +152,19 @@ export function MerchantFinancePanel() {
             size="sm"
             onClick={() => void load()}
             aria-label="تحديث"
-            className="rounded-xl text-[var(--codiq-text-secondary)]"
+            className="rounded-xl text-codiq-text-secondary"
           >
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-[var(--codiq-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--codiq-danger)]">
+        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : null}
       {report === null && !failure ? (
-        <p className="text-sm text-[var(--codiq-text-muted)]">
+        <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
         </p>
       ) : null}
@@ -185,19 +185,19 @@ export function MerchantFinancePanel() {
             ].map((card) => (
               <div
                 key={card.label}
-                className="rounded-2xl bg-[var(--codiq-surface)] px-4 py-3.5 shadow-sm"
+                className="rounded-2xl bg-codiq-surface px-4 py-3.5 shadow-sm"
               >
-                <p className="text-[11px] font-semibold text-[#8A96A9]">{card.label}</p>
-                <p className="mt-1 text-lg font-bold text-[var(--codiq-text)]">{card.value}</p>
+                <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
+                <p className="mt-1 text-lg font-bold text-codiq-text">{card.value}</p>
               </div>
             ))}
           </div>
-          <div className="rounded-[24px] border border-[var(--codiq-surface)] bg-[var(--codiq-surface)] p-5 shadow-sm">
-            <p className="mb-3 text-sm font-bold text-[var(--codiq-text)]">آخر القيود</p>
+          <div className="rounded-[24px] border border-codiq-surface bg-codiq-surface p-5 shadow-sm">
+            <p className="mb-3 text-sm font-bold text-codiq-text">آخر القيود</p>
             {report.entries.length === 0 ? (
               <p
                 data-testid="merchant-finance-empty"
-                className="text-sm text-[var(--codiq-text-muted)]"
+                className="text-sm text-codiq-text-muted"
               >
                 لا توجد قيود في هذه الفترة — تُنشأ تلقائياً عند اكتمال الطلبات.
               </p>
@@ -206,19 +206,19 @@ export function MerchantFinancePanel() {
               {report.entries.map((entry) => {
                 const kind = ENTRY_LABELS[entry.entryType] ?? {
                   label: entry.entryType,
-                  className: "bg-[var(--codiq-neutral-soft)] text-[var(--codiq-text-muted)]",
+                  className: "bg-codiq-neutral-soft text-codiq-text-muted",
                 };
                 return (
                   <div
                     key={entry.id}
                     data-testid="merchant-finance-entry"
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--codiq-surface)] px-3 py-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2.5 text-xs"
                   >
-                    <span className="font-bold text-[var(--codiq-text)]" dir="ltr">
+                    <span className="font-bold text-codiq-text" dir="ltr">
                       {entry.order.orderNumber}
                     </span>
-                    <span className="text-[var(--codiq-text-muted)]">{entry.store.name}</span>
-                    <span className="text-[var(--codiq-text-secondary)]">
+                    <span className="text-codiq-text-muted">{entry.store.name}</span>
+                    <span className="text-codiq-text-secondary">
                       مبيعات {money.format(entry.subtotalIqd)} · عمولة{" "}
                       {money.format(entry.commissionIqd)} د.ع (
                       {percent.format(entry.commissionBps / 10000)})
@@ -236,16 +236,16 @@ export function MerchantFinancePanel() {
                 data-testid="merchant-finance-more"
                 disabled={loadingEntries}
                 onClick={() => void loadMoreEntries(report.nextCursor!, report)}
-                className="mt-3 rounded-xl px-3 py-1.5 text-xs font-bold text-[var(--codiq-accent)] hover:underline disabled:opacity-60"
+                className="mt-3 rounded-xl px-3 py-1.5 text-xs font-bold text-codiq-accent hover:underline disabled:opacity-60"
               >
                 {loadingEntries ? "جارٍ التحميل…" : "عرض قيود أقدم"}
               </button>
             ) : null}
           </div>
-          <div className="rounded-[24px] border border-[var(--codiq-border)] bg-[var(--codiq-surface-sunken)] p-5">
-            <p className="mb-3 text-sm font-bold text-[var(--codiq-text)]">التسويات المسجلة</p>
+          <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
+            <p className="mb-3 text-sm font-bold text-codiq-text">التسويات المسجلة</p>
             {settlements?.length === 0 ? (
-              <p className="text-xs text-[var(--codiq-text-muted)]">
+              <p className="text-xs text-codiq-text-muted">
                 لا توجد تسويات بعد؛ تسجلها إدارة المنصة عند تحويل المستحقات.
               </p>
             ) : null}
@@ -253,7 +253,7 @@ export function MerchantFinancePanel() {
               {settlements?.map((settlement) => (
                 <p
                   key={settlement.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--codiq-surface)] px-3 py-2 text-xs text-[var(--codiq-text-secondary)] shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-codiq-surface px-3 py-2 text-xs text-codiq-text-secondary shadow-sm"
                 >
                   <span dir="ltr">
                     {dateOnly(settlement.periodFrom)} → {dateOnly(settlement.periodTo)}
@@ -261,7 +261,7 @@ export function MerchantFinancePanel() {
                   {/* Audit 17-ب: the money he RECEIVED leads the row — it used to print only the
                      commission he lost. */}
                   <span>
-                    <b data-testid="merchant-settlement-net" className="text-[var(--codiq-text)]">
+                    <b data-testid="merchant-settlement-net" className="text-codiq-text">
                       استلمت: {money.format(settlement.netPayoutIqd ?? 0)} د.ع
                     </b>{" "}
                     · طلبات: {settlement.ordersCount} · عمولة:{" "}

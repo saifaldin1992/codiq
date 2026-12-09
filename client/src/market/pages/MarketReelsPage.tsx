@@ -102,7 +102,7 @@ function ReelSlide({
   return (
     <div
       ref={box}
-      className="relative h-[calc(100dvh-9rem)] min-h-[420px] w-full snap-start overflow-hidden rounded-[24px] bg-[var(--codiq-text)]"
+      className="relative h-[calc(100dvh-9rem)] min-h-[420px] w-full snap-start overflow-hidden rounded-[24px] bg-codiq-text"
       data-testid="market-reel"
       data-reel-id={reel.id}
     >
@@ -121,13 +121,13 @@ function ReelSlide({
       <button
         type="button"
         onClick={onToggleMute}
-        className="absolute left-3 top-3 rounded-full bg-[var(--codiq-surface)]/80 p-2 text-[var(--codiq-text)]"
+        className="absolute left-3 top-3 rounded-full bg-codiq-surface/80 p-2 text-codiq-text"
         aria-label={muted ? "تشغيل الصوت" : "كتم الصوت"}
         data-testid="market-reel-mute"
       >
         {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
       </button>
-      <div className="absolute bottom-24 left-3 flex flex-col items-center gap-4 text-[var(--codiq-surface)]">
+      <div className="absolute bottom-24 left-3 flex flex-col items-center gap-4 text-codiq-surface">
         <button
           type="button"
           onClick={() => void like()}
@@ -136,7 +136,7 @@ function ReelSlide({
           data-testid="market-reel-like"
         >
           <Heart
-            className={`h-7 w-7 ${likes.liked ? "fill-[var(--codiq-danger)] text-[var(--codiq-danger)]" : ""}`}
+            className={`h-7 w-7 ${likes.liked ? "fill-codiq-danger text-codiq-danger" : ""}`}
           />
           <span data-testid="market-reel-likes">{likes.count}</span>
         </button>
@@ -154,7 +154,7 @@ function ReelSlide({
           مشاركة
         </button>
       </div>
-      <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-[var(--codiq-text)] to-transparent p-3 pt-10 text-[var(--codiq-surface)]">
+      <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-codiq-text to-transparent p-3 pt-10 text-codiq-surface">
         <Link
           href={`/s/${reel.store.slug}`}
           className="flex items-center gap-2 text-sm font-black"
@@ -212,7 +212,7 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
     return <MarketEmptyState icon={Clapperboard} title="تعذّر تحميل الريلز" body={list.failure} />;
   if (!list.items)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
@@ -235,10 +235,10 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
     );
   return (
     <div className="space-y-3" data-testid="market-reels">
-      <h1 className="text-xl font-black text-[var(--codiq-text)]">
+      <h1 className="text-xl font-black text-codiq-text">
         ريلز{store && reels[0]?.store.slug === store ? ` ${reels[0].store.name}` : ""}
       </h1>
-      <p className="text-xs text-[var(--codiq-text-secondary)]">
+      <p className="text-xs text-codiq-text-secondary">
         شاهد المنتجات بالفيديو واطلبها مباشرة
       </p>
       <ReelsSearch />
@@ -280,7 +280,7 @@ export function MarketReelPage() {
   }, [id]);
   if (reel === undefined)
     return (
-      <p className="py-10 text-center text-sm text-[var(--codiq-text-muted)]">
+      <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
       </p>
     );
