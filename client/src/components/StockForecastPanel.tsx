@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, PackageSearch, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { numberFormat as number } from "@/lib/locale";
 
 type Forecast = {
   productId: string;
@@ -27,7 +28,6 @@ type Forecast = {
   windowDays: number;
 };
 
-const number = new Intl.NumberFormat("ar-IQ");
 /** Under a week is the point at which reordering stops being optional. */
 const urgent = (days: number | null) => days !== null && days <= 7;
 

@@ -4,6 +4,7 @@
  */
 import { CreditCard, Smartphone, Wallet } from "lucide-react";
 import { merchantNavGroups } from "@/config/navigation";
+import { LOCALE } from "@/lib/locale";
 
 export type PublicPlan = {
   code: string;
@@ -32,17 +33,17 @@ export type LoadState = "loading" | "ready" | "failed";
  * formatter, so Arabic-Indic digits and the Arabic decimal mark «٫» never sit
  * beside a raw Latin "2.5" inside the same card.
  */
-export const money = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 0 });
+export const money = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
 /** Same numeral system as `money`, for the one statistic that can carry a fraction. */
-export const decimalMoney = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 1 });
+export const decimalMoney = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 /**
  * Commissions arrive as basis points ÷ 100, so 250bps → 2.5. Formatting them
  * here is what stops «عمولة 2.5%» rendering in Latin digits with a Latin dot
  * two lines above «حتى ٣ متاجر». The sign is the Arabic percent mark «٪».
  */
-export const percent = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 2 });
+export const percent = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 export const PERCENT_SIGN = "٪";
 

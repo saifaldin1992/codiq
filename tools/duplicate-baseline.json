@@ -1,7 +1,7 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6814,
+  "duplicatedLines": 6810,
   "blocks": 484,
   "percent": 4.29
  },
@@ -21,7 +21,7 @@
   "client/src/components/MerchantFinancePanel.tsx": 33,
   "client/src/components/MerchantHome.tsx": 8,
   "client/src/components/MerchantMonthlyReport.tsx": 8,
-  "client/src/components/MerchantPaymentsPanel.tsx": 9,
+  "client/src/components/MerchantPaymentsPanel.tsx": 8,
   "client/src/components/MerchantStoreSwitcher.tsx": 8,
   "client/src/components/MerchantsDirectory.tsx": 20,
   "client/src/components/OwnerAccountPanels.tsx": 18,
@@ -41,7 +41,7 @@
   "client/src/components/StockForecastPanel.tsx": 18,
   "client/src/components/StoreTeamManager.tsx": 34,
   "client/src/components/StorefrontProvider.tsx": 20,
-  "client/src/components/StorefrontSettingsPanel.tsx": 38,
+  "client/src/components/StorefrontSettingsPanel.tsx": 37,
   "client/src/components/SubscriptionPanel.tsx": 13,
   "client/src/components/SubscriptionsManager.tsx": 13,
   "client/src/components/SupportTicketsWorkspace.tsx": 19,
@@ -75,7 +75,7 @@
   "client/src/market/pages/orders/ratings.tsx": 8,
   "client/src/pages/CustomerAddressesPage.tsx": 9,
   "client/src/pages/CustomerAuthPage.tsx": 13,
-  "client/src/pages/CustomerOrderDetailPage.tsx": 20,
+  "client/src/pages/CustomerOrderDetailPage.tsx": 18,
   "client/src/pages/CustomerOrdersPage.tsx": 32,
   "client/src/pages/CustomerReturnsPage.tsx": 35,
   "client/src/pages/CustomerWishlistPage.tsx": 36,

@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { Ban, BellOff, Bell, CheckCircle2, Star } from "lucide-react";
 import { STATUS_LABELS, type Conversation, type RatingInput, type ThreadSide } from "./types";
+import { LOCALE } from "@/lib/locale";
 
 const chip = "flex items-center gap-1 text-xs font-bold text-codiq-text-secondary";
 
@@ -174,7 +175,7 @@ export function ClosedNote({ conversation }: { conversation: Conversation }) {
     >
       انتهت هذه المحادثة. اكتب رسالة جديدة لتفتحها من جديد.
       {rating
-        ? ` قُيّمت بـ ${rating.score.toLocaleString("ar-IQ")} من ٥ — ${rating.resolved ? "حُلّت" : "لم تُحلّ"}.`
+        ? ` قُيّمت بـ ${rating.score.toLocaleString(LOCALE)} من ٥ — ${rating.resolved ? "حُلّت" : "لم تُحلّ"}.`
         : ""}
     </p>
   );

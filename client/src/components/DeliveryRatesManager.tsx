@@ -9,10 +9,10 @@ import { governorateLabel } from "@/lib/governorates";
 import { CircleAlert, LoaderCircle, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
+import { numberFormat } from "@/lib/locale";
 
 type Rate = { governorate: string; amountIqd: number; isEnabled: boolean; updatedAt: string };
 
-const numberFormat = new Intl.NumberFormat("ar-IQ");
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");

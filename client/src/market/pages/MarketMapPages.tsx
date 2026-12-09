@@ -1,6 +1,5 @@
 /**
  * Marketplace M11 — «خريطة المتاجر» and «على طريقك».
- *
  * The map asks the server for the stores inside what is on screen each time
  * it settles; a tap on a pin opens the store's card. «موقعي» asks for the
  * position only when pressed. «على طريقك» takes two points — the shopper's
@@ -28,6 +27,7 @@ import { LOCATE_TEXT, locateShopper, type LatLng, type LocateFailure } from "../
 import { StoreListRow } from "../components/StoreCards";
 import type { MarketStoreCard } from "../market-types";
 import { StoreMap, type MapBox, type MapConfig, type MapPin } from "../map/StoreMap";
+import { LOCALE } from "@/lib/locale";
 
 function useMapConfig() {
   const [config, setConfig] = useState<MapConfig | null>(null);
@@ -275,8 +275,8 @@ type RouteResult = {
 const CORRIDORS = [0.5, 1, 2, 5];
 const metres = (km: number) =>
   km < 1
-    ? `${Math.round(km * 1000).toLocaleString("ar-IQ")} م`
-    : `${km.toLocaleString("ar-IQ")} كم`;
+    ? `${Math.round(km * 1000).toLocaleString(LOCALE)} م`
+    : `${km.toLocaleString(LOCALE)} كم`;
 
 export function MarketRoutePage() {
   const { config, failure } = useMapConfig();
@@ -502,9 +502,9 @@ export function MarketRoutePage() {
             data-testid="market-route-summary"
           >
             {result.stores.length
-              ? `${result.stores.length.toLocaleString("ar-IQ")} متجر على طريقك`
+              ? `${result.stores.length.toLocaleString(LOCALE)} متجر على طريقك`
               : "لا متاجر قريبة من هذا الطريق"}{" "}
-            · المشوار {result.routeKm.toLocaleString("ar-IQ")} كم بخطّ مستقيم
+            · المشوار {result.routeKm.toLocaleString(LOCALE)} كم بخطّ مستقيم
           </p>
           {result.stores.map((store) => (
             <div key={store.slug} className="space-y-1" data-testid="market-route-store">

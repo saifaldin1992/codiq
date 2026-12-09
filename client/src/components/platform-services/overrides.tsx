@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
 import { type Override, api, label, input, stateTone } from "./shared";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
+import { LOCALE } from "@/lib/locale";
 
 const OVERRIDE_STATES = [
   "AVAILABLE",
@@ -264,7 +265,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                         ? `التاجر ${row.merchant?.businessName ?? ""} (${row.merchant?.email ?? ""})`
                         : `المتجر ${row.store?.name ?? ""} (${row.store?.slug ?? ""})`}{" "}
                     · {row.reason}
-                    {row.endsAt ? ` · حتى ${new Date(row.endsAt).toLocaleString("ar-IQ")}` : ""}
+                    {row.endsAt ? ` · حتى ${new Date(row.endsAt).toLocaleString(LOCALE)}` : ""}
                   </p>
                 </div>
                 <Button

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LOCALE } from "@/lib/locale";
 
 type QueueReel = {
   id: string;
@@ -112,7 +113,7 @@ export function PlatformMarketReelsPanel() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-black text-codiq-text">{reel.store.name}</h3>
               <span className="text-xs text-codiq-text-muted">
-                {new Date(reel.createdAt).toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" })} ·{" "}
+                {new Date(reel.createdAt).toLocaleString(LOCALE, { timeZone: "Asia/Baghdad" })} ·{" "}
                 {(reel.videoByteSize / 1048576).toFixed(1)} MB
               </span>
             </div>

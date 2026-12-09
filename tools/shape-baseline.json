@@ -713,7 +713,7 @@
   },
   "client/src/components/AbandonedCartsPanel.tsx": {
    "longLines": 0,
-   "oversize": 110,
+   "oversize": 109,
    "longFunctions": 1
   },
   "client/src/components/AccountSecurityPanel.tsx": {
@@ -1163,7 +1163,7 @@
   },
   "client/src/components/order-workspace/shared.tsx": {
    "longLines": 2,
-   "oversize": 5,
+   "oversize": 4,
    "longFunctions": 0
   },
   "client/src/components/order-workspace/whatsapp.tsx": {

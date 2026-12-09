@@ -24,6 +24,7 @@ import { useMarketLocation } from "./market-location";
 import { useMarketCart } from "./market-cart";
 import { PhotoPickerButton } from "./pages/MarketImageSearchPage";
 import { setPendingPhoto } from "./market-photo";
+import { LOCALE } from "@/lib/locale";
 
 const TABS = [
   { href: "/", label: "الرئيسية", icon: House, testId: "home" },
@@ -81,7 +82,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
                       className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
                       data-testid="market-bell-badge"
                     >
-                      {unread > 99 ? "99+" : unread.toLocaleString("ar-IQ")}
+                      {unread > 99 ? "99+" : unread.toLocaleString(LOCALE)}
                     </span>
                   ) : null}
                 </Link>
@@ -154,7 +155,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
                           className="absolute -left-2 -top-1.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
                           data-testid="market-cart-badge"
                         >
-                          {cart.count > 99 ? "99+" : cart.count.toLocaleString("ar-IQ")}
+                          {cart.count > 99 ? "99+" : cart.count.toLocaleString(LOCALE)}
                         </span>
                       ) : null}
                     </span>

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
 import { iqd } from "../market-products";
+import { LOCALE } from "@/lib/locale";
 
 export type InstalmentOffer = {
   goodsIqd: number;
@@ -110,7 +111,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
             {entry.available ? (
               <span className="text-[11px] text-codiq-text-muted">
                 السعة المتاحة {iqd(entry.capacityIqd ?? 0)} · أقلّ مدّة{" "}
-                {entry.minMonths.toLocaleString("ar-IQ")} أشهر
+                {entry.minMonths.toLocaleString(LOCALE)} أشهر
               </span>
             ) : (
               <span
@@ -138,7 +139,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
               data-testid={`market-instalments-term-${term.months}`}
             >
               <span className="block text-xs font-bold text-codiq-text">
-                {term.months.toLocaleString("ar-IQ")} أشهر
+                {term.months.toLocaleString(LOCALE)} أشهر
               </span>
               <span className="block text-sm font-black text-codiq-accent">
                 {iqd(term.monthlyIqd)} / شهر
@@ -167,7 +168,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
       {plan ? (
         <div className="space-y-2" data-testid="market-instalments-plan">
           <p className="text-xs font-semibold text-codiq-text">
-            {plan.months.toLocaleString("ar-IQ")} أشهر × {iqd(plan.monthlyIqd)} — أرسلنا الرمز إلى{" "}
+            {plan.months.toLocaleString(LOCALE)} أشهر × {iqd(plan.monthlyIqd)} — أرسلنا الرمز إلى{" "}
             <span dir="ltr">{plan.sentTo}</span>
           </p>
           <input

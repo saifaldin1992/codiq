@@ -8,6 +8,7 @@ import { CircleAlert, CircleCheck, LoaderCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LOCALE } from "@/lib/locale";
 
 type Deal = {
   id: string;
@@ -42,9 +43,9 @@ const STATUS: Record<string, string> = {
   rejected: "مرفوض",
   withdrawn: "مسحوب",
 };
-const money = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
+const money = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
 const when = (iso: string) =>
-  new Date(iso).toLocaleString("ar-IQ", {
+  new Date(iso).toLocaleString(LOCALE, {
     weekday: "short",
     day: "numeric",
     month: "short",

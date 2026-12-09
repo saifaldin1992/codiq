@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { storefrontApi } from "@/lib/storefront-api";
+import { numberFormat as money } from "@/lib/locale";
 
 type Recommendation = {
   productId: string;
@@ -21,7 +22,6 @@ type Recommendation = {
   imageId: string | null;
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 export function BoughtTogether({ slug, productId }: { slug: string; productId: string }) {
   const [items, setItems] = useState<Recommendation[] | null>(null);

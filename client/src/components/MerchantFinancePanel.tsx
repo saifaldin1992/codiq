@@ -11,9 +11,9 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import type { Entry, Settlement, Totals } from "@/lib/merchant-finance-types";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
-const money = new Intl.NumberFormat("ar-IQ");
-const percent = new Intl.NumberFormat("ar-IQ", { style: "percent", maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
     label: "إتمام",

@@ -11,6 +11,7 @@ import { MarketSignIn } from "../MarketAccountPages";
 import { MarketEmptyState } from "../../MarketEmptyState";
 import { Stars } from "../../components/OrderAfterSales";
 import { MoreButton } from "../../components/MoreButton";
+import { LOCALE } from "@/lib/locale";
 
 // ── تقييماتي ─────────────────────────────────────────────────────────────────
 
@@ -103,7 +104,7 @@ export function MarketRatingsPage() {
                   </p>
                   <p className="text-[11px] text-codiq-text-muted">
                     طلب #{row.orderNumber} — التقييم متاح حتّى{" "}
-                    {new Date(row.rateBy).toLocaleDateString("ar-IQ")}
+                    {new Date(row.rateBy).toLocaleDateString(LOCALE)}
                   </p>
                 </Link>
               </li>
@@ -129,7 +130,7 @@ export function MarketRatingsPage() {
                   {row.note ? <p className="text-xs text-codiq-text">{row.note}</p> : null}
                   <p className="text-[11px] text-codiq-text-muted">
                     طلب #{row.order.orderNumber} —{" "}
-                    {new Date(row.createdAt).toLocaleDateString("ar-IQ")}
+                    {new Date(row.createdAt).toLocaleDateString(LOCALE)}
                   </p>
                 </Link>
               </li>

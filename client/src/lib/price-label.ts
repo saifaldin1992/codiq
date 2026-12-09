@@ -3,8 +3,9 @@
  * Pure (no network, no React), so it is tested directly (review batch 2, م-٢).
  */
 import type { StorefrontProduct } from "./storefront-api";
+import { LOCALE } from "@/lib/locale";
 
-export const formatIqd = new Intl.NumberFormat("ar-IQ");
+export const formatIqd = new Intl.NumberFormat(LOCALE);
 
 export function priceLabel(
   product: Pick<StorefrontProduct, "priceIqd" | "minPriceIqd" | "maxPriceIqd">

@@ -24,6 +24,7 @@ import {
 } from "@/lib/storefront-api";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { trackAddToCart } from "@/lib/storefront-pixels";
+import { numberFormat as number } from "@/lib/locale";
 
 // Phase 20A: the available default, else the first available, else the default (sold out).
 function initialVariantId(variants: ProductVariantOption[]) {
@@ -36,7 +37,6 @@ function initialVariantId(variants: ProductVariantOption[]) {
   return picked?.id ?? null;
 }
 
-const number = new Intl.NumberFormat("ar-IQ");
 
 /** ق-200 «عناصر قد تعجبك» — siblings, with no evidence claimed (that is BoughtTogether's job). */
 function RelatedRail({ slug, productId }: { slug: string; productId: string }) {

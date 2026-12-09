@@ -24,6 +24,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { LOCALE, numberFormat as number } from "@/lib/locale";
 
 type Summary = {
   period: { from: string; to: string };
@@ -80,7 +81,6 @@ type CouponUsage = {
 type Interval = "day" | "week" | "month";
 type TopSort = "revenue" | "units";
 
-const number = new Intl.NumberFormat("ar-IQ");
 const RANGE_PRESETS = [
   { days: 7, label: "٧ أيام" },
   { days: 30, label: "٣٠ يوماً" },
@@ -109,8 +109,8 @@ const api = <T,>(url: string, init?: RequestInit) =>
 function bucketLabel(iso: string, interval: Interval): string {
   const date = new Date(iso);
   if (interval === "month")
-    return date.toLocaleDateString("ar-IQ", { month: "short", year: "2-digit" });
-  return date.toLocaleDateString("ar-IQ", { day: "numeric", month: "numeric" });
+    return date.toLocaleDateString(LOCALE, { month: "short", year: "2-digit" });
+  return date.toLocaleDateString(LOCALE, { day: "numeric", month: "numeric" });
 }
 
 /** Hand-rolled SVG bars (revenue) + polyline (orders) — decision §8.13. */

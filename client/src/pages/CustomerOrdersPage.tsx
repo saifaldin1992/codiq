@@ -6,6 +6,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, formatIqd, OrderListItem, storefrontApi } from "@/lib/storefront-api";
 import { useReorder } from "@/lib/use-reorder";
+import { LOCALE } from "@/lib/locale";
 
 const statusLabel: Record<string, string> = {
   new: "جديد",
@@ -18,7 +19,7 @@ const statusLabel: Record<string, string> = {
   returned: "مرتجع",
 };
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" }).format(
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(value)
   );
 }

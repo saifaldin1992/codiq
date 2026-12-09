@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LOCALE } from "@/lib/locale";
 
 type Payment = {
   id: string;
@@ -31,7 +32,7 @@ const FILTERS = [
   ["refunded", "مُستردّة"],
   ["expired", "منتهية"],
 ] as const;
-const money = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
+const money = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
 
 async function call<T>(url: string): Promise<T> {
   const response = await fetch(url, { credentials: "same-origin" });
@@ -129,7 +130,7 @@ export function PlatformMarketPaymentsPanel() {
                       ? "بطاقة"
                       : row.method === "partner"
                         ? "التطبيق الشريك"
-                        : `أقساط ${row.months?.toLocaleString("ar-IQ") ?? ""} × ${row.monthlyIqd ? money(row.monthlyIqd) : ""}`}
+                        : `أقساط ${row.months?.toLocaleString(LOCALE) ?? ""} × ${row.monthlyIqd ? money(row.monthlyIqd) : ""}`}
                     <span className="block text-[10px] text-codiq-text-muted">
                       {row.provider} · {row.shopperPhone}
                     </span>
@@ -144,7 +145,7 @@ export function PlatformMarketPaymentsPanel() {
                   </td>
                   <td className="p-3">{row.statusLabel}</td>
                   <td className="p-3 text-xs text-codiq-text-muted">
-                    {new Date(row.createdAt).toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" })}
+                    {new Date(row.createdAt).toLocaleString(LOCALE, { timeZone: "Asia/Baghdad" })}
                   </td>
                 </tr>
               ))}

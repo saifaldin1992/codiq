@@ -22,6 +22,7 @@ import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { LOCALE } from "@/lib/locale";
 
 export function MarketCartPage() {
   const { status, shopper } = useShopper();
@@ -87,7 +88,7 @@ export function MarketCartPage() {
     <div className="space-y-4" data-testid="market-cart">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-black text-codiq-text">
-          السلة ({cart.count.toLocaleString("ar-IQ")})
+          السلة ({cart.count.toLocaleString(LOCALE)})
         </h1>
         <button
           type="button"
@@ -247,7 +248,7 @@ function Line({
           >
             {PROBLEM_TEXT[line.problem]}
             {line.problem === "insufficient_stock" && line.available
-              ? ` (المتوفّر ${line.available.toLocaleString("ar-IQ")})`
+              ? ` (المتوفّر ${line.available.toLocaleString(LOCALE)})`
               : ""}
           </p>
         ) : null}
@@ -270,7 +271,7 @@ function Line({
               {busy ? (
                 <LoaderCircle className="inline h-3.5 w-3.5 animate-spin" />
               ) : (
-                line.quantity.toLocaleString("ar-IQ")
+                line.quantity.toLocaleString(LOCALE)
               )}
             </span>
             <button

@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Clock3, LoaderCircle, RefreshCw, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
 type ReturnRequest = {
   id: string;
@@ -28,9 +29,8 @@ type ReturnRequest = {
   customer: { fullName: string; phone: string | null };
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 const day = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long", day: "numeric" }).format(
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
     new Date(value)
   );
 const daysLeft = (iso: string) => Math.floor((new Date(iso).getTime() - Date.now()) / 86_400_000);

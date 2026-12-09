@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { numberFormat as money } from "@/lib/locale";
 
 /**
  * PG-7 (ق-75) — business health.
@@ -37,7 +38,6 @@ interface Cohort {
   merchants: { id: string; businessName: string; email: string }[];
 }
 
-const money = new Intl.NumberFormat("ar-IQ");
 const WINDOWS = [7, 30, 90] as const;
 
 function Figure({

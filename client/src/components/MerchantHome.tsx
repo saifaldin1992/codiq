@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { LOCALE, numberFormat as number } from "@/lib/locale";
 
 type DaySummary = {
   day: string;
@@ -96,7 +97,6 @@ type Home = {
   }[];
 };
 
-const number = new Intl.NumberFormat("ar-IQ");
 const money = (value: number) => `${number.format(value)} د.ع`;
 const STATUS_LABEL: Record<string, string> = {
   new: "جديد",
@@ -318,7 +318,7 @@ export function MerchantHome({
   );
   const todayLabel = useMemo(
     () =>
-      new Intl.DateTimeFormat("ar-IQ", {
+      new Intl.DateTimeFormat(LOCALE, {
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -909,7 +909,7 @@ export function MerchantHome({
                             </td>
                             <td className="text-codiq-text-muted">
                               <Clock3 className="ml-1 inline h-3 w-3" />
-                              {new Intl.DateTimeFormat("ar-IQ", {
+                              {new Intl.DateTimeFormat(LOCALE, {
                                 hour: "2-digit",
                                 minute: "2-digit",
                                 day: "numeric",

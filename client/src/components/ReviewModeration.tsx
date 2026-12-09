@@ -15,6 +15,7 @@ import { CircleAlert, Eye, EyeOff, LoaderCircle, RefreshCw, Star } from "lucide-
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
+import { LOCALE } from "@/lib/locale";
 
 type Review = {
   id: string;
@@ -29,7 +30,7 @@ type Review = {
 };
 
 const day = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long", day: "numeric" }).format(
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
     new Date(value)
   );
 

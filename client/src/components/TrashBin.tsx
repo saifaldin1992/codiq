@@ -1,6 +1,5 @@
 /**
  * PG-2 (plan §4) — سلة المحذوفات: four entity tabs plus the activity log.
- *
  * Three things on this screen are load-bearing and easy to get wrong.
  *
  * 1. `deletedAt` is a MANDATORY discriminator on every row, not decoration.
@@ -42,6 +41,7 @@ import {
   trashApi,
   type TrashEntityType,
 } from "@/components/DeleteConfirmSheet";
+import { LOCALE } from "@/lib/locale";
 
 const TAB_ORDER: TrashEntityType[] = ["product", "product_category", "coupon", "staff_membership"];
 
@@ -130,7 +130,7 @@ function nextSuggestion(previous: Suggestion | undefined, takenCode: string): Su
   return { base, attempt, value: `${base}-${attempt}` };
 }
 
-const stamp = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+const stamp = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" });
 
 /** «يُحذف نهائياً بعد ٣ أيام» — and never «بعد ٠ يوماً» once the window has run out. */
 function purgeCountdown(purgeAt: string): string {

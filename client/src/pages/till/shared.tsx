@@ -11,6 +11,7 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { integerPart } from "@/lib/whole-number";
 import { normalizeArabicV1 } from "@shared/search/arabic-normalize";
 import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
+import { LOCALE } from "@/lib/locale";
 
 export type PosDevice = {
   id: string;
@@ -63,7 +64,7 @@ export type DoneSale = {
   queuedAt: number | null;
 };
 
-export const money = new Intl.NumberFormat("ar-IQ");
+export const money = new Intl.NumberFormat(LOCALE);
 
 /** IQD notes in circulation — the amounts a cashier is actually handed. */
 export const QUICK_NOTES = [1000, 5000, 10000, 25000, 50000];
@@ -140,7 +141,7 @@ export function lineLabel(productName: string, variantName: string): string {
     : productName;
 }
 
-export const timeFormat = new Intl.DateTimeFormat("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+export const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 

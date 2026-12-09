@@ -3,6 +3,7 @@ import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2, X } fro
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
+import { numberFormat as money } from "@/lib/locale";
 
 /**
  * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
@@ -25,7 +26,6 @@ export type ProductVariantRecord = {
   options: Record<string, unknown>;
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 const variantGuardMessages: Record<string, string> = {
   DEFAULT_VARIANT_PROTECTED: "لا يمكن حذف المتغير الافتراضي للمنتج.",

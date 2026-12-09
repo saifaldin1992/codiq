@@ -3,6 +3,7 @@ import { Link, useParams, useSearch } from "wouter";
 import { LoaderCircle } from "lucide-react";
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument } from "@/lib/legal-pages";
+import { LOCALE } from "@/lib/locale";
 
 type LegalPageEntry = (typeof LEGAL_PAGES)[number];
 
@@ -67,7 +68,7 @@ export default function LegalPage() {
           {doc.publishedAt ? (
             <p className="mt-1 text-xs text-codiq-text-muted">
               النسخة {doc.version} — نُشرت{" "}
-              {new Date(doc.publishedAt).toLocaleDateString("ar-IQ", { dateStyle: "long" })}
+              {new Date(doc.publishedAt).toLocaleDateString(LOCALE, { dateStyle: "long" })}
             </p>
           ) : null}
           <div className="mt-6">

@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { numberFormat as money } from "@/lib/locale";
 
 /**
  * P27-13 (ق-101) — the owner asked for «كل الإشعارات والإحصائيات» on his home
@@ -53,7 +54,6 @@ const AWAITING_LABEL: Record<string, { label: string; hint: string; icon: typeof
   },
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 const PERIODS = [7, 30, 90] as const;
 
 function Trend({ current, previous }: { current: number; previous: number }) {

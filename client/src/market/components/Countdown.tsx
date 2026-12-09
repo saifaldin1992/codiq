@@ -1,6 +1,7 @@
 /** «ينتهي بعد …» — a live countdown to an instant, in days, hours and minutes. */
 import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
+import { LOCALE } from "@/lib/locale";
 
 export function Countdown({ until, testId }: { until: string; testId?: string }) {
   const [now, setNow] = useState(() => Date.now());
@@ -21,7 +22,7 @@ export function Countdown({ until, testId }: { until: string; testId?: string })
   const seconds = Math.floor((left % 60_000) / 1000);
   const parts =
     days > 0
-      ? `${days.toLocaleString("ar-IQ")} يوم و${hours.toLocaleString("ar-IQ")} ساعة`
+      ? `${days.toLocaleString(LOCALE)} يوم و${hours.toLocaleString(LOCALE)} ساعة`
       : `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   return (
     <span

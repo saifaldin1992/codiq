@@ -9,6 +9,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@/lib/governorates";
 import { usePaged } from "@/messaging/usePaged";
+import { LOCALE } from "@/lib/locale";
 
 type Broadcast = {
   id: string;
@@ -22,7 +23,7 @@ type Broadcast = {
 };
 const input =
   "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
-const n = (value: number) => value.toLocaleString("ar-IQ");
+const n = (value: number) => value.toLocaleString(LOCALE);
 const governorateName = (key: string | null) =>
   GOVERNORATES.find((entry) => entry.key === key)?.ar ?? key;
 

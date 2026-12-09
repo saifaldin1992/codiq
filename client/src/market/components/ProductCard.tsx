@@ -6,6 +6,7 @@ import { Link } from "wouter";
 import { BadgeCheck, Clock, Flame, Package, Star, Zap } from "lucide-react";
 import { iqd, TAG_LABELS, type MarketProductCard } from "../market-products";
 import { FavouriteHeart } from "./FavouriteButtons";
+import { LOCALE } from "@/lib/locale";
 
 export function ProductCard({ product, width }: { product: MarketProductCard; width?: string }) {
   const tag = product.tags.find(
@@ -35,12 +36,12 @@ export function ProductCard({ product, width }: { product: MarketProductCard; wi
             className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-codiq-danger px-2 py-0.5 text-[10px] font-black text-codiq-surface"
             data-testid={`market-product-deal-${product.id}`}
           >
-            <Zap className="h-3 w-3" /> عرض الساعة {product.deal.percentOff.toLocaleString("ar-IQ")}
+            <Zap className="h-3 w-3" /> عرض الساعة {product.deal.percentOff.toLocaleString(LOCALE)}
             %
           </span>
         ) : product.discountPercent > 0 ? (
           <span className="absolute right-2 top-2 rounded-full bg-codiq-danger px-2 py-0.5 text-[10px] font-black text-codiq-surface">
-            خصم {product.discountPercent.toLocaleString("ar-IQ")}%
+            خصم {product.discountPercent.toLocaleString(LOCALE)}%
           </span>
         ) : null}
         {product.isPreorder ? (
@@ -78,15 +79,15 @@ export function ProductCard({ product, width }: { product: MarketProductCard; wi
           {product.rating !== null ? (
             <span className="inline-flex items-center gap-0.5">
               <Star className="h-3 w-3 fill-codiq-rating text-codiq-rating" />{" "}
-              {product.rating.toLocaleString("ar-IQ", { maximumFractionDigits: 1 })} (
-              {product.ratingCount.toLocaleString("ar-IQ")})
+              {product.rating.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} (
+              {product.ratingCount.toLocaleString(LOCALE)})
             </span>
           ) : (
             <span>لا تقييمات</span>
           )}
           {product.matchPercent !== null ? (
             <span className="font-bold text-codiq-accent">
-              مطابقة {product.matchPercent.toLocaleString("ar-IQ")}%
+              مطابقة {product.matchPercent.toLocaleString(LOCALE)}%
             </span>
           ) : tag ? (
             <span className="font-semibold text-codiq-success">{TAG_LABELS[tag]}</span>

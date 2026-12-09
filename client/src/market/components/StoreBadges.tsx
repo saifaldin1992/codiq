@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { BadgeCode, GrantedMark, MarketTier } from "../market-types";
 import { TIER_LABELS } from "../market-types";
+import { LOCALE } from "@/lib/locale";
 
 export const BADGE_ICONS: Record<BadgeCode, LucideIcon> = {
   verified: BadgeCheck,
@@ -84,9 +85,9 @@ export function RatingInline({ rating, count }: { rating: number | null; count: 
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-codiq-text-secondary">
       <Star className="h-3.5 w-3.5 fill-codiq-rating text-codiq-rating" />
-      {rating.toLocaleString("ar-IQ", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{" "}
+      {rating.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{" "}
       <span className="font-normal text-codiq-text-muted">
-        ({count.toLocaleString("ar-IQ")})
+        ({count.toLocaleString(LOCALE)})
       </span>
     </span>
   );

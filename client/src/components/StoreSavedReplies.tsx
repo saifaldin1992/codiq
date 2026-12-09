@@ -7,6 +7,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Failure, type SavedReply } from "@/messaging/MessageThread";
 import { jsonCall } from "@/messaging/http";
+import { LOCALE } from "@/lib/locale";
 
 export function useSavedReplies(storeSlug: string) {
   const [replies, setReplies] = useState<SavedReply[]>([]);
@@ -70,7 +71,7 @@ export function SavedRepliesManager({ saved }: { saved: ReturnType<typeof useSav
   return (
     <details className="space-y-2" data-testid="saved-replies">
       <summary className="cursor-pointer text-sm font-black">
-        الردود الجاهزة ({saved.replies.length.toLocaleString("ar-IQ")})
+        الردود الجاهزة ({saved.replies.length.toLocaleString(LOCALE)})
       </summary>
       <SavedReplyList saved={saved} />
       <input

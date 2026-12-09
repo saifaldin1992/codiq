@@ -40,6 +40,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { formatContactPhone } from "@/lib/platform-contact";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
 
 /**
  * A Latin value — an address, a phone — inside an Arabic sentence, isolated so
@@ -61,8 +62,7 @@ const EYEBROW =
   "mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent";
 const SUNKEN = "rounded-2xl bg-codiq-surface-sunken px-4 py-3";
 
-const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
-const digits = new Intl.NumberFormat("ar-IQ");
+const digits = new Intl.NumberFormat(LOCALE);
 
 function Failure({ message, testId }: { message: string; testId: string }) {
   return (

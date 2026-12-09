@@ -1,7 +1,6 @@
 /**
  * PG-2 (plan §4) — «سجل النشاط»: the merchant's own «من فعل ماذا» timeline,
  * read from `store_audit_events` through `GET …/audit-events`.
- *
  * Two deliberate choices.
  *
  * 1. **The action is a noun, not a conjugated verb.** The plan's sample line
@@ -37,6 +36,7 @@ import {
   readableError,
   trashApi,
 } from "@/components/DeleteConfirmSheet";
+import { LOCALE } from "@/lib/locale";
 
 interface AuditEvent {
   id: string;
@@ -127,8 +127,8 @@ const ENTITY_FILTERS: Array<{ value: string; label: string }> = [
   { value: "store_verification", label: "التوثيق" },
 ];
 
-const timeOnly = new Intl.DateTimeFormat("ar-IQ", { timeStyle: "short" });
-const fullStamp = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+const timeOnly = new Intl.DateTimeFormat(LOCALE, { timeStyle: "short" });
+const fullStamp = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" });
 
 function whenLabel(iso: string): string {
   const at = new Date(iso);

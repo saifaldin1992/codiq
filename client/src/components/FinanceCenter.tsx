@@ -18,6 +18,7 @@ import type {
   Settlement,
   SettlementPreview,
 } from "./finance-center-types";
+import { numberFormat as money } from "@/lib/locale";
 
 /**
  * Audit 17-ب: what the platform owes — the merchant wallet's `netPayout` formula. The four
@@ -26,7 +27,6 @@ import type {
 const netDue = (totals: Totals) =>
   totals.subtotalIqd + totals.deliveryFeeIqd - totals.loyaltyDiscountIqd - totals.commissionIqd;
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 const api = dashboardApi;
 

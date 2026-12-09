@@ -11,6 +11,7 @@ import { CircleAlert, CircleCheck, CreditCard, LoaderCircle, TimerOff } from "lu
 import { accountCall, useShopper } from "../market-shopper";
 import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
+import { LOCALE } from "@/lib/locale";
 
 type Payment = {
   id: string;
@@ -105,7 +106,7 @@ export function MarketPayPage() {
             <span className="text-codiq-danger">
               <CircleAlert className="ml-1 inline h-4 w-4" />
               {payment.statusLabel} — يمكنك المحاولة مرّة أخرى قبل{" "}
-              {new Date(payment.expiresAt).toLocaleTimeString("ar-IQ", {
+              {new Date(payment.expiresAt).toLocaleTimeString(LOCALE, {
                 hour: "numeric",
                 minute: "2-digit",
                 timeZone: "Asia/Baghdad",

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, MailWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
+import { dateTimeFormat as dateTime } from "@/lib/locale";
 
 type Complaint = {
   id: string;
@@ -16,7 +17,6 @@ type Complaint = {
   store: { slug: string; name: string };
 };
 
-const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardFetch<T>(url, init, "تعذر تحميل الشكاوى.");

@@ -1,6 +1,5 @@
 /**
  * PG-2 (plan §4) — the ONE delete confirmation sheet for the four entities.
- *
  * Three rules shape everything below, and none of them is negotiable.
  *
  * 1. It tells the truth BEFORE the act. Every number on this sheet is a live
@@ -27,6 +26,7 @@ import { Button } from "@/components/ui/button";
 // the focus trap is the one a keyboard user actually notices.
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DashboardApiError as TrashApiError, dashboardApi } from "@/lib/dashboard-api";
+import { LOCALE } from "@/lib/locale";
 
 // ---------------------------------------------------------------------------
 // Shared vocabulary — imported by TrashBin.tsx and ActivityLog.tsx so the four
@@ -43,7 +43,7 @@ export const ENTITY_TAB_LABEL: Record<TrashEntityType, string> = {
 };
 
 /** Arabic-Indic digits, the same numbering system the rest of the merchant UI uses. */
-const arabicDigits = new Intl.NumberFormat("ar-IQ");
+const arabicDigits = new Intl.NumberFormat(LOCALE);
 export function ar(value: number): string {
   return arabicDigits.format(value);
 }
@@ -347,7 +347,7 @@ function consequenceLines(target: DeleteTarget, preview: DeletePreview | null): 
     const endsAt = typeof effects.endsAt === "string" ? effects.endsAt : null;
     if (endsAt && new Date(endsAt).valueOf() < Date.now()) {
       lines.push(
-        `مدته انتهت في ${new Date(endsAt).toLocaleDateString("ar-IQ")}؛ والاستعادة لا تمدّدها، فيعود منتهياً.`
+        `مدته انتهت في ${new Date(endsAt).toLocaleDateString(LOCALE)}؛ والاستعادة لا تمدّدها، فيعود منتهياً.`
       );
     }
     lines.push(restoreLine);

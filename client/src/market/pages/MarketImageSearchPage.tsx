@@ -11,6 +11,7 @@ import type { MarketProductCard } from "../market-products";
 import { ProductCard } from "../components/ProductCard";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { takePendingPhoto } from "../market-photo";
+import { LOCALE } from "@/lib/locale";
 
 type Result = MarketProductCard & { similarity: number };
 
@@ -141,7 +142,7 @@ export function MarketImageSearchPage() {
           ) : null}
           <p className="text-xs text-codiq-text-secondary">
             {results ? (
-              `${results.length.toLocaleString("ar-IQ")} منتج يشبه صورتك`
+              `${results.length.toLocaleString(LOCALE)} منتج يشبه صورتك`
             ) : failure ? (
               ""
             ) : (
@@ -178,7 +179,7 @@ export function MarketImageSearchPage() {
                 className="absolute left-2 top-2 rounded-full bg-codiq-surface px-2 py-0.5 text-[10px] font-black text-codiq-accent shadow"
                 data-testid="market-image-search-similarity"
               >
-                تشابه {product.similarity.toLocaleString("ar-IQ")}٪
+                تشابه {product.similarity.toLocaleString(LOCALE)}٪
               </span>
             </div>
           ))}

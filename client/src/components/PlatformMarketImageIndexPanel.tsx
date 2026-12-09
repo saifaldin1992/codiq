@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LOCALE } from "@/lib/locale";
 
 type Status = { model: string; indexed: number; pending: number };
 type Run = Status & { indexedNow: number; failed: number };
@@ -35,7 +36,7 @@ export function PlatformMarketImageIndexPanel() {
       });
       setStatus(result);
       setNotice(
-        `فُهرس ${result.indexedNow.toLocaleString("ar-IQ")} منتجاً${result.failed ? `، وتعذّر ${result.failed.toLocaleString("ar-IQ")} (صورة لا تُقرأ)` : ""}.`
+        `فُهرس ${result.indexedNow.toLocaleString(LOCALE)} منتجاً${result.failed ? `، وتعذّر ${result.failed.toLocaleString(LOCALE)} (صورة لا تُقرأ)` : ""}.`
       );
       setFailure(null);
     } catch (error) {
@@ -79,7 +80,7 @@ export function PlatformMarketImageIndexPanel() {
                 className="text-lg font-black text-codiq-text"
                 data-testid="image-index-indexed"
               >
-                {status.indexed.toLocaleString("ar-IQ")}
+                {status.indexed.toLocaleString(LOCALE)}
               </dd>
             </div>
             <div className="rounded-2xl bg-codiq-surface-sunken p-3">
@@ -88,13 +89,13 @@ export function PlatformMarketImageIndexPanel() {
                 className="text-lg font-black text-codiq-text"
                 data-testid="image-index-pending"
               >
-                {status.pending.toLocaleString("ar-IQ")}
+                {status.pending.toLocaleString(LOCALE)}
               </dd>
             </div>
             <div className="rounded-2xl bg-codiq-surface-sunken p-3">
               <dt className="text-[11px] text-codiq-text-muted">التغطية</dt>
               <dd className="text-lg font-black text-codiq-text">
-                {total ? Math.round((status.indexed / total) * 100).toLocaleString("ar-IQ") : "—"}٪
+                {total ? Math.round((status.indexed / total) * 100).toLocaleString(LOCALE) : "—"}٪
               </dd>
             </div>
           </dl>

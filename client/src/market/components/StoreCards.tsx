@@ -6,6 +6,7 @@ import { Link } from "wouter";
 import { BadgeCheck, Clock3, MapPin, Store } from "lucide-react";
 import type { MarketStoreCard } from "../market-types";
 import { MarkChips, RatingInline, TierChip } from "./StoreBadges";
+import { LOCALE } from "@/lib/locale";
 
 function StoreLogo({ store, size }: { store: MarketStoreCard; size: "sm" | "md" }) {
   const box = size === "sm" ? "h-12 w-12" : "h-14 w-14";
@@ -60,7 +61,7 @@ export function StoreShelfCard({ store }: { store: MarketStoreCard }) {
         <RatingInline rating={store.rating} count={store.ratingCount} />
         {store.distanceKm !== null ? (
           <p className="text-[11px] font-semibold text-codiq-accent">
-            {store.distanceKm.toLocaleString("ar-IQ")} كم
+            {store.distanceKm.toLocaleString(LOCALE)} كم
           </p>
         ) : null}
       </div>
@@ -100,12 +101,12 @@ export function StoreListRow({ store }: { store: MarketStoreCard }) {
           {store.medianResponseMinutes !== null ? (
             <span className="inline-flex items-center gap-0.5 text-[11px] text-codiq-text-muted">
               <Clock3 className="h-3 w-3" /> يردّ خلال{" "}
-              {store.medianResponseMinutes.toLocaleString("ar-IQ")} د
+              {store.medianResponseMinutes.toLocaleString(LOCALE)} د
             </span>
           ) : null}
           {store.distanceKm !== null ? (
             <span className="text-[11px] font-semibold text-codiq-accent">
-              {store.distanceKm.toLocaleString("ar-IQ")} كم
+              {store.distanceKm.toLocaleString(LOCALE)} كم
             </span>
           ) : null}
         </div>

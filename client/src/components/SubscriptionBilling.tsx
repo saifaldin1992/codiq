@@ -4,10 +4,10 @@
  */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { dayFormat } from "@/lib/locale";
 
 export type BillingState = "current" | "past_due" | "suspended";
 
-const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 
 const CHIPS: Record<Exclude<BillingState, "current">, { label: string; className: string }> = {
   past_due: {

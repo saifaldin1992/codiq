@@ -12,6 +12,7 @@ import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { ArrowDownRight, ArrowUpRight, CircleAlert, History, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
+import { LOCALE, dateTimeFormat as dateTime } from "@/lib/locale";
 
 type Movement = {
   id: string;
@@ -37,8 +38,7 @@ const REASON_TEXT: Record<string, string> = {
   storefront_reservation_expired: "انتهى حجز طلب لم يكتمل",
 };
 
-const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
-const numberFormat = new Intl.NumberFormat("ar-IQ", { signDisplay: "always" });
+const numberFormat = new Intl.NumberFormat(LOCALE, { signDisplay: "always" });
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardFetch<T>(url, init, "تعذر تحميل حركة المخزون.");

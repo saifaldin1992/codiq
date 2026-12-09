@@ -28,6 +28,7 @@ import {
   ROLE_LABELS,
   type PlatformPermissionCode,
 } from "@/config/platform-permission-labels";
+import { dateTimeFormat as when } from "@/lib/locale";
 
 type StaffMember = {
   id: string;
@@ -76,7 +77,6 @@ const ACTION_LABELS: Record<string, string> = {
   "upgrade_request.decided": "حُسم طلب ترقية",
 };
 
-const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const errorText = (error: unknown) =>
   teamErrorText(error, {
     PLATFORM_PERMISSION_DENIED: "هذه الجلسة لا تملك صلاحية إدارة طاقم المنصة (403).",

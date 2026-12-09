@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { numberFormat as money } from "@/lib/locale";
 
 type PlanRow = {
   id: string;
@@ -44,7 +45,6 @@ const LIMIT_LABELS: Record<string, string> = {
 };
 const wholeLimits = (limits: Record<string, string>) =>
   Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, requireWhole(v, LIMIT_LABELS[k])]));
-const money = new Intl.NumberFormat("ar-IQ");
 
 const api = dashboardApi;
 

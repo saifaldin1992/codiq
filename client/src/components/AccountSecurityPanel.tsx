@@ -29,6 +29,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { assessPassword } from "@/lib/password-strength";
 import { readError } from "@/lib/read-error";
+import { dateTimeFormat as when } from "@/lib/locale";
 
 type SessionView = {
   id: string;
@@ -39,7 +40,6 @@ type SessionView = {
   current: boolean;
 };
 
-const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
 function formatWhen(value: string | null): string {
   if (!value) return "—";

@@ -15,6 +15,7 @@ import {
   type ThreadApi,
 } from "@/messaging/types";
 import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
+import { LOCALE } from "@/lib/locale";
 const FILTERS = [
   { value: "waiting_store", label: "تنتظر ردّك" },
   { value: "", label: "الكلّ" },
@@ -70,7 +71,7 @@ function storeThreadApi(storeSlug: string, id: string): ThreadApi {
 function ServiceLine({ service }: { service: ServiceFigures | null }) {
   if (!service) return null;
   const { satisfaction } = service;
-  const number = (value: number | null | undefined) => (value ?? 0).toLocaleString("ar-IQ");
+  const number = (value: number | null | undefined) => (value ?? 0).toLocaleString(LOCALE);
   const rated =
     `رضا الزبائن ${number(satisfaction.average)} من ٥، ` +
     `وحُلّت ${number(satisfaction.resolvedShare)}٪ ` +

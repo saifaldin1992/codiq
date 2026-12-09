@@ -4,8 +4,9 @@
  */
 import { Button } from "@/components/ui/button";
 import type { Member } from "./MerchantTeamPanel";
+import { LOCALE } from "@/lib/locale";
 
-const until = new Intl.DateTimeFormat("ar-IQ", { day: "numeric", month: "long" });
+const until = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long" });
 
 /** Sent once the owner confirmed he means that person; the server mails him the invitation. */
 export async function invite(email: string, roleCode: Member["roleCode"]) {

@@ -7,10 +7,11 @@ import { useState } from "react";
 import { Copy, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type Product, api } from "./shared";
+import { LOCALE } from "@/lib/locale";
 
 type MintedLink = { path: string; expiresAt: string };
 
-const until = new Intl.DateTimeFormat("ar-IQ", {
+const until = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
   hour: "numeric",
   minute: "2-digit",

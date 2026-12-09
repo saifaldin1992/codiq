@@ -10,6 +10,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument, type LegalKind } from "@/lib/legal-pages";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { LOCALE } from "@/lib/locale";
 
 type Version = {
   id: string;
@@ -39,7 +40,7 @@ const statusRow =
 const box = "max-h-[560px] overflow-y-auto rounded-xl border border-codiq-border p-4";
 const LEAVE_UNSAVED = "في هذه الصفحة تعديلات لم تُنشر، وتضيع إن انتقلت. أتنتقل؟";
 const dateText = (iso: string) =>
-  new Date(iso).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+  new Date(iso).toLocaleString(LOCALE, { dateStyle: "medium", timeStyle: "short" });
 
 /** Whether the open editor holds unpublished edits; a reload or a closed tab asks first. */
 function useUnsavedGuard() {

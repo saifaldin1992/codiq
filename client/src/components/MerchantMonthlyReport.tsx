@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { baghdadMonthKey, dayForDisplay } from "@/lib/baghdad-time";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
 type Change = { value: number; previous: number; changePercent: number | null };
 type Report = {
@@ -47,11 +48,10 @@ type Report = {
   empty: boolean;
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 const monthName = (key: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long" }).format(dayForDisplay(key));
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long" }).format(dayForDisplay(key));
 const dayName = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { weekday: "long", day: "numeric", month: "long" }).format(
+  new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(
     dayForDisplay(value)
   );
 // Review batch 7, ت-١: Baghdad's month — the UTC one is still last month for three hours.

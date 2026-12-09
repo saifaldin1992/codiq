@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storefrontApi } from "@/lib/storefront-api";
+import { LOCALE, numberFormat as number } from "@/lib/locale";
 
 type Review = {
   id: string;
@@ -32,9 +33,8 @@ type Summary = {
   distribution: Record<string, number>;
 };
 
-const number = new Intl.NumberFormat("ar-IQ");
 const day = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long", day: "numeric" }).format(
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
     new Date(value)
   );
 

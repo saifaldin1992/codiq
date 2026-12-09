@@ -19,6 +19,7 @@ import {
   ORDER_NOTE_MAX_LENGTH,
 } from "./shared";
 import { addCreated, appendPage } from "@/lib/oldest-first-list";
+import { LOCALE } from "@/lib/locale";
 
 /**
  * MD-1 «ملاحظات ووسوم داخلية على الطلب» — merchant-side only.
@@ -129,7 +130,7 @@ export function OrderInternalPanel({
     if (!tag) return;
     if (
       tags.some(
-        (existing) => existing.toLocaleLowerCase("ar-IQ") === tag.toLocaleLowerCase("ar-IQ")
+        (existing) => existing.toLocaleLowerCase(LOCALE) === tag.toLocaleLowerCase(LOCALE)
       )
     ) {
       setDraftTag("");

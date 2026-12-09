@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BellRing, CircleAlert, LoaderCircle, MailCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
+import { dateTimeFormat as dateTime } from "@/lib/locale";
 
 type Preferences = { orderCreated: boolean; orderStatusChanged: boolean; lowStock: boolean };
 type SettingsView = {
@@ -140,7 +141,6 @@ const PREFERENCE_LABELS: Record<keyof Preferences, string> = {
   orderStatusChanged: "تغيير حالة الطلب",
   lowStock: "انخفاض المخزون",
 };
-const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");

@@ -7,12 +7,12 @@ import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readError } from "@/lib/read-error";
+import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
 
 // PosDevicesPanel reads its errors through this module, as it did before the helper was shared.
 export { readError };
 
-const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
-export const count = new Intl.NumberFormat("ar-IQ");
+export const count = new Intl.NumberFormat(LOCALE);
 
 export function formatWhen(value: string | null): string {
   if (!value) return "—";

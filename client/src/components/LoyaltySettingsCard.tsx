@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
+import { numberFormat } from "@/lib/locale";
 
 type Loyalty = { enabled: boolean; earnPer1000: number; pointValueIqd: number };
 
@@ -29,7 +30,6 @@ const POINT_VALUE_MIN = 1;
 const POINT_VALUE_MAX = 10000;
 const MAX_AWARD_IQD_PER_1000 = 1000;
 
-const numberFormat = new Intl.NumberFormat("ar-IQ");
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");

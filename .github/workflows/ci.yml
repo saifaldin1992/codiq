@@ -258,6 +258,9 @@ jobs:
       - name: "Guard — the page direction is set on <html> only (D-22, phase 22)"
         run: pnpm direction:guard
 
+      - name: "Guard — dates and numbers use LOCALE, not a literal \"ar-IQ\" (ratchet, phase 22)"
+        run: pnpm locale:guard
+
       - name: "Guard — validation adoption (ratchet: no new hand-rolled input checks)"
         run: pnpm validation:guard
 

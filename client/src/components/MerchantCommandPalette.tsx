@@ -21,6 +21,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { numberFormat as money } from "@/lib/locale";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
@@ -71,7 +72,6 @@ const scopeLabels: Record<SearchScope, string> = {
   orders: "الطلبات",
   customers: "الزبائن",
 };
-const money = new Intl.NumberFormat("ar-IQ");
 
 const orderStatusLabels: Record<string, string> = {
   new: "جديدة",

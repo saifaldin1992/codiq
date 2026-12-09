@@ -34,12 +34,12 @@ import {
   draftOf,
   money,
 } from "./shared";
+import { LOCALE } from "@/lib/locale";
 
 export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   // 20-2: the list used to be every live coupon in the store, forever. Nothing
-  // expires a coupon row, so a merchant running a code per campaign grew it
-  // without a ceiling.
+  // expires a coupon row, so a merchant running a code per campaign grew it without a ceiling.
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -366,10 +366,10 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                 <p className="mt-1 text-xs text-codiq-text-muted">
                   استُخدم {coupon.redemptionCount} مرة
                   {coupon.startsAt
-                    ? ` · يبدأ ${new Date(coupon.startsAt).toLocaleDateString("ar-IQ")}`
+                    ? ` · يبدأ ${new Date(coupon.startsAt).toLocaleDateString(LOCALE)}`
                     : ""}
                   {coupon.endsAt
-                    ? ` · ينتهي ${new Date(coupon.endsAt).toLocaleDateString("ar-IQ")}`
+                    ? ` · ينتهي ${new Date(coupon.endsAt).toLocaleDateString(LOCALE)}`
                     : ""}
                 </p>
               </div>

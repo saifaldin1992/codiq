@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, Wallet } from "lucide-react";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
 type Wallet = {
   period: { from: string | null; to: string };
@@ -28,9 +29,8 @@ type Wallet = {
   lifetime: { settledCount: number; settledNetIqd: number };
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 const day = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long", day: "numeric" }).format(
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
     new Date(value)
   );
 

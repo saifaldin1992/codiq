@@ -1,6 +1,5 @@
 /**
  * ق-246 — «التسليم»: the parcel after the shelf.
- *
  * CODIQ is cash-on-delivery through courier companies. The courier takes the
  * parcel, collects the cash from the shopper, and pays the merchant back later,
  * in a lump, across many orders. This screen is the merchant's side of that
@@ -21,6 +20,7 @@ import { Banknote, FileDown, LoaderCircle, RefreshCw, Truck } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { LOCALE } from "@/lib/locale";
 
 type CourierRow = {
   courierName: string;
@@ -57,7 +57,7 @@ type Report = {
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر إتمام العملية.");
 
-const iqd = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
+const iqd = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
 
 export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
   const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders` : null;
@@ -351,7 +351,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                       </span>
                     </label>
                     <span className="text-codiq-text-muted">
-                      {new Date(row.handedOverAt).toLocaleDateString("ar-IQ")}
+                      {new Date(row.handedOverAt).toLocaleDateString(LOCALE)}
                     </span>
                     <span className="font-bold" dir="ltr">
                       {iqd(row.codIqd)}

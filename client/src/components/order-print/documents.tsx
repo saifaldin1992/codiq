@@ -1,3 +1,4 @@
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 /**
  * The three papers the order print sheet prints (MD-2): the shipping label, the invoice and
  * the picking list, and the order shape they read. Split from OrderPrintSheet, which keeps the
@@ -49,9 +50,8 @@ export type Sheet = {
 };
 
 
-const money = new Intl.NumberFormat("ar-IQ");
 const stamp = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", {
+  new Intl.DateTimeFormat(LOCALE, {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

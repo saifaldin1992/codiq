@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Check, CircleAlert, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LOCALE, numberFormat as number } from "@/lib/locale";
 
 type Evidence = {
   code: string;
@@ -28,9 +29,8 @@ type Verification = {
   meetsAll: boolean;
 };
 
-const number = new Intl.NumberFormat("ar-IQ");
 const day = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long", day: "numeric" }).format(
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
     new Date(value)
   );
 /**

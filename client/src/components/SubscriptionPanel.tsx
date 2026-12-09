@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
 type Entitlement = { feature: string; label: string; limit: number; used: number };
 type View = {
@@ -20,10 +21,9 @@ type View = {
   subscription?: { endsAt: string | null; isTrial: boolean; daysLeft: number | null };
   entitlements: Entitlement[];
 };
-const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "long" });
+const dayFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long" });
 type PublicPlan = { code: string; name: string; monthlyPriceIqd: number };
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 export function SubscriptionPanel() {
   const [view, setView] = useState<View | null>(null);

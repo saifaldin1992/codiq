@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import { CircleAlert, Clock3, Wrench } from "lucide-react";
+import { dayFormat } from "@/lib/locale";
 
 type MaintenanceNotice = {
   id: string;
@@ -40,7 +41,6 @@ type Notices = {
   incidents: IncidentNotice[];
   billing?: BillingNotice;
 };
-const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 
 /** Late or held: he is told plainly, and told that paying brings the store back as it was. */
 function BillingBanner({ billing }: { billing: NonNullable<BillingNotice> }) {

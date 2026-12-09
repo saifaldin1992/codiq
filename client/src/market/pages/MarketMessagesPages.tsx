@@ -19,6 +19,7 @@ import {
   type ThreadApi,
   type ThreadPayload,
 } from "../../messaging/types";
+import { LOCALE } from "@/lib/locale";
 
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
@@ -45,11 +46,11 @@ function TicketsRow() {
     >
       <span className="flex items-center gap-2 text-sm font-black text-codiq-text">
         <LifeBuoy className="h-4 w-4" /> تذاكر الدعم المفتوحة:{" "}
-        {summary.open.toLocaleString("ar-IQ")}
+        {summary.open.toLocaleString(LOCALE)}
       </span>
       {summary.awaitingYou ? (
         <span className="text-[11px] font-bold text-codiq-danger">
-          بانتظار ردّك: {summary.awaitingYou.toLocaleString("ar-IQ")}
+          بانتظار ردّك: {summary.awaitingYou.toLocaleString(LOCALE)}
         </span>
       ) : null}
     </Link>
@@ -215,7 +216,7 @@ export function MessagesLink() {
           className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
           data-testid="market-messages-badge"
         >
-          {unread > 99 ? "99+" : unread.toLocaleString("ar-IQ")}
+          {unread > 99 ? "99+" : unread.toLocaleString(LOCALE)}
         </span>
       ) : null}
     </Link>

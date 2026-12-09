@@ -16,6 +16,7 @@ import { CircleAlert, Clock3, LoaderCircle, PackageX, RotateCcw } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
 type ReturnRequest = {
   id: string;
@@ -28,9 +29,8 @@ type ReturnRequest = {
   order: { id: string; orderNumber: string; totalIqd: number };
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 const day = (value: string) =>
-  new Intl.DateTimeFormat("ar-IQ", { year: "numeric", month: "long", day: "numeric" }).format(
+  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
     new Date(value)
   );
 

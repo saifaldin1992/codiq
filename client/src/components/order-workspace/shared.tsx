@@ -4,6 +4,7 @@
  */
 import { LoaderCircle } from "lucide-react";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
+import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
 export { ApiError };
 
 export type OrderStatus =
@@ -205,9 +206,7 @@ export const TERMINAL_STATUSES: OrderStatus[] = (Object.keys(transitions) as Ord
   (status) => transitions[status].length === 0
 );
 
-const money = new Intl.NumberFormat("ar-IQ");
 
-const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
 // Phase 20B-1: prescription review states on the merchant order detail.
 export const prescriptionBadges: Record<PrescriptionStatus, { label: string; className: string }> =

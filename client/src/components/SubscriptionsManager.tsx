@@ -14,6 +14,7 @@ import {
   RecordPaymentForm,
   type BillingState,
 } from "@/components/SubscriptionBilling";
+import { dayFormat } from "@/lib/locale";
 
 type MerchantRow = {
   id: string;
@@ -27,7 +28,6 @@ type MerchantRow = {
   billingState?: BillingState;
   paidThrough?: string | null;
 };
-const dayFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 type PlanRow = {
   id: string;
   code: string;

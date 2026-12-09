@@ -4,6 +4,7 @@
  */
 import { Link } from "wouter";
 import type { MessageCard, OrderCard, ThreadSide, TicketCard } from "./types";
+import { LOCALE } from "@/lib/locale";
 
 const box =
   "space-y-1.5 rounded-2xl border border-codiq-border bg-codiq-surface p-3";
@@ -19,7 +20,7 @@ function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
       <p className="text-xs text-codiq-text-secondary">
         {card.statusLabel}
         {card.deliveryStage ? ` · ${card.deliveryStage}` : ""} ·{" "}
-        {card.totalIqd.toLocaleString("ar-IQ")} د.ع
+        {card.totalIqd.toLocaleString(LOCALE)} د.ع
       </p>
       {linked && card.handoverCode ? (
         <p className="text-xs text-codiq-text">

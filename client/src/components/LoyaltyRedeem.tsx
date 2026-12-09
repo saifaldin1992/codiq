@@ -23,8 +23,8 @@
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { storefrontApi } from "@/lib/storefront-api";
+import { LOCALE, numberFormat as money } from "@/lib/locale";
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 type Lot = { points: number; pointValueIqd: number };
 
@@ -143,7 +143,7 @@ export function LoyaltyRedeem({
           {spendable ? "و" : "لديك "}
           {money.format(state.pending)} نقطة قيد التأكيد حتى تنتهي مهلة إرجاع طلباتها
           {state.pendingReleaseAt
-            ? ` — تُتاح ابتداءً من ${new Date(state.pendingReleaseAt).toLocaleDateString("ar-IQ")}`
+            ? ` — تُتاح ابتداءً من ${new Date(state.pendingReleaseAt).toLocaleDateString(LOCALE)}`
             : ""}
           .
         </p>

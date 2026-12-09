@@ -3,6 +3,7 @@
  * CouponsManager.tsx re-exports what it always exported.
  */
 import { baghdadDayOf, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { LOCALE } from "@/lib/locale";
 
 export type CouponKind = "percent" | "fixed" | "free_shipping";
 
@@ -22,7 +23,7 @@ export type Coupon = {
   createdAt: string;
 };
 
-export const money = new Intl.NumberFormat("ar-IQ");
+export const money = new Intl.NumberFormat(LOCALE);
 
 export const kindLabels: Record<CouponKind, string> = {
   percent: "نسبة مئوية",

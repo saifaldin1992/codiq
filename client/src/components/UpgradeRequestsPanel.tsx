@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
+import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/locale";
 
 type RequestRow = {
   id: string;
@@ -21,8 +22,6 @@ type RequestRow = {
   requestedPlan: { code: string; name: string; monthlyPriceIqd: number };
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
-const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const STATUS_BADGES: Record<RequestRow["status"], { label: string; className: string }> = {
   pending: { label: "قيد المراجعة", className: "bg-codiq-warning-soft text-codiq-warning" },
   approved: {

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ClipboardCheck, CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
+import { dateTimeFormat as dateTime } from "@/lib/locale";
 
 type InspectedReturn = {
   id: string;
@@ -27,7 +28,6 @@ type InspectedReturn = {
   inspectionNote: string | null;
 };
 
-const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const ACTOR: Record<string, string> = { merchant: "التاجر", staff: "موظف المتجر" };
 const DISPOSITION: Record<InspectedReturn["disposition"], { label: string; className: string }> = {
   restocked: {

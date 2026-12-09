@@ -20,6 +20,7 @@ import { OrderTicketLink } from "../MarketTicketsPages";
 import { MessageStoreButton } from "../MarketMessagesPages";
 import { OnlinePaymentCard, OrderTotals } from "./parts";
 import { OrderLoadFailed } from "./OrderLoadFailed";
+import { LOCALE } from "@/lib/locale";
 
 export type OrderDetail = {
   id: string;
@@ -186,7 +187,7 @@ export function MarketOrderPage() {
           </p>
         ) : null}
         <p className="text-xs text-codiq-text-muted">
-          تاريخ الطلب: {new Date(order.createdAt).toLocaleString("ar-IQ")}
+          تاريخ الطلب: {new Date(order.createdAt).toLocaleString(LOCALE)}
         </p>
       </section>
       {afterSales.handoverCode ? (
@@ -205,7 +206,7 @@ export function MarketOrderPage() {
               <span className="text-codiq-text">
                 {item.productName}
                 {item.variantName ? ` · ${item.variantName}` : ""} ×{" "}
-                {item.quantity.toLocaleString("ar-IQ")}
+                {item.quantity.toLocaleString(LOCALE)}
                 {item.addons.length ? (
                   <span className="block text-[11px] text-codiq-text-muted">
                     + {item.addons.map((addon) => addon.name).join("، ")}

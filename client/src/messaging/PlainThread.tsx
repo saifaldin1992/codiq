@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
+import { LOCALE } from "@/lib/locale";
 
 export type PlainMessage = {
   id: string;
@@ -15,7 +16,7 @@ export type PlainMessage = {
 };
 
 const time = (iso: string) =>
-  new Date(iso).toLocaleString("ar-IQ", { dateStyle: "short", timeStyle: "short" });
+  new Date(iso).toLocaleString(LOCALE, { dateStyle: "short", timeStyle: "short" });
 
 function PlainComposer({
   onSend,

@@ -14,6 +14,7 @@ import { accountCall, setShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
 import type { Shopper } from "../market-shopper";
+import { LOCALE } from "@/lib/locale";
 
 export type PartnerLink = {
   name: string;
@@ -106,7 +107,7 @@ export function PartnerLinkCard() {
             >
               آخر مزامنة{" "}
               {link.lastSyncedAt
-                ? new Date(link.lastSyncedAt).toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" })
+                ? new Date(link.lastSyncedAt).toLocaleString(LOCALE, { timeZone: "Asia/Baghdad" })
                 : "—"}
             </span>
           </span>
@@ -234,7 +235,7 @@ export function PartnerPayButton({
           >
             <LoaderCircle className="ml-1 inline h-3 w-3 animate-spin" /> ننتظر تأكيد الدفع من
             التطبيق — الرابط صالح مرّة واحدة حتى{" "}
-            {new Date(link.expiresAt).toLocaleTimeString("ar-IQ", {
+            {new Date(link.expiresAt).toLocaleTimeString(LOCALE, {
               hour: "numeric",
               minute: "2-digit",
               timeZone: "Asia/Baghdad",

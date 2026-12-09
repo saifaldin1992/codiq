@@ -9,12 +9,13 @@ import { useLocation, useParams } from "wouter";
 import { Eye } from "lucide-react";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { formatIqd, type ProductDetail } from "@/lib/storefront-api";
+import { LOCALE } from "@/lib/locale";
 
 type Preview = { preview: { expiresAt: string }; product: ProductDetail };
 type State =
   { kind: "loading" } | { kind: "ready"; data: Preview } | { kind: "gone"; text: string };
 
-const until = new Intl.DateTimeFormat("ar-IQ", {
+const until = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
   hour: "numeric",
   minute: "2-digit",

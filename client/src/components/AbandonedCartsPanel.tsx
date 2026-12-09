@@ -21,6 +21,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
+import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
 
 type Settings = {
   masterEnabled: boolean;
@@ -47,8 +48,6 @@ type PanelData = {
   stats: { sent: number; recovered: number };
 };
 
-const number = new Intl.NumberFormat("ar-IQ");
-const dateTime = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");

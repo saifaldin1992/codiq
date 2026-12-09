@@ -10,6 +10,7 @@ import { SECTION_TITLES } from "../market-links";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { LOCALE } from "@/lib/locale";
 
 type Sort = Parameters<typeof ProductBrowser>[0]["defaultSort"];
 const SECTIONS: Record<string, { base: Record<string, string>; sort: Sort }> = {
@@ -117,7 +118,7 @@ export function MarketCollectionPage() {
         </h1>
         {collection.headlineDiscountPercent ? (
           <p className="text-sm font-bold">
-            خصومات لحدّ {collection.headlineDiscountPercent.toLocaleString("ar-IQ")}%
+            خصومات لحدّ {collection.headlineDiscountPercent.toLocaleString(LOCALE)}%
           </p>
         ) : null}
         {collection.subtitle ? <p className="text-sm opacity-90">{collection.subtitle}</p> : null}

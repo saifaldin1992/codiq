@@ -18,6 +18,7 @@ import { LoaderCircle, PackageCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { readError } from "@/lib/read-error";
+import { dateTimeFormat as dateFormat } from "@/lib/locale";
 
 type PendingReturn = {
   id: string;
@@ -31,7 +32,6 @@ type PendingReturn = {
   variantTrashed: boolean;
 };
 
-const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 
 /** Arabic tamyiz for «قطعة» — the counted noun changes with its number. */
 function piecesPhrase(count: number) {

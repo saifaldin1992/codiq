@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, Circle, PackageCheck, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { numberFormat as money } from "@/lib/locale";
 
 /**
  * PG-8 (ق-76) — the first path a new merchant walks.
@@ -62,7 +63,6 @@ const LABELS: Record<string, { title: string; hint: string; cta: string }> = {
   },
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 export function MerchantOnboarding({
   storeSlug,

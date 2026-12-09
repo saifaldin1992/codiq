@@ -21,10 +21,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleAlert, Download, LoaderCircle, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/hooks/useFocusTrap";
+import { numberFormat as money } from "@/lib/locale";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const money = new Intl.NumberFormat("ar-IQ");
 const FONT = '"Inter", "Rubik", "Noto Sans Arabic", system-ui, sans-serif';
 
 /**

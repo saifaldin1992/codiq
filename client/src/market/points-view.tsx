@@ -1,3 +1,4 @@
+import { LOCALE } from "@/lib/locale";
 /** «نقاطي»: what the points page reads, and the note on points still held for a return. */
 
 export type Points = {
@@ -26,12 +27,12 @@ export type Points = {
 export function PendingPointsNote({ points }: { points: Points }) {
   if (points.pending <= 0) return null;
   const first = points.pendingReleaseAt
-    ? `، أوّلها في ${new Date(points.pendingReleaseAt).toLocaleDateString("ar-IQ")}`
+    ? `، أوّلها في ${new Date(points.pendingReleaseAt).toLocaleDateString(LOCALE)}`
     : "";
   return (
     <p className="text-xs" data-testid="market-points-pending">
-      منها {points.pending.toLocaleString("ar-IQ")} نقطة قيد التأكيد — تصير متاحة بعد انتهاء مهلة
-      الإرجاع ({points.holdDays.toLocaleString("ar-IQ")} يوماً من التسليم){first}.
+      منها {points.pending.toLocaleString(LOCALE)} نقطة قيد التأكيد — تصير متاحة بعد انتهاء مهلة
+      الإرجاع ({points.holdDays.toLocaleString(LOCALE)} يوماً من التسليم){first}.
     </p>
   );
 }

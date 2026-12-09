@@ -16,6 +16,7 @@ import { BellRing, CircleAlert, Heart, LoaderCircle, Trash2 } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
+import { numberFormat as money } from "@/lib/locale";
 
 type Item = {
   id: string;
@@ -29,7 +30,6 @@ type Item = {
   notifyOnRestock: boolean;
 };
 
-const money = new Intl.NumberFormat("ar-IQ");
 
 export default function CustomerWishlistPage() {
   const { slug, customer, loading } = useStorefront();

@@ -5,6 +5,7 @@
 import { Link } from "wouter";
 import { iqd } from "../../market-products";
 import type { OrderDetail } from "./detail";
+import { LOCALE } from "@/lib/locale";
 
 /** What the order cost, term by term — every term of the total, so the page adds up. */
 export function OrderTotals({ order }: { order: OrderDetail }) {
@@ -94,7 +95,7 @@ export function OnlinePaymentCard({
       </p>
       {payment.method === "instalments" && payment.months && payment.monthlyIqd ? (
         <p className="text-xs text-codiq-text-secondary">
-          {payment.months.toLocaleString("ar-IQ")} أشهر × {iqd(payment.monthlyIqd)} — ورسوم التوصيل{" "}
+          {payment.months.toLocaleString(LOCALE)} أشهر × {iqd(payment.monthlyIqd)} — ورسوم التوصيل{" "}
           {iqd(deliveryFeeIqd)} نقداً عند الاستلام.
         </p>
       ) : null}

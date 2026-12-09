@@ -5,6 +5,7 @@
  */
 import type { AttributeGroup } from "@/components/AttributesEditor";
 import { ProductVariantRecord } from "@/components/VariantManager";
+import { LOCALE } from "@/lib/locale";
 
 export type Category = {
   id: string;
@@ -38,7 +39,7 @@ export type Mode = "list" | "add" | "categories" | "inventory" | "import-export"
 
 export const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export const money = new Intl.NumberFormat("ar-IQ");
+export const money = new Intl.NumberFormat(LOCALE);
 
 /**
  * PG-6 (ق-74) — the catalog search is the SERVER's now.

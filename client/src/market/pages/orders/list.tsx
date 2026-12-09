@@ -11,6 +11,7 @@ import { MarketSignIn } from "../MarketAccountPages";
 import { MarketEmptyState } from "../../MarketEmptyState";
 import { iqd } from "../../market-products";
 import { MoreButton } from "../../components/MoreButton";
+import { LOCALE } from "@/lib/locale";
 
 type OrderCard = {
   id: string;
@@ -97,12 +98,12 @@ export function MarketOrdersPage() {
               <p className="truncate text-xs text-codiq-text-secondary">
                 {order.preview.join("، ")}
                 {order.itemCount > order.preview.length
-                  ? ` و${(order.itemCount - order.preview.length).toLocaleString("ar-IQ")} منتج آخر`
+                  ? ` و${(order.itemCount - order.preview.length).toLocaleString(LOCALE)} منتج آخر`
                   : ""}
               </p>
               <div className="flex justify-between text-xs text-codiq-text-muted">
                 <span>
-                  طلب #{order.orderNumber} — {new Date(order.createdAt).toLocaleDateString("ar-IQ")}
+                  طلب #{order.orderNumber} — {new Date(order.createdAt).toLocaleDateString(LOCALE)}
                 </span>
                 <span className="font-bold text-codiq-text">{iqd(order.totalIqd)}</span>
               </div>

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "wouter";
 import { CircleAlert, CircleCheck, LoaderCircle, Minus, Plus, ShoppingBag } from "lucide-react";
 import { iqd, type MarketProductDetail } from "../market-products";
+import { LOCALE } from "@/lib/locale";
 
 type BuyBoxProps = {
   product: MarketProductDetail;
@@ -93,7 +94,7 @@ function QuantityStepper({ props }: { props: BuyBoxProps }) {
         className="min-w-6 text-center text-sm font-black"
         data-testid="market-product-quantity"
       >
-        {quantity.toLocaleString("ar-IQ")}
+        {quantity.toLocaleString(LOCALE)}
       </span>
       <button
         type="button"
@@ -138,7 +139,7 @@ function BuyBoxNotes({ props }: { props: BuyBoxProps }) {
       ) : null}
       {product.maxPerOrder ? (
         <p className={note} data-testid="market-product-limit">
-          الحدّ الأقصى {product.maxPerOrder.toLocaleString("ar-IQ")} لكل طلب
+          الحدّ الأقصى {product.maxPerOrder.toLocaleString(LOCALE)} لكل طلب
         </p>
       ) : null}
       <a
