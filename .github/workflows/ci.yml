@@ -883,6 +883,9 @@ jobs:
       - name: "Integration — phase 32 the merchant's team: manager and accountant (ق-270, ق-276)"
         run: pnpm merchant-team:test
 
+      - name: "Integration — phase 32 one customer identity across stores, no store sees another (ق-277)"
+        run: pnpm customer-identity:test
+
       - name: "Integration — ق-132 the cashier: one order book, one stock balance"
         run: pnpm pos:test
 

@@ -13,7 +13,7 @@
  *   6. Members take plan seats.
  */
 import assert from "node:assert/strict";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { registerAndSignInMerchant } from "./helpers/merchant-sign-in.mjs";
 import { startJsonApp } from "./helpers/json-app.mjs";
 
 const testId = `mteam-${Date.now()}`;
@@ -31,38 +31,31 @@ const { merchantUsage } = await import("../src/services/entitlement/usage.ts");
 const { server, request } = await startJsonApp(createApp, prisma);
 
 const password = "TeamPass123!Strong";
-async function makeMerchant(tag, phonePrefix) {
-  const email = `${testId}.${tag}@codiq.test`;
-  const registered = await registerMerchantDirect({
-    ownerName: "صاحب المتجر",
-    businessName: `تاجر ${tag}`,
-    phone: `${phonePrefix}${suffix}`,
-    email,
-    password,
+const createStore = (merchantId, tag) =>
+  prisma.store.create({
+    data: {
+      merchantId,
+      name: `متجر ${tag}`,
+      slug: `${testId}-${tag}`,
+      defaultSubdomain: `${testId}-${tag}`,
+    },
+    select: { id: true, slug: true },
   });
-  assert.equal(registered.status, 201, JSON.stringify(registered.payload));
-  const merchantId = registered.payload.account.id;
-  const stores = [];
-  for (const n of [1, 2]) {
-    stores.push(
-      await prisma.store.create({
-        data: {
-          merchantId,
-          name: `متجر ${tag}${n}`,
-          slug: `${testId}-${tag}${n}`,
-          defaultSubdomain: `${testId}-${tag}${n}`,
-        },
-        select: { id: true, slug: true },
-      })
-    );
-  }
-  const login = await request("/auth/merchant/login", {
-    method: "POST",
-    body: { identifier: email, password },
-  });
-  assert.ok(login.payload?.accessToken, `merchant ${tag} signs in`);
-  return { merchantId, stores, token: login.payload.accessToken };
-}
+
+const makeMerchant = (tag, phonePrefix) =>
+  registerAndSignInMerchant(
+    request,
+    {
+      email: `${testId}.${tag}@codiq.test`,
+      phone: `${phonePrefix}${suffix}`,
+      businessName: `تاجر ${tag}`,
+      password,
+    },
+    async (merchantId) => [
+      await createStore(merchantId, `${tag}1`),
+      await createStore(merchantId, `${tag}2`),
+    ]
+  );
 
 const staffLogin = (storeSlug, email, pass = password) =>
   request(`/auth/staff/stores/${storeSlug}/login`, {

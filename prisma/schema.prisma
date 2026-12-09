@@ -460,12 +460,29 @@ model Customer {
   shopper            Shopper?            @relation(fields: [shopperId], references: [id], onDelete: SetNull)
   returnRequests     ReturnRequest[]
   loyaltyEntries     LoyaltyEntry[]
+  /// Phase 32 (ق-277): the platform identity this phone belongs to. Set ONLY by the
+  /// `customers_identity` trigger from phone_normalized; any value written here is
+  /// recomputed. Internal — no route selects or returns it.
+  identityId         String?             @map("identity_id") @db.Uuid
+  identity           CustomerIdentity?   @relation(fields: [identityId], references: [id], onDelete: Restrict)
 
   @@unique([id, storeId])
   @@index([storeId])
   @@index([storeId, phoneNormalized])
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "customers_store_created_id_idx")
   @@map("customers")
+}
+
+/// Phase 32 (ق-277): one row per normalised phone across the platform — the seed of
+/// a shopper identity that spans stores. Grants nothing; see the migration.
+model CustomerIdentity {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Unique through the hand-written index `customer_identities_phone_uq`.
+  phoneNormalized String     @unique(map: "customer_identities_phone_uq") @map("phone_normalized") @db.Text
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  customers       Customer[]
+
+  @@map("customer_identities")
 }
 
 /// PR-1 (19-أ) — «استعادة كلمة السر». A single-use, short-lived account recovery
