@@ -13,7 +13,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 2 | 337 | components، components/ui، contexts، lib، pages | — |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 157 | 39212 | components/ui، config، hooks، lib، messaging | client/src، dashboard، lib، market، pages |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 157 | 39219 | components/ui، config، hooks، lib، messaging | client/src، dashboard، lib، market، pages |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 15 | 1380 | hooks، lib | client/src، components، market، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 5 | 1015 | — | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 13 | — | client/src |

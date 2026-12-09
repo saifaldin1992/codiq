@@ -21,11 +21,11 @@ const SCREEN_COUNT = 4;
 const CYCLE_SECONDS = 13.2;
 const STEP_SECONDS = CYCLE_SECONDS / SCREEN_COUNT;
 
-const BLUE = "#1E6FDB";
-const TILE = "#EDF3FD";
-const LINE = "#DCE6F5";
-const FAINT = "#EEF2F8";
-const EDGE = "#E7EEF9";
+const BLUE = "var(--codiq-accent)";
+const TILE = "var(--codiq-accent-soft)";
+const LINE = "var(--codiq-border-strong)";
+const FAINT = "var(--codiq-neutral-soft)";
+const EDGE = "var(--codiq-accent-soft)";
 
 /** Placement of each frame in the fan, per requested frame count. */
 const LAYOUTS: Record<number, { x: number; y: number; rotate: number; scale: number }[]> = {
@@ -59,7 +59,7 @@ function bar(x: number, y: number, width: number, height = 6, fill = LINE) {
 function ScreenHeader() {
   return (
     <g>
-      {bar(12, 14, 56, 8, "#C9D8EE")}
+      {bar(12, 14, 56, 8, "var(--codiq-accent-tint)")}
       <rect x={118} y={10} width={22} height={16} rx={8} fill={TILE} />
     </g>
   );
@@ -70,8 +70,8 @@ function CatalogueScreen() {
   return (
     <g>
       <ScreenHeader />
-      <rect x={12} y={34} width={128} height={18} rx={9} fill="#F3F7FC" />
-      {bar(22, 41, 46, 5, "#CFDCEE")}
+      <rect x={12} y={34} width={128} height={18} rx={9} fill="var(--codiq-canvas)" />
+      {bar(22, 41, 46, 5, "var(--codiq-accent-tint)")}
       {[0, 1, 2].map((row) =>
         [0, 1].map((column) => {
           const x = 12 + column * 68;
@@ -79,9 +79,9 @@ function CatalogueScreen() {
           return (
             <g key={`${row}-${column}`}>
               <rect x={x} y={y} width={60} height={50} rx={11} fill={TILE} />
-              <circle cx={x + 30} cy={y + 25} r={11} fill="#DCE8FA" />
+              <circle cx={x + 30} cy={y + 25} r={11} fill="var(--codiq-border-strong)" />
               {bar(x, y + 56, 42, 5)}
-              {bar(x, y + 65, 26, 5, "#E6ECF5")}
+              {bar(x, y + 65, 26, 5, "var(--codiq-border)")}
             </g>
           );
         })
@@ -102,15 +102,15 @@ function CartScreen() {
           <g key={row}>
             <rect x={12} y={y} width={38} height={38} rx={10} fill={TILE} />
             {bar(58, y + 8, 62)}
-            {bar(58, y + 22, 38, 5, "#E6ECF5")}
+            {bar(58, y + 22, 38, 5, "var(--codiq-border)")}
           </g>
         );
       })}
-      <rect x={12} y={200} width={128} height={58} rx={13} fill="#F6F9FD" />
-      {bar(24, 214, 52, 5, "#CFDCEE")}
-      {bar(104, 214, 24, 5, "#CFDCEE")}
-      {bar(24, 232, 40, 5, "#DFE7F2")}
-      {bar(108, 232, 20, 5, "#DFE7F2")}
+      <rect x={12} y={200} width={128} height={58} rx={13} fill="var(--codiq-surface-sunken)" />
+      {bar(24, 214, 52, 5, "var(--codiq-accent-tint)")}
+      {bar(104, 214, 24, 5, "var(--codiq-accent-tint)")}
+      {bar(24, 232, 40, 5, "var(--codiq-border-strong)")}
+      {bar(108, 232, 20, 5, "var(--codiq-border-strong)")}
       <rect x={12} y={272} width={128} height={22} rx={11} fill={BLUE} />
     </g>
   );
@@ -118,7 +118,7 @@ function CartScreen() {
 
 /** 2 — orders: rows carrying the real status palette from the dashboard. */
 function OrdersScreen() {
-  const pills = ["#CFE1FA", "#F6DFB6", "#DDD3F4", "#C6E6D3"];
+  const pills = ["var(--codiq-accent-tint)", "var(--codiq-warning-border)", "#DDD3F4", "#C6E6D3"];
   return (
     <g>
       <ScreenHeader />
@@ -132,17 +132,17 @@ function OrdersScreen() {
               width={128}
               height={44}
               rx={11}
-              fill="#FFFFFF"
+              fill="var(--codiq-surface)"
               stroke={EDGE}
               strokeWidth={1}
             />
-            {bar(24, y + 13, 46, 5, "#C9D8EE")}
-            {bar(24, y + 26, 30, 5, "#E1E8F3")}
+            {bar(24, y + 13, 46, 5, "var(--codiq-accent-tint)")}
+            {bar(24, y + 26, 30, 5, "var(--codiq-border-strong)")}
             <rect x={96} y={y + 15} width={32} height={13} rx={6.5} fill={pill} />
           </g>
         );
       })}
-      <rect x={12} y={266} width={128} height={28} rx={11} fill="#F6F9FD" />
+      <rect x={12} y={266} width={128} height={28} rx={11} fill="var(--codiq-surface-sunken)" />
       {[0, 1, 2, 3, 4].map((index) => (
         <rect
           key={index}
@@ -151,7 +151,7 @@ function OrdersScreen() {
           width={10}
           height={index * 3 + 8}
           rx={3}
-          fill="#CBDDF6"
+          fill="var(--codiq-accent-tint)"
         />
       ))}
     </g>
@@ -173,11 +173,11 @@ function CheckoutScreen() {
               width={128}
               height={26}
               rx={9}
-              fill="#FFFFFF"
+              fill="var(--codiq-surface)"
               stroke={EDGE}
               strokeWidth={1}
             />
-            {bar(24, y + 10, 54, 5, "#DCE4F0")}
+            {bar(24, y + 10, 54, 5, "var(--codiq-border-strong)")}
           </g>
         );
       })}
@@ -187,18 +187,18 @@ function CheckoutScreen() {
         width={128}
         height={40}
         rx={12}
-        fill="#EAF2FF"
-        stroke="#D3E2F9"
+        fill="var(--codiq-accent-soft)"
+        stroke="var(--codiq-accent-tint)"
         strokeWidth={1}
       />
-      <circle cx={34} cy={176} r={11} fill="#FFFFFF" stroke={BLUE} strokeWidth={1.6} />
+      <circle cx={34} cy={176} r={11} fill="var(--codiq-surface)" stroke={BLUE} strokeWidth={1.6} />
       <circle cx={34} cy={176} r={4} fill={BLUE} />
       {bar(54, 168, 56, 5, "#A9C7EE")}
-      {bar(54, 180, 34, 5, "#C6D9F2")}
-      {bar(24, 214, 48, 5, "#DFE7F2")}
-      {bar(104, 214, 24, 5, "#DFE7F2")}
-      {bar(24, 232, 40, 5, "#DFE7F2")}
-      {bar(104, 232, 24, 5, "#DFE7F2")}
+      {bar(54, 180, 34, 5, "var(--codiq-accent-tint)")}
+      {bar(24, 214, 48, 5, "var(--codiq-border-strong)")}
+      {bar(104, 214, 24, 5, "var(--codiq-border-strong)")}
+      {bar(24, 232, 40, 5, "var(--codiq-border-strong)")}
+      {bar(104, 232, 24, 5, "var(--codiq-border-strong)")}
       <rect x={12} y={258} width={128} height={22} rx={11} fill={BLUE} />
       <rect x={12} y={290} width={128} height={16} rx={8} fill={FAINT} />
     </g>
@@ -217,8 +217,8 @@ function PhoneFrame({ index }: { index: number }) {
         width={168}
         height={340}
         rx={27}
-        fill="#FFFFFF"
-        stroke="#DEE7F3"
+        fill="var(--codiq-surface)"
+        stroke="var(--codiq-border-strong)"
         strokeWidth={1.5}
       />
       <rect
@@ -228,10 +228,10 @@ function PhoneFrame({ index }: { index: number }) {
         height={330}
         rx={23}
         fill="none"
-        stroke="#F1F5FB"
+        stroke="var(--codiq-neutral-soft)"
         strokeWidth={1}
       />
-      <rect x={8} y={8} width={152} height={324} rx={20} fill="#FBFCFE" />
+      <rect x={8} y={8} width={152} height={324} rx={20} fill="var(--codiq-surface-sunken)" />
       <g className="cq-device__screens" transform="translate(8 8)">
         {SCREENS.map((Screen, screenIndex) => {
           const offset = (((screenIndex - first) % SCREEN_COUNT) + SCREEN_COUNT) % SCREEN_COUNT;
@@ -248,8 +248,8 @@ function PhoneFrame({ index }: { index: number }) {
           );
         })}
       </g>
-      <rect x={62} y={14} width={44} height={6} rx={3} fill="#E4EAF4" />
-      <rect x={62} y={322} width={44} height={4} rx={2} fill="#E4EAF4" />
+      <rect x={62} y={14} width={44} height={6} rx={3} fill="var(--codiq-border)" />
+      <rect x={62} y={322} width={44} height={4} rx={2} fill="var(--codiq-border)" />
     </g>
   );
 }

@@ -48,6 +48,7 @@
   --color-codiq-accent: var(--codiq-accent);
   --color-codiq-accent-hover: var(--codiq-accent-hover);
   --color-codiq-accent-on-soft: var(--codiq-accent-on-soft);
+  --color-codiq-accent-tint: var(--codiq-accent-tint);
   --color-codiq-accent-soft: var(--codiq-accent-soft);
   --color-codiq-accent-strong: var(--codiq-accent-strong);
   --color-codiq-border: var(--codiq-border);
@@ -124,6 +125,7 @@
   --codiq-accent-strong: #123a6b; /* headings and deep fills */
   --codiq-accent-soft: #eaf2ff; /* tinted background */
   --codiq-accent-on-soft: #155fc4; /* text on that background */
+  --codiq-accent-tint: #c9d9f0; /* a placeholder bar in a drawn screen, between soft and border */
 
   /* status — each a pair: a readable foreground and its tint */
   --codiq-success: #287453;
