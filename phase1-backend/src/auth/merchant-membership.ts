@@ -16,6 +16,7 @@ import { prisma } from "../db/prisma.js";
 import { HttpError } from "./auth.errors.js";
 import { staffSignIn } from "./staff-sign-in.js";
 import { staffStoreDashboardPath } from "./redirects.js";
+import { answerMerchantInvitation } from "./merchant-invitation.js";
 
 export const MERCHANT_PERMISSION_CODES = [
   "merchant.stores.manage",
@@ -121,10 +122,16 @@ async function merchantSeatAt(staffId: string, storeSlug: string) {
  */
 export async function merchantSeatSession(
   staff: { id: string; passwordSetByProvisionerAt: Date | null },
-  storeSlug: string,
+  door: { storeSlug: string; invitation?: "accept" | "decline" },
   hasStoreSeat: boolean
 ) {
-  const seat = await merchantSeatAt(staff.id, storeSlug);
+  // ق-282: an invitation to this merchant's team is answered here, after his own password —
+  // asked only where he has no store seat, or answered when he sends an answer.
+  if (!hasStoreSeat || door.invitation) {
+    const answered = await answerMerchantInvitation(staff.id, door.storeSlug, door.invitation);
+    if (answered?.declined) return { declined: true as const };
+  }
+  const seat = await merchantSeatAt(staff.id, door.storeSlug);
   if (!seat || (seat.roleCode !== "manager" && hasStoreSeat)) return null;
   const store = { id: seat.storeId, slug: seat.storeSlug };
   const finance = `${staffStoreDashboardPath(seat.storeSlug)}/finance`;

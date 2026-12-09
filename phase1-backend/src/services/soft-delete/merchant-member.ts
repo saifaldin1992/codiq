@@ -30,3 +30,17 @@ export async function removeMerchantMember(merchantId: string, id: string) {
   });
   return { removed: true };
 }
+
+/**
+ * ق-282: the person said no to the owner's invitation. The pending row is removed — it never
+ * held a session or a seat — and the owner's history records the answer.
+ */
+export async function declineMerchantInvitation(merchantId: string, membershipId: string) {
+  await prisma.$transaction(async (tx) => {
+    const declined = await tx.merchantMembership.updateMany({
+      where: { id: membershipId, merchantId, isActive: false, invitedAt: { not: null } },
+      data: { deletedAt: new Date() },
+    });
+    if (declined.count === 1) await teamEvent(tx, merchantId, membershipId, "invitation_declined");
+  });
+}

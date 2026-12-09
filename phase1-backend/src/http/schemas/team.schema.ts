@@ -72,9 +72,11 @@ const merchantRoleCodeSchema = z.enum(MERCHANT_ROLE_CODES);
 
 export const createMerchantMemberSchema = z.object({
   email: z.string(),
-  displayName: z.string(),
-  temporaryPassword: z.string(),
+  displayName: z.string().optional(),
+  temporaryPassword: z.string().optional(),
   roleCode: merchantRoleCodeSchema,
+  /** ق-282: the owner confirms the address is the person he means — he is invited, not added. */
+  inviteExisting: z.boolean().optional(),
 });
 
 export const updateMerchantMemberSchema = z

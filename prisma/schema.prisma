@@ -1306,6 +1306,8 @@ model MerchantMembership {
   staffId    String              @map("staff_id") @db.Uuid
   roleCode   String              @map("role_code") @db.Text
   isActive   Boolean             @default(true) @map("is_active")
+  /// ق-282: set while the person has not answered the owner's invitation; never with isActive (CHECK).
+  invitedAt  DateTime?           @map("invited_at") @db.Timestamptz(6)
   createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt  DateTime?           @map("deleted_at") @db.Timestamptz(6)

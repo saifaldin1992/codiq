@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-invitation:browser`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/data-cells` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
@@ -88,7 +88,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (482)
+## ٥. فهرس رموز الأخطاء (488)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -354,6 +354,8 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_VERIFICATION` | 400 | `verified` must be true or false. | services/store-verification.service.ts |
 | `INVALID_VERIFICATION_NOTE` | 400 | الملاحظة حتى 500 حرف. | services/store-verification.service.ts |
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
+| `INVITATION_NEEDS_A_STORE` | 409 | افتح متجراً أوّلاً — منه يدخل المدعوّ. | services/merchant-team-invitation.service.ts |
+| `INVITATION_TAKES_NO_PASSWORD` | 400 | الدعوة لا تحمل كلمة مرور ولا اسماً: يدخل بحسابه هو، ولا يتغيّر شيءٌ فيه. | services/merchant-team-invitation.service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |
 | `LAST_TEAM_MANAGER` | 409 | لا يمكن إزالة آخر عضوية تملك صلاحية إدارة الفريق — أضف مديراً آخر أولاً. | services/soft-delete/soft-delete.service.ts |
 | `LEGAL_VERSION_CONFLICT` | 409 | حُفظت نسخة أحدث للتوّ، أعد التحميل | modules/platform-legal/service.ts |
@@ -374,6 +376,9 @@ pnpm market:cart                               # اختبار واحد
 | `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff.service.ts |
 | `MERCHANT_CELL_SPLIT` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_DISABLED` | 403 | حساب التاجر موقوف — تواصل مع إدارة المنصة. | auth/merchant-membership.ts، auth/staff-permissions.ts، http/shared.ts و2 غيرها |
+| `MERCHANT_INVITATION_EXPIRED` | 410 | — | auth/merchant-invitation.ts |
+| `MERCHANT_INVITATION_PENDING` | 409 | لم يقبل الدعوة بعد — هو وحده من يفعّل عضويّته بقبولها. | services/merchant-team.service.ts |
+| `MERCHANT_MEMBER_EXISTS` | 409 | هذا الشخص في فريقك الإداري أصلاً. | services/merchant-team-invitation.service.ts |
 | `MERCHANT_NO_ACTIVE_STORE` | 403 | حسابك سليم، لكن لا يوجد متجر نشط مرتبط به حالياً. تواصل مع إدارة المنصة لإعادة تفعيل متجرك. | auth/auth.service.ts |
 | `MERCHANT_NOT_FOUND` | 404 | لا تاجر بهذا البريد. | http/routes/platform-services.ts، services/target-exists.ts |
 | `MERCHANT_PENDING_APPROVAL` | 403 | طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً. | auth/auth.service.ts |
@@ -511,10 +516,11 @@ pnpm market:cart                               # اختبار واحد
 | `SLUG_TAKEN` | 409 | هذا الرابط مستخدم لفئة أخرى. | modules/market-home/content.service.ts |
 | `STAFF_ACCESS_REVOKED` | 401 | عضويتك في هذا المتجر موقوفة — تواصل مع صاحب المتجر. | auth/merchant-membership.ts، auth/staff-permissions.ts |
 | `STAFF_ALREADY_ON_TEAM` | 409 | — | services/soft-delete/soft-delete.service.ts |
-| `STAFF_EMAIL_ALREADY_REGISTERED` | 409 | هذا البريد لموظّف على المنصّة. إضافته إلى فريقك الإداري تحتاج موافقته، ولم تُبنَ دعوتها بعد — استعمل بريداً آخر له الآن. | services/merchant-team.service.ts، services/staff.service.ts |
+| `STAFF_EMAIL_ALREADY_REGISTERED` | 409 | هذا البريد لموظّف على المنصّة. إن كان هو الشخص الذي تقصده فأرسل له دعوة، ولن ينضمّ إلى فريقك الإداري إلا إذا قبلها بنفسه. | services/merchant-team.service.ts، services/staff.service.ts |
 | `STAFF_EMAIL_TAKEN_SINCE` | 409 | — | services/soft-delete/soft-delete.service.ts |
-| `STAFF_INVITATION_GONE` | 409 | سُحبت هذه الدعوة — راجع صاحب المتجر. | auth/staff-invitation.ts |
-| `STAFF_INVITATION_PENDING` | 409 | هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك. | auth/staff-invitation.ts، services/staff.service.ts |
+| `STAFF_INVITATION_GONE` | 409 | سُحبت هذه الدعوة — راجع صاحب العمل. | auth/merchant-invitation.ts، auth/staff-invitation.ts |
+| `STAFF_INVITATION_PENDING` | 409 | هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك. | auth/merchant-invitation.ts، auth/staff-invitation.ts، services/staff.service.ts |
+| `STAFF_NOT_FOUND` | 404 | لا موظّف بهذا البريد على المنصّة لدعوته. | services/merchant-team.service.ts |
 | `STAFF_PERMISSION_DENIED` | 403 | غرفة الفريق لفريق هذا المتجر نفسه. | auth/staff-permissions.ts، services/soft-delete/soft-delete.service.ts |
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
 | `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |

@@ -508,6 +508,8 @@
                   "INVALID_VERIFICATION",
                   "INVALID_VERIFICATION_NOTE",
                   "INVALID_WALLET_NUMBER",
+                  "INVITATION_NEEDS_A_STORE",
+                  "INVITATION_TAKES_NO_PASSWORD",
                   "LAST_PAYMENT_METHOD",
                   "LAST_TEAM_MANAGER",
                   "LEGAL_VERSION_CONFLICT",
@@ -528,6 +530,9 @@
                   "MEMBERSHIP_OUTRANKS_YOU",
                   "MERCHANT_CELL_SPLIT",
                   "MERCHANT_DISABLED",
+                  "MERCHANT_INVITATION_EXPIRED",
+                  "MERCHANT_INVITATION_PENDING",
+                  "MERCHANT_MEMBER_EXISTS",
                   "MERCHANT_NOT_FOUND",
                   "MERCHANT_NO_ACTIVE_STORE",
                   "MERCHANT_PENDING_APPROVAL",
@@ -669,6 +674,7 @@
                   "STAFF_EMAIL_TAKEN_SINCE",
                   "STAFF_INVITATION_GONE",
                   "STAFF_INVITATION_PENDING",
+                  "STAFF_NOT_FOUND",
                   "STAFF_PERMISSION_DENIED",
                   "STAFF_STORE_CONTEXT_NOT_FOUND",
                   "STOCK_CHANGED",
@@ -6291,12 +6297,13 @@
               "manager",
               "accountant"
             ]
+          },
+          "inviteExisting": {
+            "type": "boolean"
           }
         },
         "required": [
           "email",
-          "displayName",
-          "temporaryPassword",
           "roleCode"
         ]
       },
@@ -13205,6 +13212,19 @@
             },
             "x-codiq-error-codes": [
               "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`MERCHANT_INVITATION_PENDING`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MERCHANT_INVITATION_PENDING"
             ]
           },
           "413": {
@@ -38889,7 +38909,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DISPLAY_NAME` · `INVALID_EMAIL` · `INVALID_JSON_BODY`",
+            "description": "`INVALID_DISPLAY_NAME` · `INVALID_EMAIL` · `INVALID_JSON_BODY` · `INVITATION_TAKES_NO_PASSWORD`",
             "content": {
               "application/json": {
                 "schema": {
@@ -38900,7 +38920,8 @@
             "x-codiq-error-codes": [
               "INVALID_DISPLAY_NAME",
               "INVALID_EMAIL",
-              "INVALID_JSON_BODY"
+              "INVALID_JSON_BODY",
+              "INVITATION_TAKES_NO_PASSWORD"
             ]
           },
           "401": {
@@ -38937,8 +38958,8 @@
               "PLAN_LIMIT_EXCEEDED"
             ]
           },
-          "409": {
-            "description": "`STAFF_EMAIL_ALREADY_REGISTERED`",
+          "404": {
+            "description": "`STAFF_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -38947,6 +38968,21 @@
               }
             },
             "x-codiq-error-codes": [
+              "STAFF_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`INVITATION_NEEDS_A_STORE` · `MERCHANT_MEMBER_EXISTS` · `STAFF_EMAIL_ALREADY_REGISTERED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVITATION_NEEDS_A_STORE",
+              "MERCHANT_MEMBER_EXISTS",
               "STAFF_EMAIL_ALREADY_REGISTERED"
             ]
           },
@@ -77771,7 +77807,7 @@
             ]
           },
           "409": {
-            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `IDEMPOTENCY_KEY_REUSED` · `STORE_NOT_ACCEPTING_ORDERS`",
+            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `IDEMPOTENCY_KEY_REUSED` · `MERCHANT_INVITATION_PENDING` · `STORE_NOT_ACCEPTING_ORDERS`",
             "content": {
               "application/json": {
                 "schema": {
@@ -77785,6 +77821,7 @@
               "CUSTOMER_ACCOUNT_EXISTS",
               "EMAIL_TAKEN",
               "IDEMPOTENCY_KEY_REUSED",
+              "MERCHANT_INVITATION_PENDING",
               "STORE_NOT_ACCEPTING_ORDERS"
             ]
           },
@@ -85435,6 +85472,22 @@
         "رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة)."
       ]
     },
+    "INVITATION_NEEDS_A_STORE": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "افتح متجراً أوّلاً — منه يدخل المدعوّ."
+      ]
+    },
+    "INVITATION_TAKES_NO_PASSWORD": {
+      "statuses": [
+        400
+      ],
+      "messages": [
+        "الدعوة لا تحمل كلمة مرور ولا اسماً: يدخل بحسابه هو، ولا يتغيّر شيءٌ فيه."
+      ]
+    },
     "LAST_PAYMENT_METHOD": {
       "statuses": [
         422
@@ -85593,6 +85646,28 @@
       ],
       "messages": [
         "حساب التاجر موقوف — تواصل مع إدارة المنصة."
+      ]
+    },
+    "MERCHANT_INVITATION_EXPIRED": {
+      "statuses": [
+        410
+      ],
+      "messages": []
+    },
+    "MERCHANT_INVITATION_PENDING": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "لم يقبل الدعوة بعد — هو وحده من يفعّل عضويّته بقبولها."
+      ]
+    },
+    "MERCHANT_MEMBER_EXISTS": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "هذا الشخص في فريقك الإداري أصلاً."
       ]
     },
     "MERCHANT_NO_ACTIVE_STORE": {
@@ -86739,7 +86814,7 @@
         409
       ],
       "messages": [
-        "هذا البريد لموظّف على المنصّة. إضافته إلى فريقك الإداري تحتاج موافقته، ولم تُبنَ دعوتها بعد — استعمل بريداً آخر له الآن.",
+        "هذا البريد لموظّف على المنصّة. إن كان هو الشخص الذي تقصده فأرسل له دعوة، ولن ينضمّ إلى فريقك الإداري إلا إذا قبلها بنفسه.",
         "هذا البريد مسجَّل لموظّف على المنصّة. إن كان الشخص نفسه فأكّد ربطه بمتجرك — سيدخل بكلمة مروره هو، ولن تتغيّر."
       ]
     },
@@ -86754,6 +86829,7 @@
         409
       ],
       "messages": [
+        "سُحبت هذه الدعوة — راجع صاحب العمل.",
         "سُحبت هذه الدعوة — راجع صاحب المتجر."
       ]
     },
@@ -86763,6 +86839,14 @@
       ],
       "messages": [
         "هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك."
+      ]
+    },
+    "STAFF_NOT_FOUND": {
+      "statuses": [
+        404
+      ],
+      "messages": [
+        "لا موظّف بهذا البريد على المنصّة لدعوته."
       ]
     },
     "STAFF_PERMISSION_DENIED": {

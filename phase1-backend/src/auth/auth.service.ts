@@ -353,7 +353,7 @@ export async function loginStaff(input: {
     },
     select: { id: true, storeId: true, store: { select: { slug: true } } },
   });
-  const seated = await merchantSeatSession(staff, input.storeSlug, Boolean(membership));
+  const seated = await merchantSeatSession(staff, input, Boolean(membership));
   if (seated) return seated;
   if (!membership) {
     // An invitation to this store is answered here, after his own password.

@@ -100,6 +100,21 @@ export function renderMessage(row: {
         `\n\nلن تُضاف إلى الفريق إلا إذا قبلت بنفسك. إن لم تكن تعرف هذا المتجر فتجاهل الرسالة أو ارفض الدعوة.`,
     };
   }
+  // ق-282: the owner's invitation to his merchant team — the store only names the door.
+  if (row.eventType === "merchant_team.invited") {
+    const role = payload.roleCode === "accountant" ? "محاسب" : "مدير";
+    const owner = String(payload.businessName ?? storeName);
+    return {
+      subject: `دعوة للانضمام إلى الفريق الإداري لـ${owner}`,
+      body:
+        `دعاك ${owner} للانضمام إلى فريقه الإداري بدور «${role}».` +
+        linkLine(
+          `للقبول أو الرفض خلال ${String(payload.days ?? 7)} أيّام، سجّل الدخول من هنا بكلمة مرورك المعتادة:`,
+          payload.loginPath
+        ) +
+        `\n\nلن تُضاف إلى الفريق إلا إذا قبلت بنفسك. إن لم تكن تعرف هذا التاجر فتجاهل الرسالة أو ارفض الدعوة.`,
+    };
+  }
   if (row.eventType === "order.status_changed") {
     const orderNumber = String(payload.orderNumber ?? "");
     return {

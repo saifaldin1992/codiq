@@ -2,10 +2,9 @@
  * Phase 32 (ق-270, ق-276) — the owner's team above his stores: managers and accountants.
  *
  * Only the owner manages it (`merchant.team.manage`). A member is a NEW staff identity with a
- * password the owner typed, provisional until the member replaces it (audit 14-ب). Linking a
- * person who already works somewhere on the platform needs his consent, as ق-228 settled for a
- * store's team; that invitation is not built for this team yet, so such an address is refused
- * with the reason.
+ * password the owner typed, provisional until the member replaces it (audit 14-ب). A person
+ * who already works somewhere on the platform is never attached (ق-228): the owner confirms he
+ * means him, and he is INVITED — see merchant-team-invitation.service.ts (ق-282).
  *
  * Every change that narrows access — a pause, a role change, a removal — ends the member's open
  * sessions at once (D14-07). Every change is written to `merchant_team_events`. Removal lives in
@@ -16,11 +15,13 @@ import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { createPasswordHash, normalizeEmail } from "../auth/identity.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
+import { inviteExistingStaff, invitationState } from "./merchant-team-invitation.service.js";
 
 const memberSelect = {
   id: true,
   roleCode: true,
   isActive: true,
+  invitedAt: true,
   createdAt: true,
   staff: { select: { email: true, displayName: true, passwordSetByProvisionerAt: true } },
 } as const;
@@ -36,6 +37,7 @@ function present(row: MemberRow) {
     email: row.staff.email,
     displayName: row.staff.displayName,
     passwordPending: Boolean(row.staff.passwordSetByProvisionerAt),
+    ...invitationState(row.invitedAt),
   };
 }
 
@@ -52,7 +54,15 @@ export async function teamEvent(
   tx: Prisma.TransactionClient,
   merchantId: string,
   membershipId: string,
-  action: "added" | "role_changed" | "paused" | "resumed" | "removed",
+  action:
+    | "added"
+    | "role_changed"
+    | "paused"
+    | "resumed"
+    | "removed"
+    | "invited"
+    | "invitation_accepted"
+    | "invitation_declined",
   detail: Prisma.InputJsonObject = {}
 ) {
   await tx.merchantTeamEvent.create({ data: { merchantId, membershipId, action, detail } });
@@ -71,22 +81,34 @@ export async function endSessions(
 
 export async function addMerchantMember(
   merchantId: string,
-  input: { email: string; displayName: string; temporaryPassword: string; roleCode: string }
+  input: {
+    email: string;
+    displayName?: string;
+    temporaryPassword?: string;
+    roleCode: string;
+    inviteExisting?: boolean;
+  }
 ) {
   const email = normalizeEmail(input.email);
-  const displayName = input.displayName.trim();
-  if (displayName.length < 2)
-    throw new HttpError(400, "INVALID_DISPLAY_NAME", "اسم العرض حرفان على الأقل.");
   const existing = await prisma.staff.findFirst({
     where: { email, deletedAt: null },
     select: { id: true },
   });
+  if (existing && input.inviteExisting === true) {
+    const row = await inviteExistingStaff(merchantId, existing.id, email, input, memberSelect);
+    return { member: present(row) };
+  }
   if (existing)
     throw new HttpError(
       409,
       "STAFF_EMAIL_ALREADY_REGISTERED",
-      "هذا البريد لموظّف على المنصّة. إضافته إلى فريقك الإداري تحتاج موافقته، ولم تُبنَ دعوتها بعد — استعمل بريداً آخر له الآن."
+      "هذا البريد لموظّف على المنصّة. إن كان هو الشخص الذي تقصده فأرسل له دعوة، ولن ينضمّ إلى فريقك الإداري إلا إذا قبلها بنفسه."
     );
+  if (input.inviteExisting === true)
+    throw new HttpError(404, "STAFF_NOT_FOUND", "لا موظّف بهذا البريد على المنصّة لدعوته.");
+  const displayName = (input.displayName ?? "").trim();
+  if (displayName.length < 2)
+    throw new HttpError(400, "INVALID_DISPLAY_NAME", "اسم العرض حرفان على الأقل.");
   await assertWithinPlanLimit(prisma, merchantId, "max_staff");
   const passwordHash = await createPasswordHash(input.temporaryPassword);
   const row = await prisma.$transaction(async (tx) => {
@@ -129,6 +151,12 @@ export async function updateMerchantMember(
     const roleChanged = input.roleCode !== undefined && input.roleCode !== current.roleCode;
     const activeChanged = input.isActive !== undefined && input.isActive !== current.isActive;
     if (!roleChanged && !activeChanged) return current;
+    if (activeChanged && input.isActive && current.invitedAt)
+      throw new HttpError(
+        409,
+        "MERCHANT_INVITATION_PENDING",
+        "لم يقبل الدعوة بعد — هو وحده من يفعّل عضويّته بقبولها."
+      );
     // A resumed member takes his seat back, so the seat must still exist.
     if (activeChanged && input.isActive) await assertWithinPlanLimit(tx, merchantId, "max_staff");
     const updated = await tx.merchantMembership.update({
