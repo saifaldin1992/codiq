@@ -33,6 +33,7 @@ import {
   labelForActor,
   PAYMENT_METHOD_LABEL,
 } from "./shared";
+import { OrderFact, OrderFactLabel } from "./fact";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
 import { OrderWhatsappPanel } from "./whatsapp";
@@ -398,7 +399,7 @@ export function OrderDetail({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-[#6955B7]" />
+              <ShieldAlert className="h-4 w-4 text-codiq-highlight" />
               <h3 className="text-base font-bold text-codiq-text">الوصفة الطبية</h3>
               <span
                 className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${prescriptionBadges[order.prescriptionStatus].className}`}
@@ -651,7 +652,7 @@ export function OrderDetail({
               </p>
               {order.customerNote ? (
                 <p data-testid="order-customer-note" className="rounded-2xl bg-codiq-surface p-3.5">
-                  <span className="block text-[11px] font-bold text-[#A9741F]">ملاحظة الزبون</span>
+                  <OrderFactLabel warning>ملاحظة الزبون</OrderFactLabel>
                   <span className="mt-1 block whitespace-pre-wrap font-semibold leading-6 text-codiq-warning">
                     {order.customerNote}
                   </span>
@@ -659,7 +660,7 @@ export function OrderDetail({
               ) : null}
               {order.shippingGovernorate || order.shippingAddressLine1 ? (
                 <p>
-                  <span className="block text-[11px] font-bold text-[#8995A8]">عنوان التسليم</span>
+                  <OrderFactLabel>عنوان التسليم</OrderFactLabel>
                   <span className="mt-1 block font-semibold leading-6 text-codiq-text-secondary">
                     {[
                       order.shippingGovernorate,
@@ -680,30 +681,12 @@ export function OrderDetail({
           <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
             <h3 className="text-base font-bold text-codiq-text">بيانات تشغيلية</h3>
             <div className="mt-4 space-y-3 text-sm">
-              <p>
-                <span className="block text-[11px] font-bold text-[#8995A8]">حالة الدفع</span>
-                <span className="mt-1 block font-semibold text-codiq-text-secondary">
-                  {order.paymentStatus}
-                </span>
-              </p>
-              <p>
-                <span className="block text-[11px] font-bold text-[#8995A8]">مصدر الطلب</span>
-                <span className="mt-1 block font-semibold text-[#40536D]">{order.source}</span>
-              </p>
+              <OrderFact label="حالة الدفع">{order.paymentStatus}</OrderFact>
+              <OrderFact label="مصدر الطلب">{order.source}</OrderFact>
               {scope.kind === "platform" && order.store ? (
                 <>
-                  <p>
-                    <span className="block text-[11px] font-bold text-[#8995A8]">المتجر</span>
-                    <span className="mt-1 block font-semibold text-codiq-text-secondary">
-                      {order.store.name}
-                    </span>
-                  </p>
-                  <p>
-                    <span className="block text-[11px] font-bold text-[#8995A8]">التاجر</span>
-                    <span className="mt-1 block font-semibold text-codiq-text-secondary">
-                      {order.store.merchant?.businessName ?? "—"}
-                    </span>
-                  </p>
+                  <OrderFact label="المتجر">{order.store.name}</OrderFact>
+                  <OrderFact label="التاجر">{order.store.merchant?.businessName ?? "—"}</OrderFact>
                 </>
               ) : null}
             </div>

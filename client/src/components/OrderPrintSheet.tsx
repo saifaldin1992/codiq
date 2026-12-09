@@ -120,7 +120,7 @@ export function OrderPrintSheet({
   }, [storeSlug, ids]);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0B1A2F]/45 print:static print:overflow-visible print:bg-codiq-surface">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-codiq-scrim/45 print:static print:overflow-visible print:bg-codiq-surface">
       <div className="mx-auto my-6 max-w-[820px] rounded-3xl bg-codiq-surface p-5 shadow-xl print:my-0 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
         {/* شريط الأدوات لا يُطبع: الورقة يجب أن تخرج كما يراها الزبون لا كما يراها التاجر. */}
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
@@ -228,12 +228,12 @@ function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
           </p>
         </div>
       </div>
-      <div className="mt-3 rounded-xl border-2 border-[#12233C] px-3.5 py-2.5">
+      <div className="mt-3 rounded-xl border-2 border-codiq-text px-3.5 py-2.5">
         <p className="text-[11px] font-bold">المبلغ المطلوب تحصيله (الدفع عند الاستلام)</p>
         <p className="text-2xl font-black tabular-nums">{money.format(order.codIqd)} د.ع</p>
       </div>
       {order.customerNote ? (
-        <p className="mt-2.5 rounded-xl border border-dashed border-[#12233C]/50 px-3 py-2 text-[13px] font-semibold leading-6">
+        <p className="mt-2.5 rounded-xl border border-dashed border-codiq-text/50 px-3 py-2 text-[13px] font-semibold leading-6">
           ملاحظة الزبون: {order.customerNote}
         </p>
       ) : null}
@@ -308,7 +308,7 @@ function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
             value={`− ${money.format(order.platformDiscountIqd)} د.ع`}
           />
         ) : null}
-        <div className="flex items-baseline justify-between border-t border-[#12233C] pt-1.5">
+        <div className="flex items-baseline justify-between border-t border-codiq-text pt-1.5">
           <dt className="text-sm font-black">الإجمالي</dt>
           <dd className="text-base font-black tabular-nums">{money.format(order.totalIqd)} د.ع</dd>
         </div>
@@ -356,7 +356,7 @@ function PickingList({ sheet }: { sheet: Sheet }) {
             <tr key={line.key} className="border-b border-codiq-neutral-soft">
               {/* مربع فارغ يُعلَّم بالقلم: الورقة أداة عمل لا تقرير. */}
               <td className="py-2 text-center">
-                <span className="inline-block h-4 w-4 border border-[#12233C]" />
+                <span className="inline-block h-4 w-4 border border-codiq-text" />
               </td>
               <td className="py-2 text-start font-semibold">
                 {line.productName}

@@ -95,9 +95,9 @@ export function ProductEditor({
           type="checkbox"
           checked={requiresPrescription}
           onChange={(event) => setRequiresPrescription(event.target.checked)}
-          className="h-4 w-4 accent-[#6955B7]"
+          className="h-4 w-4 accent-codiq-highlight"
         />
-        <span className="text-xs font-bold text-[#4B3E7E]">منتج بوصفة طبية</span>
+        <span className="text-xs font-bold text-codiq-highlight-strong">منتج بوصفة طبية</span>
       </label>
       <div className="flex gap-2 sm:col-span-2">
         <Button

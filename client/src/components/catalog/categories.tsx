@@ -145,7 +145,7 @@ function CategoryTreeRow({
     >
       <span className="flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
         {depth > 1 ? (
-          <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#9DACC2]" />
+          <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-codiq-text-muted" />
         ) : (
           <FolderTree className="h-3.5 w-3.5 shrink-0 text-codiq-text-muted" />
         )}

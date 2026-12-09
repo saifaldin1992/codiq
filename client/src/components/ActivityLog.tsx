@@ -70,13 +70,13 @@ const ACTION_NOUN: Record<string, string> = {
 const ACTION_STYLE: Record<string, { icon: LucideIcon; tint: string; ring: string }> = {
   soft_deleted: {
     icon: Trash2,
-    tint: "bg-codiq-danger-soft text-[#B44B40]",
-    ring: "bg-[#E9B7B1]",
+    tint: "bg-codiq-danger-soft text-codiq-danger-on-soft",
+    ring: "bg-codiq-danger-border",
   },
   restored: {
     icon: RotateCcw,
     tint: "bg-codiq-success-soft text-codiq-success",
-    ring: "bg-[#A9D5BE]",
+    ring: "bg-codiq-success-border",
   },
   purged: {
     icon: Trash2,
@@ -86,17 +86,17 @@ const ACTION_STYLE: Record<string, { icon: LucideIcon; tint: string; ring: strin
   purge_blocked: {
     icon: TriangleAlert,
     tint: "bg-codiq-warning-soft text-codiq-warning",
-    ring: "bg-[#E4C79A]",
+    ring: "bg-codiq-warning-border",
   },
   "verification.granted": {
     icon: BadgeCheck,
     tint: "bg-codiq-accent-soft text-codiq-accent-hover",
-    ring: "bg-[#AFC9EC]",
+    ring: "bg-codiq-accent-tint",
   },
   "verification.revoked": {
     icon: BadgeX,
     tint: "bg-codiq-warning-soft text-codiq-warning",
-    ring: "bg-[#E4C79A]",
+    ring: "bg-codiq-warning-border",
   },
 };
 

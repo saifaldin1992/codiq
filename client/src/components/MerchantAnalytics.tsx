@@ -597,7 +597,7 @@ export function MerchantAnalytics({
                           {coupon.code}
                         </span>
                         <span
-                          className={`mr-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-[#B44B40]"}`}
+                          className={`mr-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger-on-soft"}`}
                         >
                           {coupon.isActive ? "فعّال" : "موقوف"}
                         </span>

@@ -34,7 +34,7 @@ export function StatusPill({ isActive }: { isActive: boolean }) {
       نشط
     </span>
   ) : (
-    <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-[#B44B40]">
+    <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-codiq-danger-on-soft">
       معطّل
     </span>
   );

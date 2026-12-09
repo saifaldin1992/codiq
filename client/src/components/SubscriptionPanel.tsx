@@ -212,7 +212,7 @@ export function SubscriptionPanel() {
                     </div>
                     <div className="h-2.5 overflow-hidden rounded-full bg-codiq-neutral-soft">
                       <div
-                        className={`h-full rounded-full transition-all ${nearLimit ? "bg-[#D96A6A]" : "bg-codiq-accent"}`}
+                        className={`h-full rounded-full transition-all ${nearLimit ? "bg-codiq-danger" : "bg-codiq-accent"}`}
                         style={{ width: `${Math.round(ratio * 100)}%` }}
                       />
                     </div>

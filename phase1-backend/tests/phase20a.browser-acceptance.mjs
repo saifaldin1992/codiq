@@ -315,6 +315,14 @@ try {
   // ---------- merchant completes the order from the orders UI; variant stock settles ----------
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/orders/${orderId}`);
   await merchantPage.getByText("بنود الطلب").waitFor();
+  // The side panel's labelled facts (OrderFact since phase 21): label, then value.
+  const operational = merchantPage.locator("section", { hasText: "بيانات تشغيلية" });
+  for (const label of ["حالة الدفع", "مصدر الطلب"]) {
+    const fact = operational.locator("p", { hasText: label });
+    assert.equal(await fact.locator("span").count(), 2, `${label}: a label and a value`);
+    assert.ok((await fact.locator("span").nth(1).innerText()).trim(), `${label} has a value`);
+  }
+  await merchantPage.locator("p", { hasText: "عنوان التسليم" }).getByText(/Baghdad/).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد المعالجة»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التجهيز»" }).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التجهيز»" }).click();

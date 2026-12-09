@@ -500,7 +500,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               onChange={(event) =>
                 setNewProduct({ ...newProduct, requiresPrescription: event.target.checked })
               }
-              className="mt-1 h-4 w-4 accent-[#6955B7]"
+              className="mt-1 h-4 w-4 accent-codiq-highlight"
             />
             <span>
               <span className="block text-sm font-bold text-[#4B3E7E]">منتج بوصفة طبية</span>

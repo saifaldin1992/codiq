@@ -498,7 +498,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                       </span>
                     ) : null}
                     {row.summary.productName ? (
-                      <span className="mr-2 text-xs font-semibold text-[#6955B7]">
+                      <span className="mr-2 text-xs font-semibold text-codiq-highlight">
                         {row.summary.productName}
                       </span>
                     ) : null}

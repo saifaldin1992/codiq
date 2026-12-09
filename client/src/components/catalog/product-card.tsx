@@ -45,13 +45,13 @@ function ProductSummary({ product, base }: { product: Product; base: string | nu
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-codiq-text">{product.name}</h3>
           {product.requiresPrescription ? (
-            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-[#6955B7]">
+            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-highlight">
               بوصفة طبية
             </span>
           ) : null}
           <PublicationChip product={product} />
           <span
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-codiq-danger-soft text-[#B44B40]" : "bg-codiq-success-soft text-codiq-success"}`}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-codiq-danger-soft text-codiq-danger-on-soft" : "bg-codiq-success-soft text-codiq-success"}`}
           >
             {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
           </span>

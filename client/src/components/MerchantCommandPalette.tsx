@@ -240,7 +240,7 @@ export function MerchantCommandPalette({
                 value={query}
                 onValueChange={setQuery}
                 placeholder="ابحث عن منتج أو طلب أو زبون…"
-                className="h-12 text-sm text-codiq-text placeholder:text-[#9AA8BB]"
+                className="h-12 text-sm text-codiq-text placeholder:text-codiq-text-muted"
               />
               {loading ? (
                 <LoaderCircle className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-codiq-accent" />

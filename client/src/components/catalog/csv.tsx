@@ -184,13 +184,13 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
                         key={`${error.row}-${error.column}-${index}`}
                         className="border-t border-codiq-danger-border"
                       >
-                        <td className="px-3 py-2 font-bold text-[#7D3A34]" dir="ltr">
+                        <td className="px-3 py-2 font-bold text-codiq-danger-on-soft" dir="ltr">
                           {error.row}
                         </td>
-                        <td className="px-3 py-2 text-xs text-[#7D3A34]" dir="ltr">
+                        <td className="px-3 py-2 text-xs text-codiq-danger-on-soft" dir="ltr">
                           {error.column}
                         </td>
-                        <td className="px-3 py-2 text-xs leading-6 text-[#7D3A34]">
+                        <td className="px-3 py-2 text-xs leading-6 text-codiq-danger-on-soft">
                           {error.message}
                         </td>
                       </tr>

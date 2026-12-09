@@ -731,7 +731,7 @@ export function OrderList({
         </div>
       ) : (
         <div className="rounded-[24px] bg-codiq-surface p-8 text-center shadow-sm">
-          <PackageOpen className="mx-auto h-7 w-7 text-[#9AA8BB]" />
+          <PackageOpen className="mx-auto h-7 w-7 text-codiq-text-muted" />
           <p className="mt-3 font-bold text-[#465977]">لا توجد طلبات تطابق المرشحات الحالية.</p>
           <p className="mt-1 text-sm text-codiq-text-muted">
             {tagFilter

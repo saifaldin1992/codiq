@@ -507,7 +507,7 @@ export function DeleteConfirmSheet({
         className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-codiq-surface bg-codiq-surface p-6 text-right shadow-[0_-12px_44px_rgba(31,55,98,0.14)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_rgba(31,55,98,0.18)]"
       >
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-danger-soft text-[#B44B40]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-danger-soft text-codiq-danger-on-soft">
             <Trash2 className="h-5 w-5" strokeWidth={1.8} />
           </span>
           <div className="min-w-0 flex-1">
@@ -537,7 +537,7 @@ export function DeleteConfirmSheet({
           <p
             data-testid="delete-sheet-denied"
             role="alert"
-            className="mt-5 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm leading-7 text-[#8E3B34]"
+            className="mt-5 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm leading-7 text-codiq-danger-on-soft"
           >
             {denied}
           </p>
@@ -550,7 +550,7 @@ export function DeleteConfirmSheet({
               <li key={line} className="flex gap-2">
                 <span
                   aria-hidden
-                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9DB3D2]"
+                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-codiq-accent-tint"
                 />
                 {line}
               </li>
@@ -568,7 +568,7 @@ export function DeleteConfirmSheet({
           <div
             data-testid="delete-sheet-conflict"
             role="alert"
-            className="mt-4 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm leading-7 text-[#8E3B34]"
+            className="mt-4 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm leading-7 text-codiq-danger-on-soft"
           >
             <p className="flex items-start gap-2 font-semibold">
               <CircleAlert className="mt-1 h-4 w-4 shrink-0" />
@@ -576,7 +576,7 @@ export function DeleteConfirmSheet({
             </p>
             {offersDeactivate ? (
               <>
-                <p className="mt-2 text-[13px] text-[#9B5A53]">
+                <p className="mt-2 text-[13px] text-codiq-danger-on-soft">
                   تريد إخفاءه من متجرك بدلاً من ذلك؟ يبقى في لوحتك ويختفي عن الزبائن، بلا مساس بأي
                   عملية جارية.
                 </p>

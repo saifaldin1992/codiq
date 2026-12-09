@@ -5,7 +5,7 @@ export function LoadingState({ label = "جارٍ التحميل…" }: { label?:
   return (
     <div
       aria-live="polite"
-      className="flex min-h-48 items-center justify-center gap-3 rounded-[26px] border border-[var(--storefront-border,#E4EBF5)] bg-[var(--storefront-surface,#fff)] p-7 text-sm font-semibold text-[var(--storefront-muted,#63748D)]"
+      className="flex min-h-48 items-center justify-center gap-3 rounded-[26px] border border-[var(--storefront-border,var(--codiq-border))] bg-[var(--storefront-surface,#fff)] p-7 text-sm font-semibold text-[var(--storefront-muted,var(--codiq-text-muted))]"
     >
       <LoaderCircle className="h-5 w-5 animate-spin text-[var(--storefront-accent,#1769CF)]" />
       {label}
@@ -22,9 +22,9 @@ export function EmptyState({
   action?: { label: string; onClick: () => void };
 }) {
   return (
-    <section className="rounded-[26px] border border-dashed border-[var(--storefront-border,#D6E0ED)] bg-[var(--storefront-surface,#fff)] p-9 text-center">
+    <section className="rounded-[26px] border border-dashed border-[var(--storefront-border,var(--codiq-border))] bg-[var(--storefront-surface,#fff)] p-9 text-center">
       <PackageOpen className="mx-auto h-8 w-8 text-[var(--storefront-muted,#83A4CD)]" />
-      <h2 className="mt-4 font-black text-[var(--storefront-text,#2C4364)]">{title}</h2>
+      <h2 className="mt-4 font-black text-[var(--storefront-text,var(--codiq-text))]">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[var(--storefront-muted,#71819A)]">
         {detail}
       </p>

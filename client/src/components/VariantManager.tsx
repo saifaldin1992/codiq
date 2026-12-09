@@ -303,7 +303,7 @@ function VariantBadges({ variant }: { variant: ProductVariantRecord }) {
         </span>
       ) : null}
       {variant.isLowStock ? (
-        <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-[#B44B40]">
+        <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-codiq-danger-on-soft">
           مخزون منخفض
         </span>
       ) : null}
@@ -655,7 +655,7 @@ export function VariantInventoryPanel({
     <div className="rounded-[22px] border border-codiq-danger-border bg-codiq-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-bold text-codiq-text-secondary">{product.name}</p>
-        <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-xs font-bold text-[#B44B40]">
+        <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-xs font-bold text-codiq-danger-on-soft">
           تنبيه مخزون
         </span>
       </div>

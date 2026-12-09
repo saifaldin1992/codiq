@@ -49,6 +49,11 @@
   --color-codiq-accent-hover: var(--codiq-accent-hover);
   --color-codiq-accent-on-soft: var(--codiq-accent-on-soft);
   --color-codiq-accent-tint: var(--codiq-accent-tint);
+  --color-codiq-success-border: var(--codiq-success-border);
+  --color-codiq-danger-on-soft: var(--codiq-danger-on-soft);
+  --color-codiq-highlight: var(--codiq-highlight);
+  --color-codiq-highlight-strong: var(--codiq-highlight-strong);
+  --color-codiq-scrim: var(--codiq-scrim);
   --color-codiq-accent-soft: var(--codiq-accent-soft);
   --color-codiq-accent-strong: var(--codiq-accent-strong);
   --color-codiq-border: var(--codiq-border);
@@ -158,6 +163,11 @@
   --codiq-negative: #a45268; /* down, unmet — softer than danger */
   --codiq-negative-icon: #b0788a;
   --codiq-neutral-soft: #f1f4f9; /* an inert chip */
+  --codiq-success-border: #d3ebdc; /* a success panel edge, like danger-border */
+  --codiq-danger-on-soft: #b44b40; /* text on danger-soft, as accent-on-soft is on accent-soft */
+  --codiq-highlight: #6955b7; /* the non-status hue: prescription, retry */
+  --codiq-highlight-strong: #4b3e7e; /* highlight as a heading or a label */
+  --codiq-scrim: #0b1a2f; /* behind a dialog, always with an opacity: bg-codiq-scrim/45 */
 
   /* المرحلة 21 — THE BRAND MARK, and the one rule that separates it from
    * everything above: these three must NEVER be redefined per theme.

@@ -110,7 +110,7 @@ export default function StorefrontTrackOrderPage() {
             <div
               role="alert"
               aria-live="assertive"
-              className="rounded-2xl border border-codiq-danger-border bg-codiq-surface px-4 py-3 text-sm font-bold text-[#A34A44]"
+              className="rounded-2xl border border-codiq-danger-border bg-codiq-surface px-4 py-3 text-sm font-bold text-codiq-danger-on-soft"
             >
               {formError}
             </div>

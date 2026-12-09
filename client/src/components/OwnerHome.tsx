@@ -175,7 +175,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           {overview && waiting.length === 0 ? (
             <p
               data-testid="owner-home-clear"
-              className="rounded-[20px] border border-[#D8EEDF] bg-codiq-success-soft px-4 py-3.5 text-sm font-semibold text-codiq-success"
+              className="rounded-[20px] border border-codiq-success-border bg-codiq-success-soft px-4 py-3.5 text-sm font-semibold text-codiq-success"
             >
               لا شيء ينتظر قرارك الآن.
             </p>

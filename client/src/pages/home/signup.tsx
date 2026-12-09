@@ -180,7 +180,7 @@ export function SignupForm({
         data-testid="signup-demo-disabled"
         className="rounded-[24px] bg-codiq-accent-soft p-7 text-center"
       >
-        <FlaskConical className="mx-auto h-10 w-10 text-[#1B4E96]" strokeWidth={1.7} />
+        <FlaskConical className="mx-auto h-10 w-10 text-codiq-accent-hover" strokeWidth={1.7} />
         <p className="mt-3 text-lg font-bold text-[#1B4E96]">التسجيل معطّل في النسخة التجريبية</p>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-[#315F9E]">
           هذه نسخة للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — أي حساب يُنشأ هنا يختفي مع
@@ -192,7 +192,7 @@ export function SignupForm({
           <Button
             variant="ghost"
             onClick={() => navigate("/demo")}
-            className="rounded-xl font-bold text-[#1B4E96] hover:bg-white/70"
+            className="rounded-xl font-bold text-codiq-accent-hover hover:bg-white/70"
           >
             جرّب اللوحة كضيف
           </Button>

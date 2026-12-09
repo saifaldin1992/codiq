@@ -167,7 +167,7 @@ export function MerchantOnboarding({
               </span>
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block text-sm font-bold ${step.done ? "text-codiq-success line-through decoration-[#B4D9C4]" : "text-codiq-text"}`}
+                  className={`block text-sm font-bold ${step.done ? "text-codiq-success line-through decoration-codiq-success-border" : "text-codiq-text"}`}
                 >
                   {label.title}
                 </span>

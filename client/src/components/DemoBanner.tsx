@@ -59,7 +59,7 @@ export function DemoBanner() {
       dir="rtl"
       role="status"
       data-testid="demo-banner"
-      className="flex items-center justify-between gap-3 border-b border-codiq-border-strong bg-codiq-accent-soft px-4 py-2 text-[#1B4E96] sm:px-6"
+      className="flex items-center justify-between gap-3 border-b border-codiq-border-strong bg-codiq-accent-soft px-4 py-2 text-codiq-accent-hover sm:px-6"
     >
       <p className="flex min-w-0 items-center gap-2 text-[12.5px] font-semibold leading-5">
         <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
@@ -76,7 +76,7 @@ export function DemoBanner() {
             /* private mode: hide for this render only */
           }
         }}
-        className="shrink-0 rounded-lg p-1 text-[#4A79C4] transition-colors hover:bg-white/70 hover:text-[#1B4E96]"
+        className="shrink-0 rounded-lg p-1 text-codiq-accent transition-colors hover:bg-white/70 hover:text-codiq-accent-hover"
       >
         <X className="h-4 w-4" strokeWidth={2} />
       </button>

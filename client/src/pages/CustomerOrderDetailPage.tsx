@@ -121,7 +121,7 @@ function CancelOrderSection({
         <CircleX className="h-5 w-5 text-codiq-danger-hover" />
         <h2 className="font-black text-codiq-danger-hover">إلغاء الطلب</h2>
       </div>
-      <p className="mt-2 text-sm leading-6 text-[#8A5A5A]">
+      <p className="mt-2 text-sm leading-6 text-codiq-danger-on-soft">
         سيُلغى الطلب نهائيًا ولا يمكن التراجع. إن غيّرت رأيك لاحقًا يمكنك إعادة طلبه بضغطة واحدة.
       </p>
       <label htmlFor="cancel-order-reason" className="mt-4 block text-xs font-bold text-[#8A5A5A]">

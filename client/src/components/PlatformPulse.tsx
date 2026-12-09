@@ -54,7 +54,7 @@ function Figure({
   onOpen?: () => void;
 }) {
   const colours = {
-    good: "border-[#D8EEDF] bg-codiq-success-soft text-codiq-success",
+    good: "border-codiq-success-border bg-codiq-success-soft text-codiq-success",
     warn: "border-codiq-warning-border bg-codiq-surface text-codiq-warning",
     bad: "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger-hover",
     plain: "border-codiq-border bg-codiq-surface text-codiq-text",

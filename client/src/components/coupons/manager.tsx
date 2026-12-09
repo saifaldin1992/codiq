@@ -350,7 +350,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                     {kindLabels[coupon.kind]}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-[#B44B40]"}`}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger-on-soft"}`}
                   >
                     {coupon.isActive ? "فعّال" : "موقوف"}
                   </span>
@@ -393,7 +393,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   className={
                     coupon.isActive
                       ? "border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
-                      : "border-[#CCE8D8] text-codiq-success hover:bg-codiq-success-soft"
+                      : "border-codiq-success-border text-codiq-success hover:bg-codiq-success-soft"
                   }
                   onClick={() => void toggleActive(coupon)}
                 >

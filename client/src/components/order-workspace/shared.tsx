@@ -168,13 +168,13 @@ export const ACTION_NEEDED_STATUSES: readonly OrderStatus[] = ["new", "processin
 export const statuses: Record<OrderStatus, { label: string; className: string }> = {
   new: { label: "جديدة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
   processing: { label: "قيد المعالجة", className: "bg-codiq-warning-soft text-codiq-warning" },
-  preparation: { label: "قيد التجهيز", className: "bg-codiq-accent-soft text-[#6955B7]" },
+  preparation: { label: "قيد التجهيز", className: "bg-codiq-accent-soft text-codiq-highlight" },
   out_for_delivery: { label: "قيد التوصيل", className: "bg-codiq-success-soft text-[#237C85]" },
   completed: {
     label: "مكتملة",
     className: "bg-codiq-success-soft text-codiq-success",
   },
-  cancelled: { label: "ملغاة", className: "bg-codiq-danger-soft text-[#B44B40]" },
+  cancelled: { label: "ملغاة", className: "bg-codiq-danger-soft text-codiq-danger-on-soft" },
   rejected: { label: "مرفوضة", className: "bg-codiq-danger-soft text-codiq-danger" },
   returned: { label: "مرتجعة", className: "bg-codiq-danger-soft text-[#825541]" },
 };
@@ -303,7 +303,7 @@ export function Notice({
     kind === "error"
       ? "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger-hover"
       : kind === "success"
-        ? "border-[#CCE8D8] bg-codiq-success-soft text-codiq-success"
+        ? "border-codiq-success-border bg-codiq-success-soft text-codiq-success"
         : "border-codiq-border-strong bg-codiq-canvas text-codiq-text-secondary";
   return <div className={`rounded-2xl border px-4 py-3 text-sm leading-6 ${tone}`}>{children}</div>;
 }
