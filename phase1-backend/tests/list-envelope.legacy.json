@@ -550,5 +550,18 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/merchant-team/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/team",
+        "reason": "BOUNDED by the plan — every member takes a seat of max_staff (assertWithinPlanLimit on every add and resume), and removed members leave the list; the owner sees his whole team on one screen."
+      },
+      {
+        "route": "GET /merchant/team/stores",
+        "reason": "BOUNDED by the plan — the same stores as GET /merchant/stores (assertWithinPlanLimit on every create), shown to the merchant's manager as his switcher; it must show all of them."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

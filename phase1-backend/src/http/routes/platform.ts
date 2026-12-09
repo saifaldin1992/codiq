@@ -10,7 +10,6 @@ import { messagingCapsSchema } from "../schemas/messaging-caps.schema.js";
 import type { Express } from "express";
 import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
-import { verifyTypedSession } from "../../auth/identity.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import {
   createPlan,
@@ -56,6 +55,7 @@ import { platformPulse, pulseCohort } from "../../services/platform-pulse.servic
 import { parseOrThrow } from "../validate.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
 import { registerSubscriptionBillingRoutes } from "./subscription-billing.js";
+import { requireMerchantContext } from "../../auth/merchant-context.js";
 import {
   approveUpgradeRequestSchema,
   createManualMerchantSchema,
@@ -73,7 +73,6 @@ import {
 import {
   asyncRoute,
   authenticatedUpload,
-  bearerToken,
   limitUpload,
   uploadLimits,
   requirePlatformOwner,
@@ -277,8 +276,9 @@ export function registerPlatformRoutes(app: Express) {
   app.get(
     "/merchant/finance/report",
     asyncRoute(async (request, response) => {
-      const claims = await requireMerchantSession(request);
-      response.status(200).json(await merchantFinanceReport(claims.subjectId, request.query));
+      // Phase 32: the owner, or his accountant (merchant.finance.view).
+      const { merchantId } = await requireMerchantContext(request, "merchant.finance.view");
+      response.status(200).json(await merchantFinanceReport(merchantId, request.query));
     })
   );
   // MD-5 «محفظتي» — a READ over the append-only ledger, never a stored balance.
@@ -338,16 +338,18 @@ export function registerPlatformRoutes(app: Express) {
   app.get(
     "/merchant/finance/wallet",
     asyncRoute(async (request, response) => {
-      const claims = await requireMerchantSession(request);
-      response.status(200).json({ wallet: await merchantWallet(claims.subjectId) });
+      // Phase 32: the owner, or his accountant (merchant.finance.view).
+      const { merchantId } = await requireMerchantContext(request, "merchant.finance.view");
+      response.status(200).json({ wallet: await merchantWallet(merchantId) });
     })
   );
   app.get(
     "/merchant/finance/settlements",
     asyncRoute(async (request, response) => {
-      const claims = await requireMerchantSession(request);
+      // Phase 32: the owner, or his accountant (merchant.finance.view).
+      const { merchantId } = await requireMerchantContext(request, "merchant.finance.view");
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response.status(200).json(await merchantSettlements(claims.subjectId, limit, cursor));
+      response.status(200).json(await merchantSettlements(merchantId, limit, cursor));
     })
   );
   app.get(

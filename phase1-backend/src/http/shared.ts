@@ -5,7 +5,7 @@ import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { Options as MulterOptions } from "multer";
 import { HttpError } from "../auth/auth.errors.js";
 import { verifyTypedSession } from "../auth/identity.js";
-import { assertMerchantOwnsHisPassword } from "../auth/staff-permissions.js";
+import { assertMerchantOwnsHisPassword } from "../auth/merchant-password.js";
 import type { IdentityKind } from "../auth/redirects.js";
 import { prisma } from "../db/prisma.js";
 import {

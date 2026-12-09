@@ -59,6 +59,13 @@ export type StorePermissionCode =
   | "team.manage"
   | "settings.manage";
 
+/** «الجلسات والأجهزة», the same page in every shell's account group. */
+const sessionsEntry = (dashboard: string): NavEntry => ({
+  label: "الجلسات والأجهزة",
+  path: `${dashboard}/account/sessions-devices`,
+  status: "implemented",
+});
+
 export const ownerDashboardPath = "/platform/dashboard";
 export const ownerPrimaryEntry: NavEntry = {
   label: "الرئيسية",
@@ -212,11 +219,7 @@ export const ownerNavGroups: NavGroup[] = [
         path: "/platform/dashboard/account/contact",
         status: "implemented",
       },
-      {
-        label: "الجلسات والأجهزة",
-        path: "/platform/dashboard/account/sessions-devices",
-        status: "implemented",
-      },
+      sessionsEntry(ownerDashboardPath),
       {
         label: "الإشعارات",
         path: "/platform/dashboard/account/notifications",
@@ -492,11 +495,8 @@ export const merchantNavGroups: NavGroup[] = [
     icon: CircleUserRound,
     entries: [
       { label: "الأمان", path: "/merchant/dashboard/account/security", status: "implemented" },
-      {
-        label: "الجلسات والأجهزة",
-        path: "/merchant/dashboard/account/sessions-devices",
-        status: "implemented",
-      },
+      { label: "فريقي الإداري", path: "/merchant/dashboard/account/team", status: "implemented" },
+      sessionsEntry(merchantDashboardPath),
     ],
   },
 ];

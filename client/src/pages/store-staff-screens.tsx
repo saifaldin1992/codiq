@@ -7,6 +7,7 @@ import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
 import { StoreTeamManager } from "@/components/StoreTeamManager";
 import { TeamMessages } from "@/components/TeamMessages";
 import { TrashBin } from "@/components/TrashBin";
+import { MerchantFinancePanel } from "@/components/MerchantFinancePanel";
 import type { StorePermissionCode } from "@/config/navigation";
 
 type StaffScreen = {
@@ -48,6 +49,8 @@ export const STORE_STAFF_SCREENS: Record<string, StaffScreen> = {
     render: (slug) => <ActivityLog storeSlug={slug} />,
   },
   team: { permission: "team.manage", render: (slug) => <StoreTeamManager storeSlug={slug} /> },
+  // Phase 32: the merchant's accountant; the server answers 403 to anyone else.
+  finance: { permission: null, render: () => <MerchantFinancePanel /> },
   settings: {
     permission: "settings.manage",
     render: (slug) => <NotificationCenter storeSlug={slug} />,

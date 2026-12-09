@@ -24,6 +24,7 @@
  */
 import { z } from "zod";
 import { PERMISSION_CODES, STAFF_ROLE_CODES } from "../../auth/staff-permissions.js";
+import { MERCHANT_ROLE_CODES } from "../../auth/merchant-membership.js";
 
 /** The D14-04 role matrix's two roles, from the module that owns them. */
 const staffRoleCodeSchema = z.enum(STAFF_ROLE_CODES);
@@ -65,3 +66,19 @@ export const membershipOverridesSchema = z.object({
     // service refuses the duplicate that would make two entries of one code.
     .max(PERMISSION_CODES.length),
 });
+
+/** Phase 32 (ق-276): the merchant's own team — a new person, with a role above the stores. */
+const merchantRoleCodeSchema = z.enum(MERCHANT_ROLE_CODES);
+
+export const createMerchantMemberSchema = z.object({
+  email: z.string(),
+  displayName: z.string(),
+  temporaryPassword: z.string(),
+  roleCode: merchantRoleCodeSchema,
+});
+
+export const updateMerchantMemberSchema = z
+  .object({ roleCode: merchantRoleCodeSchema.optional(), isActive: z.boolean().optional() })
+  .refine((body) => body.roleCode !== undefined || body.isActive !== undefined, {
+    message: "لا شيء لتغييره.",
+  });

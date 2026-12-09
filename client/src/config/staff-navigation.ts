@@ -4,6 +4,7 @@
  * filter is presentation only — the server's resolver stays the sole authority.
  */
 import {
+  Banknote,
   Boxes,
   CircleUserRound,
   ClipboardList,
@@ -137,6 +138,15 @@ const staffNavEntries: StaffNavEntry[] = [
     permission: "settings.manage",
     status: "implemented",
   },
+  // Phase 32 (ق-276): the merchant's accountant — his whole dashboard is this page.
+  {
+    id: "finance",
+    label: "الماليّة",
+    icon: Banknote,
+    segment: "finance",
+    permission: null,
+    status: "implemented",
+  },
   // Audit 14-ب: the employee's own password and sessions, like every other shell.
   {
     id: "security",
@@ -167,9 +177,30 @@ export function staffEntryPath(storeSlug: string, entry: StaffNavEntry): string 
     : staffDashboardBase(storeSlug);
 }
 
+/** Store roles (phase 14) and the merchant-level roles a staff session may carry (phase 32). */
+export const STAFF_ROLE_LABELS = {
+  store_manager: "مدير متجر",
+  store_staff: "موظف متجر",
+  merchant_manager: "مدير لدى التاجر",
+  merchant_accountant: "محاسب التاجر",
+} as const;
+
+/** The entries a merchant's accountant sees (phase 32): his finance and his own account. */
+const ACCOUNTANT_ENTRIES = new Set(["finance", "security", "sessions"]);
+
 /** Presentation-only filter: the server already refuses unauthorized requests with 403. */
-export function visibleStaffEntries(permissions: readonly string[]): StaffNavEntry[] {
+export function visibleStaffEntries(
+  permissions: readonly string[],
+  roleCode = ""
+): StaffNavEntry[] {
+  if (roleCode === "merchant_accountant")
+    return staffNavEntries.filter((entry) => ACCOUNTANT_ENTRIES.has(entry.id));
+  // The finance page is the accountant's; a merchant-level manager is not in the store's team room.
+  const hidden = new Set(
+    roleCode === "merchant_manager" ? ["finance", "team-messages"] : ["finance"]
+  );
   return staffNavEntries.filter(
-    (entry) => entry.permission === null || permissions.includes(entry.permission)
+    (entry) =>
+      !hidden.has(entry.id) && (entry.permission === null || permissions.includes(entry.permission))
   );
 }

@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 571 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 577 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -91,6 +91,9 @@
     },
     {
       "name": "merchant-home"
+    },
+    {
+      "name": "merchant-team"
     },
     {
       "name": "notifications"
@@ -520,7 +523,9 @@
                   "MERCHANT_NOT_FOUND",
                   "MERCHANT_NO_ACTIVE_STORE",
                   "MERCHANT_PENDING_APPROVAL",
+                  "MERCHANT_PERMISSION_DENIED",
                   "MERCHANT_PLACEMENT_SHARED",
+                  "MERCHANT_SCOPE_DENIED",
                   "MERCHANT_STORE_CONTEXT_NOT_FOUND",
                   "MESSAGE_NOT_FOUND",
                   "MISSING_MERCHANT_STORE_CONTEXT",
@@ -6208,6 +6213,33 @@
           "quantity": {}
         }
       },
+      "team.createMerchantMemberSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "type": "string"
+          },
+          "roleCode": {
+            "type": "string",
+            "enum": [
+              "manager",
+              "accountant"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "displayName",
+          "temporaryPassword",
+          "roleCode"
+        ]
+      },
       "team.createStoreStaffSchema": {
         "type": "object",
         "properties": {
@@ -6285,6 +6317,21 @@
         "required": [
           "overrides"
         ]
+      },
+      "team.updateMerchantMemberSchema": {
+        "type": "object",
+        "properties": {
+          "roleCode": {
+            "type": "string",
+            "enum": [
+              "manager",
+              "accountant"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
       },
       "team.updateStoreMembershipSchema": {
         "type": "object",
@@ -12589,6 +12636,276 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/team.updateStoreMembershipSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/merchant/team/{memberId}": {
+      "delete": {
+        "operationId": "deleteMerchantTeamByMemberId",
+        "tags": [
+          "merchant-team"
+        ],
+        "summary": "DELETE /merchant/team/{memberId}",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.team.manage`.",
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/merchant-team/routes.ts",
+        "x-codiq-permissions": [
+          "merchant.team.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patchMerchantTeamByMemberId",
+        "tags": [
+          "merchant-team"
+        ],
+        "summary": "PATCH /merchant/team/{memberId}",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.team.manage`.",
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED` · `PLAN_LIMIT_EXCEEDED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED",
+              "PLAN_LIMIT_EXCEEDED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/merchant-team/routes.ts",
+        "x-codiq-permissions": [
+          "merchant.team.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/team.updateMerchantMemberSchema"
               }
             }
           }
@@ -23614,7 +23931,7 @@
           "platform"
         ],
         "summary": "GET /merchant/finance/report",
-        "description": "**الباب**: merchant.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.finance.view`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ListLimit"
@@ -23657,7 +23974,7 @@
             ]
           },
           "401": {
-            "description": "`INVALID_SESSION` · `MISSING_SESSION`",
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23667,11 +23984,12 @@
             },
             "x-codiq-error-codes": [
               "INVALID_SESSION",
-              "MISSING_SESSION"
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23681,6 +23999,9 @@
             },
             "x-codiq-error-codes": [
               "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
               "PASSWORD_CHANGE_REQUIRED"
             ]
           },
@@ -23721,9 +24042,13 @@
           }
         },
         "x-codiq-identity": [
-          "merchant"
+          "merchant",
+          "staff"
         ],
         "x-codiq-source": "phase1-backend/src/http/routes/platform.ts",
+        "x-codiq-permissions": [
+          "merchant.finance.view"
+        ],
         "x-codiq-list-envelope": true,
         "security": [
           {
@@ -23742,7 +24067,7 @@
           "platform"
         ],
         "summary": "GET /merchant/finance/settlements",
-        "description": "**الباب**: merchant.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.finance.view`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
         "parameters": [
           {
             "name": "limit",
@@ -23793,7 +24118,7 @@
             ]
           },
           "401": {
-            "description": "`INVALID_SESSION` · `MISSING_SESSION`",
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23803,11 +24128,12 @@
             },
             "x-codiq-error-codes": [
               "INVALID_SESSION",
-              "MISSING_SESSION"
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23817,6 +24143,9 @@
             },
             "x-codiq-error-codes": [
               "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
               "PASSWORD_CHANGE_REQUIRED"
             ]
           },
@@ -23857,9 +24186,13 @@
           }
         },
         "x-codiq-identity": [
-          "merchant"
+          "merchant",
+          "staff"
         ],
         "x-codiq-source": "phase1-backend/src/http/routes/platform.ts",
+        "x-codiq-permissions": [
+          "merchant.finance.view"
+        ],
         "x-codiq-list-envelope": true,
         "security": [
           {
@@ -23878,7 +24211,7 @@
           "platform"
         ],
         "summary": "GET /merchant/finance/wallet",
-        "description": "**الباب**: merchant.",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.finance.view`.",
         "parameters": [],
         "responses": {
           "200": {
@@ -23898,7 +24231,7 @@
             "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
-            "description": "`INVALID_SESSION` · `MISSING_SESSION`",
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23908,11 +24241,12 @@
             },
             "x-codiq-error-codes": [
               "INVALID_SESSION",
-              "MISSING_SESSION"
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23922,6 +24256,9 @@
             },
             "x-codiq-error-codes": [
               "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
               "PASSWORD_CHANGE_REQUIRED"
             ]
           },
@@ -23949,9 +24286,13 @@
           }
         },
         "x-codiq-identity": [
-          "merchant"
+          "merchant",
+          "staff"
         ],
         "x-codiq-source": "phase1-backend/src/http/routes/platform.ts",
+        "x-codiq-permissions": [
+          "merchant.finance.view"
+        ],
         "security": [
           {
             "sessionCookie": []
@@ -37165,6 +37506,19 @@
               "MISSING_SESSION"
             ]
           },
+          "403": {
+            "description": "`STAFF_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "STAFF_PERMISSION_DENIED"
+            ]
+          },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
@@ -37271,6 +37625,19 @@
               "MISSING_SESSION"
             ]
           },
+          "403": {
+            "description": "`STAFF_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "STAFF_PERMISSION_DENIED"
+            ]
+          },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
@@ -37363,7 +37730,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `STAFF_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -37372,7 +37739,8 @@
               }
             },
             "x-codiq-error-codes": [
-              "CSRF_ORIGIN_DENIED"
+              "CSRF_ORIGIN_DENIED",
+              "STAFF_PERMISSION_DENIED"
             ]
           },
           "413": {
@@ -37780,6 +38148,345 @@
           "merchant"
         ],
         "x-codiq-source": "phase1-backend/src/http/routes/platform.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
+    "/merchant/team": {
+      "get": {
+        "operationId": "getMerchantTeam",
+        "tags": [
+          "merchant-team"
+        ],
+        "summary": "GET /merchant/team",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.team.manage`.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/merchant-team/routes.ts",
+        "x-codiq-permissions": [
+          "merchant.team.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postMerchantTeam",
+        "tags": [
+          "merchant-team"
+        ],
+        "summary": "POST /merchant/team",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.team.manage`.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_DISPLAY_NAME` · `INVALID_EMAIL` · `INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_DISPLAY_NAME",
+              "INVALID_EMAIL",
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED` · `PLAN_LIMIT_EXCEEDED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED",
+              "PLAN_LIMIT_EXCEEDED"
+            ]
+          },
+          "409": {
+            "description": "`STAFF_EMAIL_ALREADY_REGISTERED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "STAFF_EMAIL_ALREADY_REGISTERED"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/merchant-team/routes.ts",
+        "x-codiq-permissions": [
+          "merchant.team.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/team.createMerchantMemberSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/merchant/team/stores": {
+      "get": {
+        "operationId": "getMerchantTeamStores",
+        "tags": [
+          "merchant-team"
+        ],
+        "summary": "GET /merchant/team/stores",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.stores.manage`.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stores": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/merchant-team/routes.ts",
+        "x-codiq-permissions": [
+          "merchant.stores.manage"
+        ],
         "security": [
           {
             "sessionCookie": []
@@ -66654,7 +67361,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `STAFF_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -66663,7 +67370,8 @@
               }
             },
             "x-codiq-error-codes": [
-              "CSRF_ORIGIN_DENIED"
+              "CSRF_ORIGIN_DENIED",
+              "STAFF_PERMISSION_DENIED"
             ]
           },
           "413": {
@@ -67300,6 +68008,151 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/platform.createUpgradeRequestSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/merchant/team/stores/switch": {
+      "post": {
+        "operationId": "postMerchantTeamStoresSwitch",
+        "tags": [
+          "merchant-team"
+        ],
+        "summary": "POST /merchant/team/stores/switch",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.stores.manage`.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectTo": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "`MERCHANT_STORE_CONTEXT_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MERCHANT_STORE_CONTEXT_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `INVALID_STORE_SLUG` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "INVALID_STORE_SLUG",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/merchant-team/routes.ts",
+        "x-codiq-permissions": [
+          "merchant.stores.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/merchant.switchMerchantStoreSchema"
               }
             }
           }
@@ -83472,11 +84325,27 @@
         "طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً."
       ]
     },
+    "MERCHANT_PERMISSION_DENIED": {
+      "statuses": [
+        403
+      ],
+      "messages": [
+        "دورك في فريق التاجر لا يشمل هذا."
+      ]
+    },
     "MERCHANT_PLACEMENT_SHARED": {
       "statuses": [
         409
       ],
       "messages": []
+    },
+    "MERCHANT_SCOPE_DENIED": {
+      "statuses": [
+        403
+      ],
+      "messages": [
+        "هذه الصفحة لصاحب المتجر وفريقه الإداري."
+      ]
     },
     "MERCHANT_STORE_CONTEXT_NOT_FOUND": {
       "statuses": [
@@ -84202,6 +85071,7 @@
         "الصورة غير موجودة.",
         "الطلب غير موجود في هذا المتجر.",
         "الطلب غير موجود.",
+        "العضو غير موجود في فريقك.",
         "العضوية غير موجودة في سلة المحذوفات.",
         "العضوية غير موجودة في فريق هذا المتجر.",
         "العنصر المطلوب غير موجود.",
@@ -84549,6 +85419,7 @@
         409
       ],
       "messages": [
+        "هذا البريد لموظّف على المنصّة. إضافته إلى فريقك الإداري تحتاج موافقته، ولم تُبنَ دعوتها بعد — استعمل بريداً آخر له الآن.",
         "هذا البريد مسجَّل لموظّف على المنصّة. إن كان الشخص نفسه فأكّد ربطه بمتجرك — سيدخل بكلمة مروره هو، ولن تتغيّر."
       ]
     },
@@ -84578,7 +85449,9 @@
       "statuses": [
         403
       ],
-      "messages": []
+      "messages": [
+        "غرفة الفريق لفريق هذا المتجر نفسه."
+      ]
     },
     "STAFF_STORE_CONTEXT_NOT_FOUND": {
       "statuses": [
@@ -85046,8 +85919,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 570,
-    "operations": 571,
+    "routesInRoutingTable": 576,
+    "operations": 577,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

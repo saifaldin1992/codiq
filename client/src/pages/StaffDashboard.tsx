@@ -21,9 +21,12 @@ import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
 import { PERMISSION_LABELS } from "@/components/StoreTeamManager";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { STORE_STAFF_SCREENS } from "./store-staff-screens";
+import { TeamStoreSwitcher } from "@/components/TeamStoreSwitcher";
+import { StaffSecurityScreen } from "@/components/StaffSecurityScreen";
 import {
   staffDashboardBase,
   staffEntryPath,
+  STAFF_ROLE_LABELS,
   visibleStaffEntries,
   type StaffNavEntry,
 } from "@/config/staff-navigation";
@@ -31,13 +34,13 @@ import {
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
   store: { slug: string };
-  membership: { id: string; roleCode: "store_manager" | "store_staff"; permissionVersion: number };
+  membership: { id: string; roleCode: keyof typeof ROLE_LABELS; permissionVersion: number };
   permissions: string[];
   /** Audit 14-ب: the password is still the one the merchant typed; only «الأمان» works until it changes. */
   mustChangePassword?: boolean;
 };
 
-const ROLE_LABELS = { store_manager: "مدير متجر", store_staff: "موظف متجر" } as const;
+const ROLE_LABELS = STAFF_ROLE_LABELS;
 
 function StaffSidebar({
   storeSlug,
@@ -76,6 +79,9 @@ function StaffSidebar({
           <p className="mt-0.5 truncate text-[11px] text-[#8490A5]">
             سياق العضوية مقيد بهذا المتجر فقط
           </p>
+          {session.membership.roleCode === "merchant_manager" ? (
+            <TeamStoreSwitcher current={storeSlug} />
+          ) : null}
         </div>
       </div>
       <nav aria-label="تنقل لوحة الموظف" className="codiq-scroll flex-1 overflow-y-auto px-3 py-4">
@@ -194,7 +200,7 @@ export default function StaffDashboard() {
     );
   }
 
-  const entries = visibleStaffEntries(session.permissions);
+  const entries = visibleStaffEntries(session.permissions, session.membership.roleCode);
   const section = location === base ? "" : (location.slice(base.length + 1).split("/")[0] ?? "");
   const orderRoute = location.match(/^\/staff\/stores\/[^/]+\/dashboard\/orders(?:\/([^/]+))?$/);
   const orderSegment = orderRoute?.[1];
@@ -229,18 +235,10 @@ export default function StaffDashboard() {
   let content: React.ReactNode;
   if (section === "security") {
     content = (
-      <div className="space-y-4">
-        {session.mustChangePassword ? (
-          <p
-            data-testid="staff-must-change-password"
-            className="max-w-[760px] rounded-2xl bg-[var(--codiq-danger-soft)] px-5 py-4 text-sm font-semibold leading-7 text-[var(--codiq-danger)]"
-          >
-            كلمة المرور الحالية اختارها التاجر عند إضافتك. غيّرها هنا لتفتح بقية اللوحة — بعدها لا
-            يعرفها غيرك.
-          </p>
-        ) : null}
-        <AccountSecurityPanel view="password" onPasswordChanged={() => void loadSession()} />
-      </div>
+      <StaffSecurityScreen
+        mustChangePassword={Boolean(session.mustChangePassword)}
+        onPasswordChanged={() => void loadSession()}
+      />
     );
   } else if (section === "sessions") {
     content = <AccountSecurityPanel view="sessions" />;

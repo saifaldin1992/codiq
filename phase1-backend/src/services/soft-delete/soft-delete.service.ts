@@ -38,6 +38,7 @@ import {
   type TrashEntityType,
 } from "./constants.js";
 import { reasonForBlockingTable } from "./fk-violations.js";
+import { staffStillEmployed } from "./still-employed.js";
 
 interface SoftDeleteResult {
   id: string;
@@ -462,11 +463,7 @@ async function softDeleteMembership(
     // Scoped across EVERY store, not this one: an employee of two shops keeps his
     // identity when the first lets him go. And his remaining sessions go with the
     // identity — an account nobody employs must not stay signed in anywhere.
-    const stillEmployed = await tx.storeStaffMembership.findFirst({
-      where: { staffId: membership.staffId, deletedAt: null, id: { not: membership.id } },
-      select: { id: true },
-    });
-    if (!stillEmployed) {
+    if (!(await staffStillEmployed(tx, membership.staffId, membership.id))) {
       await tx.staff.update({ where: { id: membership.staffId }, data: { deletedAt } });
       await tx.staffSession.updateMany({
         where: { staffId: membership.staffId, revokedAt: null },

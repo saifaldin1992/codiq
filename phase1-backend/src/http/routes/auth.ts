@@ -126,7 +126,7 @@ export function registerAuthRoutes(app: Express) {
       const session = await loginStaff({ ...body, storeSlug: request.params.storeSlug });
       await refundStorefrontRateLimit(rateKey);
       // A declined invitation signs nobody in: there is no membership left to sign in to.
-      if ("declined" in session && session.declined) {
+      if ("declined" in session) {
         response.status(200).json({ declined: true });
         return;
       }

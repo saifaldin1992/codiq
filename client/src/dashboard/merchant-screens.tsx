@@ -40,6 +40,7 @@ import { ReturnsQueue } from "@/components/ReturnsQueue";
 import { ReviewModeration } from "@/components/ReviewModeration";
 import { StockForecastPanel } from "@/components/StockForecastPanel";
 import { StoreTeamManager } from "@/components/StoreTeamManager";
+import { MerchantTeamPanel } from "@/components/MerchantTeamPanel";
 import { StorefrontSettingsPanel } from "@/components/StorefrontSettingsPanel";
 import { StoresManager } from "@/components/StoresManager";
 import { SubscriptionPanel } from "@/components/SubscriptionPanel";
@@ -102,6 +103,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <StoresManager mode="manage" storeSlug={storeSlug} navigate={navigate} />
   ),
   "/merchant/dashboard/stores/team": ({ storeSlug }) => <StoreTeamManager storeSlug={storeSlug} />,
+  "/merchant/dashboard/account/team": () => <MerchantTeamPanel />,
   "/merchant/dashboard/customers": ({ storeSlug }) => <CustomersDirectory storeSlug={storeSlug} />,
   "/merchant/dashboard/customers/abandoned-carts": ({ storeSlug }) => (
     <AbandonedCartsPanel storeSlug={storeSlug} />

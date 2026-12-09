@@ -57,6 +57,8 @@ model Merchant {
   settlements                Settlement[]
   planUpgradeRequests        PlanUpgradeRequest[]
   availabilityOverrides      AvailabilityOverride[]
+  teamMemberships            MerchantMembership[]
+  teamEvents                 MerchantTeamEvent[]
   featureFlagRules           FeatureFlagRule[]
   maintenanceWindows         MaintenanceWindow[]
   subscriptionPayments       SubscriptionPayment[]
@@ -1190,6 +1192,7 @@ model Staff {
   createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   memberships                StoreStaffMembership[]
+  merchantMemberships        MerchantMembership[]
 
   @@map("staff")
 }
@@ -1244,15 +1247,18 @@ model StaffMembershipPermissionOverride {
 }
 
 model StaffSession {
-  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  staffId      String               @map("staff_id") @db.Uuid
-  membershipId String               @map("membership_id") @db.Uuid
-  storeId      String               @map("store_id") @db.Uuid
-  tokenHash    String               @unique @map("token_hash") @db.Text
-  expiresAt    DateTime             @map("expires_at") @db.Timestamptz(6)
-  revokedAt    DateTime?            @map("revoked_at") @db.Timestamptz(6)
-  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  membership   StoreStaffMembership @relation(fields: [membershipId, staffId, storeId], references: [id, staffId, storeId], onDelete: Restrict, map: "staff_sessions_membership_context_fk")
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  staffId              String                @map("staff_id") @db.Uuid
+  membershipId         String?               @map("membership_id") @db.Uuid
+  /// Phase 32 (ق-276): set instead of membershipId for a merchant-level member (CHECK: exactly one).
+  merchantMembershipId String?               @map("merchant_membership_id") @db.Uuid
+  storeId              String                @map("store_id") @db.Uuid
+  tokenHash            String                @unique @map("token_hash") @db.Text
+  expiresAt            DateTime              @map("expires_at") @db.Timestamptz(6)
+  revokedAt            DateTime?             @map("revoked_at") @db.Timestamptz(6)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  membership           StoreStaffMembership? @relation(fields: [membershipId, staffId, storeId], references: [id, staffId, storeId], onDelete: Restrict, map: "staff_sessions_membership_context_fk")
+  merchantMembership   MerchantMembership?   @relation(fields: [merchantMembershipId], references: [id], onDelete: Restrict, map: "staff_sessions_merchant_membership_id_fkey")
 
   /// Phase 19: the browser this session was opened from, so a person can
   /// recognise it in his own list. Deliberately no IP — see the migration.
@@ -1263,6 +1269,41 @@ model StaffSession {
   @@index([membershipId], map: "staff_sessions_membership_id_idx")
   @@index([storeId], map: "staff_sessions_store_id_idx")
   @@map("staff_sessions")
+}
+
+/// Phase 32 (ق-270, ق-276): a merchant-level member — manager (every store, full store
+/// permissions) or accountant (finance only). The owner is the merchant account itself.
+/// Unique (merchant_id, staff_id) among the live lives in the migration as a partial index.
+model MerchantMembership {
+  id         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId String              @map("merchant_id") @db.Uuid
+  staffId    String              @map("staff_id") @db.Uuid
+  roleCode   String              @map("role_code") @db.Text
+  isActive   Boolean             @default(true) @map("is_active")
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  merchant   Merchant            @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  staff      Staff               @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  sessions   StaffSession[]
+  events     MerchantTeamEvent[]
+
+  @@index([staffId], map: "merchant_memberships_staff_idx")
+  @@map("merchant_memberships")
+}
+
+model MerchantTeamEvent {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId   String             @map("merchant_id") @db.Uuid
+  membershipId String             @map("membership_id") @db.Uuid
+  action       String             @db.Text
+  detail       Json               @default("{}")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  merchant     Merchant           @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  membership   MerchantMembership @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, createdAt(sort: Desc)], map: "merchant_team_events_merchant_idx")
+  @@map("merchant_team_events")
 }
 
 /// المرحلة 19-ب (ق-143) — the platform's own staff, the FIFTH identity kind.

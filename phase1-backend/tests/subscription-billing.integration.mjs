@@ -12,6 +12,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { startJsonApp } from "./helpers/json-app.mjs";
 
 const testId = `billing-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -29,23 +30,7 @@ const { advanceBillingStates, billingStateAt, BILLING_GRACE_DAYS } =
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
-const app = createApp();
-const server = app.listen(0);
-await new Promise((resolve) => server.once("listening", resolve));
-const base = `http://127.0.0.1:${server.address().port}`;
-
-async function request(path, { method = "GET", body, token } = {}) {
-  if (method !== "GET") await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-  const init = { method, headers: { origin: base } };
-  if (token) init.headers.authorization = `Bearer ${token}`;
-  if (body !== undefined) {
-    init.headers["content-type"] = "application/json";
-    init.body = JSON.stringify(body);
-  }
-  const response = await fetch(`${base}${path}`, init);
-  const text = await response.text();
-  return { status: response.status, payload: text ? JSON.parse(text) : null };
-}
+const { server, request } = await startJsonApp(createApp, prisma);
 
 const DAY = 86_400_000;
 const summary = {};

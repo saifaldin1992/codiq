@@ -4,6 +4,8 @@ import { prisma } from "../db/prisma.js";
 import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
 import { subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
 import { answerStaffInvitation } from "./staff-invitation.js";
+import { merchantSeatSession } from "./merchant-membership.js";
+import { staffSignIn } from "./staff-sign-in.js";
 import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "./auth.errors.js";
 import { refusePhoneHeldWithoutProof } from "./customer-phone-holder.js";
 import {
@@ -21,7 +23,6 @@ import {
 import {
   merchantStoreDashboardPath,
   platformOwnerDashboardPath,
-  staffStoreDashboardPath,
 } from "./redirects.js";
 import { domainEvents } from "../events/domain-events.js";
 
@@ -352,6 +353,8 @@ export async function loginStaff(input: {
     },
     select: { id: true, storeId: true, store: { select: { slug: true } } },
   });
+  const seated = await merchantSeatSession(staff, input.storeSlug, Boolean(membership));
+  if (seated) return seated;
   if (!membership) {
     // An invitation to this store is answered here, after his own password.
     const answered = await answerStaffInvitation(staff.id, input.storeSlug, input.invitation);
@@ -360,16 +363,11 @@ export async function loginStaff(input: {
   }
   if (!membership)
     throw new HttpError(404, "STAFF_STORE_CONTEXT_NOT_FOUND", "ليس لك عضوية نشطة في هذا المتجر.");
-  // Audit 14-ب: like ق-218 for merchants — the session is real, but the only door
-  // open while the password is the merchant's choice is «change my password».
-  const mustChangePassword = Boolean(staff.passwordSetByProvisionerAt);
-  return {
-    accessToken: await createTypedSession("staff", staff.id, membership.storeId, membership.id),
-    redirectTo: mustChangePassword
-      ? `${staffStoreDashboardPath(membership.store.slug)}/security`
-      : staffStoreDashboardPath(membership.store.slug),
-    ...(mustChangePassword ? { mustChangePassword: true } : {}),
-  };
+  return staffSignIn(
+    staff,
+    { id: membership.storeId, slug: membership.store.slug },
+    { membershipId: membership.id }
+  );
 }
 
 export async function registerCustomer(input: {

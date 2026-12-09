@@ -442,7 +442,7 @@ const IDENTITY_GUARDS = [
   // `call` is a pattern; what each guard asks beyond identity is read separately below.
   { call: "requirePlatform(?:Actor|Member)", kinds: ["platform_owner", "platform_staff"] },
   { call: "requirePlatformStaff", kinds: ["platform_staff"] },
-  { call: "requireStore(?:ActorAny|Actor|Member)", kinds: ["merchant", "staff"] },
+  { call: "require(?:Store(?:Actor|Member)\\w*|MerchantContext)", kinds: ["merchant", "staff"] },
   { call: "requireStoreStaff", kinds: ["staff"] },
   { call: "requireMerchantStore", kinds: ["merchant"] },
   { call: "requireStorefrontCustomer", kinds: ["customer"] },
@@ -469,7 +469,7 @@ function identityOf(body) {
   ))
     kinds.add(match[1]);
   for (const match of body.matchAll(
-    /\brequire(?:StoreActor|StoreActorAny|PlatformActor)\s*\(\s*request\s*,\s*(\[[^\]]*\]|"[^"]+")/g
+    /\brequire(?:(?:Store|Platform)Actor\w*|MerchantContext)\(\s*request,\s*(\[[^\]]*\]|"[^"]+")/g
   )) {
     for (const code of match[1].matchAll(/"([^"]+)"/g)) permissions.add(code[1]);
   }

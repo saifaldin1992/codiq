@@ -10,6 +10,8 @@ import { HttpError } from "./auth.errors.js";
 import { readSessionClaims, verifyTypedSession, type SessionClaims } from "./identity.js";
 import { identityBoundaryMessage } from "./redirects.js";
 import { readWebSessionCookie } from "../http/session-cookie.js";
+import { liveMerchantMember, projectsStorePermissions } from "./merchant-membership.js";
+import { assertMerchantOwnsHisPassword } from "./merchant-password.js";
 
 export const PERMISSION_CODES = [
   "catalog.products.view",
@@ -105,7 +107,8 @@ interface StoreStaffContext {
 }
 
 export type StoreActor =
-  { kind: "merchant"; id: string } | { kind: "staff"; id: string; membershipId: string };
+  | { kind: "merchant"; id: string }
+  | { kind: "staff"; id: string; membershipId: string; merchantLevel?: true };
 
 export interface StoreActorContext {
   store: { id: string; slug: string; merchantId: string };
@@ -120,57 +123,12 @@ export interface StoreActorContext {
   permissions: Set<PermissionCode>;
 }
 
-function bearerTokenFromRequest(request: Request): string {
+export function bearerTokenFromRequest(request: Request): string {
   const header = request.header("authorization");
   if (header?.startsWith("Bearer ")) return header.slice("Bearer ".length);
   const sessionCookie = readWebSessionCookie(request);
   if (sessionCookie) return sessionCookie;
   throw new HttpError(401, "MISSING_SESSION", "سجّل الدخول لمتابعة هذه الخطوة.");
-}
-
-/**
- * ق-218 — a password somebody else chose opens nothing but the door that
- * replaces it.
- *
- * `createManualMerchant` lets a platform actor type the account's first
- * password. Nothing ever made it temporary: the merchant received it over
- * WhatsApp and had no reason to change a credential nobody told him was
- * provisional, so the person who typed it kept a working key to a live merchant
- * account — every shopper's name, phone and address, the order export, the COD
- * settlement details — with the store's own audit log attributing all of it to
- * the merchant. Platform staff hold no permission code that opens a merchant
- * dashboard, so this was the one path that granted it. And B-09 makes it the
- * LAUNCH path: the first ten merchants are recruited by hand.
- *
- * The refusal is 403 with a named code so the screen can say what to do, and
- * `POST /auth/password` is deliberately outside every guard that calls this: he
- * must always be able to reach the one action that clears it.
- *
- * It lives here rather than in `http/shared.ts` because this file is where the
- * guard that almost every store route uses already reads the merchant's live
- * state — the second argument is that same read, so the common path costs no
- * extra query.
- */
-export async function assertMerchantOwnsHisPassword(
-  merchantId: string,
-  provisionedAt?: Date | null
-) {
-  const flagged =
-    provisionedAt !== undefined
-      ? provisionedAt
-      : ((
-          await prisma.merchant.findUnique({
-            where: { id: merchantId },
-            select: { passwordSetByProvisionerAt: true },
-          })
-        )?.passwordSetByProvisionerAt ?? null);
-  if (flagged) {
-    throw new HttpError(
-      403,
-      "PASSWORD_CHANGE_REQUIRED",
-      "كلمة المرور الحالية اختارها من أنشأ حسابك. غيّرها من «الأمان» لتتابع — بعدها لا يعرفها غيرك."
-    );
-  }
 }
 
 async function resolveStoreBySlug(storeSlug: string) {
@@ -211,6 +169,20 @@ export async function requireStoreStaff(
   if (store.id !== claims.storeId) {
     throw new HttpError(403, "STORE_BOUNDARY_DENIED", "هذا المتجر ليس ضمن عضوياتك.");
   }
+  // Phase 32 (ق-276): a merchant-level member — the store must be his merchant's, and his role
+  // projects the store permissions (manager: every code; accountant: none).
+  if (claims.merchantMembershipId) {
+    const member = await liveMerchantMember(
+      claims.merchantMembershipId,
+      claims.subjectId,
+      store.merchantId
+    );
+    const codes = projectsStorePermissions(member.roleCode) ? PERMISSION_CODES : [];
+    return staffContext(request, options, claims, store, member.staff, {
+      membership: { id: member.id, roleCode: `merchant_${member.roleCode}`, permissionVersion: 1 },
+      permissions: new Set(codes),
+    });
+  }
   const membership = await prisma.storeStaffMembership.findFirst({
     // PG-2: a removed membership must not resolve permissions on ANY request.
     where: {
@@ -243,7 +215,30 @@ export async function requireStoreStaff(
       "عضويتك في هذا المتجر موقوفة — تواصل مع صاحب المتجر."
     );
   }
-  const mustChangePassword = Boolean(membership.staff.passwordSetByProvisionerAt);
+  return staffContext(request, options, claims, store, membership.staff, {
+    membership: {
+      id: membership.id,
+      roleCode: membership.roleCode,
+      permissionVersion: membership.permissionVersion,
+    },
+    permissions: resolvePermissionSet(membership.roleCode, membership.permissionOverrides),
+  });
+}
+
+function staffContext(
+  request: Request,
+  options: { allowPasswordChangePending?: boolean },
+  claims: SessionClaims,
+  store: Awaited<ReturnType<typeof resolveStoreBySlug>>,
+  staff: {
+    id: string;
+    email: string;
+    displayName: string;
+    passwordSetByProvisionerAt: Date | null;
+  },
+  grant: Pick<StoreStaffContext, "membership" | "permissions">
+): StoreStaffContext {
+  const mustChangePassword = Boolean(staff.passwordSetByProvisionerAt);
   if (mustChangePassword && !options.allowPasswordChangePending) {
     throw new HttpError(
       403,
@@ -269,18 +264,9 @@ export async function requireStoreStaff(
   return {
     claims,
     store,
-    staff: {
-      id: membership.staff.id,
-      email: membership.staff.email,
-      displayName: membership.staff.displayName,
-    },
+    staff: { id: staff.id, email: staff.email, displayName: staff.displayName },
     mustChangePassword,
-    membership: {
-      id: membership.id,
-      roleCode: membership.roleCode,
-      permissionVersion: membership.permissionVersion,
-    },
-    permissions: resolvePermissionSet(membership.roleCode, membership.permissionOverrides),
+    ...grant,
   };
 }
 
@@ -302,7 +288,11 @@ export async function requireStoreActor(
  * a removed or deactivated membership is refused on its next request.
  */
 export async function requireStoreMember(request: Request): Promise<StoreActorContext> {
-  return resolveStoreActor(request, [], "every");
+  const context = await resolveStoreActor(request, [], "every");
+  // Phase 32: the room is the store's own team; a merchant-level member is not on its roster.
+  if (context.actor.kind === "staff" && context.actor.merchantLevel)
+    throw new HttpError(403, "STAFF_PERMISSION_DENIED", "غرفة الفريق لفريق هذا المتجر نفسه.");
+  return context;
 }
 
 /**
@@ -379,7 +369,12 @@ async function resolveStoreActor(
     }
     return {
       store: context.store,
-      actor: { kind: "staff", id: context.staff.id, membershipId: context.membership.id },
+      actor: {
+        kind: "staff",
+        id: context.staff.id,
+        membershipId: context.membership.id,
+        ...(context.claims.merchantMembershipId ? { merchantLevel: true as const } : {}),
+      },
       permissions: context.permissions,
     };
   }

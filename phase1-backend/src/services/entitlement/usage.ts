@@ -44,9 +44,13 @@ export async function merchantUsage(
     // already isActive-filtered, and the image aggregate below deliberately stays
     // unfiltered: those bytes really are still stored until the purge (plan §6.6).
     client.product.count({ where: { store: { merchantId }, ...LIVE } }),
-    client.storeStaffMembership.count({
-      where: { isActive: true, store: { merchantId }, deletedAt: null },
-    }),
+    // Phase 32: a manager or accountant on the merchant's own team takes a seat too.
+    Promise.all([
+      client.storeStaffMembership.count({
+        where: { isActive: true, store: { merchantId }, deletedAt: null },
+      }),
+      client.merchantMembership.count({ where: { merchantId, isActive: true, deletedAt: null } }),
+    ]).then(([inStores, onMerchantTeam]) => inStores + onMerchantTeam),
     // ق-135: a COUNTER sale does not spend the monthly-order quota. The cap is
     // B-08's upgrade trigger for platform-carried volume; a POS sale never
     // passes through the platform's money path — counting it would let a busy
