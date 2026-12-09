@@ -4,10 +4,10 @@
  * into links nobody can see. Open, it is a modal: focus goes in and stays (useFocusTrap),
  * Escape or the scrim closes it, and focus goes back to the button that opened it.
  */
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { useFocusTrap, useReturnFocus } from "@/hooks/useFocusTrap";
 
 const PANEL = [
   "fixed inset-y-0 right-0 z-50 border-l border-codiq-border bg-codiq-surface lg:hidden",
@@ -56,10 +56,7 @@ export function MobileDrawer(props: {
 
 /** Mounted only while the drawer is open: traps focus, and hands it back on close. */
 function TrapWhileOpen(props: { box: RefObject<HTMLElement | null>; onClose: () => void }) {
-  const { box, onClose } = props;
-  // What opened it, captured before the trap moves focus inside.
-  const opener = useRef(typeof document === "undefined" ? null : document.activeElement);
-  useFocusTrap(box, onClose);
-  useEffect(() => () => (opener.current as HTMLElement | null)?.focus?.(), []);
+  useReturnFocus();
+  useFocusTrap(props.box, props.onClose);
   return null;
 }

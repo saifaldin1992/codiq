@@ -4,13 +4,15 @@
  *   • opened, focus goes into it and Tab keeps it there;
  *   • Escape closes it and gives focus back to «فتح القائمة».
  * Checked on the owner's dashboard and a merchant's; staff dashboards share the component.
+ * Then the product's share image, a modal built by hand: the same three rules.
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
-import { merchantWithStore, registerOwner, signInPage } from "./helpers/browser-session.mjs";
+import { registerOwner, signInPage } from "./helpers/browser-session.mjs";
+import { merchantWithListedStore } from "./helpers/market-store.mjs";
 
 const port = 3302;
 const base = `http://127.0.0.1:${port}`;
@@ -78,9 +80,11 @@ try {
   });
   await checkDrawer(owner, "owner");
 
-  const { email, password, store } = await merchantWithStore(prisma, registerMerchantDirect, {
+  const password = "DrawerFocus!2026Strong";
+  const { email, store, product } = await merchantWithListedStore(prisma, registerMerchantDirect, {
     runId,
-    phone: `0772${digits}`,
+    phone: `+96477${digits}2`.slice(0, 14),
+    password,
   });
   storeIds.push(store.id);
   const merchant = await signInPage(browser, base, {
@@ -91,6 +95,27 @@ try {
     viewport: phone,
   });
   await checkDrawer(merchant, "merchant");
+
+  // The product's share image, a hand-built modal like the order print sheet: focus goes in,
+  // stays in, and Escape gives it back to the button that opened it.
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/products`);
+  const shareButton = merchant.getByTestId(`product-share-${product.sku}`);
+  await shareButton.click();
+  const inShare = () =>
+    merchant.evaluate(() => Boolean(document.activeElement?.closest("[data-testid=share-card]")));
+  await merchant.getByTestId("share-card").waitFor();
+  assert.equal(await inShare(), true, "opening the share image moves focus into it");
+  for (let step = 0; step < 15; step += 1) {
+    await merchant.keyboard.press("Tab");
+    assert.equal(await inShare(), true, `share image: Tab ${step + 1} left it`);
+  }
+  await merchant.keyboard.press("Escape");
+  await merchant.getByTestId("share-card").waitFor({ state: "detached" });
+  assert.equal(
+    await shareButton.evaluate((element) => document.activeElement === element),
+    true,
+    "Escape closes the share image and focus is back on its button"
+  );
 
   console.log(JSON.stringify({ suite: "drawer-focus", status: "passed" }));
 } finally {

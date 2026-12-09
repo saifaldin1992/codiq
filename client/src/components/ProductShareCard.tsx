@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleAlert, Download, LoaderCircle, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useModal } from "@/hooks/useFocusTrap";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -99,6 +100,7 @@ export function ProductShareCard({
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const modal = useModal("صورة جاهزة للنشر", onClose);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
@@ -248,7 +250,11 @@ export function ProductShareCard({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#0B1A2F]/50 p-4">
+    <div
+      {...modal}
+      data-testid="share-card"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#0B1A2F]/50 p-4 outline-none"
+    >
       <div className="w-full max-w-sm space-y-3 rounded-3xl bg-codiq-surface p-4 shadow-xl">
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-codiq-accent-strong">صورة جاهزة للنشر</p>

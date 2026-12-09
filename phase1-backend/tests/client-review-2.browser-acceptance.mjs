@@ -347,6 +347,24 @@ try {
     "the previous search's late answer does not replace this one's list"
   );
 
+  // 21-هـ: the print sheet is a modal — focus goes into it, Escape closes it and gives focus
+  // back to the button that opened it.
+  await merchant.getByTestId(`order-select-${second.orderNumber}`).check();
+  const printButton = merchant.getByTestId("orders-print-picking");
+  await printButton.click();
+  const printSheet = merchant.getByRole("dialog", { name: "قائمة تجهيز" });
+  await printSheet.waitFor();
+  assert.ok(
+    await printSheet.evaluate((box) => box.contains(document.activeElement)),
+    "opening the print sheet moves focus into it"
+  );
+  await merchant.keyboard.press("Escape");
+  await printSheet.waitFor({ state: "detached" });
+  assert.ok(
+    await printButton.evaluate((button) => document.activeElement === button),
+    "Escape closes the print sheet, focus back on «قائمة تجهيز»"
+  );
+
   await merchant.setViewportSize({ width: 390, height: 844 });
   let orderReads = 0;
   await merchant.route(`**/api/merchant/stores/${runId}/orders/${second.id}`, (route) => {

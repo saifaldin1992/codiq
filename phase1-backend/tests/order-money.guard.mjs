@@ -176,7 +176,7 @@ const RENDERERS = [
     file: "client/src/components/order-workspace/detail.tsx",
     what: "the merchant's order detail",
   },
-  { file: "client/src/components/OrderPrintSheet.tsx", what: "the printed sheet" },
+  { file: "client/src/components/order-print/documents.tsx", what: "the printed sheet" },
   // ق-205: the shopper's own order page — the surface the ق-187 sweep did not
   // reach. He is the one who hands the courier the total, so his page must add
   // up exactly as the merchant's does.

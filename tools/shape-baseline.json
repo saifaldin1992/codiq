@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 289,
-  "oversizeFiles": 95,
-  "longFunctions": 429
+  "longLines": 288,
+  "oversizeFiles": 94,
+  "longFunctions": 428
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -897,9 +897,9 @@
    "longFunctions": 2
   },
   "client/src/components/OrderPrintSheet.tsx": {
-   "longLines": 2,
-   "oversize": 68,
-   "longFunctions": 2
+   "longLines": 1,
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/components/OwnerAccountPanels.tsx": {
    "longLines": 0,

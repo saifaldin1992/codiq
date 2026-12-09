@@ -44,3 +44,24 @@ export function useFocusTrap(box: RefObject<HTMLElement | null>, onEscape?: () =
     return () => document.removeEventListener("keydown", onKey);
   }, [box]);
 }
+
+/**
+ * Focus goes back to what had it when the overlay opened (the button that opened it), once the
+ * overlay closes. Captured at the first render, before useFocusTrap moves focus inside.
+ */
+export function useReturnFocus() {
+  const opener = useRef(typeof document === "undefined" ? null : document.activeElement);
+  useEffect(() => () => (opener.current as HTMLElement | null)?.focus?.(), []);
+}
+
+/**
+ * A modal built by hand (the order print sheet, the product share image): focus goes in and
+ * stays, Escape calls `onClose`, and focus returns to the opener. Spread the result on the
+ * overlay's outer element.
+ */
+export function useModal(label: string, onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref, onClose);
+  useReturnFocus();
+  return { ref, role: "dialog", "aria-modal": true, "aria-label": label, tabIndex: -1 } as const;
+}

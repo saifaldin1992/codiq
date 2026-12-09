@@ -92,10 +92,12 @@ const workspaceSource = ["shared", "list"]
     )
   )
   .join("\n");
-const printSource = readFileSync(
-  fileURLToPath(new URL("../../client/src/components/OrderPrintSheet.tsx", import.meta.url)),
-  "utf8"
-);
+// The print sheet's window and the papers it prints (split in 21-هـ), read as one.
+const printSource = ["OrderPrintSheet.tsx", "order-print/documents.tsx"]
+  .map((file) =>
+    readFileSync(fileURLToPath(new URL(`../../client/src/components/${file}`, import.meta.url)), "utf8")
+  )
+  .join("\n");
 
 const sql = new Client({ connectionString: process.env.DATABASE_URL });
 await sql.connect();

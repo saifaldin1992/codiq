@@ -4,8 +4,8 @@
  * it. Before this, focus stayed on the hidden page and Escape did nothing — a keyboard user was
  * stuck behind his own sheet.
  */
-import { useEffect, useRef, type ReactNode } from "react";
-import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { useRef, type ReactNode } from "react";
+import { useFocusTrap, useReturnFocus } from "@/hooks/useFocusTrap";
 
 export function ModalOverlay(props: {
   label: string;
@@ -16,9 +16,7 @@ export function ModalOverlay(props: {
 }) {
   const box = useRef<HTMLDivElement>(null);
   useFocusTrap(box, props.onClose);
-  // Back to what opened it: captured at the first render, before the trap moves focus inside.
-  const opener = useRef(typeof document === "undefined" ? null : document.activeElement);
-  useEffect(() => () => (opener.current as HTMLElement | null)?.focus?.(), []);
+  useReturnFocus();
 
   return (
     <div
