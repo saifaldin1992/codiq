@@ -13,7 +13,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 2 | 336 | components، components/ui، contexts، lib، pages | — |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 154 | 39029 | components/ui، config، hooks، lib، messaging | client/src، dashboard، lib، market، pages |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 154 | 39054 | components/ui، config، hooks، lib، messaging | client/src، dashboard، lib، market، pages |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 15 | 1380 | hooks، lib | client/src، components، market، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 5 | 1015 | — | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 13 | — | client/src |
@@ -94,8 +94,8 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4910 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 272 | 86168 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete | — |
-| `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 132 | 11553 | — | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 273 | 86289 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete | — |
+| `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 133 | 11607 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 434 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 1 | 193 | — | market، pages |
 | `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 13 | 1720 | — | — |

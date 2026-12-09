@@ -889,6 +889,9 @@ jobs:
       - name: "Integration — phase 33 the store's hand-picked collections, never across stores (ق-279)"
         run: pnpm store-collections:test
 
+      - name: "Integration — phase 33 a new product is a draft until the merchant publishes it (ق-280)"
+        run: pnpm product-publication:test
+
       - name: "Integration — ق-132 the cashier: one order book, one stock balance"
         run: pnpm pos:test
 

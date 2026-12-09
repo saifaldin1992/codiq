@@ -97,17 +97,14 @@ async function pinToFreePlan(merchantId) {
 
 const { classifyError } = await import("../src/http/errors.ts");
 const { purgeExpiredSoftDeletes } = await import("../src/services/soft-delete/purge-job.ts");
-const { softDelete, restore, listTrash } = await import(
-  "../src/services/soft-delete/soft-delete.service.ts"
-);
+const { softDelete, restore, listTrash } =
+  await import("../src/services/soft-delete/soft-delete.service.ts");
 const { TRASH_RETENTION_DAYS } = await import("../src/services/soft-delete/constants.ts");
 const { lockCouponForCheckout, previewCoupon } = await import("../src/services/coupon.service.ts");
-const { fkRuleFor, foreignKeyConstraintName, isForeignKeyViolation } = await import(
-  "../src/services/soft-delete/fk-violations.ts"
-);
-const { findDeletedLeaks, formatViolations, staleAllowlistKeys } = await import(
-  "./helpers/deleted-leak-guard.ts"
-);
+const { fkRuleFor, foreignKeyConstraintName, isForeignKeyViolation } =
+  await import("../src/services/soft-delete/fk-violations.ts");
+const { findDeletedLeaks, formatViolations, staleAllowlistKeys } =
+  await import("./helpers/deleted-leak-guard.ts");
 const { PERMISSION_CODES } = await import("../src/auth/staff-permissions.ts");
 
 const sql = new Client({ connectionString: process.env.DATABASE_URL });
@@ -195,7 +192,12 @@ try {
   const catalog = `/merchant/stores/${slug}/catalog`;
 
   async function createProduct(body) {
-    const created = await request(`${catalog}/products`, { method: "POST", token, body });
+    // ق-280: a new product is a draft; these products are published on creation.
+    const created = await request(`${catalog}/products`, {
+      method: "POST",
+      token,
+      body: { isActive: true, ...body },
+    });
     assert.equal(created.status, 201, JSON.stringify(created.payload));
     return created.payload.product;
   }

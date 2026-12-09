@@ -27,6 +27,8 @@ export type Product = {
   requiresPrescription?: boolean;
   attributes?: AttributeGroup[];
   isActive: boolean;
+  /** ق-280: never published — no shopper has seen it. */
+  isDraft?: boolean;
   category: { id: string; name: string } | null;
   images: Image[];
   variants?: ProductVariantRecord[];

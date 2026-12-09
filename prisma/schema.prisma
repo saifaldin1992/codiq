@@ -680,6 +680,9 @@ model Product {
   isActive              Boolean                  @default(true) @map("is_active")
   createdAt             DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Phase 33 (ق-280): the FIRST moment it went public, set by the `products_published_at`
+  /// trigger whenever it becomes active. NULL = a draft nobody has seen; never written by code.
+  publishedAt           DateTime?                @map("published_at") @db.Timestamptz(3)
   // PG-2 soft delete. `deletedAt` may ONLY be written by services/soft-delete/*.
   deletedAt             DateTime?                @map("deleted_at") @db.Timestamptz(3)
   deletedEventId        String?                  @map("deleted_event_id") @db.Uuid

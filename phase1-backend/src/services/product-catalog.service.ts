@@ -245,6 +245,7 @@ export function productPayload(
     requiresPrescription: product.requiresPrescription,
     attributes: product.attributes,
     isActive: product.isActive,
+    isDraft: product.publishedAt === null, // ق-280: never published — «مسودّة» and «نشر»
     category: product.category,
     images: product.images,
     variants: product.variants.map(variantPayload),
@@ -462,10 +463,9 @@ export async function createProduct(storeId: string, body: Record<string, unknow
   const stockQuantity = nonNegativeInteger(body.stockQuantity ?? 0, "stockQuantity");
   const lowStockThreshold = nonNegativeInteger(body.lowStockThreshold ?? 0, "lowStockThreshold");
   const categoryId = await categoryIdForStore(storeId, body.categoryId);
-  const isActive = body.isActive === undefined ? true : body.isActive === true;
+  const isActive = body.isActive === true; // ق-280 (owner, أ): a DRAFT unless published now
   // Phase 20B-1: prescription-required flag (additive; defaults to false).
-  const requiresPrescription =
-    body.requiresPrescription === undefined ? false : body.requiresPrescription === true;
+  const requiresPrescription = body.requiresPrescription === true;
   const attributes = parseProductAttributes(body.attributes);
   return prisma.$transaction(async (tx) => {
     // Phase 16: product count is a plan entitlement across the merchant's stores.

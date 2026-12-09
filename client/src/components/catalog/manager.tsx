@@ -245,7 +245,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       });
       setFiles([]);
       await refresh();
-      setMessage("تم إنشاء المنتج وصوره داخل المتجر الحالي.");
+      setMessage("حُفظ المنتج مسودّةً — اضغط «نشر» على بطاقته ليظهر للزبائن.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر إنشاء المنتج.");
     } finally {

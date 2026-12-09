@@ -21,3 +21,19 @@ export async function startJsonApp(createApp, prisma) {
   }
   return { server, base, request };
 }
+
+/**
+ * The whole preamble of an API suite against the test database: the session secret, the guarded
+ * database URL, the app and Prisma imported after both are set, and `startJsonApp` on top.
+ */
+export async function startTestApi(sessionSecret) {
+  process.env.SESSION_JWT_SECRET = sessionSecret;
+  const { assertSafeTestDatabaseUrl } = await import("./test-database-guard.ts");
+  const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+  process.env.DATABASE_URL = testDatabaseUrl;
+  process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
+  const { createApp } = await import("../../src/http/app.ts");
+  const { prisma } = await import("../../src/db/prisma.ts");
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+  return { prisma, ...(await startJsonApp(createApp, prisma)) };
+}

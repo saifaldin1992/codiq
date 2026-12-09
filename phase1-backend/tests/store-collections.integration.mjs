@@ -12,21 +12,13 @@
  */
 import assert from "node:assert/strict";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
-import { startJsonApp } from "./helpers/json-app.mjs";
+import { startTestApi } from "./helpers/json-app.mjs";
 
 const testId = `scoll-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
-process.env.SESSION_JWT_SECRET = "store-collections-test-secret-only-not-for-production";
-const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
-const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
-process.env.DATABASE_URL = testDatabaseUrl;
-process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
-
-const { createApp } = await import("../src/http/app.ts");
-const { prisma } = await import("../src/db/prisma.ts");
-await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-
-const { server, request } = await startJsonApp(createApp, prisma);
+const { server, request, prisma } = await startTestApi(
+  "store-collections-test-secret-only-not-for-production"
+);
 const password = "CollectionsPass123!Strong";
 
 async function makeStore(tag, phonePrefix, productCount) {

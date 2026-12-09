@@ -7,11 +7,24 @@
  * whenever anything else on the page changed (the share sheet, a notice, a quiet refresh).
  * Here, at module level, it keeps its state across the parent's renders.
  */
-import { Boxes, CopyPlus, ImagePlus, Pencil, Share2, Trash2 } from "lucide-react";
+import { Boxes, CopyPlus, ImagePlus, Pencil, Send, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VariantManager } from "@/components/VariantManager";
 import { ProductEditor } from "./editor";
 import { type Category, type Product, money } from "./shared";
+
+/** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
+function PublicationChip({ product }: { product: Product }) {
+  if (product.isActive) return null;
+  return (
+    <span
+      data-testid={`product-status-${product.sku}`}
+      className="rounded-full bg-[var(--codiq-warning-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--codiq-warning)]"
+    >
+      {product.isDraft ? "مسودّة — لا يراها الزبائن" : "مخفيّ عن الزبائن"}
+    </span>
+  );
+}
 
 function ProductSummary({ product, base }: { product: Product; base: string | null }) {
   return (
@@ -35,6 +48,7 @@ function ProductSummary({ product, base }: { product: Product; base: string | nu
               بوصفة طبية
             </span>
           ) : null}
+          <PublicationChip product={product} />
           <span
             className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-[var(--codiq-danger-soft)] text-[#B44B40]" : "bg-[var(--codiq-success-soft)] text-[var(--codiq-success)]"}`}
           >
@@ -55,6 +69,7 @@ function ProductSummary({ product, base }: { product: Product; base: string | nu
 
 type ProductCardActions = {
   onEdit: () => void;
+  onPublish: () => void;
   onShare: () => void;
   onDuplicate: () => void;
   onRemove: () => void;
@@ -82,6 +97,15 @@ function ProductActions({
   });
   return (
     <div className="mt-4 flex flex-wrap gap-2">
+      {product.isActive ? null : (
+        <Button
+          {...action(`product-publish-${product.sku}`, actions.onPublish, busy)}
+          variant="default"
+        >
+          <Send className="ml-1 h-3.5 w-3.5" />
+          {product.isDraft ? "نشر" : "إظهار في المتجر"}
+        </Button>
+      )}
       <Button {...action(undefined, actions.onEdit)}>
         <Pencil className="ml-1 h-3.5 w-3.5" />
         تعديل
@@ -119,7 +143,7 @@ export function ProductCard(props: {
   busy: boolean;
   editing: boolean;
   variantsOpen: boolean;
-  actions: ProductCardActions;
+  actions: Omit<ProductCardActions, "onPublish">;
   onSave: (values: Record<string, unknown>) => void;
   onCancel: () => void;
   onVariantsChanged: () => void;
@@ -141,7 +165,7 @@ export function ProductCard(props: {
           product={product}
           busy={props.busy}
           variantsOpen={props.variantsOpen}
-          actions={props.actions}
+          actions={{ ...props.actions, onPublish: () => props.onSave({ isActive: true }) }}
         />
       )}
       {props.variantsOpen && base ? (

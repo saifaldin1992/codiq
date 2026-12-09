@@ -152,12 +152,16 @@ try {
   await merchantPage.getByLabel("كمية المخزون").fill("5");
   await merchantPage.getByLabel("حد تنبيه المخزون").fill("1");
   await merchantPage.getByRole("button", { name: "إنشاء المنتج" }).click();
-  await merchantPage.getByText("تم إنشاء المنتج وصوره داخل المتجر الحالي.").waitFor();
+  await merchantPage.getByText(/حُفظ المنتج مسودّةً/).waitFor();
   const product = await prisma.product.findFirst({ where: { storeId: store.id, sku: baseSku } });
   assert.ok(product, "product must exist after the add form");
 
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await merchantPage.getByText("قميص المتغيرات").waitFor();
+  // ق-280: the new product is a draft until the merchant presses «نشر» on its card.
+  await merchantPage.getByTestId(`product-status-${baseSku}`).getByText(/مسودّة/).waitFor();
+  await merchantPage.getByTestId(`product-publish-${baseSku}`).click();
+  await merchantPage.getByTestId(`product-status-${baseSku}`).waitFor({ state: "detached" });
   await merchantPage.getByTestId(`product-variants-toggle-${baseSku}`).click();
   // The implicit default variant is listed with its protection badge and a disabled delete.
   await merchantPage.getByTestId(`variant-row-${baseSku}`).waitFor();

@@ -244,6 +244,7 @@ try {
       token: tokenA,
       body: {
         sku: `CT-${String(index).padStart(3, "0")}`,
+        isActive: true, // ق-280: published on creation, as the storefront walk below needs
         name: `منتج العقد ${index}`,
         priceIqd: 5000 + index,
         stockQuantity: 10,
@@ -256,7 +257,7 @@ try {
   const productB = await request(`/merchant/stores/${storeB.slug}/catalog/products`, {
     method: "POST",
     token: tokenB,
-    body: { sku: "CT-B-000", name: "منتج باء", priceIqd: 7000, stockQuantity: 3 },
+    body: { sku: "CT-B-000", name: "منتج باء", priceIqd: 7000, stockQuantity: 3, isActive: true },
   });
   assert.equal(productB.status, 201, JSON.stringify(productB.payload));
 

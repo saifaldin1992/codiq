@@ -307,6 +307,7 @@ try {
     data: {
       storeId: storeA.id,
       sku: "P20B-REG",
+      isActive: true, // ق-280: published on creation
       name: "منتج عادي",
       priceIqd: 10000,
       stockQuantity: 50,
@@ -321,6 +322,7 @@ try {
     token: tokenA,
     body: {
       sku: "P20B-RX",
+      isActive: true, // ق-280: published on creation
       name: "دواء بوصفة",
       priceIqd: 15000,
       stockQuantity: 20,
@@ -339,6 +341,7 @@ try {
     data: {
       storeId: storeB.id,
       sku: "P20B-B",
+      isActive: true, // ق-280: published on creation
       name: "منتج متجر باء",
       priceIqd: 9000,
       stockQuantity: 5,
