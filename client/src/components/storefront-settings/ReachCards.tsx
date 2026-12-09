@@ -9,22 +9,16 @@ import { Card, useSection, type Settings } from "./kit";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
 
-function Outcome({ notice, error }: { notice: string | null; error: string | null }) {
-  if (error)
-    return (
-      <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-        {error}
-      </p>
-    );
-  return notice ? (
-    <p role="status" className="mt-2 text-xs font-bold text-codiq-success">
-      {notice}
+function Failure({ error }: { error: string | null }) {
+  return error ? (
+    <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
+      {error}
     </p>
   ) : null;
 }
 
 export function CheckoutCard({ settings, base, onSaved }: CardProps) {
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   return (
     <Card
       icon={UserRound}
@@ -47,13 +41,13 @@ export function CheckoutCard({ settings, base, onSaved }: CardProps) {
         />
         {settings.guestCheckoutEnabled ? "الشراء كضيف مفعّل" : "الطلب يتطلب تسجيل الدخول"}
       </label>
-      <Outcome notice={notice} error={error} />
+      <Failure error={error} />
     </Card>
   );
 }
 
 export function SearchIndexingCard({ settings, base, onSaved }: CardProps) {
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   const on = settings.searchIndexingEnabled;
   return (
     <Card
@@ -79,7 +73,7 @@ export function SearchIndexingCard({ settings, base, onSaved }: CardProps) {
         />
         {on ? "متجري يظهر في نتائج البحث (Google)" : "متجري مخفيّ عن نتائج البحث"}
       </label>
-      <Outcome notice={notice} error={error} />
+      <Failure error={error} />
     </Card>
   );
 }

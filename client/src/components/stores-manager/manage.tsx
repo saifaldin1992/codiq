@@ -3,19 +3,12 @@
  * StoresManager.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect, FormEvent } from "react";
-import {
-  CircleAlert,
-  LoaderCircle,
-  StoreIcon,
-  Pencil,
-  Check,
-  Copy,
-  ExternalLink,
-} from "lucide-react";
+import { CircleAlert, LoaderCircle, StoreIcon, Pencil, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type StoreSummary, apiJson, StatusPill } from "./shared";
 import { StoreStatusPanel } from "./status";
 import { StoreMaintenanceWindows } from "./windows";
+import { copyAndNotify } from "@/lib/notify";
 
 export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   const [store, setStore] = useState<StoreSummary | null>(null);
@@ -23,7 +16,6 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     if (!storeSlug) return;
@@ -69,13 +61,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   async function copyLink() {
     if (!store) return;
     const url = `${window.location.origin}/store/${encodeURIComponent(store.slug)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setFailure("تعذر النسخ تلقائياً — انسخ الرابط يدوياً.");
-    }
+    if (!(await copyAndNotify(url))) setFailure("تعذر النسخ تلقائياً — انسخ الرابط يدوياً.");
   }
 
   if (!storeSlug) {
@@ -169,12 +155,8 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
                 onClick={() => void copyLink()}
                 className="rounded-xl border-codiq-border-strong text-codiq-accent"
               >
-                {copied ? (
-                  <Check className="ml-1 h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="ml-1 h-3.5 w-3.5" />
-                )}
-                {copied ? "نُسخ" : "نسخ الرابط"}
+                <Copy className="ml-1 h-3.5 w-3.5" />
+                نسخ الرابط
               </Button>
               <a
                 href={`/store/${encodeURIComponent(store.slug)}`}

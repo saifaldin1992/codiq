@@ -131,6 +131,7 @@
     "owner:surface:guard": "node phase1-backend/tests/owner-surface.guard.mjs",
     "theme:guard": "node phase1-backend/tests/theme-tokens.guard.mjs",
     "dialogs:guard": "node phase1-backend/tests/native-dialogs.guard.mjs",
+    "notify:guard": "node phase1-backend/tests/notify.guard.mjs",
     "dashboard-api:guard": "node phase1-backend/tests/dashboard-api.guard.mjs",
     "direction:guard": "node phase1-backend/tests/page-direction.guard.mjs",
     "locale:guard": "node phase1-backend/tests/locale-literal.guard.mjs",

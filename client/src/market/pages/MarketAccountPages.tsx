@@ -42,6 +42,7 @@ import { loadMarketGeography, marketGet, type MarketGeography } from "../market-
 import { writeMarketLocation } from "../market-location";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import { askDelete } from "@/components/ui/confirm-dialog";
+import { copyAndNotify } from "@/lib/notify";
 
 const field =
   "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
@@ -67,7 +68,6 @@ export { MarketSignIn };
 
 export function MarketAccountPage() {
   const { status, shopper } = useShopper();
-  const [copied, setCopied] = useState(false);
   if (status === "loading")
     return (
       <p className="py-10 text-center text-sm text-codiq-text-muted">
@@ -80,15 +80,7 @@ export function MarketAccountPage() {
         <MarketSignIn />
       </div>
     );
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(shopper.publicId);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard refused */
-    }
-  };
+  const copy = () => copyAndNotify(shopper.publicId, "نُسخ معرّف الحساب.");
   return (
     <div className="space-y-4" data-testid="market-account">
       <section className="flex items-center gap-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
@@ -116,7 +108,7 @@ export function MarketAccountPage() {
           className="inline-flex items-center gap-1 rounded-full bg-codiq-surface-sunken px-2.5 py-1 text-[11px] font-bold text-codiq-text-secondary"
           aria-label="نسخ معرّف الحساب"
         >
-          <Copy className="h-3 w-3" /> {copied ? "نُسخ" : shopper.publicId}
+          <Copy className="h-3 w-3" /> {shopper.publicId}
         </button>
       </section>
       <EmailConfirmBanner />

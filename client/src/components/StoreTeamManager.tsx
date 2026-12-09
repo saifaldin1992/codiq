@@ -32,6 +32,7 @@ import {
 } from "@/components/DeleteConfirmSheet";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import type { StorePermissionCode } from "@/config/navigation";
+import { copyAndNotify } from "@/lib/notify";
 
 type Membership = {
   id: string;
@@ -146,9 +147,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
       method: "POST",
       body: JSON.stringify({
         email: fields.email,
-        // A person who already has an identity keeps his name and his password:
-        // the server ignores both in that branch, and sending them would be this
-        // shop trying to set another shop's employee's credentials.
+        // A person with an identity keeps his name and password: the server ignores both
+        // here, and sending them would be this shop setting another shop's credentials.
         ...(linkExisting
           ? { linkExisting: true }
           : { displayName: fields.displayName, temporaryPassword: fields.temporaryPassword }),
@@ -333,12 +333,12 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             type="button"
             data-testid="team-copy-staff-link"
             className="rounded-lg border border-codiq-accent-on-soft px-2 py-1 font-bold transition hover:bg-codiq-surface"
-            onClick={() => {
-              void navigator.clipboard
-                ?.writeText(`${window.location.origin}/staff/login`)
-                .catch(() => {});
-              setNotice("نُسخ رابط الدخول — أرسله لموظفك.");
-            }}
+            onClick={() =>
+              void copyAndNotify(
+                `${window.location.origin}/staff/login`,
+                "نُسخ رابط الدخول — أرسله لموظفك."
+              )
+            }
           >
             نسخ
           </button>

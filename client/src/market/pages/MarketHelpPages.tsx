@@ -33,6 +33,7 @@ import { Stars } from "../components/OrderAfterSales";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
+import { copyAndNotify } from "@/lib/notify";
 
 const tabClass = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
@@ -334,7 +335,6 @@ export function MarketHelpPage() {
   const [applied, setApplied] = useState("");
   const [help, setHelp] = useState<HelpCenter | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     marketGet<HelpCenter>(`/api/market/help${applied ? `?q=${encodeURIComponent(applied)}` : ""}`, {
@@ -447,21 +447,14 @@ export function MarketHelpPage() {
               <button
                 type="button"
                 aria-label="نسخ الرقم"
-                onClick={() => {
-                  void navigator.clipboard
-                    ?.writeText(displayPhone(contacts.phone ?? ""))
-                    .then(() => setCopied(true));
-                }}
+                onClick={() =>
+                  void copyAndNotify(displayPhone(contacts.phone ?? ""), "نُسخ الرقم.")
+                }
                 className="rounded-full border border-codiq-border px-4 text-codiq-text"
               >
                 <Copy className="h-4 w-4" />
               </button>
             </div>
-          ) : null}
-          {copied ? (
-            <p className="text-center text-[11px] font-bold text-codiq-success">
-              نُسخ الرقم
-            </p>
           ) : null}
           {contacts?.email ? (
             <a

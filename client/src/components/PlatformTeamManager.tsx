@@ -29,6 +29,7 @@ import {
   type PlatformPermissionCode,
 } from "@/config/platform-permission-labels";
 import { dateTimeFormat as when } from "@/lib/locale";
+import { copyAndNotify } from "@/lib/notify";
 
 type StaffMember = {
   id: string;
@@ -175,10 +176,9 @@ export function PlatformTeamManager() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  // Confirm-on-second-click (PosDevicesPanel idiom): `armed` names the one
-  // destructive button that is currently the question — "remove:<id>" or
-  // "totp:<id>". The timer forgets the question after 3s, and a click landing
-  // under 500ms after arming is a double-click, not an answer.
+  // Confirm-on-second-click: `armed` names the destructive button that is the question
+  // ("remove:<id>" or "totp:<id>"). The timer forgets it after 3s; a click under 500ms
+  // after arming is a double-click, not an answer.
   const [armed, setArmed] = useState<string | null>(null);
   const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const armedAt = useRef(0);
@@ -374,12 +374,12 @@ export function PlatformTeamManager() {
                 type="button"
                 data-testid="platform-team-copy-login-link"
                 className="rounded-lg border border-codiq-accent-on-soft px-2 py-1 font-bold transition hover:bg-codiq-surface"
-                onClick={() => {
-                  void navigator.clipboard
-                    ?.writeText(`${window.location.origin}/platform/staff/login`)
-                    .catch(() => {});
-                  setNotice("نُسخ رابط الدخول — أرسله لعضو الطاقم.");
-                }}
+                onClick={() =>
+                  void copyAndNotify(
+                    `${window.location.origin}/platform/staff/login`,
+                    "نُسخ رابط الدخول — أرسله لعضو الطاقم."
+                  )
+                }
               >
                 نسخ
               </button>

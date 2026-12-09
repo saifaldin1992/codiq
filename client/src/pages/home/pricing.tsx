@@ -32,6 +32,7 @@ export function PricingSection({
   onRetryPlans,
   merchantSession,
   ctaBusy,
+  ctaFailure,
   onChoose,
   onUpgrade,
 }: {
@@ -40,6 +41,8 @@ export function PricingSection({
   onRetryPlans: () => void;
   merchantSession: { planCode: string } | null;
   ctaBusy: boolean;
+  /** ق-285: an upgrade refused stays here, under that plan's button — never a toast. */
+  ctaFailure: { plan: string; text: string } | null;
   onChoose: (plan: PublicPlan) => void;
   onUpgrade: (plan: PublicPlan) => void;
 }) {
@@ -254,6 +257,11 @@ export function PricingSection({
                       ابدأ بهذه الخطة <ArrowLeft className="mr-2 h-4 w-4" />
                     </Button>
                   )}
+                  {merchantSession && ctaFailure?.plan === plan.code ? (
+                    <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
+                      {ctaFailure.text}
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </Reveal>

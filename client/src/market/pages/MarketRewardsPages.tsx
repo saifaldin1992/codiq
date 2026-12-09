@@ -16,6 +16,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { PendingPointsNote, type Points } from "../points-view";
 import { MoreButton } from "../components/MoreButton";
+import { copyAndNotify } from "@/lib/notify";
 
 type Coupon = {
   id: string;
@@ -282,7 +283,6 @@ export function MarketCouponPage() {
     stores: MarketStoreCard[] | null;
   } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const load = useCallback(
     () =>
       marketGet<typeof page & object>(`/api/market/coupons/${encodeURIComponent(code)}`)
@@ -327,15 +327,12 @@ export function MarketCouponPage() {
         </p>
         <button
           type="button"
-          onClick={() => {
-            void navigator.clipboard?.writeText(coupon.code).then(() => setCopied(true));
-          }}
+          onClick={() => void copyAndNotify(coupon.code, "نُسخ الرمز.")}
           className="mx-auto inline-flex items-center gap-1 rounded-full bg-codiq-surface px-4 py-1.5 font-mono text-sm font-black text-codiq-accent"
           dir="ltr"
         >
           <Copy className="h-4 w-4" /> {coupon.code}
         </button>
-        {copied ? <p className="text-[11px]">نُسخ الرمز</p> : null}
         <p className="text-xs opacity-90">صالح حتّى {until(coupon.endsAt)}</p>
       </section>
       {coupon.description ? (

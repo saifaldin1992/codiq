@@ -5,6 +5,7 @@
 import { useState } from "react";
 import type { Palette } from "lucide-react";
 import { dashboardApi, dashboardFetch } from "@/lib/dashboard-api";
+import { notifyDone } from "@/lib/notify";
 import type { HomeSection } from "@/lib/storefront-api";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
@@ -74,17 +75,15 @@ export function Card({
   );
 }
 
-/** One card = one PUT of only its own fields. */
+/** One card = one PUT of only its own fields. Success is a toast; a failure stays on the card. */
 export function useSection(base: string, onSaved: (settings: Settings) => void) {
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const save = async (
     payload: Record<string, unknown>,
     done = "تم الحفظ — يظهر في متجرك الآن."
   ) => {
     setBusy(true);
-    setNotice(null);
     setError(null);
     try {
       const result = await call<{ storefront: Settings }>(base, {
@@ -92,12 +91,12 @@ export function useSection(base: string, onSaved: (settings: Settings) => void) 
         body: JSON.stringify(payload),
       });
       onSaved(result.storefront);
-      setNotice(done);
+      notifyDone(done);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "تعذر الحفظ.");
     } finally {
       setBusy(false);
     }
   };
-  return { busy, notice, error, save };
+  return { busy, error, save };
 }

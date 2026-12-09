@@ -15,7 +15,6 @@ import {
   BarChart3,
   Boxes,
   CalendarDays,
-  Check,
   Clock3,
   Copy,
   ExternalLink,
@@ -40,6 +39,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
+import { copyAndNotify } from "@/lib/notify";
 
 type DaySummary = {
   day: string;
@@ -281,7 +281,6 @@ export function MerchantHome({
       return true;
     }
   });
-  const [copied, setCopied] = useState(false);
   const dashboard = (path: string) =>
     storeSlug
       ? `/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard${path}`
@@ -334,9 +333,7 @@ export function MerchantHome({
         await navigator.share({ title: home?.store.name ?? storeSlug, url: storeUrl });
         return;
       }
-      await navigator.clipboard.writeText(storeUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await copyAndNotify(storeUrl);
     } catch {
       /* the shopper cancelled the sheet, or the clipboard is not available */
     }
@@ -502,12 +499,8 @@ export function MerchantHome({
               onClick={() => void share()}
               data-testid="home-share"
             >
-              {copied ? (
-                <Check className="ml-1.5 h-4 w-4" />
-              ) : (
-                <Share2 className="ml-1.5 h-4 w-4" />
-              )}
-              {copied ? "نُسخ الرابط" : "مشاركة"}
+              <Share2 className="ml-1.5 h-4 w-4" />
+              مشاركة
             </Button>
             <a
               href={storeUrl}

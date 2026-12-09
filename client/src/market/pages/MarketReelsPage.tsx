@@ -14,6 +14,7 @@ import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreOnScroll } from "../components/MoreButton";
 import { ReelProductCard, ReelsSearch, ReelsShelf, type MarketReel } from "../components/ReelBits";
+import { copyAndNotify } from "@/lib/notify";
 
 const counted = new Set<string>();
 const VIEW_AFTER_MS = 2000;
@@ -93,10 +94,8 @@ function ReelSlide({
         .catch(() => undefined);
       return;
     }
-    await navigator.clipboard
-      ?.writeText(url)
-      .then(() => setNotice("نُسخ الرابط"))
-      .catch(() => setNotice(url));
+    // A refused clipboard leaves the link on screen to copy by hand.
+    if (!(await copyAndNotify(url))) setNotice(url);
   }
 
   return (

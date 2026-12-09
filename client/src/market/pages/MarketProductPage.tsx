@@ -40,6 +40,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
 import { ProductBuyBox } from "../components/ProductBuyBox";
 import { ReelsShelf } from "../components/ReelBits";
+import { copyAndNotify } from "@/lib/notify";
 
 const day = (value: string | null) =>
   value
@@ -59,7 +60,6 @@ export function MarketProductPage() {
   const [variantId, setVariantId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
@@ -180,9 +180,7 @@ export function MarketProductPage() {
       if (navigator.share)
         await navigator.share({ title: product.name, url: window.location.href });
       else {
-        await navigator.clipboard.writeText(window.location.href);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        await copyAndNotify(window.location.href);
       }
     } catch {
       /* closed */
@@ -248,11 +246,6 @@ export function MarketProductPage() {
         >
           <Share2 className="h-4 w-4" />
         </button>
-        {copied ? (
-          <span className="absolute left-14 top-4 rounded-full bg-codiq-surface px-2 py-1 text-[11px] font-bold text-codiq-success">
-            نُسخ الرابط
-          </span>
-        ) : null}
       </div>
 
       <section className="space-y-3">

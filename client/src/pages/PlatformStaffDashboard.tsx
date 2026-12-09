@@ -37,6 +37,7 @@ import {
 import { ROLE_LABELS } from "@/config/platform-permission-labels";
 import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { readError } from "@/lib/read-error";
+import { copyAndNotify } from "@/lib/notify";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -55,7 +56,6 @@ type PlatformStaffSession = {
 function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   const [material, setMaterial] = useState<{ secret: string; otpauthUri: string } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
 
@@ -100,8 +100,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   }
 
   function copyText(value: string, copied: string) {
-    void navigator.clipboard?.writeText(value).catch(() => {});
-    setNotice(copied);
+    void copyAndNotify(value, copied);
   }
 
   return (
@@ -121,11 +120,6 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
             className="mt-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
           >
             <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-          </p>
-        ) : null}
-        {notice ? (
-          <p className="mt-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success">
-            {notice}
           </p>
         ) : null}
         {material === null && !failure ? (

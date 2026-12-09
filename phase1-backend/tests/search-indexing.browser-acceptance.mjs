@@ -44,7 +44,8 @@ try {
   assert.equal(await toggle.getAttribute("aria-checked"), "false", "the switch starts off");
   await card.getByText("متجري مخفيّ عن نتائج البحث").waitFor();
   await toggle.click();
-  await card.getByRole("status").filter({ hasText: "سيظهر متجرك في نتائج البحث" }).waitFor();
+  // ق-285: the confirmation is a toast, not a line on the card.
+  await merchant.getByText("سيظهر متجرك في نتائج البحث").waitFor();
   assert.equal(await toggle.getAttribute("aria-checked"), "true");
   assert.equal(await noindex(), false, "switched on, the page no longer says noindex");
 

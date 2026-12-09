@@ -74,12 +74,10 @@ const label = "block space-y-1.5 text-xs font-bold text-codiq-text-secondary";
 
 function SaveRow({
   busy,
-  notice,
   error,
   labelText = "حفظ",
 }: {
   busy: boolean;
-  notice: string | null;
   error: string | null;
   labelText?: string;
 }) {
@@ -96,10 +94,6 @@ function SaveRow({
       {error ? (
         <p role="alert" className="text-xs font-bold text-codiq-danger">
           {error}
-        </p>
-      ) : notice ? (
-        <p role="status" className="text-xs font-bold text-codiq-success">
-          {notice}
         </p>
       ) : null}
     </div>
@@ -120,7 +114,7 @@ function IdentityCard({
   const [subline, setSubline] = useState(settings.subline ?? "");
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setName(settings.name);
     setHeadline(settings.headline ?? "");
@@ -254,7 +248,7 @@ function IdentityCard({
           />
         </label>
         <div className="sm:col-span-2">
-          <SaveRow busy={busy} notice={notice} error={error} />
+          <SaveRow busy={busy} error={error} />
         </div>
       </form>
     </Card>
@@ -272,7 +266,7 @@ function AnnouncementCard({
 }) {
   const [text, setText] = useState(settings.announcementText ?? "");
   const [enabled, setEnabled] = useState(settings.announcementEnabled);
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setText(settings.announcementText ?? "");
     setEnabled(settings.announcementEnabled);
@@ -310,7 +304,7 @@ function AnnouncementCard({
           />
           {enabled ? "الشريط ظاهر لزبائنك" : "الشريط مخفي"}
         </label>
-        <SaveRow busy={busy} notice={notice} error={error} />
+        <SaveRow busy={busy} error={error} />
       </form>
     </Card>
   );
@@ -650,7 +644,7 @@ function SectionsCard({
   onSaved: (settings: Settings) => void;
 }) {
   const [sections, setSections] = useState<HomeSection[]>(settings.homeSections);
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setSections(settings.homeSections);
   }, [settings.homeSections]);
@@ -745,7 +739,7 @@ function SectionsCard({
             </li>
           ))}
         </ul>
-        <SaveRow busy={busy} notice={notice} error={error} labelText="حفظ الترتيب" />
+        <SaveRow busy={busy} error={error} labelText="حفظ الترتيب" />
       </form>
     </Card>
   );
@@ -767,7 +761,7 @@ function ContactCard({
     addressLine: settings.addressLine ?? "",
     city: settings.city ?? "",
   });
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setForm({
       supportEmail: settings.supportEmail ?? "",
@@ -849,7 +843,7 @@ function ContactCard({
           />
         </label>
         <div className="sm:col-span-2">
-          <SaveRow busy={busy} notice={notice} error={error} />
+          <SaveRow busy={busy} error={error} />
         </div>
       </form>
     </Card>
@@ -874,7 +868,7 @@ function SocialCard({
     socialYoutube: source.socialYoutube ?? "",
   });
   const [form, setForm] = useState(() => of(settings));
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setForm(of(settings));
   }, [
@@ -965,7 +959,7 @@ function SocialCard({
           />
         </label>
         <div className="sm:col-span-2">
-          <SaveRow busy={busy} notice={notice} error={error} />
+          <SaveRow busy={busy} error={error} />
         </div>
       </form>
     </Card>
@@ -986,7 +980,7 @@ function PoliciesCard({
     policyDelivery: settings.policyDelivery ?? "",
     policyPrivacy: settings.policyPrivacy ?? "",
   });
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setForm({
       policyReturn: settings.policyReturn ?? "",
@@ -1046,7 +1040,7 @@ function PoliciesCard({
             className={area}
           />
         </label>
-        <SaveRow busy={busy} notice={notice} error={error} />
+        <SaveRow busy={busy} error={error} />
       </form>
     </Card>
   );
@@ -1070,7 +1064,7 @@ function PagesCard({
   onSaved: (settings: Settings) => void;
 }) {
   const [pages, setPages] = useState<CustomPage[]>(settings.customPages ?? []);
-  const { busy, notice, error, save } = useSection(base, onSaved);
+  const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setPages(settings.customPages ?? []);
   }, [settings.customPages]);
@@ -1172,7 +1166,7 @@ function PagesCard({
           </Button>
           <span className="text-[11px] text-codiq-text-muted">{pages.length} / 6</span>
         </div>
-        <SaveRow busy={busy} notice={notice} error={error} labelText="حفظ الصفحات" />
+        <SaveRow busy={busy} error={error} labelText="حفظ الصفحات" />
       </form>
     </Card>
   );

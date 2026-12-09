@@ -8,6 +8,7 @@ import { Copy, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type Product, api } from "./shared";
 import { LOCALE } from "@/lib/locale";
+import { copyAndNotify } from "@/lib/notify";
 
 type MintedLink = { path: string; expiresAt: string };
 
@@ -66,11 +67,8 @@ export function PreviewLink({ base, product }: { base: string; product: Product 
     }
   }
   const url = link ? `${window.location.origin}${link.path}` : "";
-  async function copy() {
-    // Absent over plain http, and a browser may refuse it: the link stays on screen to copy.
-    await navigator.clipboard?.writeText(url).catch(() => undefined);
-    setNotice("نُسخ الرابط.");
-  }
+  // Absent over plain http, and a browser may refuse it: the link stays on screen to copy.
+  const copy = async () => void (await copyAndNotify(url));
   return (
     <div className="mt-3 space-y-2">
       <Button

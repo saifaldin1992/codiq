@@ -41,6 +41,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { formatContactPhone } from "@/lib/platform-contact";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
+import { copyAndNotify } from "@/lib/notify";
 
 /**
  * A Latin value — an address, a phone — inside an Arabic sentence, isolated so
@@ -187,8 +188,7 @@ export function OwnerTotpCard() {
   // permission, so every value it copies is ALSO rendered selectable on screen.
   // A copy button that silently does nothing is how recovery codes get lost.
   function copy(value: string, copied: string) {
-    void navigator.clipboard?.writeText(value).catch(() => {});
-    setNotice(copied);
+    void copyAndNotify(value, copied);
   }
 
   async function begin() {

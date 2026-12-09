@@ -38,6 +38,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { ProductShelf } from "../components/ProductShelf";
 import { ReelsShelf } from "../components/ReelBits";
 import { ModalOverlay } from "../components/ModalOverlay";
+import { copyAndNotify } from "@/lib/notify";
 
 type Review = {
   id: string;
@@ -57,7 +58,6 @@ export function MarketStorePage() {
     null
   );
   const [badgeSheet, setBadgeSheet] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -120,9 +120,7 @@ export function MarketStorePage() {
     try {
       if (navigator.share) await navigator.share({ title: store.name, url });
       else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        await copyAndNotify(url);
       }
     } catch {
       /* the shopper closed the share sheet */
@@ -144,11 +142,6 @@ export function MarketStorePage() {
         >
           <Share2 className="h-4 w-4" />
         </button>
-        {copied ? (
-          <span className="absolute left-14 top-4 rounded-full bg-codiq-surface px-2 py-1 text-[11px] font-bold text-codiq-success">
-            نُسخ الرابط
-          </span>
-        ) : null}
       </div>
 
       <section className="relative mx-4 -mt-12 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">

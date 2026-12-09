@@ -20,7 +20,8 @@ import {
   scrollBehaviour,
   describeFetchFailure,
 } from "@/lib/landing-motion";
-import { toast } from "sonner";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { notifyDone } from "@/lib/notify";
 import { StorefrontPanel, PermissionsPanel } from "@/components/landing/PanelDiagram";
 import { OrderRail } from "@/components/landing/OrderRail";
 import { BrandMark } from "@/components/BrandMark";
@@ -63,6 +64,7 @@ export default function Home() {
    */
   const [contact, setContact] = useState<PlatformContact>(PLATFORM_CONTACT_FALLBACK);
   const [ctaBusy, setCtaBusy] = useState(false);
+  const [ctaFailure, setCtaFailure] = useState<{ plan: string; text: string } | null>(null);
   const navElevated = useScrolledPast(6);
   // The nav's own «ابدأ مجاناً» appears only after the hero's CTA pair has
   // scrolled away — before that it would duplicate a button already on screen.
@@ -157,18 +159,14 @@ export default function Home() {
 
   async function requestUpgradeAsMerchant(plan: PublicPlan) {
     setCtaBusy(true);
+    setCtaFailure(null);
     try {
-      const response = await fetch("/api/merchant/subscription/upgrade-request", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ planCode: plan.code }),
-      });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-      toast.success("أُرسل طلبك وسيراجعه فريق المنصة.");
+      const body = JSON.stringify({ planCode: plan.code });
+      await dashboardApi("/api/merchant/subscription/upgrade-request", { method: "POST", body });
+      notifyDone("أُرسل طلبك وسيراجعه فريق المنصة.");
     } catch (error) {
-      toast.error(describeFetchFailure(error));
+      // ق-285: the failure stays under the button that caused it.
+      setCtaFailure({ plan: plan.code, text: describeFetchFailure(error) });
     } finally {
       setCtaBusy(false);
     }
@@ -629,6 +627,7 @@ export default function Home() {
         onRetryPlans={() => void loadPlans()}
         merchantSession={merchantSession}
         ctaBusy={ctaBusy}
+        ctaFailure={ctaFailure}
         onChoose={choosePlanAsVisitor}
         onUpgrade={(plan) => void requestUpgradeAsMerchant(plan)}
       />
