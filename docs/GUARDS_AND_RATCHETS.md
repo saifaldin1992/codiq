@@ -58,6 +58,7 @@
 |---|---|
 | `theme-tokens.legacy.json` | ألوان خامّة لكلّ ملفّ — رقمٌ ينزل ولا يصعد |
 | `locale-literal.legacy.json` | `"ar-IQ"` حرفيّ لكلّ ملفّ متضخّم — رقمٌ ينزل ولا يصعد |
+| `i18n-literal.legacy.json` | أسطر الكود التي فيها عربيّ لكلّ ملفّ — رقمٌ ينزل ولا يصعد (`--write` يخفّضه) |
 | `surface.legacy.json` | مسارات بلا مستدعٍ، **كلٌّ منها بقرارٍ مسمّى** |
 | `validation-adoption.legacy.json` | مسارات كتابة لم تعتمد zod بعد |
 | `frozen-clock.legacy.json` | اختبارات تكتب تاريخاً حرفيّاً |
@@ -156,6 +157,7 @@
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
 | `page-direction` | `pnpm direction:guard` | اتجاه الصفحة على `<html>` وحده — لا `dir="rtl"` في المكوّنات (D-22) |
 | `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً — سقّاطة لـ٢٤ ملفاً متضخّماً |
+| `i18n-literal` | `pnpm i18n:guard` | لا نصّ عربي جديد داخل الكود — الكتالوج `client/src/i18n` و`t()` (بوابة المرحلة 22 الأولى، سقّاطة) |
 | `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |
 | `copy-tone` | `pnpm tone:test` | المنصّة تخاطب التاجر بالمذكَّر (ق-96) |
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |

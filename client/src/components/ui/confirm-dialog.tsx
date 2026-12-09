@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 type Options = {
   /** The button that says yes; «تأكيد» unless the act has a better name. */
@@ -49,7 +50,7 @@ export function askConfirm(message: string, options: Options = {}): Promise<bool
 }
 
 /** A delete or removal: the button names the act and is red. */
-export function askDelete(message: string, confirmLabel = "حذف"): Promise<boolean> {
+export function askDelete(message: string, confirmLabel = t("common.delete")): Promise<boolean> {
   return askConfirm(message, { confirmLabel, destructive: true });
 }
 
@@ -149,7 +150,7 @@ function ConfirmButtons({
             : "rounded-xl"
         }
       >
-        {request?.confirmLabel ?? "تأكيد"}
+        {request?.confirmLabel ?? t("common.confirm")}
       </Button>
       <Button
         type="button"
@@ -158,7 +159,7 @@ function ConfirmButtons({
         className="rounded-xl"
         onClick={onCancel}
       >
-        إلغاء
+        {t("common.cancel")}
       </Button>
     </div>
   );

@@ -1,6 +1,6 @@
 /**
  * The client's code lines, for guards that forbid a pattern in code but let a comment name it:
- * every .ts/.tsx line under client/src, with `//` tails and `*` comment lines left out.
+ * every .ts/.tsx line under client/src, with `//` tails and `/*` and `*` comment lines left out.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -26,7 +26,7 @@ export function clientCodeMatches(pattern) {
       .split("\n")
       .forEach((line, index) => {
         const code = line.replace(/\/\/.*$/, "");
-        if (/^\s*\*/.test(code)) return;
+        if (/^\s*(\*|\/\*)/.test(code)) return;
         if (pattern.test(code))
           found.push(`${path.relative(CLIENT_SRC, file)}:${index + 1}: ${line.trim()}`);
       });

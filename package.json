@@ -134,6 +134,8 @@
     "dashboard-api:guard": "node phase1-backend/tests/dashboard-api.guard.mjs",
     "direction:guard": "node phase1-backend/tests/page-direction.guard.mjs",
     "locale:guard": "node phase1-backend/tests/locale-literal.guard.mjs",
+    "i18n:guard": "node phase1-backend/tests/i18n-literal.guard.mjs",
+    "i18n:unit": "tsx phase1-backend/tests/i18n.unit.mjs",
     "validation:guard": "node phase1-backend/tests/validation-adoption.guard.mjs",
     "list:guard": "node phase1-backend/tests/list-envelope.guard.mjs",
     "list:unit": "tsx phase1-backend/tests/list-cursor.unit.mjs",
