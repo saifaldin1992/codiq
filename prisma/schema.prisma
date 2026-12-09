@@ -275,6 +275,8 @@ model Store {
   policyPrivacy            String?                   @map("policy_privacy") @db.Text
   policyDelivery           String?                   @map("policy_delivery") @db.Text
   guestCheckoutEnabled     Boolean                   @default(true) @map("guest_checkout_enabled")
+  /// ق-286: may search engines index the store? New stores start hidden.
+  searchIndexingEnabled    Boolean                   @default(false) @map("search_indexing_enabled")
   homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
   customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB

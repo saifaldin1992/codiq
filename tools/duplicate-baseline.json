@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6810,
-  "blocks": 484,
-  "percent": 4.29
+  "duplicatedLines": 6752,
+  "blocks": 480,
+  "percent": 4.25
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -21,7 +21,6 @@
   "client/src/components/MerchantFinancePanel.tsx": 33,
   "client/src/components/MerchantHome.tsx": 8,
   "client/src/components/MerchantMonthlyReport.tsx": 8,
-  "client/src/components/MerchantPaymentsPanel.tsx": 8,
   "client/src/components/MerchantStoreSwitcher.tsx": 8,
   "client/src/components/MerchantsDirectory.tsx": 20,
   "client/src/components/OwnerAccountPanels.tsx": 18,
@@ -41,7 +40,7 @@
   "client/src/components/StockForecastPanel.tsx": 18,
   "client/src/components/StoreTeamManager.tsx": 34,
   "client/src/components/StorefrontProvider.tsx": 20,
-  "client/src/components/StorefrontSettingsPanel.tsx": 37,
+  "client/src/components/StorefrontSettingsPanel.tsx": 8,
   "client/src/components/SubscriptionPanel.tsx": 13,
   "client/src/components/SubscriptionsManager.tsx": 13,
   "client/src/components/SupportTicketsWorkspace.tsx": 19,
@@ -130,7 +129,7 @@
   "phase1-backend/src/services/storage/prescriptions.ts": 8,
   "phase1-backend/src/services/storage/store-images.ts": 32,
   "phase1-backend/src/services/store-banner.service.ts": 8,
-  "phase1-backend/src/services/storefront-config.service.ts": 41,
+  "phase1-backend/src/services/storefront-config.service.ts": 20,
   "phase1-backend/src/services/storefront/cart.ts": 8,
   "phase1-backend/src/services/storefront/catalog.ts": 8,
   "phase1-backend/src/services/storefront/orders.ts": 9,

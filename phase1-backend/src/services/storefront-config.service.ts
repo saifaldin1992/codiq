@@ -80,6 +80,8 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   policyDelivery: ["policies"],
   customPages: ["pages"],
   guestCheckoutEnabled: ["guestCheckout"],
+  // ق-286: read by the server head (robots tag, sitemaps), never drawn by the shell.
+  searchIndexingEnabled: [],
   homeSections: ["homeSections"],
 };
 
@@ -120,6 +122,7 @@ const SETTINGS_SELECT = {
   policyDelivery: true,
   customPages: true,
   guestCheckoutEnabled: true,
+  searchIndexingEnabled: true,
   homeSections: true,
 } satisfies Prisma.StoreSelect;
 
@@ -173,32 +176,15 @@ function logoUrl(slug: string, objectKey: string): string {
   return `/api/store/${encodeURIComponent(slug)}/logo?v=${encodeURIComponent(version)}`;
 }
 
-interface StorefrontSettingsView {
+/** What the merchant's panel reads: the row's own columns, with the logo and lists resolved. */
+type Resolved = "id" | "slug" | "customPages" | "homeSections";
+type LogoColumns = "logoObjectKey" | "logoContentType" | "logoByteSize";
+type StorefrontSettingsView = Omit<StoreRow, Resolved | LogoColumns> & {
   storeSlug: string;
-  name: string;
   logo: { url: string; byteSize: number } | null;
-  headline: string | null;
-  subline: string | null;
-  announcementEnabled: boolean;
-  announcementText: string | null;
-  supportEmail: string | null;
-  supportPhone: string | null;
-  supportWhatsapp: string | null;
-  addressLine: string | null;
-  city: string | null;
-  socialFacebook: string | null;
-  socialInstagram: string | null;
-  socialX: string | null;
-  socialTiktok: string | null;
-  socialSnapchat: string | null;
-  socialYoutube: string | null;
-  policyReturn: string | null;
-  policyPrivacy: string | null;
-  policyDelivery: string | null;
   customPages: CustomPageInput[];
-  guestCheckoutEnabled: boolean;
   homeSections: HomeSectionView[];
-}
+};
 
 function settingsView(row: StoreRow): StorefrontSettingsView {
   return {
@@ -228,6 +214,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     policyDelivery: row.policyDelivery,
     customPages: resolveCustomPages(row.customPages),
     guestCheckoutEnabled: row.guestCheckoutEnabled,
+    searchIndexingEnabled: row.searchIndexingEnabled,
     homeSections: resolveHomeSections(row.homeSections),
   };
 }
@@ -321,6 +308,8 @@ export async function updateStorefrontSettings(
 
   if (input.guestCheckoutEnabled !== undefined)
     data.guestCheckoutEnabled = input.guestCheckoutEnabled;
+  if (input.searchIndexingEnabled !== undefined)
+    data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,

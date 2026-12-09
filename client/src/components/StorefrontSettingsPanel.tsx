@@ -30,41 +30,14 @@ import {
   ShoppingBag,
   Trash2,
   Upload,
-  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
 import type { HomeSection } from "@/lib/storefront-api";
 import { askConfirm } from "@/components/ui/confirm-dialog";
-/** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
-type CustomPage = { slug: string; title: string; body: string };
-type Settings = {
-  storeSlug: string;
-  name: string;
-  logo: { url: string; byteSize: number } | null;
-  headline: string | null;
-  subline: string | null;
-  announcementEnabled: boolean;
-  announcementText: string | null;
-  supportEmail: string | null;
-  supportPhone: string | null;
-  supportWhatsapp: string | null;
-  addressLine: string | null;
-  city: string | null;
-  socialFacebook: string | null;
-  socialInstagram: string | null;
-  socialX: string | null;
-  socialTiktok: string | null;
-  socialSnapchat: string | null;
-  socialYoutube: string | null;
-  policyReturn: string | null;
-  policyPrivacy: string | null;
-  policyDelivery: string | null;
-  customPages: CustomPage[];
-  guestCheckoutEnabled: boolean;
-  homeSections: HomeSection[];
-};
+import { call, Card, useSection, type CustomPage, type Settings } from "./storefront-settings/kit";
+import { CheckoutCard, SearchIndexingCard } from "./storefront-settings/ReachCards";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 type BannerPlacement = "hero" | "mid";
 type Banner = {
@@ -95,60 +68,9 @@ const SECTION_HINT: Record<HomeSection["key"], string> = {
 };
 /** Both slider sections are pictures; collections carry each its own title (ق-279). */
 const TITLELESS_SECTIONS: HomeSection["key"][] = ["banners", "banners_mid", "collections"];
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: {
-      ...(typeof init?.body === "string" ? { "content-type": "application/json" } : {}),
-      ...(init?.headers ?? {}),
-    },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new Error(
-      body?.error?.message ??
-        (body?.error?.fields?.[0]?.message as string | undefined) ??
-        `فشل الطلب (${response.status})`
-    );
-  return body as T;
-}
-
-const card =
-  "rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm sm:p-6";
 const field =
   "h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent";
 const label = "block space-y-1.5 text-xs font-bold text-codiq-text-secondary";
-
-function Card({
-  icon: Icon,
-  title,
-  hint,
-  children,
-  testId,
-}: {
-  icon: typeof Palette;
-  title: string;
-  hint: string;
-  children: React.ReactNode;
-  testId: string;
-}) {
-  return (
-    <section data-testid={testId} className={card}>
-      <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
-          <Icon className="h-5 w-5" />
-        </span>
-        <div>
-          <h2 className="text-base font-black text-codiq-text">{title}</h2>
-          <p className="mt-0.5 text-xs leading-6 text-codiq-text-muted">{hint}</p>
-        </div>
-      </div>
-      <div className="mt-5">{children}</div>
-    </section>
-  );
-}
 
 function SaveRow({
   busy,
@@ -182,34 +104,6 @@ function SaveRow({
       ) : null}
     </div>
   );
-}
-
-/** One card = one PUT of only its own fields. */
-function useSection(base: string, onSaved: (settings: Settings) => void) {
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const save = async (
-    payload: Record<string, unknown>,
-    done = "تم الحفظ — يظهر في متجرك الآن."
-  ) => {
-    setBusy(true);
-    setNotice(null);
-    setError(null);
-    try {
-      const result = await call<{ storefront: Settings }>(base, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      onSaved(result.storefront);
-      setNotice(done);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "تعذر الحفظ.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, notice, error, save };
 }
 
 function IdentityCard({
@@ -339,8 +233,7 @@ function IdentityCard({
           />
         </label>
         <label className={label}>
-          عنوان الترحيب{" "}
-          <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
+          عنوان الترحيب <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
           <input
             data-testid="storefront-headline"
             value={headline}
@@ -351,8 +244,7 @@ function IdentityCard({
           />
         </label>
         <label className={`${label} sm:col-span-2`}>
-          سطر تحت العنوان{" "}
-          <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
+          سطر تحت العنوان <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
           <input
             value={subline}
             onChange={(event) => setSubline(event.target.value)}
@@ -502,9 +394,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
       testId="storefront-banners"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold text-codiq-text-secondary">
-          موضع الصور الجديدة:
-        </span>
+        <span className="text-xs font-bold text-codiq-text-secondary">موضع الصور الجديدة:</span>
         {(["hero", "mid"] as const).map((target) => (
           <button
             key={target}
@@ -657,8 +547,7 @@ function BannerRow({
           />
         </label>
         <label className="space-y-1 text-[11px] font-bold text-codiq-text-secondary">
-          وصف الصورة{" "}
-          <span className="font-semibold text-codiq-text-muted">(لقارئ الشاشة)</span>
+          وصف الصورة <span className="font-semibold text-codiq-text-muted">(لقارئ الشاشة)</span>
           <input
             value={alt}
             onChange={(event) => setAlt(event.target.value)}
@@ -743,9 +632,7 @@ function BannerRow({
             حذف
           </Button>
           {!banner.isActive ? (
-            <span className="text-[11px] font-bold text-codiq-text-muted">
-              مخفية عن الزبائن
-            </span>
+            <span className="text-[11px] font-bold text-codiq-text-muted">مخفية عن الزبائن</span>
           ) : null}
         </div>
       </form>
@@ -1234,8 +1121,7 @@ function PagesCard({
                   />
                 </label>
                 <label className={label}>
-                  رابطها{" "}
-                  <span className="font-semibold text-codiq-text-muted">(إنجليزي)</span>
+                  رابطها <span className="font-semibold text-codiq-text-muted">(إنجليزي)</span>
                   <input
                     value={page.slug}
                     onChange={(event) => set(index, { slug: event.target.value })}
@@ -1292,51 +1178,6 @@ function PagesCard({
   );
 }
 
-function CheckoutCard({
-  settings,
-  base,
-  onSaved,
-}: {
-  settings: Settings;
-  base: string;
-  onSaved: (settings: Settings) => void;
-}) {
-  const { busy, notice, error, save } = useSection(base, onSaved);
-  return (
-    <Card
-      icon={UserRound}
-      title="خيارات الشراء"
-      hint="هل يشتري الزبون من دون حساب؟ مفعّل افتراضياً: الزبون يكتب اسمه وهاتفه وعنوانه، ويمكنه لاحقاً اختيار كلمة مرور لحفظ طلباته."
-      testId="storefront-checkout"
-    >
-      <label className="flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
-        <Switch
-          data-testid="guest-checkout-switch"
-          checked={settings.guestCheckoutEnabled}
-          disabled={busy}
-          aria-label="السماح بالشراء كضيف"
-          onCheckedChange={(checked) =>
-            void save(
-              { guestCheckoutEnabled: checked },
-              checked ? "الشراء كضيف مفعّل." : "صار الطلب يتطلب حساباً."
-            )
-          }
-        />
-        {settings.guestCheckoutEnabled ? "الشراء كضيف مفعّل" : "الطلب يتطلب تسجيل الدخول"}
-      </label>
-      {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-          {error}
-        </p>
-      ) : notice ? (
-        <p role="status" className="mt-2 text-xs font-bold text-codiq-success">
-          {notice}
-        </p>
-      ) : null}
-    </Card>
-  );
-}
-
 export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1359,11 +1200,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
     };
   }, [base]);
   if (!storeSlug || !base)
-    return (
-      <p className="text-sm text-codiq-text-muted">
-        اختر متجراً لتحرير واجهته.
-      </p>
-    );
+    return <p className="text-sm text-codiq-text-muted">اختر متجراً لتحرير واجهته.</p>;
   if (error)
     return (
       <div
@@ -1409,6 +1246,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       <PoliciesCard settings={settings} base={base} onSaved={setSettings} />
       <PagesCard settings={settings} base={base} onSaved={setSettings} />
       <CheckoutCard settings={settings} base={base} onSaved={setSettings} />
+      <SearchIndexingCard settings={settings} base={base} onSaved={setSettings} />
     </div>
   );
 }

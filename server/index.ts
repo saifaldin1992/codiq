@@ -289,6 +289,8 @@ async function startServer() {
         }
         // Read per request rather than cached at boot: the shell changes on
         // deploy, and a stale copy in memory would outlive it.
+        // ق-286: the header says it before the page does; crawlers honour either.
+        if (!seo.indexable) res.setHeader("x-robots-tag", "noindex");
         return readFile(shellPath, "utf8").then((html) => {
           res.type("html").send(applySeoToShell(html, seo));
         });

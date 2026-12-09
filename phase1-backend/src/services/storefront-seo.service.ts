@@ -40,6 +40,8 @@ interface StorefrontSeo {
   canonical: string;
   image: string | null;
   jsonLd: unknown[];
+  /** ق-286: false → `noindex` in the head and the X-Robots-Tag header. */
+  indexable: boolean;
 }
 
 function truncate(text: string, max = 300): string {
@@ -63,7 +65,7 @@ export async function storefrontSeoFor(
     // NOTE: `Store` has no description column yet — that is P27-2 §5, unbuilt. The
     // description below is DERIVED from the name rather than invented, and becomes
     // the merchant's own words the moment that field exists.
-    select: { id: true, name: true, slug: true },
+    select: { id: true, name: true, slug: true, searchIndexingEnabled: true },
   });
   // An unknown or deactivated store gets the untouched shell: the SPA renders
   // its own «not found», and inventing a title for it would be inventing a page.
@@ -97,6 +99,7 @@ export async function storefrontSeoFor(
         description: truncate(productRow.description || `${productRow.name} من ${row.name}.`),
         canonical: productUrl,
         image,
+        indexable: row.searchIndexingEnabled,
         jsonLd: [
           {
             "@context": "https://schema.org",
@@ -153,6 +156,7 @@ export async function storefrontSeoFor(
     description: storeDescription,
     canonical: storeUrl,
     image: null,
+    indexable: row.searchIndexingEnabled,
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -226,6 +230,7 @@ export function applySeoToShell(html: string, seo: StorefrontSeo): string {
   const extra = [
     // Only ADD one when the shell had none to replace.
     ...(alreadyCanonical ? [] : [`<link rel="canonical" href="${canonical}" />`]),
+    ...(seo.indexable ? [] : [`<meta name="robots" content="noindex" />`]),
     ...(seo.image
       ? [
           `<meta property="og:image" content="${escapeHtml(seo.image)}" />`,
@@ -267,7 +272,8 @@ export function robotsTxt(origin: string): string {
  */
 export async function sitemapXml(origin: string): Promise<string> {
   const stores = await prisma.store.findMany({
-    where: { isActive: true },
+    // ق-286: a store its merchant keeps out of search is not advertised to crawlers.
+    where: { isActive: true, searchIndexingEnabled: true },
     select: { slug: true, updatedAt: true },
     orderBy: { createdAt: "asc" },
     take: 45_000,
@@ -285,7 +291,7 @@ export async function sitemapXml(origin: string): Promise<string> {
 /** A store's own products, so a catalogue is crawlable without a giant index. */
 export async function storeSitemapXml(slug: string, origin: string): Promise<string | null> {
   const store = await prisma.store.findFirst({
-    where: { slug, isActive: true },
+    where: { slug, isActive: true, searchIndexingEnabled: true },
     select: { id: true, slug: true },
   });
   if (!store) return null;

@@ -30,3 +30,13 @@ export async function waitUntilUp(url) {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
 }
+
+/** The safe test database, pointed at for this process, with a Prisma client on it. */
+export async function testDatabase() {
+  const { assertSafeTestDatabaseUrl } = await import("./test-database-guard.ts");
+  const dbUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+  process.env.DATABASE_URL = dbUrl;
+  process.env.CODIQ_POSTGRES_URL = dbUrl;
+  const { prisma } = await import("../../src/db/prisma.ts");
+  return { dbUrl, prisma };
+}

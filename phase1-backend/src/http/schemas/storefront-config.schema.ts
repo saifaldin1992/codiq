@@ -183,6 +183,8 @@ export const updateStorefrontSettingsSchema = z
     policyDelivery: text(5000),
     // Whether a stranger may buy without an account.
     guestCheckoutEnabled: z.boolean().optional(),
+    // ق-286: whether search engines may list the store.
+    searchIndexingEnabled: z.boolean().optional(),
     // The rest of «روابط مهمة» — the pages the merchant writes himself (ق-211).
     customPages: customPagesSchema.optional(),
     // The front page.

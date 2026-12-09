@@ -533,6 +533,46 @@ async function main() {
 
   const html = async (path) => (await request(path)).raw;
 
+  // ---- ق-286: a new store is hidden from search engines until its merchant says so ----
+  // Measured before the switch existed: a store created a second ago was already in
+  // /sitemap.xml and its page carried no robots tag.
+  const hiddenPage = await request(`/store/${seoSlug}`);
+  assert.match(
+    hiddenPage.raw,
+    /<meta name="robots" content="noindex" \/>/,
+    "ق-286: a new store's page tells crawlers not to index it"
+  );
+  assert.equal(
+    hiddenPage.headers.get("x-robots-tag"),
+    "noindex",
+    "…and says so in the header too, which a crawler reads before the page"
+  );
+  assert.ok(
+    !(await request("/sitemap.xml")).raw.includes(`/store/${seoSlug}<`),
+    "ق-286: a hidden store is not in the platform sitemap"
+  );
+  assert.equal(
+    (await request(`/store/${seoSlug}/sitemap.xml`)).status,
+    404,
+    "ق-286: and has no sitemap of its own"
+  );
+  const settingsBefore = await request(`/api/merchant/stores/${seoSlug}/storefront`, {
+    token: seoLogin.payload.accessToken,
+  });
+  assert.equal(settingsBefore.payload.storefront.searchIndexingEnabled, false);
+  const indexingOn = await request(`/api/merchant/stores/${seoSlug}/storefront`, {
+    method: "PUT",
+    token: seoLogin.payload.accessToken,
+    body: { searchIndexingEnabled: true },
+  });
+  assert.equal(indexingOn.status, 200, JSON.stringify(indexingOn.payload));
+  assert.equal(indexingOn.payload.storefront.searchIndexingEnabled, true);
+  const shownPage = await request(`/store/${seoSlug}`);
+  assert.ok(!shownPage.raw.includes('name="robots"'), "ق-286: switched on, the page is indexable");
+  assert.equal(shownPage.headers.get("x-robots-tag"), null);
+  summary.searchIndexing =
+    "a new store is noindex and out of both sitemaps until its merchant switches it on";
+
   // ---- robots.txt is a FILE ------------------------------------------------
   const robots = await request("/robots.txt");
   assert.equal(robots.status, 200);

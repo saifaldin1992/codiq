@@ -35,7 +35,14 @@ const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf
 
 const schema = read("phase1-backend/src/http/schemas/storefront-config.schema.ts");
 const service = read("phase1-backend/src/services/storefront-config.service.ts");
-const panel = read("client/src/components/StorefrontSettingsPanel.tsx");
+// The panel and the cards it was split into (storefront-settings/).
+const panel = [
+  "client/src/components/StorefrontSettingsPanel.tsx",
+  "client/src/components/storefront-settings/kit.tsx",
+  "client/src/components/storefront-settings/ReachCards.tsx",
+]
+  .map(read)
+  .join("\n");
 const storefront = [
   "client/src/components/StorefrontShell.tsx",
   "client/src/components/StorefrontFooter.tsx",

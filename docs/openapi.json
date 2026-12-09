@@ -6125,6 +6125,9 @@
           "guestCheckoutEnabled": {
             "type": "boolean"
           },
+          "searchIndexingEnabled": {
+            "type": "boolean"
+          },
           "customPages": {
             "maxItems": 6,
             "type": "array",
