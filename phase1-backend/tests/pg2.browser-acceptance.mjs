@@ -611,7 +611,7 @@ try {
     "utf8"
   );
   assert.ok(
-    shareSource.includes('new Intl.NumberFormat("ar-IQ")'),
+    shareSource.includes('import { numberFormat as money } from "@/lib/locale"'),
     "MD-4: the card formats money the way every other screen does"
   );
   assert.ok(
