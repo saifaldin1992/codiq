@@ -206,7 +206,7 @@ export function MerchantPaymentsPanel({ storeSlug }: { storeSlug?: string }) {
   }, [load]);
   if (!storeSlug || !base)
     return (
-      <p className="text-sm text-codiq-text-muted" dir="rtl">
+      <p className="text-sm text-codiq-text-muted">
         اختر متجراً لعرض وسائل الدفع.
       </p>
     );
@@ -215,21 +215,20 @@ export function MerchantPaymentsPanel({ storeSlug }: { storeSlug?: string }) {
       <div
         role="alert"
         className="rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm text-codiq-danger"
-        dir="rtl"
       >
         {error}
       </div>
     );
   if (!methods)
     return (
-      <p className="flex items-center gap-2 text-sm text-codiq-text-muted" dir="rtl">
+      <p className="flex items-center gap-2 text-sm text-codiq-text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ تحميل وسائل الدفع…
       </p>
     );
   const enabled = methods.filter((method) => method.enabled).length;
   return (
-    <div className="max-w-[820px] space-y-4" dir="rtl" data-testid="payments-panel">
+    <div className="max-w-[820px] space-y-4" data-testid="payments-panel">
       <p className="text-sm leading-7 text-codiq-text-muted">
         شغّل ما يقبله متجرك فعلاً؛ يراه الزبون عند إتمام الطلب وفي تذييل المتجر.{" "}
         <span className="font-bold text-codiq-text-secondary">{enabled}</span> وسيلة مفعّلة

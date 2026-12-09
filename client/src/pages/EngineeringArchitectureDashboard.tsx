@@ -284,7 +284,7 @@ export default function EngineeringArchitectureDashboard() {
   );
 
   return (
-    <div dir="rtl" className="min-h-screen bg-codiq-canvas text-codiq-text">
+    <div className="min-h-screen bg-codiq-canvas text-codiq-text">
       <header className="sticky top-0 z-40 border-b border-codiq-border bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">

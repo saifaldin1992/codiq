@@ -296,7 +296,7 @@ export function OrderList({
       ? ordersExportHref(ordersApiPath, applied, [...ACTION_NEEDED_STATUSES])
       : null;
   return (
-    <section className="space-y-5" dir="rtl">
+    <section className="space-y-5">
       <div className="rounded-[26px] bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -474,7 +474,7 @@ export function OrderList({
               }}
             >
               <DialogContent className="sm:max-w-md" data-testid="orders-bulk-confirm">
-                <div dir="rtl">
+                <div>
                   <DialogTitle className="text-base font-bold text-codiq-danger-hover">
                     تأكيد إجراء لا رجعة فيه
                   </DialogTitle>

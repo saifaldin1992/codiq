@@ -223,7 +223,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      dir="rtl"
+      data-testid="storefront-shell"
       style={storefrontVariables}
       className="min-h-screen bg-[var(--storefront-canvas)] text-[var(--storefront-text)]"
     >

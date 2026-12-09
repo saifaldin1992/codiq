@@ -56,7 +56,6 @@ export function DemoBanner() {
   if (demo !== true || dismissed) return null;
   return (
     <div
-      dir="rtl"
       role="status"
       data-testid="demo-banner"
       className="flex items-center justify-between gap-3 border-b border-codiq-border-strong bg-codiq-accent-soft px-4 py-2 text-codiq-accent-hover sm:px-6"

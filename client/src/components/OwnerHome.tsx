@@ -154,7 +154,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
   const waiting = (overview?.awaiting ?? []).filter((row) => row.count > 0);
 
   return (
-    <div className="space-y-5" dir="rtl" data-testid="owner-home">
+    <div className="space-y-5" data-testid="owner-home">
       {failure ? (
         <p
           role="alert"

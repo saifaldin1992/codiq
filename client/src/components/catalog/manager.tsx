@@ -352,7 +352,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     );
 
   return (
-    <div className="space-y-5" dir="rtl">
+    <div className="space-y-5">
       {sharing ? (
         <ProductShareCard
           storeSlug={storeSlug}

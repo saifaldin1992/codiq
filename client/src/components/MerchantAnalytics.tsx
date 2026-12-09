@@ -330,7 +330,6 @@ export function MerchantAnalytics({
     return (
       <div
         className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-        dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجراً عبر مبدّل المتاجر قبل عرض التقارير.
@@ -339,7 +338,7 @@ export function MerchantAnalytics({
   }
 
   return (
-    <div className="max-w-[1030px] space-y-5" dir="rtl">
+    <div className="max-w-[1030px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <BarChart3 className="h-4 w-4" /> أرقام دقيقة من قاعدة البيانات مباشرة — الإيراد المحقق من

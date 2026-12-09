@@ -186,7 +186,6 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
     return (
       <div
         className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-        dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
         افتح لوحة التاجر عبر مسار متجر محدد قبل فتح سجل النشاط.
@@ -197,7 +196,6 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
   return (
     <section
       className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
-      dir="rtl"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">

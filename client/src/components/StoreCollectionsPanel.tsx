@@ -248,7 +248,7 @@ export function StoreCollectionsPanel({ storeSlug = "" }: { storeSlug?: string }
     void load();
   };
   return (
-    <div className="max-w-[860px] space-y-5" dir="rtl">
+    <div className="max-w-[860px] space-y-5">
       <p className="text-sm leading-7 text-codiq-text-secondary">{INTRO}</p>
       <NewCollection base={base} onChanged={changed} />
       <ErrorLine text={error} />

@@ -196,7 +196,7 @@ export function OrderDetail({
     order.prescriptionStatus === "approved" ||
     order.prescriptionStatus === "rejected";
   return (
-    <section className="space-y-5" dir="rtl">
+    <section className="space-y-5">
       {failure ? (
         <Notice kind="error">
           <div className="flex flex-wrap items-center justify-between gap-3">

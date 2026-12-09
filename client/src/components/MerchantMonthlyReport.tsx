@@ -129,7 +129,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
   }, [load]);
 
   return (
-    <div className="max-w-[900px] space-y-4" dir="rtl">
+    <div className="max-w-[900px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Sparkles className="h-4 w-4" /> شهرك في Codiq

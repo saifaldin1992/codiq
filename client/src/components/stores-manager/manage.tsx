@@ -82,7 +82,6 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
     return (
       <div
         className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary"
-        dir="rtl"
       >
         اختر متجراً عبر مبدّل المتاجر أولاً لإدارة بياناته.
       </div>
@@ -90,7 +89,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   }
 
   return (
-    <div className="max-w-[640px] space-y-4" dir="rtl">
+    <div className="max-w-[640px] space-y-4">
       {failure ? (
         <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
           <CircleAlert className="h-4 w-4" /> {failure}

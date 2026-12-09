@@ -38,7 +38,7 @@ function Field({
         {label}
       </span>
       {children}
-      <span className="mt-1.5 block text-[11px] leading-5 text-codiq-text-muted" dir="rtl">
+      <span className="mt-1.5 block text-[11px] leading-5 text-codiq-text-muted">
         {hint}
       </span>
     </label>
@@ -107,7 +107,6 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
     return (
       <div
         className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-        dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجرًا من «متاجري» قبل إدارة التكاملات.
@@ -117,7 +116,6 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
     return (
       <div
         className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary"
-        dir="rtl"
       >
         <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
         جارٍ تحميل إعدادات التكاملات…
@@ -125,7 +123,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
     );
 
   return (
-    <div className="max-w-[860px] space-y-5" dir="rtl">
+    <div className="max-w-[860px] space-y-5">
       {failure ? (
         <p
           data-testid="integrations-error"

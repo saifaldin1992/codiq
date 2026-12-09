@@ -93,7 +93,7 @@ export default function PasswordResetRequest() {
   }
 
   return (
-    <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+    <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md">
         <div className="rounded-[28px] bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.08)] sm:p-9">
           <h1 className="text-2xl font-bold text-codiq-text">{copy.title}</h1>

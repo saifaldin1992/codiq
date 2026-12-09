@@ -54,7 +54,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
   }, [load]);
 
   return (
-    <section className="max-w-[1030px] space-y-3" dir="rtl">
+    <section className="max-w-[1030px] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <PackageSearch className="h-4 w-4" /> متى ينفد مخزونك

@@ -153,6 +153,7 @@
 | `theme-tokens` | `pnpm theme:guard` | لا لونَ خامّ جديد — سقّاطة |
 | `native-dialogs` | `pnpm dialogs:guard` | لا `window.confirm`/`alert`/`prompt` في الواجهة — نافذة التطبيق بدلها |
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
+| `page-direction` | `pnpm direction:guard` | اتجاه الصفحة على `<html>` وحده — لا `dir="rtl"` في المكوّنات (D-22) |
 | `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |
 | `copy-tone` | `pnpm tone:test` | المنصّة تخاطب التاجر بالمذكَّر (ق-96) |
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |

@@ -162,7 +162,6 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
     return (
       <div
         className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
-        dir="rtl"
       >
         افتح اللوحة عبر مسار متجر محدد قبل إدارة السلات المتروكة.
       </div>
@@ -170,7 +169,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
   }
 
   return (
-    <div className="max-w-[1030px] space-y-5" dir="rtl">
+    <div className="max-w-[1030px] space-y-5">
       {failure ? (
         <p
           data-testid="abandoned-error"

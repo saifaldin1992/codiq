@@ -260,7 +260,6 @@ export function TrashBin({
     return (
       <div
         className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-        dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
         افتح لوحة التاجر عبر مسار متجر محدد قبل فتح سلة المحذوفات.
@@ -269,7 +268,7 @@ export function TrashBin({
   }
 
   return (
-    <div className="max-w-[1030px] space-y-5" dir="rtl">
+    <div className="max-w-[1030px] space-y-5">
       <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">

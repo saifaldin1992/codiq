@@ -46,7 +46,7 @@ export function StoresList({
   ];
 
   return (
-    <div className="max-w-[860px] space-y-4" dir="rtl">
+    <div className="max-w-[860px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <StoreIcon className="h-4 w-4" /> متاجرك — حالة كل متجر وفلاتر داخل الصفحة
@@ -175,7 +175,6 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
   return (
     <div
       className="max-w-[640px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
-      dir="rtl"
     >
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         متجر جديد ضمن حدود خطتك

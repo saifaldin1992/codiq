@@ -122,7 +122,6 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
   return (
     <div
       className="mx-5 mt-5 space-y-2 sm:mx-8 lg:mx-10"
-      dir="rtl"
       data-testid="availability-banner"
     >
       {notices.billing ? <BillingBanner billing={notices.billing} /> : null}

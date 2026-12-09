@@ -1360,7 +1360,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
   }, [base]);
   if (!storeSlug || !base)
     return (
-      <p className="text-sm text-codiq-text-muted" dir="rtl">
+      <p className="text-sm text-codiq-text-muted">
         اختر متجراً لتحرير واجهته.
       </p>
     );
@@ -1369,14 +1369,13 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       <div
         role="alert"
         className="rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm text-codiq-danger"
-        dir="rtl"
       >
         {error}
       </div>
     );
   if (!settings)
     return (
-      <p className="flex items-center gap-2 text-sm text-codiq-text-muted" dir="rtl">
+      <p className="flex items-center gap-2 text-sm text-codiq-text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ تحميل واجهة المتجر…
       </p>
@@ -1386,7 +1385,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       ? `${window.location.origin}/store/${storeSlug}`
       : `/store/${storeSlug}`;
   return (
-    <div className="max-w-[960px] space-y-5" dir="rtl" data-testid="storefront-settings">
+    <div className="max-w-[960px] space-y-5" data-testid="storefront-settings">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-codiq-border bg-codiq-accent-soft px-5 py-4">
         <p className="text-sm leading-6 text-codiq-text-secondary">
           كل ما تحفظه هنا يظهر في متجرك فوراً. افتحه في تبويب آخر وقارن.

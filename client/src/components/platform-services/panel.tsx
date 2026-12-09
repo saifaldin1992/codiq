@@ -29,7 +29,7 @@ export function PlatformServicesPanel() {
     { id: "config", label: "التهيئة" },
   ];
   return (
-    <section className="space-y-5" dir="rtl" data-testid="platform-services">
+    <section className="space-y-5" data-testid="platform-services">
       <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
         <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
           <Power className="h-5 w-5 text-codiq-accent" />

@@ -93,7 +93,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
   }
 
   return (
-    <section className="space-y-4" dir="rtl" data-testid="merchant-config">
+    <section className="space-y-4" data-testid="merchant-config">
       <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
         <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
           <SlidersHorizontal className="h-5 w-5 text-codiq-accent" />

@@ -81,7 +81,7 @@ export default function LegalPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main dir="rtl" className="min-h-screen bg-codiq-canvas px-4 py-10">
+    <main className="min-h-screen bg-codiq-canvas px-4 py-10">
       <div className="mx-auto max-w-3xl rounded-3xl bg-codiq-surface p-6 shadow-sm sm:p-10">
         <nav className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           <Link href="/" className="font-semibold text-codiq-accent">

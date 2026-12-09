@@ -260,7 +260,7 @@ export function MerchantTeamPanel() {
     void load();
   };
   return (
-    <div className="max-w-[860px] space-y-5" dir="rtl">
+    <div className="max-w-[860px] space-y-5">
       <p className="text-sm leading-7 text-codiq-text-secondary">
         فريقك الإداريّ يعمل فوق متاجرك كلّها. إدارة الفريق والاشتراك تبقى لك وحدك. الإيقاف وتغيير
         الدور والإزالة تسري فوراً، وكلّ عضو يشغل مقعداً من حدّ الفريق في خطّتك.

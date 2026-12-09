@@ -128,7 +128,7 @@ function ScheduledSection({
 
 export function PlatformSettingsPanel({ navigate }: { navigate: (path: string) => void }) {
   return (
-    <div className="max-w-[860px] space-y-4" dir="rtl">
+    <div className="max-w-[860px] space-y-4">
       <RegistrationPolicySection navigate={navigate} />
       <PlatformLogoSection />
       <EmailComplaintsSection />

@@ -76,14 +76,13 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
     return (
       <div
         className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-        dir="rtl"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
         اختر متجرًا من «متاجري» قبل الاستيراد أو التصدير.
       </div>
     );
   return (
-    <div className="max-w-[1030px] space-y-5" dir="rtl">
+    <div className="max-w-[1030px] space-y-5">
       {failure ? (
         <p
           data-testid="csv-error"

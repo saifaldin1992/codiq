@@ -78,7 +78,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
   }, [load]);
 
   return (
-    <section className="space-y-5" dir="rtl" data-testid="merchant-services">
+    <section className="space-y-5" data-testid="merchant-services">
       <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

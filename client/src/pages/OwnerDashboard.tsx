@@ -108,7 +108,7 @@ function SidebarContent({
   };
 
   return (
-    <div className="flex h-full flex-col" dir="rtl">
+    <div className="flex h-full flex-col">
       <div className="border-b border-codiq-border px-5 pb-5 pt-6">
         <div className="flex items-center gap-3">
           {/* ق-138 lockup rules: mark BEFORE word — the row is dir=ltr so the
@@ -117,7 +117,7 @@ function SidebarContent({
             <BrandMark className="h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
             <div>
               <p className="text-[22px] font-bold tracking-[-0.04em] text-codiq-text">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="rtl">
+              <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="auto">
                 لوحة مالك المنصة
               </p>
             </div>
@@ -313,7 +313,7 @@ export default function OwnerDashboard() {
 
   if (gate === "checking") {
     return (
-      <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+      <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
         <p className="text-sm font-semibold text-codiq-text-secondary">
           جارٍ التحقق من الجلسة…
         </p>
@@ -322,7 +322,7 @@ export default function OwnerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex" dir="rtl">
+    <div className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex">
       <aside className="sticky top-0 z-30 hidden h-screen w-[310px] shrink-0 border-l border-codiq-border bg-codiq-surface shadow-[-14px_0_34px_rgba(36,52,82,0.035)] lg:block">
         <SidebarContent location={location} navigate={navigate} closeMobile={() => undefined} />
       </aside>

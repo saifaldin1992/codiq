@@ -255,6 +255,9 @@ jobs:
       - name: "Guard — one API call for the dashboards, no screen copies (D-52)"
         run: pnpm dashboard-api:guard
 
+      - name: "Guard — the page direction is set on <html> only (D-22, phase 22)"
+        run: pnpm direction:guard
+
       - name: "Guard — validation adoption (ratchet: no new hand-rolled input checks)"
         run: pnpm validation:guard
 

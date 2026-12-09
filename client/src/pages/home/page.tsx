@@ -232,7 +232,7 @@ export default function Home() {
     // No `overflow-x: hidden` here on purpose: it would turn this element into a
     // scrollport and quietly break BOTH sticky surfaces — the nav and the
     // product-story stage. Sections clip their own bleed.
-    <div dir="rtl" className="min-h-screen bg-codiq-canvas font-sans text-codiq-text">
+    <div className="min-h-screen bg-codiq-canvas font-sans text-codiq-text">
       {/* 1 ------------------------------------------------------------ sticky nav */}
       <header
         className={`cq-nav sticky top-0 z-40 border-b bg-white/85 backdrop-blur-xl ${navElevated ? "border-codiq-border-strong shadow-[0_10px_30px_rgba(28,52,96,0.07)]" : "border-transparent"}`}
@@ -690,7 +690,6 @@ export default function Home() {
               <p className="text-sm font-bold tracking-[-0.03em] text-codiq-text">Codiq</p>
               <p
                 className="text-xs font-semibold leading-6 text-codiq-text-secondary"
-                dir="rtl"
               >
                 منصة المتاجر الإلكترونية في العراق
               </p>

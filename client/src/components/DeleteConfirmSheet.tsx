@@ -471,7 +471,6 @@ export function DeleteConfirmSheet({
       {/* Bottom sheet on a phone, centred card from `sm` up. The overrides ride
           tailwind-merge, so the later classes win over the primitive's own. */}
       <DialogContent
-        dir="rtl"
         showCloseButton={false}
         data-testid="delete-confirm-sheet"
         className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-codiq-surface bg-codiq-surface p-6 text-right shadow-[0_-12px_44px_rgba(31,55,98,0.14)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_rgba(31,55,98,0.18)]"

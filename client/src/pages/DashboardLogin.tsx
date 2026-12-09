@@ -159,7 +159,7 @@ export default function DashboardLogin({
   }
 
   return (
-    <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+    <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md">
         <form
           onSubmit={submit}

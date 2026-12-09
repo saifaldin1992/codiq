@@ -93,7 +93,6 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
     return (
       <div
         className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary"
-        dir="rtl"
       >
         اختر متجراً من «متاجري» قبل قراءة العملاء.
       </div>
@@ -139,7 +138,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   }
 
   return (
-    <div className="max-w-[860px] space-y-4" dir="rtl">
+    <div className="max-w-[860px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UsersRound className="h-4 w-4" /> عملاء المتجر الحالي — شرائح وبحث داخل صفحة واحدة

@@ -41,7 +41,7 @@ export default function DemoEntryPage() {
 
   const notDemo = demo === false;
   return (
-    <main dir="rtl" className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+    <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md rounded-[28px] bg-codiq-surface p-8 text-center shadow-[0_16px_44px_rgba(31,55,98,0.08)]">
         <BrandMark className="mx-auto h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
         <h1 className="mt-4 text-2xl font-bold text-codiq-text">

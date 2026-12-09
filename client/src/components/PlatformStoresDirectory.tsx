@@ -139,7 +139,7 @@ export function PlatformStoresDirectory() {
   }, [stores, search]);
 
   return (
-    <div className="max-w-[1030px] space-y-4" dir="rtl">
+    <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Store className="h-4 w-4" /> متاجر المنصة — قراءة إشرافية لكل المتاجر وتجارها

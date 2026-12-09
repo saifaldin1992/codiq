@@ -186,7 +186,7 @@ try {
     true
   );
   const storefrontVariables = await pageA
-    .locator("div[dir=rtl]")
+    .getByTestId("storefront-shell")
     .evaluate((element) => ({
       accent: getComputedStyle(element).getPropertyValue("--storefront-accent").trim(),
       surface: getComputedStyle(element).getPropertyValue("--storefront-surface").trim(),
@@ -273,7 +273,8 @@ try {
   );
 
   // UI-02: mobile RTL, keyboard focus, labels and an Arabic visible heading.
-  assert.ok((await pageA.locator('[dir="rtl"]').count()) >= 1);
+  // 22: the direction is set once, on <html> — the components no longer repeat it (D-22).
+  assert.equal(await pageA.evaluate(() => document.documentElement.dir), "rtl");
   await pageA.goto(`${base}/store/${storeA.slug}/cart`);
   await pageA.getByRole("link", { name: /السلة/ }).focus();
   assert.equal(

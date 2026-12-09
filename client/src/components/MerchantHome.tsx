@@ -354,7 +354,6 @@ export function MerchantHome({
     return (
       <div
         className="max-w-[640px] rounded-2xl border border-codiq-border bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary"
-        dir="rtl"
       >
         اختر متجراً عبر مبدّل المتاجر لعرض رئيسيته.
       </div>
@@ -364,7 +363,6 @@ export function MerchantHome({
       <div
         role="alert"
         className="rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm text-codiq-danger"
-        dir="rtl"
       >
         {error}{" "}
         <Button
@@ -380,7 +378,7 @@ export function MerchantHome({
     );
   if (!home)
     return (
-      <div className="flex items-center gap-2 text-sm text-codiq-text-muted" dir="rtl">
+      <div className="flex items-center gap-2 text-sm text-codiq-text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" />
         جارٍ تحميل رئيسية المتجر…
       </div>
@@ -397,7 +395,7 @@ export function MerchantHome({
   const hourMax = Math.max(1, ...home.byHour.map((row) => row.count));
 
   return (
-    <div className="space-y-5" dir="rtl" data-testid="merchant-home">
+    <div className="space-y-5" data-testid="merchant-home">
       {!store.verifiedAt ? (
         <div
           data-testid="home-verify-banner"

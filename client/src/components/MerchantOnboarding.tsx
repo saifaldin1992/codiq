@@ -110,7 +110,6 @@ export function MerchantOnboarding({
 
   return (
     <section
-      dir="rtl"
       data-testid="merchant-onboarding"
       className="rounded-[24px] border border-codiq-border-strong bg-gradient-to-bl from-codiq-canvas to-white p-5 sm:p-6"
     >

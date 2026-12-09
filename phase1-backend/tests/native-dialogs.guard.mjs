@@ -9,33 +9,11 @@
  *
  * Run: pnpm dialogs:guard
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import path from "node:path";
+import { clientCodeMatches } from "./helpers/client-source.mjs";
 
-const CLIENT_SRC = fileURLToPath(new URL("../../client/src", import.meta.url));
 const NATIVE = /\bwindow\.(confirm|alert|prompt)\s*\(/;
 
-function walk(dir) {
-  const out = [];
-  for (const entry of readdirSync(dir)) {
-    const full = path.join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full));
-    else if (/\.(tsx|ts)$/.test(entry)) out.push(full);
-  }
-  return out;
-}
-
-const found = [];
-for (const file of walk(CLIENT_SRC)) {
-  const lines = readFileSync(file, "utf8").split("\n");
-  lines.forEach((line, index) => {
-    const code = line.replace(/\/\/.*$/, "");
-    if (/^\s*\*/.test(code)) return;
-    if (NATIVE.test(code))
-      found.push(`${path.relative(CLIENT_SRC, file)}:${index + 1}: ${line.trim()}`);
-  });
-}
+const found = clientCodeMatches(NATIVE);
 
 if (found.length) {
   console.error("Native dialogs in the client — ask with askConfirm() instead:\n");

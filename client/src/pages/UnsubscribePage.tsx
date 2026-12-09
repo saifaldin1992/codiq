@@ -86,7 +86,7 @@ export default function UnsubscribePage() {
   const storeName = state?.storeName ?? "المتجر";
 
   return (
-    <main dir="rtl" className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-12">
+    <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-12">
       <section className="w-full rounded-[28px] border border-codiq-border bg-codiq-surface p-7 shadow-sm sm:p-9">
         {loading ? (
           <p className="flex items-center gap-3 text-sm text-codiq-text-secondary">

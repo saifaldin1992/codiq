@@ -54,7 +54,6 @@ export function PlatformLogoSection() {
   return (
     <section
       className="rounded-[24px] border border-codiq-border bg-codiq-surface p-6"
-      dir="rtl"
       data-testid="platform-logo-section"
     >
       <div className="flex items-start gap-4">

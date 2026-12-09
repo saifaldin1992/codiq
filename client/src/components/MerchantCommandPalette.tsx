@@ -224,7 +224,7 @@ export function MerchantCommandPalette({
         <DialogDescription className="sr-only">
           ابحث في المنتجات والطلبات والزبائن ضمن متجر الجلسة فقط.
         </DialogDescription>
-        <div dir="rtl">
+        <div>
           {/* shouldFilter=false: the server already filtered and ranked; cmdk must
               not re-filter the store-scoped results locally. */}
           <Command shouldFilter={false} className="rounded-none">

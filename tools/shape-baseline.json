@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 288,
   "oversizeFiles": 94,
-  "longFunctions": 428
+  "longFunctions": 427
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -713,7 +713,7 @@
   },
   "client/src/components/AbandonedCartsPanel.tsx": {
    "longLines": 0,
-   "oversize": 111,
+   "oversize": 110,
    "longFunctions": 1
   },
   "client/src/components/AccountSecurityPanel.tsx": {
@@ -723,7 +723,7 @@
   },
   "client/src/components/ActivityLog.tsx": {
    "longLines": 1,
-   "oversize": 3,
+   "oversize": 1,
    "longFunctions": 1
   },
   "client/src/components/AddressForm.tsx": {
@@ -743,12 +743,12 @@
   },
   "client/src/components/CustomersDirectory.tsx": {
    "longLines": 0,
-   "oversize": 16,
+   "oversize": 15,
    "longFunctions": 2
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
    "longLines": 0,
-   "oversize": 357,
+   "oversize": 356,
    "longFunctions": 3
   },
   "client/src/components/DeliveryCenter.tsx": {
@@ -828,7 +828,7 @@
   },
   "client/src/components/MerchantAnalytics.tsx": {
    "longLines": 2,
-   "oversize": 314,
+   "oversize": 313,
    "longFunctions": 2
   },
   "client/src/components/MerchantAvailabilityBanner.tsx": {
@@ -853,7 +853,7 @@
   },
   "client/src/components/MerchantHome.tsx": {
    "longLines": 0,
-   "oversize": 750,
+   "oversize": 748,
    "longFunctions": 1
   },
   "client/src/components/MerchantMonthlyReport.tsx": {
@@ -869,7 +869,7 @@
   "client/src/components/MerchantPaymentsPanel.tsx": {
    "longLines": 0,
    "oversize": 0,
-   "longFunctions": 2
+   "longFunctions": 1
   },
   "client/src/components/MerchantServicesPanel.tsx": {
    "longLines": 0,
@@ -1073,7 +1073,7 @@
   },
   "client/src/components/StorefrontSettingsPanel.tsx": {
    "longLines": 0,
-   "oversize": 1097,
+   "oversize": 1096,
    "longFunctions": 10
   },
   "client/src/components/StorefrontShell.tsx": {
@@ -1098,7 +1098,7 @@
   },
   "client/src/components/TrashBin.tsx": {
    "longLines": 0,
-   "oversize": 376,
+   "oversize": 375,
    "longFunctions": 3
   },
   "client/src/components/UpgradeRequestsPanel.tsx": {
@@ -1488,7 +1488,7 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 235,
+   "oversize": 234,
    "longFunctions": 3
   },
   "client/src/pages/StaffDashboard.tsx": {
@@ -1533,7 +1533,7 @@
   },
   "client/src/pages/home/page.tsx": {
    "longLines": 1,
-   "oversize": 413,
+   "oversize": 412,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {

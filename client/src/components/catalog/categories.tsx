@@ -258,7 +258,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
       </div>
     );
   return (
-    <div className="space-y-5" dir="rtl">
+    <div className="space-y-5">
       {message ? (
         <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
           {message}

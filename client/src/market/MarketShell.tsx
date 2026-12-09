@@ -54,7 +54,6 @@ export function MarketShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      dir="rtl"
       className="min-h-screen bg-codiq-canvas text-codiq-text"
       data-testid="market-shell"
     >
