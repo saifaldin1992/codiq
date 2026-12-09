@@ -1396,7 +1396,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
           href={storeUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-codiq-surface px-3 py-2 text-sm font-bold text-codiq-accent shadow-sm hover:bg-white"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-codiq-surface px-3 py-2 text-sm font-bold text-codiq-accent shadow-sm hover:bg-codiq-surface"
         >
           <ExternalLink className="h-4 w-4" />
           افتح المتجر

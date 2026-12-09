@@ -88,7 +88,7 @@ export function BannerSlider({
               type="button"
               aria-label="الشريحة السابقة"
               onClick={() => api?.scrollPrev()}
-              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[var(--storefront-text)] shadow hover:bg-white"
+              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[var(--storefront-text)] shadow hover:bg-codiq-surface"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -96,7 +96,7 @@ export function BannerSlider({
               type="button"
               aria-label="الشريحة التالية"
               onClick={() => api?.scrollNext()}
-              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[var(--storefront-text)] shadow hover:bg-white"
+              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[var(--storefront-text)] shadow hover:bg-codiq-surface"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
