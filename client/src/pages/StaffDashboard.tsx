@@ -13,8 +13,8 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
-  X,
 } from "lucide-react";
+import { MobileDrawer } from "@/components/MobileDrawer";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
 import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
@@ -306,27 +306,11 @@ export default function StaffDashboard() {
           session={session}
         />
       </aside>
-      {mobileOpen ? (
-        <button
-          type="button"
-          onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-codiq-scrim/20 lg:hidden"
-          aria-label="إغلاق القائمة"
-        />
-      ) : null}
-      <aside
-        className={`fixed inset-y-0 right-0 z-50 w-[300px] border-l border-codiq-border bg-codiq-surface transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
+      <MobileDrawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        widthClass="w-[300px]"
       >
-        <div className="absolute left-3 top-3 z-10">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileOpen(false)}
-            aria-label="إغلاق القائمة"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
         <StaffSidebar
           storeSlug={storeSlug}
           entries={entries}
@@ -335,7 +319,7 @@ export default function StaffDashboard() {
           closeMobile={() => setMobileOpen(false)}
           session={session}
         />
-      </aside>
+      </MobileDrawer>
       <main className="min-h-screen min-w-0 flex-1">
         <header className="flex items-center justify-between px-5 pb-4 pt-5 sm:px-8 lg:px-10">
           <Button

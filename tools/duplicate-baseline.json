@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7015,
-  "blocks": 495,
-  "percent": 4.42
+  "duplicatedLines": 6947,
+  "blocks": 492,
+  "percent": 4.37
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -84,12 +84,12 @@
   "client/src/pages/CustomerOrdersPage.tsx": 32,
   "client/src/pages/CustomerReturnsPage.tsx": 35,
   "client/src/pages/CustomerWishlistPage.tsx": 36,
-  "client/src/pages/MerchantDashboard.tsx": 185,
-  "client/src/pages/OwnerDashboard.tsx": 93,
+  "client/src/pages/MerchantDashboard.tsx": 159,
+  "client/src/pages/OwnerDashboard.tsx": 76,
   "client/src/pages/PasswordResetConsume.tsx": 12,
   "client/src/pages/PasswordResetRequest.tsx": 12,
-  "client/src/pages/PlatformStaffDashboard.tsx": 77,
-  "client/src/pages/StaffDashboard.tsx": 80,
+  "client/src/pages/PlatformStaffDashboard.tsx": 65,
+  "client/src/pages/StaffDashboard.tsx": 67,
   "client/src/pages/StorefrontCatalogPage.tsx": 29,
   "client/src/pages/StorefrontCheckoutPage.tsx": 9,
   "client/src/pages/StorefrontProductPage.tsx": 17,

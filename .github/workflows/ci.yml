@@ -1299,6 +1299,9 @@ jobs:
       - name: "Browser — no page scrolls sideways at 390 / 768 / 1440 (21-هـ)"
         run: node --import tsx phase1-backend/tests/responsive.browser-acceptance.mjs
 
+      - name: "Browser — the phone menu keeps keyboard focus (closed: unreachable; open: trapped; Escape returns) (21-هـ)"
+        run: node --import tsx phase1-backend/tests/drawer-focus.browser-acceptance.mjs
+
       - name: Browser — marketplace catalog (merchant market details, categories, search, filters, product page)
         run: node --import tsx phase1-backend/tests/market-catalog.browser-acceptance.mjs
 
