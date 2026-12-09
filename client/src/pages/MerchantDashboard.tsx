@@ -49,8 +49,7 @@ import { MerchantStoreSwitcher } from "@/components/MerchantStoreSwitcher";
 import { ProductCatalogManager } from "@/components/ProductCatalogManager";
 import { OrderWorkspace } from "@/components/OrderWorkspace";
 import { MerchantAvailabilityBanner } from "@/components/MerchantAvailabilityBanner";
-// PG-2: the trash bin owns the activity log as its fifth tab, so ONE import
-// registers both screens the plan §4 asks for.
+// PG-2: the trash bin owns the activity log as its fifth tab: ONE import, both §4 screens.
 // Phase 14: the sidebar consumes the central navigation source only — no local nav tree.
 import {
   comingSoonLabel,
@@ -62,6 +61,7 @@ import {
   type NavEntry,
   type NavEntryStatus,
 } from "@/config/navigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 function canonicalMerchantDashboardPath(location: string) {
   const scoped = location.match(/^\/merchant\/stores\/[^/]+\/dashboard(?:\/(.*))?\/?$/);
@@ -84,8 +84,7 @@ const pageIndex = new Map<string, { label: string; group: string; status: NavEnt
         ] as const
     )
   ),
-  // The scheduled destinations left the sidebar but not the index: a bookmark
-  // to one must still land on its own «قادمة ضمن المرحلة X» screen.
+  // Scheduled destinations left the sidebar, not the index: a bookmark still lands on its screen.
   ...roadmap.map(
     (entry) => [entry.path, { label: entry.label, group: "قريباً", status: entry.status }] as const
   ),
@@ -96,17 +95,15 @@ const pageIndex = new Map<string, { label: string; group: string; status: NavEnt
 ]);
 
 function getPagePresentation(page: { label: string; group: string }) {
-  // The roadmap is a REAL page, so it must not inherit the generic
-  // «هيكل تنقل» blurb that describes an unbuilt one — that copy would say the
-  // page is empty while the page lists fourteen destinations (ق-10).
+  // The roadmap is a REAL page: the generic «هيكل تنقل» blurb would call it empty while it
+  // lists fourteen destinations (ق-10).
   if (page.group === "قريباً")
     return {
       icon: Sparkles,
       eyebrow: "خارطة الطريق",
       detail: "الوجهات المجدولة التي لم تُبنَ بعد، مجموعة في مكان واحد بدل أن تتناثر داخل القوائم.",
     };
-  // ق-204: the home and «واجهة المتجر» are real screens now; the generic blurb
-  // below would say «no store data» above a page that is nothing but store data.
+  // ق-204: home and «واجهة المتجر» are real screens; the blurb below would say «no store data».
   if (page.label === "الرئيسية")
     return {
       icon: LayoutDashboard,
@@ -403,14 +400,17 @@ function MerchantSidebar({
             <p className="truncate text-[11px] text-codiq-text-muted">متاجرك وفريقك</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text-secondary transition-colors hover:border-codiq-danger hover:text-codiq-danger"
-        >
-          <LogOut className="h-4 w-4" />
-          تسجيل الخروج
-        </button>
+        <div className="mt-3 flex gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text-secondary transition-colors hover:border-codiq-danger hover:text-codiq-danger"
+          >
+            <LogOut className="h-4 w-4" />
+            تسجيل الخروج
+          </button>
+        </div>
       </div>
     </div>
   );

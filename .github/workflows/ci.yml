@@ -258,6 +258,9 @@ jobs:
       - name: "Guard — confirmations are toasts, errors stay inline (ق-285)"
         run: pnpm notify:guard
 
+      - name: "Guard — the night palette is the rule's, and every text pair stays readable (ق-283)"
+        run: pnpm night:test
+
       - name: "Guard — one API call for the dashboards, no screen copies (D-52)"
         run: pnpm dashboard-api:guard
 
@@ -1358,6 +1361,9 @@ jobs:
 
       - name: "Browser — an upgrade refusal stays under its button, a success is a toast (ق-285)"
         run: node --import tsx phase1-backend/tests/toasts.browser-acceptance.mjs
+
+      - name: "Browser — the day/night switch, remembered and following the device (ق-283)"
+        run: node --import tsx phase1-backend/tests/theme-toggle.browser-acceptance.mjs
 
       - name: "Browser — phase 33 a draft's preview link: seen, not bought, then dead (ق-281)"
         run: node --import tsx phase1-backend/tests/product-preview.browser-acceptance.mjs

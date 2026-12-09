@@ -1,6 +1,8 @@
 /* Design reminder — codiq phase 2: light Samsung One UI surfaces, calm Signal Blue accents, and generous Arabic whitespace. */
 @import "tailwindcss";
 @import "tw-animate-css";
+/* ق-283: the night palette, generated from :root below by tools/night-palette.mjs. */
+@import "./theme-night.css";
 
 @custom-variant dark (&:is(.dark *));
 

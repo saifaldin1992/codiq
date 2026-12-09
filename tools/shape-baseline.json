@@ -1473,7 +1473,7 @@
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 145,
+   "oversize": 144,
    "longFunctions": 2
   },
   "client/src/pages/PasswordResetConsume.tsx": {
@@ -1488,7 +1488,7 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 228,
+   "oversize": 227,
    "longFunctions": 3
   },
   "client/src/pages/StaffDashboard.tsx": {

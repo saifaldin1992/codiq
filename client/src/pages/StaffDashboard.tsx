@@ -30,6 +30,7 @@ import {
   visibleStaffEntries,
   type StaffNavEntry,
 } from "@/config/staff-navigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -174,8 +175,7 @@ export default function StaffDashboard() {
     void loadSession();
   }, [loadSession]);
 
-  // Audit 14-ب: every other surface answers PASSWORD_CHANGE_REQUIRED meanwhile,
-  // so the dashboard sends him to the one screen that clears it.
+  // Audit 14-ب: all else answers PASSWORD_CHANGE_REQUIRED; go to the screen that clears it.
   useEffect(() => {
     if (session?.mustChangePassword && storeSlug && location !== `${base}/security`)
       navigate(`${base}/security`);
@@ -293,8 +293,7 @@ export default function StaffDashboard() {
   }
 
   return (
-    // P27-7: the demo banner is mounted once in the Router (App.tsx) so it also
-    // covers the routes that have no shell; it must not be repeated per shell.
+    // P27-7: the demo banner is mounted once, in the Router (App.tsx) — never per shell.
     <div className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex">
       <aside className="sticky top-0 z-30 hidden h-screen w-[300px] shrink-0 border-l border-codiq-border-strong bg-codiq-surface shadow-[-16px_0_38px_rgba(36,52,82,0.055)] lg:block">
         <StaffSidebar
@@ -335,6 +334,7 @@ export default function StaffDashboard() {
             <div className="flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm">
               <BadgeCheck className="h-4 w-4 text-codiq-accent" /> جلسة موظف مقيدة بالعضوية
             </div>
+            <ThemeToggle />
             <Button
               variant="ghost"
               size="sm"

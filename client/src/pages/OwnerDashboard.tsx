@@ -12,7 +12,6 @@ import {
   Globe2,
   LayoutDashboard,
   Layers3,
-  LogOut,
   Menu,
   ReceiptText,
   Settings2,
@@ -50,6 +49,7 @@ import {
   type NavEntry,
   type NavEntryStatus,
 } from "@/config/navigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const pageIndex = new Map<string, { label: string; group: string; status: NavEntryStatus }>([
   [primaryEntry.path, { label: primaryEntry.label, group: "Codiq", status: primaryEntry.status }],
@@ -87,11 +87,9 @@ function SidebarContent({
 }) {
   const [openSection, setOpenSection] = useState<string>(() => initialAccordionSection(location));
   const changePage = (path: string) => {
-    // «تسجيل الخروج» is an ACT, not a page — it had a path and no destination,
-    // so the owner had no way out of his own dashboard at all. /auth/logout is
-    // identity-generic (sessions.ts): it revokes the session row and clears the
-    // HttpOnly cookie, which the client cannot drop by itself. He leaves either
-    // way — a failed call must not lock him in.
+    // «تسجيل الخروج» is an ACT, not a page — it had a path and no destination, so the owner
+    // had no way out. /auth/logout (identity-generic, sessions.ts) revokes the session row and
+    // clears the HttpOnly cookie. He leaves either way — a failed call must not lock him in.
     if (path === "/platform/dashboard/account/sign-out") {
       closeMobile();
       void fetch("/api/auth/logout", {
@@ -122,6 +120,7 @@ function SidebarContent({
               </p>
             </div>
           </div>
+          <ThemeToggle className="mr-auto" />
         </div>
       </div>
 

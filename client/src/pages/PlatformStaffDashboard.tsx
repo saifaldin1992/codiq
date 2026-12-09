@@ -38,6 +38,7 @@ import { ROLE_LABELS } from "@/config/platform-permission-labels";
 import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { readError } from "@/lib/read-error";
 import { copyAndNotify } from "@/lib/notify";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -381,12 +382,9 @@ export default function PlatformStaffDashboard() {
   const screen = PLATFORM_STAFF_SCREENS[section];
 
   async function logout() {
-    // `codiq_session` is HttpOnly, so the client CANNOT drop it — the old
-    // client-side expiry line was a no-op that left a live server session
-    // behind a login screen: anyone reopening the tab walked straight back in.
-    // /auth/logout is identity-generic (sessions.ts): it revokes the row and
-    // clears the cookie server-side. Navigate either way — a failed call must
-    // not strand him on a shell he asked to leave.
+    // `codiq_session` is HttpOnly, so the client CANNOT drop it — the old expiry line left a
+    // live server session behind a login screen. /auth/logout (identity-generic, sessions.ts)
+    // revokes the row and clears the cookie. Navigate either way — a failure must not strand him.
     try {
       await fetch("/api/auth/logout", {
         method: "POST",
@@ -513,6 +511,7 @@ export default function PlatformStaffDashboard() {
               <BadgeCheck className="h-4 w-4 text-codiq-accent" /> جلسة طاقم مقيدة
               بالصلاحيات
             </div>
+            <ThemeToggle />
             <Button
               variant="ghost"
               size="sm"

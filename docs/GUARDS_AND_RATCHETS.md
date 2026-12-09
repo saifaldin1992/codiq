@@ -155,6 +155,7 @@
 | `theme-tokens` | `pnpm theme:guard` | لا لونَ خامّ جديد — سقّاطة |
 | `native-dialogs` | `pnpm dialogs:guard` | لا `window.confirm`/`alert`/`prompt` في الواجهة — نافذة التطبيق بدلها |
 | `notify` | `pnpm notify:guard` | ق-285: التأكيد السريع رسالة منبثقة عبر `lib/notify.ts` وحدها، ولا رسالة خطأ منبثقة أبداً، والنسخ إلى الحافظة يمرّ بـ`copyAndNotify` |
+| `night-palette` | `pnpm night:test` | ق-283: ألوان الليل مشتقّة بقاعدة واحدة (`tools/night-palette.mjs`)، لكلّ لون نهاري نظيره، وكلّ زوج نصّ/خلفية فوق حدّ التباين، و`theme-night.css` مطابق لما تعطيه القاعدة |
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
 | `page-direction` | `pnpm direction:guard` | اتجاه الصفحة على `<html>` وحده — لا `dir="rtl"` في المكوّنات (D-22) |
 | `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً — سقّاطة لـ٢٤ ملفاً متضخّماً |
