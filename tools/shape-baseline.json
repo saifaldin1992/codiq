@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 289,
   "oversizeFiles": 95,
-  "longFunctions": 430
+  "longFunctions": 429
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -993,8 +993,8 @@
   },
   "client/src/components/PlatformTeamManager.tsx": {
    "longLines": 1,
-   "oversize": 349,
-   "longFunctions": 4
+   "oversize": 260,
+   "longFunctions": 3
   },
   "client/src/components/PosDevicesPanel.tsx": {
    "longLines": 0,
@@ -1053,7 +1053,7 @@
   },
   "client/src/components/StoreTeamManager.tsx": {
    "longLines": 0,
-   "oversize": 267,
+   "oversize": 182,
    "longFunctions": 2
   },
   "client/src/components/StoreVerificationPanel.tsx": {

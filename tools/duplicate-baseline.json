@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 7093,
-  "blocks": 501,
-  "percent": 4.74
+  "duplicatedLines": 7015,
+  "blocks": 495,
+  "percent": 4.42
  },
  "files": {
   "client/src/components/AbandonedCartsPanel.tsx": 19,
@@ -36,7 +36,7 @@
   "client/src/components/PlatformMarketReelsPanel.tsx": 8,
   "client/src/components/PlatformSettingsPanel.tsx": 20,
   "client/src/components/PlatformStoresDirectory.tsx": 39,
-  "client/src/components/PlatformTeamManager.tsx": 65,
+  "client/src/components/PlatformTeamManager.tsx": 34,
   "client/src/components/ProductReviews.tsx": 8,
   "client/src/components/RegistrationCenter.tsx": 39,
   "client/src/components/ReturnInspectionHistory.tsx": 40,
@@ -44,7 +44,7 @@
   "client/src/components/ReviewModeration.tsx": 17,
   "client/src/components/StockForecastPanel.tsx": 18,
   "client/src/components/StoreMessagingCapsPanel.tsx": 18,
-  "client/src/components/StoreTeamManager.tsx": 65,
+  "client/src/components/StoreTeamManager.tsx": 34,
   "client/src/components/StorefrontProvider.tsx": 20,
   "client/src/components/StorefrontSettingsPanel.tsx": 38,
   "client/src/components/SubscriptionPanel.tsx": 13,
@@ -80,7 +80,7 @@
   "client/src/market/pages/orders/ratings.tsx": 8,
   "client/src/pages/CustomerAddressesPage.tsx": 9,
   "client/src/pages/CustomerAuthPage.tsx": 13,
-  "client/src/pages/CustomerOrderDetailPage.tsx": 28,
+  "client/src/pages/CustomerOrderDetailPage.tsx": 20,
   "client/src/pages/CustomerOrdersPage.tsx": 32,
   "client/src/pages/CustomerReturnsPage.tsx": 35,
   "client/src/pages/CustomerWishlistPage.tsx": 36,
@@ -93,7 +93,7 @@
   "client/src/pages/StorefrontCatalogPage.tsx": 29,
   "client/src/pages/StorefrontCheckoutPage.tsx": 9,
   "client/src/pages/StorefrontProductPage.tsx": 17,
-  "client/src/pages/StorefrontTrackOrderPage.tsx": 33,
+  "client/src/pages/StorefrontTrackOrderPage.tsx": 25,
   "phase1-backend/scripts/generate-openapi.mjs": 52,
   "phase1-backend/src/auth/password-policy.ts": 207,
   "phase1-backend/src/http/routes/marketing.ts": 9,

@@ -152,6 +152,24 @@ try {
     where: { email: staffEmail, deletedAt: null },
   });
   assert.equal(created.roleCode, "accountant", "the role on screen is the role in the row");
+  // The per-permission override editor, shared with the store screen since phase 21.
+  await ownerPage
+    .getByTestId(`platform-team-row-${staffEmail}`)
+    .getByRole("button", { name: "الصلاحيات" })
+    .click();
+  await ownerPage.getByTestId("platform-override-registrations.approve").selectOption("deny");
+  const overridesSaved = ownerPage.waitForResponse(
+    (response) => response.url().endsWith("/overrides") && response.request().method() === "PUT"
+  );
+  await ownerPage.getByTestId("platform-save-overrides").click();
+  assert.ok((await overridesSaved).ok(), "saving the overrides succeeds");
+  assert.deepEqual(
+    await prisma.platformStaffPermissionOverride.findMany({
+      where: { staffId: created.id },
+      select: { permissionCode: true, effect: true },
+    }),
+    [{ permissionCode: "registrations.approve", effect: "deny" }]
+  );
   assertConsoleClean("owner created the accountant");
 
   // -------------- 2: first sign-in, then the enrolment screen blocks all

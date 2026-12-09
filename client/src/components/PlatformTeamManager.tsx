@@ -10,12 +10,17 @@ import {
   LoaderCircle,
   RefreshCw,
   ScrollText,
-  ShieldCheck,
   UserMinus,
   UserPlus,
   UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  PermissionOverridesEditor,
+  teamApi as api,
+  teamErrorText,
+  type PermissionOverride,
+} from "@/components/TeamShared";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import {
@@ -24,7 +29,6 @@ import {
   type PlatformPermissionCode,
 } from "@/config/platform-permission-labels";
 
-type Override = { permissionCode: string; effect: "allow" | "deny" };
 type StaffMember = {
   id: string;
   email: string;
@@ -32,7 +36,7 @@ type StaffMember = {
   roleCode: "registrations_admin" | "accountant" | "supervisor";
   isActive: boolean;
   permissionVersion: number;
-  overrides: Override[];
+  overrides: PermissionOverride[];
   permissions: string[];
   totpEnrolled: boolean;
 };
@@ -73,115 +77,14 @@ const ACTION_LABELS: Record<string, string> = {
 };
 
 const when = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+const errorText = (error: unknown) =>
+  teamErrorText(error, {
+    PLATFORM_PERMISSION_DENIED: "هذه الجلسة لا تملك صلاحية إدارة طاقم المنصة (403).",
+  });
+
 function formatWhen(value: string): string {
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf()) ? "—" : when.format(parsed);
-}
-
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  if (response.status === 204) return undefined as T;
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
-
-function errorText(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === "PLATFORM_PERMISSION_DENIED")
-      return "هذه الجلسة لا تملك صلاحية إدارة طاقم المنصة (403).";
-    return `${error.message} (${error.code})`;
-  }
-  return error instanceof Error ? error.message : "خطأ غير متوقع.";
-}
-
-function OverridesEditor({
-  member,
-  onSave,
-  busy,
-}: {
-  member: StaffMember;
-  onSave: (overrides: Override[]) => Promise<void>;
-  busy: boolean;
-}) {
-  // A plain record, not a Map: the root tsconfig targets ES5 and this stays
-  // clear of iteration-protocol downleveling entirely.
-  const initial: Record<string, "allow" | "deny"> = {};
-  for (let index = 0; index < member.overrides.length; index += 1)
-    initial[member.overrides[index].permissionCode] = member.overrides[index].effect;
-  const [draft, setDraft] = useState<Record<string, "allow" | "deny">>(initial);
-
-  return (
-    <div className="mt-3 rounded-2xl bg-codiq-surface-sunken p-4">
-      <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-        <ShieldCheck className="h-4 w-4 text-codiq-accent" /> استثناءات الصلاحيات (سماح/منع
-        فوق الدور)
-      </p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {PERMISSION_CODES.map((code) => {
-          const value = draft[code] ?? "default";
-          return (
-            <label
-              key={code}
-              className="flex items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2 text-xs font-semibold text-codiq-text-secondary shadow-sm"
-            >
-              <span>{PERMISSION_LABELS[code]}</span>
-              <select
-                data-testid={`platform-override-${code}`}
-                className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1 text-xs"
-                value={value}
-                onChange={(event) => {
-                  const next: Record<string, "allow" | "deny"> = { ...draft };
-                  if (event.target.value === "default") delete next[code];
-                  else next[code] = event.target.value as "allow" | "deny";
-                  setDraft(next);
-                }}
-              >
-                <option value="default">حسب الدور</option>
-                <option value="allow">سماح</option>
-                <option value="deny">منع</option>
-              </select>
-            </label>
-          );
-        })}
-      </div>
-      <Button
-        size="sm"
-        disabled={busy}
-        data-testid="platform-save-overrides"
-        className="mt-3 rounded-xl"
-        onClick={() => {
-          const overrides: Override[] = [];
-          for (let index = 0; index < PERMISSION_CODES.length; index += 1) {
-            const effect = draft[PERMISSION_CODES[index]];
-            if (effect) overrides.push({ permissionCode: PERMISSION_CODES[index], effect });
-          }
-          void onSave(overrides);
-        }}
-      >
-        حفظ الاستثناءات
-      </Button>
-    </div>
-  );
 }
 
 export function AuditTimeline() {
@@ -648,8 +551,12 @@ export function PlatformTeamManager() {
                     ))}
                   </div>
                   {expanded === member.id ? (
-                    <OverridesEditor
-                      member={member}
+                    <PermissionOverridesEditor
+                      codes={PERMISSION_CODES}
+                      labels={PERMISSION_LABELS}
+                      overrides={member.overrides}
+                      testIdPrefix="platform-"
+                      saveClassName="mt-3 rounded-xl"
                       busy={busy}
                       onSave={(overrides) =>
                         run(async () => {

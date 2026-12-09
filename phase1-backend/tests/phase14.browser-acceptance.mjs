@@ -177,6 +177,23 @@ try {
   const createResponse = await createResponsePromise;
   assert.equal(createResponse.status(), 201, "Team UI staff creation must return 201.");
   await merchantPage.getByTestId(`team-row-${staffEmail}`).waitFor();
+  // The per-permission override editor (shared with the platform screen since
+  // phase 21): a «منع» chosen on screen is the row the server keeps.
+  await merchantPage
+    .getByTestId(`team-row-${staffEmail}`)
+    .getByRole("button", { name: "الصلاحيات" })
+    .click();
+  await merchantPage.getByTestId("override-settings.manage").selectOption("deny");
+  const overridesSaved = merchantPage.waitForResponse(
+    (response) => response.url().endsWith("/overrides") && response.request().method() === "PUT"
+  );
+  await merchantPage.getByTestId("save-overrides").click();
+  assert.ok((await overridesSaved).ok(), "saving the overrides succeeds");
+  const storedOverrides = await prisma.staffMembershipPermissionOverride.findMany({
+    where: { membership: { staff: { email: staffEmail } } },
+    select: { permissionCode: true, effect: true },
+  });
+  assert.deepEqual(storedOverrides, [{ permissionCode: "settings.manage", effect: "deny" }]);
   await merchantPage.screenshot({
     path: `${artifactsDir}/phase14-merchant-team.png`,
     fullPage: true,

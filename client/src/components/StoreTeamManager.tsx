@@ -7,12 +7,18 @@ import {
   CircleAlert,
   LoaderCircle,
   RefreshCw,
-  ShieldCheck,
   UserMinus,
   UserPlus,
   UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  PermissionOverridesEditor,
+  TeamApiError,
+  teamApi as api,
+  teamErrorText,
+  type PermissionOverride,
+} from "@/components/TeamShared";
 import { TeamInvitationBadge, TeamInvitePrompt } from "@/components/TeamInvitation";
 import { Input } from "@/components/ui/input";
 // PG-2 (plan §1.و exception 6): `is_active` now carries two meanings, so the UI
@@ -27,7 +33,6 @@ import {
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import type { StorePermissionCode } from "@/config/navigation";
 
-type Override = { permissionCode: string; effect: "allow" | "deny" };
 type Membership = {
   id: string;
   roleCode: "store_manager" | "store_staff";
@@ -35,7 +40,7 @@ type Membership = {
   invitationPending?: boolean;
   permissionVersion: number;
   staff: { id: string; email: string; displayName: string; isActive: boolean };
-  overrides: Override[];
+  overrides: PermissionOverride[];
   permissions: string[];
 };
 
@@ -64,111 +69,14 @@ export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
 const PERMISSION_CODES = Object.keys(PERMISSION_LABELS) as StorePermissionCode[];
 const ROLE_LABELS = { store_manager: "مدير متجر", store_staff: "موظف متجر" } as const;
 
-class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+const errorText = (error: unknown) =>
+  teamErrorText(error, {
+    STAFF_PERMISSION_DENIED: "هذه الجلسة لا تملك صلاحية إدارة الفريق (403).",
+    EMAIL_RESERVED_FOR_PLATFORM_OWNER:
+      "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.",
+    DUPLICATE_IDENTITY: "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.",
   });
-  if (response.status === 204) return undefined as T;
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "تعذر تنفيذ الطلب."
-    );
-  return body as T;
-}
 
-function errorText(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === "STAFF_PERMISSION_DENIED")
-      return "هذه الجلسة لا تملك صلاحية إدارة الفريق (403).";
-    if (error.code === "EMAIL_RESERVED_FOR_PLATFORM_OWNER" || error.code === "DUPLICATE_IDENTITY")
-      return "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.";
-    return `${error.message} (${error.code})`;
-  }
-  return error instanceof Error ? error.message : "خطأ غير متوقع.";
-}
-
-function OverridesEditor({
-  membership,
-  onSave,
-  busy,
-}: {
-  membership: Membership;
-  onSave: (overrides: Override[]) => Promise<void>;
-  busy: boolean;
-}) {
-  const initial = new Map(
-    membership.overrides.map((override) => [override.permissionCode, override.effect])
-  );
-  const [draft, setDraft] = useState<Map<string, "allow" | "deny">>(initial);
-
-  return (
-    <div className="mt-3 rounded-2xl bg-codiq-surface-sunken p-4">
-      <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[#44526A]">
-        <ShieldCheck className="h-4 w-4 text-codiq-accent" /> استثناءات الصلاحيات (سماح/منع
-        فوق الدور)
-      </p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {PERMISSION_CODES.map((code) => {
-          const value = draft.get(code) ?? "default";
-          return (
-            <label
-              key={code}
-              className="flex items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2 text-xs font-semibold text-[#44526A] shadow-sm"
-            >
-              <span>{PERMISSION_LABELS[code]}</span>
-              <select
-                data-testid={`override-${code}`}
-                className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1 text-xs"
-                value={value}
-                onChange={(event) => {
-                  const next = new Map(draft);
-                  if (event.target.value === "default") next.delete(code);
-                  else next.set(code, event.target.value as "allow" | "deny");
-                  setDraft(next);
-                }}
-              >
-                <option value="default">حسب الدور</option>
-                <option value="allow">سماح</option>
-                <option value="deny">منع</option>
-              </select>
-            </label>
-          );
-        })}
-      </div>
-      <Button
-        size="sm"
-        disabled={busy}
-        data-testid="save-overrides"
-        className="mt-3 rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
-        onClick={() =>
-          onSave(
-            Array.from(draft.entries()).map(([permissionCode, effect]) => ({
-              permissionCode,
-              effect,
-            }))
-          )
-        }
-      >
-        حفظ الاستثناءات
-      </Button>
-    </div>
-  );
-}
 
 export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
   const [team, setTeam] = useState<Membership[] | null>(null);
@@ -273,7 +181,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
       await load();
     } catch (error) {
       // Not a failure — a question. He may genuinely be the same person.
-      if (error instanceof ApiError && error.code === "STAFF_EMAIL_ALREADY_REGISTERED")
+      if (error instanceof TeamApiError && error.code === "STAFF_EMAIL_ALREADY_REGISTERED")
         setLinkCandidate(fields);
       else setFailure(errorText(error));
     } finally {
@@ -334,17 +242,17 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UserPlus className="h-4 w-4" /> إنشاء موظف بكلمة مرور مؤقتة (D14-05)
         </p>
-        <h2 className="mb-5 text-xl font-bold text-[#263650]">إضافة عضو إلى فريق المتجر الحالي</h2>
+        <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى فريق المتجر الحالي</h2>
         <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
-          <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+          <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
             <span>البريد الإلكتروني</span>
             <Input data-testid="team-create-email" name="email" type="email" required />
           </label>
-          <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+          <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
             <span>الاسم الظاهر</span>
             <Input data-testid="team-create-name" name="displayName" required minLength={2} />
           </label>
-          <div className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+          <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
             <label htmlFor="team-create-password-field">كلمة مرور مؤقتة (8 خانات فأكثر)</label>
             <PasswordInputWithMeter
               id="team-create-password-field"
@@ -354,7 +262,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
               minLength={8}
             />
           </div>
-          <label className="block space-y-1.5 text-sm font-semibold text-[#44526A]">
+          <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
             <span>الدور</span>
             <select
               data-testid="team-create-role"
@@ -457,11 +365,11 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             <div
               key={membership.id}
               data-testid={`team-row-${membership.staff.email}`}
-              className={`rounded-2xl border px-4 py-4 ${membership.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-[#E3B7BD] bg-[#FFF8F8]"}`}
+              className={`rounded-2xl border px-4 py-4 ${membership.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-danger-border bg-codiq-surface"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#263650]">
+                  <p className="truncate text-sm font-bold text-codiq-text">
                     {membership.staff.displayName}
                   </p>
                   {membership.invitationPending ? <TeamInvitationBadge /> : null}
@@ -494,8 +402,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     data-testid="team-active-toggle"
                     className={
                       membership.isActive
-                        ? "rounded-xl border-[#E3B7BD] text-codiq-danger hover:bg-codiq-danger-soft"
-                        : "rounded-xl bg-codiq-success text-white hover:bg-[#1F5C41]"
+                        ? "rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                        : "rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
                     }
                     onClick={() =>
                       void run(
@@ -518,7 +426,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     variant="outline"
                     disabled={busy}
                     data-testid="team-remove"
-                    className="rounded-xl border-[#F0C7C4] text-[#B34B43] hover:bg-[#FFF7F7]"
+                    className="rounded-xl border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                     onClick={() => {
                       setNotice(null);
                       setUndo(null);
@@ -555,15 +463,19 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                 {membership.permissions.map((permission) => (
                   <span
                     key={permission}
-                    className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-[#65748B]"
+                    className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted"
                   >
                     {PERMISSION_LABELS[permission as StorePermissionCode] ?? permission}
                   </span>
                 ))}
               </div>
               {expanded === membership.id ? (
-                <OverridesEditor
-                  membership={membership}
+                <PermissionOverridesEditor
+                  codes={PERMISSION_CODES}
+                  labels={PERMISSION_LABELS}
+                  overrides={membership.overrides}
+                  testIdPrefix=""
+                  saveClassName="mt-3 rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
                   busy={busy}
                   onSave={(overrides) =>
                     run(async () => {
