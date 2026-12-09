@@ -190,7 +190,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 type="button"
                 data-testid={`owner-home-awaiting-${row.key}`}
                 onClick={() => navigate(row.href)}
-                className="flex w-full items-center gap-4 rounded-[20px] border border-codiq-warning-border bg-codiq-surface px-4 py-3.5 text-right transition hover:border-[#E4BE84]"
+                className="flex w-full items-center gap-4 rounded-[20px] border border-codiq-warning-border bg-codiq-surface px-4 py-3.5 text-right transition hover:border-codiq-warning-border"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-warning">
                   <Icon className="h-5 w-5" />

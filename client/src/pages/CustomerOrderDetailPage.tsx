@@ -135,7 +135,7 @@ function CancelOrderSection({
         rows={2}
         onChange={(event) => setReason(event.target.value)}
         placeholder="مثال: طلبت المقاس الخطأ"
-        className="mt-2 w-full rounded-2xl border border-codiq-danger-border bg-codiq-surface p-3 text-sm text-[#5C4141] outline-none focus:border-[#C98B8B]"
+        className="mt-2 w-full rounded-2xl border border-codiq-danger-border bg-codiq-surface p-3 text-sm text-codiq-danger-on-soft outline-none focus:border-codiq-danger-border"
       />
       <div className="mt-4 flex flex-wrap gap-3">
         <Button
@@ -322,7 +322,7 @@ function RequestReturnPanel({
       className="rounded-[26px] border border-codiq-warning-border bg-codiq-surface p-5"
     >
       <h2 className="font-black text-codiq-warning">طلب إرجاع</h2>
-      <p className="mt-1 text-xs leading-6 text-[#8A7550]">
+      <p className="mt-1 text-xs leading-6 text-codiq-warning">
         هذا طلب يُرسل إلى التاجر، وليس إرجاعاً فورياً. سيقرأ سببك ويوافق أو يرفض، وسيصلك رده هنا.
       </p>
       <label htmlFor="return-reason" className="mt-4 block text-xs font-bold text-codiq-warning">

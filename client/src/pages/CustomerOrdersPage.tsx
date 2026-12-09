@@ -96,7 +96,7 @@ export default function CustomerOrdersPage() {
             تُعرض الطلبات الخاصة بحسابك في هذا المتجر فقط.
           </p>
         </div>
-        <ClipboardList className="h-8 w-8 text-[#7FA6D2]" />
+        <ClipboardList className="h-8 w-8 text-codiq-text-muted" />
       </div>
       {inlineNotice ? (
         <p

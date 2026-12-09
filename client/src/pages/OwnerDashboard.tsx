@@ -331,7 +331,7 @@ export default function OwnerDashboard() {
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-[#17233A]/20 lg:hidden"
+          className="fixed inset-0 z-40 bg-codiq-scrim/20 lg:hidden"
           aria-label="إغلاق القائمة"
         />
       ) : null}

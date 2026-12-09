@@ -182,7 +182,7 @@ export function SignupForm({
       >
         <FlaskConical className="mx-auto h-10 w-10 text-codiq-accent-hover" strokeWidth={1.7} />
         <p className="mt-3 text-lg font-bold text-[#1B4E96]">التسجيل معطّل في النسخة التجريبية</p>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-[#315F9E]">
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-codiq-accent-hover">
           هذه نسخة للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — أي حساب يُنشأ هنا يختفي مع
           متجره. لإنشاء متجر حقيقي سجّل من موقع المنصّة الرسمي.
         </p>

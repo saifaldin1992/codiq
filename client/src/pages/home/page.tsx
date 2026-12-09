@@ -502,7 +502,7 @@ export default function Home() {
           <div className="space-y-7">
             <div>
               <p className="mb-3 text-[13px] font-bold text-[#3C6B52]">متاح الآن في كل متجر</p>
-              <div className="cq-pay cq-pay--live rounded-[20px] border border-[#CDE7D9] bg-codiq-success-soft p-4">
+              <div className="cq-pay cq-pay--live rounded-[20px] border border-codiq-success-border bg-codiq-success-soft p-4">
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-success">
                     <Banknote className="h-5 w-5" />

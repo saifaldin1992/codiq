@@ -627,7 +627,7 @@ function TrashRowCard({
                       onChange={(event) =>
                         setOverrides({ ...overrides, [key]: event.target.value })
                       }
-                      className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-[#C99A3E]"
+                      className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-warning-border"
                     />
                   </label>
                 );
@@ -645,7 +645,7 @@ function TrashRowCard({
                 value={overrides.code ?? ""}
                 dir="ltr"
                 onChange={(event) => setOverrides({ ...overrides, code: event.target.value })}
-                className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-[#C99A3E]"
+                className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-warning-border"
               />
             </label>
           ) : null}

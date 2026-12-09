@@ -266,7 +266,7 @@ export default function DashboardLogin({
           </p>
           {copy.signUp ? (
             <>
-              <div className="mt-7 flex items-center gap-3 text-[12px] text-[#9AA6BA]">
+              <div className="mt-7 flex items-center gap-3 text-[12px] text-codiq-text-muted">
                 <span className="h-px flex-1 bg-codiq-border" />
                 <span>أو</span>
                 <span className="h-px flex-1 bg-codiq-border" />

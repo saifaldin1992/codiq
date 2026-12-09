@@ -30,7 +30,7 @@ function PublicationChip({ product }: { product: Product }) {
 function ProductSummary({ product, base }: { product: Product; base: string | null }) {
   return (
     <div className="flex items-start gap-4">
-      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-codiq-accent-soft text-xs text-[#416B9E]">
+      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-codiq-accent-soft text-xs text-codiq-accent-hover">
         {product.images[0] ? (
           <img
             src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
