@@ -495,6 +495,28 @@ try {
   summary.prepaidCash =
     "paid → 0, instalments → delivery fee, in the manifest and the reconciliation";
 
+  // ق-278: the shipment mirrors the order's four columns, row for row, so a reader moved onto
+  // it reads the same courier, waybill, moments and therefore the same reconciliation.
+  const [mirror] = await prisma.$queryRaw`
+    SELECT
+      count(*) FILTER (WHERE o.courier_name IS NOT NULL OR o.tracking_number IS NOT NULL
+        OR o.handed_over_at IS NOT NULL OR o.cod_collected_at IS NOT NULL)::int AS parcels,
+      count(s.id)::int AS shipments,
+      count(s.id) FILTER (WHERE s.courier_name IS DISTINCT FROM o.courier_name
+        OR s.tracking_number IS DISTINCT FROM o.tracking_number
+        OR s.handed_over_at IS DISTINCT FROM o.handed_over_at
+        OR s.cod_collected_at IS DISTINCT FROM o.cod_collected_at
+        OR s.store_id IS DISTINCT FROM o.store_id)::int AS drifted,
+      count(s.id) FILTER (WHERE s.status = 'cod_collected')::int AS collected
+    FROM store_orders o
+    LEFT JOIN shipments s ON s.order_id = o.id AND s.sequence = 1
+    WHERE o.store_id = ${storeA.id}::uuid`;
+  assert.ok(mirror.parcels > 0, "the scenario handed parcels over");
+  assert.equal(mirror.shipments, mirror.parcels, "every parcel is shipment 1 of its order");
+  assert.equal(mirror.drifted, 0, "the shipment and the order agree, field for field");
+  assert.ok(mirror.collected > 0, "a collected parcel's shipment says so");
+  summary.shipments = "shipment 1 mirrors courier, waybill, handover and cash (ق-278)";
+
   console.log(JSON.stringify({ suite: "delivery-cod", status: "passed", summary }, null, 2));
 } finally {
   server.close();
