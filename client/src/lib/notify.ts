@@ -4,6 +4,7 @@
  * has to be read and fixed (pnpm notify:guard holds both halves).
  */
 import { toast } from "sonner";
+import { t } from "@/i18n";
 
 export function notifyDone(text: string) {
   toast.success(text);
@@ -13,7 +14,10 @@ export function notifyDone(text: string) {
  * Copies, then says so. The clipboard is absent over plain http and a browser may refuse it:
  * then nothing pops up and the answer is false, for a screen that offers the text instead.
  */
-export async function copyAndNotify(text: string, message = "نُسخ الرابط."): Promise<boolean> {
+export async function copyAndNotify(
+  text: string,
+  message: string = t("copy.link")
+): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     notifyDone(message);

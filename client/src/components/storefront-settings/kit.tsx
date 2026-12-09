@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Palette } from "lucide-react";
 import { dashboardApi, dashboardFetch } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
+import { t } from "@/i18n";
 import type { HomeSection } from "@/lib/storefront-api";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
@@ -79,10 +80,7 @@ export function Card({
 export function useSection(base: string, onSaved: (settings: Settings) => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = async (
-    payload: Record<string, unknown>,
-    done = "تم الحفظ — يظهر في متجرك الآن."
-  ) => {
+  const save = async (payload: Record<string, unknown>, done: string = t("storefront.saved")) => {
     setBusy(true);
     setError(null);
     try {
@@ -93,7 +91,7 @@ export function useSection(base: string, onSaved: (settings: Settings) => void) 
       onSaved(result.storefront);
       notifyDone(done);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "تعذر الحفظ.");
+      setError(caught instanceof Error ? caught.message : t("storefront.saveFailed"));
     } finally {
       setBusy(false);
     }

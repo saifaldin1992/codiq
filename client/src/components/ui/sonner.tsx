@@ -9,8 +9,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       // ق-285: confirmations drop in at the top, where a phone thumb is not covering them.
+      // Direction comes from <html dir>, which sonner reads itself.
       position="top-center"
-      dir="rtl"
       duration={3000}
       style={
         {

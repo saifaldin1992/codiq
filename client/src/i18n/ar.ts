@@ -11,6 +11,25 @@ export const ar = {
   "menu.open": "فتح القائمة",
   "menu.close": "إغلاق القائمة",
   "menu.label": "القائمة",
+  "copy.link": "نُسخ الرابط.",
+  "storefront.saved": "تم الحفظ — يظهر في متجرك الآن.",
+  "storefront.saveFailed": "تعذر الحفظ.",
+  "storefront.guestCheckout.title": "خيارات الشراء",
+  "storefront.guestCheckout.hint":
+    "هل يشتري الزبون من دون حساب؟ مفعّل افتراضياً: الزبون يكتب اسمه وهاتفه وعنوانه، ويمكنه لاحقاً اختيار كلمة مرور لحفظ طلباته.",
+  "storefront.guestCheckout.switch": "السماح بالشراء كضيف",
+  "storefront.guestCheckout.on": "الشراء كضيف مفعّل",
+  "storefront.guestCheckout.off": "الطلب يتطلب تسجيل الدخول",
+  "storefront.guestCheckout.savedOn": "الشراء كضيف مفعّل.",
+  "storefront.guestCheckout.savedOff": "صار الطلب يتطلب حساباً.",
+  "storefront.search.title": "الظهور في محركات البحث",
+  "storefront.search.hint":
+    "إن أطفأته يبقى متجرك يعمل لمن معه الرابط، لكنه لا يظهر في نتائج Google. المتجر الجديد مخفيّ حتى تفعّله.",
+  "storefront.search.switch": "إظهار متجري في نتائج البحث (Google)",
+  "storefront.search.on": "متجري يظهر في نتائج البحث (Google)",
+  "storefront.search.off": "متجري مخفيّ عن نتائج البحث",
+  "storefront.search.savedOn": "سيظهر متجرك في نتائج البحث بعد أن تزوره محركات البحث.",
+  "storefront.search.savedOff": "لن يظهر متجرك في نتائج البحث.",
 } as const;
 
 export type MessageKey = keyof typeof ar;

@@ -5,6 +5,7 @@
  */
 import { Search, UserRound } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { t } from "@/i18n";
 import { Card, useSection, type Settings } from "./kit";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
@@ -17,63 +18,71 @@ function Failure({ error }: { error: string | null }) {
   ) : null;
 }
 
-export function CheckoutCard({ settings, base, onSaved }: CardProps) {
+type Switchable = "guestCheckoutEnabled" | "searchIndexingEnabled";
+
+/** One on/off setting, its words read from the catalog under `storefront.<words>.*`. */
+function SwitchCard({
+  settings,
+  base,
+  onSaved,
+  field,
+  words,
+  icon,
+  testId,
+  switchTestId,
+}: CardProps & {
+  field: Switchable;
+  words: "guestCheckout" | "search";
+  icon: typeof Search;
+  testId: string;
+  switchTestId: string;
+}) {
   const { busy, error, save } = useSection(base, onSaved);
+  const on = settings[field];
+  const say = (part: "title" | "hint" | "switch" | "on" | "off" | "savedOn" | "savedOff") =>
+    t(`storefront.${words}.${part}`);
   return (
-    <Card
-      icon={UserRound}
-      title="خيارات الشراء"
-      hint="هل يشتري الزبون من دون حساب؟ مفعّل افتراضياً: الزبون يكتب اسمه وهاتفه وعنوانه، ويمكنه لاحقاً اختيار كلمة مرور لحفظ طلباته."
-      testId="storefront-checkout"
-    >
+    <Card icon={icon} title={say("title")} hint={say("hint")} testId={testId}>
       <label className="flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
         <Switch
-          data-testid="guest-checkout-switch"
-          checked={settings.guestCheckoutEnabled}
+          data-testid={switchTestId}
+          checked={on}
           disabled={busy}
-          aria-label="السماح بالشراء كضيف"
+          aria-label={say("switch")}
           onCheckedChange={(checked) =>
-            void save(
-              { guestCheckoutEnabled: checked },
-              checked ? "الشراء كضيف مفعّل." : "صار الطلب يتطلب حساباً."
-            )
+            void save({ [field]: checked }, say(checked ? "savedOn" : "savedOff"))
           }
         />
-        {settings.guestCheckoutEnabled ? "الشراء كضيف مفعّل" : "الطلب يتطلب تسجيل الدخول"}
+        {say(on ? "on" : "off")}
       </label>
       <Failure error={error} />
     </Card>
   );
 }
 
-export function SearchIndexingCard({ settings, base, onSaved }: CardProps) {
-  const { busy, error, save } = useSection(base, onSaved);
-  const on = settings.searchIndexingEnabled;
+export function CheckoutCard(props: CardProps) {
   return (
-    <Card
+    <SwitchCard
+      {...props}
+      field="guestCheckoutEnabled"
+      words="guestCheckout"
+      icon={UserRound}
+      testId="storefront-checkout"
+      switchTestId="guest-checkout-switch"
+    />
+  );
+}
+
+/** ق-286: may search engines list the store? A new store starts hidden. */
+export function SearchIndexingCard(props: CardProps) {
+  return (
+    <SwitchCard
+      {...props}
+      field="searchIndexingEnabled"
+      words="search"
       icon={Search}
-      title="الظهور في محركات البحث"
-      hint="إن أطفأته يبقى متجرك يعمل لمن معه الرابط، لكنه لا يظهر في نتائج Google. المتجر الجديد مخفيّ حتى تفعّله."
       testId="storefront-search-indexing"
-    >
-      <label className="flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
-        <Switch
-          data-testid="search-indexing-switch"
-          checked={on}
-          disabled={busy}
-          aria-label="إظهار متجري في نتائج البحث (Google)"
-          onCheckedChange={(checked) =>
-            void save(
-              { searchIndexingEnabled: checked },
-              checked
-                ? "سيظهر متجرك في نتائج البحث بعد أن تزوره محركات البحث."
-                : "لن يظهر متجرك في نتائج البحث."
-            )
-          }
-        />
-        {on ? "متجري يظهر في نتائج البحث (Google)" : "متجري مخفيّ عن نتائج البحث"}
-      </label>
-      <Failure error={error} />
-    </Card>
+      switchTestId="search-indexing-switch"
+    />
   );
 }
