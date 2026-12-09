@@ -170,7 +170,7 @@ export function PricingSection({
                 {/* Through the ar-IQ formatter, like every other figure on the
                     page: «عمولة ٢٫٥٪» — never a raw Latin "2.5%" one line above
                     «حتى ٣ متاجر» inside the same card. */}
-                <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-codiq-canvas px-3 py-1.5 text-xs font-bold text-[#41618F]">
+                <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-codiq-canvas px-3 py-1.5 text-xs font-bold text-codiq-text-secondary">
                   عمولة{" "}
                   <span dir="ltr" className="tabular-nums">
                     {percent.format(plan.commissionPercent)}

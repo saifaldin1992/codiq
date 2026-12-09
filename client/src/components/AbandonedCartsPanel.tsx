@@ -234,7 +234,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         {settings ? (
           <div className="space-y-4">
             {!settings.masterEnabled ? (
-              <p className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-xs font-semibold leading-6 text-[#A76B13]">
+              <p className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-xs font-semibold leading-6 text-codiq-warning">
                 مفتاح الإشعارات الرئيسي للمتجر معطل — لن تُرسل أي رسالة حتى تفعيله من «الإعدادات ←
                 الإشعارات».
               </p>
@@ -402,7 +402,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                         ? (cart.customerName ?? "زبون مسجل")
                         : "ضيف — بلا وسيلة تواصل"}
                       {cart.ownerKind === "customer" && !cart.hasEmail ? (
-                        <span className="rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[10px] font-bold text-[#A76B13]">
+                        <span className="rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[10px] font-bold text-codiq-warning">
                           بلا بريد — لا تُراسَل
                         </span>
                       ) : null}

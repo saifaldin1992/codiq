@@ -55,7 +55,7 @@ function Figure({
 }) {
   const colours = {
     good: "border-[#D8EEDF] bg-codiq-success-soft text-codiq-success",
-    warn: "border-codiq-warning-border bg-codiq-surface text-[#A9741F]",
+    warn: "border-codiq-warning-border bg-codiq-surface text-codiq-warning",
     bad: "border-codiq-danger-border bg-codiq-danger-soft text-codiq-danger-hover",
     plain: "border-codiq-border bg-codiq-surface text-codiq-text",
   }[tone];
@@ -250,7 +250,7 @@ export function PlatformPulse() {
           data-testid="pulse-cohort"
         >
           <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-1.5 text-sm font-bold text-[#35577F]">
+            <p className="flex items-center gap-1.5 text-sm font-bold text-codiq-text-secondary">
               <Users className="h-4 w-4" />
               {cohort.merchants.length} تاجراً{cohortCursor ? " معروضاً" : ""}
             </p>

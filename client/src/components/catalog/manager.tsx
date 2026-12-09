@@ -368,7 +368,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         />
       ) : null}
       {message ? (
-        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
           {message}
         </div>
       ) : null}
@@ -492,7 +492,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             value={newProduct.attributes}
             onChange={(attributes) => setNewProduct({ ...newProduct, attributes })}
           />
-          <label className="flex items-start gap-3 rounded-2xl border border-[#E4D9F3] bg-codiq-surface-sunken p-4 text-right">
+          <label className="flex items-start gap-3 rounded-2xl border border-codiq-border-strong bg-codiq-surface-sunken p-4 text-right">
             <input
               type="checkbox"
               data-testid="product-requires-prescription"
@@ -510,8 +510,8 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               </span>
             </span>
           </label>
-          <label className="block rounded-2xl border border-dashed border-[#B8CBE8] bg-codiq-surface-sunken p-4 text-right">
-            <span className="mb-2 flex items-center gap-2 text-sm font-bold text-[#38557C]">
+          <label className="block rounded-2xl border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-4 text-right">
+            <span className="mb-2 flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
               <ImagePlus className="h-4 w-4" />
               صور المنتج
             </span>

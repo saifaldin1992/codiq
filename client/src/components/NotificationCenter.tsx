@@ -128,7 +128,7 @@ function outcomeReason(outcome: string | null): string | null {
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   pending: { label: "بالانتظار", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
-  processing: { label: "قيد الإرسال", className: "bg-codiq-warning-soft text-[#A76B13]" },
+  processing: { label: "قيد الإرسال", className: "bg-codiq-warning-soft text-codiq-warning" },
   sent: { label: "أُرسل", className: "bg-codiq-success-soft text-codiq-success" },
   retry_scheduled: { label: "إعادة محاولة", className: "bg-codiq-accent-soft text-[#6955B7]" },
   dead_letter: { label: "فشل نهائي", className: "bg-codiq-danger-soft text-codiq-danger" },

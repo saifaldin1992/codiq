@@ -250,7 +250,7 @@ export function OrderDetail({
           <div className="mt-6 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
             <div className="flex items-center gap-2">
               <Clock3 className="h-4 w-4 text-codiq-accent" />
-              <h3 className="text-sm font-bold text-[#344762]">تحديث حالة الطلب</h3>
+              <h3 className="text-sm font-bold text-codiq-text-secondary">تحديث حالة الطلب</h3>
             </div>
             {allowedTransitions.length ? (
               <>
@@ -360,7 +360,7 @@ export function OrderDetail({
                 {prescriptionGateBlocked ? (
                   <p
                     data-testid="prescription-gate-reason"
-                    className="mt-3 rounded-xl bg-codiq-warning-soft px-3 py-2 text-xs leading-6 text-[#A76B13]"
+                    className="mt-3 rounded-xl bg-codiq-warning-soft px-3 py-2 text-xs leading-6 text-codiq-warning"
                   >
                     «قيد المعالجة» معطّل:{" "}
                     {order.prescriptionStatus === "pending_upload"
@@ -382,7 +382,7 @@ export function OrderDetail({
             )}
           </div>
         ) : (
-          <div className="mt-6 rounded-[20px] border border-codiq-border-strong bg-codiq-canvas p-4 text-sm leading-7 text-[#35577F]">
+          <div className="mt-6 rounded-[20px] border border-codiq-border-strong bg-codiq-canvas p-4 text-sm leading-7 text-codiq-text-secondary">
             <div className="flex items-center gap-2 font-bold">
               <ShieldAlert className="h-4 w-4" />
               إشراف للقراءة فقط
@@ -429,7 +429,7 @@ export function OrderDetail({
                   disabled={pendingReview !== null}
                   data-testid="prescription-reject"
                   onClick={() => void reviewPrescription("rejected")}
-                  className="rounded-xl bg-[#A8433A] hover:bg-[#8E3730]"
+                  className="rounded-xl bg-codiq-danger-hover hover:bg-codiq-danger-hover"
                 >
                   {pendingReview === "rejected" ? (
                     <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -491,7 +491,7 @@ export function OrderDetail({
               {order.items?.map((item) => (
                 <div key={item.id} className="flex items-start justify-between gap-3 py-3">
                   <div>
-                    <p className="font-semibold text-[#344761]">{item.productName}</p>
+                    <p className="font-semibold text-codiq-text-secondary">{item.productName}</p>
                     <p className="mt-1 text-xs text-codiq-text-muted">
                       {item.sku ? `SKU: ${item.sku} · ` : ""}الكمية: {item.quantity} ×{" "}
                       {formatAmount(item.unitPriceIqd)}
@@ -508,7 +508,7 @@ export function OrderDetail({
                       </p>
                     ) : null}
                   </div>
-                  <p className="shrink-0 font-bold text-[#344761]">
+                  <p className="shrink-0 font-bold text-codiq-text-secondary">
                     {formatAmount(item.lineTotalIqd)}
                   </p>
                 </div>
@@ -567,7 +567,7 @@ export function OrderDetail({
                   ) : null}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-[#364963]">
+                      <span className="text-sm font-bold text-codiq-text-secondary">
                         {event.fromStatus ? `${statuses[event.fromStatus].label} ← ` : ""}
                         {statuses[event.toStatus].label}
                       </span>

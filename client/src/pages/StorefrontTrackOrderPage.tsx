@@ -84,7 +84,7 @@ export default function StorefrontTrackOrderPage() {
     <section className="mx-auto max-w-2xl space-y-6">
       <Link
         href={`/store/${storeSlug}`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B6F99] hover:text-codiq-accent"
+        className="inline-flex items-center gap-2 text-sm font-bold text-codiq-text-secondary hover:text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" />
         العودة للكتالوج
@@ -160,7 +160,7 @@ export default function StorefrontTrackOrderPage() {
 
       {order ? (
         <div data-testid="track-result" className="space-y-4">
-          <div className="rounded-[28px] bg-[#1E4D8D] p-6 text-white shadow-lg sm:p-8">
+          <div className="rounded-[28px] bg-codiq-accent-strong p-6 text-white shadow-lg sm:p-8">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
               <div>
                 <p className="text-sm font-bold text-white/70">رقم الطلب</p>
@@ -199,13 +199,13 @@ export default function StorefrontTrackOrderPage() {
             </div>
           </div>
           <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
-            <h3 className="font-black text-[#2C4364]">مسار الطلب</h3>
+            <h3 className="font-black text-codiq-text">مسار الطلب</h3>
             {order.statusTimeline.length ? (
               <ol className="mt-5 space-y-5 border-r-2 border-codiq-border-strong pr-4">
                 {order.statusTimeline.map((event, index) => (
                   <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
                     <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-codiq-surface bg-codiq-accent" />
-                    <p className="text-sm font-black text-[#304969]">
+                    <p className="text-sm font-black text-codiq-text-secondary">
                       {statusLabel[event.toStatus] ?? event.toStatus}
                     </p>
                     <p className="mt-1 text-xs text-[#7A8BA2]">{formatDate(event.createdAt)}</p>

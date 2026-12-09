@@ -214,7 +214,7 @@ export function MerchantStoreSwitcher({
               setFormOpen((value) => !value);
               setFormError(null);
             }}
-            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-[#B9CAE5] px-3 py-2.5 text-right text-xs font-bold text-codiq-accent hover:bg-codiq-canvas"
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-codiq-border-strong px-3 py-2.5 text-right text-xs font-bold text-codiq-accent hover:bg-codiq-canvas"
           >
             <Plus className="h-4 w-4" />
             إنشاء متجر جديد

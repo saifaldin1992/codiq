@@ -156,7 +156,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           <div className="mt-5 space-y-3">
             <p
               data-testid="csv-dryrun-summary"
-              className="rounded-2xl bg-codiq-canvas px-4 py-3 text-sm font-semibold text-[#35577F]"
+              className="rounded-2xl bg-codiq-canvas px-4 py-3 text-sm font-semibold text-codiq-text-secondary"
             >
               المعاينة: {preview.totalRows} صف بيانات — {preview.newProducts} منتج جديد و
               {preview.newVariants} متغير إضافي ·{" "}
@@ -182,7 +182,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
                     {preview.errors.map((error, index) => (
                       <tr
                         key={`${error.row}-${error.column}-${index}`}
-                        className="border-t border-[#F7E2E0]"
+                        className="border-t border-codiq-danger-border"
                       >
                         <td className="px-3 py-2 font-bold text-[#7D3A34]" dir="ltr">
                           {error.row}

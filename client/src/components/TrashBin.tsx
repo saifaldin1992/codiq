@@ -605,7 +605,7 @@ function TrashRowCard({
 
           {conflictCode === "SKU_TAKEN_BY_ACTIVE_PRODUCT" && conflicts ? (
             <div className="mt-3 space-y-3">
-              <p className="text-[13px] text-[#8A6A2C]">
+              <p className="text-[13px] text-codiq-warning">
                 اختر رمزاً بديلاً. الرمز مفتاحك عند مورّدك وعلى ملصقاتك، فلن نغيّره من تلقاء أنفسنا
                 — عدّل المقترح كما تشاء.
               </p>
@@ -674,14 +674,14 @@ function TrashRowCard({
           {/* Restoring a CATEGORY itself accepts no override on the server, so the
               only honest thing to say is what actually unblocks the merchant. */}
           {conflictCode === "CATEGORY_NAME_TAKEN" && row.entityType === "product_category" ? (
-            <p className="mt-2 text-[13px] text-[#8A6A2C]">
+            <p className="mt-2 text-[13px] text-codiq-warning">
               غيّر اسم التصنيف الحيّ الذي أخذ هذا الاسم من صفحة «التصنيفات»، ثم أعد الاستعادة من
               هنا.
             </p>
           ) : null}
 
           {conflictCode === "STAFF_ALREADY_ON_TEAM" ? (
-            <p className="mt-2 text-[13px] text-[#8A6A2C]">
+            <p className="mt-2 text-[13px] text-codiq-warning">
               لا حاجة لأي إجراء — عضويته الحالية تعمل، وهذا الصف القديم يبقى في السلة حتى تنقيته.
             </p>
           ) : null}

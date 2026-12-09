@@ -81,7 +81,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div
-        className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-[#35577F]"
+        className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary"
         dir="rtl"
       >
         اختر متجراً عبر مبدّل المتاجر أولاً لإدارة بياناته.

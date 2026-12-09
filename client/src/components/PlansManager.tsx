@@ -240,7 +240,7 @@ function PlanCard({
         aria-checked={plan.isRecommended}
         disabled={busy || !plan.isActive}
         onClick={() => void toggleRecommended()}
-        className={`mt-2 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-start text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${plan.isRecommended ? "border-[#BFD6F5] bg-codiq-canvas text-codiq-accent-hover" : "border-codiq-border bg-codiq-surface text-codiq-text-secondary hover:bg-codiq-surface-sunken"}`}
+        className={`mt-2 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-start text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${plan.isRecommended ? "border-codiq-border-strong bg-codiq-canvas text-codiq-accent-hover" : "border-codiq-border bg-codiq-surface text-codiq-text-secondary hover:bg-codiq-surface-sunken"}`}
       >
         <span className="flex items-center gap-1.5">
           <Sparkles className="h-4 w-4" /> توصية المنصة
@@ -265,7 +265,7 @@ function PlanCard({
         onClick={() => void toggleArchive()}
         size="sm"
         variant="outline"
-        className={`mt-2 w-full rounded-xl ${plan.isActive ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft" : "border-[#CFE3D8] text-codiq-success hover:bg-codiq-success-soft"}`}
+        className={`mt-2 w-full rounded-xl ${plan.isActive ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft" : "border-codiq-border text-codiq-success hover:bg-codiq-success-soft"}`}
       >
         {plan.isActive ? (
           <>

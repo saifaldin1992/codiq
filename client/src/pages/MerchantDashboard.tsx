@@ -350,7 +350,7 @@ function MerchantSidebar({
             return (
               <AccordionItem key={group.id} value={group.id} className="border-0">
                 <AccordionTrigger
-                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-codiq-neutral-soft text-[#1A5CAC]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
+                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-codiq-neutral-soft text-codiq-accent-hover" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
                 >
                   <span className="flex items-center gap-3 text-sm font-semibold">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
@@ -817,7 +817,7 @@ export default function MerchantDashboard() {
                     </div>
                     <div className="rounded-2xl bg-codiq-surface px-3.5 py-3 shadow-sm">
                       <p className="text-[11px] font-semibold text-codiq-text-muted">الوصول</p>
-                      <p className="mt-1 text-sm font-bold text-[#385074]">
+                      <p className="mt-1 text-sm font-bold text-codiq-text-secondary">
                         {comingSoon ? "مجدولة" : "هيكل فقط"}
                       </p>
                     </div>

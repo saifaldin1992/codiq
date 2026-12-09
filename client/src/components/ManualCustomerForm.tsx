@@ -70,7 +70,7 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
         </span>
         <Input name="email" type="email" autoComplete="off" placeholder="customer@example.com" />
       </label>
-      <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-[#536E99]">
+      <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-codiq-text-secondary">
         يُضاف الزبون إلى المتجر المفتوح الآن، بحسابك أنت.
       </p>
       {notice ? (

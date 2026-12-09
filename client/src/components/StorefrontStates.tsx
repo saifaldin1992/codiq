@@ -46,7 +46,7 @@ export function ErrorState({ message, retry }: { message: string; retry?: () => 
   return (
     <section
       role="alert"
-      className="rounded-[24px] border border-codiq-danger-border bg-codiq-surface p-5 text-[#9D3E39]"
+      className="rounded-[24px] border border-codiq-danger-border bg-codiq-surface p-5 text-codiq-danger-hover"
     >
       <div className="flex gap-3">
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
@@ -57,7 +57,7 @@ export function ErrorState({ message, retry }: { message: string; retry?: () => 
             <Button
               type="button"
               variant="outline"
-              className="mt-4 border-codiq-danger-border bg-codiq-surface text-[#9D3E39]"
+              className="mt-4 border-codiq-danger-border bg-codiq-surface text-codiq-danger-hover"
               onClick={retry}
             >
               إعادة المحاولة

@@ -151,7 +151,7 @@ function SidebarContent({
             return (
               <AccordionItem key={group.id} value={group.id} className="border-0">
                 <AccordionTrigger
-                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-codiq-neutral-soft text-[#1A5CAC]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
+                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-codiq-neutral-soft text-codiq-accent-hover" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
                 >
                   <span className="flex items-center gap-3 text-sm font-semibold">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />

@@ -223,7 +223,7 @@ export function OrderInternalPanel({
             disabled={busy || !draftTag.trim() || tags.length >= ORDER_TAGS_MAX_COUNT}
             data-testid="order-tag-add"
             onClick={addTag}
-            className="rounded-xl bg-[#39507A] hover:bg-[#2E4265]"
+            className="rounded-xl bg-codiq-accent-strong hover:bg-codiq-accent-strong"
           >
             إضافة وسم
           </Button>

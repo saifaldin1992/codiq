@@ -155,7 +155,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="space-y-5" dir="rtl">
       {message ? (
-        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
           {message}
         </div>
       ) : null}
@@ -392,7 +392,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   data-testid={`coupon-toggle-${coupon.code}`}
                   className={
                     coupon.isActive
-                      ? "border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
+                      ? "border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                       : "border-[#CCE8D8] text-codiq-success hover:bg-codiq-success-soft"
                   }
                   onClick={() => void toggleActive(coupon)}
@@ -406,7 +406,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
                   size="sm"
                   disabled={busy}
                   data-testid={`coupon-delete-${coupon.code}`}
-                  className="border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
+                  className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                   onClick={() => {
                     setMessage(null);
                     setUndo(null);

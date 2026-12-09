@@ -358,7 +358,7 @@ export function OrderList({
             <button
               type="button"
               onClick={() => selectTagChip("")}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-[#39507A] text-white" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft"}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-codiq-accent-strong text-white" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft"}`}
             >
               بلا تصفية
             </button>
@@ -369,7 +369,7 @@ export function OrderList({
                 data-testid={`order-tag-filter-${tag}`}
                 aria-pressed={tagFilter === tag}
                 onClick={() => selectTagChip(tag)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-[#39507A] text-white" : "bg-codiq-neutral-soft text-codiq-text-secondary hover:bg-codiq-border-strong"}`}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-codiq-accent-strong text-white" : "bg-codiq-neutral-soft text-codiq-text-secondary hover:bg-codiq-border-strong"}`}
               >
                 {tag}
               </button>
@@ -475,7 +475,7 @@ export function OrderList({
             >
               <DialogContent className="sm:max-w-md" data-testid="orders-bulk-confirm">
                 <div dir="rtl">
-                  <DialogTitle className="text-base font-bold text-[#8A2F2F]">
+                  <DialogTitle className="text-base font-bold text-codiq-danger-hover">
                     تأكيد إجراء لا رجعة فيه
                   </DialogTitle>
                   <DialogDescription className="mt-2 text-sm leading-7 text-codiq-text-secondary">
@@ -484,7 +484,7 @@ export function OrderList({
                         سيُنقل{" "}
                         <span
                           data-testid="orders-bulk-confirm-count"
-                          className="font-bold text-[#8A2F2F]"
+                          className="font-bold text-codiq-danger-hover"
                         >
                           {selectedVisible.length}
                         </span>{" "}
@@ -511,7 +511,7 @@ export function OrderList({
                       data-testid="orders-bulk-confirm-run"
                       disabled={bulkBusy}
                       onClick={() => void runBulkTransition()}
-                      className="rounded-xl bg-[#A8433A] hover:bg-[#8E3730]"
+                      className="rounded-xl bg-codiq-danger-hover hover:bg-codiq-danger-hover"
                     >
                       تأكيد النقل النهائي
                     </Button>
@@ -540,7 +540,7 @@ export function OrderList({
             {bulkSummary ? (
               <div
                 data-testid="orders-bulk-summary"
-                className="mt-3 rounded-2xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-3 text-xs leading-6 text-[#35577F]"
+                className="mt-3 rounded-2xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-3 text-xs leading-6 text-codiq-text-secondary"
               >
                 <p className="font-bold">
                   نُقل {bulkSummary.succeeded}، تعذّر {bulkSummary.failed} من أصل{" "}
@@ -666,7 +666,7 @@ export function OrderList({
           {visibleOrders.map((order) => (
             <article
               key={order.id}
-              className="rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm transition hover:border-[#BED3EF] sm:p-5"
+              className="rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm transition hover:border-codiq-border-strong sm:p-5"
             >
               <div className="flex items-start gap-3">
                 {scope.kind === "merchant" ? (

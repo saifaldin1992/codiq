@@ -119,10 +119,10 @@ export default function CustomerOrdersPage() {
             <Link href={`/store/${slug}/account/orders/${order.id}`} className="block">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-black text-[#2D4567]">{order.orderNumber}</p>
+                  <p className="font-black text-codiq-accent-strong">{order.orderNumber}</p>
                   <p className="mt-1 text-xs text-[#7A8BA3]">{formatDate(order.createdAt)}</p>
                 </div>
-                <ChevronLeft className="h-5 w-5 text-[#7090B4]" />
+                <ChevronLeft className="h-5 w-5 text-codiq-text-muted" />
               </div>
             </Link>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-codiq-neutral-soft pt-4">
@@ -142,7 +142,7 @@ export default function CustomerOrdersPage() {
                   <RotateCcw className="ml-1.5 h-4 w-4" />
                   {pendingOrderId === order.id ? "جارٍ الإضافة…" : "اطلبه مجدداً"}
                 </Button>
-                <strong className="text-sm text-[#2D4567]">
+                <strong className="text-sm text-codiq-accent-strong">
                   {formatIqd.format(order.totalIqd)} د.ع
                 </strong>
               </div>

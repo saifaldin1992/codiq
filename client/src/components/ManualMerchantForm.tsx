@@ -90,7 +90,7 @@ export function ManualMerchantForm() {
           />
         </div>
       </div>
-      <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-[#536E99]">
+      <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-codiq-text-secondary">
         سيستخدم النموذج جلسة مالك المنصة الحالية المحمية في المتصفح. لا تُدخل رموز وصول يدويًا.
       </p>
       {notice ? (

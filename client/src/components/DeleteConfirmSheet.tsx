@@ -614,7 +614,7 @@ export function DeleteConfirmSheet({
             type="button"
             data-testid="delete-sheet-confirm"
             disabled={busy !== null || denied !== null}
-            className="rounded-xl bg-[#B34B43] hover:bg-[#9A3F38] sm:flex-1"
+            className="rounded-xl bg-codiq-danger-hover hover:bg-codiq-danger-hover sm:flex-1"
             onClick={() => void remove()}
           >
             {busy === "remove" ? (
@@ -683,7 +683,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
   return (
     <div
       data-testid="trash-undo-bar"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary"
     >
       <p className="min-w-0">
         نُقل «{label}» إلى سلة المحذوفات.{" "}

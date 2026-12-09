@@ -24,7 +24,7 @@ type RequestRow = {
 const money = new Intl.NumberFormat("ar-IQ");
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
 const STATUS_BADGES: Record<RequestRow["status"], { label: string; className: string }> = {
-  pending: { label: "قيد المراجعة", className: "bg-codiq-warning-soft text-[#A76B13]" },
+  pending: { label: "قيد المراجعة", className: "bg-codiq-warning-soft text-codiq-warning" },
   approved: {
     label: "معتمد",
     className: "bg-codiq-success-soft text-codiq-success",

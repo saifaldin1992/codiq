@@ -143,7 +143,7 @@ function CategoryTreeRow({
       className="flex items-center justify-between gap-3 rounded-xl border border-codiq-border px-4 py-3"
       style={{ marginRight: (depth - 1) * 24 }}
     >
-      <span className="flex items-center gap-2 text-sm font-semibold text-[#354761]">
+      <span className="flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
         {depth > 1 ? (
           <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#9DACC2]" />
         ) : (
@@ -159,7 +159,7 @@ function CategoryTreeRow({
         type="button"
         variant="ghost"
         size="sm"
-        className="text-[#B34B43]"
+        className="text-codiq-danger-hover"
         onClick={() => onRemove(category)}
       >
         إزالة
@@ -260,7 +260,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="space-y-5" dir="rtl">
       {message ? (
-        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-[#35577F]">
+        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
           {message}
         </div>
       ) : null}

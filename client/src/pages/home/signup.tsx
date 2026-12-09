@@ -125,7 +125,7 @@ export function SignupForm({
         className="rounded-[24px] bg-codiq-success-soft p-7 text-center"
       >
         <BadgeCheck className="mx-auto h-10 w-10 text-codiq-success" />
-        <p className="mt-3 text-lg font-bold text-[#1C4532]">تم إنشاء متجرك بنجاح!</p>
+        <p className="mt-3 text-lg font-bold text-codiq-success-hover">تم إنشاء متجرك بنجاح!</p>
         <p className="mt-2 text-sm text-codiq-success-hover">
           معرّف متجرك:{" "}
           <span className="font-bold" dir="ltr">
@@ -162,7 +162,7 @@ export function SignupForm({
         data-testid="signup-pending"
         className="rounded-[24px] bg-codiq-warning-soft p-7 text-center"
       >
-        <Clock4 className="mx-auto h-10 w-10 text-[#A76B13]" />
+        <Clock4 className="mx-auto h-10 w-10 text-codiq-warning" />
         <p className="mt-3 text-lg font-bold text-codiq-warning">استلمنا طلبك!</p>
         <p className="mt-2 text-sm leading-6 text-codiq-warning">
           طلب تسجيلك قيد مراجعة إدارة المنصة. ستتمكن من الدخول فور الموافقة، ومعرّف متجرك المحجوز:{" "}

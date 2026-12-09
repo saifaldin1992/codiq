@@ -507,7 +507,7 @@ export default function Home() {
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-success">
                     <Banknote className="h-5 w-5" />
                   </span>
-                  <p className="min-w-0 flex-1 text-[15px] font-bold text-[#1C4532]">
+                  <p className="min-w-0 flex-1 text-[15px] font-bold text-codiq-success-hover">
                     الدفع عند الاستلام
                   </p>
                   <span className="shrink-0 rounded-full bg-codiq-success px-3 py-1 text-[11px] font-bold text-white">

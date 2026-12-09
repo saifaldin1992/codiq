@@ -228,7 +228,7 @@ function VariantForm({
               variant="ghost"
               size="icon"
               aria-label={`إزالة الخيار ${index + 1}`}
-              className="self-center text-[#B34B43]"
+              className="self-center text-codiq-danger-hover"
               onClick={() =>
                 setDraft({ ...draft, options: draft.options.filter((_, at) => at !== index) })
               }
@@ -481,7 +481,7 @@ export function VariantManager({
       className="mt-4 rounded-2xl border border-codiq-border bg-codiq-surface-sunken p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm font-bold text-[#354761]">
+        <span className="flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
           <Boxes className="h-4 w-4 text-codiq-accent" />
           متغيرات المنتج
           <span className="text-xs font-normal text-codiq-text-muted">{variants.length} متغير</span>
@@ -504,7 +504,7 @@ export function VariantManager({
         ) : null}
       </div>
       {message ? (
-        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-[#35577F]">
+        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-codiq-text-secondary">
           {message}
         </div>
       ) : null}
@@ -530,7 +530,7 @@ export function VariantManager({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-[#354761]">{variant.name}</span>
+                <span className="text-sm font-bold text-codiq-text-secondary">{variant.name}</span>
                 <VariantBadges variant={variant} />
               </div>
               <span className="text-xs font-bold text-codiq-accent">
@@ -584,7 +584,7 @@ export function VariantManager({
                 size="sm"
                 disabled={busy || variant.isDefault}
                 title={variant.isDefault ? "المتغير الافتراضي محمي من الحذف." : undefined}
-                className="border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
+                className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                 onClick={() => void removeVariant(variant)}
               >
                 <Trash2 className="ml-1 h-3.5 w-3.5" />
@@ -654,13 +654,13 @@ export function VariantInventoryPanel({
   return (
     <div className="rounded-[22px] border border-codiq-danger-border bg-codiq-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-bold text-[#354761]">{product.name}</p>
+        <p className="font-bold text-codiq-text-secondary">{product.name}</p>
         <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-xs font-bold text-[#B44B40]">
           تنبيه مخزون
         </span>
       </div>
       {message ? (
-        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-[#35577F]">
+        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-codiq-text-secondary">
           {message}
         </div>
       ) : null}
@@ -673,7 +673,7 @@ export function VariantInventoryPanel({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-[#354761]">{variant.name}</span>
+                <span className="text-sm font-bold text-codiq-text-secondary">{variant.name}</span>
                 <VariantBadges variant={variant} />
               </div>
               <Button

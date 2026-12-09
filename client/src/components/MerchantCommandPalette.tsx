@@ -90,7 +90,7 @@ export function MerchantCommandPaletteButton({ onOpen }: { onOpen: () => void })
       type="button"
       data-testid="global-search-open"
       onClick={onOpen}
-      className="inline-flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm transition hover:border-[#BED3EF] hover:text-codiq-accent-hover"
+      className="inline-flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm transition hover:border-codiq-border-strong hover:text-codiq-accent-hover"
     >
       <Search className="h-4 w-4 text-codiq-accent" />
       <span>بحث شامل</span>
@@ -356,7 +356,7 @@ export function MerchantCommandPalette({
             >
               نتائج متجر الجلسة فقط · البحث يشمل {searchedLabel} · حتى 5 نتائج لكل نوع
               {truncatedLabel ? (
-                <span className="block font-bold text-[#A76B13]">
+                <span className="block font-bold text-codiq-warning">
                   هناك مطابقات إضافية في {truncatedLabel} خارج أول 5 — أكمل كتابة البحث لتضييقه.
                 </span>
               ) : null}

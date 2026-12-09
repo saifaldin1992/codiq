@@ -86,7 +86,7 @@ export default function CustomerAuthPage() {
     <section className="mx-auto max-w-xl">
       <Link
         href={`/store/${storeSlug}`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-[#4B6F99] hover:text-codiq-accent"
+        className="inline-flex items-center gap-2 text-sm font-bold text-codiq-text-secondary hover:text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" />
         العودة للكتالوج

@@ -153,7 +153,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
   function statusBadge(merchant: MerchantRow) {
     if (pendingIds.has(merchant.id))
       return (
-        <span className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-[#A76B13]">
+        <span className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning">
           بانتظار الموافقة
         </span>
       );

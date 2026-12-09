@@ -121,7 +121,7 @@ function ProductActions({
       </Button>
       <Button
         {...action(`product-delete-${product.sku}`, actions.onRemove)}
-        className="border-codiq-danger-border text-[#B34B43] hover:bg-codiq-danger-soft"
+        className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />
         إزالة

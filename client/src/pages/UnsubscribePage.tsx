@@ -117,7 +117,7 @@ export default function UnsubscribePage() {
               </span>
               .
             </p>
-            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft p-4 text-sm leading-6 text-[#2C4364]">
+            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft p-4 text-sm leading-6 text-codiq-text">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-codiq-accent" />
               <span>
                 إشعارات طلباتك تبقى تصلك كالمعتاد — تأكيد الطلب، وتغيّر حالته، وخروج المندوب. هذا
@@ -139,7 +139,7 @@ export default function UnsubscribePage() {
               </span>
               .
             </p>
-            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft p-4 text-sm leading-6 text-[#2C4364]">
+            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft p-4 text-sm leading-6 text-codiq-text">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-codiq-accent" />
               <span>
                 <strong>إشعارات طلباتك لن تتأثر.</strong> تأكيد الطلب وتغيّر حالته وخروج المندوب

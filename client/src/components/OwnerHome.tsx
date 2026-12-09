@@ -68,7 +68,7 @@ function Trend({ current, previous }: { current: number; previous: number }) {
   const Icon = up ? TrendingUp : TrendingDown;
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[11px] font-bold ${up ? "text-codiq-success" : "text-[#B34B43]"}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-bold ${up ? "text-codiq-success" : "text-codiq-danger-hover"}`}
     >
       <Icon className="h-3 w-3" />
       {Math.abs(delta).toFixed(delta >= 10 || delta <= -10 ? 0 : 1)}٪ عن المدة السابقة
@@ -192,7 +192,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 onClick={() => navigate(row.href)}
                 className="flex w-full items-center gap-4 rounded-[20px] border border-codiq-warning-border bg-codiq-surface px-4 py-3.5 text-right transition hover:border-[#E4BE84]"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-[#A9741F]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-warning">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -201,7 +201,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                   </span>
                   <span className="mt-0.5 block text-[12px] text-[#6B7A93]">{meta.hint}</span>
                 </span>
-                <ArrowLeft className="h-4 w-4 shrink-0 text-[#A9741F]" />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-codiq-warning" />
               </button>
             );
           })}
