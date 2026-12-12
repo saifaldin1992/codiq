@@ -451,35 +451,49 @@ try {
   const merchantAProducts = await prisma.product.count({
     where: { store: { merchantId: merchantA.payload.account.id } },
   });
+  // The free plan is shared by every suite: put back the cap this run found, not a guess.
+  const freeProductCap = (
+    await prisma.planFeature.findUniqueOrThrow({
+      where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
+    })
+  ).limitValue;
   await prisma.planFeature.update({
     where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
     data: { limitValue: merchantAProducts + 1 },
   });
   await applyPlanTermsNow(prisma, freePlan.id); // phase 30: publish + renew so the clamp applies
-  const limitCsv = [
-    CSV_HEADER,
-    "CSV-LIM1,منتج حد أول,,,,CSV-LIM1,,1000,0,0,true,",
-    "CSV-LIM2,منتج حد ثانٍ,,,,CSV-LIM2,,1000,0,0,true,",
-  ].join("\r\n");
-  const limited = await uploadCsv(importPathA, tokenA, limitCsv);
-  assert.equal(limited.status, 403, JSON.stringify(limited.payload));
+  try {
+    const limitCsv = [
+      CSV_HEADER,
+      "CSV-LIM1,منتج حد أول,,,,CSV-LIM1,,1000,0,0,true,",
+      "CSV-LIM2,منتج حد ثانٍ,,,,CSV-LIM2,,1000,0,0,true,",
+    ].join("\r\n");
+    const limited = await uploadCsv(importPathA, tokenA, limitCsv);
+    assert.equal(limited.status, 403, JSON.stringify(limited.payload));
+    assert.equal(
+      limited.payload.error.code,
+      "PLAN_LIMIT_EXCEEDED",
+      "TWO new products exceed the remaining-one budget"
+    );
+    assert.equal(
+      await prisma.product.count({
+        where: { storeId: storeA.id, sku: { in: ["CSV-LIM1", "CSV-LIM2"] } },
+      }),
+      0,
+      "zero partial inserts under the plan refusal"
+    );
+  } finally {
+    await prisma.planFeature.update({
+      where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
+      data: { limitValue: freeProductCap },
+    });
+    await applyPlanTermsNow(prisma, freePlan.id); // phase 30: publish + renew so the clamp applies
+  }
   assert.equal(
-    limited.payload.error.code,
-    "PLAN_LIMIT_EXCEEDED",
-    "TWO new products exceed the remaining-one budget"
+    (await prisma.planFeature.findUniqueOrThrow({ where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } } })).limitValue,
+    freeProductCap,
+    "the shared free plan is left with the product cap it had"
   );
-  assert.equal(
-    await prisma.product.count({
-      where: { storeId: storeA.id, sku: { in: ["CSV-LIM1", "CSV-LIM2"] } },
-    }),
-    0,
-    "zero partial inserts under the plan refusal"
-  );
-  await prisma.planFeature.update({
-    where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
-    data: { limitValue: 100 },
-  });
-  await applyPlanTermsNow(prisma, freePlan.id); // phase 30: publish + renew so the clamp applies
   summary.planLimit = { status: 403, code: "PLAN_LIMIT_EXCEEDED", partialInserts: 0 };
 
   // ---------- 6. create-only + row cap + encoding ----------
@@ -685,19 +699,15 @@ try {
   // a search or a tag on screen still exported every order.
   const exportRows = async (query) =>
     parseCsv(
-      (await downloadCsv(`/merchant/stores/${storeA.slug}/orders/export.csv?${query}`, tokenA))
-        .text
+      (await downloadCsv(`/merchant/stores/${storeA.slug}/orders/export.csv?${query}`, tokenA)).text
     ).length - 1;
   assert.equal(await exportRows(`q=${encodeURIComponent(order.orderNumber)}`), 2, "the search");
   assert.equal(await exportRows("q=ZZ-NO-SUCH-ORDER"), 0, "a search that matches nothing");
-  const tagged = await fetch(
-    `${base}/merchant/stores/${storeA.slug}/orders/${order.id}/tags`,
-    {
-      method: "PUT",
-      headers: { authorization: `Bearer ${tokenA}`, "content-type": "application/json" },
-      body: JSON.stringify({ tags: ["تصدير"] }),
-    }
-  );
+  const tagged = await fetch(`${base}/merchant/stores/${storeA.slug}/orders/${order.id}/tags`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${tokenA}`, "content-type": "application/json" },
+    body: JSON.stringify({ tags: ["تصدير"] }),
+  });
   assert.equal(tagged.status, 200, await tagged.clone().text());
   assert.equal(await exportRows(`tag=${encodeURIComponent("تصدير")}`), 2, "the internal tag");
   assert.equal(await exportRows(`tag=${encodeURIComponent("غيره")}`), 0, "another tag");
