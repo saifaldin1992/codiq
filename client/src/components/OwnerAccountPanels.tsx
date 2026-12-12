@@ -25,6 +25,7 @@
  * (`AccountSecurityPanel view="password"`) and is rendered beside this one by
  * `OwnerDashboard`; a second copy would be a second place to fix the next bug.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import {
   AtSign,
@@ -87,6 +88,20 @@ function Done({ message, testId }: { message: string; testId: string }) {
   );
 }
 
+/** ح-1: the card serves the merchant too — his routes, test ids and three sentences. */
+type TotpSetup = Record<"id" | "status" | "begin" | "confirm" | "disable", string> &
+  Record<"intro" | "codesWhy" | "off", string>;
+const OWNER_TOTP: TotpSetup = {
+  id: "owner-totp",
+  status: "/api/platform/security/totp",
+  begin: "/api/platform/security/totp/begin",
+  confirm: "/api/platform/security/totp/confirm",
+  disable: "/api/platform/security/totp/disable",
+  intro: t("totp.owner.intro"),
+  codesWhy: t("totp.owner.codesWhy"),
+  off: t("totp.owner.off"),
+};
+
 /**
  * PS-2 — 19-أ's second factor, reachable at last (ق-124).
  *
@@ -122,7 +137,8 @@ function Done({ message, testId }: { message: string; testId: string }) {
  * image, or an encoder that throws leaves the owner typing fifteen characters
  * instead of locked out of enrolling at all.
  */
-export function OwnerTotpCard() {
+export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
+  const { id, status: statusUrl } = setup;
   const [status, setStatus] = useState<{
     enabled: boolean;
     enabledAt: string | null;
@@ -143,12 +159,12 @@ export function OwnerTotpCard() {
     try {
       const result = await api<{
         totp: { enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number };
-      }>("/api/platform/security/totp");
+      }>(statusUrl);
       setStatus(result.totp);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
     }
-  }, []);
+  }, [statusUrl]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -197,7 +213,7 @@ export function OwnerTotpCard() {
     setDone(null);
     try {
       setMaterial(
-        await api<{ secret: string; uri: string }>("/api/platform/security/totp/begin", {
+        await api<{ secret: string; uri: string }>(setup.begin, {
           method: "POST",
         })
       );
@@ -213,7 +229,7 @@ export function OwnerTotpCard() {
     setBusy(true);
     setFailure(null);
     try {
-      const result = await api<{ recoveryCodes: string[] }>("/api/platform/security/totp/confirm", {
+      const result = await api<{ recoveryCodes: string[] }>(setup.confirm, {
         method: "POST",
         body: JSON.stringify({ code: code.trim() }),
       });
@@ -237,7 +253,7 @@ export function OwnerTotpCard() {
     setFailure(null);
     setDone(null);
     try {
-      await api<null>("/api/platform/security/totp/disable", {
+      await api<null>(setup.disable, {
         method: "POST",
         body: JSON.stringify({ password }),
       });
@@ -254,7 +270,7 @@ export function OwnerTotpCard() {
 
   if (codes) {
     return (
-      <div className={CARD} data-testid="owner-totp-codes">
+      <div className={CARD} data-testid={`${id}-codes`}>
         <p className={EYEBROW}>
           <KeyRound className="h-4 w-4" /> رموز الاستعادة
         </p>
@@ -262,12 +278,10 @@ export function OwnerTotpCard() {
           احفظ هذه الرموز الآن — لن تظهر مرة أخرى
         </h2>
         <p className="mb-5 text-sm leading-7 text-codiq-text-muted">
-          فُعّلت المصادقة الثنائية. كل رمز من هذه العشرة يدخلك <strong>مرة واحدة</strong> إذا فقدت
-          هاتفك، ثم يُستهلك. أنت مالك المنصة ولا أحد فوقك يعيد لك الوصول — هذه الرموز هي طريقك
-          الوحيد للعودة.
+          {setup.codesWhy}
         </p>
         <ol
-          data-testid="owner-totp-code-list"
+          data-testid={`${id}-code-list`}
           dir="ltr"
           className="grid gap-2 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2"
         >
@@ -286,14 +300,14 @@ export function OwnerTotpCard() {
         </p>
         {notice ? (
           <div className="mt-4">
-            <Done message={notice} testId="owner-totp-notice" />
+            <Done message={notice} testId={`${id}-notice`} />
           </div>
         ) : null}
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Button
             type="button"
             variant="outline"
-            data-testid="owner-totp-copy-codes"
+            data-testid={`${id}-copy-codes`}
             onClick={() =>
               copy(
                 codes.join("\n"),
@@ -306,7 +320,7 @@ export function OwnerTotpCard() {
           </Button>
           <Button
             type="button"
-            data-testid="owner-totp-codes-ack"
+            data-testid={`${id}-codes-ack`}
             onClick={() => {
               setCodes(null);
               setNotice(null);
@@ -335,9 +349,7 @@ export function OwnerTotpCard() {
       </p>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">طبقة ثانية على حسابك</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
-        هذا الحساب يفتح المنصة كلها ولا أحد فوقه. عند التفعيل يطلب الدخول{" "}
-        <strong>رمزاً متغيّراً</strong> من تطبيق مصادقة على هاتفك بعد كلمة المرور، فلا تكفي سرقة
-        كلمة المرور وحدها.
+        {setup.intro}
       </p>
 
       {status === null && !failure ? (
@@ -351,51 +363,35 @@ export function OwnerTotpCard() {
           <p className={NOTE}>الحالة</p>
           <p
             className="mt-0.5 text-sm font-bold text-codiq-text"
-            data-testid="owner-totp-state"
+            data-testid={`${id}-state`}
           >
             {enabled
               ? `مفعّلة${status.enabledAt ? ` منذ ${when.format(new Date(status.enabledAt))}` : ""}`
-              : "غير مفعّلة — كلمة مرورك وحدها تفتح لوحة المنصة"}
+              : setup.off}
           </p>
           {enabled ? (
-            <p className={`mt-1 ${NOTE}`} data-testid="owner-totp-codes-left">
+            <p className={`mt-1 ${NOTE}`} data-testid={`${id}-codes-left`}>
               رموز الاستعادة المتبقية: {digits.format(left)} من {digits.format(10)}
             </p>
           ) : null}
         </div>
       ) : null}
 
-      {enabled && left === 0 ? (
-        <div className="mb-6">
-          <Failure
-            message="لم يبق لك أي رمز استعادة. إن فقدت هاتفك الآن فلا سبيل للعودة — عطّل المصادقة بكلمة مرورك ثم أعد تفعيلها، فتُولَّد عشرة رموز جديدة."
-            testId="owner-totp-codes-exhausted"
-          />
-        </div>
-      ) : null}
-
-      {failure ? (
-        <div className="mb-6">
-          <Failure message={failure} testId="owner-totp-error" />
-        </div>
-      ) : null}
-      {done ? (
-        <div className="mb-6">
-          <Done message={done} testId="owner-totp-done" />
-        </div>
-      ) : null}
-      {notice ? (
-        <div className="mb-6">
-          <Done message={notice} testId="owner-totp-notice" />
-        </div>
-      ) : null}
+      <div className="mb-6 space-y-3 empty:hidden">
+        {enabled && left === 0 ? (
+          <Failure message={t("totp.codesExhausted")} testId={`${id}-codes-exhausted`} />
+        ) : null}
+        {failure ? <Failure message={failure} testId={`${id}-error`} /> : null}
+        {done ? <Done message={done} testId={`${id}-done`} /> : null}
+        {notice ? <Done message={notice} testId={`${id}-notice`} /> : null}
+      </div>
 
       {status && !enabled && !material ? (
         <Button
           type="button"
           onClick={() => void begin()}
           disabled={busy}
-          data-testid="owner-totp-begin"
+          data-testid={`${id}-begin`}
           className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "ابدأ التفعيل"}
@@ -409,7 +405,7 @@ export function OwnerTotpCard() {
               <img
                 src={qr}
                 alt="رمز QR يحمل مفتاح المصادقة الثنائية — امسحه بتطبيق المصادقة"
-                data-testid="owner-totp-qr"
+                data-testid={`${id}-qr`}
                 width={232}
                 height={232}
                 className="rounded-2xl border border-codiq-border"
@@ -427,7 +423,7 @@ export function OwnerTotpCard() {
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <code
-                  data-testid="owner-totp-secret"
+                  data-testid={`${id}-secret`}
                   dir="ltr"
                   className="select-all break-all rounded-lg bg-codiq-surface px-2 py-1 font-mono text-sm font-bold tracking-wider text-codiq-text"
                 >
@@ -435,7 +431,7 @@ export function OwnerTotpCard() {
                 </code>
                 <button
                   type="button"
-                  data-testid="owner-totp-copy-secret"
+                  data-testid={`${id}-copy-secret`}
                   className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
                   onClick={() => copy(material.secret, "نُسخ المفتاح — الصقه في تطبيق المصادقة.")}
                 >
@@ -456,7 +452,7 @@ export function OwnerTotpCard() {
                 </code>
                 <button
                   type="button"
-                  data-testid="owner-totp-copy-uri"
+                  data-testid={`${id}-copy-uri`}
                   className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
                   onClick={() => copy(material.uri, "نُسخ الرابط — الصقه في تطبيق المصادقة.")}
                 >
@@ -475,12 +471,12 @@ export function OwnerTotpCard() {
           </p>
           <form onSubmit={confirm} className="mt-5 space-y-5" noValidate>
             <div className="space-y-1.5">
-              <label htmlFor="owner-totp-code" className={LABEL}>
+              <label htmlFor={`${id}-code`} className={LABEL}>
                 الرمز الظاهر في التطبيق الآن
               </label>
               <Input
-                id="owner-totp-code"
-                data-testid="owner-totp-code"
+                id={`${id}-code`}
+                data-testid={`${id}-code`}
                 dir="ltr"
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -492,7 +488,7 @@ export function OwnerTotpCard() {
             <Button
               type="submit"
               disabled={busy || code.trim().length === 0}
-              data-testid="owner-totp-confirm"
+              data-testid={`${id}-confirm`}
               className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تأكيد التفعيل"}
@@ -504,7 +500,7 @@ export function OwnerTotpCard() {
       {enabled && !disarming ? (
         <button
           type="button"
-          data-testid="owner-totp-disarm"
+          data-testid={`${id}-disarm`}
           onClick={() => {
             setDisarming(true);
             setDone(null);
@@ -526,12 +522,12 @@ export function OwnerTotpCard() {
             آخر، عطّل ثم فعّل من جديد.
           </p>
           <div className="space-y-1.5">
-            <label htmlFor="owner-totp-password" className={LABEL}>
+            <label htmlFor={`${id}-password`} className={LABEL}>
               كلمة مرورك الحالية
             </label>
             <PasswordInput
-              id="owner-totp-password"
-              data-testid="owner-totp-password"
+              id={`${id}-password`}
+              data-testid={`${id}-password`}
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -543,7 +539,7 @@ export function OwnerTotpCard() {
               type="submit"
               variant="destructive"
               disabled={busy || password.length === 0}
-              data-testid="owner-totp-disable"
+              data-testid={`${id}-disable`}
               className="rounded-xl py-6 text-base font-bold sm:px-10"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تعطيل المصادقة"}

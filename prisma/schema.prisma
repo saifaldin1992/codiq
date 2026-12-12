@@ -49,6 +49,11 @@ model Merchant {
   /// it; cleared when the merchant sets his own. Every merchant surface except
   /// «change my password» is refused while it is set.
   passwordSetByProvisionerAt DateTime?                    @map("password_set_by_provisioner_at") @db.Timestamptz(6)
+  /// ح-1: an optional second factor — the owner's shape (phase 19), sealed as «merchant-totp».
+  totpSecret                 String?                      @map("totp_secret") @db.Text
+  totpEnabledAt              DateTime?                    @map("totp_enabled_at") @db.Timestamptz(6)
+  totpLastStep               BigInt?                      @map("totp_last_step")
+  recoveryCodes              MerchantRecoveryCode[]
   createdAt                  DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                  DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
   stores                     Store[]
@@ -1980,6 +1985,19 @@ model LoyaltyEntry {
 /// above him. A lost phone without these is an account nobody on earth can
 /// restore. Hashed like passwords, because a recovery code IS a password — it
 /// is the one thing that gets past the factor.
+/// ح-1 — single-use ways past a merchant's second factor; bcrypt, like a password.
+model MerchantRecoveryCode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId String    @map("merchant_id") @db.Uuid
+  codeHash   String    @map("code_hash") @db.Text
+  usedAt     DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("merchant_recovery_codes")
+}
+
 model PlatformOwnerRecoveryCode {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   platformOwnerId String    @map("platform_owner_id") @db.Uuid

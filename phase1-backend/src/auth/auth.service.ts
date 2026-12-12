@@ -1,4 +1,6 @@
 import { verifySecondFactor } from "../services/owner-totp.service.js";
+import { verifyMerchantSecondFactor } from "../services/merchant-totp.service.js";
+import { secondFactorIfEnabled } from "../services/account-totp.js";
 import { config } from "../config.js";
 import { prisma } from "../db/prisma.js";
 import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
@@ -20,10 +22,7 @@ import {
   normalizeOwnerName,
   toE164,
 } from "./identity.js";
-import {
-  merchantStoreDashboardPath,
-  platformOwnerDashboardPath,
-} from "./redirects.js";
+import { merchantStoreDashboardPath, platformOwnerDashboardPath } from "./redirects.js";
 import { domainEvents } from "../events/domain-events.js";
 
 export async function registerPlatformOwner(input: {
@@ -157,29 +156,11 @@ export async function loginPlatformOwner(input: {
   if (!owner || !owner.isActive || !passwordOk) {
     throw new HttpError(401, "INVALID_PLATFORM_OWNER_CREDENTIALS", "بيانات الدخول غير صحيحة.");
   }
-  if (owner.totpEnabledAt) {
-    // A distinct code, deliberately: the client must know to ASK for the second
-    // factor rather than repeat "wrong password" at someone whose password was
-    // right. It reveals nothing an attacker does not already have — he supplied
-    // the correct password to reach this line.
-    if (input.totpCode === undefined || input.totpCode === null || input.totpCode === "") {
-      throw new HttpError(401, "SECOND_FACTOR_REQUIRED", "أدخل رمز تطبيق المصادقة.");
-    }
-    const factor = await verifySecondFactor(owner.id, input.totpCode);
-    if (!factor.ok) {
-      throw new HttpError(401, "INVALID_SECOND_FACTOR", "الرمز غير صحيح أو مستعمل مسبقاً.");
-    }
-    return {
-      accessToken: await createTypedSession("platform_owner", owner.id),
-      redirectTo: platformOwnerDashboardPath(),
-      // Said out loud so he knows one of his ten is gone. A recovery code spent
-      // silently is a count he discovers at zero, on the day he needs one.
-      ...(factor.usedRecoveryCode ? { usedRecoveryCode: true } : {}),
-    };
-  }
+  const factor = await secondFactorIfEnabled(owner, input.totpCode, verifySecondFactor);
   return {
     accessToken: await createTypedSession("platform_owner", owner.id),
     redirectTo: platformOwnerDashboardPath(),
+    ...factor,
   };
 }
 
@@ -195,7 +176,11 @@ export async function loginPlatformOwner(input: {
  * issued for store A cannot act on store B without an explicit switch. The store
  * is simply resolved AFTER authentication instead of being typed before it.
  */
-export async function loginMerchant(input: { identifier: unknown; password: unknown }) {
+export async function loginMerchant(input: {
+  identifier: unknown;
+  password: unknown;
+  totpCode?: unknown;
+}) {
   // The format decides the lookup BEFORE any query runs, so a malformed input is
   // a pure shape error that reveals nothing about who exists.
   const raw = typeof input.identifier === "string" ? input.identifier.trim() : "";
@@ -246,6 +231,8 @@ export async function loginMerchant(input: { identifier: unknown; password: unkn
       "بيانات الدخول غير صحيحة. تحقق من البريد أو رقم الهاتف وكلمة المرور."
     );
   }
+  // ح-1: after every refusal above, so a pending or refused account is never asked for a code.
+  const factor = await secondFactorIfEnabled(merchant, input.totpCode, verifyMerchantSecondFactor);
   // Only ACTIVE stores, ordered exactly as the phase-13 switcher orders them, so
   // «the default store» and «the first row in the switcher» are the same store.
   const stores = await prisma.store.findMany({
@@ -281,6 +268,7 @@ export async function loginMerchant(input: { identifier: unknown; password: unkn
         : dashboard,
     storeCount: stores.length,
     ...(mustChangePassword ? { mustChangePassword: true } : {}),
+    ...factor,
   };
 }
 

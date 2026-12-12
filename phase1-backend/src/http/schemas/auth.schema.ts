@@ -55,6 +55,8 @@ export const loginMerchantSchema = z.object({
   // nothing about who exists.
   identifier: z.unknown().optional(),
   password: z.string(),
+  // ح-1: only an account that turned the factor on is asked for it (as the owner's).
+  totpCode: z.unknown().optional(),
 });
 
 export const loginStaffSchema = z.object({

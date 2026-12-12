@@ -13,7 +13,7 @@
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
    "longLines": 0,
-   "oversize": 52,
+   "oversize": 40,
    "longFunctions": 1
   },
   "phase1-backend/src/auth/identity.ts": {
@@ -903,7 +903,7 @@
   },
   "client/src/components/OwnerAccountPanels.tsx": {
    "longLines": 0,
-   "oversize": 484,
+   "oversize": 480,
    "longFunctions": 3
   },
   "client/src/components/OwnerHome.tsx": {

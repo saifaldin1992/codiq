@@ -110,6 +110,7 @@ import { logger } from "../logging/logger.js";
 export type SecretPurpose =
   | "platform-owner-totp"
   | "platform-staff-totp"
+  | "merchant-totp"
   | "notification-api-key"
   | "password-reset-link"
   | "unsubscribe-link"

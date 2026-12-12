@@ -83,6 +83,7 @@ export function registerAuthRoutes(app: Express) {
       const session = await loginMerchant({
         identifier: credentials.identifier,
         password: credentials.password,
+        totpCode: credentials.totpCode,
       });
       // ع-2: the budget exists to slow GUESSING, so a correct sign-in gives its
       // attempt back. Dropping the store slug from the key closed a real bypass

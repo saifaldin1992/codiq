@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-invitation:browser`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
@@ -71,6 +71,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-support` | `pnpm market:support`، `pnpm market:support:browser` |
 | `modules/market-visual` | `pnpm market:visual`، `pnpm market:visual:browser` |
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |
+| `modules/merchant-security` | — |
 | `modules/merchant-team` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/platform-legal` | — |
@@ -309,7 +310,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_OVERRIDE_WINDOW` | 422 | نهاية التجاوز بعد بدايته. | services/availability/overrides.ts |
 | `INVALID_OVERRIDES` | 400 | overrides يجب أن تكون مصفوفة بعنصر واحد على الأكثر لكل رمز صلاحية. | services/platform-staff.service.ts، services/staff.service.ts |
 | `INVALID_OWNER_NAME` | 422 | الاسم الشخصي يجب أن يتكون من حرفين على الأقل. | auth/contact-normalize.ts |
-| `INVALID_PASSWORD` | 422 | كلمة المرور الحالية غير صحيحة. | services/owner-account.service.ts، services/owner-totp.service.ts، services/password.service.ts |
+| `INVALID_PASSWORD` | 422 | كلمة المرور الحالية غير صحيحة. | services/account-totp.ts، services/owner-account.service.ts، services/password.service.ts |
 | `INVALID_PERMISSION_CODE` | 422 | رمز الصلاحية ليس ضمن مصفوفة صلاحيات المنصة المعتمدة. | auth/platform-permissions.ts، auth/staff-permissions.ts |
 | `INVALID_PHONE` | 400، 422 | اكتب رقم موبايل عراقيّاً صحيحاً. | auth/contact-normalize.ts، modules/market-account/account.service.ts، modules/market-account/password-auth.ts و1 غيرها |
 | `INVALID_PIXEL_FORMAT` | 422 | — | services/marketing-settings.service.ts |
@@ -332,7 +333,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_REVIEW_BODY` | 422 | نص المراجعة يتجاوز 2000 حرف. | services/product-review.service.ts |
 | `INVALID_REVIEW_RATING` | 422 | التقييم يجب أن يكون رقماً من 1 إلى 5. | services/product-review.service.ts |
 | `INVALID_SEARCH_QUERY` | 422 | أدخل حرفين على الأقل للبحث. | services/merchant-search.service.ts، services/storefront/catalog.ts |
-| `INVALID_SECOND_FACTOR` | 401 | الرمز غير صحيح أو مستعمل مسبقاً. | auth/auth.service.ts، services/platform-staff.service.ts |
+| `INVALID_SECOND_FACTOR` | 401 | الرمز غير صحيح أو مستعمل مسبقاً. | services/account-totp.ts، services/platform-staff.service.ts |
 | `INVALID_SERIES_INTERVAL` | 422 | الفترة: يوم أو أسبوع أو شهر. | services/analytics.service.ts |
 | `INVALID_SERVICE_DESCRIPTION` | 422 | وصف الخدمة حتى 300 حرف. | services/availability/catalogue.ts |
 | `INVALID_SERVICE_NAME` | 422 | اسم الخدمة بين حرفٍ و80 حرفاً. | services/availability/catalogue.ts |
@@ -349,7 +350,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_TICKET` | 422 | إجمالي التذكرة يتجاوز الحدّ الأقصى المسموح — قسّم البيعة. | services/pos.service.ts |
 | `INVALID_TICKET_LINE` | 422 | سطر بيع غير صالح: الكمية عدد موجب والسعر عدد صحيح غير سالب. | services/pos.service.ts |
 | `INVALID_TOP_PRODUCTS_SORT` | 422 | الترتيب حسب الإيراد أو عدد القطع. | services/analytics.service.ts |
-| `INVALID_TOTP_CODE` | 422 | الرمز غير صحيح. تأكد أن وقت هاتفك مضبوط تلقائياً. | services/owner-totp.service.ts، services/platform-staff-totp.service.ts |
+| `INVALID_TOTP_CODE` | 422 | الرمز غير صحيح. تأكد أن وقت هاتفك مضبوط تلقائياً. | services/account-totp.ts، services/platform-staff-totp.service.ts |
 | `INVALID_TRACKING_REQUEST` | 400 | رقم الطلب ورقم الهاتف مطلوبان. | services/order-tracking.service.ts |
 | `INVALID_UNSUBSCRIBE_TOKEN` | 400 | رابط إلغاء الاشتراك غير صالح أو منتهٍ. | notifications/messaging-compliance.service.ts |
 | `INVALID_VERIFICATION` | 400 | `verified` must be true or false. | services/store-verification.service.ts |
@@ -494,7 +495,7 @@ pnpm market:cart                               # اختبار واحد
 | `SAVED_REPLIES_FULL` | 409 | — | modules/messaging/saved-replies.ts |
 | `SAVED_REPLY_NOT_FOUND` | 404 | الردّ الجاهز غير موجود. | modules/messaging/saved-replies.ts |
 | `SECOND_FACTOR_ENROLMENT_REQUIRED` | 403 | فعّل تطبيق المصادقة أولاً — الرمز الثنائي إلزامي لطاقم المنصة قبل الوصول لأي شاشة. | auth/platform-permissions.ts |
-| `SECOND_FACTOR_REQUIRED` | 401 | أدخل رمز تطبيق المصادقة. | auth/auth.service.ts، services/platform-staff.service.ts |
+| `SECOND_FACTOR_REQUIRED` | 401 | أدخل رمز تطبيق المصادقة. | services/account-totp.ts، services/platform-staff.service.ts |
 | `SERVICE_NOT_FOUND` | 404 | الخدمة المطلوبة غير موجودة. | services/availability/catalogue.ts، services/availability/overrides.ts، services/maintenance.service.ts |
 | `SETTING_ABOVE_CEILING` | 422 | — | services/config.service.ts |
 | `SETTING_LEVEL_NOT_ALLOWED` | 422 | — | services/config.service.ts |
@@ -552,9 +553,9 @@ pnpm market:cart                               # اختبار واحد
 | `TICKET_TOTALS_MISMATCH` | 422 | إجمالي التذكرة لا يساوي مجموع أسطرها بعد الخصم — أعد المحاولة من الكاشير. | services/pos.service.ts |
 | `TOO_MANY_ADDRESSES` | 422 | — | modules/market-account/account.service.ts |
 | `TOO_MANY_MAINTENANCE_WINDOWS` | 422 | — | services/maintenance.service.ts |
-| `TOTP_ALREADY_ENABLED` | 409 | العامل الثاني مفعّل بالفعل. | services/owner-totp.service.ts، services/platform-staff-totp.service.ts |
-| `TOTP_NOT_ENABLED` | 409 | العامل الثاني غير مفعّل. | services/owner-totp.service.ts |
-| `TOTP_NOT_STARTED` | 409 | ابدأ الربط أولاً. | services/owner-totp.service.ts، services/platform-staff-totp.service.ts |
+| `TOTP_ALREADY_ENABLED` | 409 | العامل الثاني مفعّل بالفعل. | services/account-totp.ts، services/platform-staff-totp.service.ts |
+| `TOTP_NOT_ENABLED` | 409 | العامل الثاني غير مفعّل. | services/account-totp.ts |
+| `TOTP_NOT_STARTED` | 409 | ابدأ الربط أولاً. | services/account-totp.ts، services/platform-staff-totp.service.ts |
 | `TRANSACTION_CONTENTION` | 503 | الخدمة مزدحمة هذه اللحظة ولم تكتمل العملية. أعد المحاولة بعد ثوانٍ — لم يُخصم شيء ولم يُسجَّل طلب. | http/errors.ts |
 | `UNKNOWN_GOVERNORATE` | 422 | المحافظة غير معروفة. | modules/market-account/account.service.ts، modules/market-catalog/products.service.ts، modules/market-stores/profile.service.ts و1 غيرها |
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |

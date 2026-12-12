@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { CircleAlert, ClipboardList, MessagesSquare } from "lucide-react";
 import { AbandonedCartsPanel } from "@/components/AbandonedCartsPanel";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
+import { MerchantTotpCard } from "@/components/MerchantTotpCard";
 import { CouponsManager } from "@/components/CouponsManager";
 import { CustomersDirectory } from "@/components/CustomersDirectory";
 import { DeliveryCenter } from "@/components/DeliveryCenter";
@@ -182,7 +183,13 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,
   "/merchant/dashboard/orders/settlements": () => <MerchantFinancePanel />,
-  "/merchant/dashboard/account/security": () => <AccountSecurityPanel view="password" />,
+  // ح-1: the password, then the optional second factor.
+  "/merchant/dashboard/account/security": () => (
+    <div className="space-y-5">
+      <AccountSecurityPanel view="password" />
+      <MerchantTotpCard />
+    </div>
+  ),
   "/merchant/dashboard/account/sessions-devices": () => <AccountSecurityPanel view="sessions" />,
   "/merchant/dashboard/customers/add": ({ storeSlug }) => (
     <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
