@@ -83,6 +83,7 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   // ق-286: read by the server head (robots tag, sitemaps), never drawn by the shell.
   searchIndexingEnabled: [],
   homeSections: ["homeSections"],
+  trustBadges: ["trustBadges"], // م-5: the strip above the footer
 };
 
 /** The prefix is fixed here; the column holds a username and nothing else. */
@@ -124,6 +125,7 @@ const SETTINGS_SELECT = {
   guestCheckoutEnabled: true,
   searchIndexingEnabled: true,
   homeSections: true,
+  trustBadges: true,
 } satisfies Prisma.StoreSelect;
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
@@ -216,6 +218,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     guestCheckoutEnabled: row.guestCheckoutEnabled,
     searchIndexingEnabled: row.searchIndexingEnabled,
     homeSections: resolveHomeSections(row.homeSections),
+    trustBadges: row.trustBadges,
   };
 }
 
@@ -262,23 +265,12 @@ export async function updateStorefrontSettings(
   const data: Prisma.StoreUncheckedUpdateInput = {};
 
   if (input.name !== undefined) data.name = input.name;
-  for (const key of [
-    "headline",
-    "subline",
-    "announcementText",
-    "supportEmail",
-    "addressLine",
-    "city",
-    "socialFacebook",
-    "socialInstagram",
-    "socialX",
-    "socialTiktok",
-    "socialSnapchat",
-    "socialYoutube",
-    "policyReturn",
-    "policyPrivacy",
-    "policyDelivery",
-  ] as const) {
+  const texts = ["headline", "subline", "announcementText"] as const;
+  const contacts = ["supportEmail", "addressLine", "city"] as const;
+  const socials = ["Facebook", "Instagram", "X", "Tiktok", "Snapchat", "Youtube"] as const;
+  const policies = ["policyReturn", "policyPrivacy", "policyDelivery"] as const;
+  const socialKeys = socials.map((name) => `social${name}` as const);
+  for (const key of [...texts, ...contacts, ...socialKeys, ...policies]) {
     const next = clearable(input[key]);
     if (next !== undefined) data[key] = next;
   }
@@ -310,6 +302,7 @@ export async function updateStorefrontSettings(
     data.guestCheckoutEnabled = input.guestCheckoutEnabled;
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
+  if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,
@@ -417,6 +410,7 @@ interface PublicStorefrontConfig {
   paymentMethods: EnabledPaymentMethod[];
   guestCheckout: boolean;
   homeSections: HomeSectionView[];
+  trustBadges?: string[];
 }
 
 function compact<T extends Record<string, string | undefined>>(entries: T): T | undefined {
@@ -473,6 +467,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(social ? { social } : {}),
     ...(policies.length ? { policies } : {}),
     ...(pages.length ? { pages } : {}),
+    ...(row.trustBadges.length ? { trustBadges: row.trustBadges } : {}),
     paymentMethods: methods,
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),

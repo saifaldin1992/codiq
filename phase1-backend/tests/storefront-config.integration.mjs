@@ -173,7 +173,16 @@ try {
     "متجر الواجهة",
     "ق-199: the shopper sees the NAME, not the slug"
   );
-  for (const key of ["logoUrl", "announcement", "contact", "social", "policies", "headline"])
+  assert.deepEqual(defaults.trustBadges, [], "م-5: no promise until the merchant makes one");
+  for (const key of [
+    "logoUrl",
+    "announcement",
+    "contact",
+    "social",
+    "policies",
+    "headline",
+    "trustBadges",
+  ])
     assert.equal(
       key in freshPublic.payload,
       false,
@@ -309,6 +318,33 @@ try {
   );
   assert.equal(config.homeSections[0].title, "الأكثر طلباً");
   summary.publicMirrors = Object.keys(config).sort();
+
+  // ── 3b. م-5: the trust strip — known promises only, each once, in one order ──
+  const picked = await request(merchantPath, {
+    method: "PUT",
+    token: tokenA,
+    body: { trustBadges: ["nationwide", "cod", "nationwide"] },
+  });
+  assert.equal(picked.status, 200, JSON.stringify(picked.payload));
+  assert.deepEqual(picked.payload.storefront.trustBadges, ["cod", "nationwide"]);
+  assert.deepEqual(
+    (await request(`/store/${storeA.slug}/public-config`)).payload.trustBadges,
+    ["cod", "nationwide"],
+    "the shopper's strip carries what the merchant picked"
+  );
+  const madeUp = await request(merchantPath, {
+    method: "PUT",
+    token: tokenA,
+    body: { trustBadges: ["fastest"] },
+  });
+  assert.equal(madeUp.status, 422, "a promise outside the list is refused");
+  await request(merchantPath, { method: "PUT", token: tokenA, body: { trustBadges: [] } });
+  assert.equal(
+    "trustBadges" in (await request(`/store/${storeA.slug}/public-config`)).payload,
+    false,
+    "an empty strip is not sent"
+  );
+  summary.trustBadges = ["cod", "nationwide"];
 
   // ── 4. the refusals that protect a shopper ────────────────────────────────
   const urlHandle = await request(merchantPath, {

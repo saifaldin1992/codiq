@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 288,
   "oversizeFiles": 94,
-  "longFunctions": 427
+  "longFunctions": 426
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -698,8 +698,8 @@
   },
   "phase1-backend/src/services/storefront-config.service.ts": {
    "longLines": 2,
-   "oversize": 124,
-   "longFunctions": 1
+   "oversize": 119,
+   "longFunctions": 0
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {
    "longLines": 2,
@@ -1073,7 +1073,7 @@
   },
   "client/src/components/StorefrontSettingsPanel.tsx": {
    "longLines": 0,
-   "oversize": 933,
+   "oversize": 932,
    "longFunctions": 10
   },
   "client/src/components/StorefrontShell.tsx": {
@@ -1243,7 +1243,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 9,
-   "oversize": 496,
+   "oversize": 492,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {

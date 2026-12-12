@@ -10,6 +10,7 @@
  * the same reading `updateStoreVacation` has always had, so the screen can send
  * one section at a time.
  */
+import { TRUST_BADGES } from "../../../../shared/storefront/trust-badges.js";
 import { z } from "zod";
 
 /**
@@ -185,6 +186,12 @@ export const updateStorefrontSettingsSchema = z
     guestCheckoutEnabled: z.boolean().optional(),
     // ق-286: whether search engines may list the store.
     searchIndexingEnabled: z.boolean().optional(),
+    // م-5: the promises the merchant puts on the trust strip, each once.
+    trustBadges: z
+      .array(z.enum(TRUST_BADGES))
+      .max(TRUST_BADGES.length * 2)
+      .transform((list) => TRUST_BADGES.filter((badge) => list.includes(badge)))
+      .optional(),
     // The rest of «روابط مهمة» — the pages the merchant writes himself (ق-211).
     customPages: customPagesSchema.optional(),
     // The front page.

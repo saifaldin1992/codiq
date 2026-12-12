@@ -24,6 +24,7 @@ import {
   Youtube,
 } from "lucide-react";
 import type { StorefrontConfig } from "@/lib/storefront-api";
+import { StorefrontTrustStrip } from "./StorefrontTrustStrip";
 
 const START_YEAR = 2025;
 function copyrightYears(now = new Date()): string {
@@ -60,6 +61,7 @@ export function StorefrontFooter({
   const methods = config?.paymentMethods ?? [];
   return (
     <footer className="mt-14 border-t border-[var(--storefront-border)] bg-[var(--storefront-surface)]">
+      <StorefrontTrustStrip badges={config?.trustBadges} />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-3">
         <div>
           <h2 className="text-base font-black text-[var(--storefront-text)]">روابط مهمة</h2>

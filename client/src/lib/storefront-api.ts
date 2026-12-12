@@ -1,5 +1,6 @@
 import { ERROR_TEXT } from "./error-text";
 import type { HomeSection, ProductFilters } from "./storefront-home";
+import type { TrustBadge } from "@shared/storefront/trust-badges";
 
 export type ApiErrorCode =
   | "CUSTOMER_SESSION_REQUIRED"
@@ -183,6 +184,7 @@ export type PolicyKind = "return" | "privacy" | "delivery";
  * ق-199: everything the merchant owns about his shop's face, in ONE payload.
  * Optional keys are ABSENT — not null — when there is nothing to say.
  */
+type SocialKey = "facebook" | "instagram" | "x" | "tiktok" | "snapchat" | "youtube";
 export type StorefrontConfig = {
   storeSlug: string;
   name: string;
@@ -197,20 +199,14 @@ export type StorefrontConfig = {
     addressLine?: string;
     city?: string;
   };
-  social?: {
-    facebook?: string;
-    instagram?: string;
-    x?: string;
-    tiktok?: string;
-    snapchat?: string;
-    youtube?: string;
-  };
+  social?: Partial<Record<SocialKey, string>>;
   policies?: PolicyKind[];
   /** ق-211: the merchant's own footer pages — the link list; the body is one request away. */
   pages?: { slug: string; title: string }[];
   paymentMethods: PublicPaymentMethod[];
   guestCheckout: boolean;
   homeSections: HomeSection[];
+  trustBadges?: TrustBadge[]; // م-5
   pixels?: { metaPixelId?: string; tiktokPixelId?: string; ga4MeasurementId?: string };
   vacation?: { message: string };
   /** ق-249: always present — the shell never guesses whether the store is open. */

@@ -37,7 +37,7 @@ import { Switch } from "@/components/ui/switch";
 import type { HomeSection } from "@/lib/storefront-api";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { call, Card, useSection, type CustomPage, type Settings } from "./storefront-settings/kit";
-import { CheckoutCard, SearchIndexingCard } from "./storefront-settings/ReachCards";
+import { ReachCards } from "./storefront-settings/ReachCards";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 type BannerPlacement = "hero" | "mid";
 type Banner = {
@@ -1239,8 +1239,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       <SocialCard settings={settings} base={base} onSaved={setSettings} />
       <PoliciesCard settings={settings} base={base} onSaved={setSettings} />
       <PagesCard settings={settings} base={base} onSaved={setSettings} />
-      <CheckoutCard settings={settings} base={base} onSaved={setSettings} />
-      <SearchIndexingCard settings={settings} base={base} onSaved={setSettings} />
+      <ReachCards settings={settings} base={base} onSaved={setSettings} />
     </div>
   );
 }

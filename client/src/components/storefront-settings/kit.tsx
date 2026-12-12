@@ -8,6 +8,7 @@ import { dashboardApi, dashboardFetch } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
 import type { HomeSection } from "@/lib/storefront-api";
+import type { TrustBadge } from "@shared/storefront/trust-badges";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
 export type CustomPage = { slug: string; title: string; body: string };
@@ -38,6 +39,8 @@ export type Settings = {
   customPages: CustomPage[];
   guestCheckoutEnabled: boolean;
   homeSections: HomeSection[];
+  /** م-5: the promises on the trust strip. */
+  trustBadges: TrustBadge[];
 };
 
 /** A string body is JSON; a FormData upload (the logo, the slides) sets its own type. */

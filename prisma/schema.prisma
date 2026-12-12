@@ -279,6 +279,7 @@ model Store {
   guestCheckoutEnabled     Boolean                   @default(true) @map("guest_checkout_enabled")
   /// ق-286: may search engines index the store? New stores start hidden.
   searchIndexingEnabled    Boolean                   @default(false) @map("search_indexing_enabled")
+  trustBadges              String[]                  @default([]) @map("trust_badges")
   homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
   customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB
