@@ -12,6 +12,7 @@ import {
   LoaderCircle,
   RefreshCw,
 } from "lucide-react";
+import { PlanComparison, type ComparedPlan } from "@/components/PlanComparison";
 import { Button } from "@/components/ui/button";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 
@@ -22,7 +23,7 @@ type View = {
   entitlements: Entitlement[];
 };
 const dayFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long" });
-type PublicPlan = { code: string; name: string; monthlyPriceIqd: number };
+type PublicPlan = ComparedPlan;
 
 
 export function SubscriptionPanel() {
@@ -151,6 +152,7 @@ export function SubscriptionPanel() {
                 إدارة المنصة.
               </p>
             </div>
+            <PlanComparison plans={plans} currentCode={view.plan.code} />
             {plans.some((plan) => plan.code !== view.plan.code) ? (
               <div className="mb-6 rounded-2xl border border-codiq-border bg-codiq-surface-sunken px-5 py-4">
                 <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
