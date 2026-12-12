@@ -7,6 +7,7 @@ import { Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlansManager } from "@/components/PlansManager";
+import { AnnualMonthsCard } from "@/components/AnnualMonthsCard";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
@@ -118,6 +119,7 @@ export function PlansScreen() {
   return (
     <div className="space-y-5">
       <PlansManager />
+      <AnnualMonthsCard />
       <MarketCommissionCard />
     </div>
   );

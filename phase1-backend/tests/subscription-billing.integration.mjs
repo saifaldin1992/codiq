@@ -161,7 +161,7 @@ try {
     where: { subscriptionId: paidSub.id },
   });
   assert.equal(firstPayment.months, 1);
-  assert.equal(firstPayment.amountIqd, 25000, "the amount is the plan's price that day");
+  assert.equal(firstPayment.amountIqd, 40000, "the amount is the plan's price that day (ق-300)");
 
   // ── 3. grace over ──────────────────────────────────────────────────────────
   const statusBefore = (
@@ -272,7 +272,7 @@ try {
   const row = await prisma.subscriptionPayment.findFirstOrThrow({
     where: { subscriptionId: lateSub.id },
   });
-  assert.equal(row.amountIqd, 50000, "two months of growth");
+  assert.equal(row.amountIqd, 80000, "two months of growth");
   assert.equal(row.note, "حوالة زين كاش");
   assert.equal(
     await prisma.platformAuditEvent.count({
@@ -291,6 +291,14 @@ try {
   const after = (await activeSub(late.merchantId)).paidThrough;
   const extended = Math.round((after.valueOf() - before.valueOf()) / DAY);
   assert.ok(extended >= 28 && extended <= 31, `early payment adds to the due date (${extended})`);
+  // ق-288: a whole year paid at once leaves out the plan's free months — two by default.
+  const year = await request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
+    method: "POST",
+    token: ownerToken,
+    body: { months: 12 },
+  });
+  assert.equal(year.status, 201, JSON.stringify(year.payload));
+  assert.equal(year.payload.payment.amountIqd, 400000, "a year of growth = ten months (ق-288)");
 
   // ── 6. free plan, bad input, append-only ───────────────────────────────────
   await request(`/platform/merchants/${paid.merchantId}/subscription`, {

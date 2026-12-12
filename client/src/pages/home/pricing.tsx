@@ -23,6 +23,7 @@ import {
   PERCENT_SIGN,
   LIMIT_LABELS,
   countedNoun,
+  freeMonthsLabel,
 } from "./content";
 
 /** Live pricing. Every testid and the session-aware CTA behaviour are unchanged. */
@@ -46,10 +47,10 @@ export function PricingSection({
   onChoose: (plan: PublicPlan) => void;
   onUpgrade: (plan: PublicPlan) => void;
 }) {
-  // Monthly is the only cycle the API publishes today, so «سنوي» renders disabled
-  // with a «قريباً» hint rather than showing an invented annual figure.
+  // «سنوي» lights up only once the API publishes a real annual figure (ق-288).
   const [billing, setBilling] = useState<BillingCycle>("monthly");
-  const annualAvailable = false;
+  const annualAvailable = plans.some((plan) => plan.annualPriceIqd > 0);
+  const maxFree = Math.max(0, ...plans.map((plan) => plan.annualMonthsFree));
 
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-5 pt-24 lg:pt-32">
@@ -58,8 +59,8 @@ export function PricingSection({
           خطط واضحة. بلا مفاجآت.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-codiq-text-secondary">
-          تبدأ مجاناً وترقّي حين تنمو مبيعاتك. الحدود تُفرض بعدالة على الخادم والعمولة معلنة لكل
-          خطة.
+          تبدأ مجاناً وترقّي حين تنمو مبيعاتك. بلا عمولة على طلبات متجرك، والحدود تُفرض بعدالة على
+          الخادم.
         </p>
       </Reveal>
 
@@ -81,18 +82,20 @@ export function PricingSection({
             className="cq-billing__option flex items-center gap-2 rounded-full px-5 py-2 text-[13px] font-bold disabled:cursor-not-allowed"
           >
             سنوي
-            <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary">
-              قريباً
-            </span>
+            {!annualAvailable || maxFree > 0 ? (
+              <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary">
+                {annualAvailable ? freeMonthsLabel(maxFree) : "قريباً"}
+              </span>
+            ) : null}
           </button>
         </div>
       </Reveal>
 
-      <div className="mt-10 grid items-stretch gap-5 md:grid-cols-3">
+      <div className="mt-10 grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
         {plansState === "loading" ? (
           <p
             data-testid="plans-loading"
-            className="text-center text-sm text-codiq-text-secondary md:col-span-3"
+            className="text-center text-sm text-codiq-text-secondary col-span-full"
           >
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ تحميل الخطط…
           </p>
@@ -104,7 +107,7 @@ export function PricingSection({
           <div
             data-testid="plans-error"
             role="alert"
-            className="mx-auto max-w-md rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft px-6 py-7 text-center md:col-span-3"
+            className="mx-auto max-w-md rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft px-6 py-7 text-center col-span-full"
           >
             <TriangleAlert className="mx-auto h-8 w-8 text-codiq-danger" />
             <p className="mt-3 text-[15px] font-bold text-[#8E2333]">تعذّر تحميل خطط الأسعار</p>
@@ -125,7 +128,7 @@ export function PricingSection({
         {plansState === "ready" && plans.length === 0 ? (
           <p
             data-testid="plans-empty"
-            className="text-center text-sm text-codiq-text-secondary md:col-span-3"
+            className="text-center text-sm text-codiq-text-secondary col-span-full"
           >
             لا توجد خطط منشورة حالياً.
           </p>
@@ -136,6 +139,7 @@ export function PricingSection({
           // customers, so a popularity claim would contradict the proof band
           // above, which promises no invented merchant numbers.
           const recommended = plan.isRecommended;
+          const annual = billing === "annual" && plan.annualPriceIqd > 0;
           return (
             <Reveal key={plan.code} delay={index * 110}>
               <div
@@ -160,26 +164,31 @@ export function PricingSection({
                     ) : (
                       <>
                         <span dir="ltr" className="tabular-nums">
-                          {money.format(plan.monthlyPriceIqd)}
+                          {money.format(annual ? plan.annualPriceIqd : plan.monthlyPriceIqd)}
                         </span>
                         <span className="text-[13px] font-semibold text-codiq-text-muted">
-                          د.ع / شهرياً
+                          {annual ? "د.ع / سنوياً" : "د.ع / شهرياً"}
                         </span>
                       </>
                     )}
                   </p>
                 </div>
 
-                {/* Through the ar-IQ formatter, like every other figure on the
-                    page: «عمولة ٢٫٥٪» — never a raw Latin "2.5%" one line above
-                    «حتى ٣ متاجر» inside the same card. */}
+                {/* ق-300: no commission on a store's own orders; the market's rate is
+                    the owner's and applies only to orders placed through the market. */}
                 <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-codiq-canvas px-3 py-1.5 text-xs font-bold text-codiq-text-secondary">
-                  عمولة{" "}
-                  <span dir="ltr" className="tabular-nums">
-                    {percent.format(plan.commissionPercent)}
-                    {PERCENT_SIGN}
-                  </span>{" "}
-                  على الطلبات المكتملة
+                  {plan.commissionPercent > 0 ? (
+                    <>
+                      عمولة{" "}
+                      <span dir="ltr" className="tabular-nums">
+                        {percent.format(plan.commissionPercent)}
+                        {PERCENT_SIGN}
+                      </span>{" "}
+                      على الطلبات المكتملة
+                    </>
+                  ) : (
+                    "بلا عمولة على طلبات متجرك"
+                  )}
                 </p>
 
                 <ul className="mt-6 space-y-3 text-sm text-codiq-text-secondary">
@@ -270,8 +279,8 @@ export function PricingSection({
       </div>
       <Reveal delay={120}>
         <p className="mt-6 text-center text-xs leading-7 text-codiq-text-muted">
-          الأسعار والحدود والعمولات تُقرأ مباشرة من خطط المنصة لحظة فتح الصفحة، وتُفرض على الخادم لا
-          على الواجهة.
+          الأسعار والحدود تُقرأ مباشرة من خطط المنصة لحظة فتح الصفحة، وتُفرض على الخادم لا على
+          الواجهة.
         </p>
       </Reveal>
     </section>

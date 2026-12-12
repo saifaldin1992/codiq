@@ -24,6 +24,7 @@ import {
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 import { DEFAULT_PLAN_CODE, subscribeMerchantToDefaultPlan } from "./entitlement.service.js";
+import { priceForMonths } from "./entitlement/billing.js";
 import { assertStoreSlugNotReserved, isReservedStoreSlug } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { domainEvents } from "../events/domain-events.js";
@@ -303,6 +304,7 @@ export async function publicPlans() {
       monthlyPriceIqd: true,
       commissionBps: true,
       isRecommended: true,
+      annualMonthsFree: true,
       features: { select: { featureCode: true, limitValue: true } },
     },
   });
@@ -311,6 +313,9 @@ export async function publicPlans() {
     name: plan.name,
     monthlyPriceIqd: plan.monthlyPriceIqd,
     commissionPercent: plan.commissionBps / 100,
+    // ق-288: the year at once — twelve months less the plan's free ones.
+    annualPriceIqd: priceForMonths(plan, 12),
+    annualMonthsFree: plan.annualMonthsFree,
     isRecommended: plan.isRecommended,
     isDefault: plan.code === DEFAULT_PLAN_CODE,
     limits: Object.fromEntries(

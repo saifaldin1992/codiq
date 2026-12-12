@@ -5,6 +5,7 @@
 import { CreditCard, Smartphone, Wallet } from "lucide-react";
 import { merchantNavGroups } from "@/config/navigation";
 import { LOCALE } from "@/lib/locale";
+import { t } from "@/i18n";
 
 export type PublicPlan = {
   code: string;
@@ -16,10 +17,10 @@ export type PublicPlan = {
   /** The plan `subscribeMerchantToDefaultPlan` really assigns at registration. */
   isDefault: boolean;
   limits: Record<string, number>;
-  // TODO(pricing-annual): the owner approved annual billing; when the plans
-  // service starts publishing `annualPriceIqd`, add it here and switch the
-  // «سنوي» option in the billing toggle below from disabled to live. Until the
-  // API carries a real annual figure this page must not display one.
+  /** ق-288: twelve months at the plan's annual rate (some months free). */
+  annualPriceIqd: number;
+  /** How many of those twelve months the owner gives away. */
+  annualMonthsFree: number;
 };
 
 export type BillingCycle = "monthly" | "annual";
@@ -70,6 +71,18 @@ export function countedNoun(
   if (count >= 3 && count <= 10) return { number: digits, noun: forms.few };
   if (count >= 100 && count % 100 === 0) return { number: digits, noun: forms.one };
   return { number: digits, noun: forms.many };
+}
+
+/** «شهران مجاناً» / «٣ أشهر مجاناً» — the badge on the «سنوي» toggle (ق-288). */
+export function freeMonthsLabel(count: number): string {
+  const counted = countedNoun(count, {
+    one: t("pricing.month.one"),
+    two: t("pricing.month.two"),
+    few: t("pricing.month.few"),
+    many: t("pricing.month.many"),
+  });
+  const months = counted.number ? `${counted.number} ${counted.noun}` : counted.noun;
+  return t("pricing.freeMonths", { months });
 }
 
 /**

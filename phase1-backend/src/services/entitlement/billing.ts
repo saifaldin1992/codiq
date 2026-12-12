@@ -165,7 +165,7 @@ async function lockBilledSubscription(tx: Prisma.TransactionClient, merchantId: 
       endsAt: true,
       paidThrough: true,
       billingState: true,
-      plan: { select: { code: true, monthlyPriceIqd: true } },
+      plan: { select: { code: true, monthlyPriceIqd: true, annualMonthsFree: true } },
       merchant: { select: { businessName: true, email: true } },
     },
   });
@@ -206,6 +206,19 @@ async function markPaid(
 }
 
 /**
+ * ق-288: what `months` cost when the owner does not type the amount. Each whole year paid at once
+ * leaves out the plan's free months («شهران مجّاناً» by default): 12 months of a 40,000 plan are
+ * 400,000, not 480,000.
+ */
+export function priceForMonths(
+  plan: { monthlyPriceIqd: number; annualMonthsFree: number },
+  months: number
+): number {
+  const freeMonths = Math.floor(months / 12) * plan.annualMonthsFree;
+  return plan.monthlyPriceIqd * (months - freeMonths);
+}
+
+/**
  * The owner records money received. It extends from the due date when paid early, and from today
  * when paid late — a merchant suspended for a month does not owe the month he could not sell in.
  */
@@ -219,7 +232,7 @@ export async function recordSubscriptionPayment(
     const now = new Date();
     const before = subscription.paidThrough;
     const after = addMonths(before && before > now ? before : now, input.months);
-    const amountIqd = input.amountIqd ?? subscription.plan.monthlyPriceIqd * input.months;
+    const amountIqd = input.amountIqd ?? priceForMonths(subscription.plan, input.months);
     await markPaid(tx, subscription, merchantId, after, now);
     const payment = await tx.subscriptionPayment.create({
       data: {

@@ -42,6 +42,19 @@ export const ar = {
   "marketCommission.saved": "حُفظت عمولة السوق: {percent}%.",
   "marketCommission.invalid": "اكتب نسبة بين 0 و30، مثل 3 أو 2.5.",
   "marketCommission.loadFailed": "تعذّر تحميل عمولة السوق.",
+  "pricing.month.one": "شهر",
+  "pricing.month.two": "شهران",
+  "pricing.month.few": "أشهر",
+  "pricing.month.many": "شهرًا",
+  "pricing.freeMonths": "{months} مجاناً",
+  "annualMonths.title": "الاشتراك السنويّ",
+  "annualMonths.hint":
+    "عدد الأشهر المجّانيّة حين يدفع التاجر سنة كاملة. يسري على الدفعات السنويّة القادمة فقط.",
+  "annualMonths.label": "الأشهر المجّانيّة في السنويّ لخطة {plan}",
+  "annualMonths.save": "حفظ",
+  "annualMonths.saved": "خطة {plan}: صارت الأشهر المجّانيّة في السنويّ {months}.",
+  "annualMonths.invalid": "اكتب عدداً صحيحاً بين 0 و11.",
+  "annualMonths.loadFailed": "تعذّر تحميل الخطط.",
 } as const;
 
 export type MessageKey = keyof typeof ar;

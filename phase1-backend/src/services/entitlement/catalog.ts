@@ -42,6 +42,7 @@ export async function listPlans() {
         onOlderVersions: Number(count?.on_older ?? 0),
       },
       isActive: plan.isActive,
+      annualMonthsFree: plan.annualMonthsFree,
       isRecommended: plan.isRecommended,
       sortOrder: plan.sortOrder,
     };
@@ -130,6 +131,13 @@ export async function updatePlan(
     )
       throw new HttpError(422, "INVALID_INPUT", "عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.");
     data.commissionBps = body.commissionBps as number;
+  }
+  // ق-288: the year's free months are how the plan is sold, not its terms — no new version.
+  if (body.annualMonthsFree !== undefined) {
+    const months = body.annualMonthsFree;
+    if (!Number.isInteger(months) || (months as number) < 0 || (months as number) > 11)
+      throw new HttpError(422, "INVALID_INPUT", "الأشهر المجّانيّة في السنويّ بين 0 و11.");
+    data.annualMonthsFree = months as number;
   }
   if (body.isActive !== undefined) {
     if (typeof body.isActive !== "boolean")

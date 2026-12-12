@@ -85,6 +85,8 @@ model Plan {
   monthlyPriceIqd  Int                    @default(0) @map("monthly_price_iqd")
   commissionBps    Int                    @default(0) @map("commission_bps")
   isActive         Boolean                @default(true) @map("is_active")
+  /// ق-288: months a year's payment does not charge (default 2 = «شهران مجّاناً»), 0–11.
+  annualMonthsFree Int                    @default(2) @map("annual_months_free")
   /**
    * Owner-controlled «توصية المنصة» badge on the public pricing grid. At most one
    * plan may carry it: the service clears the others inside a transaction, and a

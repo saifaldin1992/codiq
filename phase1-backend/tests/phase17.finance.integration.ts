@@ -1093,7 +1093,8 @@ try {
   // ---------- public plans are complete and secret-free ----------
   const openPlans = await request("/public/plans");
   assert.equal(openPlans.status, 200);
-  assert.equal(openPlans.body.plans.length, 3);
+  // ق-300: free, starter, growth, pro.
+  assert.equal(openPlans.body.plans.length, 4);
   assert.ok(
     openPlans.body.plans.every(
       (plan: any) => typeof plan.commissionPercent === "number" && plan.limits.max_stores > 0

@@ -188,7 +188,10 @@ try {
   // page must read the owner's recommendation and the real default plan from the
   // server instead of guessing either one from array position. Both are booleans
   // the owner already publishes — no secret joins the payload.
+  // ق-288 added the annual figure and the months the owner gives away for it.
   assert.deepEqual(Object.keys(publicNewPlan).sort(), [
+    "annualMonthsFree",
+    "annualPriceIqd",
     "code",
     "commissionPercent",
     "isDefault",
@@ -207,6 +210,26 @@ try {
     true,
     "the free plan is the one registration really assigns"
   );
+
+  // ق-288: two months free by default; the owner edits it per plan, 0–11.
+  assert.equal(publicNewPlan.annualMonthsFree, 2);
+  assert.equal(publicNewPlan.annualPriceIqd, 400000);
+  const badMonths = await request(`/platform/plans/${createdPlanId}`, {
+    method: "PATCH",
+    headers: bearer(tokenOwner),
+    body: JSON.stringify({ annualMonthsFree: 12 }),
+  });
+  assert.equal(badMonths.status, 422);
+  const threeFree = await request(`/platform/plans/${createdPlanId}`, {
+    method: "PATCH",
+    headers: bearer(tokenOwner),
+    body: JSON.stringify({ annualMonthsFree: 3 }),
+  });
+  assert.equal(threeFree.status, 200);
+  const annualAfter = (await request("/public/plans")).body.plans.find(
+    (plan) => plan.id === undefined && plan.code === publicNewPlan.code
+  );
+  assert.equal(annualAfter.annualPriceIqd, 360000);
 
   // Only one plan may carry «توصية المنصة»: recommending a second clears the first
   // inside the same transaction, and the partial unique index backs it up.

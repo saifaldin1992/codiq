@@ -93,6 +93,7 @@ export const updatePlanSchema = z.object({
   isActive: z.boolean("isActive يجب أن يكون قيمة منطقية.").optional(),
   isRecommended: z.boolean("isRecommended يجب أن يكون قيمة منطقية.").optional(),
   limits: planLimitsSchema.optional(),
+  annualMonthsFree: z.number().int().optional(),
 });
 
 /** Creating a plan — OWNER-ONLY at the route, for the reason stated there. */
