@@ -304,6 +304,11 @@ try {
   });
   // Phase 30 pins terms to a VERSION, and ق-300 published the free plan at 0%:
   // the 300 above reaches these merchants only once it is a version of its own.
+  // ق-300 also caps free at 9 orders a month; this suite places twenty.
+  const ordersCap = { planId_featureCode: { planId: freePlanId, featureCode: "max_monthly_orders" } };
+  const seededOrdersCap = (await prisma.planFeature.findUniqueOrThrow({ where: ordersCap }))
+    .limitValue;
+  await prisma.planFeature.update({ where: ordersCap, data: { limitValue: 1000 } });
   await applyPlanTermsNow(prisma, freePlanId);
 
   const regular = await prisma.product.create({
@@ -1262,6 +1267,7 @@ try {
     where: { code: "free" },
     data: { commissionBps: seededFreeCommissionBps },
   });
+  await prisma.planFeature.update({ where: ordersCap, data: { limitValue: seededOrdersCap } });
   await applyPlanTermsNow(prisma, freePlanId);
 
   console.log(JSON.stringify(summary, null, 2));
