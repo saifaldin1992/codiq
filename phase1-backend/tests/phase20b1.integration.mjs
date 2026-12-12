@@ -302,6 +302,9 @@ try {
     },
     data: { planId: freePlanId, endsAt: null },
   });
+  // Phase 30 pins terms to a VERSION, and ق-300 published the free plan at 0%:
+  // the 300 above reaches these merchants only once it is a version of its own.
+  await applyPlanTermsNow(prisma, freePlanId);
 
   const regular = await prisma.product.create({
     data: {
@@ -1259,6 +1262,7 @@ try {
     where: { code: "free" },
     data: { commissionBps: seededFreeCommissionBps },
   });
+  await applyPlanTermsNow(prisma, freePlanId);
 
   console.log(JSON.stringify(summary, null, 2));
 } finally {

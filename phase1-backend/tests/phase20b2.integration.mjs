@@ -29,6 +29,7 @@
  * 12. the worker renders and delivers the Arabic cart.abandoned message.
  */
 import assert from "node:assert/strict";
+import { applyPlanTermsNow } from "./helpers/plan-terms.js";
 import { ownStaffPassword } from "./helpers/own-staff-password.js";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { Client } from "pg";
@@ -224,6 +225,9 @@ try {
     })
   ).commissionBps;
   await prisma.plan.update({ where: { code: "free" }, data: { commissionBps: 300 } });
+  // A re-pin takes the plan's latest VERSION (phase 30), published at 0% by ق-300:
+  // publish the 300 as one first (this also re-pins anyone already on free).
+  await applyPlanTermsNow(prisma, (await prisma.plan.findUniqueOrThrow({ where: { code: "free" } })).id);
   // ق-128 grants every new merchant a free MONTH on «growth» (200 bps), so
   // setting the FREE plan's commission above no longer reaches this suite's
   // merchants — they are not on it. Pinning them is what restores the premise
@@ -974,10 +978,9 @@ try {
   summary.workerDelivery = { subject: recoveryEmail.subject };
 
   // restore the shared plan so later suites see the seeded default
-  await prisma.plan.update({
-    where: { code: "free" },
-    data: { commissionBps: seededFreeCommissionBps },
-  });
+  const restored = { commissionBps: seededFreeCommissionBps };
+  await prisma.plan.update({ where: { id: freePlanId }, data: restored });
+  await applyPlanTermsNow(prisma, freePlanId); // …as a version, like the 300 above
 
   console.log(JSON.stringify(summary, null, 2));
 } finally {

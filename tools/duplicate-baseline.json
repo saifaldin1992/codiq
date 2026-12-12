@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6752,
+  "duplicatedLines": 6738,
   "blocks": 480,
-  "percent": 4.23
+  "percent": 4.22
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -211,8 +211,8 @@
   "phase1-backend/tests/phase20a.browser-acceptance.mjs": 51,
   "phase1-backend/tests/phase20a.variants.integration.mjs": 39,
   "phase1-backend/tests/phase20b.browser-acceptance.mjs": 43,
-  "phase1-backend/tests/phase20b1.integration.mjs": 72,
-  "phase1-backend/tests/phase20b2.integration.mjs": 72,
+  "phase1-backend/tests/phase20b1.integration.mjs": 65,
+  "phase1-backend/tests/phase20b2.integration.mjs": 65,
   "phase1-backend/tests/phase20b3.integration.mjs": 34,
   "phase1-backend/tests/phase6.manual-provisioning.integration.ts": 8,
   "phase1-backend/tests/phase8b.browser-acceptance.mjs": 17,
