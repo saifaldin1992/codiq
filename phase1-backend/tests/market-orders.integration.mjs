@@ -283,18 +283,62 @@ try {
   });
   assert.equal(miss.payload.error.code, "HANDOVER_CODE_WRONG");
   assert.match(miss.payload.error.message, /4/);
+  // ق-300: the market brought this order, so it pays the MARKET's rate — not its plan's, which
+  // a store's own order pays (zero since ق-300). A rate no plan carries proves which one booked.
+  const rateKey = "market.commission_bps";
+  const rateBefore = await prisma.platformSetting.findUnique({ where: { key: rateKey } });
+  // The owner sets it on his plans screen; nobody else may, and a typo past 30% is refused.
+  const ownerEmail = `${testId}.owner@codiq.test`;
+  await client().request("/auth/platform/register", {
+    method: "POST",
+    body: { email: ownerEmail, password: "OwnerPass123!Strong", displayName: "مالك" },
+  });
+  const owner = client(
+    (
+      await client().request("/auth/platform/login", {
+        method: "POST",
+        body: { email: ownerEmail, password: "OwnerPass123!Strong" },
+      })
+    ).payload.accessToken
+  );
+  const rate = (who, commissionBps) =>
+    who.request("/platform/market/commission", { method: "PUT", body: { commissionBps } });
+  assert.ok([401, 403].includes((await rate(merchant, 0)).status), "a merchant may not set it");
+  assert.equal((await rate(owner, 3500)).status, 422, "past 30% is refused");
+  const setRate = await rate(owner, 450);
+  assert.equal(setRate.status, 200, JSON.stringify(setRate.payload));
+  assert.equal(
+    (await owner.request("/platform/market/commission")).payload.commissionBps,
+    450,
+    "the owner reads back what he set"
+  );
+  assert.ok(
+    await prisma.platformAuditEvent.findFirst({
+      where: { action: "setting_changed", entityLabel: "عمولة السوق", actorKind: "platform_owner" },
+      orderBy: { createdAt: "desc" },
+    }),
+    "the change is in the platform audit log"
+  );
   const hit = await merchant.request(m(`${delivered}/handover`), {
     method: "POST",
     body: { code },
   });
+  if (rateBefore)
+    await prisma.platformSetting.update({ where: { key: rateKey }, data: { value: rateBefore.value } });
+  else await prisma.platformSetting.delete({ where: { key: rateKey } });
   assert.equal(hit.status, 200, JSON.stringify(hit.payload));
   assert.equal(hit.payload.order.status, "completed");
-  assert.ok(
-    await prisma.ledgerEntry.findFirst({
-      where: { orderId: delivered, entryType: "order_completed" },
-    }),
-    "completed through the state machine: the ledger booked it"
+  const booked = await prisma.ledgerEntry.findFirst({
+    where: { orderId: delivered, entryType: "order_completed" },
+  });
+  assert.ok(booked, "completed through the state machine: the ledger booked it");
+  assert.equal(booked.commissionBps, 450, "a market order pays the market's commission (ق-300)");
+  assert.equal(
+    (await prisma.storeOrder.findUniqueOrThrow({ where: { id: delivered } })).viaMarket,
+    true,
+    "the market's checkout stamps its order"
   );
+  assert.equal(booked.commissionIqd, Math.round((booked.subtotalIqd * 450) / 10000));
   assert.equal(
     (await merchant.request(m(`${delivered}/handover`), { method: "POST", body: { code } })).payload
       .error.code,

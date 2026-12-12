@@ -1428,6 +1428,7 @@ try {
         subtotalIqd: 7000,
         deliveryFeeIqd: 0,
         loyaltyDiscountIqd: 0,
+        viaMarket: false,
       });
       markStamped();
       await released;

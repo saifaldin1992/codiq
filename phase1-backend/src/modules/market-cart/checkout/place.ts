@@ -164,6 +164,7 @@ export async function placeMarketOrder(
       fulfilment: input.fulfilment,
       platformCouponWalletId: input.platformCouponWalletId ?? undefined,
       marketPayment,
+      viaMarket: true,
     });
     // The shopper's receipt code, issued with the order (idempotent on a replay).
     await ensureHandoverCode(result.order.id, store.id);

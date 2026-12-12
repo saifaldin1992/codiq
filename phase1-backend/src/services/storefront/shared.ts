@@ -27,6 +27,8 @@ export type CheckoutInput = {
   platformCouponWalletId?: unknown;
   /** Marketplace M13a: set by the market's checkout only. */
   marketPayment?: "card" | "instalments" | "partner";
+  /** ق-300: set only by the market's checkout — the order pays the market's commission. */
+  viaMarket?: boolean;
 };
 
 export function hash(value: string) {

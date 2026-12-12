@@ -99,6 +99,9 @@ export const marketFlagsSchema = z.object({
   ambassadorUntil: z.string().datetime({ offset: true }).nullable().optional(),
 });
 
+/** ق-300: the market's commission, in basis points (300 = 3%); the service checks the range. */
+export const marketCommissionSchema = z.object({ commissionBps: z.number().int() });
+
 export const MARKET_QUEUE_FILTERS = ["pending", "listed", "rejected", "delisted"] as const;
 
 const latitude = z.coerce.number().min(-90).max(90);

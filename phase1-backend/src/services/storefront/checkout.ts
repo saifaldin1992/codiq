@@ -747,7 +747,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 totalIqd,
                 paymentStatus: initialPaymentStatus(paymentMethod),
                 paymentMethodCode: paymentMethod.code,
-                source: "storefront",
+                source: "storefront", viaMarket: input.viaMarket === true,
                 updatedByKind: "customer",
                 items: {
                   create: cart.items.map((item) => {

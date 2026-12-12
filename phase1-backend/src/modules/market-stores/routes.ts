@@ -4,6 +4,7 @@
  *   shopper  GET  /market/stores · /market/stores/:storeSlug(/reviews|/cover) · /market/ranking
  *   merchant      /merchant/stores/:storeSlug/market-profile(/listing|/cover)   (settings.manage)
  *   owner         /platform/market/stores(/:storeId/decision|/flags) · /platform/market/metrics/recompute  (merchants.manage)
+ *   owner only    /platform/market/commission  (ق-300)
  */
 import multer from "multer";
 import type { Express, Request } from "express";
@@ -11,9 +12,14 @@ import {
   asyncRoute,
   authenticatedUpload,
   limitUpload,
+  requirePlatformOwner,
   requireTrustedWriteOrigin,
   uploadLimits,
 } from "../../http/shared.js";
+import {
+  marketCommissionBps,
+  setMarketCommissionBps,
+} from "../../services/finance/market-commission.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
@@ -44,6 +50,7 @@ import { recomputeMarketMetrics } from "./metrics.service.js";
 import { recomputeProductStats } from "../market-catalog/stats.service.js";
 import {
   marketDecisionSchema,
+  marketCommissionSchema,
   marketFlagsSchema,
   marketMapQuerySchema,
   marketProfileSchema,
@@ -274,6 +281,32 @@ export function registerMarketStoreRoutes(app: Express) {
       response
         .status(200)
         .json({ ...(await recomputeMarketMetrics()), ...(await recomputeProductStats()) });
+    })
+  );
+
+  // ق-300: the market's rate is the owner's commercial word, like a plan's commission.
+  app.get(
+    "/platform/market/commission",
+    asyncRoute(async (request, response) => {
+      await requirePlatformOwner(request);
+      response.status(200).json({ commissionBps: await marketCommissionBps() });
+    })
+  );
+
+  app.put(
+    "/platform/market/commission",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const claims = await requirePlatformOwner(request);
+      const input = parseOrThrow(marketCommissionSchema, request.body ?? {});
+      response
+        .status(200)
+        .json(
+          await setMarketCommissionBps(input.commissionBps, {
+            kind: "platform_owner",
+            id: claims.subjectId,
+          })
+        );
     })
   );
 }

@@ -9,6 +9,7 @@ import { UUID_PATTERN } from "../keyset-cursor.js";
 import { activePlanForMerchant } from "../entitlement.service.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "../platform-audit.service.js";
+import { marketCommissionBps } from "./market-commission.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -93,6 +94,8 @@ export async function recordOrderCompletion(
     deliveryFeeIqd: number;
     loyaltyDiscountIqd: number;
     platformDiscountIqd?: number;
+    /** ق-300: the market brought the order — its rate, not the plan's. */
+    viaMarket: boolean;
   }
 ) {
   const store = await tx.store.findUnique({
@@ -101,7 +104,7 @@ export async function recordOrderCompletion(
   });
   if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   const plan = await activePlanForMerchant(tx, store.merchantId);
-  const bps = plan.commissionBps;
+  const bps = input.viaMarket ? await marketCommissionBps(tx) : plan.commissionBps;
   const createdAt = await ledgerClock(tx, store.merchantId, "write");
   await tx.ledgerEntry.create({
     data: {

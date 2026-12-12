@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { PlatformContactCard } from "@/components/OwnerAccountPanels";
 import { PlatformTeamMessages } from "@/components/TeamMessages";
 import { FinanceCenter } from "@/components/FinanceCenter";
-import { PlansManager } from "@/components/PlansManager";
+import { PlansScreen } from "@/components/PlansScreen";
 import { PlatformLegalPanel } from "@/components/PlatformLegalPanel";
 import { PlatformMarketCampaignsPanel } from "@/components/PlatformMarketCampaignsPanel";
 import { PlatformMarketContentPanel } from "@/components/PlatformMarketContentPanel";
@@ -43,7 +43,7 @@ export const OWNER_SCREENS: Record<string, ComponentType> = {
   "/platform/dashboard/market-payments": PlatformMarketPaymentsPanel,
   "/platform/dashboard/platform-staff": PlatformTeamManager,
   "/platform/dashboard/team-messages": PlatformTeamMessages,
-  "/platform/dashboard/plans": PlansManager,
+  "/platform/dashboard/plans": PlansScreen,
   "/platform/dashboard/subscriptions": SubscriptionsManager,
   "/platform/dashboard/upgrade-requests": UpgradeRequestsPanel,
   "/platform/dashboard/account/contact": PlatformContactCard,

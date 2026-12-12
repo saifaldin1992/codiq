@@ -34,6 +34,14 @@ export const ar = {
   "storefront.search.off": "متجري مخفيّ عن نتائج البحث",
   "storefront.search.savedOn": "سيظهر متجرك في نتائج البحث بعد أن تزوره محركات البحث.",
   "storefront.search.savedOff": "لن يظهر متجرك في نتائج البحث.",
+  "marketCommission.title": "عمولة السوق",
+  "marketCommission.hint":
+    "تُقتطع من طلبات السوق وحدها. طلبات متجر التاجر نفسه بلا عمولة (ق-300). التغيير يسري على الطلبات التي تكتمل بعده.",
+  "marketCommission.label": "النسبة من قيمة المنتجات (%)",
+  "marketCommission.save": "حفظ",
+  "marketCommission.saved": "حُفظت عمولة السوق: {percent}%.",
+  "marketCommission.invalid": "اكتب نسبة بين 0 و30، مثل 3 أو 2.5.",
+  "marketCommission.loadFailed": "تعذّر تحميل عمولة السوق.",
 } as const;
 
 export type MessageKey = keyof typeof ar;

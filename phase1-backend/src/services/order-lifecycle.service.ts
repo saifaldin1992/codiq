@@ -436,7 +436,7 @@ export async function transitionOrderStatus(
         id: true,
         status: true,
         version: true,
-        source: true,
+        source: true, viaMarket: true,
         orderNumber: true,
         customerEmail: true,
         subtotalIqd: true,
@@ -576,7 +576,7 @@ export async function transitionOrderStatus(
         subtotalIqd: current.subtotalIqd - current.discountIqd,
         deliveryFeeIqd: current.deliveryFeeIqd,
         loyaltyDiscountIqd: current.loyaltyDiscountIqd,
-        platformDiscountIqd: current.platformDiscountIqd,
+        platformDiscountIqd: current.platformDiscountIqd, viaMarket: current.viaMarket,
       });
       // CD-5: points are decided in the SAME transaction as the money, on what
       // the shopper actually paid IN MONEY for goods — subtotal less the coupon

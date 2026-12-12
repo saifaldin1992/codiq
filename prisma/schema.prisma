@@ -912,6 +912,9 @@ model StoreOrder {
   paymentStatus          String                 @default("unpaid") @map("payment_status") @db.Text
   paymentMethodCode      String                 @default("legacy") @map("payment_method_code") @db.Text
   source                 String                 @default("legacy") @db.Text
+  /// ق-300: placed through the market (stamped at the market's checkout, never changed) —
+  /// the market's commission applies; a store's own order pays none.
+  viaMarket              Boolean                @default(false) @map("via_market")
   version                Int                    @default(1)
   statusUpdatedAt        DateTime               @default(now()) @map("status_updated_at") @db.Timestamptz(6)
   updatedByKind          String?                @map("updated_by_kind") @db.Text

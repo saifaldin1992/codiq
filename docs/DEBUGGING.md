@@ -559,7 +559,7 @@ pnpm market:cart                               # اختبار واحد
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
 | `UNKNOWN_PLAN` | 422 | الخطّة غير موجودة. | modules/messaging/broadcasts.ts |
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
-| `VALIDATION_FAILED` | 422 | — | http/validate.ts |
+| `VALIDATION_FAILED` | 422 | عمولة السوق رقم صحيح بين 0 و3000 نقطة أساس (0٪ إلى 30٪). | http/validate.ts، services/finance/market-commission.ts |
 | `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos.service.ts |
 | `VARIANT_REFERENCED_BY_ORDER` | 409 | هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
