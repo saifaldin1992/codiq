@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6720,
-  "blocks": 480,
-  "percent": 4.2
+  "duplicatedLines": 6703,
+  "blocks": 479,
+  "percent": 4.18
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -184,7 +184,7 @@
   "phase1-backend/tests/market-visual.integration.mjs": 25,
   "phase1-backend/tests/market-wheel.browser-acceptance.mjs": 39,
   "phase1-backend/tests/market-wheel.integration.mjs": 64,
-  "phase1-backend/tests/md1.integration.mjs": 46,
+  "phase1-backend/tests/md1.integration.mjs": 33,
   "phase1-backend/tests/md3.integration.mjs": 21,
   "phase1-backend/tests/md6.integration.mjs": 18,
   "phase1-backend/tests/merchant-home.integration.mjs": 10,
@@ -219,7 +219,7 @@
   "phase1-backend/tests/phase9a.storefront.integration.mjs": 18,
   "phase1-backend/tests/phase9b.browser-acceptance.mjs": 10,
   "phase1-backend/tests/phase9b.cookie-session.acceptance.mjs": 10,
-  "phase1-backend/tests/plans-management.integration.mjs": 29,
+  "phase1-backend/tests/plans-management.integration.mjs": 25,
   "phase1-backend/tests/pos-offline.browser-acceptance.mjs": 56,
   "phase1-backend/tests/pos-race.integration.mjs": 26,
   "phase1-backend/tests/pos.browser-acceptance.mjs": 70,

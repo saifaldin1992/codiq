@@ -15,7 +15,7 @@
  *  2. نسخ منتج بنقرة — all variants copied with unique -COPY / -COPY-2 SKUs,
  *     every stock zeroed, the copy lands as an UNPUBLISHED draft, category
  *     preserved, images NOT copied, plan limit enforced with zero partial
- *     writes (and the shared free plan restored in a finally), cross-store 404.
+ *     writes (and the shared pinned plan restored in a finally), cross-store 404.
  *  3. ملاحظات ووسوم داخلية — create/list, 2000/8/24 caps, dedupe/normalize,
  *     author names resolved, IDOR cross-store 404, and the load-bearing
  *     INTERNAL-ONLY proof: neither notes nor tags appear in ANY
@@ -56,21 +56,24 @@ const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
 
 /**
- * ق-128: put ONE merchant on «free», because this suite tests that plan's caps.
+ * ق-128: put ONE merchant on a fixed plan, because this suite tests a plan's caps.
+ * «starter» (100 products, 300 orders): the search-cap section alone creates more
+ * than the free plan's 6 products, and the cap section clamps this plan itself.
  *
  * Scoped to a merchant on purpose. A blanket updateMany lowers the cap for every
  * merchant in the suite mid-run, which retroactively puts ones that already used
  * a higher plan's allowance over their limit — and the next unrelated assertion
  * fails with a 403 that has nothing to do with what it was testing.
  */
-async function pinToFreePlan(merchantId) {
-  const free = await prisma.plan.findUniqueOrThrow({
-    where: { code: "free" },
+const PINNED_PLAN = "starter";
+async function pinToPlan(merchantId) {
+  const plan = await prisma.plan.findUniqueOrThrow({
+    where: { code: PINNED_PLAN },
     select: { id: true },
   });
   await prisma.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },
-    data: { planId: free.id, endsAt: null },
+    data: { planId: plan.id, endsAt: null },
   });
 }
 
@@ -199,11 +202,11 @@ try {
     businessName: "متجر MD1 باء",
   });
   // ق-128 gives every new merchant a free MONTH on «growth», whose caps are far
-  // higher than «free»'s. This suite is about the CAPS, so it pins the plan
+  // higher than a paid tier's. This suite is about the CAPS, so it pins the plan
   // rather than inheriting whatever registration happens to grant — otherwise a
   // trial-plan change silently stops it testing anything.
-  await pinToFreePlan(merchantA.payload.account.id);
-  await pinToFreePlan(merchantB.payload.account.id);
+  await pinToPlan(merchantA.payload.account.id);
+  await pinToPlan(merchantB.payload.account.id);
   assert.equal(merchantA.status, 201);
   assert.equal(merchantB.status, 201);
   const storeA = await prisma.store.create({
@@ -853,13 +856,13 @@ try {
     "nothing was created from the refused cross-store duplicate"
   );
 
-  const freePlan = await prisma.plan.findUniqueOrThrow({
-    where: { code: "free" },
+  const pinnedPlan = await prisma.plan.findUniqueOrThrow({
+    where: { code: PINNED_PLAN },
     select: { id: true },
   });
   const originalLimit = (
     await prisma.planFeature.findUniqueOrThrow({
-      where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
+      where: { planId_featureCode: { planId: pinnedPlan.id, featureCode: "max_products" } },
     })
   ).limitValue;
   const merchantAProducts = await prisma.product.count({
@@ -868,13 +871,13 @@ try {
   const variantsBeforeLimit = await prisma.productVariant.count({ where: { storeId: storeA.id } });
   // `plan_features` is GLOBAL and shared by every suite on this database, and it
   // is NOT in the TRUNCATE above. Restoring it outside a finally meant one failed
-  // assertion here left the free plan permanently clamped and poisoned every
+  // assertion here left the pinned plan permanently clamped and poisoned every
   // suite that ran afterwards — so the clamp lives inside try/finally.
   await prisma.planFeature.update({
-    where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
+    where: { planId_featureCode: { planId: pinnedPlan.id, featureCode: "max_products" } },
     data: { limitValue: merchantAProducts },
   });
-  await applyPlanTermsNow(prisma, freePlan.id); // phase 30: publish + renew so the clamp applies
+  await applyPlanTermsNow(prisma, pinnedPlan.id); // phase 30: publish + renew so the clamp applies
   try {
     const limited = await request(`${catalogA}/products/${shirtId}/duplicate`, {
       method: "POST",
@@ -900,19 +903,19 @@ try {
     );
   } finally {
     await prisma.planFeature.update({
-      where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
+      where: { planId_featureCode: { planId: pinnedPlan.id, featureCode: "max_products" } },
       data: { limitValue: originalLimit },
     });
-    await applyPlanTermsNow(prisma, freePlan.id); // phase 30: publish + renew so the clamp applies
+    await applyPlanTermsNow(prisma, pinnedPlan.id); // phase 30: publish + renew so the clamp applies
   }
   assert.equal(
     (
       await prisma.planFeature.findUniqueOrThrow({
-        where: { planId_featureCode: { planId: freePlan.id, featureCode: "max_products" } },
+        where: { planId_featureCode: { planId: pinnedPlan.id, featureCode: "max_products" } },
       })
     ).limitValue,
     originalLimit,
-    "the shared free plan is left exactly as it was found"
+    "the shared pinned plan is left exactly as it was found"
   );
 
   summary.duplicate = {
