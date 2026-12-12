@@ -500,6 +500,27 @@ try {
   assert.equal(again.payload.rating.storeStars, 5, "editable");
   assert.equal(await prisma.orderRating.count({ where: { orderId: delivered } }), 1);
   assert.deepEqual((await shopper.request("/market/ratings/pending")).payload.orders, []);
+  // س-2: the tags as shares of the store's ratings — silent under three ratings.
+  const summaryPath = `/market/stores/${A.slug}/rating-summary`;
+  const fewRatings = (await shopper.request(summaryPath)).payload;
+  assert.deepEqual(
+    fewRatings,
+    { storeSlug: A.slug, ratings: 2, praise: [], complaints: [] },
+    "two is not a statistic"
+  );
+  await prisma.orderRating.update({
+    where: { orderId: delivered },
+    data: { tags: ["fast_delivery", "late_delivery"] },
+  });
+  await prisma.orderRating.update({ where: { orderId: pickup }, data: { tags: ["fast_delivery"] } });
+  const { summarizeRatingTags } = await import("../src/modules/market-stores/rating-summary.ts");
+  const counted = await prisma.$queryRaw`SELECT tag, count(DISTINCT r.id)::int AS ratings
+    FROM order_ratings r, unnest(r.tags) AS tag WHERE r.store_id = ${A.id}::uuid GROUP BY tag`;
+  assert.deepEqual(summarizeRatingTags(4, counted), {
+    ratings: 4,
+    praise: [{ code: "fast_delivery", label: "توصيل سريع", percent: 50 }],
+    complaints: [{ code: "late_delivery", label: "تأخّر التوصيل", percent: 25 }],
+  });
   const mine = (await shopper.request("/market/ratings?limit=1")).payload;
   assert.equal(mine.ratings.length, 1);
   assert.ok(mine.nextCursor);

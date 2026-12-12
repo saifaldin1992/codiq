@@ -46,6 +46,7 @@ import {
   updateMarketProfile,
 } from "./profile.service.js";
 import { decideMarketListing, marketQueue, setMarketFlags } from "./moderation.service.js";
+import { marketStoreRatingSummary } from "./rating-summary.js";
 import { recomputeMarketMetrics } from "./metrics.service.js";
 import { recomputeProductStats } from "../market-catalog/stats.service.js";
 import {
@@ -173,6 +174,18 @@ export function registerMarketStoreRoutes(app: Express) {
       response
         .status(200)
         .json(await marketStoreReviews(store, request.query.cursor, request.query.limit));
+    })
+  );
+
+  // س-2: the tags under the stars, as shares — behind the same reviews switch.
+  app.get(
+    "/market/stores/:storeSlug/rating-summary",
+    asyncRoute(async (request, response) => {
+      const store = await listedStoreTenant(request.params.storeSlug);
+      await assertCapabilityAvailable("cx.reviews", store);
+      response.setHeader("cache-control", SHORT_PUBLIC_CACHE);
+      const summary = await marketStoreRatingSummary(store.id);
+      response.status(200).json({ storeSlug: store.slug, ...summary });
     })
   );
 

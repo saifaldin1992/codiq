@@ -316,6 +316,10 @@
       {
         "route": "GET /market/stores/on-route",
         "reason": "BOUNDED — at most 50 stores along one errand, ordered by where they fall on the line, with `truncated`."
+      },
+      {
+        "route": "GET /market/stores/:storeSlug/rating-summary",
+        "reason": "AGGREGATE — one share per quick rating tag (س-2), so at most the eight tags in RATING_TAGS, split into praise and complaints. Not a list of rows: every figure is a count over the store's ratings."
       }
     ],
     "missingStoreSlug": [

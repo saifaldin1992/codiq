@@ -47,6 +47,9 @@ export const ar = {
   "pricing.month.few": "أشهر",
   "pricing.month.many": "شهرًا",
   "pricing.freeMonths": "{months} مجاناً",
+  "ratingSummary.title": "ما يقوله المشترون ({count} تقييم)",
+  "ratingSummary.praise": "الأكثر مدحاً",
+  "ratingSummary.complaints": "ما أزعج بعضهم",
   "annualMonths.title": "الاشتراك السنويّ",
   "annualMonths.hint":
     "عدد الأشهر المجّانيّة حين يدفع التاجر سنة كاملة. يسري على الدفعات السنويّة القادمة فقط.",

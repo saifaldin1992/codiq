@@ -5,6 +5,7 @@ import { ChevronLeft, LoaderCircle, Star } from "lucide-react";
 import { marketGet } from "../market-api";
 import { ReviewItem } from "./MarketStorePage";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { RatingSummary } from "../components/RatingSummary";
 
 type Review = Parameters<typeof ReviewItem>[0]["review"];
 
@@ -48,6 +49,7 @@ export function MarketStoreReviewsPage() {
         <ChevronLeft className="h-4 w-4 rotate-180" /> رجوع للمتجر
       </Link>
       <h1 className="text-xl font-black text-codiq-text">تقييمات المتجر</h1>
+      <RatingSummary slug={slug} />
       {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
       {!reviews && !failure ? (
         <p className="text-center text-sm text-codiq-text-muted">

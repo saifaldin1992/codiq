@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (21)
+## المسارات (22)
 
 - `GET /market/map/config`
 - `GET /market/map/tiles/:z/:x/:y`
@@ -14,6 +14,7 @@
 - `GET /market/stores`
 - `GET /market/stores/:storeSlug`
 - `GET /market/stores/:storeSlug/cover`
+- `GET /market/stores/:storeSlug/rating-summary`
 - `GET /market/stores/:storeSlug/reviews`
 - `GET /market/stores/map`
 - `GET /market/stores/on-route`
@@ -30,13 +31,13 @@
 - `PUT /platform/market/stores/:storeId/decision`
 - `PUT /platform/market/stores/:storeId/flags`
 
-## الجداول (12)
+## الجداول (13)
 
-`districts`، `merchants`، `order_status_events`، `payment_methods`، `product_reviews`، `product_variants`، `products`، `store_market_metrics`، `store_opening_hours`، `store_orders`، `store_visits_daily`، `stores`
+`districts`، `merchants`، `order_ratings`، `order_status_events`، `payment_methods`، `product_reviews`، `product_variants`، `products`، `store_market_metrics`، `store_opening_hours`، `store_orders`، `store_visits_daily`، `stores`
 
 ## الاختبارات
 
-`pnpm backend:review`، `pnpm market:map`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser`
+`pnpm backend:review`، `pnpm market:map`، `pnpm market:orders`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 
