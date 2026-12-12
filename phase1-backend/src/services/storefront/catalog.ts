@@ -221,6 +221,7 @@ export async function publicProducts(
         sku: product.sku,
         description: product.description,
         priceIqd: product.priceIqd,
+        compareAtPriceIqd: product.compareAtPriceIqd, // ك-1: the card's crossed «قبل» price
         minPriceIqd: prices.length ? Math.min(...prices) : product.priceIqd,
         maxPriceIqd: prices.length ? Math.max(...prices) : product.priceIqd,
         category: product.category,
@@ -369,6 +370,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     sku: product.sku,
     description: product.description,
     priceIqd: product.priceIqd,
+    compareAtPriceIqd: product.compareAtPriceIqd,
     category: product.category,
     images: product.images,
     isActive: product.isActive,

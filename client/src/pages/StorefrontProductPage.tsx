@@ -11,7 +11,7 @@ import { Link, useLocation, useParams } from "wouter";
 import { CheckCircle2, ChevronLeft, Minus, PackageX, Plus, ShoppingCart, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
-import { isNewProduct } from "@/components/ProductCard";
+import { isNewProduct, BeforePrice } from "@/components/ProductCard";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { categoryPath } from "@/lib/category-tree";
 import {
@@ -132,8 +132,7 @@ export default function StorefrontProductPage() {
         ? variants[0]
         : null;
   const priced = selectedVariant ?? (variants.length === 1 ? variants[0] : null);
-  // ق-203: options render for a SINGLE-variant product too — a perfume with one
-  // size still has مقدمة/قلب/قاعدة typed on it, and until now they showed nowhere.
+  // ق-203: options render for a SINGLE-variant product too (a perfume's مقدمة/قلب/قاعدة).
   const optionRows = useMemo(
     () =>
       Object.entries(
@@ -300,6 +299,7 @@ export default function StorefrontProductPage() {
               className="mt-4 text-3xl font-black tabular-nums text-[var(--storefront-accent)]"
             >
               {formatIqd.format(displayPriceIqd)} <span className="text-sm">د.ع</span>
+              <BeforePrice {...product} priceIqd={displayPriceIqd} />
             </p>
             <p
               role="status"

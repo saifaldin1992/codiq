@@ -433,6 +433,12 @@ try {
   assert.equal(card.discountPercent, 17);
   assert.equal(card.sellsFast, true, "three left: «ينفد قريباً»");
   assert.equal(card.store.slug, a.slug);
+  // ك-1: the store's own list and product page carry the same «قبل» price.
+  const ownList = await api.request(`/store/${a.slug}/products?q=${encodeURIComponent(testId)}`);
+  const ownCard = ownList.payload.products.find((row) => row.id === iphone.id);
+  assert.equal(ownCard?.compareAtPriceIqd, 1_800_000, "the storefront card shows the before-price");
+  const ownPage = await api.request(`/store/${a.slug}/products/${iphone.id}`);
+  assert.equal(ownPage.payload.product.compareAtPriceIqd, 1_800_000);
   const watchCard = (await list(`preorder=1&q=${testId}`)).products[0];
   assert.equal(watchCard.isAvailable, true, "a pre-order is orderable with no stock");
 

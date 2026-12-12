@@ -87,8 +87,8 @@ export type StorefrontProduct = {
   sku: string;
   description: string | null;
   priceIqd: number;
-  // Phase 20A: variant-level pricing surfaces as a min–max range on listings.
-  minPriceIqd?: number;
+  compareAtPriceIqd?: number | null; // ك-1: the merchant's crossed-out «قبل» price
+  minPriceIqd?: number; // Phase 20A: variant pricing is a min–max range on listings
   maxPriceIqd?: number;
   // ق-200: the parent pointer feeds the breadcrumb; nothing else changes.
   category?: { id: string; name: string; parentCategoryId?: string | null } | null;

@@ -7,7 +7,7 @@ import { Link } from "wouter";
 import { PackageX, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
-import { priceLabel } from "@/lib/price-label";
+import { priceLabel, discountOf, formatIqd } from "@/lib/price-label";
 
 /** «جديد» is an age, not a flag: a fortnight, and it clears itself. */
 const NEW_PRODUCT_DAYS = 14;
@@ -18,6 +18,25 @@ export function isNewProduct(
   if (!product.createdAt) return false;
   const age = now - new Date(product.createdAt).valueOf();
   return age >= 0 && age < NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/** ك-1, product page: the crossed «قبل» price and «-17%» beside the price. */
+export function BeforePrice(props: { priceIqd: number; compareAtPriceIqd?: number | null }) {
+  const discount = discountOf(props);
+  if (!discount) return null;
+  return (
+    <span
+      data-testid="product-before-price"
+      className="mr-3 inline-flex items-baseline gap-2 text-sm font-semibold"
+    >
+      <span className="tabular-nums text-[var(--storefront-muted)] line-through">
+        {formatIqd.format(discount.beforeIqd)}
+      </span>
+      <span dir="ltr" className="rounded-full bg-codiq-danger px-2 py-0.5 text-xs text-white">
+        -{discount.percentOff}%
+      </span>
+    </span>
+  );
 }
 
 export function ProductCard({
@@ -32,6 +51,7 @@ export function ProductCard({
   onAdd: (productId: string) => void;
 }) {
   const fresh = isNewProduct(product);
+  const discount = discountOf(product);
   return (
     <article
       data-testid="product-card"
@@ -59,6 +79,15 @@ export function ProductCard({
               جديد
             </span>
           ) : null}
+          {discount ? (
+            <span
+              data-testid="product-discount-badge"
+              dir="ltr"
+              className={`absolute left-2 rounded-full bg-codiq-danger px-2.5 py-1 text-[11px] font-bold text-white shadow ${product.requiresPrescription ? "top-9" : "top-2"}`}
+            >
+              -{discount.percentOff}%
+            </span>
+          ) : null}
           {product.requiresPrescription ? (
             <span className="absolute left-2 top-2 rounded-full bg-violet-600/90 px-2.5 py-1 text-[11px] font-bold text-white">
               بوصفة طبية
@@ -77,6 +106,14 @@ export function ProductCard({
         <p className="mt-1 text-center text-base font-black tabular-nums text-[var(--storefront-accent)]">
           {priceLabel(product)} <span className="text-xs font-bold">د.ع</span>
         </p>
+        {discount ? (
+          <p
+            data-testid="product-before-price"
+            className="text-center text-xs font-semibold tabular-nums text-[var(--storefront-muted)] line-through"
+          >
+            {formatIqd.format(discount.beforeIqd)}
+          </p>
+        ) : null}
       </Link>
       {product.hasOptions && product.isAvailable ? (
         <Link

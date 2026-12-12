@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 
-const { priceLabel, formatIqd } = await import("../../client/src/lib/price-label.ts");
+const { priceLabel, discountOf, formatIqd } = await import("../../client/src/lib/price-label.ts");
 const iqd = (n) => formatIqd.format(n);
 
 // One variant, an hourly deal running: live 80,000, stored 100,000.
@@ -19,5 +19,17 @@ assert.equal(priceLabel({ priceIqd: 100_000, minPriceIqd: 80_000, maxPriceIqd: 1
 assert.equal(priceLabel({ priceIqd: 50_000, minPriceIqd: 50_000, maxPriceIqd: 50_000 }), iqd(50_000));
 // An older payload without live prices: the stored price, as before.
 assert.equal(priceLabel({ priceIqd: 50_000 }), iqd(50_000));
+
+// ك-1: the crossed «قبل» price and the percent off.
+assert.deepEqual(
+  discountOf({ priceIqd: 1_500_000, minPriceIqd: 1_500_000, maxPriceIqd: 1_500_000, compareAtPriceIqd: 1_800_000 }),
+  { beforeIqd: 1_800_000, percentOff: 17 }
+);
+// An hourly deal lowers the live price further: the percent is off what the shopper pays.
+assert.equal(discountOf({ priceIqd: 100_000, minPriceIqd: 80_000, maxPriceIqd: 80_000, compareAtPriceIqd: 100_000 }).percentOff, 20);
+assert.equal(discountOf({ priceIqd: 50_000, compareAtPriceIqd: null }), null, "no before-price, no badge");
+assert.equal(discountOf({ priceIqd: 50_000, compareAtPriceIqd: 40_000 }), null, "a lower «before» is no discount");
+assert.equal(discountOf({ priceIqd: 80_000, minPriceIqd: 80_000, maxPriceIqd: 120_000, compareAtPriceIqd: 150_000 }), null, "a range has no single figure");
+assert.equal(discountOf({ priceIqd: 99_900, compareAtPriceIqd: 100_000 }), null, "under half a percent rounds to no badge");
 
 console.log(JSON.stringify({ suite: "price-label", status: "passed" }));

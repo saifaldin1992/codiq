@@ -21,3 +21,22 @@ export function priceLabel(
   // price at checkout, not the stored one (م-٢). An older payload without it: the stored price.
   return formatIqd.format(product.minPriceIqd ?? product.priceIqd);
 }
+
+/**
+ * ك-1: the crossed «قبل» price and the percent off — only while the merchant's
+ * before-price is above what the shopper pays now, and only on a single price
+ * (a «من–إلى» range has no one figure to compare).
+ */
+export function discountOf(
+  product: Pick<
+    StorefrontProduct,
+    "priceIqd" | "minPriceIqd" | "maxPriceIqd" | "compareAtPriceIqd"
+  >
+): { beforeIqd: number; percentOff: number } | null {
+  const now = product.minPriceIqd ?? product.priceIqd;
+  if (typeof product.maxPriceIqd === "number" && product.maxPriceIqd !== now) return null;
+  const before = product.compareAtPriceIqd ?? 0;
+  if (before <= now) return null;
+  const percentOff = Math.round((1 - now / before) * 100);
+  return percentOff >= 1 ? { beforeIqd: before, percentOff } : null;
+}
