@@ -4,6 +4,7 @@
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
 import { useState } from "react";
+import { useLeaveWarning } from "@/lib/leave-warning";
 import {
   type AttributeGroup,
   AttributesEditor,
@@ -35,6 +36,16 @@ export function ProductEditor({
     product.requiresPrescription === true
   );
   const [attributes, setAttributes] = useState<AttributeGroup[]>(product.attributes ?? []);
+  useLeaveWarning(
+    name !== product.name ||
+      description !== (product.description ?? "") ||
+      priceIqd !== String(product.priceIqd) ||
+      quantity !== String(product.stockQuantity) ||
+      threshold !== String(product.lowStockThreshold) ||
+      categoryId !== (product.category?.id ?? "") ||
+      requiresPrescription !== (product.requiresPrescription === true) ||
+      JSON.stringify(attributes) !== JSON.stringify(product.attributes ?? [])
+  );
   return (
     <div className="mt-4 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2">
       <Input label="الاسم" value={name} onChange={(event) => setName(event.target.value)} />
