@@ -813,7 +813,7 @@
   },
   "client/src/components/MarketProfilePanel.tsx": {
    "longLines": 0,
-   "oversize": 266,
+   "oversize": 265,
    "longFunctions": 1
   },
   "client/src/components/MarketReelsPanel.tsx": {

@@ -16,6 +16,7 @@ import {
   Store,
   Trash2,
 } from "lucide-react";
+import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { Button } from "@/components/ui/button";
 
 type Day = { weekday: number; opensAt: string | null; closesAt: string | null };
@@ -342,14 +343,12 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-codiq-text">نوع النشاط</span>
-            <input
+            <select
               value={draft.businessType}
               onChange={(event) => set({ businessType: event.target.value })}
-              maxLength={40}
-              placeholder="مثال: أجهزة ذكية، ملابس رجالية"
               className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
               data-testid="market-business-type"
-            />
+            ><BusinessTypeOptions current={draft.businessType} /></select>
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-sm">

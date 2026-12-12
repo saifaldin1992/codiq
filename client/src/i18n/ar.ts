@@ -47,6 +47,8 @@ export const ar = {
   "pricing.month.few": "أشهر",
   "pricing.month.many": "شهرًا",
   "pricing.freeMonths": "{months} مجاناً",
+  "businessType.choose": "اختر نوع النشاط",
+  "businessType.all": "كلّ الأنشطة",
   "planComparison.title": "مقارنة الخطط",
   "planComparison.current": "خطتك",
   "planComparison.monthly": "السعر الشهريّ (د.ع)",

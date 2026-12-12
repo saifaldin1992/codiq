@@ -127,7 +127,7 @@ try {
   assert.equal(early.payload.error.code, "MARKET_PROFILE_INCOMPLETE");
 
   const profile = (governorateKey, districtId, extra = {}) => ({
-    businessType: "أجهزة ذكية",
+    businessType: "إلكترونيات وهواتف",
     governorateKey,
     districtId,
     latitude: null,
@@ -142,6 +142,13 @@ try {
     body: profile("Basra", kadhimiya.id),
   });
   assert.equal(wrongDistrict.status, 422);
+  // ل-7: the type comes from one list — free text is refused, so the filter can't miss it.
+  const freeType = await request(a.path, {
+    method: "PUT",
+    token: a.token,
+    body: profile("Baghdad", kadhimiya.id, { businessType: "أجهزة ذكية" }),
+  });
+  assert.equal(freeType.status, 422, "a business type outside the list is refused");
   assert.equal(wrongDistrict.payload.error.code, "DISTRICT_NOT_IN_GOVERNORATE");
   const pickupNoPlace = await request(a.path, {
     method: "PUT",
@@ -377,6 +384,11 @@ try {
     [...slugs].sort(),
     "the three listed stores are in the market"
   );
+  const ofType = async (type) =>
+    (await request(`/market/stores?q=${encodeURIComponent(testId)}&type=${encodeURIComponent(type)}`))
+      .payload.stores.map((store) => store.slug);
+  assert.ok((await ofType("إلكترونيات وهواتف")).includes(a.slug), "the directory filters by type");
+  assert.ok(!(await ofType("عطور")).includes(a.slug));
   const cardB = all.payload.stores.find((store) => store.slug === b.slug);
   assert.equal(cardB.governorate.name, "البصرة");
   assert.equal(cardB.district.name, "العشار");

@@ -24,6 +24,8 @@ import { RankingSheet } from "../components/RankingSheet";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreButton } from "../components/MoreButton";
 import { FollowedStoresTile } from "../components/FollowedStoresTile";
+import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
+import { t } from "@/i18n";
 
 const SORTS: { value: Exclude<MarketStoreSort, "nearest">; label: string }[] = [
   { value: "recommended", label: "المقترحة" },
@@ -42,6 +44,7 @@ export function MarketStoresPage() {
   const [sort, setSort] = useState<Exclude<MarketStoreSort, "nearest">>("recommended");
   const [verified, setVerified] = useState(false);
   const [brand, setBrand] = useState(false);
+  const [type, setType] = useState("");
   const [explaining, setExplaining] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
   const [locating, setLocating] = useState<"idle" | "asking" | "denied" | "unavailable">("idle");
@@ -54,13 +57,15 @@ export function MarketStoresPage() {
     sort: MarketStoreSort,
     extra: Record<string, string | number | boolean | undefined> = {}
   ) => marketStoresUrl({ ...where, sort, limit: 10, ...extra });
-  const focused = query.trim().length > 0 || verified || brand;
+  const focused = query.trim().length > 0 || verified || brand || type !== "";
   const listUrl = useMemo(
     () =>
-      marketStoresUrl({ ...where, sort, q: query.trim() || undefined, verified, brand, limit: 20 }),
+      marketStoresUrl({
+        ...where, sort, q: query.trim() || undefined, verified, brand, type, limit: 20,
+      }),
     // `where` is rebuilt from these two each render
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [location?.governorateKey, location?.districtId, sort, query, verified, brand]
+    [location?.governorateKey, location?.districtId, sort, query, verified, brand, type]
   );
   const list = useMarketStores(listUrl);
 
@@ -131,6 +136,14 @@ export function MarketStoresPage() {
         >
           موثّقة
         </FilterChip>
+        <select
+          value={type}
+          onChange={(event) => setType(event.target.value)}
+          className="shrink-0 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"
+          data-testid="market-filter-type"
+        >
+          <BusinessTypeOptions current="" emptyLabel={t("businessType.all")} />
+        </select>
         <FilterChip
           active={brand}
           onClick={() => setBrand((value) => !value)}

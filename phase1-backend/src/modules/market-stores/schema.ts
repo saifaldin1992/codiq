@@ -2,6 +2,7 @@
  * zod shapes for the market-stores module: the directory's query, the merchant's profile, the
  * owner's decisions.
  */
+import { BUSINESS_TYPES } from "../../../../shared/market/business-types.js";
 import { z } from "zod";
 
 const MARKET_STORE_SORTS = [
@@ -50,7 +51,7 @@ const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "الوقت بصيغ�
 
 export const marketProfileSchema = z
   .object({
-    businessType: z.string().trim().min(2).max(40).nullable(),
+    businessType: z.enum(BUSINESS_TYPES).nullable(), // ل-7: one list, the directory's filter too
     governorateKey: z.string().trim().min(1).max(40).nullable(),
     districtId: z.number().int().positive().nullable(),
     latitude: z.number().min(-90).max(90).nullable(),

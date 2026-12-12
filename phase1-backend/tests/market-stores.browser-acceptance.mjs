@@ -137,7 +137,7 @@ try {
     "cannot ask before the profile is complete"
   );
 
-  await merchant.getByTestId("market-business-type").fill("إلكترونيات");
+  await merchant.getByTestId("market-business-type").selectOption("إلكترونيات وهواتف");
   await merchant.getByTestId("market-governorate").selectOption("Baghdad");
   await merchant.getByTestId("market-district").selectOption({ label: "الكرادة" });
   await merchant.getByTestId("market-latitude").fill("33.3");
