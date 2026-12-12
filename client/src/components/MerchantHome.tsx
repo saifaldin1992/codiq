@@ -38,6 +38,8 @@ import { Button } from "@/components/ui/button";
 import { CodOutstandingCard } from "@/components/CodOutstandingCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
+import { PeriodIndicators } from "@/components/home/PeriodIndicators";
+import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
@@ -395,27 +397,7 @@ export function MerchantHome({
   return (
     <div className="space-y-5" data-testid="merchant-home">
       {!store.verifiedAt ? (
-        <div
-          data-testid="home-verify-banner"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-warning-soft px-4 py-3 text-sm"
-        >
-          <div className="flex items-center gap-2 text-codiq-warning">
-            <BadgeCheck className="h-5 w-5" />
-            <span className="font-bold">وثّق متجرك</span>
-            <span className="text-codiq-text-secondary">
-              أكمل بيانات التواصل والعنوان في واجهة المتجر؛ يمنح فريق Codiq شارة التوثيق بعد
-              مراجعتها.
-            </span>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
-            onClick={() => navigate(dashboard("/settings/storefront"))}
-          >
-            أكمل البيانات
-          </Button>
-        </div>
+        <VerifyBanner onComplete={() => navigate(dashboard("/settings/storefront"))} />
       ) : null}
       {promo ? (
         <div
@@ -666,6 +648,7 @@ export function MerchantHome({
                 </label>
               </form>
             </div>
+            <PeriodIndicators storeSlug={storeSlug} query={rangeQuery(from, to)} />
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <Panel
                 title="الطلبات حسب الحالة"

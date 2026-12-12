@@ -1021,6 +1021,9 @@ jobs:
       - name: Integration — ج-2 product costs (private cost, the cost of the moment, goods profit)
         run: pnpm product-costs:test
 
+      - name: Integration — ج-3 home indicators beside the period before
+        run: pnpm merchant-indicators:test
+
       - name: "Integration — PG-6 (ق-74) Arabic smart search: the fold, the tenancy wall, and the query plan"
         run: pnpm pg6:test
 

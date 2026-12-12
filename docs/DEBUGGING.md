@@ -71,6 +71,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-support` | `pnpm market:support`، `pnpm market:support:browser` |
 | `modules/market-visual` | `pnpm market:visual`، `pnpm market:visual:browser` |
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |
+| `modules/merchant-indicators` | — |
 | `modules/merchant-security` | — |
 | `modules/merchant-team` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |

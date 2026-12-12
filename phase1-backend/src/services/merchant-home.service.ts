@@ -44,8 +44,8 @@ function parseDate(value: unknown, field: string): Date | undefined {
   return parsed;
 }
 
-/** Default: the last seven Baghdad days, today included. */
-function parseRange(query: Record<string, unknown>, now: Date) {
+/** Default: the last seven Baghdad days, today included. Also the indicators' window (ج-3). */
+export function homeRange(query: Record<string, unknown>, now: Date) {
   const to = parseDate(query.to, "to") ?? now;
   const from =
     parseDate(query.from, "from") ??
@@ -109,7 +109,7 @@ export async function merchantHome(
 ) {
   const today = baghdadDay(now);
   const yesterday = daysBefore(today, 1);
-  const { from, to } = parseRange(query, now);
+  const { from, to } = homeRange(query, now);
   const rangeWhere = {
     storeId,
     createdAt: { gte: from, lte: to },

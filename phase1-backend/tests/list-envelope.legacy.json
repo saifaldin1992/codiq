@@ -601,5 +601,14 @@
         "reason": "AGGREGATE — two sums (online, counter) over the requested window. No order line reaches the client."
       }
     ]
+  },
+  "modules/merchant-indicators/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/dashboard/indicators",
+        "reason": "AGGREGATE — five figures for the chosen window and the same five for the window before it. No order row reaches the client."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

@@ -6,10 +6,12 @@
  */
 import { arCosts } from "./ar-costs";
 import { arCoupons } from "./ar-coupons";
+import { arHome } from "./ar-home";
 
 export const ar = {
   ...arCoupons,
   ...arCosts,
+  ...arHome,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",
