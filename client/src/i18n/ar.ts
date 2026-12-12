@@ -47,6 +47,11 @@ export const ar = {
   "pricing.month.few": "أشهر",
   "pricing.month.many": "شهرًا",
   "pricing.freeMonths": "{months} مجاناً",
+  "sellerBox.visit": "زيارة المتجر",
+  "sellerBox.rating": "{rating} ({count} تقييم)",
+  "sellerBox.response": "يردّ خلال {minutes} دقيقة عادةً",
+  "sellerBox.call": "اتّصال",
+  "sellerBox.whatsapp": "واتساب",
   "codOutstanding.title": "المبالغ المطلوبة من الناقلين",
   "codOutstanding.currency": "د.ع",
   "codOutstanding.hint":

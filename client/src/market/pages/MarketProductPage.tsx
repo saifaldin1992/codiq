@@ -10,7 +10,6 @@ import { FavouriteHeart } from "../components/FavouriteButtons";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import {
-  BadgeCheck,
   CalendarClock,
   ChevronLeft,
   Flame,
@@ -19,7 +18,6 @@ import {
   Share2,
   ShieldCheck,
   Star,
-  Store,
   X,
   Zap,
 } from "lucide-react";
@@ -40,6 +38,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
 import { ProductBuyBox } from "../components/ProductBuyBox";
 import { ReelsShelf } from "../components/ReelBits";
+import { SellerBox } from "../components/SellerBox";
 import { copyAndNotify } from "@/lib/notify";
 
 const day = (value: string | null) =>
@@ -416,21 +415,7 @@ export function MarketProductPage() {
 
       <DeliveryToMe storeSlug={product.store.slug} />
 
-      <Link
-        href={`/s/${encodeURIComponent(product.store.slug)}`}
-        className="flex items-center justify-between rounded-[22px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-product-store"
-      >
-        <span className="flex items-center gap-2 text-sm font-bold text-codiq-text">
-          <Store className="h-5 w-5 text-codiq-accent" /> {product.store.name}
-          {product.store.verified ? (
-            <BadgeCheck className="h-4 w-4 text-codiq-accent" />
-          ) : null}
-        </span>
-        <span className="flex items-center gap-1 text-xs font-bold text-codiq-accent">
-          زيارة المتجر <ChevronLeft className="h-4 w-4" />
-        </span>
-      </Link>
+      <SellerBox store={product.store} />
 
       <ReelsShelf productId={product.id} title="شاهده بالفيديو" testId="market-product-reels" />
 

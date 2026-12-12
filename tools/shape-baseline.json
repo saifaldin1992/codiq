@@ -1353,7 +1353,7 @@
   },
   "client/src/market/pages/MarketProductPage.tsx": {
    "longLines": 0,
-   "oversize": 206,
+   "oversize": 191,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketReelsPage.tsx": {
