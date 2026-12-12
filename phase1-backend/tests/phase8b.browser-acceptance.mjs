@@ -261,7 +261,16 @@ try {
   await merchantPage.getByLabel("من تاريخ").fill("2100-01-01");
   await merchantPage.getByRole("button", { name: "تطبيق" }).click();
   await merchantPage.getByText("لا توجد طلبات تطابق المرشحات الحالية.").waitFor();
-  await merchantPage.getByRole("button", { name: "مسح" }).click();
+  await merchantPage.getByRole("button", { name: "مسح", exact: true }).click();
+
+  // ع-2: every status tab carries its count, and a finer filter narrows the list AND the counts
+  // (no order here came through the counter, so «الكاشير» leaves nothing and «الكل» reads zero).
+  await merchantPage.getByRole("button", { name: /^الكل [1-9١-٩][\d٠-٩,٬]*$/ }).waitFor();
+  await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
+  await merchantPage.getByText("لا توجد طلبات تطابق المرشحات الحالية.").waitFor();
+  await merchantPage.getByRole("button", { name: /^الكل [0٠]$/ }).waitFor();
+  await merchantPage.getByTestId("orders-board-reset").click();
+  await merchantPage.getByText("UI-A-PAGE-26").waitFor();
 
   // M-06, M-19, M-20, M-21: missing store context and cross-boundary UI states.
   await merchantPage.goto(`${base}/merchant/dashboard/orders`);

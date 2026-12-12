@@ -33,6 +33,7 @@ import {
   platformOrder,
   transitionOrderStatus,
 } from "../../services/order-lifecycle.service.js";
+import { orderListNarrowing } from "../../services/orders/list-filters.js";
 import {
   createOrderNote,
   listOrderNotes,
@@ -265,23 +266,22 @@ export function registerOrderRoutes(app: Express) {
       await sendProductsForStore(response, store, request.query);
     })
   );
-  // PG-6 (ق-74): `q` widened from order-number-only to order number + customer
-  // name + gated recipient phone, and gained the two-character floor it lacked.
+  // PG-6 (ق-74) / ع-2: number, name, gated phone, waybill (2-char floor) and the finer filters.
   app.get(
     "/merchant/stores/:storeSlug/orders",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       const { q } = parseOrThrow(listSearchQuerySchema, { q: request.query.q });
+      const narrow = await orderListNarrowing(store.id, request.query, q);
       response.status(200).json({
         storeSlug: store.slug,
-        ...(await listStoreOrders(store.id, { ...request.query, q })),
+        ...(await listStoreOrders(store.id, request.query, narrow)),
       });
     })
   );
-  // Phase 20B-3 (D-25): the orders CSV export must be registered BEFORE the
-  // `:orderId` detail route — Express matches in order and `export.csv` would
-  // otherwise be captured as an order id. The literal path previously errored
-  // inside orderForStore, so no pre-existing behavior changes.
+  // Phase 20B-3 (D-25): the orders CSV export must be registered BEFORE the `:orderId` detail
+  // route — Express matches in order and `export.csv` would otherwise be captured as an order
+  // id. The literal path previously errored inside orderForStore, so no behaviour changes.
   app.get(
     "/merchant/stores/:storeSlug/orders/export.csv",
     asyncRoute(async (request, response) => {

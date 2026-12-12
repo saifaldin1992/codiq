@@ -22,4 +22,37 @@ const plain = ordersExportHref("/b", { from: "", to: "", status: "", q: "  ", ta
   "processing",
 ]);
 assert.equal(plain, "/b/export.csv?", "no filter, no parameter");
+
+// ع-2: the finer filters ride the CSV link too, and the tab counts ask with everything on screen
+// except the status (the tabs are what choose it).
+const board = {
+  governorate: "Basra",
+  paymentMethod: "cod",
+  paymentStatus: "",
+  channel: "market",
+  courier: "Aramex",
+  productId: "",
+  variantId: "",
+};
+const finer = new URL(
+  ordersExportHref("/b", { from: "", to: "", status: "completed", q: "", tag: "", board }, [
+    "new",
+    "processing",
+  ]),
+  "http://x"
+).searchParams;
+assert.equal(finer.get("governorate"), "Basra");
+assert.equal(finer.get("paymentMethod"), "cod");
+assert.equal(finer.get("channel"), "market");
+assert.equal(finer.get("courier"), "Aramex");
+assert.equal(finer.has("paymentStatus"), false, "an empty choice is no parameter");
+const { countsQuery } = await import("../../client/src/lib/order-board.ts");
+const counts = new URLSearchParams(
+  countsQuery({ q: " ORD-7 ", from: "2026-11-01", to: "", tag: "عاجل", board })
+);
+assert.equal(counts.has("status"), false, "the counts never narrow by status");
+assert.equal(counts.get("q"), "ORD-7");
+assert.equal(counts.get("from"), "2026-10-31T21:00:00.000Z");
+assert.equal(counts.get("tag"), "عاجل");
+assert.equal(counts.get("governorate"), "Basra");
 console.log(JSON.stringify({ suite: "order-export", status: "passed" }));

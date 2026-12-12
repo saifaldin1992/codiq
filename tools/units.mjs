@@ -62,6 +62,7 @@ export const UNITS = {
   "phase1-backend/src/modules/delivery-rates": "سعر توصيل واحد لكلّ المحافظات بخطوة واحدة",
   "phase1-backend/src/modules/product-costs": "كلفة كلّ متغيّر (خاصّة بالتاجر) وربح البضاعة",
   "phase1-backend/src/modules/merchant-indicators": "مؤشّرات الرئيسيّة مقارنةً بالفترة السابقة",
+  "phase1-backend/src/modules/order-board": "عدّادات تبويبات حالة الطلبات تحت الفلاتر المعروضة",
   "phase1-backend/src/modules/merchant-security": "التحقّق بخطوتين للتاجر: تفعيله وإيقافه",
   "phase1-backend/src/modules/market-wheel": "السوق — عجلة الجوائز",
   "phase1-backend/src/modules/platform-modules": "تشغيل الوحدات وإيقافها من لوحة المالك",

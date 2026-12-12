@@ -277,7 +277,11 @@ export async function orderSearchIds(storeId: string | null, q: string): Promise
   return mergeSearchPages(pages, SEARCH_ID_CAP).hits.map((hit) => hit.id);
 }
 
-export async function listStoreOrders(storeId: string, query: Record<string, unknown>) {
+export async function listStoreOrders(
+  storeId: string,
+  query: Record<string, unknown>,
+  narrow: Prisma.StoreOrderWhereInput = {} // ع-2: services/orders/list-filters.ts
+) {
   const limit = parseListLimit(query.limit);
   const cursor = await orderCursor(MERCHANT_ORDERS_KIND, query.cursor);
   const status =
@@ -286,12 +290,10 @@ export async function listStoreOrders(storeId: string, query: Record<string, unk
       : orderStatus(query.status, "INVALID_ORDER_STATUS_FILTER");
   const from = parseDate(query.from, "from");
   const to = parseDate(query.to, "to");
-  const q = typeof query.q === "string" && query.q.trim() ? query.q.trim() : undefined;
-  // MD-1 review fix: the internal-tag filter is a SERVER filter. Filtering the
-  // 25-row page in the browser answered a different question than the merchant
-  // asked — a store with 500 orders and 30 «عاجل» ones showed two, and the bulk
-  // action then operated on that misleading subset. The relation filter rides
-  // the additive order_tags(store_id, tag_normalized) index.
+  // MD-1 review fix: the internal-tag filter is a SERVER filter. Filtering the 25-row page in
+  // the browser answered a different question — a store with 500 orders and 30 «عاجل» ones
+  // showed two, and the bulk action then operated on that misleading subset. The relation
+  // filter rides the additive order_tags(store_id, tag_normalized) index.
   const tag =
     typeof query.tag === "string" && query.tag.trim() ? orderTagFilter(query.tag) : undefined;
   const where: Prisma.StoreOrderWhereInput = {
@@ -300,10 +302,8 @@ export async function listStoreOrders(storeId: string, query: Record<string, unk
     ...(from || to
       ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
       : {}),
-    // PG-6: `orderNumber: { contains: q }` became a three-column engine search
-    // (number + customer name + gated phone) narrowed to ids, so the envelope
-    // and the cursor below are untouched.
-    ...(q ? { id: { in: await orderSearchIds(storeId, q) } } : {}),
+    // PG-6 / ع-2: the search (number, name, gated phone, waybill) arrives in `narrow` as ids.
+    ...narrow,
     ...(tag ? { internalTags: { some: { storeId, tagNormalized: tag } } } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };

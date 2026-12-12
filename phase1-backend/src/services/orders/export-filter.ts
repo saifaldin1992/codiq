@@ -1,16 +1,17 @@
 /**
  * What the orders CSV export filters by — the filters the merchant SEES on the orders list
  * (review batch 7's note, the owner's decision of 2026-11-28): the dates, a status or a list of
- * them («بحاجة لإجراء» is new + processing), the search box and the internal tag. The export
- * took only dates and one status, so a search or a tag on screen still exported every order.
+ * them («بحاجة لإجراء» is new + processing), the search box, the internal tag and ع-2's filters.
+ * The export took only dates and one status, so a search or a tag still exported every order.
  *
- * The search and the tag are the list's own (`orderSearchIds`, `orderTagFilter`), so the two
- * answer the same question.
+ * The search, the tag and ع-2's filters are the list's own (`list-filters.ts`, `orderTagFilter`),
+ * so the two answer the same question.
  */
 import type { Prisma } from "@prisma/client";
 import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { ORDER_STATUSES, orderSearchIds, orderTagFilter } from "../order-lifecycle.service.js";
+import { ORDER_STATUSES, orderTagFilter } from "../order-lifecycle.service.js";
+import { orderAttributeFilter, orderSearchFilter } from "./list-filters.js";
 
 function exportDate(value: unknown, field: string): Date | undefined {
   if (value === undefined || value === "") return undefined;
@@ -48,7 +49,8 @@ export async function orderExportFilter(
     ...(from || to
       ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
       : {}),
-    ...(q ? { id: { in: await orderSearchIds(storeId, q) } } : {}),
+    ...(q ? await orderSearchFilter(storeId, q) : {}),
+    ...orderAttributeFilter(query),
     ...(tag ? { internalTags: { some: { storeId, tagNormalized: tag } } } : {}),
   };
 }

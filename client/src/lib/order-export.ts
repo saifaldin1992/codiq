@@ -1,10 +1,11 @@
 /**
  * The orders CSV link — the filters on screen, all of them (owner's decision, 2026-11-28): the
- * days (Baghdad's), the status or «بحاجة لإجراء» (new + processing), the search and the tag.
+ * days (Baghdad's), the status or «بحاجة لإجراء» (new + processing), the search, the tag and ع-2's.
  * The link carried only the dates and one status, so a search or a tag still exported every
  * order. The server reads the same fields (services/orders/export-filter.ts).
  */
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { boardParams, type BoardFilters } from "@/lib/order-board";
 
 type OrderExportFilters = {
   from: string;
@@ -12,6 +13,7 @@ type OrderExportFilters = {
   status: string;
   q: string;
   tag: string;
+  board?: BoardFilters; // ع-2: the finer filters
 };
 
 export function ordersExportHref(
@@ -26,5 +28,6 @@ export function ordersExportHref(
   if (status) params.set("status", status);
   if (filters.q.trim()) params.set("q", filters.q.trim());
   if (filters.tag) params.set("tag", filters.tag);
+  boardParams(params, filters.board);
   return `${base}/export.csv?${params.toString()}`;
 }

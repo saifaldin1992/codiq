@@ -36,6 +36,7 @@ import { deliveryRatesModule } from "./delivery-rates/index.js";
 import { merchantSecurityModule } from "./merchant-security/index.js";
 import { productCostsModule } from "./product-costs/index.js";
 import { merchantIndicatorsModule } from "./merchant-indicators/index.js";
+import { orderBoardModule } from "./order-board/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -66,6 +67,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   merchantSecurityModule,
   productCostsModule,
   merchantIndicatorsModule,
+  orderBoardModule,
 ];
 
 export const PLATFORM_MODULES: readonly PlatformModule[] = [...CORE_MODULES, ...EXTENSION_MODULES];

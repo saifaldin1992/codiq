@@ -19,7 +19,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
+import { t } from "@/i18n";
 import { ordersExportHref } from "@/lib/order-export";
+import { EMPTY_BOARD, boardParams, countsQuery } from "@/lib/order-board";
+import { BoardFilterBar, chipCount, useStatusCounts } from "./board-filters";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   type Scope,
@@ -70,10 +73,10 @@ export function OrderList({
     merchantId: "",
     status: modeStatus as StatusFilter,
     tag: "",
+    board: EMPTY_BOARD,
   });
   const [orders, setOrders] = useState<Order[]>([]);
-  // One pagination cursor per fetched status stream ("" = no status filter);
-  // the «بحاجة لإجراء» composite keeps a cursor for new and processing at once.
+  // One cursor per status stream; «بحاجة لإجراء» keeps one for new and one for processing.
   const [cursors, setCursors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -83,14 +86,14 @@ export function OrderList({
   const [bulkStatus, setBulkStatus] = useState<OrderStatus | "">("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkSummary, setBulkSummary] = useState<BulkSummary | null>(null);
-  // MD-2: printing reads the SAME selection the bulk bar acts on, so what is
-  // printed is exactly what was chosen — no second, divergent notion of "these".
+  // MD-2: printing reads the SAME selection the bulk bar acts on.
   const [printKind, setPrintKind] = useState<PrintKind | null>(null);
   // Every tag the STORE uses, from the server — not only the tags on the loaded page.
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   // Confirmation gate for irreversible bulk targets (see TERMINAL_STATUSES).
   const [confirmTerminal, setConfirmTerminal] = useState<OrderStatus | null>(null);
   const ordersApiPath = basePath(scope); // the same two paths, written once in shared
+  const merchantSlug = scope.kind === "merchant" ? scope.storeSlug : null;
   const latest = useLatestOnly(); // a slow answer for the previous filter never paints this one
 
   const load = useCallback(
@@ -109,9 +112,9 @@ export function OrderList({
               if (applied.from) params.set("from", dayStartIso(applied.from));
               if (applied.to) params.set("to", dayEndIso(applied.to));
               if (statusKey) params.set("status", statusKey);
-              // MD-1 review fix: the SERVER filters by tag across the whole store, so the rows on
-              // screen (the rows a bulk action touches) are the real matches, not a page's subset.
+              // MD-1 / ع-2: the SERVER filters across the whole store, not a page's subset.
               if (scope.kind === "merchant" && applied.tag) params.set("tag", applied.tag);
+              if (scope.kind === "merchant") boardParams(params, applied.board);
               if (scope.kind === "platform" && applied.storeSlug.trim())
                 params.set("storeSlug", applied.storeSlug.trim());
               if (scope.kind === "platform" && applied.merchantId.trim())
@@ -189,6 +192,7 @@ export function OrderList({
       merchantId: "",
       status: modeStatus,
       tag: "",
+      board: EMPTY_BOARD,
     });
   }
   function selectStatusChip(value: StatusFilter) {
@@ -222,17 +226,8 @@ export function OrderList({
     );
   }
 
-  /**
-   * The server performs the transitions ONE BY ONE through the same
-   * `transitionOrderStatus` a single-order move uses (own transaction, own
-   * expectedVersion, same guards and prescription gate). This handler only
-   * ships the selection and renders the per-order outcome.
-   */
-  /**
-   * A terminal target (`cancelled` / `rejected` / `returned`) is irreversible, so
-   * it routes through a confirmation that names the exact count first. Every
-   * other target runs straight away — the common path stays one click.
-   */
+  // The server moves each order through the single-order `transitionOrderStatus`. A terminal
+  // target (cancelled / rejected / returned) is irreversible, so it asks first with the count.
   function requestBulkTransition() {
     if (scope.kind !== "merchant" || !bulkStatus || !selectedVisible.length || overBulkLimit)
       return;
@@ -253,9 +248,7 @@ export function OrderList({
       const summary = await api<BulkSummary>(`${ordersApiPath}/bulk-status`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        // ق-219: each item carries the version THIS screen saw, so a stale board
-        // is refused per order (ORDER_VERSION_CONFLICT in the summary) instead of
-        // silently overwriting what a colleague moved a minute ago.
+        // ق-219: the version THIS screen saw — a stale board is refused per order, not overwritten.
         body: JSON.stringify({
           toStatus: bulkStatus,
           orders: selectedVisible.map((orderId) => ({
@@ -275,9 +268,8 @@ export function OrderList({
     }
   }
 
-  // Counts are intentionally absent from the chips: the list endpoints return
-  // cursor pages without totals, and eight count scans per visit would be the
-  // heavier choice — deferred to the analytics work in 20B.
+  // ع-2: each chip's count under the other filters on screen (modules/order-board).
+  const board = useStatusCounts(merchantSlug, countsQuery(applied), orders);
   const statusChips: { value: StatusFilter; label: string }[] = [
     { value: "action-needed", label: "بحاجة لإجراء" },
     { value: "", label: "الكل" },
@@ -288,9 +280,7 @@ export function OrderList({
   ];
   const hasMore = Object.keys(cursors).length > 0;
   const activeFilterLabel = `${applied.status === "action-needed" ? "بحاجة لإجراء" : applied.status ? statuses[applied.status].label : "كل الحالات"}${tagFilter ? ` · وسم «${tagFilter}»` : ""}`;
-  // Phase 20B-3 (D-25): merchant-scope CSV export of the CURRENT filters —
-  // one row per order item, streamed with a UTF-8 BOM. Platform scope has no
-  // export endpoint, so the button never renders there.
+  // Phase 20B-3 (D-25): the CSV export of the CURRENT filters; merchant scope only.
   const exportHref =
     scope.kind === "merchant"
       ? ordersExportHref(ordersApiPath, applied, [...ACTION_NEEDED_STATUSES])
@@ -342,7 +332,7 @@ export function OrderList({
                 aria-current={active ? "page" : undefined}
                 className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-codiq-accent text-white shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
               >
-                {chip.label}
+                {chip.label} {chipCount(board, chip.value, ACTION_NEEDED_STATUSES) ?? ""}
               </button>
             );
           })}
@@ -376,8 +366,15 @@ export function OrderList({
             ))}
           </div>
         ) : null}
-        {/* MD-1: bulk transition bar. The server runs each order through the same
-          single-order state machine, so this is a convenience, never a shortcut. */}
+        {scope.kind === "merchant" ? (
+          <BoardFilterBar
+            storeSlug={scope.storeSlug}
+            value={applied.board}
+            couriers={board?.couriers ?? []}
+            onChange={(next) => setApplied((current) => ({ ...current, board: next }))}
+          />
+        ) : null}
+        {/* MD-1: bulk bar — each order still goes through the single-order state machine. */}
         {scope.kind === "merchant" ? (
           <div
             className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-3.5"
@@ -570,7 +567,7 @@ export function OrderList({
                 aria-label="البحث برقم الطلب"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="مثال: ORD-1001"
+                placeholder={scope.kind === "merchant" ? t("orders.board.searchHint") : "ORD-1001"}
                 className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
               />
             </div>

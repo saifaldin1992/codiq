@@ -35,6 +35,10 @@ const INTENTIONAL_FIRST_PAGE = new Map([
     "client/src/components/PlatformMarketContentPanel.tsx",
     "the product and store pickers show the top ten matches of what the owner typed",
   ],
+  [
+    "client/src/components/order-workspace/product-filter.tsx",
+    "ع-2's product filter shows the top eight catalog matches of what the merchant typed",
+  ],
 ]);
 
 const paged = Object.entries(document.paths)

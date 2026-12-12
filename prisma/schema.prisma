@@ -999,6 +999,7 @@ model StoreOrder {
   /// Partial in the migration (WHERE handed_over_at IS NOT NULL): the manifest
   /// and the reconciliation only ever ask for parcels that left.
   @@index([storeId, handedOverAt, id], map: "store_orders_store_handed_over_idx")
+  @@index([storeId, trackingNumber], map: "store_orders_store_tracking_idx")
   @@map("store_orders")
 }
 
@@ -3649,6 +3650,7 @@ model Shipment {
 
   @@unique([orderId, sequence], map: "shipments_order_sequence_uq")
   @@index([storeId, handedOverAt], map: "shipments_store_handed_over_idx")
+  @@index([storeId, trackingNumber], map: "shipments_store_tracking_idx")
   @@map("shipments")
 }
 

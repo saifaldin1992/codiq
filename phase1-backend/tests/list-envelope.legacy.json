@@ -610,5 +610,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/order-board/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/order-status-counts",
+        "reason": "AGGREGATE — one count per order status (eight numbers) and the store's courier names, capped at 50. No order row reaches the client."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

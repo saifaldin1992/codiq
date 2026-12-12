@@ -1024,6 +1024,9 @@ jobs:
       - name: Integration — ج-3 home indicators beside the period before
         run: pnpm merchant-indicators:test
 
+      - name: Integration — ع-2 orders list filters, waybill search and status-tab counts
+        run: pnpm order-board:test
+
       - name: "Integration — PG-6 (ق-74) Arabic smart search: the fold, the tenancy wall, and the query plan"
         run: pnpm pg6:test
 
