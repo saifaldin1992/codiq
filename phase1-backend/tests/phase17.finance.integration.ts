@@ -65,6 +65,7 @@ await prisma.platformSetting.upsert({
   update: { value: "auto" },
 });
 
+let restoreFreeCommission: (() => Promise<unknown>) | null = null;
 const server = createServer(createApp());
 await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
 
@@ -149,6 +150,22 @@ try {
   // plan is pinned here instead of inherited. This suite is about the ledger
   // arithmetic, and re-baselining its numbers to whatever the trial happens to
   // grant would silently move the thing under test.
+  // ق-300 took the commission off every plan (store orders pay none); the ledger
+  // arithmetic is still tested at 3%, so the suite publishes those terms itself.
+  const ownerPlans = await request("/platform/plans", { headers: bearer(tokenOwner) });
+  const pinnedFree = ownerPlans.body.plans.find((plan: any) => plan.code === "free");
+  restoreFreeCommission = () =>
+    request(`/platform/plans/${pinnedFree.id}`, {
+      method: "PATCH",
+      headers: bearer(tokenOwner),
+      body: JSON.stringify({ commissionBps: pinnedFree.commissionBps }),
+    });
+  const pinned = await request(`/platform/plans/${pinnedFree.id}`, {
+    method: "PATCH",
+    headers: bearer(tokenOwner),
+    body: JSON.stringify({ commissionBps: 300 }),
+  });
+  assert.equal(pinned.status, 200, JSON.stringify(pinned.body));
   await assignMerchantSubscription(merchantId, { planCode: "free" });
   const orderA = await makeOrder(4000, 2500);
   await completeOrder(orderA.id);
@@ -1458,6 +1475,8 @@ try {
 
   console.log(JSON.stringify(summary, null, 2));
 } finally {
+  // Leave the free plan on the commission it had before this suite pinned 3%.
+  if (restoreFreeCommission) await restoreFreeCommission();
   await new Promise<void>((resolve) => server.close(() => resolve()));
   await prisma.$disconnect();
 }

@@ -96,8 +96,8 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4911 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 292 | 87857 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete، tools | — |
-| `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 138 | 11779 | — | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 292 | 87876 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/entitlement، services/soft-delete، tools | — |
+| `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 138 | 11782 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 436 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 1 | 193 | — | market، pages |
 | `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 14 | 1905 | — | phase1-backend/tests |
