@@ -10,6 +10,7 @@
 import { Boxes, CopyPlus, ImagePlus, Pencil, Send, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VariantManager } from "@/components/VariantManager";
+import { ProductCostPanel } from "./cost-panel";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
 import { type Category, type Product, money } from "./shared";
@@ -154,13 +155,16 @@ export function CatalogProductCard(props: {
     <article className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm">
       <ProductSummary product={product} base={base} />
       {props.editing ? (
-        <ProductEditor
-          product={product}
-          categories={props.categories}
-          busy={props.busy}
-          onSave={props.onSave}
-          onCancel={props.onCancel}
-        />
+        <>
+          <ProductEditor
+            product={product}
+            categories={props.categories}
+            busy={props.busy}
+            onSave={props.onSave}
+            onCancel={props.onCancel}
+          />
+          {base ? <ProductCostPanel base={base} productId={product.id} /> : null}
+        </>
       ) : (
         <>
           <ProductActions

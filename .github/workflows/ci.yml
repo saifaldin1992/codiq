@@ -1018,6 +1018,9 @@ jobs:
       - name: Integration — ع-6 coupon states (tabs by what a coupon does at checkout now)
         run: pnpm coupon-states:test
 
+      - name: Integration — ج-2 product costs (private cost, the cost of the moment, goods profit)
+        run: pnpm product-costs:test
+
       - name: "Integration — PG-6 (ق-74) Arabic smart search: the fold, the tenancy wall, and the query plan"
         run: pnpm pg6:test
 

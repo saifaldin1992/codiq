@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ProfitCard } from "@/components/ProfitCard";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 
@@ -413,8 +414,6 @@ export function MerchantAnalytics({
             hint="حسابات زبائن سُجلت ضمن المدة المحددة."
             icon={UserPlus}
           />
-          {/* ق-135: مالٌ في الدرج لا مالٌ يُنتظَر من المنصّة — لذلك بطاقة
-              منفصلة لا رقم يُدمج في «الإيراد المحقق»، ولا يمسّ حصّة الخطة. */}
           {summary.pos && (summary.pos.completedSales > 0 || summary.pos.returnedSales > 0) && (
             <StatCard
               testId="pos-takings"
@@ -426,7 +425,7 @@ export function MerchantAnalytics({
           )}
         </div>
       ) : null}
-
+      {storeSlug ? <ProfitCard storeSlug={storeSlug} range={range} /> : null}
       <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>

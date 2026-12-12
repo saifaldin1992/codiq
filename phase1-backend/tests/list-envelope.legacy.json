@@ -589,5 +589,17 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/product-costs/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/catalog/products/:productId/costs",
+        "reason": "BOUNDED — the variants of ONE product, the same set the product's own payload already carries whole."
+      },
+      {
+        "route": "GET /merchant/stores/:storeSlug/marketing/analytics/profit",
+        "reason": "AGGREGATE — two sums (online, counter) over the requested window. No order line reaches the client."
+      }
+    ]
   }
 }

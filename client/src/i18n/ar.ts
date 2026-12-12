@@ -4,10 +4,12 @@
  * in P27-9 (ق-95). Screens move onto it as they are touched; pnpm i18n:guard counts the Arabic
  * still written inside the code and lets that number fall, never rise.
  */
+import { arCosts } from "./ar-costs";
 import { arCoupons } from "./ar-coupons";
 
 export const ar = {
   ...arCoupons,
+  ...arCosts,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",

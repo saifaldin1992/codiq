@@ -40,7 +40,7 @@ function parseDate(value: unknown, field: string): Date | undefined {
 }
 
 /** Default window: the last 30 days, ending now. `from`/`to` accept ISO dates. */
-function parseRange(query: Record<string, unknown>) {
+export function parseRange(query: Record<string, unknown>) {
   const to = parseDate(query.to, "to") ?? new Date();
   const from = parseDate(query.from, "from") ?? new Date(to.valueOf() - 30 * 24 * 60 * 60 * 1000);
   if (to <= from)

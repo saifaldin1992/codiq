@@ -394,6 +394,8 @@ model Store {
   shipments              Shipment[]
   collections            StoreCollection[]
 
+  variantCosts VariantCost[]
+
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "stores_created_id_idx")
@@ -771,6 +773,7 @@ model ProductVariant {
   orderItems            OrderItem[]
   inventoryMovements    InventoryMovement[]
   wishlistItems         WishlistItem[]
+  costs                 VariantCost[]
 
   // PG-2: @@unique([storeId, sku]) removed — replaced by the partial unique
   // index product_variants_store_sku_live_key (migration 20260828090200).
@@ -1012,6 +1015,8 @@ model OrderItem {
   lineTotalIqd Int             @map("line_total_iqd")
   /// Marketplace M5: [{id, name, priceIqd}] — the add-ons already inside unitPriceIqd, by name.
   addons       Json            @default("[]") @db.JsonB
+  /// ج-2: the variant's cost when the line was sold (a trigger copies it from variant_costs).
+  unitCostIqd  Int?            @map("unit_cost_iqd")
   createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   order        StoreOrder      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product      Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
@@ -3694,4 +3699,18 @@ model ProductPreviewLink {
   @@index([storeId, expiresAt], map: "product_preview_links_store_expiry_idx")
   @@index([productId, storeId], map: "product_preview_links_product_idx")
   @@map("product_preview_links")
+}
+
+/// Ideas study ج-2 — what a variant costs the merchant. Its own table so no catalog or storefront
+/// read can carry it; only the costs endpoints and the profit report read it.
+model VariantCost {
+  variantId String         @id @map("variant_id") @db.Uuid
+  storeId   String         @map("store_id") @db.Uuid
+  costIqd   Int            @map("cost_iqd")
+  updatedAt DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  store     Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId, storeId], references: [id, storeId], onDelete: Cascade, map: "variant_costs_variant_store_fk")
+
+  @@index([storeId], map: "variant_costs_store_idx")
+  @@map("variant_costs")
 }

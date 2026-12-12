@@ -32,6 +32,7 @@
     {"route": "GET /merchant/stores/:storeSlug/marketing/analytics/status-funnel", "capability": "data.analytics"},
     {"route": "GET /merchant/stores/:storeSlug/marketing/analytics/customers", "capability": "data.analytics"},
     {"route": "GET /merchant/stores/:storeSlug/marketing/analytics/coupons", "capability": "data.analytics"},
+    {"route": "GET /merchant/stores/:storeSlug/marketing/analytics/profit", "capability": "data.analytics"},
     {"route": "GET /merchant/stores/:storeSlug/marketing/abandoned-carts/settings", "capability": "marketing.abandoned_carts"},
     {"route": "PUT /merchant/stores/:storeSlug/marketing/abandoned-carts/settings", "capability": "marketing.abandoned_carts"},
     {"route": "GET /merchant/stores/:storeSlug/marketing/abandoned-carts", "capability": "marketing.abandoned_carts"},

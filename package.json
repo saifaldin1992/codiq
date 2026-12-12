@@ -157,6 +157,7 @@
     "md1:test": "tsx phase1-backend/tests/md1.integration.mjs",
     "merchant-totp:test": "tsx phase1-backend/tests/merchant-totp.integration.mjs",
     "coupon-states:test": "tsx phase1-backend/tests/coupon-states.integration.mjs",
+    "product-costs:test": "tsx phase1-backend/tests/product-costs.integration.mjs",
     "md3:test": "tsx phase1-backend/tests/md3.integration.mjs",
     "md6:test": "tsx phase1-backend/tests/md6.integration.mjs",
     "phase20b:browser": "pnpm build && node --import tsx phase1-backend/tests/phase20b.browser-acceptance.mjs",
