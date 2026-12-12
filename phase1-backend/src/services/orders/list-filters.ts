@@ -1,8 +1,8 @@
 /**
  * Ideas study ع-2 — the orders list's own filters beyond status, dates, search and tag:
  * governorate, payment method, payment status, channel (the store's own site, the market, the
- * counter), courier, product and variant. The list, its CSV export and the status-tab counts all
- * read them from here, so the three answer the same question.
+ * counter), courier, product, variant and (ع-1) delivery stage. The list, its CSV export and the
+ * status-tab counts all read them from here, so the three answer the same question.
  *
  * The search box also finds an order by its waybill number (رقم البوليصة) — an EXACT number on
  * the order or on any of its shipments, beside the order number, name and phone search.
@@ -35,6 +35,21 @@ const ORDER_PAYMENT_STATUSES = [
 ] as const;
 /** store = the store's own site, market = ordered through the market, pos = the counter. */
 const ORDER_CHANNELS = ["store", "market", "pos"] as const;
+
+/**
+ * ع-1: the delivery stages (modules/market-orders/reasons.ts owns the labels; services do not
+ * import modules). order-stages.integration.mjs filters by every code the module lists, so the
+ * two cannot drift. A stage means something only while the parcel is being prepared or is out.
+ */
+const DELIVERY_STAGE_CODES = [
+  "prepared",
+  "at_warehouse",
+  "with_courier",
+  "on_the_way",
+  "postponed",
+  "returning",
+] as const;
+const STAGED_STATUSES = ["preparation", "out_for_delivery"];
 
 const COURIER_MAX = 120;
 const TRACKING_CAP = 50;
@@ -80,6 +95,7 @@ export function orderAttributeFilter(query: Record<string, unknown>): Prisma.Sto
   const channel = oneOf(query.channel, "channel", ORDER_CHANNELS);
   const courier = text(query.courier, "courier");
   if (courier && courier.length > COURIER_MAX) invalid("courier");
+  const stage = oneOf(query.stage, "stage", DELIVERY_STAGE_CODES);
   const productId = uuid(query.productId, "productId");
   const variantId = uuid(query.variantId, "variantId");
   const item: Prisma.OrderItemWhereInput = {
@@ -93,6 +109,8 @@ export function orderAttributeFilter(query: Record<string, unknown>): Prisma.Sto
     ...(channel ? channelWhere(channel) : {}),
     ...(courier ? { courierName: { equals: courier, mode: "insensitive" as const } } : {}),
     ...(productId || variantId ? { items: { some: item } } : {}),
+    // `NOT … notIn` rather than `status`: the status tab and the keyset's AND keep their own keys.
+    ...(stage ? { deliveryStage: stage, NOT: { status: { notIn: STAGED_STATUSES } } } : {}),
   };
 }
 

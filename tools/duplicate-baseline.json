@@ -3,7 +3,7 @@
  "counts": {
   "duplicatedLines": 6703,
   "blocks": 479,
-  "percent": 4.14
+  "percent": 4.13
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,

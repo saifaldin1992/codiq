@@ -10,7 +10,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@/lib/governorates";
 import { numberFormat } from "@/lib/locale";
 import { EMPTY_BOARD, type BoardFilters } from "@/lib/order-board";
-import { PAYMENT_METHOD_LABEL } from "./shared";
+import { PAYMENT_METHOD_LABEL, type Order } from "./shared";
 import { ProductFilter } from "./product-filter";
 
 const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABEL).filter((code) => code !== "legacy");
@@ -24,7 +24,13 @@ const PAYMENT_STATUSES = [
 ] as const;
 const CHANNELS = ["store", "market", "pos"] as const;
 
-type Board = { counts: Record<string, number>; total: number; couriers: string[] };
+type Stage = { code: string; label: string; enabled: boolean };
+type Board = {
+  counts: Record<string, number>;
+  total: number;
+  couriers: string[];
+  deliveryStages: Stage[];
+};
 
 /**
  * The tab counts under the filters on screen (the status aside). `query` is the list's own
@@ -138,17 +144,40 @@ function courierOptions(couriers: string[], chosen: string): Option[] {
   return names.map((name) => ({ value: name, label: name }));
 }
 
+/** The stages the store uses — plus the chosen one, should the merchant have hidden it since. */
+function stageOptions(stages: Stage[], chosen: string): Option[] {
+  return stages
+    .filter((stage) => stage.enabled || stage.code === chosen)
+    .map((stage) => ({ value: stage.code, label: stage.label }));
+}
+
+/** ع-1: the delivery stage beside a row's status, while the parcel is being prepared or is out. */
+export function StageBadge({ board, order }: { board: Board | null; order: Order }) {
+  const live = order.status === "preparation" || order.status === "out_for_delivery";
+  const stage = live ? board?.deliveryStages.find((row) => row.code === order.deliveryStage) : null;
+  if (!stage) return null;
+  return (
+    <span
+      data-testid={`order-stage-${order.orderNumber}`}
+      className="inline-flex rounded-full border border-codiq-border-strong px-2 py-0.5 text-[11px] font-bold text-codiq-text-secondary"
+    >
+      {stage.label}
+    </span>
+  );
+}
+
 export function BoardFilterBar({
   storeSlug,
   value,
-  couriers,
+  board,
   onChange,
 }: {
   storeSlug: string;
   value: BoardFilters;
-  couriers: string[];
+  board: Board | null;
   onChange: (next: BoardFilters) => void;
 }) {
+  const couriers = board?.couriers ?? [];
   const set = (name: keyof BoardFilters) => (next: string) => onChange({ ...value, [name]: next });
   return (
     <div data-testid="orders-board-filters" className="mt-4 space-y-2">
@@ -176,6 +205,13 @@ export function BoardFilterBar({
             onChange={set(field.name)}
           />
         ))}
+        <Choice
+          name="stage"
+          label={t("orders.board.stage")}
+          value={value.stage}
+          options={stageOptions(board?.deliveryStages ?? [], value.stage)}
+          onChange={set("stage")}
+        />
         {couriers.length || value.courier ? (
           <Choice
             name="courier"

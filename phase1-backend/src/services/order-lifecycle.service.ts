@@ -56,10 +56,9 @@ const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
 };
 
 /**
- * Statuses with no outgoing edge — DERIVED from the table above so the two can
- * never drift. The bulk UI reads this notion (through its own mirror of the same
- * table) to decide which target statuses deserve an irreversible-action
- * confirmation, and the md1 suite asserts the derived set.
+ * Statuses with no outgoing edge — DERIVED from the table above so the two can never drift.
+ * The bulk UI reads this notion (through its own mirror of the table) to decide which targets
+ * deserve an irreversible-action confirmation, and the md1 suite asserts the derived set.
  */
 export const TERMINAL_ORDER_STATUSES: readonly OrderStatus[] = ORDER_STATUSES.filter(
   (status) => transitions[status].length === 0
@@ -325,6 +324,7 @@ export async function listStoreOrders(
         version: true,
         createdAt: true,
         statusUpdatedAt: true,
+        deliveryStage: true, // ع-1: the badge beside the status
         internalTags: {
           select: { tag: true },
           orderBy: [{ position: "asc" }, { createdAt: "asc" }],

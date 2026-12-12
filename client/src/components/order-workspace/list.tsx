@@ -22,7 +22,7 @@ import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { t } from "@/i18n";
 import { ordersExportHref } from "@/lib/order-export";
 import { EMPTY_BOARD, boardParams, countsQuery } from "@/lib/order-board";
-import { BoardFilterBar, chipCount, useStatusCounts } from "./board-filters";
+import { BoardFilterBar, StageBadge, chipCount, useStatusCounts } from "./board-filters";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   type Scope,
@@ -203,7 +203,6 @@ export function OrderList({
     setApplied((current) => ({ ...current, tag: current.tag === value ? "" : value }));
   }
 
-  // ---------- MD-1: bulk transitions over the SERVER-filtered rows ----------
   const tagFilter = applied.tag;
   const visibleOrders = orders;
   const selectableIds = useMemo(() => visibleOrders.map((order) => order.id), [visibleOrders]);
@@ -370,7 +369,7 @@ export function OrderList({
           <BoardFilterBar
             storeSlug={scope.storeSlug}
             value={applied.board}
-            couriers={board?.couriers ?? []}
+            board={board}
             onChange={(next) => setApplied((current) => ({ ...current, board: next }))}
           />
         ) : null}
@@ -686,6 +685,7 @@ export function OrderList({
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-bold text-codiq-text">{order.orderNumber}</p>
                         <StatusBadge status={order.status} />
+                        <StageBadge board={board} order={order} />
                       </div>
                       <p className="mt-2 flex items-center gap-1.5 text-xs text-codiq-text-muted">
                         <UserRound className="h-3.5 w-3.5" />

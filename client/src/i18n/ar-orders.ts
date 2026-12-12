@@ -6,6 +6,7 @@ export const arOrders = {
   "orders.board.paymentStatus": "حالة الدفع",
   "orders.board.channel": "مصدر الطلب",
   "orders.board.courier": "الناقل",
+  "orders.board.stage": "مرحلة التوصيل",
   "orders.board.product": "المنتج",
   "orders.board.productSearch": "ابحث عن منتج بالاسم أو SKU",
   "orders.board.variant": "المتغيّر",
@@ -22,4 +23,9 @@ export const arOrders = {
   "orders.board.paymentStatus.instalments": "بالأقساط",
   "orders.board.paymentStatus.paid": "مدفوع",
   "orders.board.paymentStatus.refunded": "أُعيد المبلغ",
+  "stages.title": "مراحل التوصيل التي تستعملها",
+  "stages.body":
+    "تفصيل يظهر بجانب حالة الطلب وهو قيد التجهيز أو في الطريق، ويراه الزبون في السوق. أطفئ ما لا تستعمله فلا يُعرض على صفحة الطلب. حالات الطلب نفسها والمحاسبة لا تتغيّر.",
+  "stages.saved": "حُفظت مراحل التوصيل",
+  "stages.failed": "تعذّر حفظ مراحل التوصيل.",
 } as const;

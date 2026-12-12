@@ -48,3 +48,29 @@ export async function merchantWithOneStore(request, prisma, { testId, tag, phone
   );
   return { ...stores[0], token };
 }
+
+/** One page of the merchant's orders list under `params` (the list's own query names). */
+export async function merchantOrders(request, { slug, token }, params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const answer = await request(`/merchant/stores/${slug}/orders?${query}`, { token });
+  assert.equal(answer.status, 200, JSON.stringify(answer.payload));
+  return answer.payload.orders;
+}
+
+/** Makes the store's orders straight in the database: numbered `${prefix}-1`, `-2`…, 5 000 IQD. */
+export function storeOrderMaker(prisma, storeId, prefix) {
+  let seq = 0;
+  return (fields = {}) => {
+    seq += 1;
+    return prisma.storeOrder.create({
+      data: {
+        storeId,
+        orderNumber: `${prefix}-${seq}`,
+        customerName: "زبون",
+        totalIqd: 5000,
+        source: "storefront",
+        ...fields,
+      },
+    });
+  };
+}

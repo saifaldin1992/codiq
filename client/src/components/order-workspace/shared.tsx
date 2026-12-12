@@ -3,6 +3,7 @@
  * OrderWorkspace.tsx re-exports what it always exported.
  */
 import { LoaderCircle } from "lucide-react";
+import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
 export { ApiError };
@@ -54,6 +55,7 @@ export type Order = {
   // q-246: the parcel after the shelf. NULL until the merchant records them.
   courierName: string | null;
   trackingNumber: string | null;
+  deliveryStage?: string | null; // ع-1: the stage beside the status (list rows)
   handedOverAt: string | null;
   codCollectedAt: string | null;
   id: string;
@@ -195,11 +197,9 @@ export const transitions: Record<OrderStatus, OrderStatus[]> = {
 };
 
 /**
- * A terminal status is one with NO outgoing edge — DERIVED from the table above
- * rather than hand-listed, so it follows the state machine instead of drifting
- * from it. Moving a batch into one of these cannot be undone from the UI, so the
- * bulk bar demands an explicit confirmation for exactly these targets and for no
- * others: the everyday «قيد المعالجة» / «قيد التجهيز» batch stays one click.
+ * A terminal status has NO outgoing edge — DERIVED from the table above, so it follows the state
+ * machine. Moving a batch into one cannot be undone from the UI, so the bulk bar asks first for
+ * exactly these targets; the everyday «قيد المعالجة» / «قيد التجهيز» batch stays one click.
  * `md1.integration.mjs` asserts this derived set against the server's own.
  */
 export const TERMINAL_STATUSES: OrderStatus[] = (Object.keys(transitions) as OrderStatus[]).filter(
@@ -265,8 +265,9 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
   const config = statuses[status];
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${config.className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${config.className}`}
     >
+      <StatusIcon status={status} />
       {config.label}
     </span>
   );
@@ -319,9 +320,8 @@ export function FilterField({ label, children }: { label: string; children: Reac
 }
 
 export function sortOrdersDesc(list: Order[]): Order[] {
-  // Dedupe by id first: the action-needed view merges two status streams read
-  // without a snapshot, so an order transitioning between the reads can appear
-  // in both pages.
+  // Dedupe by id first: «بحاجة لإجراء» merges two streams read without a snapshot, so an
+  // order moving between the reads can appear in both.
   const unique = Array.from(new Map(list.map((order) => [order.id, order])).values());
   return unique.sort((a, b) =>
     a.createdAt === b.createdAt ? (a.id < b.id ? 1 : -1) : a.createdAt < b.createdAt ? 1 : -1

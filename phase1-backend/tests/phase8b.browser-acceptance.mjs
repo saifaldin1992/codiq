@@ -272,6 +272,24 @@ try {
   await merchantPage.getByTestId("orders-board-reset").click();
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
 
+  // ع-1: the merchant chooses the delivery stages he uses; the choice is the store's, so it
+  // survives a reload.
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/shipping`);
+  const postponed = merchantPage.getByTestId("delivery-stage-postponed");
+  await postponed.waitFor();
+  assert.equal(await postponed.isChecked(), true, "every stage is in use until hidden");
+  await postponed.click();
+  await merchantPage.waitForFunction(
+    () => !document.querySelector('[data-testid="delivery-stage-postponed"]')?.checked
+  );
+  await merchantPage.reload();
+  await merchantPage.getByTestId("delivery-stage-prepared").waitFor();
+  assert.equal(await merchantPage.getByTestId("delivery-stage-postponed").isChecked(), false);
+  await merchantPage.getByTestId("delivery-stage-postponed").click();
+  await merchantPage.waitForFunction(
+    () => document.querySelector('[data-testid="delivery-stage-postponed"]')?.checked === true
+  );
+
   // M-06, M-19, M-20, M-21: missing store context and cross-boundary UI states.
   await merchantPage.goto(`${base}/merchant/dashboard/orders`);
   await merchantPage.getByText("اختر متجراً من «متاجري» قبل قراءة الطلبات").waitFor();

@@ -11,7 +11,11 @@
  * Run: pnpm order-board:test
  */
 import assert from "node:assert/strict";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import {
+  merchantOrders,
+  merchantWithOneStore,
+  storeOrderMaker,
+} from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 
 const testId = `oboard-${Date.now()}`;
@@ -20,30 +24,12 @@ const { prisma, server, request } = await startTestApi(
 );
 
 try {
-  const email = `${testId}@codiq.test`;
-  const password = "OrderBoardPass!2026";
-  const registered = await registerMerchantDirect({
-    ownerName: "تاجر الطلبات",
+  const { token, ...store } = await merchantWithOneStore(request, prisma, {
+    testId,
+    tag: "m",
     phone: `+96477${String(Date.now()).slice(-8)}`,
-    email,
-    password,
-    businessName: "متجر الطلبات",
+    password: "OrderBoardPass!2026",
   });
-  assert.equal(registered.status, 201, JSON.stringify(registered.payload));
-  const store = await prisma.store.create({
-    data: {
-      merchantId: registered.payload.account.id,
-      name: "متجر الطلبات",
-      slug: testId,
-      defaultSubdomain: testId,
-    },
-  });
-  const login = await request("/auth/merchant/login", {
-    method: "POST",
-    body: { identifier: email, password },
-  });
-  assert.equal(login.status, 200, JSON.stringify(login.payload));
-  const token = login.payload.accessToken;
 
   const productOf = async (sku) => {
     const product = await prisma.product.create({
@@ -57,34 +43,25 @@ try {
   const shirt = await productOf(`${testId}-SHIRT`);
   const cap = await productOf(`${testId}-CAP`);
 
-  let seq = 0;
-  const order = async (fields, line) => {
-    seq += 1;
-    return prisma.storeOrder.create({
-      data: {
-        storeId: store.id,
-        orderNumber: `${testId}-${seq}`,
-        customerName: "زبون",
-        totalIqd: 5000,
-        source: "storefront",
-        ...fields,
-        ...(line
-          ? {
-              items: {
-                create: {
-                  productId: line.product.id,
-                  variantId: line.variant.id,
-                  productName: "سطر",
-                  quantity: 1,
-                  unitPriceIqd: 5000,
-                  lineTotalIqd: 5000,
-                },
+  const make = storeOrderMaker(prisma, store.id, testId);
+  const order = (fields, line) =>
+    make({
+      ...fields,
+      ...(line
+        ? {
+            items: {
+              create: {
+                productId: line.product.id,
+                variantId: line.variant.id,
+                productName: "سطر",
+                quantity: 1,
+                unitPriceIqd: 5000,
+                lineTotalIqd: 5000,
               },
-            }
-          : {}),
-      },
+            },
+          }
+        : {}),
     });
-  };
   const o1 = await order(
     {
       status: "new",
@@ -127,14 +104,10 @@ try {
     },
   });
 
-  const list = async (params) => {
-    const answer = await request(
-      `/merchant/stores/${testId}/orders?${new URLSearchParams(params).toString()}`,
-      { token }
-    );
-    assert.equal(answer.status, 200, JSON.stringify(answer.payload));
-    return answer.payload.orders.map((row) => row.id).sort();
-  };
+  const list = async (params) =>
+    (await merchantOrders(request, { slug: store.slug, token }, params))
+      .map((row) => row.id)
+      .sort();
   const ids = (...orders) => orders.map((row) => row.id).sort();
 
   assert.deepEqual(await list({}), ids(o1, o2, o3, o4));
@@ -162,7 +135,7 @@ try {
     ["channel", "fax"],
     ["productId", "not-a-uuid"],
   ]) {
-    const refused = await request(`/merchant/stores/${testId}/orders?${field}=${value}`, {
+    const refused = await request(`/merchant/stores/${store.slug}/orders?${field}=${value}`, {
       token,
     });
     assert.equal(refused.status, 422, `${field}=${value}: ${JSON.stringify(refused.payload)}`);
@@ -171,7 +144,7 @@ try {
 
   const board = async (params) => {
     const answer = await request(
-      `/merchant/stores/${testId}/order-status-counts?${new URLSearchParams(params).toString()}`,
+      `/merchant/stores/${store.slug}/order-status-counts?${new URLSearchParams(params).toString()}`,
       { token }
     );
     assert.equal(answer.status, 200, JSON.stringify(answer.payload));
@@ -191,7 +164,7 @@ try {
   assert.equal(basra.counts.processing, 1);
   assert.equal(basra.counts.new, 0);
 
-  const refused = await request(`/merchant/stores/${testId}/order-status-counts?channel=fax`, {
+  const refused = await request(`/merchant/stores/${store.slug}/order-status-counts?channel=fax`, {
     token,
   });
   assert.equal(refused.status, 422, JSON.stringify(refused.payload));

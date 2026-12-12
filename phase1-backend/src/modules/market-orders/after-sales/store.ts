@@ -5,7 +5,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { prisma } from "../../../db/prisma.js";
-import { DELIVERY_STAGES, labelOf, CANCEL_REASONS, type DeliveryStageCode } from "../reasons.js";
+import { labelOf, CANCEL_REASONS, type DeliveryStageCode } from "../reasons.js";
+import {
+  assertDeliveryStageUsed,
+  offeredDeliveryStages,
+} from "../../delivery-stages/service.js";
 import type { StoreActor } from "../../../auth/staff-permissions.js";
 import {
   announceOrderTransition,
@@ -36,7 +40,7 @@ async function storeOrder(storeId: string, orderId: string) {
 /** The market side of one order as the STORE sees it. The code itself is never in it. */
 export async function storeOrderMarketView(storeId: string, orderId: string) {
   const order = await storeOrder(storeId, orderId);
-  const [handover, rating] = await Promise.all([
+  const [handover, rating, deliveryStages] = await Promise.all([
     prisma.orderHandoverCode.findUnique({
       where: { orderId: order.id },
       select: { failures: true, usedAt: true },
@@ -53,11 +57,12 @@ export async function storeOrderMarketView(storeId: string, orderId: string) {
         updatedAt: true,
       },
     }),
+    offeredDeliveryStages(storeId, order.deliveryStage), // ع-1: the stages this store uses
   ]);
   return {
     deliveryStage: order.deliveryStage,
     deliveryStageAt: order.deliveryStageAt,
-    deliveryStages: DELIVERY_STAGES,
+    deliveryStages,
     cancelReason: labelOf(CANCEL_REASONS, order.cancelReasonCode),
     handover: handover
       ? {
@@ -82,6 +87,7 @@ export async function setDeliveryStage(
       "مرحلة التوصيل تُحدَّث للطلبات قيد التجهيز أو في الطريق فقط."
     );
   }
+  await assertDeliveryStageUsed(storeId, stage);
   if (stage && order.fulfilment === "pickup")
     throw new HttpError(
       409,

@@ -18,6 +18,7 @@ import { CouponsManager } from "@/components/CouponsManager";
 import { CustomersDirectory } from "@/components/CustomersDirectory";
 import { DeliveryCenter } from "@/components/DeliveryCenter";
 import { DeliveryRatesManager } from "@/components/DeliveryRatesManager";
+import { DeliveryStagesCard } from "@/components/DeliveryStagesCard";
 import { LoyaltySettingsCard } from "@/components/LoyaltySettingsCard";
 import { MarketProfilePanel } from "@/components/MarketProfilePanel";
 import { MarketCatalogPanel } from "@/components/MarketCatalogPanel";
@@ -159,7 +160,10 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <NotificationCenter storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/shipping": ({ storeSlug }) => (
-    <DeliveryRatesManager storeSlug={storeSlug} />
+    <>
+      <DeliveryRatesManager storeSlug={storeSlug} />
+      {storeSlug ? <DeliveryStagesCard storeSlug={storeSlug} /> : null}
+    </>
   ),
   "/merchant/dashboard/orders/delivery": ({ storeSlug }) => (
     <DeliveryCenter storeSlug={storeSlug} />

@@ -55,6 +55,7 @@ pnpm market:cart                               # اختبار واحد
 | `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
+| `modules/delivery-stages` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password` |
@@ -93,7 +94,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (490)
+## ٥. فهرس رموز الأخطاء (491)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -188,6 +189,7 @@ pnpm market:cart                               # اختبار واحد
 | `DELEGATION_EXCEEDS_OWN` | 403 | — | services/staff.service.ts |
 | `DELIVERY_NOT_APPLICABLE` | 422 | الطلب لم يصل مرحلة التسليم للناقل بعد. | services/delivery/handover.ts |
 | `DELIVERY_RATE_TOO_HIGH` | 422 | — | services/delivery-rates.service.ts |
+| `DELIVERY_STAGE_HIDDEN` | 409 | هذه المرحلة مخفيّة في إعدادات الشحن لمتجرك؛ أظهرها أوّلاً لاستعمالها. | modules/delivery-stages/service.ts |
 | `DELIVERY_STAGE_NOT_APPLICABLE` | 409 | مرحلة التوصيل تُحدَّث للطلبات قيد التجهيز أو في الطريق فقط. | modules/market-orders/after-sales/store.ts |
 | `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` | 422 | — | services/storefront/addresses.ts |
 | `DEMO_NOT_SEEDED` | 404 | لم تُبذر بيانات النسخة التجريبية بعد. | auth/auth.service.ts |
@@ -566,7 +568,7 @@ pnpm market:cart                               # اختبار واحد
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
 | `UNKNOWN_PLAN` | 422 | الخطّة غير موجودة. | modules/messaging/broadcasts.ts |
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
-| `VALIDATION_FAILED` | 422 | عمولة السوق رقم صحيح بين 0 و3000 نقطة أساس (0٪ إلى 30٪). | http/validate.ts، services/finance/market-commission.ts |
+| `VALIDATION_FAILED` | 422 | عمولة السوق رقم صحيح بين 0 و3000 نقطة أساس (0٪ إلى 30٪). | http/validate.ts، modules/delivery-stages/service.ts، services/finance/market-commission.ts |
 | `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos.service.ts |
 | `VARIANT_REFERENCED_BY_ORDER` | 409 | هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |

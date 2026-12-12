@@ -32,6 +32,7 @@ export const RATING_TAGS = [
 ] as const;
 
 export const DELIVERY_STAGES = [
+  { code: "prepared", label: "تمّ التجهيز" }, // ع-1: packed, waiting for the courier
   { code: "at_warehouse", label: "في المخزن" },
   { code: "with_courier", label: "مع المندوب" },
   { code: "on_the_way", label: "في الطريق إليك" },
