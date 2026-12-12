@@ -47,6 +47,7 @@ export const ar = {
   "pricing.month.few": "أشهر",
   "pricing.month.many": "شهرًا",
   "pricing.freeMonths": "{months} مجاناً",
+  "market.followedStores": "متاجر أتابعها",
   "ratingSummary.title": "ما يقوله المشترون ({count} تقييم)",
   "ratingSummary.praise": "الأكثر مدحاً",
   "ratingSummary.complaints": "ما أزعج بعضهم",

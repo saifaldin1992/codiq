@@ -23,6 +23,7 @@ import { StoreListRow } from "../components/StoreCards";
 import { RankingSheet } from "../components/RankingSheet";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreButton } from "../components/MoreButton";
+import { FollowedStoresTile } from "../components/FollowedStoresTile";
 
 const SORTS: { value: Exclude<MarketStoreSort, "nearest">; label: string }[] = [
   { value: "recommended", label: "المقترحة" },
@@ -108,6 +109,7 @@ export function MarketStoresPage() {
         >
           <Navigation className="h-5 w-5 text-codiq-accent" /> على طريقك
         </Link>
+        <FollowedStoresTile />
       </div>
 
       <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
