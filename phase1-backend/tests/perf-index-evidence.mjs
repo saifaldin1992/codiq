@@ -281,7 +281,7 @@ const LISTS = [
 
   {
     id: "merchant.coupons",
-    src: "coupon.service.ts:211",
+    src: "coupon-admin.service.ts:165",
     model: "coupon",
     table: "coupons",
     where: { storeId: bigStore, deletedAt: null },

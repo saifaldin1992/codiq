@@ -26,6 +26,8 @@
  */
 import { z } from "zod";
 import { COUPON_KINDS } from "../../services/coupon.service.js";
+import { COUPON_STATES } from "../../services/coupon-admin.service.js";
+import { paginationQuerySchema } from "./list.schema.js";
 
 /**
  * `positiveInteger`/`nonNegativeInteger` in `coupon.service.ts`, expressed as a
@@ -129,6 +131,11 @@ export const updateCouponSchema = z.object({
  * and its conflict list stay in the soft-delete service, which is where the
  * database answer lives.
  */
+/** ع-6: the coupon list, optionally narrowed to one state (one tab). */
+export const couponListQuerySchema = paginationQuerySchema.extend({
+  state: z.enum(COUPON_STATES).optional(),
+});
+
 export const restoreCouponSchema = z.object({
   code: z.string().trim().min(1).max(40).optional(),
 });

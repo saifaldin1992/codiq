@@ -1335,6 +1335,26 @@
           "recoveryCouponId": {}
         }
       },
+      "marketing.couponListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "limit": {},
+          "cursor": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "scheduled",
+              "paused",
+              "exhausted",
+              "expired"
+            ]
+          }
+        }
+      },
       "marketing.couponPreviewSchema": {
         "type": "object",
         "properties": {
@@ -32593,6 +32613,21 @@
               "type": "string",
               "maxLength": 512
             }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "scheduled",
+                "paused",
+                "exhausted",
+                "expired"
+              ]
+            }
           }
         ],
         "responses": {
@@ -32611,9 +32646,9 @@
                         "storeSlug": {
                           "type": "string",
                           "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
-                        }
-                      },
-                      "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
+                        },
+                        "coupons": {}
+                      }
                     }
                   ]
                 }

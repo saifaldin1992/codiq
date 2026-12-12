@@ -9,32 +9,14 @@ import {
   UndoBar,
   DeleteConfirmSheet,
 } from "@/components/DeleteConfirmSheet";
-import {
-  ShieldAlert,
-  LoaderCircle,
-  TicketPercent,
-  RefreshCw,
-  Pencil,
-  Power,
-  Trash2,
-} from "lucide-react";
+import { ShieldAlert, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import {
-  type Coupon,
-  type Draft,
-  emptyDraft,
-  api,
-  draftBody,
-  Field,
-  inputClass,
-  type CouponKind,
-  kindLabels,
-  couponValueLabel,
-  draftOf,
-  money,
-} from "./shared";
-import { LOCALE } from "@/lib/locale";
+import { t } from "@/i18n";
+import { type Coupon, type Draft, emptyDraft, api, draftBody, draftOf } from "./shared";
+import { CouponForm } from "./CouponForm";
+import { CouponCard } from "./CouponCard";
+import { type CouponTab, CouponStateTabs } from "./CouponStateTabs";
 
 export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -49,6 +31,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [undo, setUndo] = useState<{ result: SoftDeleteResponse; label: string } | null>(null);
+  const [tab, setTab] = useState<CouponTab>("all");
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/marketing/coupons`
     : null;
@@ -61,6 +44,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
       try {
         const query = new URLSearchParams({ limit: "50" });
         if (cursor) query.set("cursor", cursor);
+        if (tab !== "all") query.set("state", tab);
         const data = await api<{ coupons: Coupon[]; nextCursor: string | null }>(
           `${base}?${query.toString()}`
         );
@@ -73,7 +57,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         setLoadingMore(false);
       }
     },
-    [base]
+    [base, tab]
   );
 
   useEffect(() => {
@@ -189,143 +173,17 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
           }}
         />
       ) : null}
-      <form
+      <CouponForm
+        draft={draft}
+        setDraft={setDraft}
+        editing={editingId !== null}
+        busy={busy}
         onSubmit={submit}
-        className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
-      >
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
-            <TicketPercent className="h-5 w-5" />
-          </span>
-          <div>
-            <h2 className="font-bold text-[#273753]">{editingId ? "تعديل كوبون" : "كوبون جديد"}</h2>
-            <p className="text-xs text-codiq-text-muted">
-              الخصم يُطبق على مجموع المنتجات فقط؛ «الشحن المجاني» يصفّر رسوم التوصيل ولا يمس الخصم.
-              «الإيقاف» يُبقيه في هذه القائمة، و«الإزالة» تنقله إلى سلة المحذوفات ويتحرر رمزه فوراً
-              — وسجل استخداماته يبقى محفوظاً في الحالتين.
-            </p>
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="رمز الكوبون">
-            <input
-              required
-              data-testid="coupon-code-input"
-              value={draft.code}
-              onChange={(event) => setDraft({ ...draft, code: event.target.value })}
-              placeholder="مثال: SAVE10"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="نوع الكوبون">
-            <select
-              value={draft.kind}
-              onChange={(event) => setDraft({ ...draft, kind: event.target.value as CouponKind })}
-              className={inputClass}
-            >
-              <option value="percent">نسبة مئوية</option>
-              <option value="fixed">مبلغ ثابت</option>
-              <option value="free_shipping">شحن مجاني</option>
-            </select>
-          </Field>
-          {draft.kind === "percent" ? (
-            <Field label="نسبة الخصم (1–100)">
-              <input
-                required
-                type="number"
-                min="1"
-                max="100"
-                value={draft.percentOff}
-                onChange={(event) => setDraft({ ...draft, percentOff: event.target.value })}
-                className={inputClass}
-              />
-            </Field>
-          ) : null}
-          {draft.kind === "fixed" ? (
-            <Field label="مبلغ الخصم بالدينار">
-              <input
-                required
-                type="number"
-                min="1"
-                value={draft.amountOffIqd}
-                onChange={(event) => setDraft({ ...draft, amountOffIqd: event.target.value })}
-                className={inputClass}
-              />
-            </Field>
-          ) : null}
-          <Field label="الحد الأدنى للطلب (د.ع)">
-            <input
-              type="number"
-              min="0"
-              value={draft.minSubtotalIqd}
-              onChange={(event) => setDraft({ ...draft, minSubtotalIqd: event.target.value })}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="حد الاستخدام الكلي (اختياري)">
-            <input
-              type="number"
-              min="1"
-              value={draft.maxUsesTotal}
-              onChange={(event) => setDraft({ ...draft, maxUsesTotal: event.target.value })}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="حد الاستخدام لكل زبون (اختياري)">
-            <input
-              type="number"
-              min="1"
-              value={draft.maxUsesPerCustomer}
-              onChange={(event) => setDraft({ ...draft, maxUsesPerCustomer: event.target.value })}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="يبدأ في (اختياري)">
-            <input
-              type="date"
-              value={draft.startsAt}
-              onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="ينتهي في (اختياري)">
-            <input
-              type="date"
-              value={draft.endsAt}
-              onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
-              className={inputClass}
-            />
-          </Field>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            disabled={busy}
-            type="submit"
-            data-testid="coupon-submit"
-            className="rounded-xl bg-codiq-accent px-5"
-          >
-            {busy ? (
-              <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-            ) : (
-              <TicketPercent className="ml-2 h-4 w-4" />
-            )}
-            {editingId ? "حفظ التعديلات" : "إنشاء الكوبون"}
-          </Button>
-          {editingId ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-xl"
-              onClick={() => {
-                setEditingId(null);
-                setDraft(emptyDraft);
-              }}
-            >
-              إلغاء التعديل
-            </Button>
-          ) : null}
-        </div>
-      </form>
+        onCancelEdit={() => {
+          setEditingId(null);
+          setDraft(emptyDraft);
+        }}
+      />
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-codiq-text-secondary">
@@ -336,93 +194,26 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
             تحديث
           </Button>
         </div>
+        <CouponStateTabs tab={tab} onChange={setTab} />
         {coupons.map((coupon) => (
-          <article
+          <CouponCard
             key={coupon.id}
-            data-testid={`coupon-row-${coupon.code}`}
-            className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-black text-codiq-text">{coupon.code}</h3>
-                  <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent">
-                    {kindLabels[coupon.kind]}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger-on-soft"}`}
-                  >
-                    {coupon.isActive ? "فعّال" : "موقوف"}
-                  </span>
-                </div>
-                <p className="mt-2 text-xs text-codiq-text-muted">
-                  {couponValueLabel(coupon)}
-                  {coupon.minSubtotalIqd
-                    ? ` · حد أدنى ${money.format(coupon.minSubtotalIqd)} د.ع`
-                    : ""}
-                  {coupon.maxUsesTotal ? ` · حد كلي ${coupon.maxUsesTotal}` : ""}
-                  {coupon.maxUsesPerCustomer ? ` · ${coupon.maxUsesPerCustomer} لكل زبون` : ""}
-                </p>
-                <p className="mt-1 text-xs text-codiq-text-muted">
-                  استُخدم {coupon.redemptionCount} مرة
-                  {coupon.startsAt
-                    ? ` · يبدأ ${new Date(coupon.startsAt).toLocaleDateString(LOCALE)}`
-                    : ""}
-                  {coupon.endsAt
-                    ? ` · ينتهي ${new Date(coupon.endsAt).toLocaleDateString(LOCALE)}`
-                    : ""}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => startEditing(coupon)}
-                >
-                  <Pencil className="ml-1 h-3.5 w-3.5" />
-                  تعديل
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  data-testid={`coupon-toggle-${coupon.code}`}
-                  className={
-                    coupon.isActive
-                      ? "border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
-                      : "border-codiq-success-border text-codiq-success hover:bg-codiq-success-soft"
-                  }
-                  onClick={() => void toggleActive(coupon)}
-                >
-                  <Power className="ml-1 h-3.5 w-3.5" />
-                  {coupon.isActive ? "إيقاف" : "تفعيل"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  data-testid={`coupon-delete-${coupon.code}`}
-                  className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
-                  onClick={() => {
-                    setMessage(null);
-                    setUndo(null);
-                    setDeleteTarget({ entityType: "coupon", id: coupon.id, label: coupon.code });
-                  }}
-                >
-                  <Trash2 className="ml-1 h-3.5 w-3.5" />
-                  إزالة
-                </Button>
-              </div>
-            </div>
-          </article>
+            coupon={coupon}
+            busy={busy}
+            onEdit={() => startEditing(coupon)}
+            onToggle={() => void toggleActive(coupon)}
+            onRemove={() => {
+              setMessage(null);
+              setUndo(null);
+              setDeleteTarget({ entityType: "coupon", id: coupon.id, label: coupon.code });
+            }}
+          />
         ))}
         {!coupons.length ? (
           <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
-            لا توجد كوبونات بعد. أنشئ أول كوبون لتفعيل الخصومات في المتجر.
+            {tab === "all"
+              ? "لا توجد كوبونات بعد. أنشئ أول كوبون لتفعيل الخصومات في المتجر."
+              : t("coupon.tab.empty")}
           </div>
         ) : null}
         <LoadMoreButton

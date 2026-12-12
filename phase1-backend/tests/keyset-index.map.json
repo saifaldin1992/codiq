@@ -35,7 +35,7 @@
       "index": "shopping_carts_store_activity_id_idx"
     },
     {
-      "key": "services/coupon.service.ts#listCoupons",
+      "key": "services/coupon-admin.service.ts#listCoupons",
       "model": "Coupon",
       "column": "created_at",
       "index": "coupons_store_live_created_id_idx"

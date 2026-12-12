@@ -193,7 +193,7 @@ pnpm market:cart                               # اختبار واحد
 | `DEVICE_REVOKED` | 403 | هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر. | services/pos.service.ts |
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
-| `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon.service.ts |
+| `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon-admin.service.ts |
 | `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم مسجّل في المتجر — سجّل دخولك. | auth/customer-phone-holder.ts، http/errors.ts |
 | `DUPLICATE_IDENTITY` | 409 | هذا العنصر موجود بالفعل. | http/errors.ts |
 | `DUPLICATE_MERCHANT_PHONE` | 409 | رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة. | auth/auth.service.ts، http/errors.ts |
@@ -283,7 +283,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | services/abandoned-cart.service.ts، services/coupon.service.ts، services/delivery-rates.service.ts و15 غيرها |
+| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | services/abandoned-cart.service.ts، services/coupon-admin.service.ts، services/delivery-rates.service.ts و15 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |

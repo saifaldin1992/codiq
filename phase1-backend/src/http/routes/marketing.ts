@@ -36,14 +36,14 @@ import {
   statusFunnel,
   topProducts,
 } from "../../services/analytics.service.js";
+import { previewCoupon } from "../../services/coupon.service.js";
 import {
   createCoupon,
   deleteCoupon,
   listCoupons,
-  previewCoupon,
   restoreCoupon,
   updateCoupon,
-} from "../../services/coupon.service.js";
+} from "../../services/coupon-admin.service.js";
 import {
   marketingSettingsView,
   publicPixelsConfig,
@@ -60,6 +60,7 @@ import { publicStorefrontConfig } from "../../services/storefront-config.service
 import { currentCart } from "../../services/storefront.service.js";
 import {
   abandonedCartSettingsSchema,
+  couponListQuerySchema,
   restoreCouponSchema,
   couponPreviewSchema,
   createCouponSchema,
@@ -89,10 +90,10 @@ export function registerMarketingRoutes(app: Express) {
       // 20-2: `limit`/`cursor` are shape-checked at the edge like every other
       // input; the window and the cursor's meaning stay in services/list-page.ts,
       // so there is one implementation of each rule rather than a schema copy.
-      const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response
-        .status(200)
-        .json({ storeSlug: store.slug, ...(await listCoupons(store.id, limit, cursor)) });
+      // ع-6: `state` keeps one tab of the list (see coupon-admin.service.ts).
+      const { limit, cursor, state } = parseOrThrow(couponListQuerySchema, request.query);
+      const page = await listCoupons(store.id, limit, cursor, state);
+      response.status(200).json({ storeSlug: store.slug, ...page });
     })
   );
   app.post(

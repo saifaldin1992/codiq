@@ -6,6 +6,16 @@ import { baghdadDayOf, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { LOCALE } from "@/lib/locale";
 
 export type CouponKind = "percent" | "fixed" | "free_shipping";
+export const COUPON_KINDS: CouponKind[] = ["percent", "fixed", "free_shipping"];
+/** ع-6: what the coupon does at checkout now — the server decides (coupon-admin.service.ts). */
+export type CouponState = "active" | "scheduled" | "paused" | "exhausted" | "expired";
+export const COUPON_STATES: CouponState[] = [
+  "active",
+  "scheduled",
+  "paused",
+  "exhausted",
+  "expired",
+];
 
 export type Coupon = {
   id: string;
@@ -20,6 +30,7 @@ export type Coupon = {
   endsAt: string | null;
   isActive: boolean;
   redemptionCount: number;
+  state: CouponState;
   createdAt: string;
 };
 

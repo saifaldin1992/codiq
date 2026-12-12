@@ -218,6 +218,12 @@ try {
   await merchantPage.getByTestId("coupon-code-input").fill("SAVE10");
   await merchantPage.getByTestId("coupon-submit").click();
   await merchantPage.getByTestId("coupon-row-SAVE10").waitFor();
+  // ع-6: the badge is the coupon's state, and a tab keeps only that state.
+  assert.equal(await merchantPage.getByTestId("coupon-state-SAVE10").innerText(), "نشط");
+  await merchantPage.getByTestId("coupon-tab-expired").click();
+  await merchantPage.getByTestId("coupon-row-SAVE10").waitFor({ state: "detached" });
+  await merchantPage.getByTestId("coupon-tab-active").click();
+  await merchantPage.getByTestId("coupon-row-SAVE10").waitFor();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-coupons.png`, fullPage: true });
 
   // 2. Ad pixels: configure + enable from the integrations settings page.

@@ -67,8 +67,12 @@ assert.ok(
   source.includes('await import("qrcode")'),
   "the encoder must stay dynamically imported, so it costs nothing until enrolment begins"
 );
+// ح-1: one card serves the owner and the merchant, so its test ids are `${id}-…` and the
+// owner's id is pinned here — the rendered ids stay owner-totp-secret / owner-totp-copy-uri.
 assert.ok(
-  /data-testid="owner-totp-secret"/.test(source) && /owner-totp-copy-uri/.test(source),
+  source.includes("data-testid={`${id}-secret`}") &&
+    source.includes("data-testid={`${id}-copy-uri`}") &&
+    /const OWNER_TOTP: TotpSetup = \{\s*id: "owner-totp",/.test(source),
   "the key and the link must stay on screen beside the QR — they are the fallback when a camera will not read it"
 );
 

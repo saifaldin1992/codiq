@@ -1,0 +1,41 @@
+/**
+ * The store's coupons screen (components/coupons). Spread into `ar` — one catalog, one key space;
+ * a separate file only so the coupon words sit together.
+ */
+export const arCoupons = {
+  "coupon.form.titleNew": "كوبون جديد",
+  "coupon.form.titleEdit": "تعديل كوبون",
+  "coupon.form.intro":
+    "الخصم يُطبق على مجموع المنتجات فقط؛ «الشحن المجاني» يصفّر رسوم التوصيل ولا يمس الخصم. «الإيقاف» يُبقيه في هذه القائمة، و«الإزالة» تنقله إلى سلة المحذوفات ويتحرر رمزه فوراً — وسجل استخداماته يبقى محفوظاً في الحالتين.",
+  "coupon.form.code": "رمز الكوبون",
+  "coupon.form.codePlaceholder": "مثال: SAVE10",
+  "coupon.form.kind": "نوع الكوبون",
+  "coupon.form.percentOff": "نسبة الخصم (1–100)",
+  "coupon.form.amountOff": "مبلغ الخصم بالدينار",
+  "coupon.form.minSubtotal": "الحد الأدنى للطلب (د.ع)",
+  "coupon.form.maxUsesTotal": "حد الاستخدام الكلي (اختياري)",
+  "coupon.form.maxUsesPerCustomer": "حد الاستخدام لكل زبون (اختياري)",
+  "coupon.form.startsAt": "يبدأ في (اختياري)",
+  "coupon.form.endsAt": "ينتهي في (اختياري)",
+  "coupon.form.save": "حفظ التعديلات",
+  "coupon.form.create": "إنشاء الكوبون",
+  "coupon.form.cancelEdit": "إلغاء التعديل",
+  "coupon.card.minSubtotal": " · حد أدنى {amount} د.ع",
+  "coupon.card.maxUsesTotal": " · حد كلي {count}",
+  "coupon.card.maxUsesPerCustomer": " · {count} لكل زبون",
+  "coupon.card.used": "استُخدم {count} مرة",
+  "coupon.card.starts": " · يبدأ {date}",
+  "coupon.card.ends": " · ينتهي {date}",
+  "coupon.card.edit": "تعديل",
+  "coupon.card.pause": "إيقاف",
+  "coupon.card.activate": "تفعيل",
+  "coupon.card.remove": "إزالة",
+  "coupon.state.active": "نشط",
+  "coupon.state.scheduled": "مجدول",
+  "coupon.state.paused": "موقوف",
+  "coupon.state.exhausted": "مستنفد",
+  "coupon.state.expired": "منتهٍ",
+  "coupon.tab.all": "الكل",
+  "coupon.tab.label": "حالة الكوبونات",
+  "coupon.tab.empty": "لا كوبونات في هذا التبويب.",
+} as const;

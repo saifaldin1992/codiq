@@ -22,7 +22,7 @@ const { bulkTransitionOrderStatus } = await import("../src/services/order-bulk.s
 const { orderTransitionNote } = await import("../src/services/order-lifecycle.service.ts");
 const { requestReturn, withdrawReturnRequest } =
   await import("../src/services/return-request.service.ts");
-const { createCoupon, updateCoupon } = await import("../src/services/coupon.service.ts");
+const { createCoupon, updateCoupon } = await import("../src/services/coupon-admin.service.ts");
 const { touchSession } = await import("../src/services/session.service.ts");
 const { merchantUsage } = await import("../src/services/entitlement/usage.ts");
 const { marketStorePage } = await import("../src/modules/market-stores/directory.service.ts");

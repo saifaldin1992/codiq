@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 288,
-  "oversizeFiles": 94,
-  "longFunctions": 426
+  "oversizeFiles": 92,
+  "longFunctions": 425
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -458,7 +458,7 @@
   },
   "phase1-backend/src/services/coupon.service.ts": {
    "longLines": 1,
-   "oversize": 22,
+   "oversize": 0,
    "longFunctions": 0
   },
   "phase1-backend/src/services/csv-transfer.service.ts": {
@@ -1133,8 +1133,8 @@
   },
   "client/src/components/coupons/manager.tsx": {
    "longLines": 0,
-   "oversize": 129,
-   "longFunctions": 2
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/components/landing/PanelDiagram.tsx": {
    "longLines": 0,

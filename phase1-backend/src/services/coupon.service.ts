@@ -9,24 +9,17 @@
  * PG-2: a coupon is SOFT-deleted (`deleted_at`, restorable for 30 days);
  * redemptions and orders reference it forever, and the purge is refused by the
  * foreign-key wall for any coupon ever redeemed. Every read carries `LIVE`.
+ *
+ * ع-6: the merchant's management half moved to `coupon-admin.service.ts`; this
+ * file keeps the checkout half.
  */
-import { Prisma, type Coupon } from "@prisma/client";
-import { fieldLabel } from "./field-labels.js";
+import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import {
-  encodeListCursor,
-  keysetWhere,
-  pageOf,
-  parseListLimit,
-  readListCursor,
-} from "./list-page.js";
-import type { AuditActor } from "./soft-delete/audit-log.service.js";
 import { LIVE } from "./soft-delete/constants.js";
-import { restore, softDelete } from "./soft-delete/soft-delete.service.js";
 
 export const COUPON_KINDS = ["percent", "fixed", "free_shipping"] as const;
-type CouponKind = (typeof COUPON_KINDS)[number];
+export type CouponKind = (typeof COUPON_KINDS)[number];
 
 // Runtime-constructed: the root tsconfig's ES5 target rejects a `u` flag literal.
 const CODE_PATTERN = new RegExp("^[\\p{L}\\p{N}_-]{2,40}$", "u");
@@ -44,6 +37,9 @@ export function normalizeCouponCode(value: unknown): string | undefined {
     );
   return normalized;
 }
+
+/** Orders that never shipped: their redemptions do not consume a coupon's uses. */
+export const NON_CONSUMING_STATUSES = ["cancelled", "rejected"] as const;
 
 type CouponRow = {
   id: string;
@@ -77,7 +73,7 @@ async function assertCouponUsageWithinLimits(
   // do not consume uses (rows stay append-only; counting is status-filtered).
   // Returned orders DID ship — those keep consuming.
   const consumingOrder: Prisma.StoreOrderWhereInput = {
-    status: { notIn: ["cancelled", "rejected"] },
+    status: { notIn: [...NON_CONSUMING_STATUSES] },
   };
   if (coupon.maxUsesTotal !== null) {
     const total = await tx.couponRedemption.count({
@@ -235,211 +231,4 @@ export async function previewCoupon(
     subtotalIqd
   );
   return { code: coupon.code, kind: coupon.kind as CouponKind, discountIqd, freeShipping };
-}
-
-// ---------- merchant management (settings.manage; PG-2 soft delete + restore) ----------
-
-function couponPayload(coupon: Coupon & { _count?: { redemptions: number } }) {
-  return {
-    id: coupon.id,
-    code: coupon.code,
-    kind: coupon.kind as CouponKind,
-    percentOff: coupon.percentOff,
-    amountOffIqd: coupon.amountOffIqd,
-    minSubtotalIqd: coupon.minSubtotalIqd,
-    maxUsesTotal: coupon.maxUsesTotal,
-    maxUsesPerCustomer: coupon.maxUsesPerCustomer,
-    startsAt: coupon.startsAt,
-    endsAt: coupon.endsAt,
-    isActive: coupon.isActive,
-    redemptionCount: coupon._count?.redemptions ?? 0,
-    createdAt: coupon.createdAt,
-  };
-}
-
-function positiveInteger(value: unknown, field: string, max = 1_000_000_000) {
-  const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > max)
-    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: عدد صحيح موجب.`);
-  return parsed;
-}
-
-function optionalPositiveInteger(value: unknown, field: string, max?: number) {
-  if (value === undefined || value === null || value === "") return null;
-  return positiveInteger(value, field, max);
-}
-
-function nonNegativeInteger(value: unknown, field: string) {
-  const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 1_000_000_000)
-    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: عدد صحيح غير سالب حتى مليار.`);
-  return parsed;
-}
-
-function optionalDate(value: unknown, field: string) {
-  if (value === undefined || value === null || value === "") return null;
-  if (typeof value !== "string")
-    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: تاريخ غير صالح.`);
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.valueOf()))
-    throw new HttpError(422, "INVALID_INPUT", `${fieldLabel(field)}: تاريخ غير صالح.`);
-  return parsed;
-}
-
-function couponKind(value: unknown): CouponKind {
-  if (typeof value !== "string" || !COUPON_KINDS.includes(value as CouponKind))
-    throw new HttpError(422, "INVALID_INPUT", "نوع الكوبون: نسبة أو مبلغ ثابت أو توصيل مجاني.");
-  return value as CouponKind;
-}
-
-/** Validates the kind-specific payload; returns the exclusive value columns. */
-function kindValues(kind: CouponKind, body: Record<string, unknown>) {
-  if (kind === "percent")
-    return { percentOff: positiveInteger(body.percentOff, "percentOff", 100), amountOffIqd: null };
-  if (kind === "fixed")
-    return { percentOff: null, amountOffIqd: positiveInteger(body.amountOffIqd, "amountOffIqd") };
-  return { percentOff: null, amountOffIqd: null };
-}
-
-/** The cursor's list kind. One per list, so a cursor cannot cross lists. */
-const COUPONS_KIND = "merchant.coupons";
-
-/**
- * D-18: this returned EVERY live coupon in the store, forever. A merchant who
- * runs a code per campaign accumulates them monotonically — nothing here
- * expires a row — so the query grew without a ceiling and the screen rendered
- * all of it.
- */
-export async function listCoupons(storeId: string, rawLimit?: unknown, rawCursor?: unknown) {
-  const limit = parseListLimit(rawLimit);
-  const cursor = await readListCursor(COUPONS_KIND, rawCursor);
-  const rows = await prisma.coupon.findMany({
-    where: { storeId, ...LIVE, ...keysetWhere("createdAt", "desc", cursor) },
-    include: { _count: { select: { redemptions: true } } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit + 1,
-  });
-  const { page, nextCursor } = pageOf(rows, limit, (last) =>
-    encodeListCursor(COUPONS_KIND, last.createdAt, last.id)
-  );
-  return { coupons: page.map(couponPayload), nextCursor };
-}
-
-/**
- * PG-2: retiring a coupon to the trash bin. No guard — a redeemed coupon enters
- * the bin like any other and is stopped only at PURGE time by
- * `coupon_redemptions_coupon_store_fk`, where it keeps the «محفوظ لسجلاتك»
- * badge. The redemption ledger is never touched: `max_uses_total` keeps
- * counting redemptions of a deleted coupon, because they really happened.
- */
-export async function deleteCoupon(storeId: string, couponId: string, actor: AuditActor) {
-  return softDelete("coupon", storeId, couponId, actor);
-}
-
-export async function restoreCoupon(
-  storeId: string,
-  couponId: string,
-  actor: AuditActor,
-  overrides: Record<string, unknown>
-) {
-  return restore("coupon", storeId, couponId, actor, { code: overrides.code });
-}
-
-export async function createCoupon(storeId: string, body: Record<string, unknown>) {
-  if (typeof body.code !== "string") throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
-  const codeNormalized = normalizeCouponCode(body.code);
-  if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
-  const kind = couponKind(body.kind);
-  const startsAt = optionalDate(body.startsAt, "startsAt");
-  const endsAt = optionalDate(body.endsAt, "endsAt");
-  if (startsAt && endsAt && endsAt <= startsAt)
-    throw new HttpError(422, "INVALID_INPUT", "تاريخ النهاية بعد تاريخ البداية.");
-  // PG-2: LIVE only — a code held by a trashed coupon is free to reuse, exactly
-  // as the partial unique index coupons_store_code_live_key allows.
-  const existing = await prisma.coupon.findFirst({
-    where: { storeId, codeNormalized, ...LIVE },
-    select: { id: true },
-  });
-  if (existing)
-    throw new HttpError(409, "DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
-  const coupon = await prisma.coupon.create({
-    data: {
-      storeId,
-      code: body.code.trim(),
-      codeNormalized,
-      kind,
-      ...kindValues(kind, body),
-      minSubtotalIqd:
-        body.minSubtotalIqd === undefined
-          ? 0
-          : nonNegativeInteger(body.minSubtotalIqd, "minSubtotalIqd"),
-      maxUsesTotal: optionalPositiveInteger(body.maxUsesTotal, "maxUsesTotal"),
-      maxUsesPerCustomer: optionalPositiveInteger(body.maxUsesPerCustomer, "maxUsesPerCustomer"),
-      startsAt,
-      endsAt,
-      isActive: body.isActive === undefined ? true : body.isActive === true,
-    },
-  });
-  return couponPayload(coupon);
-}
-
-export async function updateCoupon(
-  storeId: string,
-  couponId: string,
-  body: Record<string, unknown>
-) {
-  const existing = await prisma.coupon.findFirst({ where: { id: couponId, storeId, ...LIVE } });
-  if (!existing) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الكوبون غير موجود في هذا المتجر.");
-  const data: Prisma.CouponUncheckedUpdateInput = {};
-  if (body.code !== undefined) {
-    if (typeof body.code !== "string") throw new HttpError(422, "INVALID_INPUT", "الرمز نص.");
-    const codeNormalized = normalizeCouponCode(body.code);
-    // Review 3, ٤١: without this an empty code matched every coupon as «already exists».
-    if (!codeNormalized) throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
-    if (codeNormalized !== existing.codeNormalized) {
-      const duplicate = await prisma.coupon.findFirst({
-        where: { storeId, codeNormalized, ...LIVE },
-        select: { id: true },
-      });
-      if (duplicate)
-        throw new HttpError(409, "DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
-    }
-    data.code = body.code.trim();
-    data.codeNormalized = codeNormalized;
-  }
-  // The kind and its payload always move together so the exclusive CHECK holds.
-  if (body.kind !== undefined) {
-    const kind = couponKind(body.kind);
-    data.kind = kind;
-    Object.assign(data, kindValues(kind, body));
-  } else if (body.percentOff !== undefined || body.amountOffIqd !== undefined) {
-    Object.assign(data, kindValues(existing.kind as CouponKind, body));
-  }
-  if (body.minSubtotalIqd !== undefined)
-    data.minSubtotalIqd = nonNegativeInteger(body.minSubtotalIqd, "minSubtotalIqd");
-  if (body.maxUsesTotal !== undefined)
-    data.maxUsesTotal = optionalPositiveInteger(body.maxUsesTotal, "maxUsesTotal");
-  if (body.maxUsesPerCustomer !== undefined)
-    data.maxUsesPerCustomer = optionalPositiveInteger(
-      body.maxUsesPerCustomer,
-      "maxUsesPerCustomer"
-    );
-  if (body.startsAt !== undefined) data.startsAt = optionalDate(body.startsAt, "startsAt");
-  if (body.endsAt !== undefined) data.endsAt = optionalDate(body.endsAt, "endsAt");
-  if (body.isActive !== undefined) {
-    if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "الحالة نعم أو لا.");
-    data.isActive = body.isActive;
-  }
-  const nextStartsAt =
-    body.startsAt !== undefined ? (data.startsAt as Date | null) : existing.startsAt;
-  const nextEndsAt = body.endsAt !== undefined ? (data.endsAt as Date | null) : existing.endsAt;
-  if (nextStartsAt && nextEndsAt && nextEndsAt <= nextStartsAt)
-    throw new HttpError(422, "INVALID_INPUT", "تاريخ النهاية بعد تاريخ البداية.");
-  const coupon = await prisma.coupon.update({
-    where: { id: existing.id },
-    data,
-    include: { _count: { select: { redemptions: true } } },
-  });
-  return couponPayload(coupon);
 }
