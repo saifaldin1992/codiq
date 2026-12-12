@@ -32,6 +32,7 @@ import { messagingModule } from "./messaging/index.js";
 import { merchantTeamModule } from "./merchant-team/index.js";
 import { storeCollectionsModule } from "./store-collections/index.js";
 import { productPreviewsModule } from "./product-previews/index.js";
+import { deliveryRatesModule } from "./delivery-rates/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -58,6 +59,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   merchantTeamModule,
   storeCollectionsModule,
   productPreviewsModule,
+  deliveryRatesModule,
 ];
 
 export const PLATFORM_MODULES: readonly PlatformModule[] = [...CORE_MODULES, ...EXTENSION_MODULES];

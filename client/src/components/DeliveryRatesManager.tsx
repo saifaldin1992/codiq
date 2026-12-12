@@ -10,10 +10,13 @@ import { CircleAlert, LoaderCircle, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
+import { t } from "@/i18n";
 
 type Rate = { governorate: string; amountIqd: number; isEnabled: boolean; updatedAt: string };
 
 
+const BAD_AMOUNT = "سعر التوصيل يجب أن يكون رقمًا صحيحًا غير سالب بالدينار العراقي.";
+const UNEXPECTED = "خطأ غير متوقع.";
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
 
@@ -23,6 +26,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyGovernorate, setBusyGovernorate] = useState<string | null>(null);
+  const [allDraft, setAllDraft] = useState("");
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/delivery-rates`
     : null;
@@ -42,7 +46,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
           ? "هذه الجلسة لا تملك صلاحية إدارة الإعدادات (403)."
           : error instanceof Error
             ? error.message
-            : "خطأ غير متوقع."
+            : UNEXPECTED
       );
       setRates(null);
     }
@@ -69,7 +73,33 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
       setNotice(`حُفظ سعر التوصيل لمحافظة ${governorateLabel(governorate)}.`);
       setFailure(null);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(error instanceof Error ? error.message : UNEXPECTED);
+    } finally {
+      setBusyGovernorate(null);
+    }
+  }
+
+  /** ع-5: one price on every row in one request; which rows are on does not change. */
+  async function applyToAll() {
+    const amount = wholeNumber(allDraft.trim());
+    if (!base || amount === null) {
+      setFailure(BAD_AMOUNT);
+      return;
+    }
+    setBusyGovernorate("*");
+    setNotice(null);
+    try {
+      const result = await api<{ rates: Rate[] }>(base, {
+        method: "PUT",
+        body: JSON.stringify({ amountIqd: amount }),
+      });
+      setRates(result.rates);
+      setDrafts(Object.fromEntries(result.rates.map((r) => [r.governorate, String(r.amountIqd)])));
+      setNotice(t("delivery.applyAll.done", { amount: numberFormat.format(amount) }));
+      setFailure(null);
+      setAllDraft("");
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : UNEXPECTED);
     } finally {
       setBusyGovernorate(null);
     }
@@ -82,7 +112,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
       return setDrafts((current) => ({ ...current, [rate.governorate]: String(rate.amountIqd) }));
     const amount = wholeNumber(draft);
     if (amount === null) {
-      setFailure("سعر التوصيل يجب أن يكون رقمًا صحيحًا غير سالب بالدينار العراقي.");
+      setFailure(BAD_AMOUNT);
       return;
     }
     if (amount === rate.amountIqd) return;
@@ -140,6 +170,39 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
               المحافظات المفعّلة: {numberFormat.format(enabledCount)} من{" "}
               {numberFormat.format(rates.length)}
             </p>
+            <form
+              data-testid="delivery-apply-all"
+              className="flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-4 py-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void applyToAll();
+              }}
+            >
+              <label htmlFor="delivery-all-amount" className="text-sm font-bold text-codiq-text">
+                {t("delivery.applyAll.label")}
+              </label>
+              <input
+                id="delivery-all-amount"
+                data-testid="delivery-all-amount"
+                type="number"
+                min={0}
+                step={250}
+                inputMode="numeric"
+                className="w-28 rounded-xl border border-codiq-border-strong bg-codiq-surface px-2.5 py-1.5 text-left text-sm font-semibold text-codiq-text outline-none focus:border-codiq-accent"
+                value={allDraft}
+                onChange={(event) => setAllDraft(event.target.value)}
+              />
+              <Button
+                type="submit"
+                size="sm"
+                disabled={!allDraft.trim() || busyGovernorate !== null}
+              >
+                {t("delivery.applyAll.button")}
+              </Button>
+              <p className="basis-full text-xs text-codiq-text-muted">
+                {t("delivery.applyAll.hint")}
+              </p>
+            </form>
             <div className="grid gap-2 lg:grid-cols-2">
               {rates.map((rate) => (
                 <div

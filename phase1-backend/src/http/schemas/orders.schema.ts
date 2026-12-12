@@ -46,6 +46,9 @@ export const updateDeliveryRateSchema = z.object({
   isEnabled: z.boolean().optional(),
 });
 
+/** Ideas study ع-5: one price on every governorate; the ceiling is checked by the service. */
+export const applyDeliveryRateToAllSchema = z.object({ amountIqd: z.number().int().min(0) });
+
 /** 20B-1 prescription review. `reviewOrderPrescription` still owns the two legal values. */
 export const reviewPrescriptionSchema = z.object({
   decision: z.string(),

@@ -39,6 +39,7 @@
     {"route": "PUT /merchant/stores/:storeSlug/marketing/integrations", "capability": "marketing.pixels"},
     {"route": "GET /merchant/stores/:storeSlug/delivery-rates", "capability": "delivery.rates"},
     {"route": "PUT /merchant/stores/:storeSlug/delivery-rates/:governorate", "capability": "delivery.rates"},
+    {"route": "PUT /merchant/stores/:storeSlug/delivery-rates", "capability": "delivery.rates"},
     {"route": "POST /merchant/stores/:storeSlug/pos/devices", "capability": "pos.devices"},
     {"route": "GET /merchant/stores/:storeSlug/pos/devices", "capability": "pos.devices"},
     {"route": "GET /merchant/stores/:storeSlug/pos/products", "capability": "pos.sell"},

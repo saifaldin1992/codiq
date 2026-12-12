@@ -6,6 +6,7 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { dbForStoreWrite } from "../db/tenant-router.js";
 
 const rateSelect = {
   governorate: true,
@@ -53,6 +54,29 @@ export async function listDeliveryRates(storeId: string) {
   });
 }
 
+function assertDeliveryAmount(amount: unknown): asserts amount is number {
+  if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0)
+    throw new HttpError(422, "INVALID_INPUT", "رسم التوصيل عدد صحيح غير سالب.");
+  if (amount > MAX_DELIVERY_RATE_IQD) {
+    throw new HttpError(
+      422,
+      "DELIVERY_RATE_TOO_HIGH",
+      `أجرة التوصيل لا تتجاوز ${MAX_DELIVERY_RATE_IQD.toLocaleString("en-US")} دينار للمحافظة الواحدة.`
+    );
+  }
+}
+
+/**
+ * Ideas study ع-5 — «طبّق على كلّ المحافظات»: one price on all eighteen rows in
+ * one write. Which governorates are switched on does not change.
+ */
+export async function applyDeliveryRateToAll(storeId: string, amountIqd: unknown) {
+  assertDeliveryAmount(amountIqd);
+  const db = await dbForStoreWrite(storeId);
+  await db.deliveryRate.updateMany({ where: { storeId }, data: { amountIqd } });
+  return listDeliveryRates(storeId);
+}
+
 export async function updateDeliveryRate(
   storeId: string,
   rawGovernorate: unknown,
@@ -63,19 +87,7 @@ export async function updateDeliveryRate(
   if (body.amountIqd === undefined && body.isEnabled === undefined) {
     throw new HttpError(422, "INVALID_INPUT", "أرسل رسم التوصيل أو حالة التفعيل على الأقل.");
   }
-  if (
-    body.amountIqd !== undefined &&
-    (typeof body.amountIqd !== "number" || !Number.isInteger(body.amountIqd) || body.amountIqd < 0)
-  ) {
-    throw new HttpError(422, "INVALID_INPUT", "رسم التوصيل عدد صحيح غير سالب.");
-  }
-  if (body.amountIqd !== undefined && (body.amountIqd as number) > MAX_DELIVERY_RATE_IQD) {
-    throw new HttpError(
-      422,
-      "DELIVERY_RATE_TOO_HIGH",
-      `أجرة التوصيل لا تتجاوز ${MAX_DELIVERY_RATE_IQD.toLocaleString("en-US")} دينار للمحافظة الواحدة.`
-    );
-  }
+  if (body.amountIqd !== undefined) assertDeliveryAmount(body.amountIqd);
   if (body.isEnabled !== undefined && typeof body.isEnabled !== "boolean") {
     throw new HttpError(422, "INVALID_INPUT", "التفعيل نعم أو لا.");
   }

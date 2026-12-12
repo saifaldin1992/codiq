@@ -1288,6 +1288,34 @@ try {
     body: JSON.stringify({ amountIqd: 0, isEnabled: false }),
   });
 
+  // ع-5: «طبّق على كلّ المحافظات» — one price on all eighteen rows, under the same ceiling,
+  // and which governorates are switched on does not move.
+  const applyAll = (amountIqd: number) =>
+    request(`/merchant/stores/${storeSlug}/delivery-rates`, {
+      method: "PUT",
+      headers: bearer(tokenMerchant),
+      body: JSON.stringify({ amountIqd }),
+    });
+  const absurdForAll = await applyAll(99_000);
+  assert.equal(absurdForAll.status, 422);
+  assert.equal(absurdForAll.body.error.code, "DELIVERY_RATE_TOO_HIGH", "ع-5: the same ceiling");
+  const allAt3500 = await applyAll(3500);
+  assert.equal(allAt3500.status, 200, JSON.stringify(allAt3500.body));
+  assert.equal(allAt3500.body.rates.length, 18);
+  assert.ok(allAt3500.body.rates.every((rate: any) => rate.amountIqd === 3500));
+  const onAfter = allAt3500.body.rates.filter((rate: any) => rate.isEnabled);
+  assert.deepEqual(
+    onAfter.map((rate: any) => rate.governorate),
+    ["Baghdad"],
+    "ع-5: the switches are untouched"
+  );
+  await applyAll(0);
+  await request(`/merchant/stores/${storeSlug}/delivery-rates/Baghdad`, {
+    method: "PUT",
+    headers: bearer(tokenMerchant),
+    body: JSON.stringify({ amountIqd: 4000 }),
+  });
+
   // A ceiling cannot stop a RATIO shift — a 30/70 goods-to-delivery split stays
   // legal — so the other half of the answer is visibility: the platform report
   // showed delivery and commission side by side and never related them.
