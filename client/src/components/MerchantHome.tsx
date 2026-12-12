@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CodOutstandingCard } from "@/components/CodOutstandingCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
@@ -977,10 +978,7 @@ export function MerchantHome({
                       ? ` آخر تسوية: ${money(wallet.lastSettlement.netPayoutIqd)}.`
                       : ""}
                   </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
+                  <Button type="button" variant="outline" size="sm"
                     className="mt-3 w-full rounded-xl"
                     onClick={() => navigate(dashboard("/orders/settlements"))}
                   >
@@ -989,6 +987,7 @@ export function MerchantHome({
                 </section>
               ))(home.wallet)
             : null}
+          <CodOutstandingCard storeSlug={storeSlug} href={dashboard("/orders/delivery")} />
           <section
             data-testid="home-address"
             className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"

@@ -47,6 +47,11 @@ export const ar = {
   "pricing.month.few": "أشهر",
   "pricing.month.many": "شهرًا",
   "pricing.freeMonths": "{months} مجاناً",
+  "codOutstanding.title": "المبالغ المطلوبة من الناقلين",
+  "codOutstanding.currency": "د.ع",
+  "codOutstanding.hint":
+    "نقد الدفع عند الاستلام الذي قبضه الناقلون خلال {days} يوماً ولم يصلك بعد (من أصل {collected} د.ع).",
+  "codOutstanding.open": "مطابقة النقد",
   "market.followedStores": "متاجر أتابعها",
   "ratingSummary.title": "ما يقوله المشترون ({count} تقييم)",
   "ratingSummary.praise": "الأكثر مدحاً",

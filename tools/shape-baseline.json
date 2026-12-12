@@ -853,7 +853,7 @@
   },
   "client/src/components/MerchantHome.tsx": {
    "longLines": 0,
-   "oversize": 741,
+   "oversize": 740,
    "longFunctions": 1
   },
   "client/src/components/MerchantMonthlyReport.tsx": {
