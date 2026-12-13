@@ -49,6 +49,7 @@ import { StoresManager } from "@/components/StoresManager";
 import { SubscriptionPanel } from "@/components/SubscriptionPanel";
 import { TrashBin } from "@/components/TrashBin";
 import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
+import { InvoiceCustomizer } from "@/components/order-print/invoice-customizer";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -184,6 +185,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/products/market-reels": inStore(({ storeSlug }) => (
     <MarketReelsPanel storeSlug={storeSlug} />
   )),
+  "/merchant/dashboard/settings/invoice": inStore(({ storeSlug }) => (
+    <InvoiceCustomizer storeSlug={storeSlug ?? ""} />
+  )),
   "/merchant/dashboard/settings/pos": ({ storeSlug }) => <PosDevicesPanel storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,
@@ -201,9 +205,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         إضافة يدوية مقيدة بالمتجر
       </p>
-      <h2 className="mb-5 text-xl font-bold text-codiq-text">
-        إضافة عميل إلى المتجر الحالي
-      </h2>
+      <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عميل إلى المتجر الحالي</h2>
       <ManualCustomerForm storeSlug={storeSlug} />
     </div>
   ),

@@ -57,6 +57,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
+| `modules/invoice-settings` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password` |

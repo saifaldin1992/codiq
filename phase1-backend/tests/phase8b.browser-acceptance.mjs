@@ -306,6 +306,19 @@ try {
   );
   await merchantPage.setViewportSize(desktop);
 
+  // ج-8: the invoice customizer redraws its preview as the merchant types, and keeps the choice.
+  await settingsTabs.getByRole("link", { name: "الفاتورة", exact: true }).click();
+  const preview = merchantPage.getByTestId("invoice");
+  await merchantPage.getByLabel("سطر تحت الترويسة").fill("شكراً لتسوّقك معنا");
+  await preview.getByText("شكراً لتسوّقك معنا").waitFor();
+  await merchantPage.getByTestId("invoice-showQr").check();
+  await preview.getByTestId("invoice-qr").waitFor();
+  await merchantPage.getByRole("button", { name: "حفظ شكل الفاتورة" }).click();
+  await merchantPage.getByText("حُفظ شكل الفاتورة.").waitFor();
+  await merchantPage.reload();
+  await merchantPage.getByTestId("invoice").getByText("شكراً لتسوّقك معنا").waitFor();
+  assert.equal(await merchantPage.getByTestId("invoice-showQr").isChecked(), true);
+
   // ت-2: a group made on the customers screen, a customer put in it from their row, the chip
   // narrowing the list to that group, and the «×» taking them out again.
   await prisma.customer.create({

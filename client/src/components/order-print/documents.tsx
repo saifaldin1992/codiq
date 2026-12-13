@@ -1,3 +1,4 @@
+import type { InvoiceChoice } from "@/lib/invoice-settings";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 /**
  * The three papers the order print sheet prints (MD-2): the shipping label, the invoice and
@@ -10,10 +11,13 @@ type Item = {
   variantName: string | null;
   sku: string | null;
   quantity: number;
+  /** ج-8: the product's first picture, sent only when the invoice shows pictures. */
+  productId?: string | null;
+  imageId?: string | null;
   unitPriceIqd: number;
   lineTotalIqd: number;
 };
-type PrintOrder = {
+export type PrintOrder = {
   id: string;
   orderNumber: string;
   status: string;
@@ -47,10 +51,10 @@ export type Sheet = {
     quantity: number;
   }[];
   totals: { orders: number; units: number; collectIqd: number };
+  invoice: InvoiceChoice;
 };
 
-
-const stamp = (value: string) =>
+export const stamp = (value: string) =>
   new Intl.DateTimeFormat(LOCALE, {
     year: "numeric",
     month: "2-digit",
@@ -59,17 +63,16 @@ const stamp = (value: string) =>
     minute: "2-digit",
   }).format(new Date(value));
 /** أرقام الهواتف تُقرأ يساراً-يميناً حتى داخل صفحة عربية. */
-const Ltr = ({ children }: { children: React.ReactNode }) => (
+export const Ltr = ({ children }: { children: React.ReactNode }) => (
   <span dir="ltr" className="inline-block tabular-nums">
     {children}
   </span>
 );
 
-
-const SHEET =
+export const SHEET =
   "break-inside-avoid border border-codiq-border-strong rounded-2xl p-4 print:rounded-none print:border-black/40 print:break-after-page print:last:break-after-auto";
 
-function Header({ sheet }: { sheet: Sheet }) {
+export function Header({ sheet }: { sheet: Sheet }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-codiq-border-strong pb-2.5">
       <div>
@@ -85,7 +88,7 @@ function Header({ sheet }: { sheet: Sheet }) {
   );
 }
 
-function Address({ order }: { order: PrintOrder }) {
+export function Address({ order }: { order: PrintOrder }) {
   return (
     <>
       <p className="text-lg font-black">{order.customerName}</p>
@@ -132,65 +135,7 @@ export function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
   );
 }
 
-export function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
-  return (
-    <article className={SHEET}>
-      <Header sheet={sheet} />
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <Address order={order} />
-        </div>
-        <div className="text-left text-[11px] font-semibold text-codiq-text-secondary">
-          <p>
-            فاتورة رقم <Ltr>{order.orderNumber}</Ltr>
-          </p>
-          <p className="mt-0.5">{stamp(order.createdAt)}</p>
-        </div>
-      </div>
-      <InvoiceItems order={order} />
-      <InvoiceTotals order={order} />
-      {order.customerNote ? (
-        <p className="mt-2 text-[12px] leading-6 text-codiq-text-secondary">
-          ملاحظة الزبون: {order.customerNote}
-        </p>
-      ) : null}
-    </article>
-  );
-}
-
-function InvoiceItems({ order }: { order: PrintOrder }) {
-  return (
-    <table className="mt-3 w-full border-collapse text-[13px]">
-      <thead>
-        <tr className="border-y border-codiq-border-strong text-[11px] text-codiq-text-secondary">
-          <th className="py-1.5 text-start font-semibold">الصنف</th>
-          <th className="py-1.5 text-center font-semibold">الكمية</th>
-          <th className="py-1.5 text-end font-semibold">السعر</th>
-          <th className="py-1.5 text-end font-semibold">المجموع</th>
-        </tr>
-      </thead>
-      <tbody>
-        {order.items.map((item) => (
-          <tr key={item.id} className="border-b border-codiq-neutral-soft">
-            <td className="py-1.5 text-start font-semibold">
-              {item.productName}
-              {item.variantName ? (
-                <span className="text-codiq-text-secondary"> — {item.variantName}</span>
-              ) : null}
-            </td>
-            <td className="py-1.5 text-center tabular-nums">{money.format(item.quantity)}</td>
-            <td className="py-1.5 text-end tabular-nums">{money.format(item.unitPriceIqd)}</td>
-            <td className="py-1.5 text-end font-bold tabular-nums">
-              {money.format(item.lineTotalIqd)}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-function InvoiceTotals({ order }: { order: PrintOrder }) {
+export function InvoiceTotals({ order }: { order: PrintOrder }) {
   const points = order.loyaltyPointsSpent ? ` (${order.loyaltyPointsSpent} نقطة)` : "";
   return (
     <dl className="mt-2.5 ms-auto w-full max-w-[280px] space-y-1 text-[13px]">

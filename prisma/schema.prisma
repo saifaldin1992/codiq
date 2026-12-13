@@ -287,6 +287,8 @@ model Store {
   trustBadges              String[]                  @default([]) @map("trust_badges")
   /// ع-1: the delivery stages this store does not use (empty = all of them).
   hiddenDeliveryStages     String[]                  @default([]) @map("hidden_delivery_stages")
+  /// ج-8: the invoice customizer's choices (services/invoice-settings.service.ts).
+  invoiceSettings          Json                      @default("{}") @map("invoice_settings")
   customerGroups           CustomerGroup[]
   homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.

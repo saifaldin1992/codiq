@@ -1233,7 +1233,7 @@
   },
   "client/src/config/navigation.ts": {
    "longLines": 4,
-   "oversize": 214,
+   "oversize": 211,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {

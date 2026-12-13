@@ -13,7 +13,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CircleAlert, LoaderCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/hooks/useFocusTrap";
-import { Invoice, Label, PickingList, type Sheet } from "@/components/order-print/documents";
+import { Label, PickingList, type Sheet } from "@/components/order-print/documents";
+import { Invoice } from "@/components/order-print/invoice";
 
 export type PrintKind = "label" | "invoice" | "picking";
 const KIND_LABELS: Record<PrintKind, string> = {

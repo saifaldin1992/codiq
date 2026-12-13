@@ -1,14 +1,12 @@
 /**
- * codiq phase 14 — the single navigation source for every dashboard shell.
- * Owner, merchant, and staff sidebars are all built from these definitions;
- * no dashboard keeps a local hardcoded nav tree. Staff entries carry the
- * permission that gates them, but filtering here is presentation only —
- * the server-side resolver stays the sole authorization authority.
+ * codiq phase 14 — the single navigation source for every dashboard shell. Owner, merchant, and
+ * staff sidebars are all built from these definitions; no dashboard keeps a local hardcoded nav
+ * tree. Staff entries carry the permission that gates them, but filtering here is presentation
+ * only — the server-side resolver stays the sole authorization authority.
  *
- * Menus pass A (owner-approved «قوائم أقل، صفحات أذكى», 2026-08-26):
- * status sub-menus collapsed into in-page filter chips, duplicate entries
- * merged, and EVERY entry now carries an honest `status` — either
- * "implemented" or `{ phase }` rendered as a «قريباً — المرحلة X» badge (B-13).
+ * Menus pass A (owner-approved «قوائم أقل، صفحات أذكى», 2026-08-26): status sub-menus collapsed
+ * into in-page filter chips, duplicate entries merged, and EVERY entry now carries an honest
+ * `status` — either "implemented" or `{ phase }` rendered as a «قريباً — المرحلة X» badge (B-13).
  */
 import {
   CircleUserRound,
@@ -24,6 +22,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { t } from "@/i18n";
 
 /** Mirrors the staff pattern: implemented now, or scheduled for a named phase. */
 export type NavEntryStatus = "implemented" | { phase: string };
@@ -249,23 +248,20 @@ export const merchantPrimaryEntry: NavEntry = {
  *
  * Rebuilt after studying اكد, IQ Soft and ويل (2026-08-31). What changed, and why:
  *
- *   - THE SCHEDULED DESTINATIONS LEFT THE SIDEBAR. Fifteen of forty-eight
- *     entries led to a «قريباً» placeholder — one in three. A merchant looking
- *     for his orders was reading a roadmap. They now live in ONE place,
- *     `merchantRoadmap`, behind one entry at the bottom. Nothing is hidden and
- *     nothing is claimed: the honesty B-13 asked for is kept, it is simply not
- *     repeated fifteen times in the way of someone trying to work.
- *   - FOUR DUPLICATE DESTINATIONS ARE GONE. `/orders/returns` appeared twice
- *     under two labels; «التقارير» appeared in two groups; «الإشعارات» appeared
- *     in two groups; and `/stores/manage` and `/settings/store` render the same
- *     screen. A menu offering two doors to one room teaches people it cannot be
- *     trusted, and then they stop reading it.
- *   - MONEY GOT ITS OWN GROUP. Settlements sat under Orders, the subscription
- *     under Settings, the monthly report under Marketing. «كم دخل وكم لي؟» is
- *     one question and now has one place.
- *   - «المتاجر» FOLDED INTO SETTINGS. The header already carries a store
- *     switcher, so a whole top-level group was paying for the multi-store case
- *     on every screen of every merchant who has one store.
+ *   - THE SCHEDULED DESTINATIONS LEFT THE SIDEBAR. Fifteen of forty-eight entries led to a «قريباً»
+ *     placeholder — one in three. A merchant looking for his orders was reading a roadmap. They now
+ *     live in ONE place, `merchantRoadmap`, behind one entry at the bottom. Nothing is hidden and
+ *     nothing is claimed: the honesty B-13 asked for is kept, it is simply not repeated fifteen
+ *     times in the way of someone trying to work.
+ *   - FOUR DUPLICATE DESTINATIONS ARE GONE. `/orders/returns` appeared twice under two labels;
+ *     «التقارير» appeared in two groups; «الإشعارات» appeared in two groups; and `/stores/manage`
+ *     and `/settings/store` render the same screen. A menu offering two doors to one room teaches
+ *     people it cannot be trusted, and then they stop reading it.
+ *   - MONEY GOT ITS OWN GROUP. Settlements sat under Orders, the subscription under Settings, the
+ *     monthly report under Marketing. «كم دخل وكم لي؟» is one question and now has one place.
+ *   - «المتاجر» FOLDED INTO SETTINGS. The header already carries a store switcher, so a whole
+ *     top-level group was paying for the multi-store case on every screen of every merchant who has
+ *     one store.
  *
  * EVERY PATH IS UNCHANGED. Only grouping, order and visibility moved — so deep
  * links, bookmarks and the browser suites keep working exactly as they did.
@@ -452,6 +448,7 @@ export const merchantNavGroups: NavGroup[] = [
         status: "implemented",
         capability: "delivery.rates",
       },
+      { label: t("invoice"), path: "/merchant/dashboard/settings/invoice", status: "implemented" },
       {
         label: "الإشعارات",
         path: "/merchant/dashboard/settings/notifications",

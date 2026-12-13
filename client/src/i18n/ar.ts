@@ -8,6 +8,7 @@ import { arCosts } from "./ar-costs";
 import { arCoupons } from "./ar-coupons";
 import { arCustomers } from "./ar-customers";
 import { arHome } from "./ar-home";
+import { arInvoice } from "./ar-invoice";
 import { arOrders } from "./ar-orders";
 import { arShell } from "./ar-shell";
 
@@ -18,6 +19,7 @@ export const ar = {
   ...arOrders,
   ...arCustomers,
   ...arShell,
+  ...arInvoice,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",
