@@ -763,6 +763,8 @@ model ProductVariant {
   isActive              Boolean                @default(true) @map("is_active")
   position              Int                    @default(0)
   options               Json                   @default("{}") @db.JsonB
+  // Ideas study ك-2: a #rrggbb colour drawn on the picker button; null = none.
+  swatch                String?                @db.Text
   createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete (cascaded from the parent product; a variant is never

@@ -360,6 +360,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
         ? variant.priceIqd
         : null,
     options: variant.options,
+    swatch: variant.swatch,
     position: variant.position,
     isDefault: variant.isDefault,
     isAvailable: isAvailable(variant.stockQuantity, reservedByVariant.get(variant.id)),

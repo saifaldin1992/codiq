@@ -323,6 +323,7 @@ export async function marketProductPage(productId: string, options: { countView:
             stockQuantity: true,
             isDefault: true,
             options: true,
+            swatch: true,
           },
           orderBy: [{ isDefault: "desc" }, { position: "asc" }, { createdAt: "asc" }],
         },
@@ -362,6 +363,7 @@ export async function marketProductPage(productId: string, options: { countView:
             ? variant.priceIqd
             : null,
         options: variant.options,
+        swatch: variant.swatch,
         isAvailable: variant.stockQuantity > 0,
       })),
       addons: product.addons,

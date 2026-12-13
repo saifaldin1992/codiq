@@ -102,14 +102,14 @@ export type StorefrontProduct = {
   // ق-200: the «جديد» badge is an age threshold over this, computed on the client.
   createdAt?: string;
 };
-// Phase 20A: each active variant reports its own availability without exposing
-// raw stock quantities to the public storefront.
+// Phase 20A: each active variant reports its availability, never raw stock quantities.
 export type ProductVariantOption = {
   id: string;
   name: string;
   sku: string;
   priceIqd: number;
   options: Record<string, unknown>;
+  swatch?: string | null;
   position: number;
   isDefault: boolean;
   isAvailable: boolean;

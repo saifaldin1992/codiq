@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { isNewProduct, BeforePrice } from "@/components/ProductCard";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
+import { StorefrontVariantPicker } from "@/components/variants/storefront-picker";
 import { categoryPath } from "@/lib/category-tree";
 import {
   errorMessage,
@@ -325,35 +326,11 @@ export default function StorefrontProductPage() {
               </p>
             ) : null}
             {variants.length > 1 ? (
-              <div data-testid="variant-picker" className="mt-6">
-                <p className="text-sm font-bold text-[var(--storefront-text)]">اختر المتغير</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {variants.map((variant) => {
-                    const selected = variant.id === selectedVariantId;
-                    return (
-                      <button
-                        key={variant.id}
-                        type="button"
-                        data-testid={`variant-option-${variant.sku}`}
-                        aria-pressed={selected}
-                        disabled={!variant.isAvailable}
-                        onClick={() => setSelectedVariantId(variant.id)}
-                        className={`rounded-xl border px-3.5 py-2 text-right text-sm font-bold transition ${selected ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent-soft)] text-[var(--storefront-accent)]" : "border-[var(--storefront-border)] bg-[var(--storefront-canvas)] text-[var(--storefront-text)]"} ${!variant.isAvailable ? "cursor-not-allowed opacity-50" : ""}`}
-                      >
-                        <span>{variant.name}</span>
-                        <span className="mr-2 text-xs font-black">
-                          {formatIqd.format(variant.priceIqd)} د.ع
-                        </span>
-                        {!variant.isAvailable ? (
-                          <span className="mr-2 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                            نفد
-                          </span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <StorefrontVariantPicker
+                variants={variants}
+                selectedId={selectedVariantId}
+                onSelect={setSelectedVariantId}
+              />
             ) : null}
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <div className="flex items-center rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-canvas)]">

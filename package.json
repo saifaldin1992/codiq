@@ -164,6 +164,7 @@
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "merchant-attention:test": "tsx phase1-backend/tests/merchant-attention.integration.mjs",
     "invoice-settings:test": "tsx phase1-backend/tests/invoice-settings.integration.mjs",
+    "variant-swatch:test": "tsx phase1-backend/tests/variant-swatch.integration.mjs",
     "md3:test": "tsx phase1-backend/tests/md3.integration.mjs",
     "md6:test": "tsx phase1-backend/tests/md6.integration.mjs",
     "phase20b:browser": "pnpm build && node --import tsx phase1-backend/tests/phase20b.browser-acceptance.mjs",

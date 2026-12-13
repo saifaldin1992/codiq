@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2, X } from "lucide-react";
+import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { SwatchDot, SwatchField } from "@/components/variants/swatch";
+import { type OptionRow, VariantOptionsEditor } from "@/components/variants/options-editor";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
@@ -24,6 +26,7 @@ export type ProductVariantRecord = {
   isActive: boolean;
   position: number;
   options: Record<string, unknown>;
+  swatch: string | null;
 };
 
 
@@ -69,7 +72,8 @@ type VariantDraft = {
   stockQuantity: string;
   lowStockThreshold: string;
   isActive: boolean;
-  options: Array<{ key: string; value: string }>;
+  options: OptionRow[];
+  swatch: string | null;
 };
 const emptyDraft: VariantDraft = {
   name: "",
@@ -79,6 +83,7 @@ const emptyDraft: VariantDraft = {
   lowStockThreshold: "0",
   isActive: true,
   options: [],
+  swatch: null,
 };
 
 function draftFromVariant(variant: ProductVariantRecord): VariantDraft {
@@ -93,6 +98,7 @@ function draftFromVariant(variant: ProductVariantRecord): VariantDraft {
       key,
       value: String(value),
     })),
+    swatch: variant.swatch ?? null,
   };
 }
 
@@ -170,68 +176,11 @@ function VariantForm({
         />
         متغير فعّال في المتجر
       </label>
-      <div className="space-y-2 sm:col-span-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-codiq-text-secondary">
-            خيارات المتغير (مثل المقاس واللون)
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setDraft({ ...draft, options: [...draft.options, { key: "", value: "" }] })
-            }
-          >
-            <Plus className="ml-1 h-3.5 w-3.5" />
-            إضافة خيار
-          </Button>
-        </div>
-        {draft.options.map((row, index) => (
-          <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-            <input
-              aria-label={`مفتاح الخيار ${index + 1}`}
-              placeholder="مثال: اللون"
-              value={row.key}
-              onChange={(event) =>
-                setDraft({
-                  ...draft,
-                  options: draft.options.map((entry, at) =>
-                    at === index ? { ...entry, key: event.target.value } : entry
-                  ),
-                })
-              }
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
-            />
-            <input
-              aria-label={`قيمة الخيار ${index + 1}`}
-              placeholder="مثال: أحمر"
-              value={row.value}
-              onChange={(event) =>
-                setDraft({
-                  ...draft,
-                  options: draft.options.map((entry, at) =>
-                    at === index ? { ...entry, value: event.target.value } : entry
-                  ),
-                })
-              }
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`إزالة الخيار ${index + 1}`}
-              className="self-center text-codiq-danger-hover"
-              onClick={() =>
-                setDraft({ ...draft, options: draft.options.filter((_, at) => at !== index) })
-              }
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        ))}
-      </div>
+      <SwatchField value={draft.swatch} onChange={(swatch) => setDraft({ ...draft, swatch })} />
+      <VariantOptionsEditor
+        rows={draft.options}
+        onChange={(options) => setDraft({ ...draft, options })}
+      />
       <div className="flex gap-2 sm:col-span-2">
         <Button disabled={busy} type="submit" size="sm">
           {busy ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}حفظ المتغير
@@ -394,6 +343,7 @@ export function VariantManager({
             lowStockThreshold: Number(draft.lowStockThreshold),
             isActive: draft.isActive,
             options: optionsPayload(draft.options),
+            swatch: draft.swatch,
           }),
         }),
       "تم إنشاء المتغير داخل المنتج الحالي."
@@ -417,6 +367,7 @@ export function VariantManager({
             lowStockThreshold: Number(draft.lowStockThreshold),
             isActive: draft.isActive,
             options: optionsPayload(draft.options),
+            swatch: draft.swatch,
           }),
         }),
       "تم تحديث المتغير."
@@ -524,6 +475,7 @@ export function VariantManager({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
+                <SwatchDot color={variant.swatch} />
                 <span className="text-sm font-bold text-codiq-text-secondary">{variant.name}</span>
                 <VariantBadges variant={variant} />
               </div>

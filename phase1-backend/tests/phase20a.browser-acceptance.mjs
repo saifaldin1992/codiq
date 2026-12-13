@@ -175,7 +175,8 @@ try {
     "default variant delete must be disabled"
   );
 
-  async function addVariant({ name, sku, price, stock, optionKey, optionValue, expectedCount }) {
+  async function addVariant({ name, sku, price, stock, optionKey, optionValue, ...rest }) {
+    const { expectedCount, swatch } = rest;
     await merchantPage.getByRole("button", { name: "إضافة متغير" }).click();
     await merchantPage.getByLabel("اسم المتغير").fill(name);
     await merchantPage.getByLabel("SKU المتغير").fill(sku);
@@ -185,6 +186,11 @@ try {
     await merchantPage.getByRole("button", { name: "إضافة خيار" }).click();
     await merchantPage.getByLabel("مفتاح الخيار 1").fill(optionKey);
     await merchantPage.getByLabel("قيمة الخيار 1").fill(optionValue);
+    // Ideas study ك-2: the colour swatch is a switch, then a colour input.
+    if (swatch) {
+      await merchantPage.getByTestId("variant-swatch-on").check();
+      await merchantPage.getByTestId("variant-swatch").fill(swatch);
+    }
     await merchantPage.getByRole("button", { name: "حفظ المتغير" }).click();
     await merchantPage.getByTestId(`variant-row-${sku}`).waitFor();
     // The variants counter on the card updates only after the quiet parent
@@ -199,6 +205,7 @@ try {
     optionKey: "اللون",
     optionValue: "أحمر",
     expectedCount: 2,
+    swatch: "#c0392b",
   });
   await addVariant({
     name: "أزرق / M",
@@ -254,6 +261,11 @@ try {
     .getByTestId("product-price")
     .filter({ hasText: fmt.format(10000) })
     .waitFor();
+  // ك-2: the red variant's button draws its swatch; the blue one, which has none, draws nothing.
+  const swatchOf = (sku) => shopperPage.getByTestId(`variant-option-${sku}`).locator("[data-swatch]");
+  assert.equal(await swatchOf(redSku).getAttribute("data-swatch"), "#c0392b", "red draws its swatch");
+  assert.equal(await swatchOf(blueSku).count(), 0, "a variant without a swatch draws none");
+  await merchantPage.getByTestId(`variant-row-${redSku}`).locator("[data-swatch]").waitFor();
   await shopperPage.getByTestId(`variant-option-${redSku}`).click();
   await shopperPage
     .getByTestId("product-price")

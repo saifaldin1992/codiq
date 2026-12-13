@@ -79,6 +79,12 @@ const categoryReference = z.union([z.string().uuid(), z.literal(""), z.null()]).
 const variantOptions = z
   .looseObject({})
   .refine((value) => JSON.stringify(value).length <= 2000, "الحد الأقصى 2000 حرف لخصائص المتغير.");
+// Ideas study ك-2: a colour drawn on the picker button; null clears it.
+const variantSwatch = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "لون الخيار يُكتب بصيغة #rrggbb.")
+  .nullable()
+  .optional();
 
 export const createCategorySchema = z.object({
   name: requiredText(120),
@@ -171,6 +177,7 @@ export const createVariantSchema = z.object({
   lowStockThreshold: nonNegativeInteger.default(0),
   isActive: z.unknown().optional(),
   options: variantOptions.optional(),
+  swatch: variantSwatch,
 });
 
 export const updateVariantSchema = z.object({
@@ -183,4 +190,5 @@ export const updateVariantSchema = z.object({
   position: nonNegativeInteger.optional(),
   isActive: z.boolean().optional(),
   options: variantOptions.optional(),
+  swatch: variantSwatch,
 });

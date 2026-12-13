@@ -38,6 +38,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
 import { ProductBuyBox } from "../components/ProductBuyBox";
 import { ReelsShelf } from "../components/ReelBits";
+import { SwatchDot } from "@/components/variants/swatch";
 import { SellerBox } from "../components/SellerBox";
 import { copyAndNotify } from "@/lib/notify";
 
@@ -142,11 +143,8 @@ export function MarketProductPage() {
   const before = Math.max(product.compareAtPriceIqd ?? 0, variant?.listPriceIqd ?? 0);
   const compare = before > price ? before : null;
   const discount = compare ? Math.round(((compare - price) / compare) * 100) : 0;
-  const images = product.images.length
-    ? product.images
-    : product.imageUrl
-      ? [product.imageUrl]
-      : [];
+  const fallback = product.imageUrl ? [product.imageUrl] : [];
+  const images = product.images.length ? product.images : fallback;
   const long = (product.description?.length ?? 0) > 240;
   const addonsTotal = product.addons
     .filter((addon) => addonIds.includes(addon.id))
@@ -360,7 +358,7 @@ export function MarketProductPage() {
                 disabled={!row.isAvailable && !product.isPreorder}
                 className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
               >
-                {row.name}
+                <SwatchDot color={row.swatch} />{row.name}
                 {!row.isAvailable ? " · نفد" : ""}
               </button>
             ))}

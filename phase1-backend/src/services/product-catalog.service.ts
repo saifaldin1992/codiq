@@ -22,6 +22,7 @@ import {
 import { inSearchOrder, mergeSearchPages, searchEngine } from "./search/index.js";
 import type { AuditActor } from "./soft-delete/audit-log.service.js";
 import { LIVE } from "./soft-delete/constants.js";
+import { variantOptions, variantSwatch } from "./variant-fields.js";
 import { softDelete } from "./soft-delete/soft-delete.service.js";
 
 const variantOrder = [
@@ -227,6 +228,7 @@ function variantPayload(variant: ProductVariant) {
     isActive: variant.isActive,
     position: variant.position,
     options: variant.options,
+    swatch: variant.swatch,
   };
 }
 
@@ -710,15 +712,6 @@ async function scopedVariant(storeId: string, productId: string, variantId: stri
   return variant;
 }
 
-function variantOptions(value: unknown) {
-  if (value === undefined) return undefined;
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new HttpError(422, "INVALID_INPUT", "خصائص الخيار غير صالحة.");
-  if (JSON.stringify(value).length > 2000)
-    throw new HttpError(422, "INVALID_INPUT", "خصائص الخيار حتى 2000 حرف.");
-  return value as Prisma.InputJsonObject;
-}
-
 async function assertVariantSkuAvailable(storeId: string, sku: string, exceptVariantId?: string) {
   // PG-2 LIVE: a SKU held by a trashed variant is free, matching the partial
   // unique index product_variants_store_sku_live_key.
@@ -767,6 +760,7 @@ export async function createVariant(
         isActive,
         position: (maxPosition._max.position ?? -1) + 1,
         options,
+        swatch: variantSwatch(body.swatch) ?? null,
       },
     });
     if (stockQuantity > 0)
@@ -805,6 +799,7 @@ export async function updateVariant(
   if (body.position !== undefined) data.position = nonNegativeInteger(body.position, "position");
   const options = variantOptions(body.options);
   if (options !== undefined) data.options = options;
+  if (body.swatch !== undefined) data.swatch = variantSwatch(body.swatch);
   // ق-243: stock is refused by the schema on this route — `adjustVariantInventory`
   // is the door, and it locks the row before it computes anything.
   if (sku !== undefined && sku !== variant.sku)
@@ -993,6 +988,7 @@ export async function duplicateProduct(storeId: string, productId: string) {
         isActive: variant.isActive,
         position: variant.position,
         options: variant.options as Prisma.InputJsonValue,
+        swatch: variant.swatch,
       };
       if (variant.isDefault)
         await tx.productVariant.update({ where: { id: createdDefault.id }, data: shared });

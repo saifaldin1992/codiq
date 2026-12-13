@@ -1039,6 +1039,9 @@ jobs:
       - name: Integration — ج-8 invoice customizer, and the print sheet that carries it
         run: pnpm invoice-settings:test
 
+      - name: Integration — ك-2 a variant's colour swatch, on the merchant's editor and the product page
+        run: pnpm variant-swatch:test
+
       - name: "Integration — PG-6 (ق-74) Arabic smart search: the fold, the tenancy wall, and the query plan"
         run: pnpm pg6:test
 
