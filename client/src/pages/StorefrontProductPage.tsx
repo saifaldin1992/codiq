@@ -15,6 +15,7 @@ import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { StorefrontVariantPicker } from "@/components/variants/storefront-picker";
 import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
 import { SaleCountdown } from "@/components/storefront/sale-countdown";
+import { ProductDetails } from "@/components/storefront/product-details";
 import { categoryPath } from "@/lib/category-tree";
 import {
   errorMessage,
@@ -125,8 +126,7 @@ export default function StorefrontProductPage() {
     void load();
   }, [storeSlug, productId]);
   const variants = product?.variants ?? [];
-  // A single variant has no picker. A lone non-default one is sent explicitly (the server's legacy
-  // resolution requires an active default); a deal's live price is on the variant either way.
+  // One variant: no picker; a lone non-default one is sent explicitly (legacy needs a default).
   const selectedVariant =
     variants.length > 1
       ? (variants.find((variant) => variant.id === selectedVariantId) ?? null)
@@ -391,50 +391,12 @@ export default function StorefrontProductPage() {
             </p>
           </div>
         </div>
-        <section
-          className="rounded-[26px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-5 sm:p-7"
-          aria-labelledby="details-heading"
-          data-testid="product-details"
-        >
-          <h2 id="details-heading" className="text-lg font-black text-[var(--storefront-text)]">
-            تفاصيل المنتج
-          </h2>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-[var(--storefront-muted)]">
-            {product.description || "لا يوجد وصف إضافي لهذا المنتج."}
-          </p>
-          {attributes.length || optionRows.length ? (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {attributes.map((group) => (
-                <dl key={group.group} className="rounded-2xl bg-[var(--storefront-canvas)] p-4">
-                  <dt className="text-sm font-black text-[var(--storefront-text)]">
-                    {group.group}
-                  </dt>
-                  {group.rows.map((row) => (
-                    <div key={row.key} className="mt-2 flex justify-between gap-3 text-sm">
-                      <span className="text-[var(--storefront-muted)]">{row.key}</span>
-                      <dd className="font-semibold text-[var(--storefront-text)]">{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ))}
-              {optionRows.length ? (
-                <dl className="rounded-2xl bg-[var(--storefront-canvas)] p-4">
-                  <dt className="text-sm font-black text-[var(--storefront-text)]">
-                    {selectedVariant?.name ?? variants[0]?.name ?? "المواصفات"}
-                  </dt>
-                  {optionRows.map(([key, value]) => (
-                    <div key={key} className="mt-2 flex justify-between gap-3 text-sm">
-                      <span className="text-[var(--storefront-muted)]">{key}</span>
-                      <dd className="font-semibold text-[var(--storefront-text)]">
-                        {String(value)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
+        <ProductDetails
+          description={product.description}
+          attributes={attributes}
+          optionRows={optionRows}
+          optionTitle={selectedVariant?.name ?? variants[0]?.name}
+        />
       </section>
       <div className="mt-8">
         <BoughtTogether slug={storeSlug} productId={product.id} />

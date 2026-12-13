@@ -5,6 +5,7 @@
  * the store). Buying happens in the store's own checkout until the unified
  * cart (M5); the button goes there.
  */
+import { RichDescription } from "@/components/rich/description";
 import { Countdown } from "../components/Countdown";
 import { FavouriteHeart } from "../components/FavouriteButtons";
 import { useEffect, useMemo, useState } from "react";
@@ -420,11 +421,10 @@ export function MarketProductPage() {
       {product.description ? (
         <section className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm">
           <h2 className="text-sm font-black text-codiq-text">الوصف</h2>
-          <p
-            className={`whitespace-pre-line text-sm leading-7 text-codiq-text-secondary ${long && !expanded ? "line-clamp-5" : ""}`}
-          >
-            {product.description}
-          </p>
+          <RichDescription
+            text={product.description}
+            className={`text-sm leading-7 text-codiq-text-secondary ${long && !expanded ? "line-clamp-5" : ""}`}
+          />
           {long ? (
             <button
               type="button"

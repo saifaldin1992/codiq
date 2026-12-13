@@ -3,6 +3,7 @@
  * 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
+import { DescriptionField } from "./description-field";
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import {
   type AttributeGroup,
@@ -475,19 +476,11 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               </select>
             </label>
           </div>
-          <label className="block text-right">
-            <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-              الوصف
-            </span>
-            <textarea
-              value={newProduct.description}
-              onChange={(event) =>
-                setNewProduct({ ...newProduct, description: event.target.value })
-              }
-              rows={4}
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
-            />
-          </label>
+          <DescriptionField
+            value={newProduct.description}
+            onChange={(description) => setNewProduct({ ...newProduct, description })}
+            rows={4}
+          />
           <AttributesEditor
             value={newProduct.attributes}
             onChange={(attributes) => setNewProduct({ ...newProduct, attributes })}

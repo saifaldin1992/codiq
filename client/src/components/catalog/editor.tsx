@@ -3,6 +3,7 @@
  * 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
+import { DescriptionField } from "./description-field";
 import { useState } from "react";
 import { useLeaveWarning } from "@/lib/leave-warning";
 import {
@@ -70,17 +71,9 @@ export function ProductEditor({
         value={threshold}
         onChange={(event) => setThreshold(event.target.value)}
       />
-      <label className="block text-right sm:col-span-2">
-        <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-          الوصف
-        </span>
-        <textarea
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          rows={3}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
-        />
-      </label>
+      <div className="sm:col-span-2">
+        <DescriptionField value={description} onChange={setDescription} rows={3} />
+      </div>
       <label className="block text-right sm:col-span-2">
         <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
           التصنيف

@@ -151,10 +151,18 @@ try {
   await merchantPage.getByLabel("السعر بالدينار العراقي").fill("10000");
   await merchantPage.getByLabel("كمية المخزون").fill("5");
   await merchantPage.getByLabel("حد تنبيه المخزون").fill("1");
+  // ك-6: two lines, selected, turned into a list by the toolbar; the preview draws it.
+  const description = merchantPage.getByTestId("product-description");
+  await description.fill("قطن مصري\nخياطة مزدوجة");
+  await description.evaluate((field) => field.setSelectionRange(0, field.value.length));
+  await merchantPage.getByTestId("description-bullet").click();
+  assert.equal(await description.inputValue(), "- قطن مصري\n- خياطة مزدوجة");
+  await merchantPage.getByTestId("rich-description").locator("li").nth(1).waitFor();
   await merchantPage.getByRole("button", { name: "إنشاء المنتج" }).click();
   await merchantPage.getByText(/حُفظ المنتج مسودّةً/).waitFor();
   const product = await prisma.product.findFirst({ where: { storeId: store.id, sku: baseSku } });
   assert.ok(product, "product must exist after the add form");
+  assert.equal(product.description, "- قطن مصري\n- خياطة مزدوجة", "saved as typed: plain text");
 
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await merchantPage.getByText("قميص المتغيرات").waitFor();
@@ -276,6 +284,13 @@ try {
   const shopperPage = await shopperContext.newPage();
   // ك-3: the product page names its brand; the link opens the catalog narrowed to it.
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${product.id}`);
+  // ك-6: and draws the description's list as a list.
+  const shopperDescription = shopperPage.getByTestId("product-details").getByTestId("rich-description");
+  await shopperDescription.locator("li").nth(1).waitFor();
+  assert.deepEqual(await shopperDescription.locator("li").allInnerTexts(), [
+    "قطن مصري",
+    "خياطة مزدوجة",
+  ]);
   await shopperPage.getByTestId("product-brand-link").click();
   await shopperPage.waitForURL((url) => url.searchParams.get("brandId") === brand.id);
   const brandChip = shopperPage.getByTestId(`brand-chip-${brand.id}`);
