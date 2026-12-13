@@ -55,11 +55,40 @@ export async function renameCustomerGroup(storeId: string, groupId: string, name
   return { id: groupId, name };
 }
 
-/** Deleting a group takes its memberships with it; the customers themselves are untouched. */
+function groupInUse(): never {
+  throw new HttpError(
+    409,
+    "CUSTOMER_GROUP_IN_USE",
+    "كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً."
+  );
+}
+
+/**
+ * Deleting a group takes its memberships with it; the customers themselves are untouched.
+ *
+ * A live coupon kept for the group stops the delete: dropping the group would silently open the
+ * coupon to every customer. A TRASHED coupon does not — it loses the group, and is marked to come
+ * back paused, so restoring it never hands everyone a discount meant for a few. A coupon that
+ * takes the group between the check and the delete meets coupons_customer_group_fk (RESTRICT).
+ */
 export async function deleteCustomerGroup(storeId: string, groupId: string) {
   const db = await dbForStoreWrite(storeId);
-  const gone = await db.customerGroup.deleteMany({ where: { id: groupId, storeId } });
-  if (!gone.count) notFound();
+  await db
+    .$transaction(async (tx) => {
+      const kept = { storeId, customerGroupId: groupId };
+      if (await tx.coupon.count({ where: { ...kept, deletedAt: null } })) groupInUse();
+      await tx.coupon.updateMany({
+        where: { ...kept, deletedAt: { not: null } },
+        data: { customerGroupId: null, deletedWasActive: false },
+      });
+      const gone = await tx.customerGroup.deleteMany({ where: { id: groupId, storeId } });
+      if (!gone.count) notFound();
+    })
+    .catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003")
+        groupInUse();
+      throw error;
+    });
 }
 
 export async function setGroupMembers(

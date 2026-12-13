@@ -339,6 +339,7 @@
                   "COUPON_INVALID",
                   "COUPON_LIMIT_BELOW_ISSUED",
                   "COUPON_MIN_SUBTOTAL_NOT_MET",
+                  "COUPON_NOT_FOR_YOU",
                   "COUPON_NOT_FOUND",
                   "COUPON_NOT_OFFERED",
                   "CSRF_ORIGIN_DENIED",
@@ -350,6 +351,7 @@
                   "CSV_VALIDATION_FAILED",
                   "CUSTOMER_ACCOUNT_EXISTS",
                   "CUSTOMER_DISABLED",
+                  "CUSTOMER_GROUP_IN_USE",
                   "CUSTOMER_GROUP_LIMIT",
                   "CUSTOMER_GROUP_NAME_TAKEN",
                   "CUSTOMER_HAS_NO_ACCOUNT",
@@ -1581,6 +1583,18 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "customerGroupId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1676,6 +1690,18 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "customerGroupId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -11174,6 +11200,19 @@
               "RESOURCE_NOT_FOUND",
               "SAVED_REPLY_NOT_FOUND",
               "TEAM_THREAD_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`CUSTOMER_GROUP_IN_USE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CUSTOMER_GROUP_IN_USE"
             ]
           },
           "413": {
@@ -84064,7 +84103,7 @@
             ]
           },
           "422": {
-            "description": "`COUPON_CUSTOMER_LIMIT_REACHED` · `COUPON_EXHAUSTED` · `COUPON_EXPIRED` · `COUPON_INVALID` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`COUPON_CUSTOMER_LIMIT_REACHED` · `COUPON_EXHAUSTED` · `COUPON_EXPIRED` · `COUPON_INVALID` · `COUPON_NOT_FOR_YOU` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -84077,6 +84116,7 @@
               "COUPON_EXHAUSTED",
               "COUPON_EXPIRED",
               "COUPON_INVALID",
+              "COUPON_NOT_FOR_YOU",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -91079,6 +91119,14 @@
         "قيمة السلة أقل من الحد الأدنى لهذا الكوبون."
       ]
     },
+    "COUPON_NOT_FOR_YOU": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "هذا الكوبون مخصّص لمجموعة عملاء لست منها."
+      ]
+    },
     "COUPON_NOT_FOUND": {
       "statuses": [
         404
@@ -91167,6 +91215,14 @@
       "messages": [
         "تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر.",
         "لا يمكنك الطلب من هذا المتجر حالياً. تواصل مع المتجر."
+      ]
+    },
+    "CUSTOMER_GROUP_IN_USE": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً."
       ]
     },
     "CUSTOMER_GROUP_LIMIT": {
@@ -92174,6 +92230,7 @@
         "قوالب واتساب غير صالحة.",
         "قيمة النقطة: رقم صحيح بين 1 و10000 دينار.",
         "لون الخيار يُكتب بصيغة #rrggbb.",
+        "مجموعة العملاء غير موجودة في هذا المتجر.",
         "نقاط كل 1000 دينار: رقم صحيح بين 0 و1000.",
         "نوع الكوبون: نسبة أو مبلغ ثابت أو توصيل مجاني."
       ]

@@ -36,6 +36,11 @@ function CouponTerms({ coupon }: { coupon: Coupon }) {
         {coupon.startsAt ? t("coupon.card.starts", { date: day(coupon.startsAt) }) : ""}
         {coupon.endsAt ? t("coupon.card.ends", { date: day(coupon.endsAt) }) : ""}
       </p>
+      {coupon.customerGroup ? (
+        <p data-testid="coupon-group-tag" className="mt-1 text-xs font-bold text-codiq-accent">
+          {t("coupon.card.group", { name: coupon.customerGroup.name })}
+        </p>
+      ) : null}
     </>
   );
 }

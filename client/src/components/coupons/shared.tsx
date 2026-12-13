@@ -29,6 +29,8 @@ export type Coupon = {
   startsAt: string | null;
   endsAt: string | null;
   isActive: boolean;
+  /** ت-2: the one customer group the coupon is kept for; null is every customer. */
+  customerGroup: { id: string; name: string } | null;
   redemptionCount: number;
   state: CouponState;
   createdAt: string;
@@ -52,6 +54,8 @@ export type Draft = {
   maxUsesPerCustomer: string;
   startsAt: string;
   endsAt: string;
+  /** "" is every customer. */
+  customerGroupId: string;
 };
 
 export const emptyDraft: Draft = {
@@ -64,6 +68,7 @@ export const emptyDraft: Draft = {
   maxUsesPerCustomer: "",
   startsAt: "",
   endsAt: "",
+  customerGroupId: "",
 };
 
 export { dashboardFetch as api } from "@/lib/dashboard-api";
@@ -81,6 +86,7 @@ export function draftOf(coupon: Coupon): Draft {
     // Review batch 7, ت-١: the Baghdad day of each instant (a UTC slice showed the day before).
     startsAt: coupon.startsAt ? baghdadDayOf(coupon.startsAt) : "",
     endsAt: coupon.endsAt ? baghdadDayOf(coupon.endsAt) : "",
+    customerGroupId: coupon.customerGroup?.id ?? "",
   };
 }
 
@@ -97,6 +103,7 @@ export function draftBody(draft: Draft) {
     // `new Date("…-30")` is UTC midnight, so «ينتهي ٣٠» ended at 03:00 on the 30th.
     startsAt: draft.startsAt ? dayStartIso(draft.startsAt) : null,
     endsAt: draft.endsAt ? dayEndIso(draft.endsAt) : null,
+    customerGroupId: draft.customerGroupId || null,
   };
 }
 

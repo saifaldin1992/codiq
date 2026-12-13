@@ -174,6 +174,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         />
       ) : null}
       <CouponForm
+        storeSlug={storeSlug}
         draft={draft}
         setDraft={setDraft}
         editing={editingId !== null}

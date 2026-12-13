@@ -63,6 +63,26 @@ function assertCouponWindowAndActive(
   }
 }
 
+/**
+ * Ideas study ت-2: a coupon kept for one customer group applies to that group's members only.
+ * Nobody signed in is nobody in the group, so an anonymous preview is refused the same way —
+ * the shopper learns the coupon is not for them before checkout, not at it.
+ */
+async function assertCouponForCustomer(
+  tx: Prisma.TransactionClient | typeof prisma,
+  coupon: { storeId: string; customerGroupId: string | null },
+  customerId: string | undefined
+) {
+  if (!coupon.customerGroupId) return;
+  const member = customerId
+    ? await tx.customerGroupMember.count({
+        where: { storeId: coupon.storeId, groupId: coupon.customerGroupId, customerId },
+      })
+    : 0;
+  if (!member)
+    throw new HttpError(422, "COUPON_NOT_FOR_YOU", "هذا الكوبون مخصّص لمجموعة عملاء لست منها.");
+}
+
 async function assertCouponUsageWithinLimits(
   tx: Prisma.TransactionClient | typeof prisma,
   coupon: Pick<CouponRow, "id" | "maxUsesTotal" | "maxUsesPerCustomer"> & { storeId: string },
@@ -134,9 +154,11 @@ export async function lockCouponForCheckout(
       starts_at: Date | null;
       ends_at: Date | null;
       is_active: boolean;
+      customer_group_id: string | null;
     }>
   >(Prisma.sql`
-    SELECT id, code, kind, percent_off, amount_off_iqd, min_subtotal_iqd, max_uses_total, max_uses_per_customer, starts_at, ends_at, is_active
+    SELECT id, code, kind, percent_off, amount_off_iqd, min_subtotal_iqd, max_uses_total, max_uses_per_customer, starts_at, ends_at, is_active,
+      customer_group_id
     FROM coupons
     WHERE store_id = ${storeId}::uuid AND code_normalized = ${codeNormalized} AND deleted_at IS NULL
     FOR UPDATE
@@ -146,6 +168,11 @@ export async function lockCouponForCheckout(
   assertCouponWindowAndActive(
     { isActive: row.is_active, startsAt: row.starts_at, endsAt: row.ends_at },
     new Date()
+  );
+  await assertCouponForCustomer(
+    tx,
+    { storeId, customerGroupId: row.customer_group_id },
+    customerId
   );
   const coupon: CouponRow = {
     id: row.id,
@@ -216,6 +243,7 @@ export async function previewCoupon(
   const coupon = await prisma.coupon.findFirst({ where: { storeId, codeNormalized, ...LIVE } });
   if (!coupon) throw new HttpError(422, "COUPON_INVALID", "هذا الكوبون غير صالح في هذا المتجر.");
   assertCouponWindowAndActive(coupon, new Date());
+  await assertCouponForCustomer(prisma, coupon, customerId);
   await assertCouponUsageWithinLimits(prisma, coupon, customerId);
   const { discountIqd, freeShipping } = computeCouponDiscount(
     {

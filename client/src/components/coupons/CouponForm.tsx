@@ -6,6 +6,7 @@ import { LoaderCircle, TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { type CouponKind, type Draft, COUPON_KINDS, Field, inputClass, kindLabels } from "./shared";
+import { CouponGroupField } from "./group-field";
 
 type NumberField = "percentOff" | "amountOffIqd" | "minSubtotalIqd";
 type CapField = "maxUsesTotal" | "maxUsesPerCustomer";
@@ -13,6 +14,7 @@ type CapField = "maxUsesTotal" | "maxUsesPerCustomer";
 type DraftProps = { draft: Draft; setDraft: (draft: Draft) => void };
 
 export function CouponForm({
+  storeSlug,
   draft,
   setDraft,
   editing,
@@ -20,6 +22,7 @@ export function CouponForm({
   onSubmit,
   onCancelEdit,
 }: DraftProps & {
+  storeSlug: string;
   editing: boolean;
   busy: boolean;
   onSubmit: (event: React.FormEvent) => void;
@@ -42,6 +45,11 @@ export function CouponForm({
         </div>
       </div>
       <CouponFields draft={draft} setDraft={setDraft} />
+      <CouponGroupField
+        storeSlug={storeSlug}
+        value={draft.customerGroupId}
+        onChange={(customerGroupId) => setDraft({ ...draft, customerGroupId })}
+      />
       <div className="flex gap-2">
         <Button
           disabled={busy}

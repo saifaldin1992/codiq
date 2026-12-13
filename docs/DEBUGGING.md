@@ -98,7 +98,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (497)
+## ٥. فهرس رموز الأخطاء (499)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -165,6 +165,7 @@ pnpm market:cart                               # اختبار واحد
 | `COUPON_INVALID` | 422 | هذا الكوبون غير صالح في هذا المتجر. | services/coupon.service.ts |
 | `COUPON_LIMIT_BELOW_ISSUED` | 422 | — | modules/market-rewards/rewards/owner.ts |
 | `COUPON_MIN_SUBTOTAL_NOT_MET` | 422 | قيمة السلة أقل من الحد الأدنى لهذا الكوبون. | services/coupon.service.ts |
+| `COUPON_NOT_FOR_YOU` | 422 | هذا الكوبون مخصّص لمجموعة عملاء لست منها. | services/coupon.service.ts |
 | `COUPON_NOT_FOUND` | 404 | الكوبون غير موجود. | modules/market-rewards/rewards/coupons.ts، modules/market-rewards/rewards/owner.ts |
 | `COUPON_NOT_OFFERED` | 409 | هذا الكوبون غير متاح الآن. | modules/market-rewards/rewards/coupons.ts |
 | `CSRF_ORIGIN_DENIED` | 403 | رُفض الطلب لأنه لم يصدر من صفحة المتجر نفسه. حدّث الصفحة ثم أعد المحاولة. | http/shared.ts |
@@ -176,6 +177,7 @@ pnpm market:cart                               # اختبار واحد
 | `CSV_VALIDATION_FAILED` | 422 | الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً). | http/routes/catalog.ts |
 | `CUSTOMER_ACCOUNT_EXISTS` | 409 | هذا الرقم مسجّل لدينا — سجّل الدخول لإتمام الطلب. | services/guest-checkout.service.ts |
 | `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
+| `CUSTOMER_GROUP_IN_USE` | 409 | كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً. | modules/customer-groups/service.ts |
 | `CUSTOMER_GROUP_LIMIT` | 409 | — | modules/customer-groups/service.ts |
 | `CUSTOMER_GROUP_NAME_TAKEN` | 409 | توجد مجموعة بهذا الاسم في متجرك. | modules/customer-groups/service.ts |
 | `CUSTOMER_HAS_NO_ACCOUNT` | 409 | صاحب هذا الطلب اشترى زائراً بلا حساب، فلا يستطيع قراءة رسالة هنا. اتّصل به على رقمه. | modules/messaging/open.ts |

@@ -224,6 +224,20 @@ try {
   await merchantPage.getByTestId("coupon-row-SAVE10").waitFor({ state: "detached" });
   await merchantPage.getByTestId("coupon-tab-active").click();
   await merchantPage.getByTestId("coupon-row-SAVE10").waitFor();
+  // ت-2: with a customer group in the store, the form offers «لمن الكوبون» and the card names it.
+  const vipGroup = await prisma.customerGroup.create({ data: { storeId: store.id, name: "VIP" } });
+  await merchantPage.reload();
+  await merchantPage.getByTestId("coupon-code-input").fill("VIPS");
+  await merchantPage.getByTestId("coupon-group").selectOption(vipGroup.id);
+  await merchantPage.getByTestId("coupon-submit").click();
+  const vipRow = merchantPage.getByTestId("coupon-row-VIPS");
+  assert.equal(await vipRow.getByTestId("coupon-group-tag").innerText(), "لمجموعة «VIP» فقط");
+  const vipCoupon = await prisma.coupon.findFirstOrThrow({
+    where: { storeId: store.id, code: "VIPS" },
+  });
+  assert.equal(vipCoupon.customerGroupId, vipGroup.id);
+  const openRow = merchantPage.getByTestId("coupon-row-SAVE10");
+  assert.equal(await openRow.getByTestId("coupon-group-tag").count(), 0, "every customer: no tag");
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-coupons.png`, fullPage: true });
 
   // 2. Ad pixels: configure + enable from the integrations settings page.

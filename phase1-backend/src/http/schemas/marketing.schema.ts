@@ -89,6 +89,9 @@ const couponCode = z.string();
  */
 const couponActive = z.boolean().optional();
 
+/** ت-2: the one customer group the coupon is kept for; `null` opens it to every customer. */
+const couponGroup = z.string().uuid().nullable().optional();
+
 export const createCouponSchema = z.object({
   code: couponCode,
   kind: z.enum(COUPON_KINDS),
@@ -103,6 +106,7 @@ export const createCouponSchema = z.object({
   startsAt: optionalCouponDate,
   endsAt: optionalCouponDate,
   isActive: couponActive,
+  customerGroupId: couponGroup,
 });
 
 /**
@@ -110,20 +114,10 @@ export const createCouponSchema = z.object({
  * rest, and the service tells absent from `null` to decide between «leave it»
  * and «clear it». `endsAt > startsAt` is NOT restated here: on an update the
  * other end of the window may live in the database, so one copy of that rule in
- * `updateCoupon` beats two copies that will disagree.
+ * `updateCoupon` beats two copies that will disagree. The same fields as a new coupon — only
+ * `code` and `kind` become optional, every other field already is.
  */
-export const updateCouponSchema = z.object({
-  code: couponCode.optional(),
-  kind: z.enum(COUPON_KINDS).optional(),
-  percentOff: couponInteger(1, 100).optional(),
-  amountOffIqd: couponInteger(1, 1_000_000_000).optional(),
-  minSubtotalIqd: couponInteger(0, 1_000_000_000).optional(),
-  maxUsesTotal: optionalCouponCap,
-  maxUsesPerCustomer: optionalCouponCap,
-  startsAt: optionalCouponDate,
-  endsAt: optionalCouponDate,
-  isActive: couponActive,
-});
+export const updateCouponSchema = createCouponSchema.partial();
 
 /**
  * PG-2 restore. The body carries at most a replacement code, for the case where

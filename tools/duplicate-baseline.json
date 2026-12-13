@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6697,
-  "blocks": 480,
-  "percent": 4.07
+  "duplicatedLines": 6681,
+  "blocks": 478,
+  "percent": 4.06
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -92,7 +92,6 @@
   "phase1-backend/src/auth/password-policy.ts": 207,
   "phase1-backend/src/http/routes/marketing.ts": 9,
   "phase1-backend/src/http/routes/storefront.ts": 35,
-  "phase1-backend/src/http/schemas/marketing.schema.ts": 16,
   "phase1-backend/src/modules/market-catalog/schema.ts": 8,
   "phase1-backend/src/modules/market-help/help.service.ts": 8,
   "phase1-backend/src/modules/market-home/schema.ts": 8,

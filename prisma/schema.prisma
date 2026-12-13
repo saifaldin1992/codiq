@@ -1711,6 +1711,8 @@ model Coupon {
   startsAt           DateTime?          @map("starts_at") @db.Timestamptz(6)
   endsAt             DateTime?          @map("ends_at") @db.Timestamptz(6)
   isActive           Boolean            @default(true) @map("is_active")
+  /// Ideas study ت-2: the one customer group the coupon is kept for; NULL is every customer.
+  customerGroupId    String?            @map("customer_group_id") @db.Uuid
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete.
@@ -1721,6 +1723,7 @@ model Coupon {
   purgeBlockReason   String?            @map("purge_block_reason") @db.Text
   store              Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
   deletedEvent       StoreAuditEvent?   @relation("CouponDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
+  customerGroup      CustomerGroup?     @relation(fields: [customerGroupId, storeId], references: [id, storeId], onDelete: Restrict, map: "coupons_customer_group_fk")
   redemptions        CouponRedemption[]
   orders             StoreOrder[]
 
@@ -1730,6 +1733,7 @@ model Coupon {
   // findUnique({ storeId_codeNormalized }) into findFirst({ …, ...LIVE }).
   @@unique([id, storeId], map: "coupons_id_store_unique")
   @@index([storeId, isActive], map: "coupons_store_idx")
+  @@index([customerGroupId], map: "coupons_customer_group_idx")
   @@map("coupons")
 }
 
@@ -3755,6 +3759,7 @@ model CustomerGroup {
   createdAt DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   store     Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
   members   CustomerGroupMember[]
+  coupons   Coupon[]
 
   @@unique([id, storeId], map: "customer_groups_id_store_uq")
   @@map("customer_groups")

@@ -36,8 +36,36 @@ import {
 export const COUPON_STATES = ["active", "scheduled", "paused", "exhausted", "expired"] as const;
 type CouponState = (typeof COUPON_STATES)[number];
 
+/** ت-2: every coupon read carries the group it is kept for, so the card can name it. */
+const WITH_GROUP = {
+  _count: { select: { redemptions: true } },
+  customerGroup: { select: { id: true, name: true } },
+} as const;
+
+/**
+ * ت-2: `undefined` leaves the coupon's group alone, `null` opens it to every customer, and an
+ * id must be a group of THIS store — the composite key would refuse another store's anyway, but
+ * the merchant should read a sentence, not a constraint name.
+ */
+async function couponGroupId(
+  db: Awaited<ReturnType<typeof dbForStoreWrite>>,
+  storeId: string,
+  value: unknown
+): Promise<string | null | undefined> {
+  if (value === undefined || value === null) return value;
+  const group =
+    typeof value === "string"
+      ? await db.customerGroup.findFirst({ where: { id: value, storeId }, select: { id: true } })
+      : null;
+  if (!group) throw new HttpError(422, "INVALID_INPUT", "مجموعة العملاء غير موجودة في هذا المتجر.");
+  return group.id;
+}
+
 function couponPayload(
-  coupon: Coupon & { _count?: { redemptions: number } },
+  coupon: Coupon & {
+    _count?: { redemptions: number };
+    customerGroup?: { id: string; name: string } | null;
+  },
   exhausted: ReadonlySet<string>,
   now = new Date()
 ) {
@@ -53,6 +81,7 @@ function couponPayload(
     startsAt: coupon.startsAt,
     endsAt: coupon.endsAt,
     isActive: coupon.isActive,
+    customerGroup: coupon.customerGroup ?? null,
     redemptionCount: coupon._count?.redemptions ?? 0,
     state: stateOf(coupon, exhausted, now),
     createdAt: coupon.createdAt,
@@ -173,7 +202,7 @@ export async function listCoupons(
         state ? stateWhere(state, Array.from(exhausted), now) : {},
       ],
     },
-    include: { _count: { select: { redemptions: true } } },
+    include: WITH_GROUP,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
   });
@@ -221,6 +250,7 @@ export async function createCoupon(storeId: string, body: Record<string, unknown
   });
   if (existing)
     throw new HttpError(409, "DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
+  const customerGroupId = await couponGroupId(db, storeId, body.customerGroupId);
   const coupon = await db.coupon.create({
     data: {
       storeId,
@@ -237,7 +267,9 @@ export async function createCoupon(storeId: string, body: Record<string, unknown
       startsAt,
       endsAt,
       isActive: body.isActive === undefined ? true : body.isActive === true,
+      customerGroupId: customerGroupId ?? null,
     },
+    include: WITH_GROUP,
   });
   return couponPayload(coupon, new Set()); // a new coupon has no redemptions
 }
@@ -291,6 +323,8 @@ export async function updateCoupon(
       throw new HttpError(422, "INVALID_INPUT", "الحالة نعم أو لا.");
     data.isActive = body.isActive;
   }
+  const customerGroupId = await couponGroupId(db, storeId, body.customerGroupId);
+  if (customerGroupId !== undefined) data.customerGroupId = customerGroupId;
   const nextStartsAt =
     body.startsAt !== undefined ? (data.startsAt as Date | null) : existing.startsAt;
   const nextEndsAt = body.endsAt !== undefined ? (data.endsAt as Date | null) : existing.endsAt;
@@ -299,7 +333,7 @@ export async function updateCoupon(
   const coupon = await db.coupon.update({
     where: { id: existing.id },
     data,
-    include: { _count: { select: { redemptions: true } } },
+    include: WITH_GROUP,
   });
   // the cap may just have moved, so the state is read after the write
   return couponPayload(coupon, await exhaustedCouponIds(db, storeId));

@@ -14,9 +14,9 @@
 - `DELETE /merchant/stores/:storeSlug/customer-groups/:groupId`
 - `PUT /merchant/stores/:storeSlug/customer-groups/:groupId/members`
 
-## الجداول (3)
+## الجداول (4)
 
-`customer_group_members`، `customer_groups`، `customers`
+`coupons`، `customer_group_members`، `customer_groups`، `customers`
 
 ## الاختبارات
 
