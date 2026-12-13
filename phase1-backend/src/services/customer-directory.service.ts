@@ -29,6 +29,7 @@ type CustomerDirectoryRow = {
   email: string | null;
   createdAt: Date;
   ordersCount: number;
+  groups: { id: string; name: string }[];
 };
 
 function parseSegment(value: unknown): CustomerSegment | undefined {
@@ -80,6 +81,32 @@ async function customerSearchIds(storeId: string, q: string): Promise<string[]> 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
 const LIST_KIND = "merchant.customers";
 
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** ت-2: `group` narrows the directory to one of the store's customer groups. */
+function parseGroup(value: unknown): string | undefined {
+  if (value === undefined || value === "") return undefined;
+  if (typeof value !== "string" || !UUID_SHAPE.test(value))
+    throw new HttpError(422, "INVALID_CUSTOMER_GROUP", "المجموعة المطلوبة غير صالحة.");
+  return value;
+}
+
+/** The segment, search and group (ت-2) that narrow the directory — everything but the page. */
+async function directoryFilter(storeId: string, query: Record<string, unknown>) {
+  const segment = parseSegment(query.segment);
+  const groupId = parseGroup(query.group);
+  const q = typeof query.q === "string" && query.q.trim() ? query.q.trim() : undefined;
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  return {
+    storeId,
+    ...(segment === "new" ? { createdAt: { gte: thirtyDaysAgo } } : {}),
+    ...(segment === "active" ? { orders: { some: {} } } : {}),
+    ...(segment === "prospect" ? { orders: { none: {} } } : {}),
+    ...(q ? { id: { in: await customerSearchIds(storeId, q) } } : {}),
+    ...(groupId ? { groupMemberships: { some: { groupId, storeId } } } : {}),
+  };
+}
+
 export async function listStoreCustomers(
   storeId: string,
   query: Record<string, unknown>
@@ -98,15 +125,8 @@ export async function listStoreCustomers(
       return row ? { value: row.createdAt } : null;
     },
   });
-  const segment = parseSegment(query.segment);
-  const q = typeof query.q === "string" && query.q.trim() ? query.q.trim() : undefined;
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const where = {
-    storeId,
-    ...(segment === "new" ? { createdAt: { gte: thirtyDaysAgo } } : {}),
-    ...(segment === "active" ? { orders: { some: {} } } : {}),
-    ...(segment === "prospect" ? { orders: { none: {} } } : {}),
-    ...(q ? { id: { in: await customerSearchIds(storeId, q) } } : {}),
+    ...(await directoryFilter(storeId, query)),
     ...keysetWhere("createdAt", "desc", cursor),
   };
   const rows = await prisma.customer.findMany({
@@ -122,6 +142,10 @@ export async function listStoreCustomers(
       isGuest: true,
       createdAt: true,
       _count: { select: { orders: true } },
+      groupMemberships: {
+        select: { group: { select: { id: true, name: true } } },
+        orderBy: { group: { name: "asc" } },
+      },
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
@@ -138,6 +162,7 @@ export async function listStoreCustomers(
       isActive: row.isActive,
       createdAt: row.createdAt,
       ordersCount: row._count.orders,
+      groups: row.groupMemberships.map((membership) => membership.group),
     })),
     nextCursor,
   };

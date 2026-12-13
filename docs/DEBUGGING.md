@@ -53,6 +53,7 @@ pnpm market:cart                               # اختبار واحد
 | الجزء | الاختبارات |
 |---|---|
 | `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `modules/customer-groups` | — |
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
@@ -94,7 +95,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (491)
+## ٥. فهرس رموز الأخطاء (494)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -172,6 +173,8 @@ pnpm market:cart                               # اختبار واحد
 | `CSV_VALIDATION_FAILED` | 422 | الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً). | http/routes/catalog.ts |
 | `CUSTOMER_ACCOUNT_EXISTS` | 409 | هذا الرقم مسجّل لدينا — سجّل الدخول لإتمام الطلب. | services/guest-checkout.service.ts |
 | `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
+| `CUSTOMER_GROUP_LIMIT` | 409 | — | modules/customer-groups/service.ts |
+| `CUSTOMER_GROUP_NAME_TAKEN` | 409 | توجد مجموعة بهذا الاسم في متجرك. | modules/customer-groups/service.ts |
 | `CUSTOMER_HAS_NO_ACCOUNT` | 409 | صاحب هذا الطلب اشترى زائراً بلا حساب، فلا يستطيع قراءة رسالة هنا. اتّصل به على رقمه. | modules/messaging/open.ts |
 | `CUSTOMER_PHONE_TAKEN` | 409 | — | services/manual-provisioning.service.ts |
 | `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/customer-phone-holder.ts |
@@ -270,6 +273,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_COVER_IMAGE` | 422 | صورة الغلاف مطلوبة. | modules/market-stores/profile.service.ts |
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |
 | `INVALID_CUSTOMER_CREDENTIALS` | 401 | رقم الهاتف أو كلمة المرور غير صحيحة. | auth/auth.service.ts |
+| `INVALID_CUSTOMER_GROUP` | 422 | المجموعة المطلوبة غير صالحة. | services/customer-directory.service.ts |
 | `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو prospect. | services/customer-directory.service.ts |
 | `INVALID_DATE_FILTER` | 400 | التاريخان بصيغة صحيحة (ISO). | services/analytics.service.ts، services/finance/reports.ts، services/finance/settlements.ts و3 غيرها |
 | `INVALID_DELIVERY_FIELD` | 422 | لا شيء لتحديثه: أرسل اسم المندوب أو رقم الشحنة. | services/delivery/fields.ts، services/delivery/handover.ts |
@@ -485,7 +489,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و66 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و67 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -568,7 +572,7 @@ pnpm market:cart                               # اختبار واحد
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
 | `UNKNOWN_PLAN` | 422 | الخطّة غير موجودة. | modules/messaging/broadcasts.ts |
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
-| `VALIDATION_FAILED` | 422 | عمولة السوق رقم صحيح بين 0 و3000 نقطة أساس (0٪ إلى 30٪). | http/validate.ts، modules/delivery-stages/service.ts، services/finance/market-commission.ts |
+| `VALIDATION_FAILED` | 422 | بعض العملاء ليسوا من عملاء هذا المتجر. | http/validate.ts، modules/customer-groups/service.ts، modules/delivery-stages/service.ts و1 غيرها |
 | `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos.service.ts |
 | `VARIANT_REFERENCED_BY_ORDER` | 409 | هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |

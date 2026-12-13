@@ -3,18 +3,13 @@
  * Segments: الجدد = سجّلوا خلال ٣٠ يوماً، النشطون = لديهم طلب، المحتملون = لم يطلبوا بعد.
  */
 import { useCallback, useEffect, useState } from "react";
-import {
-  Ban,
-  CircleAlert,
-  LoaderCircle,
-  RefreshCw,
-  Search,
-  UserRound,
-  UserRoundCheck,
-  UsersRound,
-} from "lucide-react";
+import { CircleAlert, LoaderCircle, RefreshCw, Search, UserRound, UsersRound } from "lucide-react";
+import { CustomerAccess } from "@/components/customers/access-control";
+import { GroupsBar, useCustomerGroups } from "@/components/customers/groups-bar";
+import { RowGroups } from "@/components/customers/row-groups";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
+import type { GroupTag } from "@/lib/customer-groups";
 import { dashboardApi } from "@/lib/dashboard-api";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
@@ -28,13 +23,13 @@ type CustomerRow = {
   createdAt: string;
   ordersCount: number;
   isActive: boolean;
+  groups: GroupTag[];
 };
 type Segment = "" | "new" | "active" | "prospect";
 
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 
-const api = <T,>(url: string, init?: RequestInit) =>
-  dashboardApi<T>(url, init);
+const api = <T,>(url: string, init?: RequestInit) => dashboardApi<T>(url, init);
 
 /**
  * MD-1: the unified search links here with `?q=…` so a customer hit actually
@@ -48,12 +43,10 @@ function initialSearchFromLocation(): string {
 
 export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   const [customers, setCustomers] = useState<CustomerRow[] | null>(null);
-  // ق-179: two taps to block, one to lift. The reason rides the audit event.
-  const [blocking, setBlocking] = useState<string | null>(null);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [segment, setSegment] = useState<Segment>("");
+  const [group, setGroup] = useState(""); // ت-2: narrow to one of the store's groups
+  const { groups, reload: reloadGroups } = useCustomerGroups(storeSlug);
   const [search, setSearch] = useState(initialSearchFromLocation);
   const [appliedSearch, setAppliedSearch] = useState(initialSearchFromLocation);
   const [failure, setFailure] = useState<string | null>(null);
@@ -67,6 +60,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
       try {
         const params = new URLSearchParams({ limit: "25" });
         if (segment) params.set("segment", segment);
+        if (group) params.set("group", group);
         if (appliedSearch.trim()) params.set("q", appliedSearch.trim());
         if (cursor) params.set("cursor", cursor);
         const path = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/customers`;
@@ -83,7 +77,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         setLoadingMore(false);
       }
     },
-    [latest, storeSlug, segment, appliedSearch]
+    [latest, storeSlug, segment, group, appliedSearch]
   );
   useEffect(() => {
     void load();
@@ -91,9 +85,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug) {
     return (
-      <div
-        className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary"
-      >
+      <div className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary">
         اختر متجراً من «متاجري» قبل قراءة العملاء.
       </div>
     );
@@ -106,36 +98,10 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
     { value: "prospect", label: "المحتملون" },
   ];
 
-  async function setAccess(customer: CustomerRow, isActive: boolean) {
-    if (!storeSlug) return;
-    setBusy(true);
-    setFailure(null);
-    try {
-      const response = await fetch(
-        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/customers/${encodeURIComponent(customer.id)}`,
-        {
-          method: "PATCH",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            isActive,
-            ...(isActive || !reason.trim() ? {} : { reason: reason.trim() }),
-          }),
-        }
-      );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تغيير حالة الزبون.");
-      setBlocking(null);
-      setReason("");
-      setCustomers((previous) =>
-        (previous ?? []).map((row) => (row.id === customer.id ? { ...row, isActive } : row))
-      );
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر تغيير حالة الزبون.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  const patchRow = (id: string, change: Partial<CustomerRow>) =>
+    setCustomers((rows) =>
+      (rows ?? []).map((row) => (row.id === id ? { ...row, ...change } : row))
+    );
 
   return (
     <div className="max-w-[860px] space-y-4">
@@ -164,6 +130,16 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           </button>
         ))}
       </div>
+      <GroupsBar
+        storeSlug={storeSlug}
+        groups={groups}
+        selected={group}
+        onSelect={setGroup}
+        onChanged={() => {
+          void reloadGroups();
+          void load();
+        }}
+      />
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -229,6 +205,17 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
                 <p className="mt-0.5 truncate text-xs text-codiq-text-muted" dir="ltr">
                   {[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}
                 </p>
+                <RowGroups
+                  storeSlug={storeSlug}
+                  customerId={customer.id}
+                  tags={customer.groups ?? []}
+                  groups={groups}
+                  onChanged={(tags) => {
+                    patchRow(customer.id, { groups: tags });
+                    void reloadGroups();
+                  }}
+                  onError={setFailure}
+                />
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-semibold">
@@ -238,67 +225,12 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
               <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                 سجّل: {dateFormat.format(new Date(customer.createdAt))}
               </span>
-              {customer.isActive ? (
-                blocking === customer.id ? (
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    <input
-                      value={reason}
-                      onChange={(event) => setReason(event.target.value.slice(0, 200))}
-                      placeholder="السبب (اختياري)"
-                      aria-label="سبب الحظر"
-                      className="h-8 w-40 rounded-lg border border-codiq-border bg-codiq-surface px-2 text-[11px] text-codiq-text outline-none focus:border-codiq-accent"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={busy}
-                      data-testid="customer-block-confirm"
-                      onClick={() => void setAccess(customer, false)}
-                      className="h-8 rounded-lg bg-codiq-danger px-2.5 text-[11px] font-bold text-white hover:bg-codiq-danger"
-                    >
-                      تأكيد الحظر
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setBlocking(null);
-                        setReason("");
-                      }}
-                      className="h-8 rounded-lg px-2 text-[11px]"
-                    >
-                      إلغاء
-                    </Button>
-                  </span>
-                ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={busy}
-                    data-testid="customer-block"
-                    onClick={() => setBlocking(customer.id)}
-                    className="h-8 rounded-lg px-2.5 text-[11px] font-bold text-codiq-danger"
-                  >
-                    <Ban className="ml-1 h-3.5 w-3.5" />
-                    حظر
-                  </Button>
-                )
-              ) : (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  data-testid="customer-unblock"
-                  onClick={() => void setAccess(customer, true)}
-                  className="h-8 rounded-lg px-2.5 text-[11px] font-bold text-codiq-success"
-                >
-                  <UserRoundCheck className="ml-1 h-3.5 w-3.5" />
-                  رفع الحظر
-                </Button>
-              )}
+              <CustomerAccess
+                storeSlug={storeSlug}
+                customer={customer}
+                onChanged={(isActive) => patchRow(customer.id, { isActive })}
+                onError={setFailure}
+              />
             </div>
           </div>
         ))}

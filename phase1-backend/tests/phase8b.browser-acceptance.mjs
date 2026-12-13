@@ -290,6 +290,30 @@ try {
     () => document.querySelector('[data-testid="delivery-stage-postponed"]')?.checked === true
   );
 
+  // ت-2: a group made on the customers screen, a customer put in it from their row, the chip
+  // narrowing the list to that group, and the «×» taking them out again.
+  await prisma.customer.create({
+    data: { storeId: storeA.id, fullName: "عميل خارج المجموعة", isGuest: true },
+  });
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/customers`);
+  await merchantPage.getByText("عميل خارج المجموعة").waitFor();
+  await merchantPage.getByRole("button", { name: "إدارة المجموعات" }).click();
+  await merchantPage.getByLabel("اسم مجموعة جديدة (مثل: كبار العملاء)").fill("VIP");
+  await merchantPage.getByRole("button", { name: "إضافة", exact: true }).click();
+  const vipChip = merchantPage.getByTestId("customer-group-chip");
+  await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
+  const rowOfA = merchantPage
+    .locator("div.rounded-2xl")
+    .filter({ hasText: customerA.fullName })
+    .filter({ has: merchantPage.getByTestId("customer-block") });
+  await rowOfA.getByLabel("+ مجموعة").selectOption({ label: "VIP" });
+  await vipChip.filter({ hasText: "VIP · 1" }).waitFor();
+  await vipChip.click();
+  await merchantPage.getByText("عميل خارج المجموعة").waitFor({ state: "detached" });
+  await merchantPage.getByText(customerA.fullName).waitFor();
+  await merchantPage.getByRole("button", { name: "إخراج من «VIP»" }).click();
+  await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
+
   // M-06, M-19, M-20, M-21: missing store context and cross-boundary UI states.
   await merchantPage.goto(`${base}/merchant/dashboard/orders`);
   await merchantPage.getByText("اختر متجراً من «متاجري» قبل قراءة الطلبات").waitFor();

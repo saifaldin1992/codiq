@@ -287,6 +287,7 @@ model Store {
   trustBadges              String[]                  @default([]) @map("trust_badges")
   /// ع-1: the delivery stages this store does not use (empty = all of them).
   hiddenDeliveryStages     String[]                  @default([]) @map("hidden_delivery_stages")
+  customerGroups           CustomerGroup[]
   homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
   customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB
@@ -439,30 +440,30 @@ model StoreAuditEvent {
 }
 
 model Customer {
-  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId            String              @map("store_id") @db.Uuid
-  email              String?             @db.Text
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String                @map("store_id") @db.Uuid
+  email              String?               @db.Text
   /// ق-201: NULL for a guest — a shopper who bought without choosing a password.
   /// `customers_guest_or_password` CHECK: a row is a guest or it has a password.
-  passwordHash       String?             @map("password_hash") @db.Text
-  fullName           String              @map("full_name") @db.Text
-  phone              String?             @db.Text
-  phoneNormalized    String?             @map("phone_normalized") @db.Text
-  phoneVerifiedAt    DateTime?           @map("phone_verified_at") @db.Timestamptz(6)
+  passwordHash       String?               @map("password_hash") @db.Text
+  fullName           String                @map("full_name") @db.Text
+  phone              String?               @db.Text
+  phoneNormalized    String?               @map("phone_normalized") @db.Text
+  phoneVerifiedAt    DateTime?             @map("phone_verified_at") @db.Timestamptz(6)
   /// ق-201: a shadow row keyed on the phone, created by guest checkout. Becomes a
   /// full account — orders included — the moment the shopper chooses a password.
-  isGuest            Boolean             @default(false) @map("is_guest")
+  isGuest            Boolean               @default(false) @map("is_guest")
   /// PG-6 (ق-74): GENERATED ALWAYS AS (codiq_ar_normalize_v1(full_name)) STORED — migration 20260904090000.
   /// Read-only. NEVER name this field in a `data:` object; Postgres rejects a write to a generated column.
-  searchFullName     String?             @default(dbgenerated()) @map("search_full_name") @db.Text
+  searchFullName     String?               @default(dbgenerated()) @map("search_full_name") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(email)) STORED — migration 20260904090000. Read-only.
-  searchEmail        String?             @default(dbgenerated()) @map("search_email") @db.Text
-  isActive           Boolean             @default(true) @map("is_active")
-  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store              Store               @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  searchEmail        String?               @default(dbgenerated()) @map("search_email") @db.Text
+  isActive           Boolean               @default(true) @map("is_active")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store              Store                 @relation(fields: [storeId], references: [id], onDelete: Restrict)
   sessions           CustomerSession[]
-  orders             StoreOrder[]        @relation("CustomerOrders")
+  orders             StoreOrder[]          @relation("CustomerOrders")
   conversations      Conversation[]
   shoppingCarts      ShoppingCart[]
   addresses          CustomerAddress[]
@@ -472,15 +473,17 @@ model Customer {
   productReviews     ProductReview[]
   wishlistItems      WishlistItem[]
   /// Marketplace M4: the market shopper this store customer is, when he came through the market.
-  shopperId          String?             @map("shopper_id") @db.Uuid
-  shopper            Shopper?            @relation(fields: [shopperId], references: [id], onDelete: SetNull)
+  shopperId          String?               @map("shopper_id") @db.Uuid
+  shopper            Shopper?              @relation(fields: [shopperId], references: [id], onDelete: SetNull)
   returnRequests     ReturnRequest[]
   loyaltyEntries     LoyaltyEntry[]
   /// Phase 32 (ق-277): the platform identity this phone belongs to. Set ONLY by the
   /// `customers_identity` trigger from phone_normalized; any value written here is
   /// recomputed. Internal — no route selects or returns it.
-  identityId         String?             @map("identity_id") @db.Uuid
-  identity           CustomerIdentity?   @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  identityId         String?               @map("identity_id") @db.Uuid
+  identity           CustomerIdentity?     @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  /// ت-2: the merchant's hand-kept groups this customer is in.
+  groupMemberships   CustomerGroupMember[]
 
   @@unique([id, storeId])
   @@index([storeId])
@@ -3717,4 +3720,33 @@ model VariantCost {
 
   @@index([storeId], map: "variant_costs_store_idx")
   @@map("variant_costs")
+}
+
+/// Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …).
+model CustomerGroup {
+  id        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String                @map("store_id") @db.Uuid
+  /// 1–60 characters; unique per store whatever the letter case (customer_groups_store_name_uq).
+  name      String                @db.Text
+  createdAt DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  store     Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  members   CustomerGroupMember[]
+
+  @@unique([id, storeId], map: "customer_groups_id_store_uq")
+  @@map("customer_groups")
+}
+
+/// Ideas study ت-2 — one customer in one group; both keys carry the store.
+model CustomerGroupMember {
+  groupId    String        @map("group_id") @db.Uuid
+  customerId String        @map("customer_id") @db.Uuid
+  storeId    String        @map("store_id") @db.Uuid
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  group      CustomerGroup @relation(fields: [groupId, storeId], references: [id, storeId], onDelete: Cascade, map: "customer_group_members_group_fk")
+  customer   Customer      @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade, map: "customer_group_members_customer_fk")
+
+  @@id([groupId, customerId])
+  @@index([groupId, storeId], map: "customer_group_members_group_store_idx")
+  @@index([customerId, storeId], map: "customer_group_members_customer_store_idx")
+  @@map("customer_group_members")
 }

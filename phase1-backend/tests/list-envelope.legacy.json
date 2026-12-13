@@ -619,5 +619,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/customer-groups/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/customer-groups",
+        "reason": "BOUNDED — a store holds at most 50 groups (GROUP_LIMIT, refused at creation with 409), each a name and a member count."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

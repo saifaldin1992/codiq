@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 288,
-  "oversizeFiles": 92,
-  "longFunctions": 425
+  "oversizeFiles": 91,
+  "longFunctions": 424
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -743,8 +743,8 @@
   },
   "client/src/components/CustomersDirectory.tsx": {
    "longLines": 0,
-   "oversize": 15,
-   "longFunctions": 2
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
    "longLines": 0,
