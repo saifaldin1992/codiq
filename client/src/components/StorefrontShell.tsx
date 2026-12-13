@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/sheet";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
+import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
 import { errorMessage, StorefrontCategory, storefrontApi } from "@/lib/storefront-api";
 
@@ -164,10 +165,8 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const roots = tree.map((node) => node.category);
   const name = config?.name ?? slug;
 
-  // The provider's notice is drawn ONCE, here, on every page — the cart used
-  // to be the only page that showed it, so a shopper confirming an order
-  // landed on a page that said nothing. It clears itself; a banner that stays
-  // until the next one is a banner nobody reads.
+  // The provider's notice is drawn ONCE, here, on every page (the cart used to be the only
+  // one, so a confirmed order landed on a silent page). It clears itself after 7 seconds.
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), 7000);
@@ -225,12 +224,11 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
     <div
       data-testid="storefront-shell"
       style={storefrontVariables}
-      className="min-h-screen bg-[var(--storefront-canvas)] text-[var(--storefront-text)]"
+      className="min-h-screen bg-[var(--storefront-canvas)] pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-[var(--storefront-text)] md:pb-0"
     >
       {config?.announcement ? <AnnouncementStrip text={config.announcement.text} /> : null}
-      {/* P27-7: the demo banner moved up to the Router in App.tsx — mounted once
-        there, it now covers the shell-less routes too (`/`, the login pages,
-        NotFound), so mounting it again here would show it twice. */}
+      {/* P27-7: the demo banner is mounted once, in App.tsx's Router (it covers the
+        shell-less routes too); mounting it here would show it twice. */}
       <a
         href="#storefront-content"
         className="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-codiq-surface focus:px-4 focus:py-3 focus:shadow-lg"
@@ -664,6 +662,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         )}
       </main>
       <StorefrontFooter slug={slug} config={config} />
+      <StorefrontBottomNav slug={slug} cartCount={count} signedIn={Boolean(customer)} />
     </div>
   );
 }

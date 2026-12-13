@@ -1078,7 +1078,7 @@
   },
   "client/src/components/StorefrontShell.tsx": {
    "longLines": 3,
-   "oversize": 360,
+   "oversize": 359,
    "longFunctions": 1
   },
   "client/src/components/SubscriptionPanel.tsx": {

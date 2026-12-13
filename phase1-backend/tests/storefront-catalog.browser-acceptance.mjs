@@ -17,6 +17,8 @@
  * Both are driven here through the real search box, with the first request held
  * back on purpose so the order of the answers is not left to chance.
  *
+ * Also the phone's tab bar (ideas study م-6).
+ *
  * Run: pnpm catalog:browser
  */
 import assert from "node:assert/strict";
@@ -114,6 +116,34 @@ try {
     "the slow «alpha» answer must not paint over the newer «beta» search"
   );
   summary.catalog = { searchFilters: true, staleAnswerDropped: true };
+
+  // 3. Ideas study م-6 — on a phone the shop has a tab bar; it marks where the shopper is,
+  // counts the cart, never covers the footer's last line, and is gone on a wide screen.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await phone.goto(`${base}/store/${store.slug}/products`);
+  const bar = phone.getByTestId("storefront-bottom-nav");
+  await bar.waitFor();
+  assert.equal(await phone.getByTestId("bottom-nav-products").getAttribute("aria-current"), "page");
+  assert.equal(await phone.getByTestId("bottom-nav-home").getAttribute("aria-current"), null);
+  await phone.getByTestId("product-card").filter({ hasText: "Alpha Lamp" }).click();
+  await phone.getByRole("button", { name: "أضف إلى السلة" }).click();
+  await phone.getByTestId("bottom-nav-cart").filter({ hasText: "1" }).waitFor();
+  await phone.getByTestId("bottom-nav-account").click();
+  await phone.waitForURL((url) => url.pathname === `/store/${store.slug}/account/login`);
+  assert.equal(await phone.getByTestId("bottom-nav-account").getAttribute("aria-current"), "page");
+  await phone.getByTestId("bottom-nav-home").click();
+  await phone.waitForURL((url) => url.pathname === `/store/${store.slug}`);
+  await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const footerBottom = await phone.evaluate(() => {
+    const footer = document.querySelector("footer");
+    return footer ? footer.getBoundingClientRect().bottom : 0;
+  });
+  const barTop = (await bar.boundingBox()).y;
+  assert.ok(footerBottom > 0 && footerBottom <= barTop + 1, "the tab bar covers the footer");
+  await phone.screenshot({ path: "/home/ubuntu/webdev-static-assets/storefront-bottom-nav.png" });
+  await phone.setViewportSize({ width: 1280, height: 900 });
+  assert.equal(await bar.isVisible(), false, "the tab bar is for phones only");
+  summary.bottomNav = { tabs: 4, cartCount: 1, footerClear: true, wideHidden: true };
 
   console.log(JSON.stringify({ suite: "storefront-catalog", status: "passed", summary }, null, 2));
 } finally {
