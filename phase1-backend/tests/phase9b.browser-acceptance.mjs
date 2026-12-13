@@ -276,10 +276,11 @@ try {
   // 22: the direction is set once, on <html> — the components no longer repeat it (D-22).
   assert.equal(await pageA.evaluate(() => document.documentElement.dir), "rtl");
   await pageA.goto(`${base}/store/${storeA.slug}/cart`);
-  await pageA.getByRole("link", { name: /السلة/ }).focus();
+  // م-6: the phone's tab bar has its own cart tab; this is the header's link.
+  const headerCart = pageA.getByRole("banner").getByRole("link", { name: /السلة/ });
+  await headerCart.focus();
   assert.equal(
-    await pageA
-      .getByRole("link", { name: /السلة/ })
+    await headerCart
       .evaluate((element) => document.activeElement === element),
     true
   );
