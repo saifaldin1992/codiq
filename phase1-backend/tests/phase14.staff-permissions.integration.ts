@@ -328,21 +328,22 @@ try {
   // ---------- resolver matrix: 11 codes × 4 dimensions, no sampling ----------
   let resolverChecks = 0;
   for (const code of PERMISSION_CODES) {
-    const managerBase = resolvePermissionSet("store_manager", []);
+    // Ideas study ع-3: the resolver reads the membership whole; no store role here.
+    const resolve = (
+      roleCode: string,
+      permissionOverrides: { permissionCode: string; effect: string }[]
+    ) => resolvePermissionSet({ roleCode, permissionOverrides, customRole: null });
+    const managerBase = resolve("store_manager", []);
     assert.equal(managerBase.has(code), true, `store_manager base must grant ${code}`);
-    const staffBase = resolvePermissionSet("store_staff", []);
+    const staffBase = resolve("store_staff", []);
     assert.equal(
       staffBase.has(code),
       ROLE_PERMISSION_MATRIX.store_staff.includes(code),
       `store_staff base mismatch for ${code}`
     );
-    const allowOverride = resolvePermissionSet("store_staff", [
-      { permissionCode: code, effect: "allow" },
-    ]);
+    const allowOverride = resolve("store_staff", [{ permissionCode: code, effect: "allow" }]);
     assert.equal(allowOverride.has(code), true, `allow override must grant ${code}`);
-    const denyOverride = resolvePermissionSet("store_manager", [
-      { permissionCode: code, effect: "deny" },
-    ]);
+    const denyOverride = resolve("store_manager", [{ permissionCode: code, effect: "deny" }]);
     assert.equal(denyOverride.has(code), false, `deny override must remove ${code}`);
     resolverChecks += 4;
   }

@@ -29,7 +29,7 @@
  */
 import type { Express } from "express";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
-import { assertMayActOn } from "../../services/staff.service.js";
+import { assertMayActOn } from "../../services/staff-delegation.js";
 import { listAuditEvents } from "../../services/soft-delete/audit-log.service.js";
 import {
   DELETE_PREVIEW_PERMISSION,

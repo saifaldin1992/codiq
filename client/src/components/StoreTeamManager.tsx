@@ -17,7 +17,6 @@ import {
   TeamApiError,
   teamApi as api,
   teamErrorText,
-  type PermissionOverride,
 } from "@/components/TeamShared";
 import { TeamInvitationBadge, TeamInvitePrompt } from "@/components/TeamInvitation";
 import { Input } from "@/components/ui/input";
@@ -33,17 +32,12 @@ import {
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import type { StorePermissionCode } from "@/config/navigation";
 import { copyAndNotify } from "@/lib/notify";
-
-type Membership = {
-  id: string;
-  roleCode: "store_manager" | "store_staff";
-  isActive: boolean;
-  invitationPending?: boolean;
-  permissionVersion: number;
-  staff: { id: string; email: string; displayName: string; isActive: boolean };
-  overrides: PermissionOverride[];
-  permissions: string[];
-};
+import { useStoreRoles } from "@/lib/store-roles";
+import {
+  MemberRoleSelect,
+  StoreRolesManager,
+  type TeamMembership as Membership,
+} from "@/components/team";
 
 export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.view": "عرض المنتجات",
@@ -96,6 +90,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
     roleCode: string;
   } | null>(null);
   const teamUrl = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/team` : null;
+  const { roles, reload: reloadRoles } = useStoreRoles(storeSlug);
 
   const load = useCallback(async () => {
     if (!teamUrl) return;
@@ -120,7 +115,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
     try {
       await action();
       setNotice(successNotice);
-      await load();
+      await Promise.all([load(), reloadRoles()]);
     } catch (error) {
       setFailure(errorText(error));
     } finally {
@@ -351,6 +346,12 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             {notice}
           </p>
         ) : null}
+        <StoreRolesManager
+          storeSlug={storeSlug}
+          roles={roles}
+          labels={PERMISSION_LABELS}
+          onChanged={() => Promise.all([load(), reloadRoles()]).then(() => undefined)}
+        />
         {team === null && !failure ? (
           <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : null}
@@ -378,23 +379,14 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    data-testid="team-role-select"
-                    className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
-                    value={membership.roleCode}
-                    disabled={busy}
-                    onChange={(event) =>
-                      void run(async () => {
-                        await api(`${teamUrl}/${membership.id}`, {
-                          method: "PATCH",
-                          body: JSON.stringify({ roleCode: event.target.value }),
-                        });
-                      }, "تغيّر الدور وأُبطلت جلسات العضوية المفتوحة فوراً.")
-                    }
-                  >
-                    <option value="store_staff">{ROLE_LABELS.store_staff}</option>
-                    <option value="store_manager">{ROLE_LABELS.store_manager}</option>
-                  </select>
+                  <MemberRoleSelect
+                    storeSlug={storeSlug ?? ""}
+                    member={membership}
+                    roles={roles}
+                    builtIn={ROLE_LABELS}
+                    busy={busy}
+                    run={run}
+                  />
                   <Button
                     size="sm"
                     variant={membership.isActive ? "outline" : "default"}
@@ -453,7 +445,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
-                  {ROLE_LABELS[membership.roleCode]}
+                  {membership.customRole?.name ?? ROLE_LABELS[membership.roleCode]}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${membership.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}

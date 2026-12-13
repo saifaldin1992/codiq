@@ -353,6 +353,7 @@ model Store {
   posPriceDeviations       PosPriceDeviation[]
   inventoryReservations    InventoryReservation[]
   staffMemberships         StoreStaffMembership[]
+  customRoles              StoreRole[]
   notificationOutbox       NotificationOutbox[]
   notificationUnsubscribes NotificationUnsubscribe[]
   notificationComplaints   NotificationComplaint[]
@@ -1258,6 +1259,8 @@ model StoreStaffMembership {
   roleCode            String                              @map("role_code") @db.Text
   isActive            Boolean                             @default(true) @map("is_active")
   permissionVersion   Int                                 @default(1) @map("permission_version")
+  /// Ideas study ع-3: a store-named role over store_staff; null = the built-in role alone.
+  customRoleId        String?                             @map("custom_role_id") @db.Uuid
   /// Set while the membership is an INVITATION the employee has not accepted:
   /// inactive by CHECK, turned on only by his own sign-in to this store.
   invitedAt           DateTime?                           @map("invited_at") @db.Timestamptz(6)
@@ -1273,6 +1276,7 @@ model StoreStaffMembership {
   staff               Staff                               @relation(fields: [staffId], references: [id], onDelete: Restrict)
   store               Store                               @relation(fields: [storeId], references: [id], onDelete: Restrict)
   deletedEvent        StoreAuditEvent?                    @relation("MembershipDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
+  customRole          StoreRole?                          @relation(fields: [customRoleId, storeId], references: [id, storeId], onDelete: Restrict, map: "store_staff_memberships_custom_role_fk")
   permissionOverrides StaffMembershipPermissionOverride[]
   sessions            StaffSession[]
 
@@ -1283,7 +1287,23 @@ model StoreStaffMembership {
   @@index([storeId], map: "store_staff_memberships_store_id_idx")
   @@index([staffId], map: "store_staff_memberships_staff_id_idx")
   @@index([storeId, isActive], map: "store_staff_memberships_active_store_idx")
+  @@index([customRoleId], map: "store_staff_memberships_custom_role_idx")
   @@map("store_staff_memberships")
+}
+
+/// Ideas study ع-3: a role the store names itself — a set of permission codes, never team.manage.
+model StoreRole {
+  id          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String                 @map("store_id") @db.Uuid
+  name        String                 @db.Text
+  permissions String[]               @db.Text
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store       Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  memberships StoreStaffMembership[]
+
+  @@unique([id, storeId], map: "store_roles_id_store_unique")
+  @@map("store_roles")
 }
 
 model StaffMembershipPermissionOverride {

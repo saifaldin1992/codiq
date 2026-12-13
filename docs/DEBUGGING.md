@@ -85,6 +85,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-costs` | — |
 | `modules/product-previews` | — |
 | `modules/store-collections` | — |
+| `modules/store-roles` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test` |
@@ -97,7 +98,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (494)
+## ٥. فهرس رموز الأخطاء (497)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -125,7 +126,7 @@ pnpm market:cart                               # اختبار واحد
 | `CAMPAIGN_NOT_FOUND` | 404 | الحملة غير موجودة. | modules/market-campaigns/campaigns/owner.ts، modules/market-campaigns/campaigns/pages.ts |
 | `CAMPAIGN_SLOTS_OUTSIDE` | 409 | بعض ساعات العروض تقع خارج المدّة الجديدة. احذفها أو عدّل المدّة. | modules/market-campaigns/campaigns/owner.ts |
 | `CAMPAIGN_SLUG_TAKEN` | 409 | يوجد حملة بهذا المعرّف. | modules/market-campaigns/campaigns/owner.ts |
-| `CANNOT_CHANGE_OWN_MEMBERSHIP` | 403 | لا يغيّر الموظّف دوره ولا صلاحيّاته بنفسه — يطلب ذلك من التاجر. | services/staff.service.ts |
+| `CANNOT_CHANGE_OWN_MEMBERSHIP` | 403 | لا يغيّر الموظّف دوره ولا صلاحيّاته بنفسه — يطلب ذلك من التاجر. | services/staff-delegation.ts |
 | `CANNOT_REVOKE_CURRENT_SESSION` | 422 | هذه جلستك الحالية. استخدم «تسجيل الخروج» لإنهائها. | services/session.service.ts |
 | `CAPABILITY_NOT_FOUND` | 404 | القدرة المطلوبة غير موجودة. | services/availability/catalogue.ts، services/availability/overrides.ts، services/maintenance.service.ts |
 | `CAPABILITY_UNAVAILABLE` | 423 | — | services/availability/resolve.ts |
@@ -191,7 +192,7 @@ pnpm market:cart                               # اختبار واحد
 | `DEFAULT_PLAN_MISSING` | 500 | الخطة الافتراضية غير موجودة؛ تحقق من ترحيل قاعدة البيانات. | services/entitlement/subscribe.ts |
 | `DEFAULT_PLAN_PROTECTED` | 409 | لا يمكن أرشفة الخطة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل. | services/entitlement/catalog.ts |
 | `DEFAULT_VARIANT_PROTECTED` | 409 | الخيار الأساسي للمنتج لا يُحذف. | services/product-catalog.service.ts |
-| `DELEGATION_EXCEEDS_OWN` | 403 | — | services/staff.service.ts |
+| `DELEGATION_EXCEEDS_OWN` | 403 | — | services/staff-delegation.ts |
 | `DELIVERY_NOT_APPLICABLE` | 422 | الطلب لم يصل مرحلة التسليم للناقل بعد. | services/delivery/handover.ts |
 | `DELIVERY_RATE_TOO_HIGH` | 422 | — | services/delivery-rates.service.ts |
 | `DELIVERY_STAGE_HIDDEN` | 409 | هذه المرحلة مخفيّة في إعدادات الشحن لمتجرك؛ أظهرها أوّلاً لاستعمالها. | modules/delivery-stages/service.ts |
@@ -388,7 +389,7 @@ pnpm market:cart                               # اختبار واحد
 | `MARKET_LISTING_ALREADY_REQUESTED` | 409 | طلبك قيد المراجعة. | modules/market-stores/profile.service.ts |
 | `MARKET_NOT_LISTED` | 409 | متجرك ليس في السوق. | modules/market-stores/profile.service.ts |
 | `MARKET_PROFILE_INCOMPLETE` | 422 | أكمل ملفّ المتجر قبل طلب الانضمام إلى السوق. | modules/market-stores/profile.service.ts |
-| `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff.service.ts |
+| `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff-delegation.ts |
 | `MERCHANT_CELL_SPLIT` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_DISABLED` | 403 | حساب التاجر موقوف — تواصل مع إدارة المنصة. | auth/merchant-membership.ts، auth/staff-permissions.ts، http/shared.ts و2 غيرها |
 | `MERCHANT_INVITATION_EXPIRED` | 410 | — | auth/merchant-invitation.ts |
@@ -491,7 +492,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و67 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و68 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -547,6 +548,9 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |
+| `STORE_ROLE_IN_USE` | 409 | — | modules/store-roles/service.ts |
+| `STORE_ROLE_LIMIT` | 409 | — | modules/store-roles/service.ts |
+| `STORE_ROLE_NAME_TAKEN` | 409 | يوجد دور بهذا الاسم في متجرك. | modules/store-roles/service.ts |
 | `STORE_SEPARATED_FROM_MARKET` | 409 | — | http/separation-refusals.ts |
 | `STORE_SUSPENDED` | 409 | المتجر موقوف من المنصّة — تواصل مع الدعم. | services/availability/store-status.ts |
 | `STORE_TEMPORARILY_READ_ONLY` | 503 | المتجر في صيانة قصيرة ولا يقبل التعديل الآن. حاول بعد قليل. | db/tenant-router.ts |

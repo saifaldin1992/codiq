@@ -629,6 +629,15 @@
     ],
     "missingStoreSlug": []
   },
+  "modules/store-roles/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/staff-roles",
+        "reason": "BOUNDED — a store holds at most 20 roles (ROLE_LIMIT, refused at creation with 409), each a name, its codes and a member count."
+      }
+    ],
+    "missingStoreSlug": []
+  },
   "modules/merchant-attention/routes.ts": {
     "unpaginated": [
       {

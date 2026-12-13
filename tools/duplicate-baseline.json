@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6703,
+  "duplicatedLines": 6697,
   "blocks": 480,
-  "percent": 4.09
+  "percent": 4.07
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -31,14 +31,14 @@
   "client/src/components/PlatformMarketReelsPanel.tsx": 8,
   "client/src/components/PlatformSettingsPanel.tsx": 20,
   "client/src/components/PlatformStoresDirectory.tsx": 39,
-  "client/src/components/PlatformTeamManager.tsx": 34,
+  "client/src/components/PlatformTeamManager.tsx": 31,
   "client/src/components/ProductReviews.tsx": 8,
   "client/src/components/RegistrationCenter.tsx": 39,
   "client/src/components/ReturnInspectionHistory.tsx": 27,
   "client/src/components/ReturnsQueue.tsx": 17,
   "client/src/components/ReviewModeration.tsx": 17,
   "client/src/components/StockForecastPanel.tsx": 18,
-  "client/src/components/StoreTeamManager.tsx": 34,
+  "client/src/components/StoreTeamManager.tsx": 31,
   "client/src/components/StorefrontProvider.tsx": 20,
   "client/src/components/StorefrontSettingsPanel.tsx": 8,
   "client/src/components/SubscriptionPanel.tsx": 13,

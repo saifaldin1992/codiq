@@ -1,0 +1,64 @@
+/**
+ * The role menu on a team member's row: the two built-in roles, then the store's own (ع-3).
+ * Picking a store role hands it over; picking «موظف متجر» back takes it away; «مدير متجر»
+ * changes the built-in role, which drops a store role on the server.
+ */
+import { t } from "@/i18n";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { assignRole, type StoreRole } from "@/lib/store-roles";
+
+type Member = { id: string; roleCode: string; customRole?: { id: string; name: string } | null };
+
+export function MemberRoleSelect({
+  storeSlug,
+  member,
+  roles,
+  builtIn,
+  busy,
+  run,
+}: {
+  storeSlug: string;
+  member: Member;
+  roles: StoreRole[];
+  builtIn: Record<"store_staff" | "store_manager", string>;
+  busy: boolean;
+  run: (action: () => Promise<void>, notice: string) => Promise<void>;
+}) {
+  const value = member.customRole ? `custom:${member.customRole.id}` : member.roleCode;
+  const change = async (next: string) => {
+    if (next.startsWith("custom:")) await assignRole(storeSlug, member.id, next.slice(7));
+    else if (member.customRole && next === "store_staff")
+      await assignRole(storeSlug, member.id, null);
+    else
+      await dashboardApi(
+        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/team/${member.id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ roleCode: next }),
+        }
+      );
+  };
+  return (
+    <select
+      data-testid="team-role-select"
+      className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
+      value={value}
+      disabled={busy}
+      onChange={(event) => void run(() => change(event.target.value), t("team.roles.assigned"))}
+    >
+      <optgroup label={t("team.roles.builtIn")}>
+        <option value="store_staff">{builtIn.store_staff}</option>
+        <option value="store_manager">{builtIn.store_manager}</option>
+      </optgroup>
+      {roles.length ? (
+        <optgroup label={t("team.roles.custom")}>
+          {roles.map((role) => (
+            <option key={role.id} value={`custom:${role.id}`}>
+              {role.name}
+            </option>
+          ))}
+        </optgroup>
+      ) : null}
+    </select>
+  );
+}

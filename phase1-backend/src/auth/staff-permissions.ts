@@ -80,14 +80,32 @@ export function assertStaffRoleCode(value: unknown): StaffRoleCode {
   return value as StaffRoleCode;
 }
 
-/** Role matrix + per-membership overrides. One override per code: allow grants, deny removes. */
-export function resolvePermissionSet(
-  roleCode: string,
-  overrides: readonly { permissionCode: string; effect: string }[]
-): Set<PermissionCode> {
-  const base = ROLE_PERMISSION_MATRIX[roleCode as StaffRoleCode] ?? [];
+/** Ideas study ع-3: what a store-named role may hold — every code but running the team. */
+export const CUSTOM_ROLE_CODES = PERMISSION_CODES.filter((code) => code !== "team.manage");
+
+/** What `resolvePermissionSet` reads; every membership query that resolves selects this. */
+export const MEMBERSHIP_PERMISSION_SELECT = {
+  roleCode: true,
+  permissionOverrides: { select: { permissionCode: true, effect: true } },
+  customRole: { select: { permissions: true } },
+} as const;
+
+/**
+ * The role's codes — the store's own role when the member holds one (ع-3), else the D14-04
+ * matrix — then the member's overrides. One override per code: allow grants, deny removes.
+ * `customRole` is required, not optional, so no caller can forget to read it.
+ */
+export function resolvePermissionSet(membership: {
+  roleCode: string;
+  permissionOverrides: readonly { permissionCode: string; effect: string }[];
+  customRole: { permissions: readonly string[] } | null;
+}): Set<PermissionCode> {
+  const custom = membership.customRole?.permissions;
+  const base = custom
+    ? CUSTOM_ROLE_CODES.filter((code) => custom.includes(code))
+    : (ROLE_PERMISSION_MATRIX[membership.roleCode as StaffRoleCode] ?? []);
   const granted = new Set<PermissionCode>(base);
-  for (const override of overrides) {
+  for (const override of membership.permissionOverrides) {
     const code = override.permissionCode as PermissionCode;
     if (!PERMISSION_CODES.includes(code)) continue;
     if (override.effect === "allow") granted.add(code);
@@ -206,6 +224,7 @@ export async function requireStoreStaff(
         },
       },
       permissionOverrides: { select: { permissionCode: true, effect: true } },
+      customRole: { select: { permissions: true } },
     },
   });
   if (!membership || !membership.isActive || !membership.staff.isActive) {
@@ -221,7 +240,7 @@ export async function requireStoreStaff(
       roleCode: membership.roleCode,
       permissionVersion: membership.permissionVersion,
     },
-    permissions: resolvePermissionSet(membership.roleCode, membership.permissionOverrides),
+    permissions: resolvePermissionSet(membership),
   });
 }
 

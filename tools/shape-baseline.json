@@ -648,7 +648,7 @@
   },
   "phase1-backend/src/services/soft-delete/soft-delete.service.ts": {
    "longLines": 0,
-   "oversize": 849,
+   "oversize": 846,
    "longFunctions": 9
   },
   "phase1-backend/src/services/staff.service.ts": {
@@ -1053,7 +1053,7 @@
   },
   "client/src/components/StoreTeamManager.tsx": {
    "longLines": 0,
-   "oversize": 182,
+   "oversize": 175,
    "longFunctions": 2
   },
   "client/src/components/StoreVerificationPanel.tsx": {

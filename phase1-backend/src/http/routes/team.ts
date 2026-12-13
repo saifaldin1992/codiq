@@ -1,9 +1,8 @@
 import type { Express } from "express";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
 import { requireStoreActor, requireStoreStaff } from "../../auth/staff-permissions.js";
+import { assertCanDelegate, assertMayActOn } from "../../services/staff-delegation.js";
 import {
-  assertCanDelegate,
-  assertMayActOn,
   createStoreStaff,
   listStoreTeam,
   removeStoreMembership,

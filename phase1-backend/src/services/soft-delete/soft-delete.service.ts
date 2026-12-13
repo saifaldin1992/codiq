@@ -23,7 +23,11 @@
 import { Prisma } from "@prisma/client";
 import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { resolvePermissionSet, type PermissionCode } from "../../auth/staff-permissions.js";
+import {
+  MEMBERSHIP_PERMISSION_SELECT,
+  resolvePermissionSet,
+  type PermissionCode,
+} from "../../auth/staff-permissions.js";
 import { prisma } from "../../db/prisma.js";
 import { encodeListCursor, keysetWhere, parseListLimit, readListCursor } from "../list-page.js";
 import { assertDemoWritable } from "../../demo/demo-mode.js";
@@ -386,6 +390,7 @@ async function softDeleteMembership(
       include: {
         staff: { select: { email: true, displayName: true } },
         permissionOverrides: { select: { permissionCode: true, effect: true } },
+        customRole: { select: { permissions: true } },
       },
     });
     if (!membership)
@@ -394,20 +399,12 @@ async function softDeleteMembership(
 
     // New guard (plan §1.و): never remove the LAST membership that can still
     // manage the team — that is how a store locks itself out of its own roster.
-    if (
-      membership.isActive &&
-      resolvePermissionSet(membership.roleCode, membership.permissionOverrides).has("team.manage")
-    ) {
+    if (membership.isActive && resolvePermissionSet(membership).has("team.manage")) {
       const survivors = await tx.storeStaffMembership.findMany({
         where: { storeId, isActive: true, id: { not: membership.id }, ...LIVE },
-        select: {
-          roleCode: true,
-          permissionOverrides: { select: { permissionCode: true, effect: true } },
-        },
+        select: MEMBERSHIP_PERMISSION_SELECT,
       });
-      const stillManaged = survivors.some((other) =>
-        resolvePermissionSet(other.roleCode, other.permissionOverrides).has("team.manage")
-      );
+      const stillManaged = survivors.some((o) => resolvePermissionSet(o).has("team.manage"));
       if (!stillManaged) {
         throw new HttpError(
           409,

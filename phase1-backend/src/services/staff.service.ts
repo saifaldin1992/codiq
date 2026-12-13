@@ -5,6 +5,7 @@
  * changes revoke the affected staff sessions immediately (D14-07).
  */
 import { prisma } from "../db/prisma.js";
+import { dbForStore } from "../db/tenant-router.js";
 import { mailStaffInvitation } from "./staff-invitation-mail.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { createPasswordHash, normalizeEmail } from "../auth/identity.js";
@@ -14,10 +15,6 @@ import {
   assertStaffRoleCode,
   resolvePermissionSet,
   PERMISSION_CODES,
-  ROLE_PERMISSION_MATRIX,
-  type PermissionCode,
-  type StaffRoleCode,
-  type StoreActorContext,
 } from "../auth/staff-permissions.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import type { AuditActor } from "./soft-delete/audit-log.service.js";
@@ -36,6 +33,7 @@ const membershipSelect = {
     select: { permissionCode: true, effect: true },
     orderBy: { permissionCode: "asc" as const },
   },
+  customRole: { select: { id: true, name: true, permissions: true } },
 } as const;
 
 function membershipPayload(membership: {
@@ -47,6 +45,7 @@ function membershipPayload(membership: {
   createdAt: Date;
   staff: { id: string; email: string; displayName: string; isActive: boolean };
   permissionOverrides: { permissionCode: string; effect: string }[];
+  customRole: { id: string; name: string; permissions: string[] } | null;
 }) {
   return {
     id: membership.id,
@@ -58,10 +57,25 @@ function membershipPayload(membership: {
     createdAt: membership.createdAt,
     staff: membership.staff,
     overrides: membership.permissionOverrides,
-    permissions: Array.from(
-      resolvePermissionSet(membership.roleCode, membership.permissionOverrides)
-    ).sort(),
+    // Ideas study ع-3: the store's own role, when he holds one, by id and name.
+    customRole: membership.customRole && {
+      id: membership.customRole.id,
+      name: membership.customRole.name,
+    },
+    permissions: Array.from(resolvePermissionSet(membership)).sort(),
   };
+}
+
+/** One live member of the store's team as the team screen shows him (ع-3 answers with it). */
+export async function storeMembership(storeId: string, membershipId: string) {
+  const db = await dbForStore(storeId);
+  const membership = await db.storeStaffMembership.findFirst({
+    where: { id: membershipId, storeId, ...LIVE },
+    select: membershipSelect,
+  });
+  if (!membership)
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "العضوية غير موجودة في فريق هذا المتجر.");
+  return membershipPayload(membership);
 }
 
 export async function listStoreTeam(storeId: string) {
@@ -277,7 +291,9 @@ export async function updateStoreMembership(
     const updated = await tx.storeStaffMembership.update({
       where: { id: membershipId },
       data: {
+        // ع-3: a store role sits on store_staff only, so changing the built-in role drops it.
         ...(nextRole !== undefined ? { roleCode: nextRole } : {}),
+        ...(roleChanged ? { customRoleId: null } : {}),
         ...(nextActive !== undefined ? { isActive: nextActive } : {}),
         ...(roleChanged || activeChanged ? { permissionVersion: { increment: 1 } } : {}),
       },
@@ -334,61 +350,4 @@ export async function setMembershipOverrides(
     });
   });
   return membershipPayload(membership);
-}
-
-/**
- * Review batch 4, م-١ — what a staff member who runs the team (team.manage) may hand out. The
- * merchant holds every permission, so this never limits him. A staff member may not change his
- * OWN role or overrides — he promoted himself to store_manager — and may not grant, by role or by
- * an allow override, a permission he does not hold himself.
- */
-export function assertCanDelegate(
-  context: Pick<StoreActorContext, "actor" | "permissions">,
-  change: { membershipId?: string; roleCode?: unknown; allows?: readonly unknown[] }
-) {
-  if (context.actor.kind !== "staff") return;
-  if (change.membershipId && change.membershipId === context.actor.membershipId)
-    throw new HttpError(
-      403,
-      "CANNOT_CHANGE_OWN_MEMBERSHIP",
-      "لا يغيّر الموظّف دوره ولا صلاحيّاته بنفسه — يطلب ذلك من التاجر."
-    );
-  const byRole = ROLE_PERMISSION_MATRIX[change.roleCode as StaffRoleCode] ?? [];
-  const granted = [...byRole, ...((change.allows ?? []) as PermissionCode[])];
-  const beyond = granted.filter((code) => !context.permissions.has(code));
-  if (beyond.length)
-    throw new HttpError(
-      403,
-      "DELEGATION_EXCEEDS_OWN",
-      `لا يمنح الموظّف صلاحيّة لا يملكها هو: ${Array.from(new Set(beyond)).join("، ")}.`
-    );
-}
-
-/**
- * …and whom he may act on: a staff member running the team may not disable, remove or re-scope
- * a colleague who holds a permission he does not — he removed the store manager (batch 4, م-١).
- */
-export async function assertMayActOn(
-  context: Pick<StoreActorContext, "actor" | "permissions" | "store">,
-  membershipId: string,
-  // Review 3, ٤٨: restoring is acting on a REMOVED colleague — read past the trash, or a
-  // staff member could bring back the manager the merchant had just removed.
-  options: { removed?: boolean } = {}
-) {
-  if (context.actor.kind !== "staff") return;
-  const target = await prisma.storeStaffMembership.findFirst({
-    where: { id: membershipId, storeId: context.store.id, ...(options.removed ? {} : LIVE) },
-    select: {
-      roleCode: true,
-      permissionOverrides: { select: { permissionCode: true, effect: true } },
-    },
-  });
-  if (!target) return; // the service answers 404 in its own words
-  const held = resolvePermissionSet(target.roleCode, target.permissionOverrides);
-  if (Array.from(held).some((code) => !context.permissions.has(code)))
-    throw new HttpError(
-      403,
-      "MEMBERSHIP_OUTRANKS_YOU",
-      "هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر."
-    );
 }
