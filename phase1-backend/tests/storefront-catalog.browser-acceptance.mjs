@@ -23,6 +23,8 @@
  * Run: pnpm catalog:browser
  */
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
 import { chromium } from "playwright";
 
@@ -164,7 +166,9 @@ try {
   });
   const barTop = (await bar.boundingBox()).y;
   assert.ok(footerBottom > 0 && footerBottom <= barTop + 1, "the tab bar covers the footer");
-  await phone.screenshot({ path: "/home/ubuntu/webdev-static-assets/storefront-bottom-nav.png" });
+  const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu/webdev-static-assets";
+  await mkdir(artifactsDir, { recursive: true });
+  await phone.screenshot({ path: path.join(artifactsDir, "storefront-bottom-nav.png") });
   await phone.setViewportSize({ width: 1280, height: 900 });
   assert.equal(await bar.isVisible(), false, "the tab bar is for phones only");
   summary.bottomNav = { tabs: 4, cartCount: 1, footerClear: true, wideHidden: true };
