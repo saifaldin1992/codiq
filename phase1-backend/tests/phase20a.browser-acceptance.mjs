@@ -174,6 +174,17 @@ try {
   const brand = await prisma.storeBrand.findFirstOrThrow({ where: { storeId: store.id } });
   const branded = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
   assert.equal(branded.brandId, brand.id, "the card saved the brand");
+  // ك-4: a scheduled sale saved from the same card (its defaults: from now, for a week), then
+  // cleared — the storefront steps below price the product at its list price again.
+  await merchantPage.getByTestId("product-sale-percent").fill("15");
+  await merchantPage.getByTestId("product-sale-save").click();
+  await merchantPage.locator('[data-testid="product-sale-state"][data-state="running"]').waitFor();
+  const onSale = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+  assert.equal(onSale.salePercent, 15, "the card saved the sale");
+  await merchantPage.getByTestId("product-sale-clear").click();
+  await merchantPage.getByTestId("product-sale-state").waitFor({ state: "detached" });
+  const cleared = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+  assert.equal(cleared.salePercent, null, "and cleared it");
   await merchantPage.getByRole("button", { name: "إلغاء", exact: true }).click();
   await merchantPage.getByTestId(`product-variants-toggle-${baseSku}`).click();
   // The implicit default variant is listed with its protection badge and a disabled delete.

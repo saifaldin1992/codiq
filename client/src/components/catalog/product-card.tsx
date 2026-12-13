@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { VariantManager } from "@/components/VariantManager";
 import { ProductBrandField } from "./brand-field";
 import { ProductCostPanel } from "./cost-panel";
+import { ProductSalePanel } from "./sale-panel";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
 import { type Category, type Product, money } from "./shared";
@@ -165,6 +166,7 @@ export function CatalogProductCard(props: {
             onCancel={props.onCancel}
           />
           {base ? <ProductBrandField base={base} product={product} /> : null}
+          {base ? <ProductSalePanel base={base} product={product} /> : null}
           {base ? <ProductCostPanel base={base} productId={product.id} /> : null}
         </>
       ) : (

@@ -32,6 +32,7 @@ export type Product = {
   isDraft?: boolean;
   category: { id: string; name: string } | null;
   brand?: { id: string; name: string } | null; // ك-3
+  sale?: { percent: number; startsAt: string; endsAt: string } | null; // ك-4
   images: Image[];
   variants?: ProductVariantRecord[];
 };

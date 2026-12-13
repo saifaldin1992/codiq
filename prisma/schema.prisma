@@ -688,6 +688,10 @@ model Product {
   /// Marketplace M2 (migration 20261121110000): what the market shows about a product.
   marketCategoryId      Int?                     @map("market_category_id")
   compareAtPriceIqd     Int?                     @map("compare_at_price_iqd")
+  /// ك-4: a scheduled sale — all three or none; codiq_live_price() applies it inside the window.
+  salePercent           Int?                     @map("sale_percent") @db.SmallInt
+  saleStartsAt          DateTime?                @map("sale_starts_at") @db.Timestamptz(6)
+  saleEndsAt            DateTime?                @map("sale_ends_at") @db.Timestamptz(6)
   condition             String                   @default("new") @db.Text
   tags                  String[]                 @default([])
   specs                 Json                     @default("[]") @db.JsonB

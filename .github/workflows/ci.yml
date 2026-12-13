@@ -1048,6 +1048,9 @@ jobs:
       - name: Integration — ك-3 the store's brands, and the storefront narrowed to one
         run: pnpm store-brands:test
 
+      - name: Integration — ك-4 a scheduled sale, charged only inside its window
+        run: pnpm product-sale:test
+
       - name: Integration — ك-2 a variant's colour swatch, on the merchant's editor and the product page
         run: pnpm variant-swatch:test
 

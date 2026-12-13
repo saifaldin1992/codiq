@@ -6,6 +6,7 @@ import { prisma } from "../db/prisma.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { parseProductAttributes } from "./product-fields.js";
+import { salePayload } from "./product-sale-fields.js";
 import {
   deleteProductImageObjects,
   productImageObjectKeys,
@@ -79,8 +80,7 @@ export function normalizeName(name: string) {
   return name.trim().toLocaleLowerCase("ar-IQ").replace(/\s+/g, " ");
 }
 
-// PG-2: `productInclude.variants` is LIVE-filtered above, so a restored product
-// never shows a variant the merchant deleted separately before it.
+// PG-2: `productInclude.variants` is LIVE-filtered: no variant deleted before a restore shows.
 async function scopedProduct(storeId: string, productId: string) {
   const product = await prisma.product.findFirst({
     where: { id: productId, storeId, ...LIVE },
@@ -108,8 +108,7 @@ async function categoryIdForStore(storeId: string, value: unknown) {
 
 // ---------- Approved addition (2026-08-26): nested category tree ----------
 
-// Levels are counted inclusively: a root category is level 1, so the deepest
-// allowed chain is root -> child -> grandchild.
+// Levels count inclusively (a root is level 1): the deepest chain is root -> child -> grandchild.
 const CATEGORY_MAX_DEPTH = 3;
 
 /**
@@ -251,6 +250,7 @@ export function productPayload(
     isDraft: product.publishedAt === null, // ق-280: never published — «مسودّة» and «نشر»
     category: product.category,
     brand: product.brand,
+    sale: salePayload(product), // ك-4
     images: product.images,
     variants: product.variants.map(variantPayload),
   };

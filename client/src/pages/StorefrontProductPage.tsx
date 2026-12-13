@@ -1,7 +1,6 @@
 /**
- * ق-203 — the product page: breadcrumb, gallery, name, stars, price, stock, variants,
- * quantity, «أضف إلى السلة» and «اشتري الآن», then «تفاصيل المنتج»,
- * «يُشترى معه عادة», «عناصر قد تعجبك» (same category), and the reviews.
+ * ق-203 — the product page: breadcrumb, gallery, name, stars, price (and ك-4's countdown), stock,
+ * variants, quantity, add/buy now, details, bought-together, «قد تعجبك» and the reviews.
  */
 import { BoughtTogether } from "@/components/BoughtTogether";
 import { WishlistButton } from "@/components/WishlistButton";
@@ -15,6 +14,7 @@ import { isNewProduct, BeforePrice } from "@/components/ProductCard";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { StorefrontVariantPicker } from "@/components/variants/storefront-picker";
 import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
+import { SaleCountdown } from "@/components/storefront/sale-countdown";
 import { categoryPath } from "@/lib/category-tree";
 import {
   errorMessage,
@@ -172,8 +172,7 @@ export default function StorefrontProductPage() {
       setBusy(null);
     }
   }
-  // «اشتري الآن»: the same add, then straight to checkout — which itself
-  // decides between a guest, a sign-in, and a saved address.
+  // «اشتري الآن»: the same add, then checkout (which picks guest, sign-in or saved address).
   async function buyNow() {
     setBusy("buy");
     try {
@@ -298,8 +297,9 @@ export default function StorefrontProductPage() {
               className="mt-4 text-3xl font-black tabular-nums text-[var(--storefront-accent)]"
             >
               {formatIqd.format(displayPriceIqd)} <span className="text-sm">د.ع</span>
-              <BeforePrice {...product} priceIqd={displayPriceIqd} />
+              <BeforePrice {...product} {...priced} priceIqd={displayPriceIqd} />
             </p>
+            <SaleCountdown endsAt={product.saleEndsAt} />
             <p
               role="status"
               data-testid="product-availability"

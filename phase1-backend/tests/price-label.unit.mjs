@@ -32,4 +32,7 @@ assert.equal(discountOf({ priceIqd: 50_000, compareAtPriceIqd: 40_000 }), null, 
 assert.equal(discountOf({ priceIqd: 80_000, minPriceIqd: 80_000, maxPriceIqd: 120_000, compareAtPriceIqd: 150_000 }), null, "a range has no single figure");
 assert.equal(discountOf({ priceIqd: 99_900, compareAtPriceIqd: 100_000 }), null, "under half a percent rounds to no badge");
 
+// ك-4: a running sale's list price is the «قبل» too — the higher of it and the merchant's own.
+assert.equal(discountOf({ priceIqd: 25_000, minPriceIqd: 20_000, maxPriceIqd: 20_000, listPriceIqd: 25_000 }).beforeIqd, 25_000);
+assert.equal(discountOf({ priceIqd: 25_000, minPriceIqd: 20_000, maxPriceIqd: 20_000, listPriceIqd: 25_000, compareAtPriceIqd: 30_000 }).percentOff, 33);
 console.log(JSON.stringify({ suite: "price-label", status: "passed" }));

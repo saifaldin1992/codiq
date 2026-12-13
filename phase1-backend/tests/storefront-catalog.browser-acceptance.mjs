@@ -17,7 +17,8 @@
  * Both are driven here through the real search box, with the first request held
  * back on purpose so the order of the answers is not left to chance.
  *
- * Also the phone's tab bar (ideas study م-6).
+ * Also a scheduled sale on the card and the product page (ideas study ك-4), and the phone's
+ * tab bar (م-6).
  *
  * Run: pnpm catalog:browser
  */
@@ -117,7 +118,30 @@ try {
   );
   summary.catalog = { searchFilters: true, staleAnswerDropped: true };
 
-  // 3. Ideas study م-6 — on a phone the shop has a tab bar; it marks where the shopper is,
+  // 3. Ideas study ك-4 — a running scheduled sale: the card crosses out the list price with
+  // its percentage, and the product page counts down to the sale's end.
+  const lamp = await prisma.product.findFirstOrThrow({
+    where: { storeId: store.id, name: "Alpha Lamp" },
+  });
+  await prisma.product.update({
+    where: { id: lamp.id },
+    data: {
+      salePercent: 20,
+      saleStartsAt: new Date(Date.now() - 60_000),
+      saleEndsAt: new Date(Date.now() + 2 * 86_400_000 + 3.5 * 3_600_000),
+    },
+  });
+  await page.goto(`${base}/store/${store.slug}/products?q=lamp`);
+  const lampCard = page.getByTestId("product-card").filter({ hasText: "Alpha Lamp" });
+  assert.equal(await lampCard.getByTestId("product-discount-badge").innerText(), "-20%");
+  assert.match(await lampCard.getByTestId("product-before-price").innerText(), /١٬٠٠٠/);
+  await page.goto(`${base}/store/${store.slug}/products/${lamp.id}`);
+  assert.match(await page.getByTestId("product-price").innerText(), /٨٠٠/);
+  const countdown = await page.getByTestId("product-sale-countdown").innerText();
+  assert.match(countdown, /ينتهي العرض خلال 2 يوم 3 ساعة/, countdown);
+  summary.scheduledSale = { cardBadge: "-20%", countdown };
+
+  // 4. Ideas study م-6 — on a phone the shop has a tab bar; it marks where the shopper is,
   // counts the cart, never covers the footer's last line, and is gone on a wide screen.
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await phone.goto(`${base}/store/${store.slug}/products`);

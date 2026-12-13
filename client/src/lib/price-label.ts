@@ -24,18 +24,19 @@ export function priceLabel(
 
 /**
  * ك-1: the crossed «قبل» price and the percent off — only while the merchant's
- * before-price is above what the shopper pays now, and only on a single price
- * (a «من–إلى» range has no one figure to compare).
+ * before-price (or, ك-4, the list price a sale lowers) is above what the shopper pays now,
+ * and only on a single price (a «من–إلى» range has no one figure to compare).
  */
 export function discountOf(
   product: Pick<
     StorefrontProduct,
-    "priceIqd" | "minPriceIqd" | "maxPriceIqd" | "compareAtPriceIqd"
+    "priceIqd" | "minPriceIqd" | "maxPriceIqd" | "compareAtPriceIqd" | "listPriceIqd"
   >
 ): { beforeIqd: number; percentOff: number } | null {
   const now = product.minPriceIqd ?? product.priceIqd;
   if (typeof product.maxPriceIqd === "number" && product.maxPriceIqd !== now) return null;
-  const before = product.compareAtPriceIqd ?? 0;
+  // ك-4: a running sale's list price counts as «قبل» too — whichever is higher.
+  const before = Math.max(product.compareAtPriceIqd ?? 0, product.listPriceIqd ?? 0);
   if (before <= now) return null;
   const percentOff = Math.round((1 - now / before) * 100);
   return percentOff >= 1 ? { beforeIqd: before, percentOff } : null;

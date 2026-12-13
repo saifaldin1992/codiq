@@ -18,6 +18,7 @@ import {
   type ListCursor,
 } from "../list-page.js";
 import { livePrices } from "../live-price.js";
+import { liveSaleEndsAt } from "../product-sale-fields.js";
 import { searchEngine } from "../search/index.js";
 import { isAvailable } from "./shared.js";
 import { rankedPage } from "./ranked-filter.js";
@@ -222,6 +223,7 @@ export async function publicProducts(
       const prices = product.variants.map(
         (variant) => livePriceByVariant.get(variant.id) ?? variant.priceIqd
       );
+      const listMin = Math.min(...product.variants.map((variant) => variant.priceIqd));
       return {
         id: product.id,
         name: product.name,
@@ -231,6 +233,9 @@ export async function publicProducts(
         compareAtPriceIqd: product.compareAtPriceIqd, // ك-1: the card's crossed «قبل» price
         minPriceIqd: prices.length ? Math.min(...prices) : product.priceIqd,
         maxPriceIqd: prices.length ? Math.max(...prices) : product.priceIqd,
+        // ك-4: while a sale or a deal lowers it, the price it comes back to — and when.
+        listPriceIqd: prices.length && Math.min(...prices) < listMin ? listMin : null,
+        saleEndsAt: liveSaleEndsAt(product),
         category: product.category,
         image: product.images[0] ?? null,
         // ق-200: the «جديد» badge is a client-side age threshold over this —
@@ -380,6 +385,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     description: product.description,
     priceIqd: product.priceIqd,
     compareAtPriceIqd: product.compareAtPriceIqd,
+    saleEndsAt: liveSaleEndsAt(product), // ك-4: the countdown under the price
     category: product.category,
     brand: product.brand,
     images: product.images,

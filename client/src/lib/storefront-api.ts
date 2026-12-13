@@ -35,6 +35,8 @@ export type StorefrontProduct = {
   description: string | null;
   priceIqd: number;
   compareAtPriceIqd?: number | null; // ك-1: the merchant's crossed-out «قبل» price
+  listPriceIqd?: number | null; // ك-4: lowered by a running sale/deal; and the sale's end:
+  saleEndsAt?: string | null;
   minPriceIqd?: number; // Phase 20A: variant pricing is a min–max range on listings
   maxPriceIqd?: number;
   // ق-200: the parent pointer feeds the breadcrumb; nothing else changes.
@@ -54,6 +56,7 @@ export type ProductVariantOption = {
   name: string;
   sku: string;
   priceIqd: number;
+  listPriceIqd?: number | null; // M8a/ك-4: set only while a deal or a sale lowers it
   options: Record<string, unknown>;
   swatch?: string | null;
   position: number;
@@ -106,8 +109,7 @@ export type Cart = {
   ownerKind: "guest" | "customer";
   items: CartItem[];
 };
-// ق-201: `isGuest` — a shopper who bought without choosing a password; the
-// shell offers him one instead of an account menu he cannot sign back into.
+// ق-201: `isGuest` — bought without a password; the shell offers him one, not an account menu.
 export type Customer = {
   id: string;
   storeId: string;
@@ -263,8 +265,7 @@ export type TrackedOrder = {
   governorate: string | null;
   createdAt: string;
 };
-// CD-1c: one-click reorder is best-effort — every line that could not be added
-// comes back here with an honest reason.
+// CD-1c: one-click reorder is best-effort — each line it could not add comes back with a reason.
 type ReorderSkipReason = "product_unavailable" | "insufficient_stock" | "quantity_limit";
 type ReorderSkip = {
   productName: string;
@@ -327,8 +328,7 @@ async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T>
 }
 
 export const storefrontApi = {
-  // ق-200: `sort` picks a rail and `limit` lets a rail ask for a handful
-  // instead of over-fetching a page it will cut.
+  // ق-200: `sort` picks a rail; `limit` lets a rail ask for a handful, not a page it cuts.
   listProducts: (slug: string, filters: ProductFilters = {}, cursor?: string | null) => {
     const params = new URLSearchParams({ limit: String(filters.limit ?? 12) });
     if (filters.categoryId) params.set("categoryId", filters.categoryId);

@@ -21,7 +21,11 @@ export function isNewProduct(
 }
 
 /** ك-1, product page: the crossed «قبل» price and «-17%» beside the price. */
-export function BeforePrice(props: { priceIqd: number; compareAtPriceIqd?: number | null }) {
+export function BeforePrice(props: {
+  priceIqd: number;
+  compareAtPriceIqd?: number | null;
+  listPriceIqd?: number | null;
+}) {
   const discount = discountOf(props);
   if (!discount) return null;
   return (
