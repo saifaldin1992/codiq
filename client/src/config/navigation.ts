@@ -136,8 +136,7 @@ export const ownerNavGroups: NavGroup[] = [
       },
       { label: "الإرجاع", path: "/platform/dashboard/orders/returns", status: "implemented" },
       { label: "التسليم", path: "/platform/dashboard/orders/delivery", status: { phase: "25أ" } },
-      // 20B delivered MERCHANT analytics; platform-wide order reports move
-      // with the operations batch.
+      // 20B: MERCHANT analytics; platform-wide order reports come with operations.
       { label: "التقارير", path: "/platform/dashboard/orders/reports", status: { phase: "24" } },
     ],
   },
@@ -313,6 +312,7 @@ export const merchantNavGroups: NavGroup[] = [
         path: "/merchant/dashboard/products/categories",
         status: "implemented",
       },
+      { label: t("brands"), path: "/merchant/dashboard/products/brands", status: "implemented" },
       // Marketplace M2: market category mapping and each product's market details and add-ons.
       { label: "بيانات السوق", path: "/merchant/dashboard/products/market", status: "implemented" },
       // Marketplace M8a: put products forward for an hour of a market campaign.

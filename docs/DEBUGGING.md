@@ -85,6 +85,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/platform-modules` | `pnpm events:test` |
 | `modules/product-costs` | — |
 | `modules/product-previews` | — |
+| `modules/store-brands` | — |
 | `modules/store-collections` | — |
 | `modules/store-roles` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
@@ -99,7 +100,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (500)
+## ٥. فهرس رموز الأخطاء (502)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -299,7 +300,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | services/abandoned-cart.service.ts، services/coupon-admin.service.ts، services/delivery-rates.service.ts و16 غيرها |
+| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | modules/store-brands/service.ts، services/abandoned-cart.service.ts، services/coupon-admin.service.ts و17 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
@@ -340,8 +341,8 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PRESCRIPTION_IMAGE` | 422 | أرفق صورة الوصفة. | http/errors.ts، services/prescription.service.ts، services/storage/validate.ts |
 | `INVALID_PRINT_SELECTION` | 400 | اختر طلباً واحداً على الأقل للطباعة. | services/order-print.service.ts |
 | `INVALID_PRODUCT` | 400 | اختر المنتج. | services/storefront/cart.ts |
-| `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-catalog.service.ts |
-| `INVALID_PRODUCT_FILTER` | 400 | التصنيف المختار غير صالح. | services/storefront/catalog.ts |
+| `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-fields.ts |
+| `INVALID_PRODUCT_FILTER` | 400 | نص البحث غير صالح. | services/storefront/catalog.ts |
 | `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
 | `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/rails.ts |
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
@@ -496,7 +497,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و69 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و70 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -545,6 +546,8 @@ pnpm market:cart                               # اختبار واحد
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
 | `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |
 | `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |
+| `STORE_BRAND_LIMIT` | 409 | — | modules/store-brands/service.ts |
+| `STORE_BRAND_NAME_TAKEN` | 409 | توجد علامة بهذا الاسم في متجرك. | modules/store-brands/service.ts |
 | `STORE_ENVIRONMENT_UNAVAILABLE` | 503 | بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | services/storefront/checkout.ts |

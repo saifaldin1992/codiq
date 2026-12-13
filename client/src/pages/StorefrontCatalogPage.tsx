@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { ProductCard } from "@/components/ProductCard";
+import { BrandChips, SubcategoryChips } from "@/components/storefront/catalog-chips";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { buildCategoryTree, categoryPath } from "@/lib/category-tree";
 import { errorMessage, ProductSort, StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
@@ -42,6 +43,7 @@ export default function StorefrontCatalogPage() {
   const query = params.get("q")?.trim() ?? "";
   const sort = readSort(params.get("sort"));
   const categoryId = routeCategoryId ?? params.get("categoryId") ?? "";
+  const brandId = params.get("brandId") ?? ""; // ك-3
   const [products, setProducts] = useState<StorefrontProduct[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,7 +82,12 @@ export default function StorefrontCatalogPage() {
         setError(null);
         const data = await storefrontApi.listProducts(
           storeSlug,
-          { categoryId: categoryId || undefined, query: query || undefined, sort },
+          {
+            categoryId: categoryId || undefined,
+            query: query || undefined,
+            sort,
+            brandId: brandId || undefined,
+          },
           next
         );
         if (!isCurrent()) return;
@@ -104,18 +111,20 @@ export default function StorefrontCatalogPage() {
         }
       }
     },
-    [beginRequest, storeSlug, categoryId, query, sort]
+    [beginRequest, storeSlug, categoryId, query, sort, brandId]
   );
   useEffect(() => {
     void load();
   }, [load]);
 
-  function go(next: { q?: string; sort?: ProductSort; categoryId?: string }) {
+  function go(next: { q?: string; sort?: ProductSort; categoryId?: string; brandId?: string }) {
     const search = new URLSearchParams();
     const q = next.q ?? query;
     const s = next.sort ?? sort;
+    const brand = next.brandId ?? brandId;
     if (q) search.set("q", q);
     if (s !== "newest") search.set("sort", s);
+    if (brand) search.set("brandId", brand);
     const category = next.categoryId ?? categoryId;
     const base = category
       ? `/store/${storeSlug}/categories/${category}`
@@ -143,7 +152,7 @@ export default function StorefrontCatalogPage() {
   }
 
   const title = query ? `نتائج البحث عن «${query}»` : current ? current.name : "كل المنتجات";
-  const hasFilters = Boolean(query || categoryId || sort !== "newest");
+  const hasFilters = Boolean(query || categoryId || brandId || sort !== "newest");
 
   return (
     <section className="space-y-6">
@@ -197,20 +206,8 @@ export default function StorefrontCatalogPage() {
           </select>
         </label>
       </div>
-      {children.length ? (
-        <ul className="flex flex-wrap gap-2" aria-label="التصنيفات الفرعية">
-          {children.map((node) => (
-            <li key={node.category.id}>
-              <Link
-                href={`/store/${storeSlug}/categories/${node.category.id}`}
-                className="inline-flex items-center rounded-full border border-[var(--storefront-border)] bg-[var(--storefront-surface)] px-3.5 py-1.5 text-sm font-bold text-[var(--storefront-text)] hover:border-[var(--storefront-accent)] hover:text-[var(--storefront-accent)]"
-              >
-                {node.category.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <SubcategoryChips storeSlug={storeSlug} nodes={children} />
+      <BrandChips storeSlug={storeSlug} selected={brandId} onSelect={(id) => go({ brandId: id })} />
       <div className="flex flex-col gap-3 rounded-[22px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-3 sm:flex-row sm:items-center">
         <form onSubmit={submitSearch} role="search" className="relative flex-1">
           <label className="sr-only" htmlFor="catalog-search">

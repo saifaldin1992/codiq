@@ -164,6 +164,7 @@
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "coupon-groups:test": "tsx phase1-backend/tests/coupon-groups.integration.mjs",
     "customer-invoice:test": "tsx phase1-backend/tests/customer-invoice.integration.mjs",
+    "store-brands:test": "tsx phase1-backend/tests/store-brands.integration.mjs",
     "merchant-attention:test": "tsx phase1-backend/tests/merchant-attention.integration.mjs",
     "invoice-settings:test": "tsx phase1-backend/tests/invoice-settings.integration.mjs",
     "variant-swatch:test": "tsx phase1-backend/tests/variant-swatch.integration.mjs",

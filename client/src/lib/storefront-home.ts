@@ -24,4 +24,5 @@ export type ProductFilters = {
   sort?: ProductSort;
   limit?: number;
   collectionId?: string;
+  brandId?: string; // ك-3: one of the store's brands
 };

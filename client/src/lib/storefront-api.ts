@@ -1,61 +1,7 @@
 import { ERROR_TEXT } from "./error-text";
 import type { HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
-
-export type ApiErrorCode =
-  | "CUSTOMER_SESSION_REQUIRED"
-  | "INVALID_CUSTOMER_CREDENTIALS"
-  | "INVALID_CART_QUANTITY"
-  | "CART_EMPTY"
-  | "INVALID_ADDRESS"
-  | "PAYMENT_METHOD_NOT_SUPPORTED"
-  | "IDEMPOTENCY_KEY_REUSED"
-  | "CART_VERSION_CONFLICT"
-  | "CART_ALREADY_CHECKED_OUT"
-  // 19-د: a cart line's price no longer matches the live product. The server has
-  // already written the true price onto the cart, so a refresh shows the shopper
-  // what he will pay and his next tap goes through.
-  | "CART_PRICE_CHANGED"
-  | "PRODUCT_UNAVAILABLE"
-  | "INSUFFICIENT_AVAILABLE_STOCK"
-  | "DELIVERY_UNAVAILABLE_FOR_GOVERNORATE"
-  | "RATE_LIMITED"
-  | "RESOURCE_NOT_FOUND"
-  | "STORE_BOUNDARY_DENIED"
-  | "INVALID_COUPON_CODE"
-  | "COUPON_INVALID"
-  | "COUPON_EXPIRED"
-  | "COUPON_MIN_SUBTOTAL_NOT_MET"
-  | "COUPON_EXHAUSTED"
-  | "COUPON_CUSTOMER_LIMIT_REACHED"
-  | "PRESCRIPTION_NOT_REQUIRED"
-  | "PRESCRIPTION_ALREADY_SUBMITTED"
-  | "INVALID_PRESCRIPTION_IMAGE"
-  | "PRESCRIPTION_NOT_APPROVED"
-  // CD-1a: the public tracking form rejects a missing order number or phone.
-  | "INVALID_TRACKING_REQUEST"
-  // PG-1: the store already accepted the order, so it is past self-cancellation.
-  | "ORDER_NOT_CANCELLABLE"
-  | "INVALID_CANCELLATION_REASON"
-  // MD-1: the store is temporarily closed for new orders (browsing stays open).
-  | "STORE_ON_VACATION"
-  // ق-249: the store is closed for maintenance; a capability the platform switched off.
-  | "STORE_IN_MAINTENANCE"
-  | "CAPABILITY_UNAVAILABLE"
-  // ق-201: buying without an account.
-  | "GUEST_CHECKOUT_DISABLED"
-  | "CUSTOMER_ACCOUNT_EXISTS"
-  | "EMAIL_TAKEN"
-  | "INVALID_FULL_NAME"
-  | "INVALID_PHONE"
-  | "ACCOUNT_HAS_PASSWORD"
-  | "INVALID_PRODUCT_SORT"
-  | "INVALID_CURSOR"
-  // ق-216: the shop reached its plan's monthly order ceiling. The shopper is
-  // told the shop is not taking orders — never that HE should upgrade a
-  // subscription he does not have.
-  | "STORE_NOT_ACCEPTING_ORDERS"
-  | "UNKNOWN";
+import type { ApiErrorCode } from "./storefront-error-codes";
 
 /** ق-221: one cart line the server refused, in the words the shopper needs to fix it. */
 export type RefusedCartLine = {
@@ -123,7 +69,10 @@ export type ProductDetail = StorefrontProduct & {
   attributes?: ProductAttributeGroup[];
   // ق-200: the star row rides the product fetch.
   rating?: { average: number | null; count: number };
+  brand?: StoreBrandTag | null; // ك-3
 };
+/** ك-3: a store brand; the storefront list adds how many of its products are on sale. */
+export type StoreBrandTag = { id: string; name: string; productCount?: number };
 export type StorefrontCategory = { id: string; name: string; parentCategoryId?: string | null };
 type CartItem = {
   id: string;
@@ -384,6 +333,7 @@ export const storefrontApi = {
     const params = new URLSearchParams({ limit: String(filters.limit ?? 12) });
     if (filters.categoryId) params.set("categoryId", filters.categoryId);
     if (filters.collectionId) params.set("collectionId", filters.collectionId);
+    if (filters.brandId) params.set("brandId", filters.brandId);
     if (filters.query) params.set("q", filters.query);
     if (filters.sort && filters.sort !== "newest") params.set("sort", filters.sort);
     if (cursor) params.set("cursor", cursor);
@@ -393,6 +343,7 @@ export const storefrontApi = {
   },
   categories: (slug: string) =>
     storefrontRequest<{ categories: StorefrontCategory[] }>(path(slug, "categories")),
+  brands: (slug: string) => storefrontRequest<{ brands: StoreBrandTag[] }>(path(slug, "brands")),
   // ق-279: the merchant's active hand-picked collections, in his order.
   collections: (slug: string) =>
     storefrontRequest<{ collections: { id: string; title: string }[] }>(path(slug, "collections")),

@@ -44,10 +44,11 @@ function optionalProductQuery(value: unknown) {
   return trimmed;
 }
 
-function optionalCategoryId(value: unknown) {
+/** A category or brand filter (ك-3): absent, or one id. */
+function optionalFilterId(value: unknown, refusal: string) {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string" || !UUID_PATTERN.test(value))
-    throw new HttpError(400, "INVALID_PRODUCT_FILTER", "التصنيف المختار غير صالح.");
+    throw new HttpError(400, "INVALID_PRODUCT_FILTER", refusal);
   return value;
 }
 
@@ -121,14 +122,20 @@ export async function publicProducts(
   rawCategoryId?: unknown,
   rawQuery?: unknown,
   rawSort?: unknown,
-  rawCollectionId?: unknown
+  rawCollectionId?: unknown,
+  rawBrandId?: unknown
 ) {
   const limit = parseListLimit(rawLimit, 100, 24);
-  const categoryId = optionalCategoryId(rawCategoryId);
+  const categoryId = optionalFilterId(rawCategoryId, "التصنيف المختار غير صالح.");
+  const brandId = optionalFilterId(rawBrandId, "العلامة المختارة غير صالحة.");
   const query = optionalProductQuery(rawQuery);
   // ق-200, ق-279: the rails are ORDERINGS of this one list (see rails.ts). A search still
   // answers in relevance order.
   const categoryIds = categoryId ? await categoryFilterIds(storeId, categoryId) : undefined;
+  const narrow: Prisma.ProductWhereInput = {
+    ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
+    ...(brandId ? { brandId } : {}),
+  };
   const rail = await railRanking(storeId, {
     rawSort,
     rawCollectionId,
@@ -164,11 +171,11 @@ export async function publicProducts(
     ? await storefrontSearchIds(storeId, query!, STOREFRONT_SEARCH_CAP)
     : rail?.ids;
   const offset = rankedIds ? searchOffset(cursor) : 0;
-  const searchIds = await rankedPage(storeId, rankedIds, categoryIds, offset, limit + 1);
+  const searchIds = await rankedPage(storeId, rankedIds, narrow, offset, limit + 1);
   const where: Prisma.ProductWhereInput = {
     storeId,
     isActive: true,
-    ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
+    ...narrow,
     ...(searchIds ? { id: { in: searchIds } } : {}),
     ...(searchIds ? {} : keysetWhere("createdAt", "desc", cursor)),
   };
@@ -318,6 +325,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     where: { id: productId, storeId, ...(preview ? { deletedAt: null } : { isActive: true }) },
     include: {
       category: { select: { id: true, name: true, parentCategoryId: true } },
+      brand: { select: { id: true, name: true } },
       images: {
         select: { id: true, contentType: true, byteSize: true, sortOrder: true },
         orderBy: { sortOrder: "asc" },
@@ -373,6 +381,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     priceIqd: product.priceIqd,
     compareAtPriceIqd: product.compareAtPriceIqd,
     category: product.category,
+    brand: product.brand,
     images: product.images,
     isActive: product.isActive,
     requiresPrescription: product.requiresPrescription,

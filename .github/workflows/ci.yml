@@ -1045,6 +1045,9 @@ jobs:
       - name: Integration — B-21 the customer's own invoice, for the order's owner only
         run: pnpm customer-invoice:test
 
+      - name: Integration — ك-3 the store's brands, and the storefront narrowed to one
+        run: pnpm store-brands:test
+
       - name: Integration — ك-2 a variant's colour swatch, on the merchant's editor and the product page
         run: pnpm variant-swatch:test
 

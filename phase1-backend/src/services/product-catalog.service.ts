@@ -5,7 +5,7 @@ import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
-import { productAttributesSchema } from "../http/schemas/storefront-config.schema.js";
+import { parseProductAttributes } from "./product-fields.js";
 import {
   deleteProductImageObjects,
   productImageObjectKeys,
@@ -31,8 +31,9 @@ const variantOrder = [
   { createdAt: "asc" as const },
 ];
 
-const productInclude = {
+export const productInclude = {
   category: { select: { id: true, name: true } },
+  brand: { select: { id: true, name: true } }, // ك-3: set through the store-brands module
   images: {
     select: { id: true, contentType: true, byteSize: true, sortOrder: true },
     orderBy: { sortOrder: "asc" as const },
@@ -249,6 +250,7 @@ export function productPayload(
     isActive: product.isActive,
     isDraft: product.publishedAt === null, // ق-280: never published — «مسودّة» and «نشر»
     category: product.category,
+    brand: product.brand,
     images: product.images,
     variants: product.variants.map(variantPayload),
   };
@@ -439,22 +441,6 @@ export async function searchPosProducts(storeId: string, needle: string, limit: 
     },
   });
   return { products: inSearchOrder(page.hits, rows), hasMore: page.hasMore };
-}
-
-/**
- * ق-199 — typed attribute groups. `undefined` means «leave it»; anything else must be
- * the shape the storefront renders, or the merchant is told which row is wrong.
- */
-function parseProductAttributes(raw: unknown): Prisma.InputJsonValue | undefined {
-  if (raw === undefined) return undefined;
-  const parsed = productAttributesSchema.safeParse(raw === null ? [] : raw);
-  if (!parsed.success)
-    throw new HttpError(
-      422,
-      "INVALID_PRODUCT_ATTRIBUTES",
-      "خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة)."
-    );
-  return parsed.data as Prisma.InputJsonValue;
 }
 
 export async function createProduct(storeId: string, body: Record<string, unknown>) {

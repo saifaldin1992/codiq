@@ -7,7 +7,7 @@
  * same table, and never puts an English sentence on the screen.
  */
 import { ERROR_TEXT } from "../lib/error-text";
-import type { ApiErrorCode } from "../lib/storefront-api";
+import type { ApiErrorCode } from "../lib/storefront-error-codes";
 
 const ARABIC = /[؀-ۿ]/;
 

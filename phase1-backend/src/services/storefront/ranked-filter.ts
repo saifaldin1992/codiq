@@ -2,17 +2,18 @@
  * Review 3, ٣٧ — the storefront ranking, reduced to what the page may show, BEFORE it is sliced.
  * A page cut first and filtered after came back short, with no cursor, and later matches were lost.
  */
+import type { Prisma } from "@prisma/client";
 import { dbForStore } from "../../db/tenant-router.js";
 import { LIVE } from "../soft-delete/constants.js";
 
 /**
  * `size` ids from `offset` of `rankedIds`, in rank order, counting only the active products in the
- * chosen categories. No ranking (the plain catalog) is no page here.
+ * chosen categories and brand (`narrow`). No ranking (the plain catalog) is no page here.
  */
 export async function rankedPage(
   storeId: string,
   rankedIds: string[] | undefined,
-  categoryIds: string[] | undefined,
+  narrow: Prisma.ProductWhereInput,
   offset: number,
   size: number
 ) {
@@ -25,7 +26,7 @@ export async function rankedPage(
       isActive: true,
       ...LIVE,
       id: { in: rankedIds },
-      ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
+      ...narrow,
     },
     select: { id: true },
   });

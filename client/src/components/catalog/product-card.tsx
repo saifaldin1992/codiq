@@ -10,6 +10,7 @@
 import { Boxes, CopyPlus, ImagePlus, Pencil, Send, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VariantManager } from "@/components/VariantManager";
+import { ProductBrandField } from "./brand-field";
 import { ProductCostPanel } from "./cost-panel";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
@@ -108,7 +109,7 @@ function ProductActions({
           {product.isDraft ? "نشر" : "إظهار في المتجر"}
         </Button>
       )}
-      <Button {...action(undefined, actions.onEdit)}>
+      <Button {...action(`product-edit-${product.sku}`, actions.onEdit)}>
         <Pencil className="ml-1 h-3.5 w-3.5" />
         تعديل
       </Button>
@@ -163,6 +164,7 @@ export function CatalogProductCard(props: {
             onSave={props.onSave}
             onCancel={props.onCancel}
           />
+          {base ? <ProductBrandField base={base} product={product} /> : null}
           {base ? <ProductCostPanel base={base} productId={product.id} /> : null}
         </>
       ) : (

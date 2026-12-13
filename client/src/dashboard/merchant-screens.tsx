@@ -50,6 +50,7 @@ import { SubscriptionPanel } from "@/components/SubscriptionPanel";
 import { TrashBin } from "@/components/TrashBin";
 import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
 import { InvoiceCustomizer } from "@/components/order-print/invoice-customizer";
+import { StoreBrandsManager } from "@/components/catalog/brands";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -184,6 +185,10 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   )),
   "/merchant/dashboard/products/market-reels": inStore(({ storeSlug }) => (
     <MarketReelsPanel storeSlug={storeSlug} />
+  )),
+  // ك-3: the store's brands; products go under one from their own card.
+  "/merchant/dashboard/products/brands": inStore(({ storeSlug }) => (
+    <StoreBrandsManager storeSlug={storeSlug ?? ""} />
   )),
   "/merchant/dashboard/settings/invoice": inStore(({ storeSlug }) => (
     <InvoiceCustomizer storeSlug={storeSlug ?? ""} />

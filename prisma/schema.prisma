@@ -290,6 +290,7 @@ model Store {
   /// ج-8: the invoice customizer's choices (services/invoice-settings.service.ts).
   invoiceSettings          Json                      @default("{}") @map("invoice_settings")
   customerGroups           CustomerGroup[]
+  brands                   StoreBrand[]
   homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
   customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB
@@ -664,6 +665,8 @@ model Product {
   id                    String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId               String                   @map("store_id") @db.Uuid
   categoryId            String?                  @map("category_id") @db.Uuid
+  /// Ideas study ك-3: the store's brand the product is under; NULL is no brand.
+  brandId               String?                  @map("brand_id") @db.Uuid
   sku                   String                   @db.Text
   name                  String                   @db.Text
   description           String?                  @db.Text
@@ -711,6 +714,7 @@ model Product {
   purgeBlockReason      String?                  @map("purge_block_reason") @db.Text
   store                 Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   category              ProductCategory?         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand                 StoreBrand?              @relation(fields: [brandId, storeId], references: [id, storeId], onDelete: Restrict, map: "products_brand_fk")
   deletedEvent          StoreAuditEvent?         @relation("ProductDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
   images                ProductImage[]
   variants              ProductVariant[]
@@ -747,6 +751,7 @@ model Product {
   // therefore live in the migration only — the same convention this schema
   // already applies to products_store_low_stock_idx.
   @@index([categoryId], map: "products_category_idx")
+  @@index([storeId, brandId], map: "products_store_brand_idx")
   @@map("products")
 }
 
@@ -3748,6 +3753,20 @@ model VariantCost {
 
   @@index([storeId], map: "variant_costs_store_idx")
   @@map("variant_costs")
+}
+
+/// Ideas study ك-3 — a brand the store keeps and puts its products under.
+model StoreBrand {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String    @map("store_id") @db.Uuid
+  /// 1–60 characters; unique per store whatever the letter case (store_brands_store_name_uq).
+  name      String    @db.Text
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  products  Product[]
+
+  @@unique([id, storeId], map: "store_brands_id_store_uq")
+  @@map("store_brands")
 }
 
 /// Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …).

@@ -27,6 +27,7 @@ import {
   listProducts,
   listVariants,
   productImageForStore,
+  productInclude,
   productPayload,
   updateCategory,
   updateProduct,
@@ -177,19 +178,10 @@ export function registerCatalogRoutes(app: ExpressApp) {
     "/merchant/stores/:storeSlug/catalog/products/:productId",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "catalog.products.view");
+      // read the product as every catalog write returns it (ك-3: with its brand)
       const product = await prisma.product.findFirst({
         where: { id: request.params.productId, storeId: store.id, ...LIVE },
-        include: {
-          category: { select: { id: true, name: true } },
-          images: {
-            select: { id: true, contentType: true, byteSize: true, sortOrder: true },
-            orderBy: { sortOrder: "asc" },
-          },
-          variants: {
-            where: { deletedAt: null },
-            orderBy: [{ isDefault: "desc" }, { position: "asc" }, { createdAt: "asc" }],
-          },
-        },
+        include: productInclude,
       });
       if (!product)
         throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");

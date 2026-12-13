@@ -128,12 +128,11 @@ export function registerStorefrontRoutes(app: Express) {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       // ق-200: `sort` picks a rail — newest (default), best_selling, top_rated; ق-279:
       // `collectionId` the merchant's own.
-      const { limit, cursor, categoryId, q, sort, collectionId } = request.query;
+      const { limit, cursor, categoryId, q, sort, collectionId, brandId } = request.query;
       cachePublicStorefront(response);
-      response.status(200).json({
-        storeSlug: store.slug,
-        ...(await publicProducts(store.id, limit, cursor, categoryId, q, sort, collectionId)),
-      });
+      const filters = [categoryId, q, sort, collectionId, brandId] as const;
+      const page = await publicProducts(store.id, limit, cursor, ...filters);
+      response.status(200).json({ storeSlug: store.slug, ...page });
     })
   );
   app.get(

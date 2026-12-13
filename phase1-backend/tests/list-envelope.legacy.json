@@ -655,5 +655,18 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/store-brands/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/brands",
+        "reason": "BOUNDED — a store holds at most 100 brands (BRAND_LIMIT, refused at creation with 409), each a name and a product count; the product editor's select needs all of them."
+      },
+      {
+        "route": "GET /store/:storeSlug/brands",
+        "reason": "BOUNDED — the same at most 100 brands, only those with an active product on sale; the catalog's brand chips are rendered from the whole list."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

@@ -14,6 +14,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { isNewProduct, BeforePrice } from "@/components/ProductCard";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { StorefrontVariantPicker } from "@/components/variants/storefront-picker";
+import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
 import { categoryPath } from "@/lib/category-tree";
 import {
   errorMessage,
@@ -264,14 +265,11 @@ export default function StorefrontProductPage() {
             ) : null}
           </div>
           <div className="flex flex-col justify-center">
-            {product.category ? (
-              <Link
-                href={`/store/${storeSlug}/categories/${product.category.id}`}
-                className="text-sm font-bold text-[var(--storefront-accent)] hover:underline"
-              >
-                {product.category.name}
-              </Link>
-            ) : null}
+            <ProductTaxonomy
+              storeSlug={storeSlug}
+              category={product.category}
+              brand={product.brand}
+            />
             <h1 className="mt-2 text-2xl font-black text-[var(--storefront-text)] sm:text-3xl">
               {product.name}
             </h1>

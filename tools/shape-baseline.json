@@ -73,7 +73,7 @@
   },
   "phase1-backend/src/http/routes/catalog.ts": {
    "longLines": 0,
-   "oversize": 23,
+   "oversize": 15,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/marketing.ts": {
@@ -143,7 +143,7 @@
   },
   "phase1-backend/src/http/routes/storefront.ts": {
    "longLines": 0,
-   "oversize": 203,
+   "oversize": 202,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/team.ts": {
@@ -613,7 +613,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 3,
-   "oversize": 678,
+   "oversize": 665,
    "longFunctions": 3
   },
   "phase1-backend/src/services/recommendation.service.ts": {
@@ -1243,7 +1243,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 9,
-   "oversize": 492,
+   "oversize": 444,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1518,7 +1518,7 @@
   },
   "client/src/pages/StorefrontProductPage.tsx": {
    "longLines": 0,
-   "oversize": 145,
+   "oversize": 143,
    "longFunctions": 1
   },
   "client/src/pages/StorefrontTrackOrderPage.tsx": {

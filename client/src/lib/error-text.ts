@@ -3,7 +3,7 @@
  * `errorMessage` and by the market's fetch helpers (review batch 2, م-١). The API's contract
  * is the code; the server's own message is a fallback, and some of it is English.
  */
-import type { ApiErrorCode } from "./storefront-api";
+import type { ApiErrorCode } from "./storefront-error-codes";
 
 export const ERROR_TEXT: Partial<Record<ApiErrorCode, string>> = {
   CUSTOMER_SESSION_REQUIRED: "سجّل الدخول للمتابعة إلى هذه الصفحة.",

@@ -31,6 +31,7 @@ export type Product = {
   /** ق-280: never published — no shopper has seen it. */
   isDraft?: boolean;
   category: { id: string; name: string } | null;
+  brand?: { id: string; name: string } | null; // ك-3
   images: Image[];
   variants?: ProductVariantRecord[];
 };

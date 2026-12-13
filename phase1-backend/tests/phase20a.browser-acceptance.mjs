@@ -162,6 +162,19 @@ try {
   await merchantPage.getByTestId(`product-status-${baseSku}`).getByText(/مسودّة/).waitFor();
   await merchantPage.getByTestId(`product-publish-${baseSku}`).click();
   await merchantPage.getByTestId(`product-status-${baseSku}`).waitFor({ state: "detached" });
+  // ك-3: a brand made on its own screen, then chosen on the product's card (saved at once).
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/brands`);
+  await merchantPage.getByTestId("brand-name").fill("نسيج");
+  await merchantPage.getByTestId("brand-add").click();
+  await merchantPage.getByTestId("brand-row-نسيج").getByText("0 منتج").waitFor();
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
+  await merchantPage.getByTestId(`product-edit-${baseSku}`).click();
+  await merchantPage.getByTestId("product-brand").selectOption({ label: "نسيج" });
+  await merchantPage.getByText("حُفظت علامة المنتج.").waitFor();
+  const brand = await prisma.storeBrand.findFirstOrThrow({ where: { storeId: store.id } });
+  const branded = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+  assert.equal(branded.brandId, brand.id, "the card saved the brand");
+  await merchantPage.getByRole("button", { name: "إلغاء", exact: true }).click();
   await merchantPage.getByTestId(`product-variants-toggle-${baseSku}`).click();
   // The implicit default variant is listed with its protection badge and a disabled delete.
   await merchantPage.getByTestId(`variant-row-${baseSku}`).waitFor();
@@ -250,6 +263,17 @@ try {
   // ---------- storefront: picker drives price, availability and the cart line ----------
   const shopperContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const shopperPage = await shopperContext.newPage();
+  // ك-3: the product page names its brand; the link opens the catalog narrowed to it.
+  await shopperPage.goto(`${base}/store/${storeSlug}/products/${product.id}`);
+  await shopperPage.getByTestId("product-brand-link").click();
+  await shopperPage.waitForURL((url) => url.searchParams.get("brandId") === brand.id);
+  const brandChip = shopperPage.getByTestId(`brand-chip-${brand.id}`);
+  assert.equal(await brandChip.getAttribute("aria-pressed"), "true");
+  await shopperPage.getByText("قميص المتغيرات").first().waitFor();
+  await shopperPage.getByTestId("brand-chip-all").click();
+  await shopperPage.waitForURL(
+    (url) => url.pathname.endsWith(`/store/${storeSlug}/products`) && !url.search,
+  );
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${product.id}`);
   await shopperPage.getByTestId("variant-picker").waitFor();
   assert.equal(
@@ -262,8 +286,13 @@ try {
     .filter({ hasText: fmt.format(10000) })
     .waitFor();
   // ك-2: the red variant's button draws its swatch; the blue one, which has none, draws nothing.
-  const swatchOf = (sku) => shopperPage.getByTestId(`variant-option-${sku}`).locator("[data-swatch]");
-  assert.equal(await swatchOf(redSku).getAttribute("data-swatch"), "#c0392b", "red draws its swatch");
+  const swatchOf = (sku) =>
+    shopperPage.getByTestId(`variant-option-${sku}`).locator("[data-swatch]");
+  assert.equal(
+    await swatchOf(redSku).getAttribute("data-swatch"),
+    "#c0392b",
+    "red draws its swatch"
+  );
   assert.equal(await swatchOf(blueSku).count(), 0, "a variant without a swatch draws none");
   await merchantPage.getByTestId(`variant-row-${redSku}`).locator("[data-swatch]").waitFor();
   await shopperPage.getByTestId(`variant-option-${redSku}`).click();
@@ -334,7 +363,10 @@ try {
     assert.equal(await fact.locator("span").count(), 2, `${label}: a label and a value`);
     assert.ok((await fact.locator("span").nth(1).innerText()).trim(), `${label} has a value`);
   }
-  await merchantPage.locator("p", { hasText: "عنوان التسليم" }).getByText(/Baghdad/).waitFor();
+  await merchantPage
+    .locator("p", { hasText: "عنوان التسليم" })
+    .getByText(/Baghdad/)
+    .waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد المعالجة»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التجهيز»" }).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التجهيز»" }).click();

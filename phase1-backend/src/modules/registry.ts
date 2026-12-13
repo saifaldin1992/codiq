@@ -41,6 +41,7 @@ import { customerGroupsModule } from "./customer-groups/index.js";
 import { storeRolesModule } from "./store-roles/index.js";
 import { invoiceSettingsModule } from "./invoice-settings/index.js";
 import { customerInvoiceModule } from "./customer-invoice/index.js";
+import { storeBrandsModule } from "./store-brands/index.js";
 import { merchantAttentionModule } from "./merchant-attention/index.js";
 import { orderBoardModule } from "./order-board/index.js";
 
@@ -77,6 +78,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   merchantAttentionModule,
   invoiceSettingsModule,
   customerInvoiceModule,
+  storeBrandsModule,
   deliveryStagesModule,
   customerGroupsModule,
   storeRolesModule,
