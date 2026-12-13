@@ -10,4 +10,5 @@ export const arShell = {
   "shell.attention.messages": "رسائل زبائن غير مقروءة",
   "shell.attention.clear": "لا شيء ينتظرك الآن.",
   "shell.attention.waiting": "{count} بانتظارك",
+  "shell.settingsTabs": "أقسام الإعدادات",
 } as const;

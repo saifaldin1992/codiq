@@ -48,6 +48,7 @@ import { StoreCollectionsPanel } from "@/components/StoreCollectionsPanel";
 import { StoresManager } from "@/components/StoresManager";
 import { SubscriptionPanel } from "@/components/SubscriptionPanel";
 import { TrashBin } from "@/components/TrashBin";
+import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -211,7 +212,15 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
 /** The screen for a canonical dashboard path, or null when the path has no screen of its own. */
 export function merchantScreenFor(path: string, context: MerchantScreenContext): ReactNode | null {
   const screen = MERCHANT_SCREENS[path];
-  return screen ? screen(context) : null;
+  if (!screen) return null;
+  if (!isSettingsPath(path)) return screen(context);
+  // ل-4: a settings screen sits under the tab row of all the settings screens.
+  return (
+    <>
+      <SettingsTabs path={path} storeSlug={context.storeSlug} navigate={context.navigate} />
+      {screen(context)}
+    </>
+  );
 }
 
 /**

@@ -290,6 +290,22 @@ try {
     () => document.querySelector('[data-testid="delivery-stage-postponed"]')?.checked === true
   );
 
+  // ل-4: every settings screen carries the tab row of all of them; a tab keeps the store.
+  const settingsTabs = merchantPage.getByRole("navigation", { name: "أقسام الإعدادات" });
+  assert.equal(await settingsTabs.locator('[aria-current="page"]').textContent(), "التوصيل");
+  await settingsTabs.getByRole("link", { name: "الدفع", exact: true }).click();
+  await merchantPage.waitForURL(
+    `${base}/merchant/stores/${storeA.slug}/dashboard/settings/payments`
+  );
+  await settingsTabs.locator('[aria-current="page"]', { hasText: "الدفع" }).waitFor();
+  const desktop = merchantPage.viewportSize();
+  await merchantPage.setViewportSize({ width: 390, height: 800 });
+  assert.ok(
+    await merchantPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    "the tab row scrolls inside itself on a phone; the page does not"
+  );
+  await merchantPage.setViewportSize(desktop);
+
   // ت-2: a group made on the customers screen, a customer put in it from their row, the chip
   // narrowing the list to that group, and the «×» taking them out again.
   await prisma.customer.create({
