@@ -164,7 +164,7 @@ try {
   await page.getByText("قهوة واجهة حية").waitFor();
   await page.getByRole("button", { name: "تعديل" }).click();
   await page.getByLabel("الوصف").fill("وصف معدل من واجهة التاجر");
-  await page.getByRole("button", { name: "حفظ" }).click();
+  await page.getByRole("button", { name: "حفظ", exact: true }).click();
   await page.getByText("تم تحديث المنتج.").waitFor();
   const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu";
   fs.mkdirSync(artifactsDir, { recursive: true });
