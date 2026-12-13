@@ -62,6 +62,10 @@ import {
   type NavEntryStatus,
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useNavAvailability } from "@/components/merchant-shell/nav-availability";
+import { MerchantTopActions } from "@/components/merchant-shell/top-actions";
+import { t } from "@/i18n";
+import { attentionForPath, useStoreAttention } from "@/lib/store-attention";
 
 function canonicalMerchantDashboardPath(location: string) {
   const scoped = location.match(/^\/merchant\/stores\/[^/]+\/dashboard(?:\/(.*))?\/?$/);
@@ -236,41 +240,8 @@ function MerchantSidebar({
   closeMobile: () => void;
   storeSlug?: string;
 }) {
-  // ق-251: the menu carries availability badges — one read of the services view per store, then each leaf
-  // shows «قريباً» / «تحت الصيانة» / «موقوفة» beside what the platform closed, before a click lands on a 423.
-  const [availability, setAvailability] = useState<
-    Record<string, { state: string; label: string }>
-  >({});
-  useEffect(() => {
-    if (!storeSlug) {
-      setAvailability({});
-      return;
-    }
-    const slug = storeSlug;
-    let cancelled = false;
-    fetch(`/api/merchant/stores/${encodeURIComponent(slug)}/services`, {
-      credentials: "same-origin",
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then(
-        (
-          payload: {
-            services?: { capabilities: { code: string; state: string; label: string }[] }[];
-          } | null
-        ) => {
-          if (cancelled || !payload?.services) return;
-          const next: Record<string, { state: string; label: string }> = {};
-          for (const service of payload.services)
-            for (const capability of service.capabilities)
-              next[capability.code] = { state: capability.state, label: capability.label };
-          setAvailability(next);
-        }
-      )
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [storeSlug]);
+  const availability = useNavAvailability(storeSlug); // ق-251
+  const attention = useStoreAttention(storeSlug, location); // ل-2: the dots
   // The merchant was the ONLY identity without a way out. The other four each
   // have one, and the sessions screen does not substitute: it hides the revoke
   // button for the CURRENT session on purpose, so the only door it offers is
@@ -352,6 +323,9 @@ function MerchantSidebar({
                   <span className="flex items-center gap-3 text-sm font-semibold">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
                     {group.label}
+                    {group.entries.some((entry) => attentionForPath(attention, entry.path)) ? (
+                      <span className="h-2 w-2 rounded-full bg-codiq-danger" aria-hidden />
+                    ) : null}
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className="pb-1 pt-1">
@@ -364,6 +338,7 @@ function MerchantSidebar({
                           location={location}
                           onNavigate={changePage}
                           availability={availability}
+                          count={attentionForPath(attention, entry.path)}
                         />
                       ))}
                     </div>
@@ -421,11 +396,13 @@ function NavLeaf({
   location,
   onNavigate,
   availability,
+  count = 0,
 }: {
   entry: NavEntry;
   location: string;
   onNavigate: (path: string) => void;
   availability?: Record<string, { state: string; label: string }>;
+  count?: number;
 }) {
   const active = location === entry.path;
   const badge = comingSoonLabel(entry.status);
@@ -441,7 +418,15 @@ function NavLeaf({
       aria-current={active ? "page" : undefined}
     >
       <span>{entry.label}</span>
-      {badge ? (
+      {count > 0 ? (
+        <span
+          className="shrink-0 rounded-full bg-codiq-danger px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white"
+          data-testid={`nav-attention-${entry.path.split("/").pop()}`}
+          aria-label={t("shell.attention.waiting", { count })}
+        >
+          {count}
+        </span>
+      ) : badge ? (
         <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
           {badge}
         </span>
@@ -522,6 +507,8 @@ export default function MerchantDashboard() {
     () => location.match(/^\/merchant\/stores\/([^/]+)\/dashboard/)?.[1],
     [location]
   );
+  const attention = useStoreAttention(storeSlug, location); // ل-1: the top bar's counter
+  const goTo = (path: string) => navigate(merchantPathForStore(path, storeSlug));
   const currentPage = useMemo(
     () =>
       pageIndex.get(resolvedLocation) ?? {
@@ -640,6 +627,7 @@ export default function MerchantDashboard() {
               <Menu className="h-5 w-5" />
             </Button>
             <div className="mr-auto flex items-center gap-2">
+              <MerchantTopActions counts={attention} go={goTo} />
               <MerchantCommandPaletteButton onOpen={() => setSearchOpen(true)} />
               <div className="flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary">
                 <Box className="h-4 w-4 text-codiq-accent" />
@@ -705,6 +693,7 @@ export default function MerchantDashboard() {
             <Menu className="h-5 w-5" />
           </Button>
           <div className="mr-auto flex items-center gap-2">
+            <MerchantTopActions counts={attention} go={goTo} />
             <MerchantCommandPaletteButton onOpen={() => setSearchOpen(true)} />
           </div>
         </header>

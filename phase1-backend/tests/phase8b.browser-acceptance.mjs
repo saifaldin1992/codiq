@@ -314,6 +314,19 @@ try {
   await merchantPage.getByRole("button", { name: "إخراج من «VIP»" }).click();
   await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
 
+  // ل-1/ل-2: «يحتاج متابعة» in the top bar lists what waits and leads to it; the menu's badge
+  // on «بحاجة لإجراء» shows the same number.
+  await merchantPage.getByTestId("top-attention").click();
+  const waiting = merchantPage.getByRole("menuitem", { name: /طلبات بحاجة لإجراء/ });
+  const waitingCount = (await waiting.locator("span").textContent())?.trim();
+  assert.ok(Number(waitingCount) >= 1, `orders waiting: ${waitingCount}`);
+  await waiting.click();
+  await merchantPage.waitForURL(/\/dashboard\/orders\/action-needed$/);
+  const aside = merchantPage.locator("aside");
+  await aside.getByRole("button", { name: "الطلبات", exact: true }).click();
+  const navBadge = aside.getByTestId("nav-attention-action-needed");
+  assert.equal((await navBadge.textContent())?.trim(), waitingCount);
+
   // M-06, M-19, M-20, M-21: missing store context and cross-boundary UI states.
   await merchantPage.goto(`${base}/merchant/dashboard/orders`);
   await merchantPage.getByText("اختر متجراً من «متاجري» قبل قراءة الطلبات").waitFor();

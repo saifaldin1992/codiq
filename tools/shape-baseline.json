@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 288,
+  "longLines": 286,
   "oversizeFiles": 91,
   "longFunctions": 424
  },
@@ -1467,8 +1467,8 @@
    "longFunctions": 2
   },
   "client/src/pages/MerchantDashboard.tsx": {
-   "longLines": 4,
-   "oversize": 492,
+   "longLines": 2,
+   "oversize": 481,
    "longFunctions": 3
   },
   "client/src/pages/OwnerDashboard.tsx": {

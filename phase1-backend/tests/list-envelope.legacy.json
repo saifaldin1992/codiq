@@ -628,5 +628,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/merchant-attention/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/attention",
+        "reason": "AGGREGATE — at most four counts (orders, returns, tickets, messages). No row reaches the client."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

@@ -1033,6 +1033,9 @@ jobs:
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 
+      - name: Integration — ل-1/ل-2 what waits on the store, each count behind its own permission
+        run: pnpm merchant-attention:test
+
       - name: "Integration — PG-6 (ق-74) Arabic smart search: the fold, the tenancy wall, and the query plan"
         run: pnpm pg6:test
 

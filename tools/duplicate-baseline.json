@@ -2,8 +2,8 @@
  "window": 8,
  "counts": {
   "duplicatedLines": 6703,
-  "blocks": 479,
-  "percent": 4.12
+  "blocks": 480,
+  "percent": 4.11
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -78,8 +78,8 @@
   "client/src/pages/CustomerOrdersPage.tsx": 32,
   "client/src/pages/CustomerReturnsPage.tsx": 35,
   "client/src/pages/CustomerWishlistPage.tsx": 36,
-  "client/src/pages/MerchantDashboard.tsx": 159,
-  "client/src/pages/OwnerDashboard.tsx": 76,
+  "client/src/pages/MerchantDashboard.tsx": 150,
+  "client/src/pages/OwnerDashboard.tsx": 65,
   "client/src/pages/PasswordResetConsume.tsx": 12,
   "client/src/pages/PasswordResetRequest.tsx": 12,
   "client/src/pages/PlatformStaffDashboard.tsx": 65,
@@ -165,6 +165,7 @@
   "phase1-backend/tests/market-help.integration.mjs": 40,
   "phase1-backend/tests/market-home.browser-acceptance.mjs": 46,
   "phase1-backend/tests/market-map.browser-acceptance.mjs": 49,
+  "phase1-backend/tests/market-messages.integration.mjs": 10,
   "phase1-backend/tests/market-orders.browser-acceptance.mjs": 104,
   "phase1-backend/tests/market-orders.integration.mjs": 29,
   "phase1-backend/tests/market-partner.browser-acceptance.mjs": 42,
@@ -187,6 +188,7 @@
   "phase1-backend/tests/md1.integration.mjs": 33,
   "phase1-backend/tests/md3.integration.mjs": 21,
   "phase1-backend/tests/md6.integration.mjs": 18,
+  "phase1-backend/tests/merchant-attention.integration.mjs": 10,
   "phase1-backend/tests/merchant-home.integration.mjs": 10,
   "phase1-backend/tests/merchant-suspension.integration.mjs": 24,
   "phase1-backend/tests/messaging-caps.integration.mjs": 26,
