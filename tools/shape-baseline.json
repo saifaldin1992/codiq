@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 286,
+  "longLines": 285,
   "oversizeFiles": 91,
   "longFunctions": 424
  },
@@ -897,7 +897,7 @@
    "longFunctions": 2
   },
   "client/src/components/OrderPrintSheet.tsx": {
-   "longLines": 1,
+   "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
   },
@@ -1433,7 +1433,7 @@
   },
   "client/src/pages/CustomerOrderDetailPage.tsx": {
    "longLines": 3,
-   "oversize": 258,
+   "oversize": 248,
    "longFunctions": 4
   },
   "client/src/pages/CustomerOrdersPage.tsx": {

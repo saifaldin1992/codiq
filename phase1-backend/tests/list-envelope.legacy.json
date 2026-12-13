@@ -646,5 +646,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/customer-invoice/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /store/:storeSlug/account/orders/:orderId/invoice",
+        "reason": "BOUNDED — one order's invoice; its lines are that order's items, fixed when the order was placed."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

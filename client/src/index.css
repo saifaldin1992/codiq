@@ -996,3 +996,11 @@ a[href] {
   stroke: var(--codiq-surface);
   fill: var(--codiq-accent);
 }
+
+/* B-21: a sheet printed from a page (the customer's invoice) prints alone — everything else
+   under <body> stays on screen only while the sheet marks the body. */
+@media print {
+  body[data-print-only] > *:not([data-print-root]) {
+    display: none !important;
+  }
+}

@@ -20,23 +20,8 @@ import {
   storefrontApi,
   TrackedOrder,
 } from "@/lib/storefront-api";
-import { LOCALE } from "@/lib/locale";
+import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 
-const statusLabel: Record<string, string> = {
-  new: "جديد",
-  processing: "قيد المعالجة",
-  preparation: "قيد التجهيز",
-  out_for_delivery: "خرج للتوصيل",
-  completed: "مكتمل",
-  cancelled: "ملغي",
-  rejected: "مرفوض",
-  returned: "مرتجع",
-};
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value)
-  );
-}
 
 // One neutral sentence for every miss — the anti-enumeration guarantee reaches
 // all the way to the copy.
@@ -166,11 +151,11 @@ export default function StorefrontTrackOrderPage() {
               <div>
                 <p className="text-sm font-bold text-white/70">رقم الطلب</p>
                 <h2 className="mt-2 text-2xl font-black sm:text-3xl">{order.orderNumber}</h2>
-                <p className="mt-2 text-sm text-white/75">{formatDate(order.createdAt)}</p>
+                <p className="mt-2 text-sm text-white/75">{orderDateTime(order.createdAt)}</p>
               </div>
               <span className="inline-flex h-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-black">
                 <Truck className="h-4 w-4" />
-                {statusLabel[order.status] ?? order.status}
+                {orderStatusLabel(order.status)}
               </span>
             </div>
             <div className="mt-6 grid gap-3 border-t border-white/15 pt-5 text-sm sm:grid-cols-3">
@@ -207,9 +192,9 @@ export default function StorefrontTrackOrderPage() {
                   <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
                     <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-codiq-surface bg-codiq-accent" />
                     <p className="text-sm font-black text-codiq-text-secondary">
-                      {statusLabel[event.toStatus] ?? event.toStatus}
+                      {orderStatusLabel(event.toStatus)}
                     </p>
-                    <p className="mt-1 text-xs text-[#7A8BA2]">{formatDate(event.createdAt)}</p>
+                    <p className="mt-1 text-xs text-[#7A8BA2]">{orderDateTime(event.createdAt)}</p>
                   </li>
                 ))}
               </ol>

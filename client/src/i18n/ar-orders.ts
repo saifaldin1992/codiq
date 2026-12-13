@@ -1,5 +1,13 @@
 /** The orders list — ع-2's filters beyond status, dates, search and tag. */
 export const arOrders = {
+  "orderStatus.new": "جديد",
+  "orderStatus.processing": "قيد المعالجة",
+  "orderStatus.preparation": "قيد التجهيز",
+  "orderStatus.out_for_delivery": "خرج للتوصيل",
+  "orderStatus.completed": "مكتمل",
+  "orderStatus.cancelled": "ملغي",
+  "orderStatus.rejected": "مرفوض",
+  "orderStatus.returned": "مرتجع",
   "orders.board.title": "تصفية أدقّ",
   "orders.board.governorate": "المحافظة",
   "orders.board.paymentMethod": "طريقة الدفع",

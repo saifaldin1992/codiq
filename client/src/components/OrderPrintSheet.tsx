@@ -10,11 +10,13 @@
  * يُقَصّ عنوانُ زبون بين صفحتين.
  */
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { CircleAlert, LoaderCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/hooks/useFocusTrap";
 import { Label, PickingList, type Sheet } from "@/components/order-print/documents";
 import { Invoice } from "@/components/order-print/invoice";
+import { usePrintOnly } from "@/components/order-print/print-only";
 
 export type PrintKind = "label" | "invoice" | "picking";
 const KIND_LABELS: Record<PrintKind, string> = {
@@ -39,6 +41,7 @@ export function OrderPrintSheet({
   const modal = useModal(KIND_LABELS[kind], onClose);
   const [failure, setFailure] = useState<string | null>(null);
   const ids = useMemo(() => orderIds.join(","), [orderIds]);
+  usePrintOnly();
 
   useEffect(() => {
     let alive = true;
@@ -63,8 +66,11 @@ export function OrderPrintSheet({
     };
   }, [storeSlug, ids]);
 
-  return (
-    <div {...modal} className="fixed inset-0 z-50 overflow-y-auto bg-codiq-scrim/45 outline-none print:static print:overflow-visible print:bg-codiq-surface">
+  return createPortal(
+    <div
+      {...modal}
+      data-print-root
+      className="fixed inset-0 z-50 overflow-y-auto bg-codiq-scrim/45 outline-none print:static print:overflow-visible print:bg-codiq-surface">
       <div className="mx-auto my-6 max-w-[820px] rounded-3xl bg-codiq-surface p-5 shadow-xl print:my-0 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
         {/* شريط الأدوات لا يُطبع: الورقة يجب أن تخرج كما يراها الزبون لا كما يراها التاجر. */}
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
@@ -118,7 +124,8 @@ export function OrderPrintSheet({
           </div>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

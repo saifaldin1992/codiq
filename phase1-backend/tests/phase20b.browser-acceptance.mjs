@@ -395,6 +395,22 @@ try {
     );
     return events.length === 1 && events[0][2] && events[0][2].value === expected;
   }, couponOrder.totalIqd);
+  // B-21: the customer's own invoice — the store's invoice with the discount line, and printing it
+  // prints the invoice alone (the store page behind it is hidden from the paper).
+  await shopperPage.getByTestId("customer-invoice-open").click();
+  const invoiceSheet = shopperPage.getByTestId("customer-invoice").getByTestId("invoice");
+  await invoiceSheet.waitFor();
+  const invoiceText = await invoiceSheet.innerText();
+  assert.ok(invoiceText.includes(couponOrder.orderNumber), "the invoice names the order");
+  assert.ok(invoiceText.includes("SAVE10"), "and its coupon line");
+  await shopperPage.emulateMedia({ media: "print" });
+  assert.equal(await shopperPage.locator("#root").isVisible(), false, "the page is not printed");
+  assert.equal(await invoiceSheet.isVisible(), true, "the invoice is");
+  await shopperPage.screenshot({ path: `${artifactsDir}/phase20b-customer-invoice-print.png` });
+  await shopperPage.emulateMedia({ media: "screen" });
+  const invoiceDialog = shopperPage.getByTestId("customer-invoice");
+  await invoiceDialog.getByRole("button", { name: "إغلاق", exact: true }).click();
+  await invoiceDialog.waitFor({ state: "detached" });
 
   // ---------- 6. prescription journey ----------
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${rxProduct.id}`);
@@ -441,6 +457,20 @@ try {
     path: `${artifactsDir}/phase20b-prescription-approved.png`,
     fullPage: true,
   });
+
+  // B-21: the merchant's printed invoice is the paper alone — the dashboard behind the sheet
+  // (the list, its buttons, the sidebar) never reaches the printer.
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/orders`);
+  await merchantPage.getByTestId(`order-select-${couponOrder.orderNumber}`).check();
+  const printButton = merchantPage.getByTestId("orders-print-invoice");
+  await printButton.click();
+  const printed = merchantPage.getByTestId("invoice");
+  await printed.waitFor();
+  await merchantPage.emulateMedia({ media: "print" });
+  assert.equal(await printButton.isVisible(), false, "the orders list is not printed");
+  assert.equal(await printed.isVisible(), true, "the invoice is");
+  await merchantPage.emulateMedia({ media: "screen" });
+  await merchantPage.getByRole("dialog").getByRole("button", { name: "إغلاق", exact: true }).click();
 
   // ---------- 7. analytics renders real numbers after a completion ----------
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/orders/${couponOrderId}`);

@@ -9,6 +9,11 @@ export const arInvoice = {
   "invoice.price": "السعر",
   "invoice.lineTotal": "المجموع",
   "invoice.qr": "رمز الطلب",
+  "invoice.customer.open": "الفاتورة",
+  "invoice.customer.print": "طباعة أو حفظ PDF",
+  "invoice.customer.close": "إغلاق",
+  "invoice.customer.loading": "جارٍ تجهيز الفاتورة…",
+  "invoice.customer.failed": "تعذر تجهيز الفاتورة.",
   "invoice.settings.title": "شكل الفاتورة",
   "invoice.settings.body":
     "ما تكتبه هنا يظهر على كلّ فاتورة تطبعها من «الطلبات». المعاينة بجانبك بطلب تجريبيّ.",

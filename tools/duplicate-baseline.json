@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6681,
-  "blocks": 478,
-  "percent": 4.06
+  "duplicatedLines": 6647,
+  "blocks": 475,
+  "percent": 4.03
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -74,8 +74,8 @@
   "client/src/market/pages/orders/ratings.tsx": 8,
   "client/src/pages/CustomerAddressesPage.tsx": 9,
   "client/src/pages/CustomerAuthPage.tsx": 13,
-  "client/src/pages/CustomerOrderDetailPage.tsx": 18,
-  "client/src/pages/CustomerOrdersPage.tsx": 32,
+  "client/src/pages/CustomerOrderDetailPage.tsx": 8,
+  "client/src/pages/CustomerOrdersPage.tsx": 20,
   "client/src/pages/CustomerReturnsPage.tsx": 35,
   "client/src/pages/CustomerWishlistPage.tsx": 36,
   "client/src/pages/MerchantDashboard.tsx": 150,
@@ -87,7 +87,7 @@
   "client/src/pages/StorefrontCatalogPage.tsx": 29,
   "client/src/pages/StorefrontCheckoutPage.tsx": 9,
   "client/src/pages/StorefrontProductPage.tsx": 17,
-  "client/src/pages/StorefrontTrackOrderPage.tsx": 25,
+  "client/src/pages/StorefrontTrackOrderPage.tsx": 13,
   "phase1-backend/scripts/generate-openapi.mjs": 52,
   "phase1-backend/src/auth/password-policy.ts": 207,
   "phase1-backend/src/http/routes/marketing.ts": 9,

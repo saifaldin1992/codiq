@@ -17,22 +17,8 @@ import { GuestPasswordCard } from "@/components/GuestPasswordCard";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { CustomerOrder, errorMessage, formatIqd, storefrontApi } from "@/lib/storefront-api";
 import { useReorder } from "@/lib/use-reorder";
-
-const statusLabel: Record<string, string> = {
-  new: "جديد",
-  processing: "قيد المعالجة",
-  preparation: "قيد التجهيز",
-  out_for_delivery: "خرج للتوصيل",
-  completed: "مكتمل",
-  cancelled: "ملغي",
-  rejected: "مرفوض",
-  returned: "مرتجع",
-};
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value)
-  );
-}
+import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
+import { CustomerInvoiceButton } from "@/components/order-print/customer-invoice";
 
 const prescriptionLabels: Record<string, { title: string; detail: string; tone: string }> = {
   pending_upload: {
@@ -422,11 +408,11 @@ export default function CustomerOrderDetailPage() {
           <div>
             <p className="text-sm font-bold text-white/70">رقم الطلب</p>
             <h1 className="mt-2 text-2xl font-black sm:text-3xl">{order.orderNumber}</h1>
-            <p className="mt-2 text-sm text-white/75">{formatDate(order.createdAt)}</p>
+            <p className="mt-2 text-sm text-white/75">{orderDateTime(order.createdAt)}</p>
           </div>
           <span className="inline-flex h-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-black">
             <CheckCircle2 className="h-4 w-4" />
-            {statusLabel[order.status] ?? order.status}
+            {orderStatusLabel(order.status)}
           </span>
         </div>
       </div>
@@ -509,9 +495,11 @@ export default function CustomerOrderDetailPage() {
               <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
                 <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-codiq-surface bg-codiq-accent" />
                 <p className="text-sm font-black text-codiq-text-secondary">
-                  {statusLabel[event.toStatus] ?? event.toStatus}
+                  {orderStatusLabel(event.toStatus)}
                 </p>
-                <p className="mt-1 text-xs text-codiq-text-muted">{formatDate(event.createdAt)}</p>
+                <p className="mt-1 text-xs text-codiq-text-muted">
+                  {orderDateTime(event.createdAt)}
+                </p>
               </li>
             ))}
           </ol>
@@ -544,6 +532,7 @@ export default function CustomerOrderDetailPage() {
           {pendingOrderId === order.id ? "جارٍ الإضافة…" : "اطلبه مجدداً"}
         </Button>
         <RequestReturnPanel slug={storeSlug} order={order} />
+        <CustomerInvoiceButton storeSlug={storeSlug} order={order} />
         {/* CD-1a: the public tracking page, shareable with whoever will receive the order. */}
         <Link
           href={`/store/${storeSlug}/track`}

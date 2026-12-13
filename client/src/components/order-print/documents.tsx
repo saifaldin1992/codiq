@@ -72,7 +72,10 @@ export const Ltr = ({ children }: { children: React.ReactNode }) => (
 export const SHEET =
   "break-inside-avoid border border-codiq-border-strong rounded-2xl p-4 print:rounded-none print:border-black/40 print:break-after-page print:last:break-after-auto";
 
-export function Header({ sheet }: { sheet: Sheet }) {
+/** B-21: what one invoice needs from the sheet — the customer's copy carries only this. */
+export type InvoiceSheet = Pick<Sheet, "store" | "invoice">;
+
+export function Header({ sheet }: { sheet: Pick<Sheet, "store"> }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-codiq-border-strong pb-2.5">
       <div>

@@ -15,11 +15,14 @@ import {
   Ltr,
   SHEET,
   stamp,
+  type InvoiceSheet,
   type PrintOrder,
-  type Sheet,
 } from "./documents";
 
-export function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
+/** `storefront`: the customer's copy (B-21) — its pictures come from the store's public ones. */
+type InvoiceProps = { sheet: InvoiceSheet; order: PrintOrder; storefront?: boolean };
+
+export function Invoice({ sheet, order, storefront = false }: InvoiceProps) {
   const choice = sheet.invoice;
   const shown = choice.supportPhone
     ? { ...sheet, store: { ...sheet.store, contactPhone: choice.supportPhone } }
@@ -49,7 +52,12 @@ export function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
           {choice.showQr ? <OrderQr value={order.orderNumber} /> : null}
         </div>
       </div>
-      <InvoiceItems storeSlug={sheet.store.slug} order={order} choice={choice} />
+      <InvoiceItems
+        storeSlug={sheet.store.slug}
+        order={order}
+        choice={choice}
+        storefront={storefront}
+      />
       <InvoiceTotals order={order} />
       {choice.showNote && order.customerNote ? (
         <p className="mt-2 text-[12px] leading-6 text-codiq-text-secondary">
@@ -65,12 +73,21 @@ export function Invoice({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
   );
 }
 
-type ItemsProps = { storeSlug: string; order: PrintOrder; choice: InvoiceChoice };
+type ItemsProps = {
+  storeSlug: string;
+  order: PrintOrder;
+  choice: InvoiceChoice;
+  storefront: boolean;
+};
 
-function InvoiceItems({ storeSlug, order, choice }: ItemsProps) {
+function InvoiceItems({ storeSlug, order, choice, storefront }: ItemsProps) {
+  const slug = encodeURIComponent(storeSlug);
+  const products = storefront
+    ? `/api/store/${slug}/products`
+    : `/api/merchant/stores/${slug}/catalog/products`;
   const picture = (productId?: string | null, imageId?: string | null) =>
     choice.showImages && productId && imageId
-      ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog/products/${productId}/images/${imageId}?v=thumb`
+      ? `${products}/${productId}/images/${imageId}?v=thumb`
       : null;
   return (
     <table className="mt-3 w-full border-collapse text-[13px]">
@@ -90,7 +107,13 @@ function InvoiceItems({ storeSlug, order, choice }: ItemsProps) {
               <td className="py-1.5 text-start font-semibold">
                 <span className="flex items-center gap-2">
                   {src ? (
-                    <img src={src} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />
+                    <img
+                      src={src}
+                      alt=""
+                      className="h-9 w-9 shrink-0 rounded-md object-cover"
+                      // a product taken off sale has no public picture: no broken icon on paper
+                      onError={(event) => (event.currentTarget.hidden = true)}
+                    />
                   ) : null}
                   <span>
                     {item.productName}

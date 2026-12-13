@@ -6,23 +6,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, formatIqd, OrderListItem, storefrontApi } from "@/lib/storefront-api";
 import { useReorder } from "@/lib/use-reorder";
-import { LOCALE } from "@/lib/locale";
-
-const statusLabel: Record<string, string> = {
-  new: "جديد",
-  processing: "قيد المعالجة",
-  preparation: "قيد التجهيز",
-  out_for_delivery: "خرج للتوصيل",
-  completed: "مكتمل",
-  cancelled: "ملغي",
-  rejected: "مرفوض",
-  returned: "مرتجع",
-};
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value)
-  );
-}
+import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 
 export default function CustomerOrdersPage() {
   const { slug, customer, loading: storefrontLoading } = useStorefront();
@@ -121,14 +105,14 @@ export default function CustomerOrdersPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-black text-codiq-accent-strong">{order.orderNumber}</p>
-                  <p className="mt-1 text-xs text-[#7A8BA3]">{formatDate(order.createdAt)}</p>
+                  <p className="mt-1 text-xs text-[#7A8BA3]">{orderDateTime(order.createdAt)}</p>
                 </div>
                 <ChevronLeft className="h-5 w-5 text-codiq-text-muted" />
               </div>
             </Link>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-codiq-neutral-soft pt-4">
               <span className="rounded-full bg-codiq-accent-soft px-3 py-1 text-xs font-black text-codiq-accent">
-                {statusLabel[order.status] ?? order.status}
+                {orderStatusLabel(order.status)}
               </span>
               <div className="flex items-center gap-3">
                 <Button
