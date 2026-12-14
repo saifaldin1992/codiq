@@ -44,6 +44,12 @@ import { z } from "zod";
 export const updateDeliveryRateSchema = z.object({
   amountIqd: z.number().int().min(0).optional(),
   isEnabled: z.boolean().optional(),
+  // Ideas study ج-7: from–to days to this governorate; null clears it.
+  days: z
+    .object({ min: z.number().int().min(0).max(30), max: z.number().int().min(0).max(30) })
+    .refine((days) => days.min <= days.max, { message: "مدّة التوصيل: «من» لا تتجاوز «إلى»." })
+    .nullable()
+    .optional(),
 });
 
 /** Ideas study ع-5: one price on every governorate; the ceiling is checked by the service. */

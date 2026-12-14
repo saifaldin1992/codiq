@@ -1,4 +1,5 @@
 import { ERROR_TEXT } from "./error-text";
+import type { DeliveryDays } from "@shared/storefront/delivery-days";
 import type { HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
@@ -206,7 +207,7 @@ export type Address = {
   isDefault: boolean;
   createdAt: string;
 };
-export type DeliveryQuote = { governorate: string; amountIqd: number };
+export type DeliveryQuote = { governorate: string; amountIqd: number; days?: DeliveryDays }; // ج-7
 export type OrderListItem = {
   id: string;
   orderNumber: string;
@@ -249,10 +250,8 @@ export type CustomerOrder = OrderListItem & {
   shippingAddressLine2?: string | null;
 };
 type TimelineEvent = { fromStatus: string | null; toStatus: string; createdAt: string };
-// CD-1a: the PUBLIC tracking projection — deliberately carries no customer
-// identity (no name, email, phone, or address lines) and a timeline reduced to
-// the transition plus its time. Keep this type in lockstep with the server's
-// ORDER_TRACKING_KEYS allow-list.
+// CD-1a: the PUBLIC tracking projection — no customer identity (name, email, phone, address)
+// and a timeline of transitions and times. In lockstep with the server's ORDER_TRACKING_KEYS.
 type TrackedTimelineEvent = { toStatus: string; createdAt: string };
 export type TrackedOrder = {
   orderNumber: string;
@@ -751,6 +750,6 @@ export function errorMessage(error: unknown) {
   return ERROR_TEXT[error.code] ?? (error.message || "تعذر إتمام الطلب.");
 }
 
-export type DeliveryArea = { key: string; name: string; amountIqd: number };
+export type DeliveryArea = { key: string; name: string; amountIqd: number; days?: DeliveryDays };
 
 export { formatIqd } from "./price-label";

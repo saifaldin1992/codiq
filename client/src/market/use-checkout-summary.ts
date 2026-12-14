@@ -7,6 +7,7 @@
  * selection (null while it loads); `shown` is the latest answer of any selection, for what does
  * not depend on it (the store, its lines, its payment methods) so the page does not blink.
  */
+import type { DeliveryDays } from "@shared/storefront/delivery-days";
 import { useCallback, useState } from "react";
 import { accountCall } from "./market-shopper";
 import type { CartLine } from "./market-cart";
@@ -24,7 +25,13 @@ type Summary = {
   ready: boolean;
   subtotalIqd: number;
   // ك-5: `free` — every line is tagged «توصيل مجاني», so no fee whatever the table says.
-  delivery: { available: boolean; amountIqd: number | null; reason: string | null; free?: boolean };
+  delivery: {
+    available: boolean;
+    amountIqd: number | null;
+    reason: string | null;
+    free?: boolean;
+    days?: DeliveryDays; // ج-7
+  };
   coupon: { code: string; discountIqd: number; freeShipping: boolean } | { error: string } | null;
   discountIqd: number;
   /** Marketplace M8b: the market coupons he holds, and the one chosen. The platform pays them. */

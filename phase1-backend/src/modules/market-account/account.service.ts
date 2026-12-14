@@ -3,6 +3,7 @@
  * the delivery addresses. Every read and write is scoped to the signed-in
  * shopper — an address id of someone else answers 404, the same as no address.
  */
+import { withDays } from "../../../../shared/storefront/delivery-days.js";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { normalizeEmail, normalizeIraqiMobile } from "../../auth/identity.js";
@@ -359,12 +360,13 @@ export async function deliveryQuote(shopperId: string, addressId: string, storeS
   const store = await listedStoreTenant(storeSlug);
   const rate = await prisma.deliveryRate.findUnique({
     where: { storeId_governorate: { storeId: store.id, governorate: address.governorateKey } },
-    select: { amountIqd: true, isEnabled: true },
+    select: { amountIqd: true, isEnabled: true, minDays: true, maxDays: true },
   });
   return {
     storeSlug: store.slug,
     governorate: { key: address.governorateKey, name: governorateLabel(address.governorateKey) },
     available: Boolean(rate?.isEnabled),
     amountIqd: rate?.isEnabled ? rate.amountIqd : null,
+    ...(rate?.isEnabled ? withDays(rate) : {}), // ج-7
   };
 }

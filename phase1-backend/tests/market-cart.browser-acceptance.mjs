@@ -173,8 +173,14 @@ try {
   assert.match(await page.getByTestId(`market-cart-store-${A.slug}`).innerText(), /تغليف هدية/);
 
   // ── pay store A: a coupon that fails, then delivery ─────────────────────────
+  await prisma.deliveryRate.update({
+    where: { storeId_governorate: { storeId: A.id, governorate: "Baghdad" } },
+    data: { minDays: 2, maxDays: 2 },
+  });
   await page.getByTestId(`market-cart-checkout-${A.slug}`).click();
   await page.getByTestId("market-checkout-totals").waitFor();
+  // ج-7: the store's window to his governorate, under the fee.
+  await page.getByTestId("delivery-window").getByText("يصلك خلال يومين").waitFor();
   assert.equal(
     await page.getByTestId("market-checkout-fulfilment").count(),
     0,

@@ -10,6 +10,7 @@ import { t } from "@/i18n";
 import { errorMessage, formatIqd, storefrontApi, type DeliveryArea } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
 import { placeLandingOrder, type LandingForm } from "./api";
+import { DeliveryWindow } from "../delivery-window";
 
 export const LANDING_FORM_ID = "landing-order";
 const EMPTY: LandingForm = {
@@ -122,7 +123,8 @@ export function LandingOrderForm(props: Props) {
   const areas = useAreas(props.storeSlug);
   const [form, setForm] = useState<LandingForm>(EMPTY);
   const { busy, error, submit } = useLandingSubmit(props);
-  const rate = areas?.find((area) => area.key === form.governorate)?.amountIqd ?? null;
+  const area = areas?.find((entry) => entry.key === form.governorate);
+  const rate = area?.amountIqd ?? null;
   const fee = rate !== null && props.freeDelivery ? 0 : rate;
   const complete = [form.fullName, form.phone, form.city, form.fullAddress].every((v) => v.trim());
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -146,6 +148,7 @@ export function LandingOrderForm(props: Props) {
       <Field name="fullAddress" autoComplete="street-address" {...field} />
       <Field name="note" draft={form} set={setForm} />
       <Totals items={props.unitPriceIqd * props.quantity} fee={fee} />
+      <DeliveryWindow days={area?.days} />
       <p className="text-xs text-[var(--storefront-muted)]">{t("landing.form.alone")}</p>
       {error ? (
         <p role="alert" className="text-sm font-bold text-codiq-danger">

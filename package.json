@@ -274,6 +274,7 @@
     "platform-landing:test": "tsx phase1-backend/tests/platform-landing.integration.mjs",
     "store-theme:unit": "tsx phase1-backend/tests/store-theme.unit.mjs",
     "free-delivery:test": "tsx phase1-backend/tests/free-delivery.integration.mjs",
+    "delivery-days:test": "tsx phase1-backend/tests/delivery-days.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",

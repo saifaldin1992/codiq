@@ -1243,7 +1243,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 9,
-   "oversize": 442,
+   "oversize": 441,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1318,7 +1318,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 3,
-   "oversize": 216,
+   "oversize": 212,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

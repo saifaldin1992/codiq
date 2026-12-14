@@ -43,6 +43,7 @@ import {
 } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
 import { freeLine, shipsFree } from "@shared/storefront/free-delivery";
+import { DeliveryWindow } from "@/components/storefront/delivery-window";
 import {
   BundleSavingLines,
   useCartBundleSaving,
@@ -97,14 +98,12 @@ export default function StorefrontCheckoutPage() {
   const [accountExists, setAccountExists] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() => newAttemptKey());
-  // Phase 20B-1: the preview is advisory only — the checkout transaction is the
-  // sole authority, so a coupon rejected there clears the applied state.
+  // Phase 20B-1: the preview is advisory; a coupon the checkout rejects clears the applied state.
   const [couponDraft, setCouponDraft] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponPreview | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   // PG-5 (ق-73): «اتصل قبل الوصول» · «هدية». Sent only when written.
-  // CD-5: 0 unless he redeems, and the key is omitted entirely in that case so
-  // a points-free checkout keeps the fingerprint it had before this feature.
+  // CD-5: 0 unless he redeems; the key is then omitted, so the fingerprint stays as it was.
   const [loyaltyPoints, setLoyaltyPoints] = useState(0);
   const [loyaltyDiscountIqd, setLoyaltyDiscountIqd] = useState(0);
   const [note, setNote] = useState("");
@@ -264,7 +263,7 @@ export default function StorefrontCheckoutPage() {
     : null;
   const knownDelivery: DeliveryQuote | null = guestMode
     ? guestArea
-      ? { governorate: guestArea.name, amountIqd: guestArea.amountIqd }
+      ? { governorate: guestArea.name, amountIqd: guestArea.amountIqd, days: guestArea.days }
       : null
     : delivery;
   // ك-5: a cart of «توصيل مجاني» products alone ships free, by the checkout's own rule.
@@ -841,6 +840,7 @@ export default function StorefrontCheckoutPage() {
                         : "غير متاح"}
               </strong>
             </div>
+            <DeliveryWindow days={knownDelivery?.days} />
           </div>
           {deliveryError ? (
             <p

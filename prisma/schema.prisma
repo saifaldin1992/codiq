@@ -617,6 +617,9 @@ model DeliveryRate {
   governorate String   @db.Text
   amountIqd   Int      @map("amount_iqd")
   isEnabled   Boolean  @default(false) @map("is_enabled")
+  /// Ideas study ج-7: the delivery window in days — both or neither (CHECK in the migration).
+  minDays     Int?     @map("min_days") @db.SmallInt
+  maxDays     Int?     @map("max_days") @db.SmallInt
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)

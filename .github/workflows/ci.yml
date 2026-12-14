@@ -487,6 +487,8 @@ jobs:
         run: pnpm platform-landing:test
       - name: "Integration — «توصيل مجاني» on a product is kept by the checkout (ك-5)"
         run: pnpm free-delivery:test
+      - name: "Integration — the delivery window per governorate, before he pays (ج-7)"
+        run: pnpm delivery-days:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

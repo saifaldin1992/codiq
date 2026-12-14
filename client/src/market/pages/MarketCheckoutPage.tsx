@@ -3,7 +3,7 @@
  * total the store's own checkout will charge. The idempotency key lives for the page, so a
  * double tap or a retry after a dropped connection is the same order, never two.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { CircleAlert, LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
@@ -14,6 +14,7 @@ import type { CheckoutAddress as Address } from "../market-types";
 import { useCheckoutSummary } from "../use-checkout-summary";
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
+import { DeliveryWindow } from "@/components/storefront/delivery-window";
 
 const newKey = () =>
   (crypto.randomUUID
@@ -70,16 +71,10 @@ export function MarketCheckoutPage() {
     if (shopper && addresses) void load();
   }, [shopper, addresses, load]);
 
-  const fee = useMemo(
-    () =>
-      summary?.delivery.available
-        ? summary.delivery.free ||
-          (summary.coupon && "freeShipping" in summary.coupon && summary.coupon.freeShipping)
-          ? 0
-          : (summary.delivery.amountIqd ?? 0)
-        : 0,
-    [summary]
-  );
+  // The fee the server charged into its own total (a free-shipping coupon, ك-5's free lines).
+  const fee = summary
+    ? summary.totalIqd - summary.subtotalIqd + summary.discountIqd + summary.platformDiscountIqd
+    : 0;
   if (status === "loading") return null;
   if (!shopper) return <MarketSignIn />;
 
@@ -467,6 +462,7 @@ export function MarketCheckoutPage() {
             label={fulfilment === "pickup" ? "الاستلام من المتجر" : "رسوم التوصيل"}
             value={summary.delivery.available ? (fee === 0 ? "مجاناً" : iqd(fee)) : "—"}
           />
+          {fulfilment === "delivery" ? <DeliveryWindow days={summary.delivery.days} /> : null}
           {!summary.delivery.available && summary.delivery.reason ? (
             <p
               className="text-xs text-codiq-danger"

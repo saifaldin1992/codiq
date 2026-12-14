@@ -12,6 +12,8 @@ const rateSelect = {
   governorate: true,
   amountIqd: true,
   isEnabled: true,
+  minDays: true, // ج-7
+  maxDays: true,
   updatedAt: true,
 } as const;
 
@@ -80,11 +82,11 @@ export async function applyDeliveryRateToAll(storeId: string, amountIqd: unknown
 export async function updateDeliveryRate(
   storeId: string,
   rawGovernorate: unknown,
-  body: Record<string, unknown>
+  body: { amountIqd?: unknown; isEnabled?: unknown; days?: { min: number; max: number } | null }
 ) {
   const governorate = typeof rawGovernorate === "string" ? rawGovernorate.trim() : "";
   if (!governorate) throw new HttpError(422, "INVALID_INPUT", "المحافظة مطلوبة.");
-  if (body.amountIqd === undefined && body.isEnabled === undefined) {
+  if (body.amountIqd === undefined && body.isEnabled === undefined && body.days === undefined) {
     throw new HttpError(422, "INVALID_INPUT", "أرسل رسم التوصيل أو حالة التفعيل على الأقل.");
   }
   if (body.amountIqd !== undefined) assertDeliveryAmount(body.amountIqd);
@@ -102,6 +104,9 @@ export async function updateDeliveryRate(
     data: {
       ...(body.amountIqd !== undefined ? { amountIqd: body.amountIqd } : {}),
       ...(body.isEnabled !== undefined ? { isEnabled: body.isEnabled } : {}),
+      ...(body.days !== undefined
+        ? { minDays: body.days?.min ?? null, maxDays: body.days?.max ?? null }
+        : {}),
     },
     select: rateSelect,
   });

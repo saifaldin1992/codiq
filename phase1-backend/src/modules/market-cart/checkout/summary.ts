@@ -2,6 +2,7 @@
  * Market checkout — summary. Split verbatim from checkout.service.ts (review batch 2, ت-١٢);
  * checkout.service.ts re-exports what it always exported.
  */
+import { withDays, type DeliveryDays } from "../../../../../shared/storefront/delivery-days.js";
 import { listedStoreTenant } from "../../market-stores/directory.service.js";
 import { marketCartView } from "../cart.service.js";
 import { prisma } from "../../../db/prisma.js";
@@ -72,7 +73,12 @@ export async function checkoutSummary(
   ]);
   const group = view.stores[0];
   if (!group) throw new HttpError(422, "CART_EMPTY", "لا توجد منتجات من هذا المتجر في سلتك.");
-  let delivery: { available: boolean; amountIqd: number | null; reason: string | null } = {
+  let delivery: {
+    available: boolean;
+    amountIqd: number | null;
+    reason: string | null;
+    days?: DeliveryDays; // ج-7
+  } = {
     available: true,
     amountIqd: 0,
     reason: null,
@@ -94,10 +100,10 @@ export async function checkoutSummary(
     const address = await shopperAddress(shopper.id, input.addressId);
     const rate = await prisma.deliveryRate.findUnique({
       where: { storeId_governorate: { storeId: store.id, governorate: address.governorateKey } },
-      select: { amountIqd: true, isEnabled: true },
+      select: { amountIqd: true, isEnabled: true, minDays: true, maxDays: true },
     });
     delivery = rate?.isEnabled
-      ? { available: true, amountIqd: rate.amountIqd, reason: null }
+      ? { available: true, amountIqd: rate.amountIqd, reason: null, ...withDays(rate) }
       : {
           available: false,
           amountIqd: null,

@@ -94,6 +94,25 @@ try {
     where: { storeId_governorate: { storeId: store.id, governorate: "Baghdad" } },
   });
   assert.equal(kept.amountIqd, 2500);
+  // ج-7: the window beside the fee — moving from «من» to «إلى» sends nothing; leaving the pair
+  // sends one change.
+  ratePuts = 0;
+  await merchant.getByTestId("delivery-days-min-Baghdad").fill("1");
+  await merchant.getByTestId("delivery-days-max-Baghdad").click();
+  await pause(500);
+  assert.equal(ratePuts, 0, "half a window is not sent");
+  await merchant.getByTestId("delivery-days-max-Baghdad").fill("3");
+  await merchant.getByTestId("delivery-enabled-count").click();
+  await merchant.getByTestId("delivery-notice").getByText("مدّة التوصيل").waitFor();
+  assert.equal(ratePuts, 1);
+  const windowed = await prisma.deliveryRate.findUnique({
+    where: { storeId_governorate: { storeId: store.id, governorate: "Baghdad" } },
+  });
+  assert.deepEqual([windowed.minDays, windowed.maxDays], [1, 3]);
+  await merchant.getByTestId("delivery-rate-Baghdad").scrollIntoViewIfNeeded();
+  await merchant.getByTestId("delivery-rate-Baghdad").screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/tmp"}/delivery-days-merchant.png`,
+  });
 
   // ── 2. plans ─────────────────────────────────────────────────────────────
   const ownerEmail = `${runId}.owner@codiq.test`;
@@ -245,6 +264,8 @@ try {
   await shopper.goto(`${base}/store/${runId}/checkout`);
   const submit = shopper.getByTestId("checkout-submit");
   await submit.waitFor({ timeout: 15000 });
+  // ج-7: the merchant's window for his address, under the fee.
+  await shopper.getByTestId("delivery-window").getByText("يصلك خلال ١–٣ أيّام").waitFor();
   await shopper.waitForFunction(
     () => !document.querySelector('[data-testid="checkout-submit"]')?.disabled,
     null,

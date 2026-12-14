@@ -11,9 +11,22 @@ import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
 import { t } from "@/i18n";
+import { arDeliveryDays as days } from "@/i18n/ar-delivery-days";
+import { DaysField } from "@/components/delivery-rates/days-field";
 
-type Rate = { governorate: string; amountIqd: number; isEnabled: boolean; updatedAt: string };
-
+type Rate = {
+  governorate: string;
+  amountIqd: number;
+  isEnabled: boolean;
+  minDays: number | null; // ج-7
+  maxDays: number | null;
+  updatedAt: string;
+};
+type RateChange = {
+  amountIqd?: number;
+  isEnabled?: boolean;
+  days?: { min: number; max: number } | null;
+};
 
 const BAD_AMOUNT = "سعر التوصيل يجب أن يكون رقمًا صحيحًا غير سالب بالدينار العراقي.";
 const UNEXPECTED = "خطأ غير متوقع.";
@@ -56,7 +69,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
     void load();
   }, [load]);
 
-  async function save(governorate: string, body: { amountIqd?: number; isEnabled?: boolean }) {
+  async function save(governorate: string, body: RateChange) {
     if (!base) return;
     setBusyGovernorate(governorate);
     setNotice(null);
@@ -70,7 +83,12 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
           current?.map((rate) => (rate.governorate === governorate ? result.rate : rate)) ?? null
       );
       setDrafts((current) => ({ ...current, [governorate]: String(result.rate.amountIqd) }));
-      setNotice(`حُفظ سعر التوصيل لمحافظة ${governorateLabel(governorate)}.`);
+      const label = governorateLabel(governorate);
+      setNotice(
+        body.days !== undefined
+          ? days.saved.replace("{governorate}", label)
+          : `حُفظ سعر التوصيل لمحافظة ${label}.`
+      );
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : UNEXPECTED);
@@ -202,13 +220,14 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
               <p className="basis-full text-xs text-codiq-text-muted">
                 {t("delivery.applyAll.hint")}
               </p>
+              <p className="basis-full text-xs text-codiq-text-muted">{days.hint}</p>
             </form>
             <div className="grid gap-2 lg:grid-cols-2">
               {rates.map((rate) => (
                 <div
                   key={rate.governorate}
                   data-testid={`delivery-rate-${rate.governorate}`}
-                  className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${rate.isEnabled ? "bg-codiq-surface-sunken" : "bg-codiq-surface-sunken opacity-80"}`}
+                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl px-4 py-3 ${rate.isEnabled ? "bg-codiq-surface-sunken" : "bg-codiq-surface-sunken opacity-80"}`}
                 >
                   <label className="flex min-w-0 items-center gap-3">
                     <input
@@ -248,6 +267,14 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                     />
                     <span className="text-xs font-semibold text-codiq-text-muted">د.ع</span>
                   </div>
+                  <DaysField
+                    governorate={rate.governorate}
+                    minDays={rate.minDays}
+                    maxDays={rate.maxDays}
+                    disabled={busyGovernorate === rate.governorate}
+                    onSave={(next) => void save(rate.governorate, { days: next })}
+                    onInvalid={setFailure}
+                  />
                 </div>
               ))}
             </div>

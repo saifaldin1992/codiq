@@ -3,6 +3,7 @@
  * storefront.service.ts re-exports what it always exported.
  */
 import { Prisma } from "@prisma/client";
+import { withDays } from "../../../../shared/storefront/delivery-days.js";
 import { prisma } from "../../db/prisma.js";
 import { normalizePhone } from "../../auth/identity.js";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -160,7 +161,7 @@ export async function addressForCheckout(
 export async function publicDeliveryAreas(storeId: string) {
   const rates = await prisma.deliveryRate.findMany({
     where: { storeId, isEnabled: true },
-    select: { governorate: true, amountIqd: true },
+    select: { governorate: true, amountIqd: true, minDays: true, maxDays: true },
   });
   const order = new Map(GOVERNORATE_KEYS.map((key, index) => [key, index]));
   return rates
@@ -168,6 +169,7 @@ export async function publicDeliveryAreas(storeId: string) {
       key: rate.governorate,
       name: governorateLabel(rate.governorate),
       amountIqd: rate.amountIqd,
+      ...withDays(rate), // ج-7
     }))
     .sort((a, b) => (order.get(a.key) ?? 99) - (order.get(b.key) ?? 99));
 }
@@ -190,7 +192,7 @@ export async function deliveryRateForGovernorate(
   const key = toGovernorateKey(governorate) ?? governorate;
   const rate = await tx.deliveryRate.findFirst({
     where: { storeId, governorate: key, isEnabled: true },
-    select: { governorate: true, amountIqd: true },
+    select: { governorate: true, amountIqd: true, minDays: true, maxDays: true },
   });
   if (!rate) {
     throw new HttpError(
@@ -208,5 +210,6 @@ export async function deliveryQuote(storeId: string, customerId: string, address
     select: { governorate: true },
   });
   if (!address) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
-  return deliveryRateForGovernorate(prisma, storeId, address.governorate);
+  const rate = await deliveryRateForGovernorate(prisma, storeId, address.governorate);
+  return { governorate: rate.governorate, amountIqd: rate.amountIqd, ...withDays(rate) };
 }
