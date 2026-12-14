@@ -1,11 +1,9 @@
 /**
- * ق-199/ق-198/ق-204/ق-210/ق-211 — «واجهة المتجر»: the ONE screen where a
- * merchant shapes what his shoppers see. Identity (name, logo, headline), the
- * announcement strip, the front page's large slides in BOTH placements, the home
- * sections and their titles, contact, social handles, the written policies, his
- * own footer pages, and whether a stranger may buy without an account. Every
- * field here is a key in the storefront's `public-config`, and the
- * storefront-config guard holds the two lists equal.
+ * ق-199/ق-198/ق-204/ق-210/ق-211/م-2 — «واجهة المتجر»: the ONE screen where a merchant shapes
+ * what his shoppers see. Identity, the colour and font, the announcement strip, the large slides
+ * in BOTH placements, the home sections, contact, social handles, the written policies, his own
+ * footer pages, and whether a stranger may buy without an account. Every field is a key in the
+ * storefront's `public-config`, and the storefront-config guard holds the two lists equal.
  *
  * Each card saves on its own: the server reads an absent field as «leave it»,
  * so a merchant who only fixes his phone number sends only his phone number.
@@ -38,6 +36,7 @@ import type { HomeSection } from "@/lib/storefront-api";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { call, Card, useSection, type CustomPage, type Settings } from "./storefront-settings/kit";
 import { ReachCards } from "./storefront-settings/ReachCards";
+import { ThemeCard } from "./storefront-settings/ThemeCard";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 type BannerPlacement = "hero" | "mid";
 type Banner = {
@@ -1232,6 +1231,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
         </a>
       </div>
       <IdentityCard settings={settings} base={base} onSaved={setSettings} />
+      <ThemeCard settings={settings} base={base} onSaved={setSettings} />
       <AnnouncementCard settings={settings} base={base} onSaved={setSettings} />
       <BannersCard storeSlug={storeSlug} />
       <SectionsCard settings={settings} base={base} onSaved={setSettings} />

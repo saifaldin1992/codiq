@@ -1,10 +1,8 @@
 /**
- * ق-203 — the storefront's shell, in the reference shop's arrangement and the
- * platform's own colours: the announcement strip, a header with the menu
- * drawer, the store's name or logo, search, the account and the cart, a
- * category bar on wide screens, the store-state banners, the page, and the
- * footer. Every merchant-authored thing in it comes from `public-config`
- * through the provider — the shell fetches nothing of its own.
+ * ق-203 — the storefront's shell in the store's colour and font (م-2): the announcement strip, a
+ * header with the menu drawer, the store's name or logo, search, the account and the cart, a
+ * category bar, the store-state banners, the page, and the footer. Every merchant-authored thing
+ * comes from `public-config` through the provider — the shell fetches nothing of its own.
  */
 import { Link, useLocation } from "wouter";
 import {
@@ -49,6 +47,7 @@ import {
 } from "@/components/ui/sheet";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
+import { StorefrontTheme } from "@/components/StorefrontTheme";
 import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
 import { errorMessage, StorefrontCategory, storefrontApi } from "@/lib/storefront-api";
@@ -226,6 +225,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
       style={storefrontVariables}
       className="min-h-screen bg-[var(--storefront-canvas)] pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-[var(--storefront-text)] md:pb-0"
     >
+      <StorefrontTheme theme={config?.theme} />
       {config?.announcement ? <AnnouncementStrip text={config.announcement.text} /> : null}
       {/* P27-7: the demo banner is mounted once, in App.tsx's Router (it covers the
         shell-less routes too); mounting it here would show it twice. */}

@@ -418,6 +418,40 @@ try {
   }
   summary.landing = true;
 
+  // ── م-2/م-3: a ready look in «واجهة المتجر» → the preview → the storefront wears it ──
+  const { storePalette } = await import("../../shared/storefront/theme.ts");
+  const rose = storePalette("#c2417a").day["--codiq-accent"];
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/storefront`);
+  const themeCard = merchant.getByTestId("storefront-theme");
+  await themeCard.getByTestId("theme-preset-rose").click();
+  const preview = merchant.getByTestId("theme-preview");
+  assert.equal(
+    await preview.evaluate((el) => el.style.getPropertyValue("--codiq-accent")),
+    rose,
+    "the phone frame takes the look before it is saved"
+  );
+  await themeCard.scrollIntoViewIfNeeded();
+  const shots = process.env.CODIQ_TEST_ARTIFACTS_DIR;
+  if (shots) await themeCard.screenshot({ path: `${shots}/store-theme-editor.png` });
+  const [put] = await Promise.all([
+    merchant.waitForResponse((r) => r.request().method() === "PUT" && /storefront/.test(r.url())),
+    themeCard.getByTestId("theme-save").click(),
+  ]);
+  assert.equal(put.status(), 200, await put.text());
+  const saved = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+  assert.deepEqual([saved.themeAccent, saved.themeFont], ["#c2417a", "tajawal"]);
+  await page.goto(`${base}/store/${store.slug}`);
+  await page.waitForFunction(
+    (want) =>
+      getComputedStyle(document.documentElement).getPropertyValue("--codiq-accent").trim() === want,
+    rose
+  );
+  assert.equal(await page.locator("#store-font-tajawal").count(), 1, "the font is fetched");
+  if (shots) await page.screenshot({ path: `${shots}/store-theme-storefront.png` });
+  await page.goto(`${base}/market`);
+  assert.equal(await page.locator("style[data-store-theme]").count(), 0, "the market is ours");
+  summary.storeTheme = true;
+
   assert.deepEqual(errors, [], "no script errors");
   console.log(
     JSON.stringify({ suite: "market-support-browser", status: "passed", summary }, null, 2)

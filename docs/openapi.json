@@ -7078,6 +7078,26 @@
               ]
             }
           },
+          "themeAccent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "themeFont": {
+            "type": "string",
+            "enum": [
+              "rubik",
+              "cairo",
+              "tajawal",
+              "almarai"
+            ]
+          },
           "customPages": {
             "maxItems": 6,
             "type": "array",

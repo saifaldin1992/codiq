@@ -11,6 +11,7 @@
  * one section at a time.
  */
 import { TRUST_BADGES } from "../../../../shared/storefront/trust-badges.js";
+import { HEX_COLOUR, STORE_FONTS } from "../../../../shared/storefront/theme.js";
 import { z } from "zod";
 
 /**
@@ -194,6 +195,15 @@ export const updateStorefrontSettingsSchema = z
       .max(TRUST_BADGES.length * 2)
       .transform((list) => TRUST_BADGES.filter((badge) => list.includes(badge)))
       .optional(),
+    // م-2: the store's colour (null: the platform's own) and its font.
+    themeAccent: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(HEX_COLOUR, "اللون بصيغة #rrggbb.")
+      .nullable()
+      .optional(),
+    themeFont: z.enum(STORE_FONTS).optional(),
     // The rest of «روابط مهمة» — the pages the merchant writes himself (ق-211).
     customPages: customPagesSchema.optional(),
     // The front page.
@@ -212,3 +222,13 @@ export const POLICY_TITLES: Record<PolicyKind, string> = {
   privacy: "سياسة الخصوصية",
   delivery: "سياسة التوصيل",
 };
+
+/** The prefix is fixed here; the column holds a username and nothing else. */
+export const SOCIAL_PREFIXES = {
+  facebook: "https://www.facebook.com/",
+  instagram: "https://www.instagram.com/",
+  x: "https://x.com/",
+  tiktok: "https://www.tiktok.com/@",
+  snapchat: "https://www.snapchat.com/add/",
+  youtube: "https://www.youtube.com/@",
+} as const;

@@ -272,6 +272,7 @@
     "platform-brands:test": "tsx phase1-backend/tests/platform-brands.integration.mjs",
     "plan-switches:test": "tsx phase1-backend/tests/plan-switches.integration.mjs",
     "platform-landing:test": "tsx phase1-backend/tests/platform-landing.integration.mjs",
+    "store-theme:unit": "tsx phase1-backend/tests/store-theme.unit.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",

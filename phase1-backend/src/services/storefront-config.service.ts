@@ -8,7 +8,6 @@
  * policies, and no switch for whether a stranger may buy without an account.
  * The only sentence a merchant could put on his own shop was the vacation
  * notice. Every one of those is a thing that differs from shop to shop.
- *
  * ── THE ONE RULE ──
  *
  * Every field here is edited from ONE merchant screen («واجهة المتجر»), stored
@@ -21,7 +20,6 @@
  *
  * ── WHAT IS DELIBERATELY NOT HERE ──
  *
- *  · Colours and typography — the platform's identity is the platform's.
  *  · A language switch — there is no translation layer (P27-9); a toggle that
  *    flips direction on Arabic strings would be a lie.
  *  · Payment-method logos for methods that are not live — the payload carries
@@ -36,9 +34,12 @@ import { assertImageReplacementAllowed } from "./entitlement.service.js";
 import { assertLandingHasGuestCheckout } from "./landing/rules.js";
 import { deleteStoreLogoObjects, putStoreLogo } from "./product-image-storage.service.js";
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
+import { THEME_SELECT, publicTheme, themeSettings, themeUpdate } from "./storefront-theme.js";
+import type { PublicStoreTheme } from "./storefront-theme.js";
 import {
   HOME_SECTION_DEFAULT_TITLES,
   HOME_SECTION_KEYS,
+  SOCIAL_PREFIXES,
   POLICY_KINDS,
   POLICY_TITLES,
   customPagesSchema,
@@ -80,17 +81,9 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   searchIndexingEnabled: [],
   homeSections: ["homeSections"],
   trustBadges: ["trustBadges"], // م-5: the strip above the footer
+  themeAccent: ["theme"], // م-2: StorefrontTheme sets the store's shades and font
+  themeFont: ["theme"],
 };
-
-/** The prefix is fixed here; the column holds a username and nothing else. */
-const SOCIAL_PREFIXES = {
-  facebook: "https://www.facebook.com/",
-  instagram: "https://www.instagram.com/",
-  x: "https://x.com/",
-  tiktok: "https://www.tiktok.com/@",
-  snapchat: "https://www.snapchat.com/add/",
-  youtube: "https://www.youtube.com/@",
-} as const;
 
 const SETTINGS_SELECT = {
   id: true,
@@ -123,6 +116,7 @@ const SETTINGS_SELECT = {
   searchIndexingEnabled: true,
   homeSections: true,
   trustBadges: true,
+  ...THEME_SELECT,
 } satisfies Prisma.StoreSelect;
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
@@ -217,6 +211,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     searchIndexingEnabled: row.searchIndexingEnabled,
     homeSections: resolveHomeSections(row.homeSections),
     trustBadges: row.trustBadges,
+    ...themeSettings(row),
   };
 }
 
@@ -287,7 +282,6 @@ export async function updateStorefrontSettings(
       : current.announcementText;
   if (enabledAfter && !textAfter)
     throw new HttpError(422, "ANNOUNCEMENT_TEXT_REQUIRED", "اكتب نص شريط الإعلان قبل تفعيله.");
-
   if (input.customPages !== undefined) {
     data.customPages = input.customPages.map((page) => ({
       slug: page.slug,
@@ -295,7 +289,6 @@ export async function updateStorefrontSettings(
       body: page.body,
     })) as Prisma.InputJsonValue;
   }
-
   if (input.guestCheckoutEnabled !== undefined)
     data.guestCheckoutEnabled = input.guestCheckoutEnabled;
   if (input.productLandingMode !== undefined) data.productLandingMode = input.productLandingMode;
@@ -303,6 +296,7 @@ export async function updateStorefrontSettings(
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;
+  Object.assign(data, themeUpdate(input));
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,
@@ -310,7 +304,6 @@ export async function updateStorefrontSettings(
       title: section.title?.trim() || null,
     })) as Prisma.InputJsonValue;
   }
-
   const updated = await prisma.store.update({
     where: { id: storeId },
     data,
@@ -411,6 +404,7 @@ interface PublicStorefrontConfig {
   guestCheckout: boolean;
   homeSections: HomeSectionView[];
   trustBadges?: string[];
+  theme?: PublicStoreTheme;
 }
 
 function compact<T extends Record<string, string | undefined>>(entries: T): T | undefined {
@@ -455,6 +449,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     slug: page.slug,
     title: page.title,
   }));
+  const theme = publicTheme(row); // م-2: absent on the platform's own look
   return {
     name: row.name,
     ...(row.logoObjectKey ? { logoUrl: logoUrl(row.slug, row.logoObjectKey) } : {}),
@@ -468,6 +463,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(policies.length ? { policies } : {}),
     ...(pages.length ? { pages } : {}),
     ...(row.trustBadges.length ? { trustBadges: row.trustBadges } : {}),
+    ...(theme ? { theme } : {}),
     paymentMethods: methods,
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),

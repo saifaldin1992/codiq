@@ -160,6 +160,9 @@ jobs:
       - name: "Unit — t() reads the catalog and fills its placeholders (phase 22)"
         run: pnpm i18n:unit
 
+      - name: "Unit — the store's colour stays readable by day and night (م-2)"
+        run: pnpm store-theme:unit
+
       - name: "Unit — a market coupon without a market account has its own code (review batch 14)"
         run: pnpm coupon:lock
 

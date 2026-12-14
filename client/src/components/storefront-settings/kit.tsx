@@ -9,6 +9,7 @@ import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
 import type { HomeSection } from "@/lib/storefront-api";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
+import type { StoreFont } from "@shared/storefront/theme";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
 export type LandingMode = "off" | "all" | "selected";
@@ -44,6 +45,9 @@ export type Settings = {
   homeSections: HomeSection[];
   /** م-5: the promises on the trust strip. */
   trustBadges: TrustBadge[];
+  /** م-2: the store's colour (null: the platform's own) and font. */
+  themeAccent: string | null;
+  themeFont: StoreFont;
 };
 
 /** A string body is JSON; a FormData upload (the logo, the slides) sets its own type. */

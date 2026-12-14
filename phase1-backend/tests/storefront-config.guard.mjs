@@ -40,6 +40,7 @@ const panel = [
   "client/src/components/StorefrontSettingsPanel.tsx",
   "client/src/components/storefront-settings/kit.tsx",
   "client/src/components/storefront-settings/ReachCards.tsx",
+  "client/src/components/storefront-settings/ThemeCard.tsx",
 ]
   .map(read)
   .join("\n");

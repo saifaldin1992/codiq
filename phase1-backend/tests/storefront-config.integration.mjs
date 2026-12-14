@@ -182,6 +182,7 @@ try {
     "policies",
     "headline",
     "trustBadges",
+    "theme",
   ])
     assert.equal(
       key in freshPublic.payload,
@@ -345,6 +346,29 @@ try {
     "an empty strip is not sent"
   );
   summary.trustBadges = ["cod", "nationwide"];
+
+  // م-2: the store's colour and font — stored as chosen, public only off the platform's look.
+  const themed = await request(merchantPath, {
+    method: "PUT",
+    token: tokenA,
+    body: { themeAccent: " #C2417A ", themeFont: "cairo" },
+  });
+  assert.equal(themed.status, 200, JSON.stringify(themed.payload));
+  assert.equal(themed.payload.storefront.themeAccent, "#c2417a", "kept lower-case");
+  assert.equal(themed.payload.storefront.themeFont, "cairo");
+  const themePublic = async () => (await request(`/store/${storeA.slug}/public-config`)).payload;
+  assert.deepEqual((await themePublic()).theme, { accent: "#c2417a", font: "cairo" });
+  for (const body of [{ themeAccent: "pink" }, { themeAccent: "#fff" }, { themeFont: "comic" }]) {
+    const refused = await request(merchantPath, { method: "PUT", token: tokenA, body });
+    assert.equal(refused.status, 422, JSON.stringify(body));
+  }
+  await request(merchantPath, {
+    method: "PUT",
+    token: tokenA,
+    body: { themeAccent: null, themeFont: "rubik" },
+  });
+  assert.equal("theme" in (await themePublic()), false, "the platform's own look sends nothing");
+  summary.theme = { accent: "#c2417a", font: "cairo" };
 
   // ── 4. the refusals that protect a shopper ────────────────────────────────
   const urlHandle = await request(merchantPath, {

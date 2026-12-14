@@ -1,6 +1,7 @@
 import { ERROR_TEXT } from "./error-text";
 import type { HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
+import type { StoreFont } from "@shared/storefront/theme";
 import type { ApiErrorCode } from "./storefront-error-codes";
 
 /** ق-221: one cart line the server refused, in the words the shopper needs to fix it. */
@@ -131,10 +132,7 @@ export type PublicPaymentMethod = {
   instructions?: string;
 };
 export type PolicyKind = "return" | "privacy" | "delivery";
-/**
- * ق-199: everything the merchant owns about his shop's face, in ONE payload.
- * Optional keys are ABSENT — not null — when there is nothing to say.
- */
+/** ق-199: the merchant's shop face in ONE payload; optional keys are ABSENT when unsaid. */
 type SocialKey = "facebook" | "instagram" | "x" | "tiktok" | "snapchat" | "youtube";
 export type StorefrontConfig = {
   storeSlug: string;
@@ -152,16 +150,16 @@ export type StorefrontConfig = {
   };
   social?: Partial<Record<SocialKey, string>>;
   policies?: PolicyKind[];
-  /** ق-211: the merchant's own footer pages — the link list; the body is one request away. */
-  pages?: { slug: string; title: string }[];
+  pages?: { slug: string; title: string }[]; // ق-211: his footer pages; a body is a request away
   paymentMethods: PublicPaymentMethod[];
   guestCheckout: boolean;
   homeSections: HomeSection[];
   trustBadges?: TrustBadge[]; // م-5
+  theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
   pixels?: { metaPixelId?: string; tiktokPixelId?: string; ga4MeasurementId?: string };
   vacation?: { message: string };
-  /** ق-249: always present — the shell never guesses whether the store is open. */
   availability: {
+    // ق-249: always present — the shell never guesses whether the store is open.
     store: {
       status: "active" | "paused" | "maintenance" | "suspended" | "closed";
       message?: string;

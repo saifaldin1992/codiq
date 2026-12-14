@@ -289,6 +289,10 @@ model Store {
   /// ق-286: may search engines index the store? New stores start hidden.
   searchIndexingEnabled     Boolean                   @default(false) @map("search_indexing_enabled")
   trustBadges               String[]                  @default([]) @map("trust_badges")
+  /// م-2: the store's colour, #rrggbb lower-case; null is the platform's own.
+  themeAccent               String?                   @map("theme_accent") @db.Text
+  /// م-2: rubik | cairo | tajawal | almarai (STORE_FONTS).
+  themeFont                 String                    @default("rubik") @map("theme_font") @db.Text
   /// ع-1: the delivery stages this store does not use (empty = all of them).
   hiddenDeliveryStages      String[]                  @default([]) @map("hidden_delivery_stages")
   /// ج-8: the invoice customizer's choices (services/invoice-settings.service.ts).
