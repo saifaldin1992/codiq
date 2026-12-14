@@ -243,6 +243,16 @@ try {
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-coupons.png`, fullPage: true });
 
   // 2. Ad pixels: configure + enable from the integrations settings page.
+  // ج-9: the merchant's own words after an order, written in «واجهة المتجر».
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/storefront`);
+  await merchantPage.getByTestId("order-thanks-text").fill("شكراً لطلبك! نتصل بك خلال ساعة.");
+  await merchantPage.getByTestId("order-thanks-save").click();
+  await merchantPage.waitForFunction(
+    async (slug) =>
+      (await (await fetch(`/api/store/${slug}/public-config`)).json()).orderThanks ===
+      "شكراً لطلبك! نتصل بك خلال ساعة.",
+    storeSlug
+  );
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/integrations`);
   await merchantPage.getByTestId("pixel-meta-input").fill("1234567890123");
   await merchantPage.getByTestId("pixel-tiktok-input").fill("ABC123DEF456G");
@@ -440,6 +450,11 @@ try {
   });
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
+  // ج-9: the platform's line, then the merchant's words.
+  assert.equal(
+    (await shopperPage.getByTestId("storefront-notice").innerText()).trim(),
+    "تم إنشاء الطلب بنجاح. الدفع عند الاستلام. شكراً لطلبك! نتصل بك خلال ساعة."
+  );
   const couponOrderId = new URL(shopperPage.url()).pathname.split("/").at(-1);
   const couponOrder = await prisma.storeOrder.findUniqueOrThrow({ where: { id: couponOrderId } });
   assert.equal(couponOrder.discountIqd, 1000, "10% of 10000");

@@ -144,6 +144,7 @@ export type StorefrontConfig = {
   headline?: string;
   subline?: string;
   announcement?: { text: string };
+  orderThanks?: string; // ج-9: the merchant's words after an order
   contact?: {
     email?: string;
     phone?: string;
@@ -420,8 +421,7 @@ export const storefrontApi = {
       method: "POST",
       body: JSON.stringify({ password }),
     }),
-  // ق-162: which governorates this store actually delivers to, and for how
-  // much. Public: a shopper decides WHERE before he decides who he is.
+  // ق-162: which governorates this store delivers to, and for how much. Public: WHERE first.
   deliveryAreas: (slug: string) =>
     storefrontRequest<{ areas: DeliveryArea[] }>(path(slug, "delivery-areas")),
   product: (slug: string, productId: string) =>

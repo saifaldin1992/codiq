@@ -164,11 +164,11 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const roots = tree.map((node) => node.category);
   const name = config?.name ?? slug;
 
-  // The provider's notice is drawn ONCE, here, on every page (the cart used to be the only
-  // one, so a confirmed order landed on a silent page). It clears itself after 7 seconds.
+  // The provider's notice is drawn ONCE, here, on every page; it clears itself after 7 seconds,
+  // longer for a long one (ج-9: the merchant's thank-you after an order runs to 300 characters).
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 7000);
+    const timer = window.setTimeout(() => setNotice(null), Math.max(7000, notice.length * 70));
     return () => window.clearTimeout(timer);
   }, [notice, setNotice]);
   useEffect(() => {

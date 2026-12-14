@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6576,
-  "blocks": 471,
-  "percent": 3.77
+  "duplicatedLines": 6554,
+  "blocks": 469,
+  "percent": 3.76
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -61,7 +61,7 @@
   "client/src/components/stores-manager/manage.tsx": 8,
   "client/src/lib/governorates.ts": 21,
   "client/src/lib/password-strength.ts": 207,
-  "client/src/lib/storefront-api.ts": 36,
+  "client/src/lib/storefront-api.ts": 25,
   "client/src/market/components/OrderAfterSales.tsx": 22,
   "client/src/market/components/ProductBrowser.tsx": 8,
   "client/src/market/components/RankingSheet.tsx": 8,
@@ -127,7 +127,6 @@
   "phase1-backend/src/services/storage/prescriptions.ts": 8,
   "phase1-backend/src/services/storage/store-images.ts": 8,
   "phase1-backend/src/services/store-banner.service.ts": 8,
-  "phase1-backend/src/services/storefront-config.service.ts": 11,
   "phase1-backend/src/services/storefront/cart.ts": 8,
   "phase1-backend/src/services/storefront/catalog.ts": 8,
   "phase1-backend/src/services/storefront/orders.ts": 9,

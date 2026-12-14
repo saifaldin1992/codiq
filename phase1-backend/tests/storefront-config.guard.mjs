@@ -41,6 +41,7 @@ const panel = [
   "client/src/components/storefront-settings/kit.tsx",
   "client/src/components/storefront-settings/ReachCards.tsx",
   "client/src/components/storefront-settings/ThemeCard.tsx",
+  "client/src/components/storefront-settings/OrderThanksCard.tsx",
 ]
   .map(read)
   .join("\n");

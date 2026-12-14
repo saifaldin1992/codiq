@@ -1,16 +1,9 @@
 /**
- * ق-199 — the storefront the merchant owns, as data.
- *
- * ── WHY THIS EXISTS ──
- *
- * The storefront printed the URL slug where the shop's name belongs, had no
- * logo, no announcement strip, no contact block, no social links, no written
- * policies, and no switch for whether a stranger may buy without an account.
- * The only sentence a merchant could put on his own shop was the vacation
- * notice. Every one of those is a thing that differs from shop to shop.
- * ── THE ONE RULE ──
- *
- * Every field here is edited from ONE merchant screen («واجهة المتجر»), stored
+ * ق-199 — the storefront the merchant owns, as data. WHY: the storefront printed the URL slug
+ * where the shop's name belongs, had no logo, announcement strip, contact block, social links,
+ * written policies, or switch for whether a stranger may buy without an account; the only
+ * sentence a merchant could put on his own shop was the vacation notice.
+ * ── THE ONE RULE ── Every field here is edited from ONE merchant screen («واجهة المتجر»), stored
  * on ONE row (`stores`), and read by ONE public payload
  * (`GET /store/:slug/public-config`, via `publicStorefrontConfig`). The map
  * `STOREFRONT_FIELDS` below names, for every merchant-editable field, the public
@@ -35,6 +28,7 @@ import { assertLandingHasGuestCheckout } from "./landing/rules.js";
 import { deleteStoreLogoObjects, putStoreLogo } from "./product-image-storage.service.js";
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
 import { THEME_SELECT, publicTheme, themeSettings, themeUpdate } from "./storefront-theme.js";
+import { THANKS_SELECT, thanksSettings, thanksUpdate } from "./storefront-thanks.js";
 import type { PublicStoreTheme } from "./storefront-theme.js";
 import {
   HOME_SECTION_DEFAULT_TITLES,
@@ -83,6 +77,7 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   trustBadges: ["trustBadges"], // م-5: the strip above the footer
   themeAccent: ["theme"], // م-2: StorefrontTheme sets the store's shades and font
   themeFont: ["theme"],
+  orderThanksText: ["orderThanks"], // ج-9: read by checkout after the order
 };
 
 const SETTINGS_SELECT = {
@@ -117,6 +112,7 @@ const SETTINGS_SELECT = {
   homeSections: true,
   trustBadges: true,
   ...THEME_SELECT,
+  ...THANKS_SELECT,
 } satisfies Prisma.StoreSelect;
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
@@ -212,6 +208,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     homeSections: resolveHomeSections(row.homeSections),
     trustBadges: row.trustBadges,
     ...themeSettings(row),
+    ...thanksSettings(row),
   };
 }
 
@@ -296,7 +293,7 @@ export async function updateStorefrontSettings(
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;
-  Object.assign(data, themeUpdate(input));
+  Object.assign(data, themeUpdate(input), thanksUpdate(input));
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,
@@ -405,6 +402,7 @@ interface PublicStorefrontConfig {
   homeSections: HomeSectionView[];
   trustBadges?: string[];
   theme?: PublicStoreTheme;
+  orderThanks?: string;
 }
 
 function compact<T extends Record<string, string | undefined>>(entries: T): T | undefined {
@@ -449,7 +447,6 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     slug: page.slug,
     title: page.title,
   }));
-  const theme = publicTheme(row); // م-2: absent on the platform's own look
   return {
     name: row.name,
     ...(row.logoObjectKey ? { logoUrl: logoUrl(row.slug, row.logoObjectKey) } : {}),
@@ -463,7 +460,8 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(policies.length ? { policies } : {}),
     ...(pages.length ? { pages } : {}),
     ...(row.trustBadges.length ? { trustBadges: row.trustBadges } : {}),
-    ...(theme ? { theme } : {}),
+    ...(publicTheme(row) ? { theme: publicTheme(row) } : {}), // م-2: absent on the platform's look
+    ...(row.orderThanksText ? { orderThanks: row.orderThanksText } : {}), // ج-9
     paymentMethods: methods,
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),

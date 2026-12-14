@@ -698,7 +698,7 @@
   },
   "phase1-backend/src/services/storefront-config.service.ts": {
    "longLines": 2,
-   "oversize": 119,
+   "oversize": 117,
    "longFunctions": 0
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {

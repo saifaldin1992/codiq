@@ -48,6 +48,8 @@ export type Settings = {
   /** م-2: the store's colour (null: the platform's own) and font. */
   themeAccent: string | null;
   themeFont: StoreFont;
+  /** ج-9: the merchant's words after an order. */
+  orderThanksText: string | null;
 };
 
 /** A string body is JSON; a FormData upload (the logo, the slides) sets its own type. */

@@ -6962,6 +6962,17 @@
               }
             ]
           },
+          "orderThanksText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "supportEmail": {
             "anyOf": [
               {

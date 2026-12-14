@@ -166,6 +166,8 @@ export const updateStorefrontSettingsSchema = z
     // The strip above the header.
     announcementEnabled: z.boolean().optional(),
     announcementText: text(200),
+    // ج-9: the merchant's words after an order.
+    orderThanksText: text(300),
     // Contact (P27-2 §1). Phones are normalised to E.164 by the service.
     supportEmail: optionalEmail,
     supportPhone: text(40),

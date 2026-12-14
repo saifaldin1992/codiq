@@ -44,6 +44,7 @@ import {
 import { trackPurchase } from "@/lib/storefront-pixels";
 import { freeLine, shipsFree } from "@shared/storefront/free-delivery";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
+import { guestPlacedLine, withThanks } from "@/lib/order-thanks";
 import {
   BundleSavingLines,
   useCartBundleSaving,
@@ -285,15 +286,16 @@ export default function StorefrontCheckoutPage() {
     order: { id: string; orderNumber: string; totalIqd: number },
     replayed: boolean
   ) {
-    // Phase 20B-3 (D-26): Purchase fires ONLY for a freshly created order —
-    // an idempotent replay (result.replayed) must never double-count.
+    // 20B-3 (D-26): Purchase fires ONLY for a fresh order; a replay must never double-count.
     if (!replayed) trackPurchase(order.totalIqd, order.orderNumber);
+    const placed =
+      method.kind === "manual_transfer"
+        ? `تم إنشاء الطلب. حوّل المبلغ إلى ${method.displayName} وسيؤكد المتجر استلامه.`
+        : "تم إنشاء الطلب بنجاح. الدفع عند الاستلام.";
     setNotice(
       replayed
         ? "تم استعادة نتيجة طلب سابق؛ لم يُنشأ طلب إضافي."
-        : method.kind === "manual_transfer"
-          ? `تم إنشاء الطلب. حوّل المبلغ إلى ${method.displayName} وسيؤكد المتجر استلامه.`
-          : "تم إنشاء الطلب بنجاح. الدفع عند الاستلام."
+        : withThanks(placed, config?.orderThanks) // ج-9: the merchant's words, never on a replay
     );
     navigate(`/store/${slug}/account/orders/${order.id}`);
   }
@@ -332,13 +334,11 @@ export default function StorefrontCheckoutPage() {
           afterOrder(result.order, result.replayed);
           return;
         }
-        // ق-232: his number already has orders here, and a number proves
-        // nothing about who typed it — so no session, and the confirmation is
-        // the public tracking page, prefilled with the order he just placed.
+        // ق-232: his number already has orders here, and a number proves nothing about who typed
+        // it — so no session; the confirmation is the tracking page, prefilled with this order.
         if (!result.replayed) trackPurchase(result.order.totalIqd, result.order.orderNumber);
-        setNotice(
-          `تم إنشاء الطلب ${result.order.orderNumber}. تابعه من «أين طلبي؟» برقم الطلب ورقم هاتفك.`
-        );
+        const placed = guestPlacedLine(result.order.orderNumber);
+        setNotice(result.replayed ? placed : withThanks(placed, config?.orderThanks));
         navigate(`/store/${slug}/track?order=${encodeURIComponent(result.order.orderNumber)}`);
         return;
       }

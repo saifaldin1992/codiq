@@ -5,8 +5,8 @@
  * footer pages, and whether a stranger may buy without an account. Every field is a key in the
  * storefront's `public-config`, and the storefront-config guard holds the two lists equal.
  *
- * Each card saves on its own: the server reads an absent field as «leave it»,
- * so a merchant who only fixes his phone number sends only his phone number.
+ * Each card saves on its own: the server reads an absent field as «leave it», so a merchant who
+ * only fixes his phone number sends only that. ج-9 added «رسالة بعد الطلب» (OrderThanksCard).
  */
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
@@ -37,6 +37,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { call, Card, useSection, type CustomPage, type Settings } from "./storefront-settings/kit";
 import { ReachCards } from "./storefront-settings/ReachCards";
 import { ThemeCard } from "./storefront-settings/ThemeCard";
+import { OrderThanksCard } from "./storefront-settings/OrderThanksCard";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 type BannerPlacement = "hero" | "mid";
 type Banner = {
@@ -337,9 +338,8 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
       setBusy(false);
     }
   }
-  // ق-210: which of the two sliders the next upload joins. A chooser rather than a
-  // guess: a merchant uploading a tall hero photograph and a wide promo band in the
-  // same minute means two different things by them.
+  // ق-210: which slider the next upload joins — a chooser, not a guess: a tall hero photograph
+  // and a wide promo band uploaded in the same minute mean two different things.
   const [placement, setPlacement] = useState<BannerPlacement>("hero");
   async function upload(files: FileList | null) {
     if (!files?.length) return;
@@ -1048,10 +1048,9 @@ function PoliciesCard({
 /**
  * ق-211 — «صفحات المتجر»: the rest of «روابط مهمة».
  *
- * The three policies above are named by the checkout screen and stay fixed. These
- * are the merchant's own: «من نحن», «اتفاقية المستخدم», an article about what he
- * sells. The whole list is saved at once, because the whole list is what the
- * footer draws — and the slug is the address, so it is latin and stable.
+ * The three policies above are named by the checkout screen and stay fixed. These are the
+ * merchant's own: «من نحن», «اتفاقية المستخدم», an article about what he sells. The whole list
+ * is saved at once, because it is what the footer draws; the slug is the address, latin, stable.
  */
 function PagesCard({
   settings,
@@ -1233,6 +1232,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       <IdentityCard settings={settings} base={base} onSaved={setSettings} />
       <ThemeCard settings={settings} base={base} onSaved={setSettings} />
       <AnnouncementCard settings={settings} base={base} onSaved={setSettings} />
+      <OrderThanksCard settings={settings} base={base} onSaved={setSettings} />
       <BannersCard storeSlug={storeSlug} />
       <SectionsCard settings={settings} base={base} onSaved={setSettings} />
       <ContactCard settings={settings} base={base} onSaved={setSettings} />

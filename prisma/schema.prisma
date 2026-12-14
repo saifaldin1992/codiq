@@ -269,6 +269,7 @@ model Store {
   subline                   String?                   @db.Text
   announcementEnabled       Boolean                   @default(false) @map("announcement_enabled")
   announcementText          String?                   @map("announcement_text") @db.Text
+  orderThanksText           String?                   @map("order_thanks_text") @db.Text
   supportEmail              String?                   @map("support_email") @db.Text
   supportPhone              String?                   @map("support_phone") @db.Text
   supportWhatsapp           String?                   @map("support_whatsapp") @db.Text

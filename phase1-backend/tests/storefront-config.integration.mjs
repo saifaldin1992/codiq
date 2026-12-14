@@ -409,6 +409,38 @@ try {
     emptyPut: 422,
   };
 
+  // ── 4b. ج-9 — the merchant's own words after an order, and nothing until written ──
+  assert.equal(defaults.orderThanksText, null, "a new store has no thank-you message");
+  assert.equal(
+    (await request(`/store/${storeA.slug}/public-config`)).payload.orderThanks,
+    undefined,
+    "absent from the shop until the merchant writes one"
+  );
+  const thanksTooLong = await request(merchantPath, {
+    method: "PUT",
+    token: tokenA,
+    body: { orderThanksText: "ش".repeat(301) },
+  });
+  assert.equal(thanksTooLong.status, 422, "three hundred characters at most");
+  const thanks = await request(merchantPath, {
+    method: "PUT",
+    token: tokenA,
+    body: { orderThanksText: "  شكراً لطلبك! نتصل بك خلال ساعة لتأكيده.  " },
+  });
+  assert.equal(thanks.status, 200, JSON.stringify(thanks.payload));
+  assert.equal(thanks.payload.storefront.orderThanksText, "شكراً لطلبك! نتصل بك خلال ساعة لتأكيده.");
+  assert.equal(
+    (await request(`/store/${storeA.slug}/public-config`)).payload.orderThanks,
+    "شكراً لطلبك! نتصل بك خلال ساعة لتأكيده."
+  );
+  await request(merchantPath, { method: "PUT", token: tokenA, body: { orderThanksText: "" } });
+  assert.equal(
+    (await request(`/store/${storeA.slug}/public-config`)).payload.orderThanks,
+    undefined,
+    "an emptied message leaves the shop"
+  );
+  summary.orderThanks = { max: 300, trimmed: true, clearable: true };
+
   // ── 5. each written policy has a page; an unwritten one is a 404 ──────────
   const returnPolicy = await request(`/store/${storeA.slug}/policies/return`);
   assert.equal(returnPolicy.status, 200, JSON.stringify(returnPolicy.payload));
