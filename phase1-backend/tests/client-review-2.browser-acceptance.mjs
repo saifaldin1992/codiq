@@ -392,9 +392,25 @@ try {
     if (route.request().method() === "GET") orderReads += 1;
     return route.fallback();
   });
+  // ج-12: the first parcel was turned back at the door — the shopper's next order says so.
+  await prisma.orderStatusEvent.create({
+    data: {
+      storeId: store.id,
+      orderId: first.id,
+      fromStatus: "out_for_delivery",
+      toStatus: "returned",
+      actorKind: "system",
+    },
+  });
   await merchant.goto(`${base}/merchant/stores/${runId}/dashboard/orders/${second.id}`);
   const note = merchant.getByLabel("ملاحظة داخلية جديدة");
   await note.waitFor({ timeout: 15000 });
+  const record = merchant.getByTestId("delivery-record");
+  assert.equal(await record.innerText(), "رفض الاستلام ١ من ١");
+  assert.equal(await record.getAttribute("data-tone"), "danger");
+  await merchant.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/tmp"}/delivery-record-order.png`,
+  });
   await note.fill(`ملاحظة قيد الكتابة ${runId}`);
   const readsBefore = orderReads;
   await merchant.getByRole("button", { name: "فتح القائمة" }).first().click();

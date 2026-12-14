@@ -23,6 +23,7 @@ import { t } from "@/i18n";
 import { ordersExportHref } from "@/lib/order-export";
 import { EMPTY_BOARD, boardParams, countsQuery } from "@/lib/order-board";
 import { BoardFilterBar, StageBadge, chipCount, useStatusCounts } from "./board-filters";
+import { DeliveryRecordChip } from "./delivery-record";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   type Scope,
@@ -86,8 +87,7 @@ export function OrderList({
   const [bulkStatus, setBulkStatus] = useState<OrderStatus | "">("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkSummary, setBulkSummary] = useState<BulkSummary | null>(null);
-  // MD-2: printing reads the SAME selection the bulk bar acts on.
-  const [printKind, setPrintKind] = useState<PrintKind | null>(null);
+  const [printKind, setPrintKind] = useState<PrintKind | null>(null); // MD-2: same selection
   // Every tag the STORE uses, from the server — not only the tags on the loaded page.
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   // Confirmation gate for irreversible bulk targets (see TERMINAL_STATUSES).
@@ -202,7 +202,6 @@ export function OrderList({
   function selectTagChip(value: string) {
     setApplied((current) => ({ ...current, tag: current.tag === value ? "" : value }));
   }
-
   const tagFilter = applied.tag;
   const visibleOrders = orders;
   const selectableIds = useMemo(() => visibleOrders.map((order) => order.id), [visibleOrders]);
@@ -211,7 +210,6 @@ export function OrderList({
     [selected, selectableIds]
   );
   const overBulkLimit = selectedVisible.length > BULK_ORDER_LIMIT;
-
   function toggleSelected(orderId: string) {
     setSelected((current) =>
       current.includes(orderId) ? current.filter((id) => id !== orderId) : [...current, orderId]
@@ -225,8 +223,7 @@ export function OrderList({
     );
   }
 
-  // The server moves each order through the single-order `transitionOrderStatus`. A terminal
-  // target (cancelled / rejected / returned) is irreversible, so it asks first with the count.
+  // Each order goes through `transitionOrderStatus`; a terminal target asks first, with the count.
   function requestBulkTransition() {
     if (scope.kind !== "merchant" || !bulkStatus || !selectedVisible.length || overBulkLimit)
       return;
@@ -686,6 +683,7 @@ export function OrderList({
                         <p className="font-bold text-codiq-text">{order.orderNumber}</p>
                         <StatusBadge status={order.status} />
                         <StageBadge board={board} order={order} />
+                        <DeliveryRecordChip record={order.deliveryRecord} />
                       </div>
                       <p className="mt-2 flex items-center gap-1.5 text-xs text-codiq-text-muted">
                         <UserRound className="h-3.5 w-3.5" />

@@ -37,6 +37,7 @@ import { OrderFact, OrderFactLabel } from "./fact";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
 import { OrderWhatsappPanel } from "./whatsapp";
+import { DeliveryRecordChip } from "./delivery-record";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 
 export function OrderDetail({
@@ -52,8 +53,7 @@ export function OrderDetail({
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  // ق-246: the handover facts, typed beside the «قيد التوصيل» button — the one
-  // moment the merchant knows which courier has the parcel.
+  // ق-246: the handover facts, typed beside «قيد التوصيل» — when the courier is known.
   const [courierName, setCourierName] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [courierSuggestions, setCourierSuggestions] = useState<string[]>([]);
@@ -94,8 +94,7 @@ export function OrderDetail({
     }
   }
 
-  // ق-246: a correction after the fact — the courier's real name, a waybill
-  // that arrived later. Refused by the server before the handover stage.
+  // ق-246: a later correction (courier's name, a late waybill); refused before handover.
   async function saveDelivery() {
     if (scope.kind !== "merchant" || !order) return;
     setPendingDelivery(true);
@@ -230,6 +229,7 @@ export function OrderDetail({
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl font-bold text-codiq-text">{order.orderNumber}</h2>
               <StatusBadge status={order.status} />
+              <DeliveryRecordChip record={order.deliveryRecord} />
               {order.prescriptionStatus ? (
                 <span
                   data-testid="order-prescription-badge"

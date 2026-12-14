@@ -7,6 +7,7 @@ import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
 import type { LineDiscount, OrderReceived } from "./money-extras";
+import type { DeliveryRecord } from "@/lib/delivery-record";
 export { ApiError };
 
 export type OrderStatus =
@@ -19,9 +20,8 @@ export type OrderStatus =
   | "rejected"
   | "returned";
 
-// `dashboardBase` on the platform scope: the workspace is mounted in TWO shells
-// (owner, platform staff). The detail link must stay inside whichever mounted
-// it — ق-171 found a click carrying staff into the owner shell.
+// `dashboardBase` on the platform scope: the workspace is mounted in TWO shells (owner, platform
+// staff). The detail link must stay inside whichever mounted it — ق-171 (staff → owner shell).
 export type Scope =
   | { kind: "merchant"; storeSlug: string; dashboardBase?: string }
   | { kind: "platform"; dashboardBase?: string };
@@ -57,6 +57,7 @@ export type Order = OrderReceived & {
   courierName: string | null;
   trackingNumber: string | null;
   deliveryStage?: string | null; // ع-1: the stage beside the status (list rows)
+  deliveryRecord?: DeliveryRecord | null; // ج-12: the phone's record at this store's door
   handedOverAt: string | null;
   codCollectedAt: string | null;
   id: string;
@@ -76,8 +77,7 @@ export type Order = OrderReceived & {
   discountIqd: number;
   couponCode?: string | null;
   prescriptionStatus?: PrescriptionStatus | null;
-  // MD-1: internal merchant labels. Present on merchant list rows only — the
-  // platform payload and every customer/storefront payload omit them entirely.
+  // MD-1: internal labels — merchant list rows only; platform and shopper payloads omit them.
   internalTags?: string[];
   totalIqd: number;
   loyaltyPointsSpent: number;

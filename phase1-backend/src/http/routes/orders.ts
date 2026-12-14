@@ -28,12 +28,12 @@ import { bulkTransitionOrderStatus } from "../../services/order-bulk.service.js"
 import {
   listPlatformOrders,
   listStoreOrders,
-  orderForStore,
   orderHistoryForStore,
   platformOrder,
   transitionOrderStatus,
 } from "../../services/order-lifecycle.service.js";
 import { orderListNarrowing } from "../../services/orders/list-filters.js";
+import { orderWithRecord, withRecords } from "../../services/orders/delivery-record.js";
 import {
   createOrderNote,
   listOrderNotes,
@@ -273,10 +273,8 @@ export function registerOrderRoutes(app: Express) {
       const { store } = await requireStoreActor(request, "orders.view");
       const { q } = parseOrThrow(listSearchQuerySchema, { q: request.query.q });
       const narrow = await orderListNarrowing(store.id, request.query, q);
-      response.status(200).json({
-        storeSlug: store.slug,
-        ...(await listStoreOrders(store.id, request.query, narrow)),
-      });
+      const list = await listStoreOrders(store.id, request.query, narrow);
+      response.status(200).json({ storeSlug: store.slug, ...(await withRecords(store.id, list)) });
     })
   );
   // Phase 20B-3 (D-25): the orders CSV export must be registered BEFORE the `:orderId` detail
@@ -376,7 +374,7 @@ export function registerOrderRoutes(app: Express) {
       const { store } = await requireStoreActor(request, "orders.view");
       response.status(200).json({
         storeSlug: store.slug,
-        order: await orderForStore(store.id, request.params.orderId),
+        order: await orderWithRecord(store.id, request.params.orderId), // ج-12
       });
     })
   );
