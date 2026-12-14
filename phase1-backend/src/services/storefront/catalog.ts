@@ -23,6 +23,7 @@ import { searchEngine } from "../search/index.js";
 import { isAvailable } from "./shared.js";
 import { rankedPage } from "./ranked-filter.js";
 import { railRanking } from "./rails.js";
+import { landingOn } from "../landing/rules.js";
 
 /**
  * PG-6 / owner decision 6: the public storefront search gets the SAME
@@ -329,6 +330,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
   const product = await prisma.product.findFirst({
     where: { id: productId, storeId, ...(preview ? { deletedAt: null } : { isActive: true }) },
     include: {
+      store: { select: { productLandingMode: true } }, // م-1
       category: { select: { id: true, name: true, parentCategoryId: true } },
       brand: { select: { id: true, name: true } },
       images: {
@@ -395,5 +397,6 @@ export async function publicProduct(storeId: string, productId: string, preview 
     variants,
     createdAt: product.createdAt,
     attributes: product.attributes,
+    landing: landingOn(product.store.productLandingMode, product.landingEnabled), // م-1
   };
 }

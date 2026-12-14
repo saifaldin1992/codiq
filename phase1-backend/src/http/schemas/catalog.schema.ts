@@ -151,6 +151,7 @@ export const updateProductSchema = z.object({
   categoryId: categoryReference,
   isActive: z.boolean().optional(),
   requiresPrescription: z.boolean().optional(),
+  landingEnabled: z.boolean().optional(), // م-1
   attributes: z.unknown().optional(),
 });
 

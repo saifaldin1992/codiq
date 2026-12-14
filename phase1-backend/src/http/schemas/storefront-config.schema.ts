@@ -184,6 +184,8 @@ export const updateStorefrontSettingsSchema = z
     policyDelivery: text(5000),
     // Whether a stranger may buy without an account.
     guestCheckoutEnabled: z.boolean().optional(),
+    // م-1: the ad landing template on every product, on the marked ones, or off.
+    productLandingMode: z.enum(["off", "all", "selected"]).optional(),
     // ق-286: whether search engines may list the store.
     searchIndexingEnabled: z.boolean().optional(),
     // م-5: the promises the merchant puts on the trust strip, each once.

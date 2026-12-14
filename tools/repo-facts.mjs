@@ -47,7 +47,10 @@ export function testsByPart() {
   // Parts whose suites reach them over HTTP only, without importing them — named by hand.
   const OVER_HTTP = {
     "modules/market-geo": ["market:foundation", "market:map"],
+    "modules/landing-orders": ["landing-orders:test"],
+    "modules/manual-orders": ["manual-orders:test"],
     "services/delivery": ["delivery:test", "md1:test"],
+    "services/landing": ["landing-orders:test"],
     "services/orders": ["phase20b3:test", "order:export"],
     "services/storage": ["image:atomic", "market:reels", "market:support"],
   };

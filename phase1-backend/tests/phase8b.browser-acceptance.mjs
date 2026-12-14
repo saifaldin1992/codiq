@@ -625,6 +625,72 @@ try {
   assert.equal(manualOrder.totalIqd, 32000);
   assert.equal(manualOrder.paymentStatus, "partially_paid");
 
+  // م-1: the merchant switches the ad landing template on; a guest on a phone opens the
+  // product, sees the floating «اطلب الآن», fills the inline form — and the order holds this
+  // product alone, though he had put another one in his cart first.
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/storefront`);
+  await merchantPage.getByTestId("landing-mode-all").click();
+  await merchantPage
+    .getByTestId("landing-mode-all")
+    .and(merchantPage.locator('[aria-checked="true"]'))
+    .waitFor();
+  const advertised = await prisma.product.create({
+    data: {
+      storeId: storeA.id,
+      sku: "LANDING-001",
+      name: "منتج الإعلان",
+      priceIqd: 20000,
+      stockQuantity: 5,
+    },
+  });
+  await prisma.deliveryRate.upsert({
+    where: { storeId_governorate: { storeId: storeA.id, governorate: "Baghdad" } },
+    create: { storeId: storeA.id, governorate: "Baghdad", amountIqd: 4000, isEnabled: true },
+    update: { amountIqd: 4000, isEnabled: true },
+  });
+  await prisma.store.update({
+    where: { id: storeA.id },
+    data: { trustBadges: ["cod", "nationwide"] },
+  });
+  const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const guestPage = await guestContext.newPage();
+  await guestPage.goto(`${base}/store/${storeA.slug}/products/${productA.id}`);
+  await guestPage.getByTestId("landing-floating").waitFor();
+  const browsed = await guestContext.request.post(`${base}/api/store/${storeA.slug}/cart/items`, {
+    headers: { origin: base },
+    data: { productId: productA.id, quantity: 1 },
+  });
+  assert.equal(browsed.status(), 200, await browsed.text());
+  await guestPage.goto(`${base}/store/${storeA.slug}/products/${advertised.id}`);
+  await guestPage.getByTestId("landing-floating").click();
+  await guestPage.getByTestId("landing-fullName").fill("ضيف الإعلان");
+  await guestPage.getByTestId("landing-phone").fill("07801234567");
+  await guestPage.getByTestId("landing-governorate").selectOption("Baghdad");
+  await guestPage.getByTestId("landing-city").fill("بغداد");
+  await guestPage.getByTestId("landing-fullAddress").fill("المنصور، شارع ١٤ رمضان");
+  await guestPage.getByTestId("landing-total").getByText(iqd(24000)).waitFor();
+  await guestPage.getByTestId("landing-trust").getByText("الدفع عند الاستلام").waitFor();
+  await guestPage.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/phase8b-landing.png`,
+  });
+  await guestPage.getByTestId("landing-submit").click();
+  await guestPage.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
+  const landingOrder = await prisma.storeOrder.findFirstOrThrow({
+    where: { storeId: storeA.id, customerName: "ضيف الإعلان" },
+    include: { items: true },
+  });
+  assert.deepEqual(
+    landingOrder.items.map((item) => item.productId),
+    [advertised.id],
+    "the advertised product alone"
+  );
+  assert.equal(landingOrder.totalIqd, 24000);
+  const pastLanding = await guestPage.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  );
+  assert.ok(pastLanding <= 1, `landing page: ${pastLanding}px past a phone's width`);
+  await guestContext.close();
+
   const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu";
   fs.mkdirSync(artifactsDir, { recursive: true });
   await merchantPage.screenshot({

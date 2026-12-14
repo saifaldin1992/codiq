@@ -7,7 +7,8 @@ import { WishlistButton } from "@/components/WishlistButton";
 import { ProductReviews, Stars } from "@/components/ProductReviews";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { CheckCircle2, ChevronLeft, Minus, PackageX, Plus, ShoppingCart, Zap } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Minus, PackageX, Plus } from "lucide-react";
+import { ProductActions } from "@/components/storefront/landing/actions";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { isNewProduct, BeforePrice } from "@/components/ProductCard";
@@ -39,7 +40,6 @@ function initialVariantId(variants: ProductVariantOption[]) {
     variants[0];
   return picked?.id ?? null;
 }
-
 
 /** ق-200 «عناصر قد تعجبك» — siblings, with no evidence claimed (that is BoughtTogether's job). */
 function RelatedRail({ slug, productId }: { slug: string; productId: string }) {
@@ -364,28 +364,18 @@ export default function StorefrontProductPage() {
                 signedIn={customer !== null}
               />
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Button
-                type="button"
-                disabled={busy !== null || !available}
-                onClick={() => void add()}
-                className="h-12 rounded-xl bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
-              >
-                <ShoppingCart className="ml-2 h-4 w-4" />
-                {!available ? "نفد المخزون" : busy === "cart" ? "جارٍ الإضافة…" : "أضف إلى السلة"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                data-testid="buy-now"
-                disabled={busy !== null || !available}
-                onClick={() => void buyNow()}
-                className="h-12 rounded-xl border-[var(--storefront-accent)] font-bold text-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-soft)]"
-              >
-                <Zap className="ml-2 h-4 w-4" />
-                {busy === "buy" ? "جارٍ التحويل…" : "اشتري الآن"}
-              </Button>
-            </div>
+            <ProductActions
+              storeSlug={storeSlug}
+              product={product}
+              variantId={selectedVariant?.id ?? variants[0]?.id ?? null}
+              quantity={quantity}
+              unitPriceIqd={displayPriceIqd}
+              available={available}
+              busy={busy}
+              signedIn={customer !== null}
+              onAdd={() => void add()}
+              onBuyNow={() => void buyNow()}
+            />
             <p className="mt-3 text-xs text-[var(--storefront-muted)]">
               يُحفظ السعر في السلة عند الإضافة ويجري التحقق النهائي عند تأكيد الطلب.
             </p>

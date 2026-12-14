@@ -18,6 +18,7 @@ import { arDescription } from "./ar-description";
 import { arOrders } from "./ar-orders";
 import { arShell } from "./ar-shell";
 import { arManualOrder } from "./ar-manual-order";
+import { arLanding } from "./ar-landing";
 
 export const ar = {
   ...arCoupons,
@@ -34,6 +35,7 @@ export const ar = {
   ...arSale,
   ...arDescription,
   ...arManualOrder,
+  ...arLanding,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",

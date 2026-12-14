@@ -11,6 +11,7 @@ import type { HomeSection } from "@/lib/storefront-api";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
+export type LandingMode = "off" | "all" | "selected";
 export type CustomPage = { slug: string; title: string; body: string };
 export type Settings = {
   storeSlug: string;
@@ -38,6 +39,8 @@ export type Settings = {
   policyDelivery: string | null;
   customPages: CustomPage[];
   guestCheckoutEnabled: boolean;
+  /** م-1: the ad landing template. */
+  productLandingMode: LandingMode;
   homeSections: HomeSection[];
   /** م-5: the promises on the trust strip. */
   trustBadges: TrustBadge[];

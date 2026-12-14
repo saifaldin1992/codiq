@@ -26,6 +26,7 @@ export type Product = {
   lowStockThreshold: number;
   isLowStock: boolean;
   requiresPrescription?: boolean;
+  landingEnabled?: boolean; // م-1
   attributes?: AttributeGroup[];
   isActive: boolean;
   /** ق-280: never published — no shopper has seen it. */

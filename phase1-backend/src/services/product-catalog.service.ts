@@ -43,12 +43,9 @@ export const productInclude = {
 } satisfies Prisma.ProductInclude;
 
 /**
- * 19-ج: the eight catalog write bodies are now parsed at the HTTP edge by
- * `http/schemas/catalog.schema.ts`, whose helpers mirror these three exactly —
- * `Number()` coercion included — so a client posting «5» keeps working and a
- * shape failure answers one code naming the field. These stay because the
- * functions below are exported and reachable from the CSV importer and the
- * seeder, which do not pass through a route.
+ * 19-ج: the write bodies are parsed at the HTTP edge (`http/schemas/catalog.schema.ts`, whose
+ * helpers mirror these three, `Number()` coercion included). These stay for the CSV importer
+ * and the seeder, which call the exported functions without passing through a route.
  */
 function requiredText(value: unknown, field: string, maxLength = 240) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > maxLength)
@@ -245,6 +242,7 @@ export function productPayload(
     lowStockThreshold: product.lowStockThreshold,
     isLowStock: product.isLowStock,
     requiresPrescription: product.requiresPrescription,
+    landingEnabled: product.landingEnabled,
     attributes: product.attributes,
     isActive: product.isActive,
     isDraft: product.publishedAt === null, // ق-280: never published — «مسودّة» and «نشر»
@@ -497,6 +495,14 @@ export async function createProduct(storeId: string, body: Record<string, unknow
   });
 }
 
+/** The product's yes-or-no fields, each with the sentence that refuses anything else. */
+const PRODUCT_FLAGS = {
+  isActive: "الحالة نعم أو لا.",
+  requiresPrescription: "حاجة المنتج إلى وصفة: نعم أو لا.",
+  landingEnabled: "صفحة الإعلان: نعم أو لا.", // م-1
+} as const;
+type ProductFlag = keyof typeof PRODUCT_FLAGS;
+
 export async function updateProduct(
   storeId: string,
   productId: string,
@@ -518,25 +524,19 @@ export async function updateProduct(
       ? undefined
       : nonNegativeInteger(body.lowStockThreshold, "lowStockThreshold");
   if (lowStockThreshold !== undefined) data.lowStockThreshold = lowStockThreshold;
-  if (body.isActive !== undefined) {
-    if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "الحالة نعم أو لا.");
-    data.isActive = body.isActive;
-  }
-  if (body.requiresPrescription !== undefined) {
-    if (typeof body.requiresPrescription !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "حاجة المنتج إلى وصفة: نعم أو لا.");
-    data.requiresPrescription = body.requiresPrescription;
+  for (const [key, refusal] of Object.entries(PRODUCT_FLAGS) as [ProductFlag, string][]) {
+    const value = body[key];
+    if (value === undefined) continue;
+    if (typeof value !== "boolean") throw new HttpError(422, "INVALID_INPUT", refusal);
+    data[key] = value;
   }
   const attributes = parseProductAttributes(body.attributes);
   if (attributes !== undefined) data.attributes = attributes;
   const categoryId = await categoryIdForStore(storeId, body.categoryId);
   if (categoryId !== undefined)
     data.category = categoryId === null ? { disconnect: true } : { connect: { id: categoryId } };
-  // ق-243: stock is no longer accepted here — the schema refuses it with the
-  // door to use. `existing` was read OUTSIDE this transaction, so any stock
-  // number derived from it would already be stale; the inventory endpoints
-  // lock the row and read the truth inside theirs.
+  // ق-243: stock is not accepted here (the schema names the door): `existing` was read outside
+  // this transaction, so its stock is stale; the inventory endpoints lock and read their own.
   return prisma.$transaction(async (tx) => {
     // Phase 20A: sku/price/threshold are variant facts — the legacy product
     // fields on this endpoint keep working by targeting the implicit default

@@ -282,6 +282,8 @@ model Store {
   policyPrivacy            String?                   @map("policy_privacy") @db.Text
   policyDelivery           String?                   @map("policy_delivery") @db.Text
   guestCheckoutEnabled     Boolean                   @default(true) @map("guest_checkout_enabled")
+  /// م-1: the ad landing template — off, every product, or the ones marked `landingEnabled`.
+  productLandingMode       String                    @default("off") @map("product_landing_mode") @db.Text
   /// ق-286: may search engines index the store? New stores start hidden.
   searchIndexingEnabled    Boolean                   @default(false) @map("search_indexing_enabled")
   trustBadges              String[]                  @default([]) @map("trust_badges")
@@ -685,6 +687,8 @@ model Product {
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(description)) STORED — migration 20260904090000. Read-only.
   searchDescription     String?                  @default(dbgenerated()) @map("search_description") @db.Text
   requiresPrescription  Boolean                  @default(false) @map("requires_prescription")
+  /// م-1: this product opens as an ad landing page when the store's mode is `selected`.
+  landingEnabled        Boolean                  @default(false) @map("landing_enabled")
   /// ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — a list of
   /// `{ group, rows: [{ key, value }] }`, shape fixed by zod, label owned by the merchant.
   attributes            Json                     @default("[]") @db.JsonB

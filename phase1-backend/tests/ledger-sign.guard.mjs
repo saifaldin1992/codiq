@@ -67,12 +67,12 @@ assert.deepEqual(
     `  expected: ${KNOWN.join(", ")}`,
     `  found:    ${actual.join(", ")}`,
     "",
-    "FIVE readers decide money from this list, and ALL treat anything that is not",
+    "FOUR readers decide money from this list, and ALL treat anything that is not",
     "`order_completed` as a SUBTRACTION:",
     "",
-    "  phase1-backend/src/services/merchant-wallet.service.ts   — what the platform OWES",
+    "  phase1-backend/src/services/finance/signed-totals.ts     — the wallet (what the platform",
+    "                                                             OWES) and the finance reports",
     "  phase1-backend/src/services/analytics.service.ts         — the merchant's revenue",
-    "  phase1-backend/src/services/finance/reports.ts           — the finance overview",
     "  phase1-backend/src/services/finance/settlements.ts       — what a settlement pays",
     "  phase1-backend/src/services/platform-overview.service.ts — the owner's GMV and commission",
     "",
@@ -90,10 +90,11 @@ assert.deepEqual(
 // rewrites either, this guard's premise is gone and it must be re-derived rather
 // than left passing over code it no longer describes.
 const readers = [
-  "phase1-backend/src/services/merchant-wallet.service.ts",
+  // ج-1 (2026-12): the wallet and the finance reports fold the ledger through ONE function,
+  // `signedLedgerTotals` — the rule is guarded there, and both are held to calling it below.
+  "phase1-backend/src/services/finance/signed-totals.ts",
   "phase1-backend/src/services/analytics.service.ts",
-  // Review batch 2, ت-١٠: finance.service.ts was split; the rule now lives in BOTH of these.
-  "phase1-backend/src/services/finance/reports.ts",
+  // Review batch 2, ت-١٠: finance.service.ts was split; settlements keeps its own copy.
   "phase1-backend/src/services/finance/settlements.ts",
   // Audit 17-أ: the owner's overview summed every type unsigned until 2026-11.
   // It expresses the rule as two aggregate filters rather than a ternary.
@@ -113,6 +114,16 @@ for (const reader of readers) {
   assert.ok(
     RULE_SHAPES.some((matches) => matches(source)),
     `${reader} no longer uses the one-type-adds sign rule. This guard describes code that has changed — re-derive it rather than deleting it.`
+  );
+}
+
+for (const caller of [
+  "phase1-backend/src/services/merchant-wallet.service.ts",
+  "phase1-backend/src/services/finance/reports.ts",
+]) {
+  assert.ok(
+    readFileSync(path.join(root, caller), "utf8").includes("signedLedgerTotals("),
+    `${caller} no longer folds the ledger through signedLedgerTotals — re-derive this guard.`
   );
 }
 

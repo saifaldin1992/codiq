@@ -8,6 +8,7 @@ import { TRUST_BADGES, type TrustBadge } from "@shared/storefront/trust-badges";
 import { Switch } from "@/components/ui/switch";
 import { t } from "@/i18n";
 import { Card, useSection, type Settings } from "./kit";
+import { LandingCard } from "./LandingCard";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
 
@@ -125,11 +126,12 @@ function TrustBadgesCard(props: CardProps) {
   );
 }
 
-/** The last three cards of «واجهة المتجر», in the order the panel shows them. */
+/** The last four cards of «واجهة المتجر», in the order the panel shows them. */
 export function ReachCards(props: CardProps) {
   return (
     <>
       <CheckoutCard {...props} />
+      <LandingCard {...props} />
       <SearchIndexingCard {...props} />
       <TrustBadgesCard {...props} />
     </>

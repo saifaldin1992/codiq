@@ -289,7 +289,7 @@ export type CustomerPreferences = {
   loyalty: CustomerPreferenceEntry;
 };
 
-async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T> {
+export async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     // JSON content type applies to string bodies only — a FormData body (the

@@ -1,0 +1,42 @@
+/** Ideas study م-1 — the product page as an ad landing page, and its switch in the settings. */
+export const arLanding = {
+  // The merchant's side.
+  "landing.settings.title": "قالب صفحة الإعلان",
+  "landing.settings.hint":
+    "صفحة المنتج تصير صفحة هبوط لإعلاناتك: نموذج طلب داخل الصفحة، وزرّ «اطلب الآن» عائم، وشريط الثقة. الدفع عند الاستلام فقط.",
+  "landing.mode.off": "متوقّف",
+  "landing.mode.all": "كلّ المنتجات",
+  "landing.mode.selected": "المنتجات التي أختارها",
+  "landing.mode.selectedHint": "علّم المنتج من محرّره في «المنتجات» بخيار «صفحة إعلان».",
+  "landing.guest.needed":
+    "زائر الإعلان لا يملك حساباً، فالقالب يعمل مع الشراء كضيف. سيُفعَّل الشراء كضيف معه.",
+  "landing.guest.agree": "أوافق على تفعيل الشراء كضيف",
+  "landing.enable": "تفعيل القالب",
+  "landing.saved": "حُفظ قالب صفحة الإعلان.",
+  "landing.product.flag": "صفحة إعلان",
+  "landing.product.flagHint": "تعمل حين يكون القالب على «المنتجات التي أختارها».",
+  // The shopper's side.
+  "landing.orderNow": "اطلب الآن",
+  "landing.floating": "اطلب الآن · {amount} د.ع",
+  "landing.form.title": "اطلب الآن — الدفع عند الاستلام",
+  "landing.form.fullName": "الاسم الكامل",
+  "landing.form.phone": "رقم الهاتف",
+  "landing.form.governorate": "المحافظة",
+  "landing.form.chooseGovernorate": "اختر المحافظة",
+  "landing.form.city": "المدينة أو المنطقة",
+  "landing.form.address": "العنوان بالتفصيل",
+  "landing.form.note": "ملاحظة (اختياري)",
+  "landing.form.delivery": "التوصيل",
+  "landing.form.total": "الإجمالي عند الاستلام",
+  "landing.form.submit": "تأكيد الطلب",
+  "landing.form.sending": "جارٍ إرسال الطلب…",
+  "landing.form.incomplete": "اكتب الاسم والهاتف واختر المحافظة واكتب العنوان.",
+  "landing.form.noAreas": "المتجر لم يحدّد مناطق التوصيل بعد — تواصل معه.",
+  "landing.form.alone": "يُطلب هذا المنتج وحده؛ ما في سلّتك يبقى فيها.",
+  "landing.placed": "تم إنشاء الطلب {number}. تابعه من «أين طلبي؟» برقم الطلب ورقم هاتفك.",
+  "landing.soldOut": "نفد المخزون",
+  "landing.addToCart": "أضف إلى السلة",
+  "landing.adding": "جارٍ الإضافة…",
+  "landing.buyNow": "اشتري الآن",
+  "landing.redirecting": "جارٍ التحويل…",
+} as const;

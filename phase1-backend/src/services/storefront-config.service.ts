@@ -1,9 +1,7 @@
 /**
  * ق-199 — the storefront the merchant owns, as data.
  *
- * ============================================================================
- * WHY THIS EXISTS
- * ============================================================================
+ * ── WHY THIS EXISTS ──
  *
  * The storefront printed the URL slug where the shop's name belongs, had no
  * logo, no announcement strip, no contact block, no social links, no written
@@ -11,9 +9,7 @@
  * The only sentence a merchant could put on his own shop was the vacation
  * notice. Every one of those is a thing that differs from shop to shop.
  *
- * ============================================================================
- * THE ONE RULE
- * ============================================================================
+ * ── THE ONE RULE ──
  *
  * Every field here is edited from ONE merchant screen («واجهة المتجر»), stored
  * on ONE row (`stores`), and read by ONE public payload
@@ -23,9 +19,7 @@
  * map, the public payload and the two screens equal, so a field can never
  * exist that the merchant can set and the shopper never sees, or the reverse.
  *
- * ============================================================================
- * WHAT IS DELIBERATELY NOT HERE
- * ============================================================================
+ * ── WHAT IS DELIBERATELY NOT HERE ──
  *
  *  · Colours and typography — the platform's identity is the platform's.
  *  · A language switch — there is no translation layer (P27-9); a toggle that
@@ -39,6 +33,7 @@ import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { assertImageReplacementAllowed } from "./entitlement.service.js";
+import { assertLandingHasGuestCheckout } from "./landing/rules.js";
 import { deleteStoreLogoObjects, putStoreLogo } from "./product-image-storage.service.js";
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
 import {
@@ -80,6 +75,7 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   policyDelivery: ["policies"],
   customPages: ["pages"],
   guestCheckoutEnabled: ["guestCheckout"],
+  productLandingMode: [], // م-1: read by the product page, not the shell
   // ق-286: read by the server head (robots tag, sitemaps), never drawn by the shell.
   searchIndexingEnabled: [],
   homeSections: ["homeSections"],
@@ -123,6 +119,7 @@ const SETTINGS_SELECT = {
   policyDelivery: true,
   customPages: true,
   guestCheckoutEnabled: true,
+  productLandingMode: true,
   searchIndexingEnabled: true,
   homeSections: true,
   trustBadges: true,
@@ -216,6 +213,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     policyDelivery: row.policyDelivery,
     customPages: resolveCustomPages(row.customPages),
     guestCheckoutEnabled: row.guestCheckoutEnabled,
+    productLandingMode: row.productLandingMode,
     searchIndexingEnabled: row.searchIndexingEnabled,
     homeSections: resolveHomeSections(row.homeSections),
     trustBadges: row.trustBadges,
@@ -300,6 +298,8 @@ export async function updateStorefrontSettings(
 
   if (input.guestCheckoutEnabled !== undefined)
     data.guestCheckoutEnabled = input.guestCheckoutEnabled;
+  if (input.productLandingMode !== undefined) data.productLandingMode = input.productLandingMode;
+  assertLandingHasGuestCheckout(input, current);
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;

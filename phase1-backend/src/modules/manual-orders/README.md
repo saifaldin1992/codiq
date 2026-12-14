@@ -16,7 +16,7 @@
 
 ## الاختبارات
 
-—
+`pnpm manual-orders:test`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

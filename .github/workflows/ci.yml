@@ -463,6 +463,11 @@ jobs:
       - name: "Integration — the order entered by hand (ج-1)"
         run: pnpm manual-orders:test
 
+      # م-1. The product page an ad opens: the template stands on guest checkout, and a
+      # guest's order holds the advertised product alone.
+      - name: "Integration — the ad landing page order (م-1)"
+        run: pnpm landing-orders:test
+
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
       - name: "Integration — message ceilings: owner writes, merchant reads (ق-180)"

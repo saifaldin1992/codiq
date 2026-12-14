@@ -12,6 +12,7 @@ import {
   cleanAttributes,
 } from "@/components/AttributesEditor";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { type Product, type Category, Input } from "./shared";
 
 export function ProductEditor({
@@ -36,6 +37,7 @@ export function ProductEditor({
   const [requiresPrescription, setRequiresPrescription] = useState(
     product.requiresPrescription === true
   );
+  const [landingEnabled, setLandingEnabled] = useState(product.landingEnabled === true);
   const [attributes, setAttributes] = useState<AttributeGroup[]>(product.attributes ?? []);
   useLeaveWarning(
     name !== product.name ||
@@ -45,6 +47,7 @@ export function ProductEditor({
       threshold !== String(product.lowStockThreshold) ||
       categoryId !== (product.category?.id ?? "") ||
       requiresPrescription !== (product.requiresPrescription === true) ||
+      landingEnabled !== (product.landingEnabled === true) ||
       JSON.stringify(attributes) !== JSON.stringify(product.attributes ?? [])
   );
   return (
@@ -103,6 +106,19 @@ export function ProductEditor({
         />
         <span className="text-xs font-bold text-codiq-highlight-strong">منتج بوصفة طبية</span>
       </label>
+      <label className="flex items-center gap-2 text-right sm:col-span-2">
+        <input
+          type="checkbox"
+          data-testid="product-landing-flag"
+          checked={landingEnabled}
+          onChange={(event) => setLandingEnabled(event.target.checked)}
+          className="h-4 w-4 accent-codiq-accent"
+        />
+        <span className="text-xs font-bold text-codiq-text-secondary">
+          {t("landing.product.flag")}
+        </span>
+        <span className="text-xs text-codiq-text-muted">{t("landing.product.flagHint")}</span>
+      </label>
       <div className="flex gap-2 sm:col-span-2">
         <Button
           disabled={busy}
@@ -117,6 +133,7 @@ export function ProductEditor({
               lowStockThreshold: Number(threshold),
               categoryId: categoryId || null,
               requiresPrescription,
+              landingEnabled,
               attributes: cleanAttributes(attributes),
             })
           }
