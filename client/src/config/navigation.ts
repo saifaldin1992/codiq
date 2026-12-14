@@ -241,9 +241,8 @@ export const merchantPrimaryEntry: NavEntry = {
 };
 
 /**
- * MERCHANT — ordered by how often a shop owner opens it, not by how the system
- * is built. Orders first because that is what he checks at nine at night;
- * settings last because he touches them twice a year.
+ * MERCHANT — ordered by how often a shop owner opens it, not by how the system is built. Orders
+ * first because that is what he checks at nine at night; settings last, touched twice a year.
  *
  * Rebuilt after studying اكد, IQ Soft and ويل (2026-08-31). What changed, and why:
  *
@@ -279,6 +278,7 @@ export const merchantNavGroups: NavGroup[] = [
         status: "implemented",
       },
       { label: "جميع الطلبات", path: "/merchant/dashboard/orders", status: "implemented" },
+      { label: t("manualOrder"), path: "/merchant/dashboard/orders/manual", status: "implemented" },
       {
         label: "الإرجاع",
         path: "/merchant/dashboard/orders/returns",

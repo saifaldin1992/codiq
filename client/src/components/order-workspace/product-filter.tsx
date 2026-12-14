@@ -9,14 +9,23 @@ import { X } from "lucide-react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 
-type Variant = { id: string; name: string; sku: string; isDefault: boolean };
-type Product = { id: string; name: string; sku: string; variants: Variant[] };
+export type Variant = {
+  id: string;
+  name: string;
+  sku: string;
+  isDefault: boolean;
+  /** Read by the manual order's picker (ج-1); the board filter needs only the names. */
+  priceIqd?: number;
+  stockQuantity?: number;
+  isActive?: boolean;
+};
+export type Product = { id: string; name: string; sku: string; variants: Variant[] };
 
 const FIELD =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
   "text-codiq-text outline-none focus:border-codiq-accent";
 
-function useProductSearch(storeSlug: string, needle: string) {
+export function useProductSearch(storeSlug: string, needle: string) {
   const [found, setFound] = useState<Product[]>([]);
   const [forbidden, setForbidden] = useState(false);
   useEffect(() => {

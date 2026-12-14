@@ -37,6 +37,7 @@ import { OrderFact, OrderFactLabel } from "./fact";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
 import { OrderWhatsappPanel } from "./whatsapp";
+import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 
 export function OrderDetail({
   scope,
@@ -510,7 +511,7 @@ export function OrderDetail({
                     ) : null}
                   </div>
                   <p className="shrink-0 font-bold text-codiq-text-secondary">
-                    {formatAmount(item.lineTotalIqd)}
+                    <LineAmount item={item} />
                   </p>
                 </div>
               ))}
@@ -540,19 +541,14 @@ export function OrderDetail({
                   <span>{formatAmount(order.loyaltyDiscountIqd)}</span>
                 </div>
               ) : null}
-              {order.platformDiscountIqd ? (
-                <div
-                  className="flex justify-between text-codiq-text-muted"
-                  data-testid="order-platform-discount"
-                >
-                  <span>كوبون السوق — تتحمّله المنصّة وتدفعه لك</span>
-                  <span>{formatAmount(order.platformDiscountIqd)}</span>
-                </div>
-              ) : null}
+              <PlatformCouponRow
+                amount={order.platformDiscountIqd ? formatAmount(order.platformDiscountIqd) : null}
+              />
               <div className="flex justify-between pt-1 font-bold text-codiq-text">
                 <span>الإجمالي</span>
                 <span>{formatAmount(order.totalIqd)}</span>
               </div>
+              <ReceivedRows order={order} />
             </div>
           </section>
           <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6">

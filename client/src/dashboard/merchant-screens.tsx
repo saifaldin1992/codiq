@@ -30,6 +30,7 @@ import { TeamMessages } from "@/components/TeamMessages";
 import { MarketDealsPanel } from "@/components/MarketDealsPanel";
 import { MarketReelsPanel } from "@/components/MarketReelsPanel";
 import { ManualCustomerForm } from "@/components/ManualCustomerForm";
+import { ManualOrderForm } from "@/components/manual-order/form";
 import { MarketingIntegrationsPanel } from "@/components/MarketingIntegrationsPanel";
 import { MerchantAnalytics } from "@/components/MerchantAnalytics";
 import { MerchantConfigPanel } from "@/components/MerchantConfigPanel";
@@ -77,6 +78,7 @@ const inStore =
 
 /** The screens under /orders/ — any other segment there is an order id (screens:guard). */
 export const ORDER_SCREENS = new Set([
+  "manual",
   "delivery",
   "settlements",
   "reports",
@@ -129,6 +131,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   )),
   "/merchant/dashboard/marketing/monthly": inStore(({ storeSlug }) => (
     <MerchantMonthlyReport storeSlug={storeSlug ?? ""} />
+  )),
+  "/merchant/dashboard/orders/manual": inStore(({ storeSlug, navigate }) => (
+    <ManualOrderForm storeSlug={storeSlug ?? ""} navigate={navigate} />
   )),
   "/merchant/dashboard/orders/returns": inStore(({ storeSlug }) => (
     <ReturnsQueue storeSlug={storeSlug ?? ""} />

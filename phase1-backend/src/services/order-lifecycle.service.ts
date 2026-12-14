@@ -147,7 +147,7 @@ const orderInclude = {
       variantName: true,
       quantity: true,
       unitPriceIqd: true,
-      lineTotalIqd: true,
+      lineTotalIqd: true, discountIqd: true, // ج-1 (4): the line's own discount
       addons: true,
     },
   },
@@ -187,15 +187,15 @@ function orderPayload(
     // ق-187: the loyalty pair is part of the ARITHMETIC, not a nicety.
     // `storefront.service.ts` prices an order as
     //   total = subtotal − discount − loyaltyDiscount + delivery
-    // and this payload used to emit every term of that sum except the loyalty
-    // one. So a merchant reconciling cash-on-delivery collections saw four
-    // numbers that do not add up — a hole exactly the size of the points his
-    // shopper redeemed, on the screen he trusts to tell him what the courier
-    // owes him. The columns were on the row the whole time.
+    // and this payload used to emit every term of that sum except the loyalty one. So a
+    // merchant reconciling cash-on-delivery collections saw four numbers that do not add up — a
+    // hole exactly the size of the points his shopper redeemed, on the screen he trusts to tell
+    // him what the courier owes him. The columns were on the row the whole time.
     loyaltyPointsSpent: order.loyaltyPointsSpent ?? 0,
     loyaltyDiscountIqd: order.loyaltyDiscountIqd ?? 0,
     // Marketplace M8b: a market coupon the PLATFORM paid — the courier collects less, the store is still paid it.
     platformDiscountIqd: order.platformDiscountIqd ?? 0,
+    receivedIqd: order.receivedIqd, receivedMethod: order.receivedMethod, // ج-1: paid directly
     couponCode: order.couponCode ?? null,
     prescriptionStatus: order.prescriptionStatus ?? null,
     // PG-5: a note stored and never shown is worse than no note — the customer

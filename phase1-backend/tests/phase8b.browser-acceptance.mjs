@@ -587,6 +587,44 @@ try {
     );
     assert.ok(past <= 1, `${screen}: ${past}px past a phone's width`);
   }
+  // ج-1: the merchant writes an order down — a product from the search, a line discount, money
+  // already received — and lands on it, with what the courier still collects under the total.
+  // Last on purpose: a new order for store A would move the owner's paged lists above.
+  const iqd = (value) => new Intl.NumberFormat("ar-IQ").format(value);
+  await prisma.product.create({
+    data: {
+      storeId: storeA.id,
+      sku: "MANUAL-001",
+      name: "منتج الطلب اليدوي",
+      priceIqd: 15000,
+      stockQuantity: 4,
+    },
+  });
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders/manual`);
+  await merchantPage.getByTestId("manual-order-fullName").fill("زبون الهاتف");
+  await merchantPage.getByTestId("manual-order-phone").fill("07712345678");
+  await merchantPage.getByTestId("manual-order-search").fill("الطلب اليدوي");
+  await merchantPage.getByTestId("manual-order-pick").first().click();
+  await merchantPage.getByTestId("manual-order-quantity").fill("2");
+  await merchantPage.getByTestId("manual-order-discount").fill("1000");
+  await merchantPage.getByTestId("manual-order-line1").fill("الكرادة، شارع ٦٢");
+  await merchantPage.getByTestId("manual-order-fee").fill("3000");
+  await merchantPage.getByTestId("manual-order-received").fill("10000");
+  await merchantPage.getByTestId("manual-order-method").selectOption("zaincash");
+  const manualSummary = merchantPage.getByTestId("manual-order-summary");
+  await manualSummary.getByText(iqd(32000)).waitFor(); // 30,000 − 1,000 + 3,000
+  await manualSummary.getByText(iqd(22000)).waitFor(); // less the 10,000 received
+  await merchantPage.getByTestId("manual-order-submit").click();
+  await merchantPage.waitForURL(/\/dashboard\/orders\/[0-9a-f-]{36}$/);
+  await merchantPage.getByTestId("order-received").getByText("زين كاش").waitFor();
+  await merchantPage.getByTestId("order-remaining").getByText(iqd(22000)).waitFor();
+  await merchantPage.getByText(`خصم ${iqd(1000)}`).waitFor();
+  const manualOrder = await prisma.storeOrder.findFirstOrThrow({
+    where: { storeId: storeA.id, source: "manual" },
+  });
+  assert.equal(manualOrder.totalIqd, 32000);
+  assert.equal(manualOrder.paymentStatus, "partially_paid");
+
   const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu";
   fs.mkdirSync(artifactsDir, { recursive: true });
   await merchantPage.screenshot({

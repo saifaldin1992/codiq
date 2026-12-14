@@ -6,6 +6,7 @@ import { LoaderCircle } from "lucide-react";
 import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
+import type { LineDiscount, OrderReceived } from "./money-extras";
 export { ApiError };
 
 export type OrderStatus =
@@ -36,7 +37,7 @@ type OrderEvent = {
 };
 
 /** Marketplace M5: `addons` are the paid extras already inside unitPriceIqd, named so the merchant packs them. */
-type OrderLine = {
+export type OrderLine = LineDiscount & {
   id: string;
   productId: string | null;
   sku: string | null;
@@ -49,7 +50,7 @@ type OrderLine = {
 
 type PrescriptionStatus = "pending_upload" | "pending_review" | "approved" | "rejected";
 
-export type Order = {
+export type Order = OrderReceived & {
   /** Marketplace M5: delivery | pickup. */
   fulfilment?: string;
   // q-246: the parcel after the shelf. NULL until the merchant records them.
@@ -133,11 +134,10 @@ export const ORDER_TAG_MAX_LENGTH = 24;
 export const ORDER_NOTE_MAX_LENGTH = 2000;
 
 /**
- * Per-order failure reasons for the bulk summary. Every code below is one the
- * server can attach to a SINGLE order inside a batch; anything unmapped falls
- * back to the server's own message, so this table is a nicety, not a contract.
- * Request-level refusals (INVALID_BULK_SELECTION, BULK_LIMIT_EXCEEDED,
- * INVALID_ORDER_STATUS, INVALID_ORDER_NOTE, and the guard codes) never reach
+ * Per-order failure reasons for the bulk summary. Every code below is one the server can attach to
+ * a SINGLE order inside a batch; anything unmapped falls back to the server's own message, so this
+ * table is a nicety, not a contract. Request-level refusals (INVALID_BULK_SELECTION,
+ * BULK_LIMIT_EXCEEDED, INVALID_ORDER_STATUS, INVALID_ORDER_NOTE, and the guard codes) never reach
  * this table — they fail the whole call and surface through `errorMessage`.
  */
 export const bulkFailureLabels: Record<string, string> = {

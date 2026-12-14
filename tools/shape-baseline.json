@@ -1143,7 +1143,7 @@
   },
   "client/src/components/order-workspace/detail.tsx": {
    "longLines": 0,
-   "oversize": 393,
+   "oversize": 389,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/internal.tsx": {
