@@ -24,6 +24,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import sharp from "sharp";
 import { killTree } from "./helpers/child-process.mjs";
 
 const runId = `phase20b-ui-${Date.now().toString(36)}`;
@@ -243,6 +244,37 @@ try {
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-coupons.png`, fullPage: true });
 
   // 2. Ad pixels: configure + enable from the integrations settings page.
+  // ك-8: a wide picture cropped square in the add form before it is uploaded.
+  const wide = await sharp({
+    create: { width: 600, height: 300, channels: 3, background: { r: 30, g: 90, b: 200 } },
+  })
+    .png()
+    .toBuffer();
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/add`);
+  await merchantPage.getByLabel("اسم المنتج").fill("منتج مقصوص");
+  await merchantPage.getByLabel("SKU").fill(`CROP-${storeSlug}`);
+  await merchantPage.getByLabel("السعر بالدينار العراقي").fill("5000");
+  await merchantPage
+    .locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]')
+    .setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: wide });
+  await merchantPage.getByTestId("chosen-image-crop").click();
+  await merchantPage.getByTestId("crop-window").waitFor();
+  await merchantPage.getByTestId("crop-zoom").fill("1.5");
+  await merchantPage.waitForTimeout(400); // the window's fade-in, for a readable screenshot
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-image-crop.png` });
+  await merchantPage.getByTestId("crop-apply").click();
+  await merchantPage.getByTestId("chosen-image-crop").getByText("مقصوصة").waitFor();
+  await merchantPage.getByRole("button", { name: "إنشاء المنتج" }).click();
+  await merchantPage.getByText(/حُفظ المنتج مسودّةً/).waitFor();
+  const croppedProduct = await prisma.product.findFirstOrThrow({
+    where: { storeId: store.id, sku: `CROP-${storeSlug}` },
+    include: { images: true },
+  });
+  assert.equal(croppedProduct.images.length, 1, "the cropped picture was uploaded");
+  const [croppedImage] = croppedProduct.images;
+  assert.equal(croppedImage.width, croppedImage.height, "and it is square");
+  assert.equal(croppedImage.width, 200, "300 px tall at 1.5× zoom keeps a 200 px square");
+
   // ج-9: the merchant's own words after an order, written in «واجهة المتجر».
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/storefront`);
   await merchantPage.getByTestId("order-thanks-text").fill("شكراً لطلبك! نتصل بك خلال ساعة.");

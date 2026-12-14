@@ -43,6 +43,7 @@ import {
 } from "./shared";
 import { CategoryManager } from "./categories";
 import { CsvTransferPanel } from "./csv";
+import { ChosenImages } from "./image-crop";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 
 const COPY_DETAIL =
@@ -62,11 +63,9 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   const [sharing, setSharing] = useState<Product | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [variantsOpen, setVariantsOpen] = useState<string | null>(null);
-  // PG-2 cleanup: `mode.startsWith("categories")` returns <CategoryManager/> a
-  // few lines below, so this component's OWN category form and list were
-  // unreachable long before this branch. They are gone rather than converted —
-  // porting the delete sheet into code that cannot render would have been
-  // adding new dead code to old.
+  // PG-2 cleanup: `mode.startsWith("categories")` returns <CategoryManager/> below, so this
+  // component's OWN category form and list were unreachable long before this branch. They are
+  // gone rather than converted — porting the delete sheet into dead code adds dead code.
   const [newProduct, setNewProduct] = useState({
     sku: "",
     name: "",
@@ -516,10 +515,10 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               className="block w-full text-xs text-codiq-text-muted"
             />
             <span className="mt-2 block text-[11px] text-codiq-text-muted">
-              JPEG / PNG / WebP، 5 MB لكل صورة، و8 صور كحد أقصى.{" "}
-              {files.length ? `تم اختيار ${files.length} صورة.` : ""}
+              JPEG / PNG / WebP، 5 MB لكل صورة، و8 صور كحد أقصى.
             </span>
           </label>
+          <ChosenImages files={files} onChange={setFiles} />
           <Button
             disabled={busy}
             type="submit"
@@ -536,9 +535,8 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       ) : null}
       {mode === "inventory" && base ? (
         <div className="space-y-3">
-          {/* RI-1: the returns-inspection queue lives on the INVENTORY screen — the
-        goods decision is inventory authority, and staff gating rides the same
-        inventory.update the screen itself already requires. */}
+          {/* RI-1: the returns-inspection queue lives on the INVENTORY screen — the goods decision
+        is inventory authority; staff gating rides the screen's own inventory.update. */}
           <ReturnInspectionCard storeSlug={storeSlug} />
           <ReturnInspectionHistory storeSlug={storeSlug} />
           {lowStock.map((product) => (

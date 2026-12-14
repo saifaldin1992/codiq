@@ -1128,7 +1128,7 @@
   },
   "client/src/components/catalog/manager.tsx": {
    "longLines": 1,
-   "oversize": 334,
+   "oversize": 332,
    "longFunctions": 1
   },
   "client/src/components/coupons/manager.tsx": {
