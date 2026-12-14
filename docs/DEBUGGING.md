@@ -105,12 +105,13 @@ pnpm market:cart                               # اختبار واحد
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
 | `services/password-reset` | `pnpm pr1:test` |
+| `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (518)
+## ٥. فهرس رموز الأخطاء (520)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -261,7 +262,7 @@ pnpm market:cart                               # اختبار واحد
 | `IDENTITY_REQUEST_PENDING` | 409 | طلبك قيد المراجعة بالفعل. | modules/store-identity/service.ts |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-variants.service.ts |
-| `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts، modules/platform-brands/service.ts و1 غيرها |
+| `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts، modules/platform-brands/service.ts و2 غيرها |
 | `IMAGE_STORAGE_NOT_CONFIGURED` | 503 | تخزين الصور غير مهيأ على هذه البيئة. | services/platform-brand.service.ts، services/storage/bucket.ts |
 | `IMAGE_TYPE_NOT_ALLOWED` | 422 | الصورة يجب أن تكون JPG أو PNG أو WebP. | modules/market-visual/routes.ts |
 | `IMAGE_UNREADABLE` | 422 | تعذّرت قراءة الصورة. جرّب صورة JPG أو PNG أو WebP. | services/image-embedding.ts |
@@ -520,7 +521,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و75 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و76 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -530,6 +531,8 @@ pnpm market:cart                               # اختبار واحد
 | `RETURN_REJECTION_NOTE_REQUIRED` | 422 | رفض طلب الإرجاع يحتاج سبباً — يراه الزبون. | services/return-request.service.ts |
 | `RETURN_WINDOW_CLOSED` | 422 | — | services/return-request.service.ts |
 | `REVIEW_HIDE_REASON_REQUIRED` | 422 | إخفاء مراجعة يحتاج سبباً مكتوباً — يُسجَّل ويطّلع عليه المالك. | services/product-review.service.ts |
+| `REVIEW_PHOTO_NEEDS_REVIEW` | 409 | اكتب تقييمك أوّلاً، ثمّ أرفق الصور معه. | services/reviews/review-photos.ts |
+| `REVIEW_PHOTOS_LIMIT` | 409 | — | services/reviews/review-photos.ts |
 | `REVIEW_REQUIRES_PURCHASE` | 403 | لا يمكن تقييم منتج لم تشترِه وتستلمه. المراجعات هنا من مشترين فقط. | services/product-review.service.ts |
 | `ROUTE_TOO_LONG` | 422 | — | modules/market-stores/directory.service.ts |
 | `ROUTE_TOO_SHORT` | 422 | نقطتا البداية والنهاية متقاربتان جدّاً. | modules/market-stores/directory.service.ts |

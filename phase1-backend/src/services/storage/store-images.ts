@@ -10,19 +10,14 @@ import { validateStoreImage } from "./validate.js";
 import { s3Config, client, getProductImageBytes, deleteStoredObjects } from "./bucket.js";
 
 /**
- * ق-198 — the storefront's own large images.
- *
- * The same validator, the same bucket and the same delete loop as a product
- * image: a banner is a product image that belongs to the store rather than to
- * one product, and inventing a second pipeline for it would have meant a second
- * magic-byte check to keep honest and a second thing the plan meter could miss.
- * Only the key prefix differs, so anners/ is greppable in the bucket.
+ * One store-sized image under `prefix`: the store validator, the EXIF stripped (a photo taken at
+ * home carries where home is), a random name. Every put in this file is this with its own prefix.
  */
-export async function putStoreBanner(storeId: string, file: Express.Multer.File) {
+async function putStoreImageUnder(prefix: string, file: Express.Multer.File) {
   const detected = validateStoreImage(file);
   const body = await stripImageMetadata(file.buffer, detected.contentType);
   const config = s3Config();
-  const objectKey = `banners/${storeId}/${randomUUID()}.${detected.extension}`;
+  const objectKey = `${prefix}/${randomUUID()}.${detected.extension}`;
   await client(config).send(
     new PutObjectCommand({
       Bucket: config.bucket,
@@ -33,6 +28,19 @@ export async function putStoreBanner(storeId: string, file: Express.Multer.File)
     })
   );
   return { objectKey, contentType: detected.contentType, byteSize: body.length };
+}
+
+/**
+ * ق-198 — the storefront's own large images.
+ *
+ * The same validator, the same bucket and the same delete loop as a product
+ * image: a banner is a product image that belongs to the store rather than to
+ * one product, and inventing a second pipeline for it would have meant a second
+ * magic-byte check to keep honest and a second thing the plan meter could miss.
+ * Only the key prefix differs, so anners/ is greppable in the bucket.
+ */
+export async function putStoreBanner(storeId: string, file: Express.Multer.File) {
+  return putStoreImageUnder(`banners/${storeId}`, file);
 }
 
 export async function getStoreBannerBytes(objectKey: string) {
@@ -49,20 +57,7 @@ export async function deleteStoreBannerObjects(objectKeys: readonly string[]) {
  * otherwise a banner: same validator, same bucket, same plan meter, own prefix.
  */
 export async function putStoreLogo(storeId: string, file: Express.Multer.File) {
-  const detected = validateStoreImage(file);
-  const body = await stripImageMetadata(file.buffer, detected.contentType);
-  const config = s3Config();
-  const objectKey = `logos/${storeId}/${randomUUID()}.${detected.extension}`;
-  await client(config).send(
-    new PutObjectCommand({
-      Bucket: config.bucket,
-      Key: objectKey,
-      Body: body,
-      ContentType: detected.contentType,
-      ContentLength: body.length,
-    })
-  );
-  return { objectKey, contentType: detected.contentType, byteSize: body.length };
+  return putStoreImageUnder(`logos/${storeId}`, file);
 }
 
 export async function getStoreLogoBytes(objectKey: string) {
@@ -79,20 +74,7 @@ export async function deleteStoreLogoObjects(objectKeys: readonly string[]) {
  * own prefix so covers/ is greppable in the bucket.
  */
 export async function putStoreCover(storeId: string, file: Express.Multer.File) {
-  const detected = validateStoreImage(file);
-  const body = await stripImageMetadata(file.buffer, detected.contentType);
-  const config = s3Config();
-  const objectKey = `covers/${storeId}/${randomUUID()}.${detected.extension}`;
-  await client(config).send(
-    new PutObjectCommand({
-      Bucket: config.bucket,
-      Key: objectKey,
-      Body: body,
-      ContentType: detected.contentType,
-      ContentLength: body.length,
-    })
-  );
-  return { objectKey, contentType: detected.contentType, byteSize: body.length };
+  return putStoreImageUnder(`covers/${storeId}`, file);
 }
 
 export async function deleteStoreCoverObjects(objectKeys: readonly string[]) {
@@ -107,22 +89,18 @@ export async function putMarketImage(
   kind: "banners" | "avatars" | "tickets" | "reel-posters" | "identity" | "brands",
   file: Express.Multer.File
 ) {
-  const detected = validateStoreImage(file);
-  const body = await stripImageMetadata(file.buffer, detected.contentType);
-  const config = s3Config();
-  const objectKey = `market/${kind}/${randomUUID()}.${detected.extension}`;
-  await client(config).send(
-    new PutObjectCommand({
-      Bucket: config.bucket,
-      Key: objectKey,
-      Body: body,
-      ContentType: detected.contentType,
-      ContentLength: body.length,
-    })
-  );
-  return { objectKey, contentType: detected.contentType, byteSize: body.length };
+  return putStoreImageUnder(`market/${kind}`, file);
 }
 
 export async function deleteMarketImageObjects(objectKeys: readonly string[]) {
   await deleteStoredObjects(objectKeys, "market-image");
+}
+
+/** Ideas study س-6 — a shopper's photo with his review; its own prefix, per store. */
+export async function putReviewPhoto(storeId: string, file: Express.Multer.File) {
+  return putStoreImageUnder(`reviews/${storeId}`, file);
+}
+
+export async function deleteReviewPhotoObjects(objectKeys: readonly string[]) {
+  await deleteStoredObjects(objectKeys, "review-photo");
 }

@@ -454,11 +454,11 @@ export const storefrontApi = {
         createdAt: string;
         verifiedBuyer: boolean;
         mine: boolean;
+        photos?: { id: string }[]; // س-6
       }[];
       nextCursor: string | null;
     }>(path(slug, "products", productId, "reviews")),
-  // ق-175: shipped with the review routes and had no caller — a shopper could
-  // write a review and never take it back.
+  // ق-175: the review routes had no caller — a shopper could never take a review back.
   deleteReview: (slug: string, reviewId: string) =>
     storefrontRequest<void>(path(slug, "reviews", reviewId), { method: "DELETE" }),
   // CD-4 — public. `minOrdersTogether` travels with the list so the screen can

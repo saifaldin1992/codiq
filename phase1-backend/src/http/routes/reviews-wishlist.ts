@@ -48,8 +48,11 @@ import { boughtTogether, relatedByCategory } from "../../services/recommendation
 import { loyaltySettings, updateLoyaltySettings } from "../../services/loyalty.service.js";
 import { loyaltyStatement } from "../../services/loyalty-statement.js";
 import { prisma } from "../../db/prisma.js";
+import { dropReviewPhotos, withReviewPhotos } from "../../services/reviews/review-photos.js";
+import { registerReviewPhotoRoutes } from "./review-photos.js";
 
 export function registerReviewAndWishlistRoutes(app: Express) {
+  registerReviewPhotoRoutes(app); // س-6
   // ---------------------------------------------------------------- public
   app.get(
     "/store/:storeSlug/products/:productId/reviews",
@@ -74,7 +77,8 @@ export function registerReviewAndWishlistRoutes(app: Express) {
           viewer
         ),
       ]);
-      response.status(200).json({ storeSlug: store.slug, summary, ...page });
+      const withPhotos = await withReviewPhotos(store, page); // س-6
+      response.status(200).json({ storeSlug: store.slug, summary, ...withPhotos });
     })
   );
 
@@ -145,6 +149,7 @@ export function registerReviewAndWishlistRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store, customer } = await requireStorefrontCustomer(request);
       await deleteOwnReview(store.id, customer.id, request.params.reviewId);
+      await dropReviewPhotos(store.id, request.params.reviewId); // س-6: they go with it
       response.status(204).end();
     })
   );
@@ -226,7 +231,10 @@ export function registerReviewAndWishlistRoutes(app: Express) {
       const { store } = await requireStoreActor(request, "catalog.products.view");
       response.status(200).json({
         storeSlug: store.slug,
-        ...(await listStoreReviews(store.id, request.query as Record<string, unknown>)),
+        ...(await withReviewPhotos(
+          store,
+          await listStoreReviews(store.id, request.query as Record<string, unknown>)
+        )),
       });
     })
   );

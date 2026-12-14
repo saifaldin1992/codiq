@@ -23,6 +23,8 @@
     "GET /store/:storeSlug/products/:productId/reviews": "PUBLIC CONTENT — reviews already published stay readable; cx.reviews gates writing a new one.",
     "GET /store/:storeSlug/reviews": "PUBLIC CONTENT — the store's published reviews.",
     "DELETE /store/:storeSlug/reviews/:reviewId": "REMOVAL — taking something away must never be blocked by an availability switch; a merchant or customer can always undo.",
+    "DELETE /store/:storeSlug/reviews/mine/photos/:photoId": "REMOVAL — the same as withdrawing the review: a shopper can always take his own photo back (س-6).",
+    "GET /store/:storeSlug/reviews/photos/:photoId": "PUBLIC CONTENT — the photos of a published review stay as readable as its text; cx.reviews gates adding one (س-6).",
     "GET /store/:storeSlug/account/loyalty": "READ OF HISTORY — what already happened stays visible when the capability closes; the gate sits on the action that creates new state. The customer's points balance exists whether or not offers.loyalty is open.",
     "GET /store/:storeSlug/account/wishlist": "READ OF HISTORY — what already happened stays visible when the capability closes; the gate sits on the action that creates new state. What the customer already saved.",
     "DELETE /store/:storeSlug/account/wishlist/:variantId": "REMOVAL — taking something away must never be blocked by an availability switch; a merchant or customer can always undo.",

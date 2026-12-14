@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
 import { LOCALE } from "@/lib/locale";
+import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
 
 type Review = {
   id: string;
@@ -27,7 +28,9 @@ type Review = {
   product: { id: string; name: string };
   customer: { fullName: string };
   orderId: string;
+  photos?: ReviewPhoto[]; // س-6: none while hidden
 };
+const readOnly = async () => undefined;
 
 const day = (value: string) =>
   new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
@@ -211,6 +214,12 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                 تقييم بلا نص.
               </p>
             )}
+            <ReviewPhotos
+              slug={storeSlug}
+              productId={review.product.id}
+              review={{ mine: false, photos: review.photos }}
+              load={readOnly}
+            />
             {review.hiddenReason ? (
               <p className="mt-1 text-[11px] text-codiq-text-muted">
                 سبب الإخفاء: {review.hiddenReason}

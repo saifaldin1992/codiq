@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6600,
-  "blocks": 474,
-  "percent": 3.81
+  "duplicatedLines": 6576,
+  "blocks": 471,
+  "percent": 3.78
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -125,7 +125,7 @@
   "phase1-backend/src/services/soft-delete/audit-log.service.ts": 8,
   "phase1-backend/src/services/stock-forecast.service.ts": 9,
   "phase1-backend/src/services/storage/prescriptions.ts": 8,
-  "phase1-backend/src/services/storage/store-images.ts": 32,
+  "phase1-backend/src/services/storage/store-images.ts": 8,
   "phase1-backend/src/services/store-banner.service.ts": 8,
   "phase1-backend/src/services/storefront-config.service.ts": 11,
   "phase1-backend/src/services/storefront/cart.ts": 8,

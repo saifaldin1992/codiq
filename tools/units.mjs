@@ -30,11 +30,14 @@ export const UNITS = {
     "التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية",
   "phase1-backend/src/services/entitlement": "الخطط وحدودها ونسخها، والاشتراكات",
   "phase1-backend/src/services/finance": "دفتر القيود والتسويات والتقارير الماليّة",
-  "phase1-backend/src/services/orders": "تصفية تصدير الطلبات",
+  "phase1-backend/src/services/orders":
+    "تصفية قائمة الطلبات وتصديرها، وسجلّ الزبون عند الباب (ج-12)",
   "phase1-backend/src/services/password-reset": "استعادة كلمة المرور",
   "phase1-backend/src/services/search": "البحث العربيّ في القاعدة",
   "phase1-backend/src/services/soft-delete":
     "سلّة المحذوفات: الحذف والاسترجاع والتفريغ وسجلّ التدقيق",
+  "phase1-backend/src/services/reviews":
+    "صور المراجعات (س-6): الإضافة والحذف والعرض تحت قواعد المراجعة",
   "phase1-backend/src/services/storage": "تخزين الملفّات (الصور والوصفات والمرفقات) على S3",
   "phase1-backend/src/services/storefront": "واجهة المتجر: السلّة والدفع والطلبات والزبون",
   "phase1-backend/src/services/landing": "قواعد قالب صفحة الإعلان (م-1)",

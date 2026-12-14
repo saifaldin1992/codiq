@@ -1,20 +1,18 @@
 /**
- * CD-2 — the reviews a shopper reads before buying, and the one he may write.
+ * CD-2 — the reviews a shopper reads before buying, and the one he may write. Reading needs no
+ * account: a rating you must sign in to see is a rating that does not do its job.
  *
- * Reading needs no account: a rating you must sign in to see is a rating that
- * does not do its job.
- *
- * A HIDDEN REVIEW STAYS ON THE PAGE, without its text and with its score. Two
- * reasons. A vanished row makes the count above disagree with what is on screen,
- * and a shopper who counts stars finds them missing. And the platform promises
- * the merchant can hide words but not scores — a page that quietly dropped the
- * whole row would break that promise where nobody could see it.
+ * A HIDDEN REVIEW STAYS ON THE PAGE, without its text (and photos, س-6) and with its score. A
+ * vanished row makes the count above disagree with the screen, and the platform promises the
+ * merchant can hide words but not scores — a page that quietly dropped the whole row would
+ * break that promise where nobody could see it.
  */
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
+import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
 
 type Review = {
   id: string;
@@ -25,6 +23,7 @@ type Review = {
   createdAt: string;
   verifiedBuyer: boolean;
   mine: boolean;
+  photos?: ReviewPhoto[]; // س-6
 };
 type Summary = {
   average: number | null;
@@ -263,6 +262,7 @@ export function ProductReviews({
                 {review.body}
               </p>
             ) : null}
+            <ReviewPhotos {...{ slug, productId, review, load }} />
           </li>
         ))}
       </ul>

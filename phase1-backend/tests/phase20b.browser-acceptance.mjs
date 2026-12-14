@@ -529,6 +529,28 @@ try {
     "no pixel object or script may exist in any dashboard page"
   );
 
+  // ---------- 9. س-6: a review with a photo; the merchant's queue shows it ----------
+  await prisma.storeOrder.update({ where: { id: couponOrderId }, data: { status: "completed" } });
+  await shopperPage.goto(`${base}/store/${storeSlug}/products/${normalProduct.id}`);
+  await shopperPage.getByPlaceholder("ما الذي أعجبك، وما الذي لم يعجبك؟").fill("وصل سليماً");
+  await shopperPage.getByRole("button", { name: "إرسال", exact: true }).click();
+  await shopperPage.getByText("شكراً — نُشرت مراجعتك.").waitFor();
+  await shopperPage.getByTestId("review-photo-input").setInputFiles(rxImagePath);
+  const reviewPhoto = shopperPage.getByTestId("review-photos").locator("img").first();
+  await reviewPhoto.waitFor();
+  await shopperPage.waitForFunction(
+    () => document.querySelector('[data-testid="review-photos"] img')?.naturalWidth > 0
+  );
+  await reviewPhoto.scrollIntoViewIfNeeded();
+  await shopperPage.screenshot({ path: `${artifactsDir}/phase20b-review-photo.png` });
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/reviews`);
+  await merchantPage.getByTestId("review-photos").locator("img").first().waitFor();
+  assert.equal(
+    await merchantPage.getByTestId("review-photo-input").count(),
+    0,
+    "the merchant sees the photo, and cannot add one"
+  );
+
   await merchantContext.close();
   await shopperContext.close();
   console.log(

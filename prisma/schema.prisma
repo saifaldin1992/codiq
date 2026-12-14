@@ -424,6 +424,7 @@ model Store {
   collections            StoreCollection[]
 
   variantCosts VariantCost[]
+  reviewPhotos ProductReviewPhoto[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -1963,12 +1964,32 @@ model ProductReview {
   /// to restore.
   withdrawnAt  DateTime? @map("withdrawn_at") @db.Timestamptz(6)
 
-  store    Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product  Product    @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
-  customer Customer   @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
-  order    StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
+  store    Store                @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product  Product              @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+  customer Customer             @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
+  order    StoreOrder           @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
+  photos   ProductReviewPhoto[]
 
+  @@unique([id, storeId], map: "product_reviews_id_store_uq")
   @@map("product_reviews")
+}
+
+/// Ideas study س-6: up to three photos with a review. Hidden with the review's text; gone with
+/// a withdrawn review.
+model ProductReviewPhoto {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String        @map("store_id") @db.Uuid
+  reviewId    String        @map("review_id") @db.Uuid
+  objectKey   String        @unique @map("object_key") @db.Text
+  contentType String        @map("content_type") @db.Text
+  byteSize    Int           @map("byte_size")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  review      ProductReview @relation(fields: [reviewId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([reviewId, createdAt], map: "product_review_photos_review_idx")
+  @@index([storeId], map: "product_review_photos_store_idx")
+  @@map("product_review_photos")
 }
 
 /// CD-2: a saved variant. Variant-level on purpose — «نبّهني عند التوفر» is a

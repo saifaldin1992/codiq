@@ -17,6 +17,7 @@
     {"route": "POST /merchant/stores/:storeSlug/catalog/import/products", "capability": "data.csv"},
     {"route": "GET /merchant/stores/:storeSlug/catalog/export/products.csv", "capability": "data.csv"},
     {"route": "PUT /store/:storeSlug/products/:productId/reviews/mine", "capability": "cx.reviews"},
+    {"route": "POST /store/:storeSlug/products/:productId/reviews/mine/photos", "capability": "cx.reviews"},
     {"route": "POST /store/:storeSlug/account/wishlist", "capability": "cx.wishlist"},
     {"route": "POST /store/:storeSlug/account/orders/:orderId/returns", "capability": "cx.returns"},
     {"route": "POST /merchant/stores/:storeSlug/team", "capability": "team.staff"},
