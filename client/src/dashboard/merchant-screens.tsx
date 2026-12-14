@@ -16,6 +16,7 @@ import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { MerchantTotpCard } from "@/components/MerchantTotpCard";
 import { CouponsManager } from "@/components/CouponsManager";
 import { CustomersDirectory } from "@/components/CustomersDirectory";
+import { LateDaysCard } from "@/components/home/LateDaysCard";
 import { DeliveryCenter } from "@/components/DeliveryCenter";
 import { DeliveryRatesManager } from "@/components/DeliveryRatesManager";
 import { DeliveryStagesCard } from "@/components/DeliveryStagesCard";
@@ -166,6 +167,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <>
       <DeliveryRatesManager storeSlug={storeSlug} />
       {storeSlug ? <DeliveryStagesCard storeSlug={storeSlug} /> : null}
+      {storeSlug ? <LateDaysCard storeSlug={storeSlug} /> : null}
     </>
   ),
   "/merchant/dashboard/orders/delivery": ({ storeSlug }) => (

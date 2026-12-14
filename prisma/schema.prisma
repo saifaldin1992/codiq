@@ -390,6 +390,9 @@ model Store {
   loyaltyEnabled         Boolean                 @default(false) @map("loyalty_enabled")
   loyaltyEarnPer1000     Int                     @default(10) @map("loyalty_earn_per_1000")
   loyaltyPointValueIqd   Int                     @default(10) @map("loyalty_point_value_iqd")
+  /// ج-3: days before an open order counts as late — Baghdad, and everywhere else (1–60).
+  lateAfterDaysBaghdad   Int                     @default(3) @map("late_after_days_baghdad") @db.SmallInt
+  lateAfterDaysOther     Int                     @default(5) @map("late_after_days_other") @db.SmallInt
   loyaltyEntries         LoyaltyEntry[]
   banners                StoreBanner[]
   visitsDaily            StoreVisitDaily[]

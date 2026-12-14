@@ -6,13 +6,15 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (1)
+## المسارات (3)
 
 - `GET /merchant/stores/:storeSlug/dashboard/indicators`
+- `GET /merchant/stores/:storeSlug/settings/late-orders`
+- `PUT /merchant/stores/:storeSlug/settings/late-orders`
 
-## الجداول (3)
+## الجداول (4)
 
-`order_status_events`، `shoppers`، `store_orders`
+`order_status_events`، `shoppers`، `store_orders`، `stores`
 
 ## الاختبارات
 
@@ -22,6 +24,6 @@
 
 ## أين تُضاف ميزة
 
-- مسار جديد: `routes.ts` (الجلسة والصلاحيّة أوّلاً)، وجسمه مخطّط zod في `schema.ts` (لا ملفّ له بعد).
+- مسار جديد: `routes.ts` (الجلسة والصلاحيّة أوّلاً)، وجسمه مخطّط zod في `schema.ts`.
 - منطقه: ملفّ `*.service.ts` في أعلى الوحدة — لا ملفّ بعد. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
 - اختبار يفشل قبل وينجح بعد، يُشغَّل في CI (`pnpm ci:wiring`).

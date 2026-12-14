@@ -1,4 +1,4 @@
-/** The merchant's home page — pieces moved out of MerchantHome.tsx, and the ج-3 indicators. */
+/** The merchant's home page: pieces out of MerchantHome.tsx, ج-3's indicators and late days. */
 export const arHome = {
   "home.verify.title": "وثّق متجرك",
   "home.verify.body":
@@ -21,4 +21,16 @@ export const arHome = {
   "home.kpi.down": "▼ {percent}٪",
   "home.kpi.same": "كما كانت",
   "home.kpi.new": "جديد",
+  "home.kpi.late": "الطلبات المتأخّرة",
+  "home.kpi.lateHint": "{late} من {due} طلباً حان موعده",
+  "home.kpi.percent": "{percent}٪",
+  "home.kpi.pointsUp": "▲ {points} نقطة",
+  "home.kpi.pointsDown": "▼ {points} نقطة",
+  "lateDays.title": "متى يُعدّ الطلب متأخّراً",
+  "lateDays.body": "الطلب الذي لم يكتمل خلال هذه الأيّام من إنشائه يُعدّ متأخّراً في الرئيسيّة.",
+  "lateDays.baghdad": "بغداد (أيّام)",
+  "lateDays.other": "باقي المحافظات (أيّام)",
+  "lateDays.save": "حفظ المدّتين",
+  "lateDays.saved": "حُفظت مدّتا التأخّر",
+  "lateDays.failed": "تعذّر حفظ المدّتين.",
 } as const;

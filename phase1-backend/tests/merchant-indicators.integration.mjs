@@ -8,6 +8,10 @@
  *   a customer whose only order was cancelled is neither; counter (POS) sales are out; and the
  *   previous window is the one of equal length ending where this one starts.
  *
+ *   Late (owner decision 2026-12-14): a real order not completed within 3 days of placing in
+ *   Baghdad, 5 elsewhere — the merchant edits both. The rate is over the orders already due:
+ *   completed ones, and open ones whose deadline has passed.
+ *
  * Run: pnpm merchant-indicators:test
  */
 import assert from "node:assert/strict";
@@ -56,7 +60,7 @@ try {
   );
   let seq = 0;
   /** An order placed `placedAgo` ago; `doneAfter` puts its «completed» event that much later. */
-  const order = async (who, totalIqd, status, placedAgo, { doneAfter, source } = {}) => {
+  const order = async (who, totalIqd, status, placedAgo, { doneAfter, source, gov } = {}) => {
     seq += 1;
     const created = await prisma.storeOrder.create({
       data: {
@@ -67,6 +71,7 @@ try {
         customerName: "زبون",
         customerId: who?.id ?? null,
         totalIqd,
+        shippingGovernorate: gov ?? null,
         createdAt: ago(placedAgo),
       },
     });
@@ -113,6 +118,9 @@ try {
     deliveryHours: 36, // (24 + 48) / 2
     newCustomers: 2, // c2 and c4; c3 only cancelled
     returningCustomers: 1, // c1 bought 10 days ago
+    lateOrders: 0,
+    dueOrders: 2, // the two completed; the open ones are not yet past 5 days
+    latePercent: 0,
   });
   assert.deepEqual(indicators.previous, {
     realisedIqd: 8000,
@@ -123,6 +131,9 @@ try {
     deliveryHours: 12,
     newCustomers: 1,
     returningCustomers: 0,
+    lateOrders: 0,
+    dueOrders: 1,
+    latePercent: 0,
   });
 
   // an empty window says «no figure», not zero, where a zero would be a lie
@@ -134,6 +145,44 @@ try {
   assert.equal(empty.payload.indicators.current.averageBasketIqd, null);
   assert.equal(empty.payload.indicators.current.deliveryHours, null);
   assert.equal(empty.payload.indicators.current.realisedIqd, 0);
+
+  // ---------- late orders, 20 to 40 days ago ----------
+  const lateWindow = `from=${encodeURIComponent(ago(40 * DAY).toISOString())}&to=${encodeURIComponent(ago(20 * DAY).toISOString())}`;
+  await order(c1, 1000, "completed", 30 * DAY, { doneAfter: 4 * DAY, gov: "Baghdad" }); // late
+  await order(c1, 1000, "completed", 31 * DAY, { doneAfter: 4 * DAY, gov: "Basra" }); // on time
+  await order(c2, 1000, "processing", 32 * DAY, { gov: "Basra" }); // open past 5 days: late
+  await order(c2, 1000, "cancelled", 33 * DAY, { gov: "Basra" }); // not a sale
+  const late = async () => {
+    const got = await request(`/merchant/stores/${testId}/dashboard/indicators?${lateWindow}`, {
+      token,
+    });
+    assert.equal(got.status, 200, JSON.stringify(got.payload));
+    const { lateOrders, dueOrders, latePercent } = got.payload.indicators.current;
+    return { lateOrders, dueOrders, latePercent };
+  };
+  assert.deepEqual(await late(), { lateOrders: 2, dueOrders: 3, latePercent: 66.7 });
+
+  const settingsUrl = `/merchant/stores/${testId}/settings/late-orders`;
+  const read = await request(settingsUrl, { token });
+  assert.equal(read.status, 200, JSON.stringify(read.payload));
+  assert.deepEqual(read.payload.lateOrders, { baghdadDays: 3, otherDays: 5 });
+  const tooLong = await request(settingsUrl, {
+    method: "PUT",
+    token,
+    body: { baghdadDays: 0, otherDays: 5 },
+  });
+  assert.equal(tooLong.status, 422, JSON.stringify(tooLong.payload));
+  const saved = await request(settingsUrl, {
+    method: "PUT",
+    token,
+    body: { baghdadDays: 5, otherDays: 3 },
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.payload));
+  assert.deepEqual(saved.payload.lateOrders, { baghdadDays: 5, otherDays: 3 });
+  // Baghdad's 4 days are now on time; Basra's 4 days are now late
+  assert.deepEqual(await late(), { lateOrders: 2, dueOrders: 3, latePercent: 66.7 });
+  await prisma.store.update({ where: { id: store.id }, data: { lateAfterDaysOther: 10 } });
+  assert.deepEqual(await late(), { lateOrders: 1, dueOrders: 3, latePercent: 33.3 });
 
   console.log(JSON.stringify({ suite: "merchant-indicators", status: "passed", indicators }));
 } finally {

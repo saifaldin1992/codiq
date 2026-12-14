@@ -319,6 +319,19 @@ try {
   await merchantPage.getByTestId("invoice").getByText("شكراً لتسوّقك معنا").waitFor();
   assert.equal(await merchantPage.getByTestId("invoice-showQr").isChecked(), true);
 
+  // ج-3: the late-order days live under «التوصيل», and the home page shows the late rate.
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/shipping`);
+  const baghdadDays = merchantPage.getByTestId("late-days-baghdadDays");
+  assert.equal(await baghdadDays.inputValue(), "3");
+  await baghdadDays.fill("4");
+  await merchantPage.getByRole("button", { name: "حفظ المدّتين" }).click();
+  await merchantPage.getByText("حُفظت مدّتا التأخّر").waitFor();
+  await merchantPage.reload();
+  await merchantPage.getByTestId("late-days-otherDays").waitFor();
+  assert.equal(await baghdadDays.inputValue(), "4");
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard`);
+  await merchantPage.getByTestId("home-kpi-latePercent").getByText("الطلبات المتأخّرة").waitFor();
+
   // ت-2: a group made on the customers screen, a customer put in it from their row, the chip
   // narrowing the list to that group, and the «×» taking them out again.
   await prisma.customer.create({

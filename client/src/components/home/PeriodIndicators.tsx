@@ -17,15 +17,37 @@ type Indicators = {
   deliveryHours: number | null;
   newCustomers: number;
   returningCustomers: number;
+  lateOrders?: number;
+  dueOrders?: number;
+  latePercent?: number | null; // ج-3; an older server sends none
 };
 type Answer = { indicators: { current: Indicators; previous: Indicators } };
-type Key = Exclude<keyof Indicators, "realisedOrders" | "upcomingOrders">;
+type Key = Exclude<
+  keyof Indicators,
+  "realisedOrders" | "upcomingOrders" | "lateOrders" | "dueOrders"
+>;
 
 /** Which way is better: fewer delivery hours is good news, fewer sales is not. */
 const LOWER_IS_BETTER: ReadonlySet<Key> = new Set<Key>(["deliveryHours"]);
 
-function Change({ name, now, before }: { name: Key; now: number | null; before: number | null }) {
+/** A rate moves in points, not in percent of itself: 10٪ → 15٪ is «▲ 5 نقاط». */
+function PointsChange({ now, before }: { now: number; before: number }) {
+  const points = Math.round((now - before) * 10) / 10;
+  if (points === 0) return <span className="text-codiq-text-muted">{t("home.kpi.same")}</span>;
+  const key = points > 0 ? "home.kpi.pointsUp" : "home.kpi.pointsDown";
+  return (
+    <span className={points > 0 ? "text-codiq-danger" : "text-codiq-success"}>
+      {t(key, { points: number.format(Math.abs(points)) })}
+    </span>
+  );
+}
+
+type ChangeProps = { name: Key; now?: number | null; before?: number | null };
+
+function Change({ name, now = null, before = null }: ChangeProps) {
   if (now === null) return null;
+  if (name === "latePercent")
+    return before === null ? null : <PointsChange now={now} before={before} />;
   if (before === null || before === 0)
     return now > 0 ? <span className="text-codiq-text-muted">{t("home.kpi.new")}</span> : null;
   const percent = Math.round(((now - before) / before) * 100);
@@ -38,8 +60,9 @@ function Change({ name, now, before }: { name: Key; now: number | null; before: 
   );
 }
 
-function shown(name: Key, value: number | null) {
+function shown(name: Key, value: number | null = null) {
   if (value === null) return t("home.kpi.none");
+  if (name === "latePercent") return t("home.kpi.percent", { percent: number.format(value) });
   if (name === "deliveryHours") return t("home.kpi.hours", { hours: number.format(value) });
   if (name.endsWith("Iqd")) return t("home.kpi.amount", { amount: number.format(value) });
   return number.format(value);
@@ -52,6 +75,7 @@ const TILES: Array<{ name: Key; label: Parameters<typeof t>[0] }> = [
   { name: "deliveryHours", label: "home.kpi.deliveryHours" },
   { name: "newCustomers", label: "home.kpi.newCustomers" },
   { name: "returningCustomers", label: "home.kpi.returningCustomers" },
+  { name: "latePercent", label: "home.kpi.late" },
 ];
 
 export function PeriodIndicators({ storeSlug, query }: { storeSlug: string; query: string }) {
@@ -69,14 +93,19 @@ export function PeriodIndicators({ storeSlug, query }: { storeSlug: string; quer
       ? t("home.kpi.realisedHint", { count: number.format(current.realisedOrders) })
       : name === "upcomingIqd"
         ? t("home.kpi.upcomingHint", { count: number.format(current.upcomingOrders) })
-        : null;
+        : name === "latePercent" && current.dueOrders
+          ? t("home.kpi.lateHint", {
+              late: number.format(current.lateOrders ?? 0),
+              due: number.format(current.dueOrders),
+            })
+          : null;
   return (
     <div data-testid="home-period-indicators" className="mt-4 space-y-2">
       <p className="text-[11px] text-codiq-text-muted">
         <span className="font-bold text-codiq-text-secondary">{t("home.kpi.title")}</span> ·{" "}
         {t("home.kpi.hint")}
       </p>
-      <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {TILES.map(({ name, label }) => (
           <div
             key={name}
