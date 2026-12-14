@@ -85,6 +85,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/order-board` | — |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
+| `modules/product-bundles` | `pnpm bundles:test` |
 | `modules/product-costs` | — |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
@@ -93,6 +94,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
+| `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
 | `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
@@ -104,7 +106,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (507)
+## ٥. فهرس رموز الأخطاء (510)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -128,6 +130,9 @@ pnpm market:cart                               # اختبار واحد
 | `BLOCK_NOT_YOURS` | 403 | الطرف الآخر هو من حظر هذه المحادثة. | modules/messaging/thread.ts |
 | `BROADCAST_NOT_FOUND` | 404 | الإعلان غير موجود. | modules/messaging/broadcasts.ts |
 | `BULK_LIMIT_EXCEEDED` | 422 | — | services/order-bulk.service.ts |
+| `BUNDLE_LIMIT` | 409 | — | modules/product-bundles/service.ts |
+| `BUNDLE_PRICE_NOT_LOWER` | 422 | — | modules/product-bundles/service.ts |
+| `BUNDLE_PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في الحزمة غير متاح في متجرك الآن. | modules/product-bundles/service.ts |
 | `CAMPAIGN_DAY_OUTSIDE` | 422 | — | modules/market-campaigns/campaigns/owner.ts |
 | `CAMPAIGN_NOT_FOUND` | 404 | الحملة غير موجودة. | modules/market-campaigns/campaigns/owner.ts، modules/market-campaigns/campaigns/pages.ts |
 | `CAMPAIGN_SLOTS_OUTSIDE` | 409 | بعض ساعات العروض تقع خارج المدّة الجديدة. احذفها أو عدّل المدّة. | modules/market-campaigns/campaigns/owner.ts |
@@ -506,7 +511,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و72 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و73 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |

@@ -29,9 +29,12 @@ function choices(product: Product): Variant[] {
 export function LinePicker({
   storeSlug,
   onPick,
+  testIdPrefix = "manual-order",
 }: {
   storeSlug: string;
   onPick: (product: Product, variant: Variant) => void;
+  /** The bundle editor (م-4) reuses this picker under its own test ids. */
+  testIdPrefix?: string;
 }) {
   const [needle, setNeedle] = useState("");
   const { found, forbidden } = useProductSearch(storeSlug, needle);
@@ -39,7 +42,7 @@ export function LinePicker({
   return (
     <div className="space-y-2">
       <input
-        data-testid="manual-order-search"
+        data-testid={`${testIdPrefix}-search`}
         className={FIELD}
         value={needle}
         placeholder={t("manualOrder.search")}
@@ -52,7 +55,7 @@ export function LinePicker({
               <li key={variant.id}>
                 <button
                   type="button"
-                  data-testid="manual-order-pick"
+                  data-testid={`${testIdPrefix}-pick`}
                   onClick={() => {
                     onPick(product, variant);
                     setNeedle("");

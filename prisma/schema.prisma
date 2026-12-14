@@ -293,6 +293,7 @@ model Store {
   invoiceSettings          Json                      @default("{}") @map("invoice_settings")
   customerGroups           CustomerGroup[]
   brands                   StoreBrand[]
+  bundles                  ProductBundle[]
   homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
   customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB
@@ -800,6 +801,7 @@ model ProductVariant {
   inventoryMovements    InventoryMovement[]
   wishlistItems         WishlistItem[]
   costs                 VariantCost[]
+  bundleItems           ProductBundleItem[]
 
   // PG-2: @@unique([storeId, sku]) removed — replaced by the partial unique
   // index product_variants_store_sku_live_key (migration 20260828090200).
@@ -3791,6 +3793,41 @@ model StoreBrand {
 
   @@unique([id, storeId], map: "store_brands_id_store_uq")
   @@map("store_brands")
+}
+
+/// Ideas study م-4 — several products sold together for one price (services/bundles).
+model ProductBundle {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String              @map("store_id") @db.Uuid
+  /// 2–120 characters.
+  name        String              @db.Text
+  description String?             @db.Text
+  /// What the whole bundle costs; its saving is the products' price minus this.
+  priceIqd    Int                 @map("price_iqd")
+  isActive    Boolean             @default(true) @map("is_active")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  store       Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items       ProductBundleItem[]
+
+  @@unique([id, storeId], map: "product_bundles_id_store_uq")
+  @@index([storeId, isActive], map: "product_bundles_store_active_idx")
+  @@map("product_bundles")
+}
+
+model ProductBundleItem {
+  bundleId  String         @map("bundle_id") @db.Uuid
+  storeId   String         @map("store_id") @db.Uuid
+  variantId String         @map("variant_id") @db.Uuid
+  /// 1–99 units of the variant in one bundle.
+  quantity  Int
+  position  Int
+  bundle    ProductBundle  @relation(fields: [bundleId, storeId], references: [id, storeId], onDelete: Cascade, map: "product_bundle_items_bundle_fk")
+  variant   ProductVariant @relation(fields: [variantId, storeId], references: [id, storeId], onDelete: Cascade, map: "product_bundle_items_variant_fk")
+
+  @@id([bundleId, variantId])
+  @@index([storeId, variantId], map: "product_bundle_items_store_variant_idx")
+  @@map("product_bundle_items")
 }
 
 /// Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …).

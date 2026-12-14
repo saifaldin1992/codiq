@@ -1,13 +1,10 @@
 /**
  * ق-203 — checkout in the reference's arrangement, on the platform's rules.
  *
- * Three ways in, one page: a signed-in shopper with his saved addresses; a
- * GUEST (ق-201) who types his name, phone and address when the merchant
- * allows buying without an account; and, when the merchant does not, the
- * sign-in door with the way back kept. Then the payment methods the merchant
- * switched on (ق-209) — with what a wallet transfer needs the shopper to
- * know — the delivery note, the coupon, the points (accounts only), and the
- * summary whose total is the one the server will compute.
+ * Three ways in, one page: a signed-in shopper with his saved addresses; a GUEST (ق-201) who
+ * types his name, phone and address when the merchant allows it; else the sign-in door. Then
+ * the payment methods (ق-209), the delivery note, the coupon, the points (accounts only), the
+ * bundles (م-4), and the summary whose total is the one the server will compute.
  */
 import { LoyaltyRedeem } from "@/components/LoyaltyRedeem";
 import { AddressForm, emptyAddress, type AddressDraft } from "@/components/AddressForm";
@@ -45,6 +42,10 @@ import {
   storefrontApi,
 } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
+import {
+  BundleSavingLines,
+  useCartBundleSaving,
+} from "@/components/storefront/bundles/cart-saving";
 
 function newAttemptKey() {
   return crypto.randomUUID();
@@ -77,12 +78,12 @@ export default function StorefrontCheckoutPage() {
     setCustomer,
   } = useStorefront();
   const [, navigate] = useLocation();
+  const bundleSaving = useCartBundleSaving(slug, cart); // م-4: off the total, before the coupon
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [draft, setDraft] = useState<AddressDraft>(emptyAddress);
-  // ق-162: the governorates this store delivers to. Loaded once, publicly, and
-  // BEFORE the shopper types anything — a field that asks him to guess a value
-  // the server matches exactly is a field that refuses him at the last step.
+  // ق-162: the governorates this store delivers to, loaded once and publicly BEFORE he types:
+  // a field that makes him guess a value the server matches exactly refuses him at the end.
   const [areas, setAreas] = useState<DeliveryArea[]>([]);
   const [loadingAreas, setLoadingAreas] = useState(true);
   const [showAddressForm, setShowAddressForm] = useState(false);
@@ -100,8 +101,7 @@ export default function StorefrontCheckoutPage() {
   const [couponDraft, setCouponDraft] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponPreview | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
-  // PG-5 (ق-73): «اتصل قبل الوصول» · «هدية، لا تضع الفاتورة». Optional, and
-  // sent only when written, so a checkout without one is unchanged.
+  // PG-5 (ق-73): «اتصل قبل الوصول» · «هدية». Sent only when written.
   // CD-5: 0 unless he redeems, and the key is omitted entirely in that case so
   // a points-free checkout keeps the fingerprint it had before this feature.
   const [loyaltyPoints, setLoyaltyPoints] = useState(0);
@@ -201,9 +201,8 @@ export default function StorefrontCheckoutPage() {
         const result = await storefrontApi.deliveryAreas(slug);
         if (!cancelled) setAreas(result.areas);
       } catch {
-        // A failure here must not block the page: the shopper still has his
-        // saved addresses, and checkout answers honestly if the store cannot
-        // reach him.
+        // A failure here must not block the page: he still has his saved addresses, and
+        // checkout answers honestly if the store cannot reach him.
         if (!cancelled) setAreas([]);
       } finally {
         if (!cancelled) setLoadingAreas(false);
@@ -256,10 +255,10 @@ export default function StorefrontCheckoutPage() {
     (sum, item) => sum + item.quantity * item.priceSnapshotIqd,
     0
   );
-  const discount = appliedCoupon?.discountIqd ?? 0;
-  // ق-201: a guest's fee is read off the public area list for the governorate
-  // he picked — the same number the server will charge — because the quote
-  // route needs a saved address and he has none.
+  const couponOff = appliedCoupon?.discountIqd ?? 0;
+  const discount = couponOff + bundleSaving.totalIqd;
+  // ق-201: a guest's fee is read off the public area list for his governorate (the number the
+  // server will charge): the quote route needs a saved address and he has none.
   const guestArea = guestMode
     ? (areas.find((area) => area.key === draft.governorate) ?? null)
     : null;
@@ -812,10 +811,11 @@ export default function StorefrontCheckoutPage() {
               <span>إجمالي المنتجات</span>
               <strong className="tabular-nums">{formatIqd.format(subtotal)} د.ع</strong>
             </div>
-            {discount > 0 ? (
+            <BundleSavingLines saving={bundleSaving} look="checkout" />
+            {couponOff > 0 ? (
               <div className="flex justify-between text-emerald-200">
                 <span>الخصم ({appliedCoupon?.code})</span>
-                <strong className="tabular-nums">-{formatIqd.format(discount)} د.ع</strong>
+                <strong className="tabular-nums">-{formatIqd.format(couponOff)} د.ع</strong>
               </div>
             ) : null}
             {loyaltyDiscount > 0 ? (

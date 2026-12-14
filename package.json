@@ -266,6 +266,8 @@
     "merchant-received:test": "tsx phase1-backend/tests/merchant-received.integration.mjs",
     "manual-orders:test": "tsx phase1-backend/tests/manual-orders.integration.mjs",
     "landing-orders:test": "tsx phase1-backend/tests/landing-orders.integration.mjs",
+    "bundles:test": "tsx phase1-backend/tests/product-bundles.integration.mjs",
+    "bundle:unit": "tsx phase1-backend/tests/bundle-allocation.unit.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",

@@ -691,6 +691,50 @@ try {
   assert.ok(pastLanding <= 1, `landing page: ${pastLanding}px past a phone's width`);
   await guestContext.close();
 
+  // م-4: the merchant makes a bundle of two products from the catalog search; a shopper opens
+  // its link on a phone, adds it whole, and the cart and the checkout take the saving off.
+  for (const [sku, name, priceIqd] of [
+    ["BUNDLE-001", "عطر الحزمة", 10000],
+    ["BUNDLE-002", "صابون الحزمة", 6000],
+  ])
+    await prisma.product.create({
+      data: { storeId: storeA.id, sku, name, priceIqd, stockQuantity: 5 },
+    });
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/products/bundles`);
+  await merchantPage.getByTestId("bundle-new").click();
+  await merchantPage.getByTestId("bundle-name").fill("حزمة العناية");
+  await merchantPage.getByTestId("bundle-price").fill("13000");
+  for (const name of ["عطر الحزمة", "صابون الحزمة"]) {
+    await merchantPage.getByTestId("bundle-search").fill(name);
+    await merchantPage.getByTestId("bundle-pick").first().click();
+  }
+  await merchantPage.getByText(`يوفّر الزبون ${iqd(3000)} د.ع`).waitFor();
+  await merchantPage.getByTestId("bundle-save").click();
+  await merchantPage.getByTestId("bundle-row-حزمة العناية").waitFor();
+  const bundle = await prisma.productBundle.findFirstOrThrow({
+    where: { storeId: storeA.id, name: "حزمة العناية" },
+  });
+  const shopperContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const shopperPage = await shopperContext.newPage();
+  await shopperPage.goto(`${base}/store/${storeA.slug}/bundles/${bundle.id}`);
+  await shopperPage.getByTestId("bundle-page-saving").getByText(iqd(3000)).waitFor();
+  assert.equal(await shopperPage.getByTestId("bundle-page-item").count(), 2);
+  const pastBundle = await shopperPage.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  );
+  assert.ok(pastBundle <= 1, `bundle page: ${pastBundle}px past a phone's width`);
+  await shopperPage.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/phase8b-bundle.png`,
+  });
+  await shopperPage.getByTestId("bundle-page-add").click();
+  await shopperPage.waitForURL(/\/cart$/);
+  await shopperPage.getByTestId("cart-bundle-saving").getByText(iqd(3000)).waitFor();
+  await shopperPage.getByTestId("cart-total").getByText(iqd(13000)).waitFor();
+  await shopperPage.getByTestId("cart-checkout").click();
+  await shopperPage.waitForURL(/\/checkout$/);
+  await shopperPage.getByTestId("cart-bundle-saving").getByText("حزمة العناية").waitFor();
+  await shopperContext.close();
+
   const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu";
   fs.mkdirSync(artifactsDir, { recursive: true });
   await merchantPage.screenshot({

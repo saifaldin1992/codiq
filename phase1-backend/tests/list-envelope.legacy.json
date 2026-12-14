@@ -668,5 +668,21 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/product-bundles/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/bundles",
+        "reason": "BOUNDED — a store has at most 50 bundles (م-4, BUNDLE_LIMIT, refused at creation), and the merchant curates them on one screen."
+      },
+      {
+        "route": "GET /store/:storeSlug/cart/bundles",
+        "reason": "BOUNDED — the bundles the shopper's own cart holds whole (م-4): a cart has a few lines and a store at most 50 bundles, and the cart summary needs every saving at once."
+      },
+      {
+        "route": "GET /store/:storeSlug/bundles/:bundleId",
+        "reason": "ONE RECORD — a single bundle (م-4) and its two to ten products, capped by the bundle schema; not a list of the store's data."
+      }
+    ]
   }
 }

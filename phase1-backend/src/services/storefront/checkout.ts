@@ -36,6 +36,7 @@ import {
 } from "./shared.js";
 import { addressForCheckout, deliveryRateForGovernorate } from "./addresses.js";
 import { requestedLoyaltyPoints } from "./loyalty-request.js";
+import { cartBundleDiscounts } from "../bundles/cart-discounts.js";
 
 /**
  * PG-5 (ق-73) — what the customer asks for at checkout: «اتصل قبل الوصول»,
@@ -587,14 +588,10 @@ export async function checkout(storeId: string, customerId: string, input: Check
              * rule the fourth one breaks: this is the single place money is decided,
              * so this is where it is checked.
              *
-             * IT REFUSES RATHER THAN RE-PRICING SILENTLY, in BOTH directions. Charging
-             * the live price without asking would take more money than the shopper was
-             * shown; honouring a snapshot below the live price takes it from the
-             * merchant. Neither party may be moved without seeing the number, so the
-             * order stops, the cart is corrected, and he confirms what he will pay.
-             * That is not a failure and must not read like one: it is a named 422 with
-             * a sentence naming the action, and `repriceStaleCartLines` has already
-             * made the next tap succeed.
+             * IT REFUSES RATHER THAN RE-PRICING SILENTLY, in BOTH directions: neither the
+             * shopper nor the merchant may be moved without seeing the number. The order
+             * stops with a named 422, and `repriceStaleCartLines` has already made the
+             * next tap succeed.
              */
             // Marketplace M5: paid add-ons, read inside the same transaction and held to
             // the same rule as the price — a removed add-on refuses the line by name, a
@@ -649,10 +646,12 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // Phase 20B-1: discount = floor(subtotal*p/100) | min(amount, subtotal) | 0.
             // free_shipping zeroes the delivery fee ONLY (the waived amount is
             // snapshotted on the redemption) and never touches discount_iqd.
+            // م-4: the bundles the cart holds whole, at the prices just checked; the coupon after.
+            const bundles = await cartBundleDiscounts(tx, storeId, cart.items);
             const couponResult = coupon
-              ? computeCouponDiscount(coupon, subtotalIqd)
+              ? computeCouponDiscount(coupon, subtotalIqd - bundles.totalIqd)
               : { discountIqd: 0, freeShipping: false };
-            const discountIqd = couponResult.discountIqd;
+            const discountIqd = couponResult.discountIqd + bundles.totalIqd;
             const deliveryFeeIqd = couponResult.freeShipping ? 0 : deliveryRate.amountIqd;
             // CD-5: the redemption is priced and WRITTEN inside this transaction, after
             // the coupon, so points can never buy what the coupon already discounted.
@@ -761,6 +760,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                       quantity: item.quantity,
                       unitPriceIqd: unitPrice(item),
                       lineTotalIqd: item.quantity * unitPrice(item),
+                      discountIqd: bundles.lineDiscounts.get(item.id) ?? 0,
                       addons: item.addonIds.map((id) => {
                         const addon = addonById.get(id)!;
                         return { id, name: addon.name, priceIqd: addon.priceIqd };
@@ -802,7 +802,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                   couponId: coupon.id,
                   orderId: order.id,
                   customerId,
-                  discountIqd,
+                  discountIqd: couponResult.discountIqd,
                   waivedDeliveryFeeIqd: couponResult.freeShipping ? deliveryRate.amountIqd : 0,
                 },
               });

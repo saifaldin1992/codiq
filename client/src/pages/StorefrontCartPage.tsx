@@ -11,6 +11,10 @@ import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, formatIqd, storefrontApi } from "@/lib/storefront-api";
+import {
+  BundleSavingLines,
+  useCartBundleSaving,
+} from "@/components/storefront/bundles/cart-saving";
 
 export default function StorefrontCartPage() {
   const { slug, cart, customer, config, loading, notice, setCart, setNotice, refreshCart } =
@@ -20,6 +24,8 @@ export default function StorefrontCartPage() {
   // One change per line at a time: a second tap before the first answers would send the same
   // quantity again (and two answers can land out of order).
   const [changing, setChanging] = useState<string | null>(null);
+  // م-4: the bundles the cart holds whole, taken off the total as the checkout will.
+  const bundleSaving = useCartBundleSaving(slug, cart);
   async function change(itemId: string, quantity: number) {
     if (quantity < 1 || changing) return;
     setChanging(itemId);
@@ -59,7 +65,11 @@ export default function StorefrontCartPage() {
         action={{ label: "تصفح المنتجات", onClick: () => navigate(`/store/${slug}/products`) }}
       />
     );
-  const total = cart.items.reduce((sum, item) => sum + item.quantity * item.priceSnapshotIqd, 0);
+  const itemsTotal = cart.items.reduce(
+    (sum, item) => sum + item.quantity * item.priceSnapshotIqd,
+    0
+  );
+  const total = itemsTotal - bundleSaving.totalIqd;
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   // ق-201: a guest may check out when the merchant allows it; otherwise the
   // door is the sign-in page, with the way back to checkout kept.
@@ -189,8 +199,9 @@ export default function StorefrontCartPage() {
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-[var(--storefront-muted)]">مجموع المنتجات ({count})</dt>
-              <dd className="font-bold tabular-nums">{formatIqd.format(total)} د.ع</dd>
+              <dd className="font-bold tabular-nums">{formatIqd.format(itemsTotal)} د.ع</dd>
             </div>
+            <BundleSavingLines saving={bundleSaving} look="cart" />
             <div className="flex justify-between">
               <dt className="text-[var(--storefront-muted)]">التوصيل</dt>
               <dd className="text-xs font-semibold text-[var(--storefront-muted)]">
@@ -199,7 +210,10 @@ export default function StorefrontCartPage() {
             </div>
             <div className="flex justify-between border-t border-[var(--storefront-border)] pt-3 text-base">
               <dt className="font-bold">الإجمالي قبل التوصيل</dt>
-              <dd className="font-black tabular-nums text-[var(--storefront-accent)]">
+              <dd
+                data-testid="cart-total"
+                className="font-black tabular-nums text-[var(--storefront-accent)]"
+              >
                 {formatIqd.format(total)} د.ع
               </dd>
             </div>

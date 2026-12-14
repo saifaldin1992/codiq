@@ -37,6 +37,8 @@ import {
   topProducts,
 } from "../../services/analytics.service.js";
 import { previewCoupon } from "../../services/coupon.service.js";
+import { cartBundleDiscounts } from "../../services/bundles/cart-discounts.js";
+import { dbForStore } from "../../db/tenant-router.js";
 import {
   createCoupon,
   deleteCoupon,
@@ -169,9 +171,11 @@ export function registerMarketingRoutes(app: Express) {
       );
       const { couponCode } = parseOrThrow(couponPreviewSchema, request.body ?? {});
       const cart = await currentCart(store.id, { customerId, guestToken: guestCartToken(request) });
-      const subtotalIqd = (
-        cart.items as Array<{ quantity: number; priceSnapshotIqd: number }>
-      ).reduce((sum, item) => sum + item.quantity * item.priceSnapshotIqd, 0);
+      // م-4: the coupon counts on what the bundles leave, as the checkout does.
+      const bundles = await cartBundleDiscounts(await dbForStore(store.id), store.id, cart.items);
+      const subtotalIqd =
+        cart.items.reduce((sum, item) => sum + item.quantity * item.priceSnapshotIqd, 0) -
+        bundles.totalIqd;
       response
         .status(200)
         .json({ preview: await previewCoupon(store.id, customerId, couponCode, subtotalIqd) });

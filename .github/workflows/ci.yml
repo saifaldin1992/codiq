@@ -468,6 +468,13 @@ jobs:
       - name: "Integration — the ad landing page order (م-1)"
         run: pnpm landing-orders:test
 
+      # م-4. Bundles: the saving spread over the lines by price (the remainder last, never past
+      # a line's price), shown in the cart, charged by the checkout before the coupon.
+      - name: "Unit — the bundle's saving over its lines (م-4)"
+        run: pnpm bundle:unit
+      - name: "Integration — bundles from the merchant's form to the order (م-4)"
+        run: pnpm bundles:test
+
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
       - name: "Integration — message ceilings: owner writes, merchant reads (ق-180)"

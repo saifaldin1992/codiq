@@ -313,9 +313,9 @@ export const merchantNavGroups: NavGroup[] = [
         status: "implemented",
       },
       { label: t("brands"), path: "/merchant/dashboard/products/brands", status: "implemented" },
-      // Marketplace M2: market category mapping and each product's market details and add-ons.
+      { label: t("bundles"), path: "/merchant/dashboard/products/bundles", status: "implemented" },
+      // Marketplace M2: market category mapping and product details; M8a: the hourly deals.
       { label: "بيانات السوق", path: "/merchant/dashboard/products/market", status: "implemented" },
-      // Marketplace M8a: put products forward for an hour of a market campaign.
       {
         label: "عروض الساعة",
         path: "/merchant/dashboard/products/market-deals",

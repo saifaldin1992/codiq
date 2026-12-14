@@ -3,7 +3,7 @@
  * its products it holds. Add, rename, delete; deleting a brand keeps its products, without a
  * brand. Products are put under a brand from their own card in «جميع المنتجات».
  */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { BadgeCheck, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
@@ -15,45 +15,13 @@ import {
   storeApiBase,
   type StoreBrand,
 } from "@/lib/store-brands";
-import { notifyDone } from "@/lib/notify";
+import { useStoreList } from "./use-store-list";
 
 const INPUT =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent";
-const failed = (error: unknown) => (error instanceof Error ? error.message : t("brands.failed"));
-
-/** The list, its error line, and `act`: every change runs once, notifies, and reloads. */
-function useStoreBrands(storeBase: string) {
-  const [brands, setBrands] = useState<StoreBrand[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const reload = useCallback(async () => {
-    try {
-      setBrands(await fetchBrands(storeBase));
-    } catch (error) {
-      setFailure(failed(error));
-    }
-  }, [storeBase]);
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const act = async (change: () => Promise<unknown>, done: string) => {
-    setFailure(null);
-    try {
-      await change();
-      notifyDone(done);
-      await reload();
-      return true;
-    } catch (error) {
-      setFailure(failed(error));
-      return false;
-    }
-  };
-  return { brands, failure, act };
-}
-
 export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
   const storeBase = storeApiBase(storeSlug);
-  const { brands, failure, act } = useStoreBrands(storeBase);
+  const { rows: brands, failure, act } = useStoreList(storeBase, fetchBrands, t("brands.failed"));
   return (
     <section
       data-testid="store-brands"

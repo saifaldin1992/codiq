@@ -23,6 +23,7 @@ import StorefrontProductPage from "./StorefrontProductPage";
 import StorefrontPreviewPage from "./StorefrontPreviewPage";
 import StorefrontPolicyPage from "./StorefrontPolicyPage";
 import StorefrontCartPage from "./StorefrontCartPage";
+import StorefrontBundlePage from "./StorefrontBundlePage";
 import CustomerAuthPage from "./CustomerAuthPage";
 import StorefrontCheckoutPage from "./StorefrontCheckoutPage";
 import CustomerOrdersPage from "./CustomerOrdersPage";
@@ -41,6 +42,7 @@ export default function StorefrontWrapper() {
   else if (/\/products\/[^/]+$/.test(location)) page = <StorefrontProductPage />;
   // ق-281: a 24-hour link to a product shoppers cannot see yet.
   else if (/\/preview\/[^/]+$/.test(location)) page = <StorefrontPreviewPage />;
+  else if (/\/bundles\/[^/]+$/.test(location)) page = <StorefrontBundlePage />;
   else if (/\/cart$/.test(location)) page = <StorefrontCartPage />;
   else if (/\/account\/(login|register)$/.test(location)) page = <CustomerAuthPage />;
   else if (/\/checkout$/.test(location)) page = <StorefrontCheckoutPage />;

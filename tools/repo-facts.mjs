@@ -49,8 +49,10 @@ export function testsByPart() {
     "modules/market-geo": ["market:foundation", "market:map"],
     "modules/landing-orders": ["landing-orders:test"],
     "modules/manual-orders": ["manual-orders:test"],
+    "modules/product-bundles": ["bundles:test"],
     "services/delivery": ["delivery:test", "md1:test"],
     "services/landing": ["landing-orders:test"],
+    "services/bundles": ["bundles:test", "bundle:unit"],
     "services/orders": ["phase20b3:test", "order:export"],
     "services/storage": ["image:atomic", "market:reels", "market:support"],
   };

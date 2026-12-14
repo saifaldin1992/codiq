@@ -53,6 +53,7 @@ import { TrashBin } from "@/components/TrashBin";
 import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
 import { InvoiceCustomizer } from "@/components/order-print/invoice-customizer";
 import { StoreBrandsManager } from "@/components/catalog/brands";
+import { StoreBundlesManager } from "@/components/catalog/bundles";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -196,6 +197,10 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   // ك-3: the store's brands; products go under one from their own card.
   "/merchant/dashboard/products/brands": inStore(({ storeSlug }) => (
     <StoreBrandsManager storeSlug={storeSlug ?? ""} />
+  )),
+  // م-4: several products for one price, behind one link.
+  "/merchant/dashboard/products/bundles": inStore(({ storeSlug }) => (
+    <StoreBundlesManager storeSlug={storeSlug ?? ""} />
   )),
   "/merchant/dashboard/settings/invoice": inStore(({ storeSlug }) => (
     <InvoiceCustomizer storeSlug={storeSlug ?? ""} />
