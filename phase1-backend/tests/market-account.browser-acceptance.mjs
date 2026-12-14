@@ -140,7 +140,16 @@ try {
     .getByTestId("market-info-interests")
     .getByRole("button", { name: "الإلكترونيات والموبايل" })
     .click();
-  await page.getByTestId("market-info-save").click();
+  // Wait on the save itself: a refusal then fails here with the server's own words, not as a
+  // 30-second wait for a notice (CI on 3ab2280 timed out here once and said nothing more).
+  const [put] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/market/me") && response.request().method() === "PUT"
+    ),
+    page.getByTestId("market-info-save").click(),
+  ]);
+  assert.equal(put.status(), 200, `profile save: ${await put.text()}`);
   await page.getByTestId("market-info-saved").waitFor();
   const shopper = await prisma.shopper.findUniqueOrThrow({
     where: { phoneNormalized: `+964${ownPhone.slice(1)}` },
