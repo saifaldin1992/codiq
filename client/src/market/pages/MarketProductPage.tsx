@@ -7,7 +7,6 @@
  */
 import { RichDescription } from "@/components/rich/description";
 import { Countdown } from "../components/Countdown";
-import { FavouriteHeart } from "../components/FavouriteButtons";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import {
@@ -41,6 +40,7 @@ import { ProductBuyBox } from "../components/ProductBuyBox";
 import { ReelsShelf } from "../components/ReelBits";
 import { SwatchDot } from "@/components/variants/swatch";
 import { SellerBox } from "../components/SellerBox";
+import { ProductTitle } from "../components/ProductTitle";
 import { copyAndNotify } from "@/lib/notify";
 
 const day = (value: string | null) =>
@@ -129,8 +129,7 @@ export function MarketProductPage() {
         }
       />
     );
-  if (failure)
-    return <p className="py-10 text-center text-sm text-codiq-danger">{failure}</p>;
+  if (failure) return <p className="py-10 text-center text-sm text-codiq-danger">{failure}</p>;
   if (!product)
     return (
       <p className="py-10 text-center text-sm text-codiq-text-muted">
@@ -193,10 +192,7 @@ export function MarketProductPage() {
             الفئات
           </Link>
           <ChevronLeft className="h-3 w-3 text-codiq-text-muted" />
-          <Link
-            href={`/c/${product.category.slug}`}
-            className="font-semibold text-codiq-accent"
-          >
+          <Link href={`/c/${product.category.slug}`} className="font-semibold text-codiq-accent">
             {product.category.name}
           </Link>
         </nav>
@@ -267,22 +263,12 @@ export function MarketProductPage() {
             </Chip>
           ))}
         </div>
-        <div className="flex items-start justify-between gap-2">
-          <h1
-            className="text-lg font-black leading-7 text-codiq-text"
-            data-testid="market-product-name"
-          >
-            {product.name}
-          </h1>
-          <FavouriteHeart productId={product.id} className="shrink-0" />
-        </div>
+        <ProductTitle product={product} />
         <div className="flex flex-wrap items-baseline gap-2" data-testid="market-product-price">
           <span className="text-2xl font-black text-codiq-text">{iqd(price)}</span>
           {compare ? (
             <>
-              <span className="text-sm text-codiq-text-muted line-through">
-                {iqd(compare)}
-              </span>
+              <span className="text-sm text-codiq-text-muted line-through">{iqd(compare)}</span>
               <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-xs font-black text-codiq-danger">
                 خصم {discount.toLocaleString("ar-IQ")}%
               </span>
@@ -359,7 +345,8 @@ export function MarketProductPage() {
                 disabled={!row.isAvailable && !product.isPreorder}
                 className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
               >
-                <SwatchDot color={row.swatch} />{row.name}
+                <SwatchDot color={row.swatch} />
+                {row.name}
                 {!row.isAvailable ? " · نفد" : ""}
               </button>
             ))}
@@ -389,9 +376,7 @@ export function MarketProductPage() {
                     />{" "}
                     {addon.name}
                   </span>
-                  <span className="font-bold text-codiq-text">
-                    + {iqd(addon.priceIqd)}
-                  </span>
+                  <span className="font-bold text-codiq-text">+ {iqd(addon.priceIqd)}</span>
                 </label>
               </li>
             ))}

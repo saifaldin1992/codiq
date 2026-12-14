@@ -74,6 +74,7 @@ export const marketProductQuerySchema = z
     // products like these («مقترح لك»), and the ones running out.
     collection: z.string().trim().max(60).optional(),
     mall: z.string().trim().max(60).optional(),
+    brand: z.string().trim().max(60).optional(),
     ids: uuidList(24),
     relatedTo: uuidList(10),
     sellsFast: flag,

@@ -356,6 +356,29 @@ try {
   assert.equal(await merchant.getByTestId("identity-send").count(), 0, "no form once verified");
   summary.identity = true;
 
+  // ── ك-3: the owner adds a brand with a logo; the store links its own to it; the market page ──
+  const brandSlug = `${runId}-musk`;
+  await owner.goto(`${base}/platform/dashboard/brands`);
+  await owner.getByTestId("platform-brand-name").fill(`Musk ${runId}`);
+  await owner.getByTestId("platform-brand-slug").fill(brandSlug);
+  await owner.getByTestId("platform-brand-submit").click();
+  await owner.getByTestId(`platform-brand-${brandSlug}`).waitFor();
+  await owner.getByTestId(`platform-brand-logo-${brandSlug}`).setInputFiles(picture);
+  await owner.locator(`[data-testid="platform-brand-${brandSlug}"] img`).waitFor();
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/products/brands`);
+  await merchant.getByTestId("brand-name").fill(`musk ${runId}`);
+  await merchant.getByTestId("brand-add").click();
+  await merchant.getByTestId("brand-market-accept").click();
+  await merchant.getByTestId("brand-market-linked").waitFor();
+  const ownBrand = await prisma.storeBrand.findFirstOrThrow({ where: { storeId: store.id } });
+  await prisma.product.update({ where: { id: perfume.id }, data: { brandId: ownBrand.id } });
+  await page.goto(`${base}/market/p/${perfume.id}`);
+  await page.getByTestId("market-product-brand").click();
+  await page.waitForURL(`${base}/market/brand/${brandSlug}`);
+  await page.getByTestId("market-brand-page").getByText(`Musk ${runId}`).waitFor();
+  await page.getByTestId("market-brand-products").getByText(perfume.name).waitFor();
+  summary.brands = true;
+
   assert.deepEqual(errors, [], "no script errors");
   console.log(
     JSON.stringify({ suite: "market-support-browser", status: "passed", summary }, null, 2)
@@ -364,6 +387,7 @@ try {
   // A pending identity request would block the next run's upload for the same store.
   const pending = { storeId: { in: storeIds }, status: "pending" };
   await prisma.storeIdentityRequest.deleteMany({ where: pending }).catch(() => undefined);
+  await prisma.platformBrand.deleteMany({ where: { slug: { startsWith: runId } } }).catch(() => {});
   await prisma.store
     .updateMany({
       where: { id: { in: storeIds } },

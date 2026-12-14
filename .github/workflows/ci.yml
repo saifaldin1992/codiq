@@ -476,6 +476,8 @@ jobs:
         run: pnpm bundles:test
       - name: "Integration — identity verification, documents seen then deleted (ل-6)"
         run: pnpm identity:test
+      - name: "Integration — platform brands, the merchant's link and the brand's market page (ك-3)"
+        run: pnpm platform-brands:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

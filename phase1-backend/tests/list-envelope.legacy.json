@@ -684,5 +684,13 @@
         "reason": "ONE RECORD — a single bundle (م-4) and its two to ten products, capped by the bundle schema; not a list of the store's data."
       }
     ]
+  },
+  "modules/platform-brands/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/platform-brands",
+        "reason": "BOUNDED — a search box (ك-3): the platform's brands whose name holds the letters typed, at most ten (take: 10). The merchant narrows by typing, not by paging."
+      }
+    ]
   }
 }

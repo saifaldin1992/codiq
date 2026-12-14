@@ -20,9 +20,9 @@
 - `PUT /merchant/stores/:storeSlug/market-catalog/products/:productId`
 - `PUT /merchant/stores/:storeSlug/market-catalog/products/:productId/addons`
 
-## الجداول (23)
+## الجداول (25)
 
-`delivery_rates`، `market_campaigns`، `market_categories`، `market_collection_items`، `market_collections`، `market_deal_slots`، `market_deals`، `market_mall_stores`، `market_malls`، `market_search_terms`، `merchants`، `order_items`، `product_addons`، `product_categories`، `product_images`، `product_market_stats`، `product_reviews`، `product_variants`، `product_views_daily`، `products`، `store_market_metrics`، `store_orders`، `stores`
+`delivery_rates`، `market_campaigns`، `market_categories`، `market_collection_items`، `market_collections`، `market_deal_slots`، `market_deals`، `market_mall_stores`، `market_malls`، `market_search_terms`، `merchants`، `order_items`، `platform_brands`، `product_addons`، `product_categories`، `product_images`، `product_market_stats`، `product_reviews`، `product_variants`، `product_views_daily`، `products`، `store_brands`، `store_market_metrics`، `store_orders`، `stores`
 
 ## الاختبارات
 

@@ -3795,15 +3795,19 @@ model VariantCost {
 
 /// Ideas study ك-3 — a brand the store keeps and puts its products under.
 model StoreBrand {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId   String    @map("store_id") @db.Uuid
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId         String         @map("store_id") @db.Uuid
   /// 1–60 characters; unique per store whatever the letter case (store_brands_store_name_uq).
-  name      String    @db.Text
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  products  Product[]
+  name            String         @db.Text
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Ideas study ك-3: the platform's brand this one is, for the brand's page in the market.
+  platformBrandId String?        @map("platform_brand_id") @db.Uuid
+  platformBrand   PlatformBrand? @relation(fields: [platformBrandId], references: [id], onDelete: SetNull)
+  store           Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  products        Product[]
 
   @@unique([id, storeId], map: "store_brands_id_store_uq")
+  @@index([platformBrandId], map: "store_brands_platform_brand_idx")
   @@map("store_brands")
 }
 
@@ -3892,4 +3896,20 @@ model StoreIdentityRequest {
   @@index([status, createdAt, id], map: "store_identity_requests_queue_idx")
   @@index([storeId, createdAt(sort: Desc)], map: "store_identity_requests_store_idx")
   @@map("store_identity_requests")
+}
+
+/// Ideas study ك-3 — the brands the platform keeps, with a logo and a page in the market.
+model PlatformBrand {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// 2–60 of a–z, 0–9 and single hyphens: the market address /brand/<slug>.
+  slug            String       @unique(map: "platform_brands_slug_key") @db.Text
+  /// 1–60 characters; unique whatever the letter case (platform_brands_name_uq).
+  name            String       @db.Text
+  logoObjectKey   String?      @map("logo_object_key") @db.Text
+  logoContentType String?      @map("logo_content_type") @db.Text
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  storeBrands     StoreBrand[]
+
+  @@index([createdAt, id], map: "platform_brands_created_id_idx")
+  @@map("platform_brands")
 }

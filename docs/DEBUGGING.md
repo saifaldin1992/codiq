@@ -83,6 +83,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/merchant-team` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/order-board` | — |
+| `modules/platform-brands` | `pnpm platform-brands:test` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
 | `modules/product-bundles` | `pnpm bundles:test` |
@@ -107,7 +108,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (513)
+## ٥. فهرس رموز الأخطاء (515)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -258,7 +259,7 @@ pnpm market:cart                               # اختبار واحد
 | `IDENTITY_REQUEST_PENDING` | 409 | طلبك قيد المراجعة بالفعل. | modules/store-identity/service.ts |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-variants.service.ts |
-| `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts، modules/store-identity/service.ts |
+| `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts، modules/platform-brands/service.ts و1 غيرها |
 | `IMAGE_STORAGE_NOT_CONFIGURED` | 503 | تخزين الصور غير مهيأ على هذه البيئة. | services/platform-brand.service.ts، services/storage/bucket.ts |
 | `IMAGE_TYPE_NOT_ALLOWED` | 422 | الصورة يجب أن تكون JPG أو PNG أو WebP. | modules/market-visual/routes.ts |
 | `IMAGE_UNREADABLE` | 422 | تعذّرت قراءة الصورة. جرّب صورة JPG أو PNG أو WebP. | services/image-embedding.ts |
@@ -312,7 +313,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | modules/store-brands/service.ts، services/abandoned-cart.service.ts، services/coupon-admin.service.ts و17 غيرها |
+| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و18 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
@@ -471,6 +472,8 @@ pnpm market:cart                               # اختبار واحد
 | `PLAN_NOT_BILLED` | 409 | التاجر في شهر التجربة — انقله إلى خطة مدفوعة أولاً ثمّ سجّل الدفعة. | services/entitlement/billing.ts |
 | `PLAN_NOT_FOUND` | 404 | لا خطّة بهذا الرمز. | http/routes/platform-services.ts |
 | `PLATFORM_ACCESS_REVOKED` | 401 | أُوقف حساب طاقم المنصة هذا ولم تعد الجلسة صالحة للاستخدام. | auth/platform-permissions.ts |
+| `PLATFORM_BRAND_NOT_FOUND` | 404 | العلامة غير موجودة. | modules/platform-brands/service.ts |
+| `PLATFORM_BRAND_TAKEN` | 409 | توجد علامة بهذا الاسم أو العنوان. | modules/platform-brands/service.ts |
 | `PLATFORM_COUPON_ACCOUNT_ONLY` | 422 | كوبونات السوق لحسابات السوق فقط. | services/platform-rewards.service.ts |
 | `PLATFORM_COUPON_NOT_APPLICABLE` | 422 | — | services/platform-rewards.service.ts |
 | `PLATFORM_COUPON_NOT_HELD` | 404 | هذا الكوبون ليس في كوبوناتك. | services/platform-rewards.service.ts |
@@ -514,7 +517,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و74 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و75 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |

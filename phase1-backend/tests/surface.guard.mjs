@@ -113,6 +113,8 @@ const EXEMPT = {
     "ق-199: the logo's URL is minted by the server inside public-config and reaches the browser as an <img src>; the client never spells it",
   "/api/market/stores/*/cover":
     "Marketplace M1: the cover's URL is minted by the server inside every store card and page (coverUrl) and reaches the browser as an <img src>; the client never spells it",
+  "/api/market/brands/*/logo":
+    "ك-3: the logo's URL is minted by the server (brandLogoUrl) inside every brand it returns, and reaches the browser as an <img src>",
   "/api/market/banners/*/image":
     "Marketplace M3: the banner's URL is minted by the server inside GET /market/home (imageUrl) and reaches the browser as an <img src>; the client never spells it",
   "/api/platform/dashboard":

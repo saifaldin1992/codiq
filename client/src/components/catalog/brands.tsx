@@ -3,19 +3,21 @@
  * its products it holds. Add, rename, delete; deleting a brand keeps its products, without a
  * brand. Products are put under a brand from their own card in «جميع المنتجات».
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BadgeCheck, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import {
   addBrand,
   fetchBrands,
+  linkPlatformBrand,
   removeBrand,
   renameBrand,
   storeApiBase,
   type StoreBrand,
 } from "@/lib/store-brands";
 import { useStoreList } from "./use-store-list";
+import { BrandMarketLink } from "./brand-market-link";
 
 const INPUT =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent";
@@ -54,6 +56,13 @@ export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
               act(() => renameBrand(storeBase, brand.id, name), t("brands.renamed"))
             }
             onDelete={() => act(() => removeBrand(storeBase, brand.id), t("brands.deleted"))}
+            market={
+              <BrandMarketLink
+                brand={brand}
+                storeBase={storeBase}
+                link={(id, done) => act(() => linkPlatformBrand(storeBase, brand.id, id), done)}
+              />
+            }
           />
         ))}
       </ul>
@@ -96,9 +105,10 @@ type LineProps = {
   brand: StoreBrand;
   onRename: (name: string) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
+  market: ReactNode;
 };
 
-function BrandLine({ brand, onRename, onDelete }: LineProps) {
+function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   if (draft !== null)
@@ -131,6 +141,7 @@ function BrandLine({ brand, onRename, onDelete }: LineProps) {
         <p className="text-xs text-codiq-text-muted">
           {t("brands.count", { count: brand.productCount })}
         </p>
+        {market}
       </div>
       <Button
         size="sm"

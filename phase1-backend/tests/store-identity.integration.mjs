@@ -14,46 +14,20 @@
  */
 import assert from "node:assert/strict";
 import { HeadObjectCommand } from "@aws-sdk/client-s3";
-import { startMotoBucket, TINY_PNG } from "./helpers/moto-bucket.mjs";
+import { startMotoBucket } from "./helpers/moto-bucket.mjs";
+import { platformOwnerToken, uploadPng } from "./helpers/platform-owner.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `idv${Date.now().toString(36)}`;
 const moto = await startMotoBucket(4601, `codiq-${testId}`);
 const { merchantWithOneStore } = await import("./helpers/merchant-sign-in.mjs");
 const { startTestApi } = await import("./helpers/json-app.mjs");
-const { prisma, server, base, request } = await startTestApi(
+const api = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "store-identity-test-secret-only-not-for-production"
 );
+const { prisma, server, base, request } = api;
 const { hideUnverifiedStores } = await import("../src/modules/store-identity/sweep.ts");
 const DAY = 24 * 60 * 60 * 1000;
-
-async function upload(path, token, fields) {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) form.append(name, value);
-  form.append("image", new Blob([TINY_PNG], { type: "image/png" }), "id.png");
-  await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-  const response = await fetch(`${base}${path}`, {
-    method: "POST",
-    headers: { origin: base, authorization: `Bearer ${token}` },
-    body: form,
-  });
-  return { status: response.status, payload: await response.json().catch(() => null) };
-}
-
-async function ownerToken() {
-  const email = `${testId}.owner@codiq.test`;
-  const password = "OwnerPass123!Strong";
-  await request("/auth/platform/register", {
-    method: "POST",
-    body: { email, password, displayName: "مالك" },
-  });
-  const signed = await request("/auth/platform/login", {
-    method: "POST",
-    body: { email, password },
-  });
-  assert.equal(signed.status, 200, JSON.stringify(signed.payload));
-  return signed.payload.accessToken;
-}
 
 const created = [];
 try {
@@ -64,7 +38,7 @@ try {
     password: "StoreIdentity!2026",
   });
   created.push(store.id);
-  const owner = await ownerToken();
+  const owner = await platformOwnerToken(request, testId);
   const identityPath = `/merchant/stores/${store.slug}/identity`;
   const read = async () => (await request(identityPath, { token: store.token })).payload.identity;
 
@@ -116,13 +90,13 @@ try {
     body: { documentKind: "national_id" },
   });
   assert.ok([400, 415, 422].includes(bare.status), `no image: ${bare.status}`);
-  let sent = await upload(identityPath, store.token, {
+  let sent = await uploadPng(api, identityPath, store.token, {
     documentKind: "national_id",
     documentNumber: "199012345678",
   });
   assert.equal(sent.status, 201, JSON.stringify(sent.payload));
   const first = sent.payload.request.id;
-  const again = await upload(identityPath, store.token, { documentKind: "national_id" });
+  const again = await uploadPng(api, identityPath, store.token, { documentKind: "national_id" });
   assert.equal(again.status, 409);
   assert.equal(again.payload.error.code, "IDENTITY_REQUEST_PENDING");
   const queue = await request("/platform/identity?filter=pending&limit=100", { token: owner });
@@ -175,7 +149,7 @@ try {
   assert.equal(identity.latestRequest.decisionNote, "الصورة غير واضحة.");
 
   // ---------- 5. approved: verified, and back in the market by itself ----------
-  sent = await upload(identityPath, store.token, { documentKind: "business_certificate" });
+  sent = await uploadPng(api, identityPath, store.token, { documentKind: "business_certificate" });
   assert.equal(sent.status, 201, JSON.stringify(sent.payload));
   const approved = await decide(sent.payload.request.id, { decision: "approve" });
   assert.equal(approved.status, 200, JSON.stringify(approved.payload));
@@ -193,7 +167,7 @@ try {
   );
   const verified = await request("/platform/identity?filter=verified&limit=100", { token: owner });
   assert.ok(verified.payload.stores.some((entry) => entry.id === store.id));
-  const late = await upload(identityPath, store.token, { documentKind: "national_id" });
+  const late = await uploadPng(api, identityPath, store.token, { documentKind: "national_id" });
   assert.equal(late.payload.error.code, "IDENTITY_ALREADY_VERIFIED");
   const audits = await prisma.platformAuditEvent.findMany({
     where: { entityId: store.id, action: "store_status_changed" },

@@ -272,6 +272,12 @@
       "model": "Store",
       "column": "identity_verified_at",
       "index": "stores_identity_verified_id_idx"
+    },
+    {
+      "key": "modules/platform-brands/service.ts#listPlatformBrands",
+      "model": "PlatformBrand",
+      "column": "created_at",
+      "index": "platform_brands_created_id_idx"
     }
   ],
   "schemaOnlyIndexes": ["InventoryReservation.@@index([storeId, productId, status])"],

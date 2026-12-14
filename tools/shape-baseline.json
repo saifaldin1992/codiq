@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 285,
+  "longLines": 284,
   "oversizeFiles": 91,
   "longFunctions": 424
  },
@@ -1232,7 +1232,7 @@
    "longFunctions": 1
   },
   "client/src/config/navigation.ts": {
-   "longLines": 4,
+   "longLines": 3,
    "oversize": 211,
    "longFunctions": 0
   },
@@ -1353,7 +1353,7 @@
   },
   "client/src/market/pages/MarketProductPage.tsx": {
    "longLines": 0,
-   "oversize": 189,
+   "oversize": 174,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketReelsPage.tsx": {

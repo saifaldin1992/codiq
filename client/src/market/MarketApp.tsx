@@ -55,6 +55,7 @@ import {
 import { MarketConfirmEmailPage } from "./pages/MarketSignInPages";
 import { MarketCategoriesPage } from "./pages/MarketCategoriesPage";
 import { MarketCategoryPage } from "./pages/MarketCategoryPage";
+import { MarketBrandPage } from "./pages/MarketBrandPage";
 import { MarketSearchPage } from "./pages/MarketSearchPage";
 import { MarketImageSearchPage } from "./pages/MarketImageSearchPage";
 import { MarketPayPage } from "./pages/MarketPayPage";
@@ -88,6 +89,7 @@ export default function MarketApp() {
         <Route path="/section/:key" component={MarketSectionPage} />
         <Route path="/collection/:slug" component={MarketCollectionPage} />
         <Route path="/mall/:slug" component={MarketMallPage} />
+        <Route path="/brand/:slug" component={MarketBrandPage} />
         <Route path="/cart" component={MarketCartPage} />
         <Route path="/checkout/:slug" component={MarketCheckoutPage} />
         <Route path="/pay/:id" component={MarketPayPage} />

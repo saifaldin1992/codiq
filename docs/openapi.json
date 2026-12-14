@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 638 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 647 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -145,6 +145,9 @@
     },
     {
       "name": "platform"
+    },
+    {
+      "name": "platform-brands"
     },
     {
       "name": "platform-legal"
@@ -657,6 +660,8 @@
                   "PLAN_NOT_BILLED",
                   "PLAN_NOT_FOUND",
                   "PLATFORM_ACCESS_REVOKED",
+                  "PLATFORM_BRAND_NOT_FOUND",
+                  "PLATFORM_BRAND_TAKEN",
                   "PLATFORM_COUPON_ACCOUNT_ONLY",
                   "PLATFORM_COUPON_NOT_APPLICABLE",
                   "PLATFORM_COUPON_NOT_HELD",
@@ -2702,6 +2707,10 @@
             "maxLength": 60
           },
           "mall": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "brand": {
             "type": "string",
             "maxLength": 60
           },
@@ -5374,6 +5383,66 @@
           "cursor": {
             "type": "string",
             "maxLength": 512
+          }
+        }
+      },
+      "modules.platform-brands.schema.brandLinkSchema": {
+        "type": "object",
+        "properties": {
+          "platformBrandId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "platformBrandId"
+        ]
+      },
+      "modules.platform-brands.schema.platformBrandListSchema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "limit": {}
+        }
+      },
+      "modules.platform-brands.schema.platformBrandSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "pattern": "^[a-z0-9-]+$"
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ]
+      },
+      "modules.platform-brands.schema.platformBrandSearchSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "default": "",
+            "type": "string",
+            "maxLength": 60
           }
         }
       },
@@ -10574,7 +10643,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -10587,6 +10656,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -10719,7 +10789,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -10732,6 +10802,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -12184,7 +12255,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -12197,6 +12268,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -12327,7 +12399,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -12340,6 +12412,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -12481,7 +12554,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -12494,6 +12567,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -12639,7 +12713,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -12652,6 +12726,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -16271,6 +16346,294 @@
                   }
                 },
                 "description": "رفع متعدد الأجزاء عبر multer — الحقل والسقف مذكوران في وصف العملية."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/brands/{brandId}": {
+      "delete": {
+        "operationId": "deletePlatformBrandsByBrandId",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "DELETE /platform/brands/{brandId}",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `brand.manage`.",
+        "parameters": [
+          {
+            "name": "brandId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_EMAIL`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_EMAIL"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "PLATFORM_PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BROADCAST_NOT_FOUND",
+              "COLLECTION_NOT_FOUND",
+              "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
+              "PLATFORM_THREAD_NOT_FOUND",
+              "REPORT_NOT_FOUND",
+              "RESOURCE_NOT_FOUND",
+              "SAVED_REPLY_NOT_FOUND",
+              "TEAM_THREAD_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `INVALID_MAINTENANCE_WINDOW` · `INVALID_OVERRIDE_WINDOW`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "INVALID_MAINTENANCE_WINDOW",
+              "INVALID_OVERRIDE_WINDOW"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "brand.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putPlatformBrandsByBrandId",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "PUT /platform/brands/{brandId}",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `brand.manage`.",
+        "parameters": [
+          {
+            "name": "brandId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_EMAIL` · `INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_EMAIL",
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "PLATFORM_PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BROADCAST_NOT_FOUND",
+              "COLLECTION_NOT_FOUND",
+              "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
+              "PLATFORM_THREAD_NOT_FOUND",
+              "REPORT_NOT_FOUND",
+              "RESOURCE_NOT_FOUND",
+              "SAVED_REPLY_NOT_FOUND",
+              "TEAM_THREAD_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "brand.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.platform-brands.schema.platformBrandSchema"
               }
             }
           }
@@ -20028,6 +20391,177 @@
           "public"
         ],
         "x-codiq-source": "phase1-backend/src/modules/market-home/routes.ts",
+        "security": []
+      }
+    },
+    "/market/brands/{slug}": {
+      "get": {
+        "operationId": "getMarketBrandsBySlug",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "GET /market/brands/{slug}",
+        "description": "**الباب**: مفتوح بلا جلسة.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "404": {
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BROADCAST_NOT_FOUND",
+              "COLLECTION_NOT_FOUND",
+              "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
+              "PLATFORM_THREAD_NOT_FOUND",
+              "REPORT_NOT_FOUND",
+              "RESOURCE_NOT_FOUND",
+              "SAVED_REPLY_NOT_FOUND",
+              "TEAM_THREAD_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "public"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "security": []
+      }
+    },
+    "/market/brands/{slug}/logo": {
+      "get": {
+        "operationId": "getMarketBrandsBySlugLogo",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "GET /market/brands/{slug}/logo",
+        "description": "**الباب**: مفتوح بلا جلسة.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "404": {
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `IMAGE_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BROADCAST_NOT_FOUND",
+              "COLLECTION_NOT_FOUND",
+              "CONVERSATION_NOT_FOUND",
+              "IMAGE_NOT_FOUND",
+              "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
+              "PLATFORM_THREAD_NOT_FOUND",
+              "REPORT_NOT_FOUND",
+              "RESOURCE_NOT_FOUND",
+              "SAVED_REPLY_NOT_FOUND",
+              "TEAM_THREAD_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "public"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
         "security": []
       }
     },
@@ -24433,6 +24967,15 @@
           },
           {
             "name": "mall",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "brand",
             "in": "query",
             "required": false,
             "schema": {
@@ -40744,6 +41287,138 @@
         ]
       }
     },
+    "/merchant/stores/{storeSlug}/platform-brands": {
+      "get": {
+        "operationId": "getMerchantStoresByStoreSlugPlatformBrands",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "GET /merchant/stores/{storeSlug}/platform-brands",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `catalog.products.view`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "storeSlug": {
+                      "type": "string",
+                      "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
+                    },
+                    "brands": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "STAFF_PERMISSION_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "catalog.products.view"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
     "/merchant/stores/{storeSlug}/platform-thread": {
       "get": {
         "operationId": "getMerchantStoresByStoreSlugPlatformThread",
@@ -46934,6 +47609,280 @@
         }
       }
     },
+    "/platform/brands": {
+      "get": {
+        "operationId": "getPlatformBrands",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "GET /platform/brands",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `brand.manage`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_EMAIL` · `INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_EMAIL",
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`PLATFORM_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PLATFORM_PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "brand.manage"
+        ],
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformBrands",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "POST /platform/brands",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `brand.manage`.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_EMAIL` · `INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_EMAIL",
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "PLATFORM_PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "brand.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.platform-brands.schema.platformBrandSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/platform/config": {
       "get": {
         "operationId": "getPlatformConfig",
@@ -47979,7 +48928,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -47992,6 +48941,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -63947,7 +64897,7 @@
             "$ref": "#/components/responses/MalformedBody"
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -63960,6 +64910,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -79644,6 +80595,164 @@
         "security": []
       }
     },
+    "/platform/brands/{brandId}/logo": {
+      "post": {
+        "operationId": "postPlatformBrandsByBrandIdLogo",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "POST /platform/brands/{brandId}/logo",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `brand.manage`.\n\n**رفع**: `multipart/form-data` عبر multer، والتحقق من الهوية يسبق قراءة أول بايت.",
+        "parameters": [
+          {
+            "name": "brandId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_EMAIL`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_EMAIL"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `PLATFORM_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "PLATFORM_PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "BROADCAST_NOT_FOUND",
+              "COLLECTION_NOT_FOUND",
+              "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
+              "PLATFORM_THREAD_NOT_FOUND",
+              "REPORT_NOT_FOUND",
+              "RESOURCE_NOT_FOUND",
+              "SAVED_REPLY_NOT_FOUND",
+              "TEAM_THREAD_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`IMAGE_REQUIRED` · `INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IMAGE_REQUIRED",
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "brand.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                },
+                "description": "رفع متعدد الأجزاء عبر multer — الحقل والسقف مذكوران في وصف العملية."
+              }
+            }
+          }
+        }
+      }
+    },
     "/platform/feature-flags/{code}/rules": {
       "post": {
         "operationId": "postPlatformFeatureFlagsByCodeRules",
@@ -80189,7 +81298,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -80202,6 +81311,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -88566,7 +89676,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `STORE_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -88579,6 +89689,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -89361,6 +90472,165 @@
         }
       }
     },
+    "/merchant/stores/{storeSlug}/brands/{brandId}/platform-brand": {
+      "put": {
+        "operationId": "putMerchantStoresByStoreSlugBrandsByBrandIdPlatformBrand",
+        "tags": [
+          "platform-brands"
+        ],
+        "summary": "PUT /merchant/stores/{storeSlug}/brands/{brandId}/platform-brand",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `catalog.categories.manage`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "brand": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "STAFF_PERMISSION_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "INVALID_INPUT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/platform-brands/routes.ts",
+        "x-codiq-permissions": [
+          "catalog.categories.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.platform-brands.schema.brandLinkSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/merchant/stores/{storeSlug}/catalog/products/{productId}/brand": {
       "put": {
         "operationId": "putMerchantStoresByStoreSlugCatalogProductsByProductIdBrand",
@@ -89602,7 +90872,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -89615,6 +90885,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -89936,7 +91207,7 @@
             ]
           },
           "404": {
-            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
+            "description": "`BROADCAST_NOT_FOUND` · `COLLECTION_NOT_FOUND` · `CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `PLATFORM_BRAND_NOT_FOUND` · `PLATFORM_THREAD_NOT_FOUND` · `REPORT_NOT_FOUND` · `RESOURCE_NOT_FOUND` · `SAVED_REPLY_NOT_FOUND` · `TEAM_THREAD_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -89949,6 +91220,7 @@
               "COLLECTION_NOT_FOUND",
               "CONVERSATION_NOT_FOUND",
               "MESSAGE_NOT_FOUND",
+              "PLATFORM_BRAND_NOT_FOUND",
               "PLATFORM_THREAD_NOT_FOUND",
               "REPORT_NOT_FOUND",
               "RESOURCE_NOT_FOUND",
@@ -95665,6 +96937,7 @@
       "messages": [
         "أرفق صورة واضحة للوثيقة.",
         "اختر صورة أو التقطها.",
+        "اختر صورة الشعار.",
         "اختر صورة."
       ]
     },
@@ -96144,6 +97417,7 @@
         "الرمز نص.",
         "الساعة عدد صحيح من 0 إلى 23.",
         "السبب يتجاوز 500 حرف.",
+        "العلامة غير موجودة في قائمة المنصّة.",
         "العلامة غير موجودة في هذا المتجر.",
         "الكميات أعداد صحيحة غير سالبة.",
         "المحافظة مطلوبة.",
@@ -97448,6 +98722,22 @@
         "أُوقف حساب طاقم المنصة هذا ولم تعد الجلسة صالحة للاستخدام."
       ]
     },
+    "PLATFORM_BRAND_NOT_FOUND": {
+      "statuses": [
+        404
+      ],
+      "messages": [
+        "العلامة غير موجودة."
+      ]
+    },
+    "PLATFORM_BRAND_TAKEN": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "توجد علامة بهذا الاسم أو العنوان."
+      ]
+    },
     "PLATFORM_COUPON_ACCOUNT_ONLY": {
       "statuses": [
         422
@@ -98718,8 +100008,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 637,
-    "operations": 638,
+    "routesInRoutingTable": 646,
+    "operations": 647,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

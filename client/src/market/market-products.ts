@@ -30,6 +30,8 @@ export type MarketProductDetail = MarketProductCard & {
   specs: { name: string; value: string }[];
   requiresPrescription: boolean;
   category: { slug: string; name: string } | null;
+  /** ك-3: `slug` opens the brand's page in the market; a store's own brand has none. */
+  brand: { slug: string | null; name: string } | null;
   images: string[];
   variants: {
     id: string;

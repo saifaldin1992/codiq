@@ -10,6 +10,7 @@ import { PlatformMarketCouponsPanel } from "@/components/PlatformMarketCouponsPa
 import { PlatformMarketImageIndexPanel } from "@/components/PlatformMarketImageIndexPanel";
 import { PlatformMarketPanel } from "@/components/PlatformMarketPanel";
 import { PlatformIdentityPanel } from "@/components/identity/PlatformIdentityPanel";
+import { PlatformBrandsPanel } from "@/components/brands/PlatformBrandsPanel";
 import { PlatformMarketPaymentsPanel } from "@/components/PlatformMarketPaymentsPanel";
 import { PlatformMarketReelsPanel } from "@/components/PlatformMarketReelsPanel";
 import { PlatformMarketSupportPanel } from "@/components/PlatformMarketSupportPanel";
@@ -33,6 +34,7 @@ export const OWNER_SCREENS: Record<string, ComponentType> = {
   "/platform/dashboard/modules": PlatformModulesPanel,
   "/platform/dashboard/market": PlatformMarketPanel,
   "/platform/dashboard/identity": PlatformIdentityPanel,
+  "/platform/dashboard/brands": PlatformBrandsPanel,
   "/platform/dashboard/market-content": PlatformMarketContentPanel,
   "/platform/dashboard/legal": PlatformLegalPanel,
   "/platform/dashboard/market-support": PlatformMarketSupportPanel,

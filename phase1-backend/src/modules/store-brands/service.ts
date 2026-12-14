@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
+import { brandsNamedLike, brandView } from "../platform-brands/service.js";
 
 /** The brand chips on the storefront and the select in the editor are short lists. */
 const BRAND_LIMIT = 100;
@@ -24,16 +25,33 @@ function nameTaken(error: unknown): never {
 
 const ON_SALE = { isActive: true, ...LIVE } as const;
 
-/** Every brand of the store, each with how many of its products are not in the trash. */
+/**
+ * Every brand of the store, each with how many of its products are not in the trash, the
+ * platform's brand it is linked to, and — while it is not linked — the platform's brand of the
+ * same name to suggest (ك-3).
+ */
 export async function storeBrands(storeId: string) {
   const db = await dbForStore(storeId);
   const brands = await db.storeBrand.findMany({
     where: { storeId },
-    select: { id: true, name: true, _count: { select: { products: { where: LIVE } } } },
+    select: {
+      id: true,
+      name: true,
+      platformBrand: { select: { id: true, slug: true, name: true, logoObjectKey: true } },
+      _count: { select: { products: { where: LIVE } } },
+    },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: BRAND_LIMIT,
   });
-  return brands.map(({ _count, ...brand }) => ({ ...brand, productCount: _count.products }));
+  const named = await brandsNamedLike(
+    brands.filter((brand) => !brand.platformBrand).map((brand) => brand.name)
+  );
+  return brands.map(({ _count, platformBrand, ...brand }) => ({
+    ...brand,
+    productCount: _count.products,
+    platformBrand: platformBrand ? brandView(platformBrand) : null,
+    suggestion: platformBrand ? null : (named.get(brand.name.trim().toLowerCase()) ?? null),
+  }));
 }
 
 /** The storefront's brands: only those with a product on sale, counted by those products. */

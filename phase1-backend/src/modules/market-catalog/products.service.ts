@@ -182,6 +182,12 @@ const VISIBLE = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_ac
 const COMPARE = Prisma.sql`(CASE WHEN dl.deal_percent IS NOT NULL THEN GREATEST(COALESCE(p.compare_at_price_iqd, 0), v.list_min_price) ELSE p.compare_at_price_iqd END)`;
 const DISCOUNT = Prisma.sql`(CASE WHEN ${COMPARE} > v.min_price THEN round((${COMPARE} - v.min_price) * 100.0 / ${COMPARE})::int ELSE 0 END)`;
 
+/** Ideas study ك-3: products whose store brand is linked to this platform brand. */
+const BRAND_IS = (slug: string) =>
+  Prisma.sql`EXISTS (
+    SELECT 1 FROM store_brands sb JOIN platform_brands pb ON pb.id = sb.platform_brand_id
+     WHERE sb.id = p.brand_id AND sb.store_id = p.store_id AND pb.slug = ${slug})`;
+
 function selectCard(match: MarketProductMatch | null, key: Prisma.Sql) {
   return Prisma.sql`
     SELECT p.id, p.name, p.created_at, ${COMPARE} AS compare_at_price_iqd, dl.deal_percent, dl.deal_ends_at, p.condition, p.tags, p.is_preorder, p.preorder_release_on, p.preorder_ships_by, p.max_per_order,
@@ -250,6 +256,7 @@ export async function listMarketProducts(query: MarketProductQuery) {
       Prisma.sql`EXISTS (SELECT 1 FROM market_mall_stores ms JOIN market_malls mm ON mm.id = ms.mall_id WHERE ms.store_id = st.id AND mm.slug = ${query.mall} AND mm.is_active)`
     );
   }
+  if (query.brand) where.push(BRAND_IS(query.brand));
   if (query.ids) where.push(Prisma.sql`p.id = ANY(${query.ids}::uuid[])`);
   if (query.relatedTo) {
     // Same market category as any of these products, and not one of them.
@@ -313,6 +320,7 @@ export async function marketProductPage(productId: string, options: { countView:
         instalmentsCashPrice: true,
         marketCategory: { select: { slug: true, nameAr: true } },
         category: { select: { marketCategory: { select: { slug: true, nameAr: true } } } },
+        brand: { select: { name: true, platformBrand: { select: { slug: true, name: true } } } },
         images: { select: { id: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 12 },
         variants: {
           where: { isActive: true, deletedAt: null },
@@ -352,6 +360,10 @@ export async function marketProductPage(productId: string, options: { countView:
       specs: SPEC_SHAPE(product.specs),
       requiresPrescription: product.requiresPrescription,
       category: category ? { slug: category.slug, name: category.nameAr } : null,
+      // ك-3: the platform's brand opens its page in the market; a store's own brand is a name.
+      brand: product.brand
+        ? (product.brand.platformBrand ?? { slug: null, name: product.brand.name })
+        : null,
       images: product.images.map((image) => imageUrl(row.store_slug, row.id, image.id) as string),
       variants: product.variants.map((variant) => ({
         id: variant.id,

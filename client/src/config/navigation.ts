@@ -87,10 +87,10 @@ export const ownerNavGroups: NavGroup[] = [
         status: "implemented",
       },
       { label: "المتاجر", path: "/platform/dashboard/stores", status: "implemented" },
-      // Marketplace M1: who is in the shared market, who is waiting, and the marks only the platform grants.
+      // M1 the shared market and its marks · ل-6 identity, its condition · ك-3 the market's brands
       { label: "السوق", path: "/platform/dashboard/market", status: "implemented" },
-      // ل-6 (ق-289): identity verification, the condition for staying in the market.
       { label: t("identity"), path: "/platform/dashboard/identity", status: "implemented" },
+      { label: t("platformBrands"), path: "/platform/dashboard/brands", status: "implemented" },
       // Marketplace M3: the market's front page, banners, collections, malls and category tree.
       { label: "محتوى السوق", path: "/platform/dashboard/market-content", status: "implemented" },
       { label: "دعم السوق", path: "/platform/dashboard/market-support", status: "implemented" },

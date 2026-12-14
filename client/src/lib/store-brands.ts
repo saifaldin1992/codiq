@@ -4,7 +4,17 @@
  */
 import { dashboardApi } from "@/lib/dashboard-api";
 
-export type StoreBrand = { id: string; name: string; productCount: number };
+/** ك-3: a brand the platform keeps, with its page in the market (`/brand/<slug>`). */
+export type PlatformBrandRef = { id: string; slug: string; name: string; logoUrl: string | null };
+
+export type StoreBrand = {
+  id: string;
+  name: string;
+  productCount: number;
+  /** The platform's brand this one is linked to, and — while unlinked — one named like it. */
+  platformBrand: PlatformBrandRef | null;
+  suggestion: PlatformBrandRef | null;
+};
 
 export const storeApiBase = (storeSlug: string) =>
   `/api/merchant/stores/${encodeURIComponent(storeSlug)}`;
@@ -38,4 +48,20 @@ export function putProductBrand(storeBase: string, productId: string, brandId: s
     url,
     json("PUT", { brandId })
   );
+}
+
+/** `null` unlinks the store's brand from the platform's. */
+export function linkPlatformBrand(
+  storeBase: string,
+  brandId: string,
+  platformBrandId: string | null
+) {
+  const url = `${storeBase}/brands/${encodeURIComponent(brandId)}/platform-brand`;
+  return dashboardApi<{ brand: { id: string } }>(url, json("PUT", { platformBrandId }));
+}
+
+/** The platform's brands whose name holds these letters, at most ten. */
+export async function searchPlatformBrands(storeBase: string, q: string) {
+  const url = `${storeBase}/platform-brands?q=${encodeURIComponent(q)}`;
+  return (await dashboardApi<{ brands: PlatformBrandRef[] }>(url)).brands;
 }
