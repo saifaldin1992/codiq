@@ -317,11 +317,53 @@ try {
   await owner.getByTestId("support-ticket-detail").getByText("سنرسل لك عطراً بديلاً غداً.").waitFor();
   summary.owner = true;
 
+  // ── ل-6: the store verifies its identity; the owner sees the photo and approves ──
+  await prisma.store.update({
+    where: { id: store.id },
+    data: { identityDueAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000 - 60_000) },
+  });
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/market`);
+  await merchant.getByTestId("identity-standing").getByText("بقي 10 يوماً").waitFor();
+  await merchant.getByTestId("identity-kind").selectOption("national_id");
+  await merchant.getByTestId("identity-number").fill("199012345678");
+  await merchant.getByTestId("identity-image").setInputFiles(picture);
+  await merchant.getByTestId("identity-send").click();
+  await merchant.getByTestId("identity-standing").getByText("قيد المراجعة").waitFor();
+  await owner.goto(`${base}/platform/dashboard/identity`);
+  const request = owner.getByTestId(`identity-request-${store.slug}`);
+  await request.getByText("199012345678").waitFor();
+  await owner.waitForFunction(
+    (slug) =>
+      document.querySelector(`[data-testid="identity-request-${slug}"] img`)?.naturalWidth > 0,
+    store.slug,
+    { timeout: 15000 }
+  );
+  await request.getByTestId("identity-approve").click();
+  await request.waitFor({ state: "detached" });
+  await owner.getByTestId("identity-filter-verified").click();
+  await owner.getByTestId(`identity-store-${store.slug}`).waitFor();
+  const verifiedStore = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+  assert.ok(verifiedStore.identityVerifiedAt, "the store is verified");
+  assert.equal(
+    await prisma.storeIdentityRequest.count({
+      where: { storeId: store.id, objectKey: { not: null } },
+    }),
+    0,
+    "no document kept"
+  );
+  await merchant.reload();
+  await merchant.getByTestId("identity-standing").getByText("موثَّق الهويّة").waitFor();
+  assert.equal(await merchant.getByTestId("identity-send").count(), 0, "no form once verified");
+  summary.identity = true;
+
   assert.deepEqual(errors, [], "no script errors");
   console.log(
     JSON.stringify({ suite: "market-support-browser", status: "passed", summary }, null, 2)
   );
 } finally {
+  // A pending identity request would block the next run's upload for the same store.
+  const pending = { storeId: { in: storeIds }, status: "pending" };
+  await prisma.storeIdentityRequest.deleteMany({ where: pending }).catch(() => undefined);
   await prisma.store
     .updateMany({
       where: { id: { in: storeIds } },

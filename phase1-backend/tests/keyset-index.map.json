@@ -254,11 +254,27 @@
       "model": "NotificationComplaint",
       "column": "reported_at",
       "index": "notification_complaints_reported_id_idx"
+    },
+    {
+      "key": "modules/store-identity/queue.ts#pendingRequests",
+      "model": "StoreIdentityRequest",
+      "column": "created_at",
+      "index": "store_identity_requests_queue_idx"
+    },
+    {
+      "key": "modules/store-identity/queue.ts#unverifiedStores",
+      "model": "Store",
+      "column": "created_at",
+      "index": "stores_created_id_idx"
+    },
+    {
+      "key": "modules/store-identity/queue.ts#verifiedStores",
+      "model": "Store",
+      "column": "identity_verified_at",
+      "index": "stores_identity_verified_id_idx"
     }
   ],
-  "schemaOnlyIndexes": [
-    "InventoryReservation.@@index([storeId, productId, status])"
-  ],
+  "schemaOnlyIndexes": ["InventoryReservation.@@index([storeId, productId, status])"],
   "_schemaOnlyIndexes": [
     "Declared in schema.prisma, created by NO migration — the drift migration",
     "20260904100000 named in passing and nobody had a guard for. Left standing and",

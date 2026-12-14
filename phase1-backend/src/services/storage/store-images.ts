@@ -104,7 +104,7 @@ export async function deleteStoreCoverObjects(objectKeys: readonly string[]) {
  * and bucket as every store image; no plan meter, because the platform pays.
  */
 export async function putMarketImage(
-  kind: "banners" | "avatars" | "tickets" | "reel-posters",
+  kind: "banners" | "avatars" | "tickets" | "reel-posters" | "identity",
   file: Express.Multer.File
 ) {
   const detected = validateStoreImage(file);

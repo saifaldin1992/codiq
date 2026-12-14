@@ -48,6 +48,7 @@ import { orderBoardModule } from "./order-board/index.js";
 import { manualOrdersModule } from "./manual-orders/index.js";
 import { landingOrdersModule } from "./landing-orders/index.js";
 import { productBundlesModule } from "./product-bundles/index.js";
+import { storeIdentityModule } from "./store-identity/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -82,6 +83,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   manualOrdersModule,
   landingOrdersModule,
   productBundlesModule,
+  storeIdentityModule,
   merchantAttentionModule,
   invoiceSettingsModule,
   customerInvoiceModule,

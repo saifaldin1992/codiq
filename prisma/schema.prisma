@@ -22,11 +22,13 @@ model PlatformOwner {
   /// Phase 19 (ق-123): TOTP second factor. `totpLastStep` is what makes a code
   /// single-use — a code from a spent step is refused though its arithmetic
   /// still checks out. The secret is stored in clear; 19-د owes it encryption.
-  totpSecret     String?                     @map("totp_secret") @db.Text
-  totpEnabledAt  DateTime?                   @map("totp_enabled_at") @db.Timestamptz(6)
-  totpLastStep   BigInt?                     @map("totp_last_step")
-  recoveryCodes  PlatformOwnerRecoveryCode[]
-  verifiedStores Store[]                     @relation("StoreVerifiedByOwner")
+  totpSecret             String?                     @map("totp_secret") @db.Text
+  totpEnabledAt          DateTime?                   @map("totp_enabled_at") @db.Timestamptz(6)
+  totpLastStep           BigInt?                     @map("totp_last_step")
+  recoveryCodes          PlatformOwnerRecoveryCode[]
+  verifiedStores         Store[]                     @relation("StoreVerifiedByOwner")
+  identityVerifiedStores Store[]                     @relation("StoreIdentityVerifiedBy")
+  identityDecisions      StoreIdentityRequest[]
 
   @@map("platform_owners")
 }
@@ -240,138 +242,148 @@ model PlanUpgradeRequest {
 }
 
 model Store {
-  id                       String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId               String                    @map("merchant_id") @db.Uuid
-  name                     String                    @db.Text
-  slug                     String                    @unique @db.Text
-  customDomain             String?                   @unique @map("custom_domain") @db.Text
-  defaultSubdomain         String                    @unique @map("default_subdomain") @db.Text
-  isActive                 Boolean                   @default(true) @map("is_active")
+  id                        String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId                String                    @map("merchant_id") @db.Uuid
+  name                      String                    @db.Text
+  slug                      String                    @unique @db.Text
+  customDomain              String?                   @unique @map("custom_domain") @db.Text
+  defaultSubdomain          String                    @unique @map("default_subdomain") @db.Text
+  isActive                  Boolean                   @default(true) @map("is_active")
   // MD-1: temporary "closed for new orders" — browsing stays open, checkout is refused.
-  vacationMode             Boolean                   @default(false) @map("vacation_mode")
-  vacationMessage          String?                   @map("vacation_message") @db.Text
+  vacationMode              Boolean                   @default(false) @map("vacation_mode")
+  vacationMessage           String?                   @map("vacation_message") @db.Text
   /// ق-249: the ONE named store state; `is_active`/`vacation_mode` are a mirror kept by the
   /// `stores_status_sync` trigger. active | paused | maintenance | suspended | closed.
-  status                   String                    @default("active") @db.Text
-  statusMessage            String?                   @map("status_message") @db.Text
-  maintenanceUntil         DateTime?                 @map("maintenance_until") @db.Timestamptz(3)
+  status                    String                    @default("active") @db.Text
+  statusMessage             String?                   @map("status_message") @db.Text
+  maintenanceUntil          DateTime?                 @map("maintenance_until") @db.Timestamptz(3)
   /// ق-199: the storefront the merchant owns — identity, announcement strip,
   /// contact, social handles, written policies, guest checkout and the
   /// front-page sections. Every field here is edited from ONE screen
   /// («واجهة المتجر») and read by ONE public payload (`/store/:slug/public-config`);
   /// `storefront-config.guard.mjs` holds those two lists equal.
-  logoObjectKey            String?                   @unique @map("logo_object_key") @db.Text
-  logoContentType          String?                   @map("logo_content_type") @db.Text
-  logoByteSize             Int?                      @map("logo_byte_size")
-  headline                 String?                   @db.Text
-  subline                  String?                   @db.Text
-  announcementEnabled      Boolean                   @default(false) @map("announcement_enabled")
-  announcementText         String?                   @map("announcement_text") @db.Text
-  supportEmail             String?                   @map("support_email") @db.Text
-  supportPhone             String?                   @map("support_phone") @db.Text
-  supportWhatsapp          String?                   @map("support_whatsapp") @db.Text
-  addressLine              String?                   @map("address_line") @db.Text
-  city                     String?                   @db.Text
-  socialFacebook           String?                   @map("social_facebook") @db.Text
-  socialInstagram          String?                   @map("social_instagram") @db.Text
-  socialX                  String?                   @map("social_x") @db.Text
-  socialTiktok             String?                   @map("social_tiktok") @db.Text
-  socialSnapchat           String?                   @map("social_snapchat") @db.Text
-  socialYoutube            String?                   @map("social_youtube") @db.Text
-  policyReturn             String?                   @map("policy_return") @db.Text
-  policyPrivacy            String?                   @map("policy_privacy") @db.Text
-  policyDelivery           String?                   @map("policy_delivery") @db.Text
-  guestCheckoutEnabled     Boolean                   @default(true) @map("guest_checkout_enabled")
+  logoObjectKey             String?                   @unique @map("logo_object_key") @db.Text
+  logoContentType           String?                   @map("logo_content_type") @db.Text
+  logoByteSize              Int?                      @map("logo_byte_size")
+  headline                  String?                   @db.Text
+  subline                   String?                   @db.Text
+  announcementEnabled       Boolean                   @default(false) @map("announcement_enabled")
+  announcementText          String?                   @map("announcement_text") @db.Text
+  supportEmail              String?                   @map("support_email") @db.Text
+  supportPhone              String?                   @map("support_phone") @db.Text
+  supportWhatsapp           String?                   @map("support_whatsapp") @db.Text
+  addressLine               String?                   @map("address_line") @db.Text
+  city                      String?                   @db.Text
+  socialFacebook            String?                   @map("social_facebook") @db.Text
+  socialInstagram           String?                   @map("social_instagram") @db.Text
+  socialX                   String?                   @map("social_x") @db.Text
+  socialTiktok              String?                   @map("social_tiktok") @db.Text
+  socialSnapchat            String?                   @map("social_snapchat") @db.Text
+  socialYoutube             String?                   @map("social_youtube") @db.Text
+  policyReturn              String?                   @map("policy_return") @db.Text
+  policyPrivacy             String?                   @map("policy_privacy") @db.Text
+  policyDelivery            String?                   @map("policy_delivery") @db.Text
+  guestCheckoutEnabled      Boolean                   @default(true) @map("guest_checkout_enabled")
   /// م-1: the ad landing template — off, every product, or the ones marked `landingEnabled`.
-  productLandingMode       String                    @default("off") @map("product_landing_mode") @db.Text
+  productLandingMode        String                    @default("off") @map("product_landing_mode") @db.Text
   /// ق-286: may search engines index the store? New stores start hidden.
-  searchIndexingEnabled    Boolean                   @default(false) @map("search_indexing_enabled")
-  trustBadges              String[]                  @default([]) @map("trust_badges")
+  searchIndexingEnabled     Boolean                   @default(false) @map("search_indexing_enabled")
+  trustBadges               String[]                  @default([]) @map("trust_badges")
   /// ع-1: the delivery stages this store does not use (empty = all of them).
-  hiddenDeliveryStages     String[]                  @default([]) @map("hidden_delivery_stages")
+  hiddenDeliveryStages      String[]                  @default([]) @map("hidden_delivery_stages")
   /// ج-8: the invoice customizer's choices (services/invoice-settings.service.ts).
-  invoiceSettings          Json                      @default("{}") @map("invoice_settings")
-  customerGroups           CustomerGroup[]
-  brands                   StoreBrand[]
-  bundles                  ProductBundle[]
-  homeSections             Json                      @default("[]") @map("home_sections") @db.JsonB
+  invoiceSettings           Json                      @default("{}") @map("invoice_settings")
+  customerGroups            CustomerGroup[]
+  brands                    StoreBrand[]
+  bundles                   ProductBundle[]
+  homeSections              Json                      @default("[]") @map("home_sections") @db.JsonB
   /// ق-211: the merchant's own footer pages — [{slug,title,body}], shaped by zod.
-  customPages              Json                      @default("[]") @map("custom_pages") @db.JsonB
-  createdAt                DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  customPages               Json                      @default("[]") @map("custom_pages") @db.JsonB
+  createdAt                 DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// PG-8 (ق-76): the only two onboarding facts the data cannot derive.
   /// Every other step is read from reality — a product exists, a rate is on,
   /// the store is active — because a manual flag drifts the moment he deletes
   /// the product it claims he created.
-  onboardingPreviewSeenAt  DateTime?                 @map("onboarding_preview_seen_at") @db.Timestamptz(6)
-  onboardingDismissedAt    DateTime?                 @map("onboarding_dismissed_at") @db.Timestamptz(6)
+  onboardingPreviewSeenAt   DateTime?                 @map("onboarding_preview_seen_at") @db.Timestamptz(6)
+  onboardingDismissedAt     DateTime?                 @map("onboarding_dismissed_at") @db.Timestamptz(6)
   /// MD-6: an owner-granted verification badge. Either both of the first two
   /// are set or neither -- a claim the platform makes to shoppers always names
   /// the owner who made it. History lives in store_audit_events.
-  verifiedAt               DateTime?                 @map("verified_at") @db.Timestamptz(6)
-  verifiedByOwnerId        String?                   @map("verified_by_owner_id") @db.Uuid
-  verificationNote         String?                   @map("verification_note") @db.Text
-  verifiedByOwner          PlatformOwner?            @relation("StoreVerifiedByOwner", fields: [verifiedByOwnerId], references: [id], onDelete: Restrict)
+  verifiedAt                DateTime?                 @map("verified_at") @db.Timestamptz(6)
+  verifiedByOwnerId         String?                   @map("verified_by_owner_id") @db.Uuid
+  verificationNote          String?                   @map("verification_note") @db.Text
+  verifiedByOwner           PlatformOwner?            @relation("StoreVerifiedByOwner", fields: [verifiedByOwnerId], references: [id], onDelete: Restrict)
+  /// Ideas study ل-6 (ق-289): identity verification, the condition for staying in the market —
+  /// not the badge above. Past `identityDueAt` unverified, a worker pass hides the store from the
+  /// market and sets `marketHiddenUnverified`; verifying it later brings it back.
+  identityVerifiedAt        DateTime?                 @map("identity_verified_at") @db.Timestamptz(3)
+  identityVerifiedByOwnerId String?                   @map("identity_verified_by_owner_id") @db.Uuid
+  identityDocumentKind      String?                   @map("identity_document_kind") @db.Text
+  identityDueAt             DateTime?                 @map("identity_due_at") @db.Timestamptz(6)
+  marketHiddenUnverified    Boolean                   @default(false) @map("market_hidden_unverified")
+  identityVerifiedByOwner   PlatformOwner?            @relation("StoreIdentityVerifiedBy", fields: [identityVerifiedByOwnerId], references: [id], onDelete: Restrict)
+  identityRequests          StoreIdentityRequest[]
   /// Marketplace M0 (migration 20261121090000): what the market directory shows.
   /// `district` must lie inside `governorateKey` — a composite FK, not a promise.
-  businessType             String?                   @map("business_type") @db.Text
-  coverObjectKey           String?                   @unique @map("cover_object_key") @db.Text
-  coverContentType         String?                   @map("cover_content_type") @db.Text
-  coverByteSize            Int?                      @map("cover_byte_size")
-  governorateKey           String?                   @map("governorate_key") @db.Text
-  districtId               Int?                      @map("district_id")
-  latitude                 Float?
-  longitude                Float?
-  pickupEnabled            Boolean                   @default(false) @map("pickup_enabled")
-  district                 District?                 @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
-  openingHours             StoreOpeningHour[]
+  businessType              String?                   @map("business_type") @db.Text
+  coverObjectKey            String?                   @unique @map("cover_object_key") @db.Text
+  coverContentType          String?                   @map("cover_content_type") @db.Text
+  coverByteSize             Int?                      @map("cover_byte_size")
+  governorateKey            String?                   @map("governorate_key") @db.Text
+  districtId                Int?                      @map("district_id")
+  latitude                  Float?
+  longitude                 Float?
+  pickupEnabled             Boolean                   @default(false) @map("pickup_enabled")
+  district                  District?                 @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
+  openingHours              StoreOpeningHour[]
   /// Marketplace M1 (migration 20261121100000): listing request → owner decision.
   /// unlisted | pending | listed | rejected | delisted.
-  marketStatus             String                    @default("unlisted") @map("market_status") @db.Text
-  marketStatusAt           DateTime?                 @map("market_status_at") @db.Timestamptz(6)
-  marketStatusNote         String?                   @map("market_status_note") @db.Text
-  marketListedAt           DateTime?                 @map("market_listed_at") @db.Timestamptz(6)
-  isBrand                  Boolean                   @default(false) @map("is_brand")
-  boostedUntil             DateTime?                 @map("boosted_until") @db.Timestamptz(6)
-  ambassadorUntil          DateTime?                 @map("ambassador_until") @db.Timestamptz(6)
-  marketMetrics            StoreMarketMetrics?
-  mallMemberships          MarketMallStore[]
-  merchant                 Merchant                  @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  customers                Customer[]
-  paymentMethods           PaymentMethod[]
-  notificationSettings     NotificationSettings?
-  deliveryRates            DeliveryRate[]
-  merchantSessions         MerchantSession[]
-  products                 Product[]
-  categories               ProductCategory[]
-  productImages            ProductImage[]
-  inventoryMovements       InventoryMovement[]
-  orders                   StoreOrder[]
-  orderStatusEvents        OrderStatusEvent[]
-  shoppingCarts            ShoppingCart[]
-  customerAddresses        CustomerAddress[]
-  checkoutRequests         CheckoutRequest[]
-  posDevices               PosDevice[]
-  posTickets               PosTicket[]
-  posTicketShortfalls      PosTicketShortfall[]
-  posPriceDeviations       PosPriceDeviation[]
-  inventoryReservations    InventoryReservation[]
-  staffMemberships         StoreStaffMembership[]
-  customRoles              StoreRole[]
-  notificationOutbox       NotificationOutbox[]
-  notificationUnsubscribes NotificationUnsubscribe[]
-  notificationComplaints   NotificationComplaint[]
-  ledgerEntries            LedgerEntry[]
-  coupons                  Coupon[]
-  couponRedemptions        CouponRedemption[]
-  orderPrescriptions       OrderPrescription[]
-  marketingSettings        StoreMarketingSettings?
-  orderNotes               OrderNote[]
-  orderTags                OrderTag[]
-  whatsappSends            OrderWhatsappSend[]
-  auditEvents              StoreAuditEvent[]
+  marketStatus              String                    @default("unlisted") @map("market_status") @db.Text
+  marketStatusAt            DateTime?                 @map("market_status_at") @db.Timestamptz(6)
+  marketStatusNote          String?                   @map("market_status_note") @db.Text
+  marketListedAt            DateTime?                 @map("market_listed_at") @db.Timestamptz(6)
+  isBrand                   Boolean                   @default(false) @map("is_brand")
+  boostedUntil              DateTime?                 @map("boosted_until") @db.Timestamptz(6)
+  ambassadorUntil           DateTime?                 @map("ambassador_until") @db.Timestamptz(6)
+  marketMetrics             StoreMarketMetrics?
+  mallMemberships           MarketMallStore[]
+  merchant                  Merchant                  @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  customers                 Customer[]
+  paymentMethods            PaymentMethod[]
+  notificationSettings      NotificationSettings?
+  deliveryRates             DeliveryRate[]
+  merchantSessions          MerchantSession[]
+  products                  Product[]
+  categories                ProductCategory[]
+  productImages             ProductImage[]
+  inventoryMovements        InventoryMovement[]
+  orders                    StoreOrder[]
+  orderStatusEvents         OrderStatusEvent[]
+  shoppingCarts             ShoppingCart[]
+  customerAddresses         CustomerAddress[]
+  checkoutRequests          CheckoutRequest[]
+  posDevices                PosDevice[]
+  posTickets                PosTicket[]
+  posTicketShortfalls       PosTicketShortfall[]
+  posPriceDeviations        PosPriceDeviation[]
+  inventoryReservations     InventoryReservation[]
+  staffMemberships          StoreStaffMembership[]
+  customRoles               StoreRole[]
+  notificationOutbox        NotificationOutbox[]
+  notificationUnsubscribes  NotificationUnsubscribe[]
+  notificationComplaints    NotificationComplaint[]
+  ledgerEntries             LedgerEntry[]
+  coupons                   Coupon[]
+  couponRedemptions         CouponRedemption[]
+  orderPrescriptions        OrderPrescription[]
+  marketingSettings         StoreMarketingSettings?
+  orderNotes                OrderNote[]
+  orderTags                 OrderTag[]
+  whatsappSends             OrderWhatsappSend[]
+  auditEvents               StoreAuditEvent[]
   /// PR-1: customer reset tokens only — a storefront customer is keyed per store.
-  passwordResetTokens      PasswordResetToken[]
+  passwordResetTokens       PasswordResetToken[]
 
   productImageEmbeddings ProductImageEmbedding[]
   marketPayments         MarketPayment[]
@@ -3858,4 +3870,26 @@ model CustomerGroupMember {
   @@index([groupId, storeId], map: "customer_group_members_group_store_idx")
   @@index([customerId, storeId], map: "customer_group_members_customer_store_idx")
   @@map("customer_group_members")
+}
+
+/// Ideas study ل-6 (ق-289): a merchant's identity document, held only while it waits. The
+/// owner's decision deletes the image and the number; the kind, who decided and when stay.
+model StoreIdentityRequest {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String         @map("store_id") @db.Uuid
+  documentKind     String         @map("document_kind") @db.Text
+  documentNumber   String?        @map("document_number") @db.Text
+  objectKey        String?        @unique @map("object_key") @db.Text
+  contentType      String?        @map("content_type") @db.Text
+  status           String         @default("pending") @db.Text
+  decisionNote     String?        @map("decision_note") @db.Text
+  decidedAt        DateTime?      @map("decided_at") @db.Timestamptz(6)
+  decidedByOwnerId String?        @map("decided_by_owner_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  store            Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  decidedByOwner   PlatformOwner? @relation(fields: [decidedByOwnerId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt, id], map: "store_identity_requests_queue_idx")
+  @@index([storeId, createdAt(sort: Desc)], map: "store_identity_requests_store_idx")
+  @@map("store_identity_requests")
 }

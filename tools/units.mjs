@@ -67,6 +67,7 @@ export const UNITS = {
   "phase1-backend/src/modules/manual-orders": "الطلب الذي يُدخله التاجر باليد لزبون اتّصل أو راسل",
   "phase1-backend/src/modules/landing-orders": "طلب الضيف من صفحة منتج فتحها إعلان",
   "phase1-backend/src/modules/product-bundles": "الحزم: عدّة منتجات بسعر واحد خلف رابط",
+  "phase1-backend/src/modules/store-identity": "توثيق هويّة المتجر: شرط البقاء في السوق (ل-6)",
   "phase1-backend/src/modules/order-board": "عدّادات تبويبات حالة الطلبات تحت الفلاتر المعروضة",
   "phase1-backend/src/modules/merchant-attention": "ما ينتظر المتجر: نقاط القائمة وعدّاد المتابعة",
   "phase1-backend/src/modules/invoice-settings": "مخصِّص الفاتورة: الترويسة والتذييل وما يُطبع",

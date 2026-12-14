@@ -1,0 +1,51 @@
+/** Ideas study ل-6 (ق-289) — identity verification: the merchant's card and the owner's screen. */
+export const arIdentity = {
+  identity: "توثيق الهويّة",
+  "identity.title": "توثيق هويّة المتجر",
+  "identity.intro":
+    "التوثيق شرط للبقاء في السوق، وهو غير شارة «موثّق» التي تأتي من أداء المتجر. موقعك الخاصّ لا يتأثّر به.",
+  "identity.verified": "متجرك موثَّق الهويّة منذ {date} ({kind}).",
+  "identity.pending": "أرسلت وثيقتك في {date}، وهي قيد المراجعة.",
+  "identity.due": "بقي {days} يوماً لتوثيق متجرك، وبعدها يُخفى من السوق حتى يُوثَّق.",
+  "identity.dueToday": "تنتهي مهلة التوثيق اليوم.",
+  "identity.hidden":
+    "متجرك مخفيّ من السوق لأنه لم يُوثَّق في المهلة. أرسل وثيقتك، ويعود إلى السوق حين تُقبل.",
+  "identity.notListed":
+    "حين يُقبل متجرك في السوق تبدأ مهلة {days} يوماً للتوثيق. يمكنك التوثيق الآن.",
+  "identity.rejected": "رُفضت وثيقتك السابقة: {note}",
+  "identity.kind": "نوع الوثيقة",
+  "identity.kind.national_id": "البطاقة الوطنيّة",
+  "identity.kind.business_certificate": "إجازة ممارسة المهنة",
+  "identity.kind.commercial_register": "السجلّ التجاريّ",
+  "identity.number": "رقم الوثيقة (إن وُجد)",
+  "identity.image": "صورة واضحة للوثيقة",
+  "identity.privacy":
+    "يطّلع على الوثيقة مالك المنصّة وحده، وتُحذف الصورة والرقم فور قراره؛ يبقى فقط نوع الوثيقة ومن وثّق ومتى.",
+  "identity.send": "إرسال للمراجعة",
+  "identity.sending": "جارٍ الإرسال…",
+  "identity.sent": "أُرسلت الوثيقة للمراجعة.",
+  "identity.failed": "تعذّر الإرسال.",
+  // The owner's screen.
+  "identity.owner.title": "توثيق المتاجر",
+  "identity.owner.intro":
+    "الطلبات بانتظارك (الأقدم أوّلاً)، والمتاجر غير الموثَّقة وموعد خروجها من السوق، والموثَّقة. الصورة تُحذف عند قرارك.",
+  "identity.filter.pending": "بانتظار المراجعة",
+  "identity.filter.unverified": "غير موثَّقة",
+  "identity.filter.verified": "موثَّقة",
+  "identity.owner.empty": "لا شيء هنا.",
+  "identity.owner.merchant": "التاجر: {name} · {phone}",
+  "identity.owner.numberLine": "الرقم: {number}",
+  "identity.owner.noNumber": "بلا رقم",
+  "identity.owner.sentAt": "أُرسل في {date}",
+  "identity.owner.dueAt": "يخرج من السوق في {date}",
+  "identity.owner.hidden": "مخفيّ من السوق لعدم التوثيق",
+  "identity.owner.notListed": "ليس في السوق",
+  "identity.owner.verifiedLine": "وُثّق في {date} بـ{kind} — {by}",
+  "identity.owner.note": "سبب الرفض (يراه التاجر)",
+  "identity.owner.approve": "قبول وتوثيق",
+  "identity.owner.reject": "رفض",
+  "identity.owner.approved": "وُثّق المتجر وحُذفت الوثيقة.",
+  "identity.owner.rejected": "رُفض الطلب وحُذفت الوثيقة.",
+  "identity.owner.more": "المزيد",
+  "identity.owner.document": "وثيقة {store}",
+};

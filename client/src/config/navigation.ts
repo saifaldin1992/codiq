@@ -89,6 +89,8 @@ export const ownerNavGroups: NavGroup[] = [
       { label: "المتاجر", path: "/platform/dashboard/stores", status: "implemented" },
       // Marketplace M1: who is in the shared market, who is waiting, and the marks only the platform grants.
       { label: "السوق", path: "/platform/dashboard/market", status: "implemented" },
+      // ل-6 (ق-289): identity verification, the condition for staying in the market.
+      { label: t("identity"), path: "/platform/dashboard/identity", status: "implemented" },
       // Marketplace M3: the market's front page, banners, collections, malls and category tree.
       { label: "محتوى السوق", path: "/platform/dashboard/market-content", status: "implemented" },
       { label: "دعم السوق", path: "/platform/dashboard/market-support", status: "implemented" },
@@ -188,8 +190,7 @@ export const ownerNavGroups: NavGroup[] = [
         status: { phase: "24" },
       },
       { label: "التكاملات", path: "/platform/dashboard/integrations", status: { phase: "24" } },
-      // Phase 20 (20A+20B) closed without a public developers API — it rides
-      // the integrations batch.
+      // Phase 20 closed without a public developers API — it rides the integrations batch.
       { label: "المطورون", path: "/platform/dashboard/developers", status: { phase: "24" } },
       {
         label: "النظام والصيانة",
@@ -270,8 +271,7 @@ export const merchantNavGroups: NavGroup[] = [
     label: "الطلبات",
     icon: ClipboardList,
     entries: [
-      // His inbox, and therefore first: the only screen that answers «ما الذي
-      // ينتظرني الآن؟». It used to be second.
+      // His inbox, and therefore first: the only screen that answers «ما الذي ينتظرني الآن؟».
       {
         label: "بحاجة لإجراء",
         path: "/merchant/dashboard/orders/action-needed",

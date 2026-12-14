@@ -4,6 +4,7 @@
  * («موثّق») keeps its existing owner route (store-verification.service.ts).
  */
 import { prisma } from "../../db/prisma.js";
+import { identityDueFrom } from "../store-identity/service.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
   cursorDate,
@@ -125,10 +126,22 @@ export async function decideMarketListing(
 ) {
   const store = await prisma.store.findUnique({
     where: { id: storeId },
-    select: { id: true, name: true, slug: true, marketStatus: true, marketListedAt: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      marketStatus: true,
+      marketListedAt: true,
+      identityVerifiedAt: true,
+      identityDueAt: true,
+    },
   });
   if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
   const now = new Date();
+  // ل-6: past its 30 days unverified, a store returns to the market only by being verified.
+  const overdue = !store.identityVerifiedAt && store.identityDueAt && store.identityDueAt <= now;
+  if (input.decision === "list" && overdue)
+    throw new HttpError(409, "STORE_IDENTITY_REQUIRED", "وثّق هويّة المتجر قبل إعادته للسوق.");
   await prisma.$transaction(async (tx) => {
     // The status test sits in the WHERE so two owners deciding at once cannot both win.
     const moved = await tx.store.updateMany({
@@ -139,6 +152,10 @@ export async function decideMarketListing(
         marketStatusNote: input.decision === "list" ? null : (input.note ?? null),
         // The first listing date survives a delist and relist: «جديد» means new to the market.
         ...(input.decision === "list" && !store.marketListedAt ? { marketListedAt: now } : {}),
+        // ل-6: the 30 days to verify start at the first listing, and are not restarted by a relist.
+        ...(input.decision === "list" && !store.identityDueAt
+          ? { identityDueAt: identityDueFrom(now) }
+          : {}),
       },
     });
     if (moved.count === 0)

@@ -22,6 +22,7 @@ import { DeliveryRatesManager } from "@/components/DeliveryRatesManager";
 import { DeliveryStagesCard } from "@/components/DeliveryStagesCard";
 import { LoyaltySettingsCard } from "@/components/LoyaltySettingsCard";
 import { MarketProfilePanel } from "@/components/MarketProfilePanel";
+import { IdentityCard } from "@/components/identity/IdentityCard";
 import { MarketCatalogPanel } from "@/components/MarketCatalogPanel";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
 import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
@@ -182,8 +183,12 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/loyalty": ({ storeSlug }) => (
     <LoyaltySettingsCard storeSlug={storeSlug} />
   ),
+  // ل-6: identity verification is the condition for staying in the market, so it sits on top.
   "/merchant/dashboard/settings/market": ({ storeSlug }) => (
-    <MarketProfilePanel storeSlug={storeSlug} />
+    <div className="max-w-[860px] space-y-5">
+      {storeSlug ? <IdentityCard storeSlug={storeSlug} /> : null}
+      <MarketProfilePanel storeSlug={storeSlug} />
+    </div>
   ),
   "/merchant/dashboard/products/market": inStore(({ storeSlug }) => (
     <MarketCatalogPanel storeSlug={storeSlug} />

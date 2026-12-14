@@ -50,6 +50,7 @@ export function testsByPart() {
     "modules/landing-orders": ["landing-orders:test"],
     "modules/manual-orders": ["manual-orders:test"],
     "modules/product-bundles": ["bundles:test"],
+    "modules/store-identity": ["identity:test"],
     "services/delivery": ["delivery:test", "md1:test"],
     "services/landing": ["landing-orders:test"],
     "services/bundles": ["bundles:test", "bundle:unit"],
