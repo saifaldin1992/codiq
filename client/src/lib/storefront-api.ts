@@ -4,6 +4,7 @@ import type { HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
 import type { ApiErrorCode } from "./storefront-error-codes";
+import type { StorefrontPixelIds } from "./storefront-pixels";
 
 /** ق-221: one cart line the server refused, in the words the shopper needs to fix it. */
 export type RefusedCartLine = {
@@ -158,7 +159,7 @@ export type StorefrontConfig = {
   homeSections: HomeSection[];
   trustBadges?: TrustBadge[]; // م-5
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
-  pixels?: { metaPixelId?: string; tiktokPixelId?: string; ga4MeasurementId?: string };
+  pixels?: StorefrontPixelIds;
   vacation?: { message: string };
   availability: {
     // ق-249: always present — the shell never guesses whether the store is open.
@@ -682,8 +683,7 @@ export const storefrontApi = {
     storefrontRequest<{ events: TimelineEvent[] }>(
       path(slug, "account", "orders", orderId, "history")
     ),
-  // Phase 20B-3: public marketing config — the pixels key is absent unless the
-  // merchant enabled the integration and every id passed strict validation.
+  // Phase 20B-3: the pixels key is absent unless enabled and every id passed strict validation.
   // MD-1: `vacation` is present only while the store is in vacation mode.
   // ق-199: …and now everything the merchant owns about his shop's face, so the
   // shell and the home page make ONE request between them.

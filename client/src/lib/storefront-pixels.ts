@@ -23,17 +23,25 @@
  * covers /sw.js) or shipped POS-offline dies silently — the till's service
  * worker simply fails to register, with no error surfaced anywhere.
  * Conversions API (server-side events) is explicitly deferred to phases 24/25.
+ *
+ * Ideas study ت-3 adds the Snap Pixel (sc-static.net, events to tr.snapchat.com). ح-5: nothing
+ * here runs before the shopper accepts the consent bar — StorefrontProvider calls init only
+ * after an answer, so until then every event waits in `pendingEvents` (capped).
  */
 
-type StorefrontPixelIds = {
+export type StorefrontPixelIds = {
   metaPixelId?: string;
   tiktokPixelId?: string;
   ga4MeasurementId?: string;
+  snapPixelId?: string;
 };
 
 const META_PIXEL_ID_PATTERN = /^[0-9]{5,20}$/;
 const TIKTOK_PIXEL_ID_PATTERN = /^[A-Z0-9]{10,30}$/;
 const GA4_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
+const SNAP_PIXEL_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** A shopper who never answers the consent bar must not grow this queue forever. */
+const MAX_PENDING = 50;
 
 type PixelWindow = Window & {
   fbq?: ((...args: unknown[]) => void) & {
@@ -48,10 +56,14 @@ type PixelWindow = Window & {
   TiktokAnalyticsObject?: string;
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
+  snaptr?: ((...args: unknown[]) => void) & {
+    handleRequest?: (...args: unknown[]) => void;
+    queue: unknown[];
+  };
 };
 
 let initialized = false;
-let active: { meta?: string; tiktok?: string; ga4?: string } = {};
+let active: { meta?: string; tiktok?: string; ga4?: string; snap?: string } = {};
 /** Events fired before the async public-config fetch resolves wait here. */
 const pendingEvents: Array<() => void> = [];
 
@@ -135,6 +147,22 @@ function injectGa4(measurementId: string, w: PixelWindow) {
   w.gtag("config", measurementId, { send_page_view: false });
 }
 
+/** Official Snap Pixel base snippet, written as TS: stub snaptr, then load scevent.min.js. */
+function injectSnap(pixelId: string, w: PixelWindow) {
+  if (!w.snaptr) {
+    const stub = Object.assign(
+      (...args: unknown[]) => {
+        if (stub.handleRequest) stub.handleRequest(...args);
+        else stub.queue.push(args);
+      },
+      { queue: [] as unknown[] }
+    ) as NonNullable<PixelWindow["snaptr"]>;
+    w.snaptr = stub;
+    loadScript("https://sc-static.net/scevent.min.js");
+  }
+  w.snaptr!("init", pixelId, {});
+}
+
 /**
  * Called once by StorefrontProvider with the public-config pixels (or {} when
  * the store has none). Idempotent: a second call — e.g. navigating to another
@@ -156,18 +184,22 @@ export function initStorefrontPixels(ids: StorefrontPixelIds) {
       : undefined;
   if (meta) injectMeta(meta, w);
   if (tiktok) injectTikTok(tiktok, w);
+  const snap =
+    ids.snapPixelId && SNAP_PIXEL_ID_PATTERN.test(ids.snapPixelId) ? ids.snapPixelId : undefined;
   if (ga4) injectGa4(ga4, w);
-  active = { meta, tiktok, ga4 };
+  if (snap) injectSnap(snap, w);
+  active = { meta, tiktok, ga4, snap };
   const queued = pendingEvents.splice(0, pendingEvents.length);
   for (const event of queued) event();
 }
 
 function dispatch(event: () => void) {
   if (!initialized) {
-    pendingEvents.push(event);
+    if (pendingEvents.length < MAX_PENDING) pendingEvents.push(event);
     return;
   }
-  if (!active.meta && !active.tiktok && !active.ga4) return; // pixel-less store: no-op
+  // a pixel-less store: no-op
+  if (!active.meta && !active.tiktok && !active.ga4 && !active.snap) return;
   try {
     event();
   } catch {
@@ -185,6 +217,7 @@ export function trackPageView() {
         page_location: window.location.href,
         page_title: document.title,
       });
+    if (active.snap && w.snaptr) w.snaptr("track", "PAGE_VIEW");
   });
 }
 
@@ -195,6 +228,8 @@ export function trackAddToCart(valueIqd: number) {
     if (active.tiktok && w.ttq?.track)
       w.ttq.track("AddToCart", { value: valueIqd, currency: "IQD" });
     if (active.ga4 && w.gtag) w.gtag("event", "add_to_cart", { value: valueIqd, currency: "IQD" });
+    if (active.snap && w.snaptr)
+      w.snaptr("track", "ADD_CART", { price: valueIqd, currency: "IQD" });
   });
 }
 
@@ -207,6 +242,12 @@ export function trackPurchase(valueIqd: number, orderNumber: string) {
     if (active.ga4 && w.gtag)
       w.gtag("event", "purchase", {
         value: valueIqd,
+        currency: "IQD",
+        transaction_id: orderNumber,
+      });
+    if (active.snap && w.snaptr)
+      w.snaptr("track", "PURCHASE", {
+        price: valueIqd,
         currency: "IQD",
         transaction_id: orderNumber,
       });

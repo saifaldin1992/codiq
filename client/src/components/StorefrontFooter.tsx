@@ -8,6 +8,10 @@
  * brand bitmaps that would advertise a payment method that is not live.
  */
 import { Link } from "wouter";
+import { arCookieConsent } from "@/i18n/ar-cookie-consent";
+import { forgetPixelConsent } from "@/lib/pixel-consent";
+import { CookieConsent } from "@/components/storefront/cookie-consent";
+import { useStorefront } from "@/components/StorefrontProvider";
 import {
   Banknote,
   Facebook,
@@ -59,6 +63,7 @@ export function StorefrontFooter({
   // ق-211: the merchant's own pages, after the policies, in the order he put them.
   const pages = config?.pages ?? [];
   const methods = config?.paymentMethods ?? [];
+  const { consentPending, answerConsent } = useStorefront();
   return (
     <footer className="mt-14 border-t border-[var(--storefront-border)] bg-[var(--storefront-surface)]">
       <StorefrontTrustStrip badges={config?.trustBadges} />
@@ -112,6 +117,22 @@ export function StorefrontFooter({
                 </Link>
               </li>
             ))}
+            {config?.pixels ? (
+              <li>
+                {/* H-5: forget the answer and reload; the consent bar asks afresh. */}
+                <button
+                  type="button"
+                  data-testid="footer-cookie-settings"
+                  onClick={() => {
+                    forgetPixelConsent(slug);
+                    window.location.reload();
+                  }}
+                  className="hover:text-[var(--storefront-accent)]"
+                >
+                  {arCookieConsent.settings}
+                </button>
+              </li>
+            ) : null}
           </ul>
         </div>
         <div>
@@ -274,6 +295,7 @@ export function StorefrontFooter({
           </a>
         </div>
       </div>
+      {consentPending ? <CookieConsent onAnswer={answerConsent} /> : null}
     </footer>
   );
 }

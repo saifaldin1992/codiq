@@ -22,6 +22,8 @@ import { prisma } from "../db/prisma.js";
 const META_PIXEL_ID_PATTERN = /^[0-9]{5,20}$/;
 const TIKTOK_PIXEL_ID_PATTERN = /^[A-Z0-9]{10,30}$/;
 const GA4_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
+// ت-3: Snap shows the id as a UUID; it is stored lower-case, the way the pixel snippet uses it.
+const SNAP_PIXEL_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const PIXEL_FIELDS = [
   {
@@ -42,6 +44,12 @@ const PIXEL_FIELDS = [
     label: "GA4 Measurement ID",
     hint: "بصيغة G-XXXXXXX (أحرف كبيرة وأرقام)",
   },
+  {
+    key: "snapPixelId",
+    pattern: SNAP_PIXEL_ID_PATTERN,
+    label: "Snap Pixel",
+    hint: "بصيغة UUID: ثماني خانات ثم أربع ثم أربع ثم أربع ثم اثنتا عشرة",
+  },
 ] as const;
 type PixelFieldKey = (typeof PIXEL_FIELDS)[number]["key"];
 
@@ -49,6 +57,7 @@ interface MarketingSettingsView {
   metaPixelId: string | null;
   tiktokPixelId: string | null;
   ga4MeasurementId: string | null;
+  snapPixelId: string | null;
   isEnabled: boolean;
 }
 
@@ -57,6 +66,7 @@ function view(
     metaPixelId: string | null;
     tiktokPixelId: string | null;
     ga4MeasurementId: string | null;
+    snapPixelId: string | null;
     isEnabled: boolean;
   } | null
 ): MarketingSettingsView {
@@ -64,6 +74,7 @@ function view(
     metaPixelId: settings?.metaPixelId ?? null,
     tiktokPixelId: settings?.tiktokPixelId ?? null,
     ga4MeasurementId: settings?.ga4MeasurementId ?? null,
+    snapPixelId: settings?.snapPixelId ?? null,
     isEnabled: settings?.isEnabled === true,
   };
 }
@@ -88,14 +99,16 @@ export async function updateMarketingSettings(
       data[field.key] = null;
       continue;
     }
-    if (typeof value !== "string" || !field.pattern.test(value.trim())) {
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    const candidate = field.key === "snapPixelId" ? trimmed.toLowerCase() : trimmed;
+    if (typeof value !== "string" || !field.pattern.test(candidate)) {
       throw new HttpError(
         422,
         "INVALID_PIXEL_FORMAT",
         `صيغة معرّف ${field.label} غير صالحة — ${field.hint}. لا يُقبل أي محتوى آخر.`
       );
     }
-    data[field.key] = value.trim();
+    data[field.key] = candidate;
   }
   if (body.isEnabled !== undefined) {
     if (typeof body.isEnabled !== "boolean")
@@ -109,6 +122,7 @@ export async function updateMarketingSettings(
       metaPixelId: data.metaPixelId ?? null,
       tiktokPixelId: data.tiktokPixelId ?? null,
       ga4MeasurementId: data.ga4MeasurementId ?? null,
+      snapPixelId: data.snapPixelId ?? null,
       isEnabled: data.isEnabled ?? false,
     },
     update: data,
@@ -122,17 +136,26 @@ export async function updateMarketingSettings(
  * before some future validation change can never leak an unvalidated value).
  * Disabled or empty settings return null — the route then omits the key.
  */
+type PublicPixels = {
+  metaPixelId?: string;
+  tiktokPixelId?: string;
+  ga4MeasurementId?: string;
+  snapPixelId?: string;
+};
+
 export async function publicPixelsConfig(
   storeId: string
-): Promise<{ metaPixelId?: string; tiktokPixelId?: string; ga4MeasurementId?: string } | null> {
+): Promise<PublicPixels | null> {
   const settings = await prisma.storeMarketingSettings.findUnique({ where: { storeId } });
   if (!settings?.isEnabled) return null;
-  const pixels: { metaPixelId?: string; tiktokPixelId?: string; ga4MeasurementId?: string } = {};
+  const pixels: PublicPixels = {};
   if (settings.metaPixelId && META_PIXEL_ID_PATTERN.test(settings.metaPixelId))
     pixels.metaPixelId = settings.metaPixelId;
   if (settings.tiktokPixelId && TIKTOK_PIXEL_ID_PATTERN.test(settings.tiktokPixelId))
     pixels.tiktokPixelId = settings.tiktokPixelId;
   if (settings.ga4MeasurementId && GA4_MEASUREMENT_ID_PATTERN.test(settings.ga4MeasurementId))
     pixels.ga4MeasurementId = settings.ga4MeasurementId;
+  if (settings.snapPixelId && SNAP_PIXEL_ID_PATTERN.test(settings.snapPixelId))
+    pixels.snapPixelId = settings.snapPixelId;
   return Object.keys(pixels).length ? pixels : null;
 }

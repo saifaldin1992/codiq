@@ -1835,6 +1835,7 @@ model StoreMarketingSettings {
   metaPixelId      String?  @map("meta_pixel_id") @db.Text
   tiktokPixelId    String?  @map("tiktok_pixel_id") @db.Text
   ga4MeasurementId String?  @map("ga4_measurement_id") @db.Text
+  snapPixelId      String?  @map("snap_pixel_id") @db.Text
   isEnabled        Boolean  @default(false) @map("is_enabled")
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)

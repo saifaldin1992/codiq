@@ -1,20 +1,22 @@
 /**
  * codiq phase 20B-3 — «التكاملات» (D-26): ad pixels configuration.
  * Guarded server-side by settings.manage; ids are STRICTLY format-validated on
- * the server (Meta digits 5–20, TikTok A-Z/0-9 10–30, GA4 G-XXXX…) — anything
+ * the server (Meta digits 5–20, TikTok A-Z/0-9 10–30, GA4 G-XXXX…, Snap a UUID) — anything
  * else is a 422 and nothing is stored. Pixels are injected in the STOREFRONT
  * only (StorefrontProvider), never in any dashboard, and only after the
- * merchant flips the enable switch here.
+ * merchant flips the enable switch here — and after the shopper accepts the cookie bar (H-5).
  */
 import { LoaderCircle, Megaphone, RefreshCw, Save, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { dashboardFetch } from "@/lib/dashboard-api";
+import { arIntegrations } from "@/i18n/ar-integrations";
 
 type Settings = {
   metaPixelId: string | null;
   tiktokPixelId: string | null;
   ga4MeasurementId: string | null;
+  snapPixelId: string | null;
   isEnabled: boolean;
 };
 
@@ -50,6 +52,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
   const [metaDraft, setMetaDraft] = useState("");
   const [tiktokDraft, setTiktokDraft] = useState("");
   const [ga4Draft, setGa4Draft] = useState("");
+  const [snapDraft, setSnapDraft] = useState("");
   const [enabledDraft, setEnabledDraft] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -66,6 +69,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
       setMetaDraft(data.settings.metaPixelId ?? "");
       setTiktokDraft(data.settings.tiktokPixelId ?? "");
       setGa4Draft(data.settings.ga4MeasurementId ?? "");
+      setSnapDraft(data.settings.snapPixelId ?? "");
       setEnabledDraft(data.settings.isEnabled);
       setFailure(null);
     } catch (error) {
@@ -90,6 +94,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           metaPixelId: metaDraft.trim() || null,
           tiktokPixelId: tiktokDraft.trim() || null,
           ga4MeasurementId: ga4Draft.trim() || null,
+          snapPixelId: snapDraft.trim() || null,
           isEnabled: enabledDraft,
         }),
       });
@@ -151,13 +156,11 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           <div>
             <h2 className="font-bold text-codiq-text">البكسلات الإعلانية</h2>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-              Meta وTikTok وGoogle Analytics 4 — تُحقن الأكواد الرسمية في صفحات المتجر (الواجهة
-              العامة) فقط، ولا تُحمَّل أبداً داخل لوحات التحكم. الأحداث المرسلة: زيارة الصفحة،
-              الإضافة إلى السلة، وإتمام الشراء (بلا عدّ مزدوج عند إعادة المحاولة).
+              {arIntegrations.intro}
             </p>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Meta Pixel ID" hint="أرقام فقط، 5–20 خانة. مثال: 1234567890123">
             <input
               data-testid="pixel-meta-input"
@@ -184,6 +187,16 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
               value={ga4Draft}
               onChange={(event) => setGa4Draft(event.target.value)}
               placeholder="G-ABC123XYZ"
+              dir="ltr"
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Snap Pixel ID" hint={arIntegrations.snapHint}>
+            <input
+              data-testid="pixel-snap-input"
+              value={snapDraft}
+              onChange={(event) => setSnapDraft(event.target.value)}
+              placeholder="5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d"
               dir="ltr"
               className={inputClass}
             />

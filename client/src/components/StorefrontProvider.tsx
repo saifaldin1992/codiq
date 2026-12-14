@@ -10,6 +10,7 @@ import {
   storefrontApi,
 } from "@/lib/storefront-api";
 import { initStorefrontPixels, trackPageView } from "@/lib/storefront-pixels";
+import { readPixelConsent, savePixelConsent, type PixelConsent } from "@/lib/pixel-consent";
 
 type StorefrontContextValue = {
   slug: string;
@@ -32,6 +33,9 @@ type StorefrontContextValue = {
   setNotice: (notice: string | null) => void;
   setCart: (cart: Cart) => void;
   setCustomer: (customer: Customer | null) => void;
+  /** ح-5: the consent bar is waiting for an answer (the footer shows it, inside the shell). */
+  consentPending: boolean;
+  answerConsent: (answer: PixelConsent) => void;
 };
 const StorefrontContext = createContext<StorefrontContextValue | null>(null);
 
@@ -54,6 +58,8 @@ export function StorefrontProvider({
   const [notice, setNotice] = useState<string | null>(null);
   const [config, setConfig] = useState<StorefrontConfig | null>(null);
   const [categories, setCategories] = useState<StorefrontCategory[]>([]);
+  // ح-5: the store's pixels, held back until the shopper answers the consent bar.
+  const [askConsent, setAskConsent] = useState<StorefrontConfig["pixels"] | null>(null);
   const [location] = useLocation();
   const refreshCart = useCallback(async () => {
     const data = await storefrontApi.cart(slug);
@@ -99,7 +105,8 @@ export function StorefrontProvider({
   // Phase 20B-3 (D-26): the ad pixels are injected HERE and nowhere else —
   // dashboards never mount StorefrontProvider, so this is the structural
   // guarantee that no dashboard page ever loads a marketing script. Events
-  // fired before the config resolves are queued inside the pixels module.
+  // fired before the config resolves are queued inside the pixels module. ح-5: and none of them
+  // loads before the shopper says yes; until they answer, events wait in that same queue.
   useEffect(() => {
     let cancelled = false;
     storefrontApi
@@ -107,7 +114,9 @@ export function StorefrontProvider({
       .then((loaded) => {
         if (cancelled) return;
         setConfig(loaded);
-        initStorefrontPixels(loaded.pixels ?? {});
+        const consent = loaded.pixels ? readPixelConsent(slug) : "denied";
+        if (consent === null) setAskConsent(loaded.pixels);
+        else initStorefrontPixels(consent === "granted" ? (loaded.pixels ?? {}) : {});
       })
       .catch(() => {
         if (!cancelled) initStorefrontPixels({});
@@ -130,6 +139,14 @@ export function StorefrontProvider({
     trackPageView();
     void storefrontApi.visit(slug, productIdOf(location));
   }, [slug, location]);
+  const answerConsent = useCallback(
+    (answer: PixelConsent) => {
+      savePixelConsent(slug, answer);
+      initStorefrontPixels(answer === "granted" ? (askConsent ?? {}) : {});
+      setAskConsent(null);
+    },
+    [slug, askConsent]
+  );
   const value = useMemo(
     () => ({
       slug,
@@ -145,8 +162,12 @@ export function StorefrontProvider({
       setNotice,
       setCart,
       setCustomer,
+      consentPending: askConsent !== null,
+      answerConsent,
     }),
     [
+      askConsent,
+      answerConsent,
       slug,
       cart,
       customer,

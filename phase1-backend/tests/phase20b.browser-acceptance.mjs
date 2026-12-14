@@ -247,6 +247,7 @@ try {
   await merchantPage.getByTestId("pixel-meta-input").fill("1234567890123");
   await merchantPage.getByTestId("pixel-tiktok-input").fill("ABC123DEF456G");
   await merchantPage.getByTestId("pixel-ga4-input").fill("G-ABC123XYZ");
+  await merchantPage.getByTestId("pixel-snap-input").fill("5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d");
   await merchantPage.getByTestId("pixels-enabled-toggle").check();
   await merchantPage.getByTestId("pixels-save").click();
   await merchantPage.getByTestId("integrations-notice").waitFor();
@@ -329,13 +330,57 @@ try {
   const shopperContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const shopperPage = await shopperContext.newPage();
   await shopperPage.goto(`${base}/store/${storeSlug}`);
+  // ح-5: the consent bar comes first, and nothing third-party loads before an answer.
+  await shopperPage.getByTestId("cookie-consent").waitFor();
+  const beforeConsent = await shopperPage.evaluate(() => ({
+    fbq: typeof window.fbq,
+    snaptr: typeof window.snaptr,
+    scripts: document.querySelectorAll(
+      'script[src*="facebook"], script[src*="tiktok"], script[src*="googletagmanager"], script[src*="sc-static"]'
+    ).length,
+  }));
+  assert.deepEqual(
+    beforeConsent,
+    { fbq: "undefined", snaptr: "undefined", scripts: 0 },
+    "no pixel may load before the shopper answers the consent bar"
+  );
+  await shopperPage.getByTestId("cookie-consent-accept").click();
+  await shopperPage.getByTestId("cookie-consent").waitFor({ state: "detached" });
   // 5a. the pixel bootstrap objects exist and the script tags are injected.
   await shopperPage.waitForFunction(
     () =>
       typeof window.fbq === "function" &&
       window.TiktokAnalyticsObject === "ttq" &&
-      Array.isArray(window.dataLayer)
+      Array.isArray(window.dataLayer) &&
+      typeof window.snaptr === "function"
   );
+  assert.ok(
+    await shopperPage.evaluate(() => Boolean(document.querySelector('script[src*="sc-static.net"]'))),
+    "Snap Pixel script tag injected in the storefront (ت-3)"
+  );
+  // ح-5: a shopper who declines gets no pixel, now or after a reload, and is not asked again.
+  const declineContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const declinePage = await declineContext.newPage();
+  await declinePage.goto(`${base}/store/${storeSlug}`);
+  await declinePage.getByTestId("cookie-consent").waitFor();
+  await declinePage.screenshot({ path: `${artifactsDir}/phase20b-cookie-consent.png` });
+  await declinePage.getByTestId("cookie-consent-decline").click();
+  await declinePage.reload();
+  await declinePage.getByRole("heading").first().waitFor();
+  await declinePage.waitForTimeout(500);
+  assert.deepEqual(
+    await declinePage.evaluate(() => ({
+      bar: Boolean(document.querySelector('[data-testid="cookie-consent"]')),
+      fbq: typeof window.fbq,
+      scripts: document.querySelectorAll('script[src*="facebook"], script[src*="sc-static"]').length,
+    })),
+    { bar: false, fbq: "undefined", scripts: 0 },
+    "a declined shopper is not tracked and not asked again"
+  );
+  // …until they open the footer's cookie settings, which asks again.
+  await declinePage.getByTestId("footer-cookie-settings").click();
+  await declinePage.getByTestId("cookie-consent").waitFor();
+  await declineContext.close();
   assert.ok(
     await shopperPage.evaluate(() =>
       Boolean(document.querySelector('script[src*="connect.facebook.net"]'))

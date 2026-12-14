@@ -69,6 +69,7 @@ const PIXEL_SCRIPT_ORIGINS = [
   "https://connect.facebook.net", // injectMeta → fbevents.js
   "https://analytics.tiktok.com", // injectTikTok → i18n/pixel/events.js
   "https://www.googletagmanager.com", // injectGa4 → gtag/js
+  "https://sc-static.net", // injectSnap → scevent.min.js (ت-3)
 ] as const;
 
 /**
@@ -95,6 +96,7 @@ const PIXEL_BEACON_ORIGINS = [
   "https://analytics.tiktok.com", // TikTok posts events back to its script origin
   "https://www.google-analytics.com", // GA4 /g/collect
   "https://analytics.google.com", // GA4's secondary collection host
+  "https://tr.snapchat.com", // Snap Pixel events (ت-3)
 ] as const;
 
 /**

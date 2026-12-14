@@ -163,16 +163,17 @@ export const abandonedCartSettingsSchema = z.object({
 });
 
 /**
- * D-26 ad pixels. The three ids stay `unknown` deliberately: their exact official
- * formats are the injection wall, they refuse with `INVALID_PIXEL_FORMAT` and a
+ * D-26 ad pixels (Snap joined in ت-3). The four ids stay `unknown` on purpose: their exact
+ * official formats are the injection wall, they refuse with `INVALID_PIXEL_FORMAT` and a
  * hint naming the shape expected, and 20B-3 asserts that code against eight
  * script-fragment payloads. What this schema adds is the CLOSED key set — the
- * body reaching `updateMarketingSettings` now carries these four keys and
+ * body reaching `updateMarketingSettings` now carries these five keys and
  * nothing else.
  */
 export const marketingIntegrationsSchema = z.object({
   metaPixelId: z.unknown().optional(),
   tiktokPixelId: z.unknown().optional(),
   ga4MeasurementId: z.unknown().optional(),
+  snapPixelId: z.unknown().optional(),
   isEnabled: z.boolean().optional(),
 });

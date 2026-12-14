@@ -745,6 +745,10 @@ try {
     { ga4MeasurementId: "G-<script>" },
     { ga4MeasurementId: "UA-1234567-1" },
     { ga4MeasurementId: "g-abc123" },
+    // ت-3: the Snap Pixel id is a UUID, and nothing else.
+    { snapPixelId: "<img src=x onerror=alert(1)>" },
+    { snapPixelId: "not-a-uuid" },
+    { snapPixelId: "5A1B2C3D-0000-4000-8000-00000000000Z" },
   ]) {
     const refused = await request(integrationsA, { method: "PUT", token: tokenA, body: attack });
     assert.equal(refused.status, 422, `${JSON.stringify(attack)} must be refused`);
@@ -762,9 +766,11 @@ try {
       metaPixelId: "1234567890123",
       tiktokPixelId: "ABC123DEF456G",
       ga4MeasurementId: "G-ABC123XYZ",
+      snapPixelId: "5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d",
     },
   });
   assert.equal(saved.status, 200, JSON.stringify(saved.payload));
+  assert.equal(saved.payload.settings.snapPixelId, "5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d");
   assert.equal(saved.payload.settings.metaPixelId, "1234567890123");
   assert.equal(saved.payload.settings.isEnabled, false, "enable is a separate explicit opt-in");
   const boundaryDenied = await request(integrationsA, {
@@ -773,7 +779,7 @@ try {
     body: { isEnabled: true },
   });
   assert.equal(boundaryDenied.status, 403, "settings.manage boundary holds");
-  summary.pixelValidation = { refusedShapes: 8, stored: "valid only", boundary: 403 };
+  summary.pixelValidation = { refusedShapes: 11, stored: "valid only", boundary: 403 };
 
   // ---------- 11. public-config gating ----------
   const disabledConfig = await request(`/store/${storeA.slug}/public-config`);
@@ -793,6 +799,7 @@ try {
     metaPixelId: "1234567890123",
     tiktokPixelId: "ABC123DEF456G",
     ga4MeasurementId: "G-ABC123XYZ",
+    snapPixelId: "5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d",
   });
   assert.equal(
     (await request(integrationsA, { method: "PUT", token: tokenA, body: { isEnabled: false } }))

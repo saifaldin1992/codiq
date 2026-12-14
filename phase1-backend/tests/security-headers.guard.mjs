@@ -210,6 +210,7 @@ const PIXEL_SCRIPTS = [
   "https://connect.facebook.net",
   "https://analytics.tiktok.com",
   "https://www.googletagmanager.com",
+  "https://sc-static.net", // ت-3: the Snap Pixel's scevent.min.js
 ];
 for (const origin of PIXEL_SCRIPTS) {
   assert.ok(
@@ -238,10 +239,15 @@ assert.ok(
   "storefront: GA4 /g/collect"
 );
 assert.ok(
+  storefront["connect-src"].includes("https://tr.snapchat.com"),
+  "storefront: the Snap Pixel's beacon host"
+);
+assert.ok(
   !platform["connect-src"].some(
     (value) =>
       PIXEL_SCRIPTS.includes(value) ||
       value.includes("facebook") ||
+      value.includes("snapchat") ||
       value.includes("google-analytics")
   ),
   "dashboard: no third-party telemetry origin at all"
