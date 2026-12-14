@@ -828,7 +828,7 @@
   },
   "client/src/components/MerchantAnalytics.tsx": {
    "longLines": 2,
-   "oversize": 303,
+   "oversize": 218,
    "longFunctions": 2
   },
   "client/src/components/MerchantAvailabilityBanner.tsx": {

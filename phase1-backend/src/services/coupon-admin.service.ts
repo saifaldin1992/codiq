@@ -82,6 +82,7 @@ function couponPayload(
     endsAt: coupon.endsAt,
     isActive: coupon.isActive,
     customerGroup: coupon.customerGroup ?? null,
+    campaignTag: coupon.campaignTag,
     redemptionCount: coupon._count?.redemptions ?? 0,
     state: stateOf(coupon, exhausted, now),
     createdAt: coupon.createdAt,
@@ -232,6 +233,12 @@ export async function restoreCoupon(
   return restore("coupon", storeId, couponId, actor, { code: overrides.code });
 }
 
+/** ع-6: the schema trimmed it; an empty or null tag is no campaign. */
+function campaignTagOf(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  return typeof value === "string" && value ? value : null;
+}
+
 export async function createCoupon(storeId: string, body: Record<string, unknown>) {
   if (typeof body.code !== "string") throw new HttpError(422, "INVALID_INPUT", "الرمز مطلوب.");
   const codeNormalized = normalizeCouponCode(body.code);
@@ -268,10 +275,21 @@ export async function createCoupon(storeId: string, body: Record<string, unknown
       endsAt,
       isActive: body.isActive === undefined ? true : body.isActive === true,
       customerGroupId: customerGroupId ?? null,
+      campaignTag: campaignTagOf(body.campaignTag) ?? null,
     },
     include: WITH_GROUP,
   });
   return couponPayload(coupon, new Set()); // a new coupon has no redemptions
+}
+
+/** A PATCH's floor and caps: only the fields it names, each checked as on create. */
+function capsPatch(body: Record<string, unknown>): Prisma.CouponUncheckedUpdateInput {
+  const data: Prisma.CouponUncheckedUpdateInput = {};
+  if (body.minSubtotalIqd !== undefined)
+    data.minSubtotalIqd = nonNegativeInteger(body.minSubtotalIqd, "minSubtotalIqd");
+  for (const field of ["maxUsesTotal", "maxUsesPerCustomer"] as const)
+    if (body[field] !== undefined) data[field] = optionalPositiveInteger(body[field], field);
+  return data;
 }
 
 export async function updateCoupon(
@@ -307,15 +325,7 @@ export async function updateCoupon(
   } else if (body.percentOff !== undefined || body.amountOffIqd !== undefined) {
     Object.assign(data, kindValues(existing.kind as CouponKind, body));
   }
-  if (body.minSubtotalIqd !== undefined)
-    data.minSubtotalIqd = nonNegativeInteger(body.minSubtotalIqd, "minSubtotalIqd");
-  if (body.maxUsesTotal !== undefined)
-    data.maxUsesTotal = optionalPositiveInteger(body.maxUsesTotal, "maxUsesTotal");
-  if (body.maxUsesPerCustomer !== undefined)
-    data.maxUsesPerCustomer = optionalPositiveInteger(
-      body.maxUsesPerCustomer,
-      "maxUsesPerCustomer"
-    );
+  Object.assign(data, capsPatch(body));
   if (body.startsAt !== undefined) data.startsAt = optionalDate(body.startsAt, "startsAt");
   if (body.endsAt !== undefined) data.endsAt = optionalDate(body.endsAt, "endsAt");
   if (body.isActive !== undefined) {
@@ -325,6 +335,7 @@ export async function updateCoupon(
   }
   const customerGroupId = await couponGroupId(db, storeId, body.customerGroupId);
   if (customerGroupId !== undefined) data.customerGroupId = customerGroupId;
+  if (body.campaignTag !== undefined) data.campaignTag = campaignTagOf(body.campaignTag);
   const nextStartsAt =
     body.startsAt !== undefined ? (data.startsAt as Date | null) : existing.startsAt;
   const nextEndsAt = body.endsAt !== undefined ? (data.endsAt as Date | null) : existing.endsAt;

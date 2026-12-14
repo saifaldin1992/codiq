@@ -1725,6 +1725,8 @@ model Coupon {
   isActive           Boolean            @default(true) @map("is_active")
   /// Ideas study ت-2: the one customer group the coupon is kept for; NULL is every customer.
   customerGroupId    String?            @map("customer_group_id") @db.Uuid
+  /// Ideas study ع-6: an optional campaign name for the usage report only; trimmed, 1–40.
+  campaignTag        String?            @map("campaign_tag") @db.Text
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete.

@@ -229,9 +229,11 @@ try {
   await merchantPage.reload();
   await merchantPage.getByTestId("coupon-code-input").fill("VIPS");
   await merchantPage.getByTestId("coupon-group").selectOption(vipGroup.id);
+  await merchantPage.getByTestId("coupon-campaign").fill(" رمضان "); // ع-6: a campaign tag
   await merchantPage.getByTestId("coupon-submit").click();
   const vipRow = merchantPage.getByTestId("coupon-row-VIPS");
   assert.equal(await vipRow.getByTestId("coupon-group-tag").innerText(), "لمجموعة «VIP» فقط");
+  assert.equal(await vipRow.getByTestId("coupon-campaign-tag").innerText(), "حملة «رمضان»");
   const vipCoupon = await prisma.coupon.findFirstOrThrow({
     where: { storeId: store.id, code: "VIPS" },
   });
@@ -501,6 +503,11 @@ try {
   );
   await merchantPage.getByText("قمع حالات الطلبات (ضمن المدة)").waitFor();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-analytics.png`, fullPage: true });
+  // ع-6: the marketing reports total the tagged coupons per campaign.
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/marketing/reports`);
+  const ramadan = merchantPage.getByTestId("coupon-campaign-رمضان");
+  await ramadan.getByText("١ كوبون", { exact: false }).waitFor();
+  await merchantPage.getByTestId("coupon-usage-VIPS").getByText("رمضان").waitFor();
 
   // ---------- 8. dashboards carry NO pixels (structural guarantee, verified) ----------
   const dashboardPixelState = await merchantPage.evaluate(() => ({

@@ -92,6 +92,9 @@ const couponActive = z.boolean().optional();
 /** ت-2: the one customer group the coupon is kept for; `null` opens it to every customer. */
 const couponGroup = z.string().uuid().nullable().optional();
 
+/** ع-6: the campaign the usage report groups by — trimmed; "" or `null` clears it. */
+const couponCampaign = z.string().trim().max(40).nullable().optional();
+
 export const createCouponSchema = z.object({
   code: couponCode,
   kind: z.enum(COUPON_KINDS),
@@ -107,6 +110,7 @@ export const createCouponSchema = z.object({
   endsAt: optionalCouponDate,
   isActive: couponActive,
   customerGroupId: couponGroup,
+  campaignTag: couponCampaign,
 });
 
 /**

@@ -15,7 +15,6 @@ import {
   RefreshCw,
   ShieldAlert,
   Store,
-  TicketPercent,
   TrendingUp,
   UserPlus,
   UsersRound,
@@ -25,6 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProfitCard } from "@/components/ProfitCard";
 import { summaryTiles, type CustomersSummary } from "@/components/customers/activity";
+import { CouponUsageReport, type CouponUsageAnswer } from "@/components/coupons/usage-report";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 
@@ -62,17 +62,6 @@ type TopProduct = {
   revenueIqd: number;
 };
 type FunnelRow = { status: string; count: number };
-type CouponUsage = {
-  id: string;
-  code: string;
-  kind: string;
-  isActive: boolean;
-  maxUsesTotal: number | null;
-  consumingUses: number;
-  redemptionsTotal: number;
-  discountIqd: number;
-  waivedDeliveryFeeIqd: number;
-};
 
 type Interval = "day" | "week" | "month";
 type TopSort = "revenue" | "units";
@@ -92,11 +81,6 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: "ملغى",
   rejected: "مرفوض",
   returned: "مرتجع",
-};
-const KIND_LABELS: Record<string, string> = {
-  percent: "نسبة مئوية",
-  fixed: "مبلغ ثابت",
-  free_shipping: "شحن مجاني",
 };
 
 const api = <T,>(url: string, init?: RequestInit) =>
@@ -273,7 +257,7 @@ export function MerchantAnalytics({
   const [top, setTop] = useState<TopProduct[] | null>(null);
   const [funnel, setFunnel] = useState<FunnelRow[] | null>(null);
   const [customers, setCustomers] = useState<CustomersSummary | null>(null);
-  const [coupons, setCoupons] = useState<CouponUsage[] | null>(null);
+  const [coupons, setCoupons] = useState<CouponUsageAnswer | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const base = storeSlug
@@ -296,14 +280,14 @@ export function MerchantAnalytics({
           api<{ products: TopProduct[] }>(`${base}/top-products?${range}&by=${topSort}`),
           api<{ funnel: FunnelRow[] }>(`${base}/status-funnel?${range}`),
           api<{ customers: CustomersSummary }>(`${base}/customers`),
-          showCoupons ? api<{ coupons: CouponUsage[] }>(`${base}/coupons`) : Promise.resolve(null),
+          showCoupons ? api<CouponUsageAnswer>(`${base}/coupons`) : Promise.resolve(null),
         ]);
       setSummary(summaryResult.summary);
       setSeries(seriesResult.series);
       setTop(topResult.products);
       setFunnel(funnelResult.funnel);
       setCustomers(customersResult.customers);
-      setCoupons(couponsResult ? couponsResult.coupons : null);
+      setCoupons(couponsResult);
       setFailure(null);
     } catch (error) {
       setFailure(
@@ -545,76 +529,7 @@ export function MerchantAnalytics({
       </div>
 
       {showCoupons ? (
-        <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
-          <h2 className="mb-1 flex items-center gap-2 font-bold text-codiq-text">
-            <TicketPercent className="h-4.5 w-4.5 text-codiq-accent" /> استخدامات الكوبونات
-          </h2>
-          <p className="mb-4 text-xs text-codiq-text-muted">
-            «الاستخدامات المحتسبة» تستثني الطلبات الملغاة والمرفوضة — التعريف المعتمد نفسه في محرك
-            الكوبونات؛ «كل التسجيلات» يعرض السجل الكامل غير القابل للحذف.
-          </p>
-          {coupons && coupons.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-right text-sm">
-                <thead>
-                  <tr className="text-[11px] font-bold text-codiq-text-muted">
-                    <th className="pb-2 pl-3">الكوبون</th>
-                    <th className="pb-2 pl-3">النوع</th>
-                    <th className="pb-2 pl-3">الاستخدامات المحتسبة</th>
-                    <th className="pb-2 pl-3">كل التسجيلات</th>
-                    <th className="pb-2 pl-3">إجمالي الخصم</th>
-                    <th className="pb-2">شحن مُعفى</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {coupons.map((coupon) => (
-                    <tr
-                      key={coupon.id}
-                      className="border-t border-codiq-neutral-soft"
-                      data-testid={`coupon-usage-${coupon.code}`}
-                    >
-                      <td className="py-2.5 pl-3">
-                        <span className="font-black text-codiq-text" dir="ltr">
-                          {coupon.code}
-                        </span>
-                        <span
-                          className={`mr-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${coupon.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger-on-soft"}`}
-                        >
-                          {coupon.isActive ? "فعّال" : "موقوف"}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pl-3 text-xs font-semibold text-codiq-text-secondary">
-                        {KIND_LABELS[coupon.kind] ?? coupon.kind}
-                      </td>
-                      <td className="py-2.5 pl-3 font-bold text-codiq-text">
-                        {number.format(coupon.consumingUses)}
-                        {coupon.maxUsesTotal ? (
-                          <span className="text-xs font-semibold text-codiq-text-muted">
-                            {" "}
-                            / {number.format(coupon.maxUsesTotal)}
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="py-2.5 pl-3 text-codiq-text-secondary">
-                        {number.format(coupon.redemptionsTotal)}
-                      </td>
-                      <td className="py-2.5 pl-3 font-bold text-codiq-text">
-                        {number.format(coupon.discountIqd)} د.ع
-                      </td>
-                      <td className="py-2.5 font-bold text-codiq-text">
-                        {number.format(coupon.waivedDeliveryFeeIqd)} د.ع
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-6 text-center text-sm text-codiq-text-muted">
-              لا كوبونات في المتجر بعد — أنشئها من صفحة «الكوبونات».
-            </p>
-          )}
-        </div>
+        <CouponUsageReport usage={coupons} />
       ) : null}
     </div>
   );

@@ -449,6 +449,10 @@ jobs:
       - name: "Integration — customer activity segments (ت-2)"
         run: pnpm customer:activity
 
+      # ع-6. An optional campaign tag on a coupon, summed per campaign in the usage report.
+      - name: "Integration — coupon campaign tag and usage per campaign (ع-6)"
+        run: pnpm coupon-campaign:test
+
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
       - name: "Integration — message ceilings: owner writes, merchant reads (ق-180)"

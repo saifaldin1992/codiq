@@ -50,6 +50,16 @@ export function CouponForm({
         value={draft.customerGroupId}
         onChange={(customerGroupId) => setDraft({ ...draft, customerGroupId })}
       />
+      <Field label={t("coupon.form.campaign")}>
+        <input
+          data-testid="coupon-campaign"
+          value={draft.campaignTag}
+          maxLength={40}
+          placeholder={t("coupon.form.campaignPlaceholder")}
+          onChange={(event) => setDraft({ ...draft, campaignTag: event.target.value })}
+          className={inputClass}
+        />
+      </Field>
       <div className="flex gap-2">
         <Button
           disabled={busy}

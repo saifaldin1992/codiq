@@ -41,6 +41,14 @@ function CouponTerms({ coupon }: { coupon: Coupon }) {
           {t("coupon.card.group", { name: coupon.customerGroup.name })}
         </p>
       ) : null}
+      {coupon.campaignTag ? (
+        <p
+          data-testid="coupon-campaign-tag"
+          className="mt-1 text-xs font-bold text-codiq-text-secondary"
+        >
+          {t("coupon.card.campaign", { name: coupon.campaignTag })}
+        </p>
+      ) : null}
     </>
   );
 }

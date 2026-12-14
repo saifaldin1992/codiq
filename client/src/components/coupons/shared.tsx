@@ -31,6 +31,8 @@ export type Coupon = {
   isActive: boolean;
   /** ت-2: the one customer group the coupon is kept for; null is every customer. */
   customerGroup: { id: string; name: string } | null;
+  /** ع-6: the campaign the usage report groups this coupon under; null is none. */
+  campaignTag?: string | null;
   redemptionCount: number;
   state: CouponState;
   createdAt: string;
@@ -56,6 +58,8 @@ export type Draft = {
   endsAt: string;
   /** "" is every customer. */
   customerGroupId: string;
+  /** "" is no campaign. */
+  campaignTag: string;
 };
 
 export const emptyDraft: Draft = {
@@ -69,6 +73,7 @@ export const emptyDraft: Draft = {
   startsAt: "",
   endsAt: "",
   customerGroupId: "",
+  campaignTag: "",
 };
 
 export { dashboardFetch as api } from "@/lib/dashboard-api";
@@ -87,6 +92,7 @@ export function draftOf(coupon: Coupon): Draft {
     startsAt: coupon.startsAt ? baghdadDayOf(coupon.startsAt) : "",
     endsAt: coupon.endsAt ? baghdadDayOf(coupon.endsAt) : "",
     customerGroupId: coupon.customerGroup?.id ?? "",
+    campaignTag: coupon.campaignTag ?? "",
   };
 }
 
@@ -104,6 +110,7 @@ export function draftBody(draft: Draft) {
     startsAt: draft.startsAt ? dayStartIso(draft.startsAt) : null,
     endsAt: draft.endsAt ? dayEndIso(draft.endsAt) : null,
     customerGroupId: draft.customerGroupId || null,
+    campaignTag: draft.campaignTag.trim() || null,
   };
 }
 

@@ -317,7 +317,10 @@ export async function couponsUsage(storeId: string) {
       // PG-2 LIVE. The $queryRaw on order_items above is NOT filtered — it reads
       // snapshots of what was sold, which stay true whatever happened to the row.
       where: { storeId, ...LIVE },
-      select: { id: true, code: true, kind: true, isActive: true, maxUsesTotal: true },
+      select: {
+        ...{ id: true, code: true, kind: true, isActive: true, maxUsesTotal: true },
+        campaignTag: true,
+      },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
     prisma.couponRedemption.groupBy({
@@ -334,20 +337,48 @@ export async function couponsUsage(storeId: string) {
   ]);
   const consumingById = new Map(consuming.map((group) => [group.couponId, group]));
   const rawById = new Map(raw.map((group) => [group.couponId, group._count._all]));
-  return {
-    coupons: coupons.map((coupon) => {
-      const usage = consumingById.get(coupon.id);
-      return {
-        id: coupon.id,
-        code: coupon.code,
-        kind: coupon.kind,
-        isActive: coupon.isActive,
-        maxUsesTotal: coupon.maxUsesTotal,
-        consumingUses: usage?._count._all ?? 0,
-        redemptionsTotal: rawById.get(coupon.id) ?? 0,
-        discountIqd: usage?._sum.discountIqd ?? 0,
-        waivedDeliveryFeeIqd: usage?._sum.waivedDeliveryFeeIqd ?? 0,
-      };
-    }),
-  };
+  const rows = coupons.map((coupon) => {
+    const usage = consumingById.get(coupon.id);
+    return {
+      id: coupon.id,
+      code: coupon.code,
+      campaignTag: coupon.campaignTag,
+      kind: coupon.kind,
+      isActive: coupon.isActive,
+      maxUsesTotal: coupon.maxUsesTotal,
+      consumingUses: usage?._count._all ?? 0,
+      redemptionsTotal: rawById.get(coupon.id) ?? 0,
+      discountIqd: usage?._sum.discountIqd ?? 0,
+      waivedDeliveryFeeIqd: usage?._sum.waivedDeliveryFeeIqd ?? 0,
+    };
+  });
+  return { coupons: rows, campaigns: campaignTotals(rows) };
+}
+
+type UsageRow = {
+  campaignTag: string | null;
+  consumingUses: number;
+  discountIqd: number;
+  waivedDeliveryFeeIqd: number;
+};
+
+/** ع-6: the usage of the tagged coupons summed per campaign, the most-used campaign first. */
+function campaignTotals(rows: UsageRow[]) {
+  const byTag = new Map<string, Omit<UsageRow, "campaignTag"> & { coupons: number }>();
+  for (const row of rows) {
+    if (!row.campaignTag) continue;
+    const sum = byTag.get(row.campaignTag) ?? {
+      ...{ coupons: 0, consumingUses: 0, discountIqd: 0, waivedDeliveryFeeIqd: 0 },
+    };
+    sum.coupons += 1;
+    sum.consumingUses += row.consumingUses;
+    sum.discountIqd += row.discountIqd;
+    sum.waivedDeliveryFeeIqd += row.waivedDeliveryFeeIqd;
+    byTag.set(row.campaignTag, sum);
+  }
+  return Array.from(byTag)
+    .map(([campaignTag, sum]) => ({ campaignTag, ...sum }))
+    .sort(
+      (a, b) => b.consumingUses - a.consumingUses || a.campaignTag.localeCompare(b.campaignTag)
+    );
 }
