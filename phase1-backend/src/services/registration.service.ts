@@ -25,6 +25,7 @@ import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 import { DEFAULT_PLAN_CODE, subscribeMerchantToDefaultPlan } from "./entitlement.service.js";
 import { priceForMonths } from "./entitlement/billing.js";
+import { switchesFrom } from "./entitlement/plans.js";
 import { assertStoreSlugNotReserved, isReservedStoreSlug } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { domainEvents } from "../events/domain-events.js";
@@ -318,6 +319,10 @@ export async function publicPlans() {
     annualMonthsFree: plan.annualMonthsFree,
     isRecommended: plan.isRecommended,
     isDefault: plan.code === DEFAULT_PLAN_CODE,
+    // ل-13: what each plan opens — the comparison greys the rest.
+    switches: switchesFrom(
+      Object.fromEntries(plan.features.map((feature) => [feature.featureCode, feature.limitValue]))
+    ),
     limits: Object.fromEntries(
       plan.features.map((feature) => [feature.featureCode, feature.limitValue])
     ),

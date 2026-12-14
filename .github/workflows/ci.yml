@@ -478,6 +478,8 @@ jobs:
         run: pnpm identity:test
       - name: "Integration — platform brands, the merchant's link and the brand's market page (ك-3)"
         run: pnpm platform-brands:test
+      - name: "Integration — features a plan opens, refused by name when shut (ل-13)"
+        run: pnpm plan-switches:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

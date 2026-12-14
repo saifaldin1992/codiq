@@ -5,6 +5,7 @@
  * (the default plan is server-protected against archiving).
  */
 import { requireWhole } from "@/lib/whole-number";
+import { LIMIT_LABELS, PlanSwitchFields, limitsAsText, wholeLimits } from "./plans/plan-terms";
 import { useCallback, useEffect, useState } from "react";
 import {
   Archive,
@@ -36,16 +37,6 @@ type PlanRow = {
   subscribers?: { onCurrentVersion: number; onOlderVersions: number };
 };
 
-const LIMIT_LABELS: Record<string, string> = {
-  max_stores: "المتاجر",
-  max_products: "المنتجات",
-  max_staff: "الموظفون",
-  max_monthly_orders: "طلبات الشهر",
-  max_image_storage_mb: "التخزين (MB)",
-};
-const wholeLimits = (limits: Record<string, string>) =>
-  Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, requireWhole(v, LIMIT_LABELS[k])]));
-
 const api = dashboardApi;
 
 function PlanCard({
@@ -61,9 +52,7 @@ function PlanCard({
 }) {
   const [price, setPrice] = useState(String(plan.monthlyPriceIqd));
   const [commission, setCommission] = useState(String(plan.commissionBps));
-  const [limits, setLimits] = useState<Record<string, string>>(
-    Object.fromEntries(Object.entries(plan.limits).map(([key, value]) => [key, String(value)]))
-  );
+  const [limits, setLimits] = useState(() => limitsAsText(plan.limits));
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -208,6 +197,11 @@ function PlanCard({
           </label>
         ))}
       </div>
+      <PlanSwitchFields
+        limits={limits}
+        onChange={setLimits}
+        testPrefix={`plan-switch-${plan.code}`}
+      />
       {failure ? (
         <p className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
           {failure}
@@ -299,10 +293,7 @@ const EMPTY_DRAFT = {
   price: "0",
   commission: "0",
   sortOrder: "10",
-  limits: Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, "0"])) as Record<
-    string,
-    string
-  >,
+  limits: limitsAsText(Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, 0]))),
 };
 
 function CreatePlanForm({
@@ -419,6 +410,11 @@ function CreatePlanForm({
           </label>
         ))}
       </div>
+      <PlanSwitchFields
+        limits={draft.limits}
+        onChange={(limits) => setDraft({ ...draft, limits })}
+        testPrefix="plan-create-switch"
+      />
       {failure ? (
         <p
           data-testid="plan-create-error"

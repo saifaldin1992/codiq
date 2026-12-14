@@ -20,6 +20,35 @@ export const PLAN_FEATURE_CODES = [
 
 export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
 
+/**
+ * Ideas study ل-13 — what a plan OPENS rather than counts: stored beside the limits (plan_features
+ * and each version's `limits`) as 1 or 0. A plan locks a feature only by saying 0; terms that do
+ * not mention it leave it open — so a merchant pinned to a version published before the switches
+ * existed keeps everything he subscribed with until he renews.
+ */
+export const PLAN_SWITCH_CODES = [
+  "custom_domain",
+  "custom_roles",
+  "bundles",
+  "integrations",
+] as const;
+export type PlanSwitchCode = (typeof PLAN_SWITCH_CODES)[number];
+
+export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
+  custom_domain: "نطاق خاصّ",
+  custom_roles: "أدوار مخصّصة للفريق",
+  bundles: "الحزم",
+  integrations: "التكاملات",
+};
+
+/** Open unless the terms say 0. */
+export function switchesFrom(stored: Record<string, unknown>): Record<PlanSwitchCode, boolean> {
+  return Object.fromEntries(PLAN_SWITCH_CODES.map((code) => [code, stored[code] !== 0])) as Record<
+    PlanSwitchCode,
+    boolean
+  >;
+}
+
 export const FEATURE_LABELS: Record<PlanFeatureCode, string> = {
   max_stores: "عدد المتاجر",
   max_products: "عدد المنتجات",
@@ -43,6 +72,8 @@ interface PlanSummary {
   monthlyPriceIqd: number;
   commissionBps: number;
   limits: Record<PlanFeatureCode, number>;
+  /** ل-13: the features this plan opens. */
+  switches: Record<PlanSwitchCode, boolean>;
   /**
    * Phase 30: the published version these terms come from; null only for an unversioned fallback.
    */
@@ -76,6 +107,7 @@ function versionSummary(
     monthlyPriceIqd: version.monthlyPriceIqd,
     commissionBps: version.commissionBps,
     limits,
+    switches: switchesFrom(stored),
     version: version.version,
   };
 }
@@ -141,6 +173,9 @@ export function planSummary(plan: {
     monthlyPriceIqd: plan.monthlyPriceIqd,
     commissionBps: plan.commissionBps,
     limits,
+    switches: switchesFrom(
+      Object.fromEntries(plan.features.map((feature) => [feature.featureCode, feature.limitValue]))
+    ),
     version: null,
   };
 }

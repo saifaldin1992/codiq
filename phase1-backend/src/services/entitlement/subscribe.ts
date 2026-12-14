@@ -127,6 +127,8 @@ export async function merchantEntitlementsView(merchantId: string) {
       monthlyPriceIqd: plan.monthlyPriceIqd,
       version: plan.version,
     },
+    // ل-13: what the plan opens, the switches the comparison and the greyed screens read.
+    switches: plan.switches,
     subscription: subscriptionSummary(row),
     // Phase 30: paid until when, and whether he is late (ق-269).
     billing: billingSummary(row),

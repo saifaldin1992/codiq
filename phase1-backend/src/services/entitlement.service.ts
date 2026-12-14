@@ -9,7 +9,11 @@
  * Plans and entitlements — split by job into ./entitlement/*.ts (review batch 4, ت-٢).
  * This file re-exports exactly what it exported before, so no importer changes.
  */
-export { PLAN_FEATURE_CODES, activePlanForMerchant } from "./entitlement/plans.js";
+export {
+  PLAN_FEATURE_CODES,
+  PLAN_SWITCH_CODES,
+  activePlanForMerchant,
+} from "./entitlement/plans.js";
 export type { PlanFeatureCode } from "./entitlement/plans.js";
 export {
   merchantUsage,

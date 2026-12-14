@@ -27,6 +27,7 @@ import {
   storefrontBundle,
   updateBundle,
 } from "./service.js";
+import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 
 /** The shopper's own cart: his account's when he is signed in, his cookie's when not. */
 async function cartOf(request: Request, storeId: string) {
@@ -52,6 +53,7 @@ function registerMerchantBundleRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
+      await assertPlanSwitch(store.merchantId, "bundles");
       const input = parseOrThrow(bundleSchema, request.body ?? {});
       response.status(201).json({ bundle: await createBundle(store.id, input) });
     })
@@ -61,6 +63,7 @@ function registerMerchantBundleRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
+      await assertPlanSwitch(store.merchantId, "bundles");
       const { bundleId } = parseOrThrow(bundleParamsSchema, request.params);
       const input = parseOrThrow(bundleSchema, request.body ?? {});
       response.status(200).json({ bundle: await updateBundle(store.id, bundleId, input) });

@@ -444,6 +444,10 @@ try {
   // ق-128 grants every new merchant a free MONTH on «growth», so tightening the
   // FREE plan below no longer reaches this merchant — he is not on it. Pinning
   // him is what restores the premise this section was written against.
+  const trialTerms = await prisma.merchantSubscription.findFirstOrThrow({
+    where: { merchantId: merchantA.payload.account.id, status: "active" },
+    select: { planId: true, endsAt: true },
+  });
   await prisma.merchantSubscription.updateMany({
     where: { merchantId: merchantA.payload.account.id, status: "active" },
     data: { planId: freePlan.id, endsAt: null },
@@ -495,6 +499,11 @@ try {
     "the shared free plan is left with the product cap it had"
   );
   summary.planLimit = { status: 403, code: "PLAN_LIMIT_EXCEEDED", partialInserts: 0 };
+  // ل-13: the free plan shuts integrations, which section 10 writes — back to the trial he had.
+  await prisma.merchantSubscription.updateMany({
+    where: { merchantId: merchantA.payload.account.id, status: "active" },
+    data: trialTerms,
+  });
 
   // ---------- 6. create-only + row cap + encoding ----------
   const duplicate = await uploadCsv(

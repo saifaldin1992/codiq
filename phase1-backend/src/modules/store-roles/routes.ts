@@ -25,6 +25,7 @@ import {
   storeRoleCodes,
   updateStoreRole,
 } from "./service.js";
+import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 
 /** Rewriting or deleting a role is handing out (or taking back) every code it holds. */
 async function assertMayTouchRole(context: StoreActorContext, roleId: string) {
@@ -45,6 +46,7 @@ export function registerStoreRoleRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const context = await requireStoreActor(request, "team.manage");
       await assertCapabilityAvailable("team.staff", context.store);
+      await assertPlanSwitch(context.store.merchantId, "custom_roles");
       const input = parseOrThrow(createStoreRoleSchema, request.body ?? {});
       assertCanDelegate(context, { rolePermissions: input.permissions });
       response.status(201).json({ role: await createStoreRole(context.store.id, input) });
@@ -55,6 +57,7 @@ export function registerStoreRoleRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const context = await requireStoreActor(request, "team.manage");
+      await assertPlanSwitch(context.store.merchantId, "custom_roles");
       const { roleId } = parseOrThrow(storeRoleParamsSchema, request.params);
       const change = parseOrThrow(updateStoreRoleSchema, request.body ?? {});
       await assertMayTouchRole(context, roleId);
@@ -87,6 +90,8 @@ function registerRoleAssignment(app: Express) {
       await assertCapabilityAvailable("team.staff", store);
       const { membershipId } = request.params;
       const { roleId } = parseOrThrow(assignStoreRoleSchema, request.body ?? {});
+      // taking a member OUT of a custom role stays open on any plan
+      if (roleId) await assertPlanSwitch(store.merchantId, "custom_roles");
       // Taking a role back leaves store_staff's own codes: those are handed out too.
       assertCanDelegate(context, {
         membershipId,

@@ -379,6 +379,23 @@ try {
   await page.getByTestId("market-brand-products").getByText(perfume.name).waitFor();
   summary.brands = true;
 
+  // ── ل-13: on «الأساسية» (starter) the bundles stay on screen, greyed, under «ترقية» to the plans ──
+  const starter = await prisma.plan.findUniqueOrThrow({ where: { code: "starter" } });
+  await prisma.merchantSubscription.updateMany({
+    where: { merchantId, status: "active" },
+    data: { planId: starter.id },
+  });
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/products/bundles`);
+  const gate = merchant.getByTestId("plan-gate-bundles");
+  await gate.getByText("ليست في باقتك").waitFor();
+  assert.equal(await gate.locator("fieldset[disabled]").count(), 1, "the bundles sit greyed");
+  if (process.env.CODIQ_TEST_ARTIFACTS_DIR) {
+    await merchant.screenshot({ path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR}/plan-gate.png` });
+  }
+  await gate.getByTestId("plan-gate-upgrade").click();
+  await merchant.getByTestId("plan-switch-row-bundles").waitFor();
+  summary.planGate = true;
+
   assert.deepEqual(errors, [], "no script errors");
   console.log(
     JSON.stringify({ suite: "market-support-browser", status: "passed", summary }, null, 2)

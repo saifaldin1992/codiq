@@ -55,6 +55,7 @@ import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settin
 import { InvoiceCustomizer } from "@/components/order-print/invoice-customizer";
 import { StoreBrandsManager } from "@/components/catalog/brands";
 import { StoreBundlesManager } from "@/components/catalog/bundles";
+import { PlanGate } from "@/components/plans/PlanGate";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -162,7 +163,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <MerchantPaymentsPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/integrations": ({ storeSlug }) => (
-    <MarketingIntegrationsPanel storeSlug={storeSlug} />
+    <PlanGate storeSlug={storeSlug} feature="integrations">
+      <MarketingIntegrationsPanel storeSlug={storeSlug} />
+    </PlanGate>
   ),
   "/merchant/dashboard/settings/notifications": ({ storeSlug }) => (
     <NotificationCenter storeSlug={storeSlug} />
@@ -205,7 +208,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   )),
   // م-4: several products for one price, behind one link.
   "/merchant/dashboard/products/bundles": inStore(({ storeSlug }) => (
-    <StoreBundlesManager storeSlug={storeSlug ?? ""} />
+    <PlanGate storeSlug={storeSlug} feature="bundles">
+      <StoreBundlesManager storeSlug={storeSlug ?? ""} />
+    </PlanGate>
   )),
   "/merchant/dashboard/settings/invoice": inStore(({ storeSlug }) => (
     <InvoiceCustomizer storeSlug={storeSlug ?? ""} />

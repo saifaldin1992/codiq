@@ -5,10 +5,11 @@
  */
 import { LIMIT_LABELS, countedNoun, money, type PublicPlan } from "@/pages/home/content";
 import { t } from "@/i18n";
+import { PLAN_SWITCHES } from "@/lib/plan-switches";
 
 export type ComparedPlan = Pick<
   PublicPlan,
-  "code" | "name" | "monthlyPriceIqd" | "annualPriceIqd" | "limits"
+  "code" | "name" | "monthlyPriceIqd" | "annualPriceIqd" | "limits" | "switches"
 >;
 
 function limitText(limit: number | undefined, forms: (typeof LIMIT_LABELS)[number][1]) {
@@ -72,8 +73,27 @@ export function PlanComparison({
               ))}
             </tr>
           ))}
+          <PlanSwitchRows plans={plans} cell={cell} />
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** ل-13: what each plan opens; a plan from before the switches says nothing → open. */
+function PlanSwitchRows({ plans, cell }: { plans: ComparedPlan[]; cell: string }) {
+  return (
+    <>
+      {PLAN_SWITCHES.map((code) => (
+        <tr key={code} data-testid={`plan-switch-row-${code}`}>
+          <td className={cell}>{t(`planGate.feature.${code}`)}</td>
+          {plans.map((plan) => (
+            <td key={plan.code} className={`${cell} text-center`}>
+              {plan.switches?.[code] === false ? t("planGate.shut") : t("planGate.open")}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
   );
 }

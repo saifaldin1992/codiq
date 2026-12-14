@@ -270,6 +270,7 @@
     "bundle:unit": "tsx phase1-backend/tests/bundle-allocation.unit.mjs",
     "identity:test": "tsx phase1-backend/tests/store-identity.integration.mjs",
     "platform-brands:test": "tsx phase1-backend/tests/platform-brands.integration.mjs",
+    "plan-switches:test": "tsx phase1-backend/tests/plan-switches.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",

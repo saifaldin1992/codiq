@@ -1,0 +1,50 @@
+/**
+ * Ideas study ل-13 — a feature the store's plan does not open: it stays on the screen, greyed and
+ * out of reach, under a line that names it and a «ترقية» that leads to the plans. The server
+ * refuses the write all the same (PLAN_FEATURE_LOCKED); this is the screen saying it first.
+ */
+import type { ReactNode } from "react";
+import { Link } from "wouter";
+import { Lock } from "lucide-react";
+import { t } from "@/i18n";
+import { usePlanSwitches, type PlanSwitch } from "@/lib/plan-switches";
+
+export function PlanGate({
+  storeSlug,
+  feature,
+  children,
+}: {
+  storeSlug: string | undefined;
+  feature: PlanSwitch;
+  children: ReactNode;
+}) {
+  const view = usePlanSwitches(storeSlug);
+  if (!view || view.switches[feature]) return <>{children}</>;
+  return (
+    <div data-testid={`plan-gate-${feature}`} className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface-sunken px-4 py-3">
+        <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
+          <Lock className="h-4 w-4 text-codiq-text-muted" aria-hidden />
+          {t("planGate.locked", {
+            feature: t(`planGate.feature.${feature}`),
+            plan: view.planName,
+          })}
+        </p>
+        <Link
+          href="/merchant/dashboard/settings/subscription"
+          data-testid="plan-gate-upgrade"
+          className="rounded-xl bg-codiq-accent px-4 py-2 text-xs font-bold text-white hover:bg-codiq-accent-hover"
+        >
+          {t("planGate.upgrade")}
+        </Link>
+      </div>
+      <fieldset
+        disabled
+        aria-disabled
+        className="pointer-events-none select-none opacity-50 grayscale"
+      >
+        {children}
+      </fieldset>
+    </div>
+  );
+}

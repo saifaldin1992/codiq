@@ -189,6 +189,7 @@ try {
   // server instead of guessing either one from array position. Both are booleans
   // the owner already publishes — no secret joins the payload.
   // ق-288 added the annual figure and the months the owner gives away for it.
+  // ل-13 added `switches`: the four features the plan opens, already public in its terms.
   assert.deepEqual(Object.keys(publicNewPlan).sort(), [
     "annualMonthsFree",
     "annualPriceIqd",
@@ -199,6 +200,7 @@ try {
     "limits",
     "monthlyPriceIqd",
     "name",
+    "switches",
   ]);
   assert.equal(publicNewPlan.commissionPercent, 1.5);
   assert.equal(publicNewPlan.monthlyPriceIqd, 40000);

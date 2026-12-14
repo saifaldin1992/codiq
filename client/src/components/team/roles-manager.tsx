@@ -12,6 +12,7 @@ import { t } from "@/i18n";
 import { notifyDone } from "@/lib/notify";
 import { deleteRole, saveRole, type RoleDraft, type StoreRole } from "@/lib/store-roles";
 import { PermissionGroups } from "./permission-groups";
+import { PlanGate } from "@/components/plans/PlanGate";
 
 type Props = {
   /** Absent while the team screen has no store yet: the panel waits for one. */
@@ -170,33 +171,41 @@ export function StoreRolesManager({ storeSlug, roles, labels, onChanged }: Props
   if (!storeSlug) return null;
 
   return (
-    <section data-testid="store-roles" className="rounded-2xl border border-codiq-border p-4">
-      <RolesHeader busy={busy} onNew={() => setEditing("")} />
-      {failure ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-          {failure}
-        </p>
-      ) : null}
-      {editing !== null ? (
-        <RoleForm
-          key={editing}
-          initial={current ? { name: current.name, permissions: current.permissions } : EMPTY}
-          labels={labels}
-          busy={busy}
-          onSave={(draft) => save(draft, current?.id)}
-          onCancel={() => setEditing(null)}
-        />
-      ) : null}
-      {roles.length ? (
-        <ul className="mt-3 space-y-2">
-          {roles.map((role) => (
-            <RoleLine key={role.id} role={role} busy={busy} onEdit={setEditing} onDelete={remove} />
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-xs text-codiq-text-muted">{t("team.roles.empty")}</p>
-      )}
-    </section>
+    <PlanGate storeSlug={storeSlug} feature="custom_roles">
+      <section data-testid="store-roles" className="rounded-2xl border border-codiq-border p-4">
+        <RolesHeader busy={busy} onNew={() => setEditing("")} />
+        {failure ? (
+          <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
+            {failure}
+          </p>
+        ) : null}
+        {editing !== null ? (
+          <RoleForm
+            key={editing}
+            initial={current ? { name: current.name, permissions: current.permissions } : EMPTY}
+            labels={labels}
+            busy={busy}
+            onSave={(draft) => save(draft, current?.id)}
+            onCancel={() => setEditing(null)}
+          />
+        ) : null}
+        {roles.length ? (
+          <ul className="mt-3 space-y-2">
+            {roles.map((role) => (
+              <RoleLine
+                key={role.id}
+                role={role}
+                busy={busy}
+                onEdit={setEditing}
+                onDelete={remove}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-xs text-codiq-text-muted">{t("team.roles.empty")}</p>
+        )}
+      </section>
+    </PlanGate>
   );
 }
 

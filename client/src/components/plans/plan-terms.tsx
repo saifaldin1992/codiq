@@ -1,0 +1,58 @@
+/**
+ * A plan's terms as the owner's editor holds them: the counted limits as typed text, and — ideas
+ * study ل-13 — the features the plan opens, stored beside them as "1" or "0". A plan that says
+ * nothing of a feature leaves it open, so only an unticked box writes "0".
+ */
+import { t } from "@/i18n";
+import { requireWhole } from "@/lib/whole-number";
+import { PLAN_SWITCHES } from "@/lib/plan-switches";
+
+export const LIMIT_LABELS: Record<string, string> = {
+  max_stores: t("planTerms.max_stores"),
+  max_products: t("planTerms.max_products"),
+  max_staff: t("planTerms.max_staff"),
+  max_monthly_orders: t("planTerms.max_monthly_orders"),
+  max_image_storage_mb: t("planTerms.max_image_storage_mb"),
+};
+
+const label = (key: string) =>
+  LIMIT_LABELS[key] ?? t(`planGate.feature.${key as (typeof PLAN_SWITCHES)[number]}`);
+
+export const limitsAsText = (limits: Record<string, number>): Record<string, string> =>
+  Object.fromEntries(Object.entries(limits).map(([key, value]) => [key, String(value)]));
+
+export const wholeLimits = (limits: Record<string, string>) =>
+  Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, requireWhole(v, label(k))]));
+
+export function PlanSwitchFields({
+  limits,
+  onChange,
+  testPrefix,
+}: {
+  limits: Record<string, string>;
+  onChange: (limits: Record<string, string>) => void;
+  testPrefix: string;
+}) {
+  return (
+    <fieldset className="mt-3 rounded-xl border border-codiq-border p-3">
+      <legend className="px-1 text-[11px] font-bold text-codiq-text-secondary">
+        {t("planGate.editorTitle")}
+      </legend>
+      <div className="grid grid-cols-2 gap-2">
+        {PLAN_SWITCHES.map((code) => (
+          <label key={code} className="flex items-center gap-2 text-xs text-codiq-text">
+            <input
+              type="checkbox"
+              data-testid={`${testPrefix}-${code}`}
+              checked={limits[code] !== "0"}
+              onChange={(event) =>
+                onChange({ ...limits, [code]: event.target.checked ? "1" : "0" })
+              }
+            />
+            {label(code)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

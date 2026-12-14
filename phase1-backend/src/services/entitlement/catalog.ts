@@ -9,7 +9,13 @@ import { HttpError } from "../../auth/auth.errors.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "../platform-audit.service.js";
 import { domainEvents } from "../../events/domain-events.js";
-import { planSummary, PLAN_FEATURE_CODES, currentTerms, publishPlanVersion } from "./plans.js";
+import {
+  planSummary,
+  PLAN_FEATURE_CODES,
+  PLAN_SWITCH_CODES,
+  currentTerms,
+  publishPlanVersion,
+} from "./plans.js";
 import { DEFAULT_PLAN_CODE } from "./subscribe.js";
 
 // ---------- platform-owner operations ----------
@@ -85,8 +91,12 @@ function validatedLimitEntries(limits: unknown): [string, number][] {
     throw new HttpError(422, "INVALID_INPUT", "limits يجب أن يكون كائناً.");
   const entries: [string, number][] = [];
   for (const [featureCode, limitValue] of Object.entries(limits as Record<string, unknown>)) {
-    if (!(PLAN_FEATURE_CODES as readonly string[]).includes(featureCode))
+    const isSwitch = (PLAN_SWITCH_CODES as readonly string[]).includes(featureCode);
+    if (!isSwitch && !(PLAN_FEATURE_CODES as readonly string[]).includes(featureCode))
       throw new HttpError(422, "INVALID_INPUT", `ميزة غير معروفة: ${featureCode}`);
+    // ل-13: a switch opens (1) or locks (0) — never a count.
+    if (isSwitch && limitValue !== 0 && limitValue !== 1)
+      throw new HttpError(422, "INVALID_INPUT", `${featureCode} تُفتح (1) أو تُقفل (0).`);
     if (!Number.isInteger(limitValue) || (limitValue as number) < 0)
       throw new HttpError(
         422,

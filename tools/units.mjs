@@ -69,6 +69,7 @@ export const UNITS = {
   "phase1-backend/src/modules/product-bundles": "الحزم: عدّة منتجات بسعر واحد خلف رابط",
   "phase1-backend/src/modules/store-identity": "توثيق هويّة المتجر: شرط البقاء في السوق (ل-6)",
   "phase1-backend/src/modules/platform-brands": "علامات المنصّة وصفحة العلامة في السوق (ك-3)",
+  "phase1-backend/src/modules/plan-switches": "ميزات الباقة وقفل ما لا تفتحه (ل-13)",
   "phase1-backend/src/modules/order-board": "عدّادات تبويبات حالة الطلبات تحت الفلاتر المعروضة",
   "phase1-backend/src/modules/merchant-attention": "ما ينتظر المتجر: نقاط القائمة وعدّاد المتابعة",
   "phase1-backend/src/modules/invoice-settings": "مخصِّص الفاتورة: الترويسة والتذييل وما يُطبع",

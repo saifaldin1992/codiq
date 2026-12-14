@@ -31,7 +31,11 @@
  *     rejected a 600-character note would refuse what the platform accepts today.
  */
 import { z } from "zod";
-import { PLAN_CODE_PATTERN, PLAN_FEATURE_CODES } from "../../services/entitlement.service.js";
+import {
+  PLAN_CODE_PATTERN,
+  PLAN_FEATURE_CODES,
+  PLAN_SWITCH_CODES,
+} from "../../services/entitlement.service.js";
 
 /**
  * The per-plan limits. `partialRecord` rather than a fixed object because a
@@ -44,7 +48,9 @@ const planLimitValueSchema = z
   .int("حد الميزة يجب أن يكون عدداً صحيحاً غير سالب.")
   .min(0, "حد الميزة يجب أن يكون عدداً صحيحاً غير سالب.");
 
-const planLimitsSchema = z.partialRecord(z.enum(PLAN_FEATURE_CODES), planLimitValueSchema, {
+// ل-13: the switches ride the same object as 1/0; the service refuses any other number.
+const PLAN_TERM_CODES = [...PLAN_FEATURE_CODES, ...PLAN_SWITCH_CODES] as const;
+const planLimitsSchema = z.partialRecord(z.enum(PLAN_TERM_CODES), planLimitValueSchema, {
   // Two refusals arrive through the same door — «limits is not an object at all»
   // and «this feature code is not one of ours» — and they are not the same
   // sentence. The offending code itself is named by the issue's PATH.

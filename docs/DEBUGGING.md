@@ -83,6 +83,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/merchant-team` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/order-board` | — |
+| `modules/plan-switches` | `pnpm plan-switches:test` |
 | `modules/platform-brands` | `pnpm platform-brands:test` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
@@ -108,7 +109,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (515)
+## ٥. فهرس رموز الأخطاء (516)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -467,6 +468,7 @@ pnpm market:cart                               # اختبار واحد
 | `PAYMENT_SIGNATURE_INVALID` | 401 | توقيع الإشعار غير صحيح. | modules/market-payments/payments/card.ts |
 | `PAYMENTS_OFF` | 404 | الدفع الإلكترونيّ غير مفعّل. | modules/market-payments/payments/card.ts |
 | `PICKUP_NOT_AVAILABLE` | 422 | هذا المتجر لا يتيح الاستلام من المتجر. | services/storefront/checkout.ts |
+| `PLAN_FEATURE_LOCKED` | 403 | — | services/entitlement/switches.ts |
 | `PLAN_LIMIT_EXCEEDED` | 403 | — | services/entitlement/usage.ts، services/storefront/checkout.ts |
 | `PLAN_NOT_AVAILABLE` | 409 | الخطة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب. | services/entitlement/merchants.ts |
 | `PLAN_NOT_BILLED` | 409 | التاجر في شهر التجربة — انقله إلى خطة مدفوعة أولاً ثمّ سجّل الدفعة. | services/entitlement/billing.ts |

@@ -17,6 +17,8 @@ export type PublicPlan = {
   /** The plan `subscribeMerchantToDefaultPlan` really assigns at registration. */
   isDefault: boolean;
   limits: Record<string, number>;
+  /** ل-13: the features the plan opens (bundles, custom roles…); absent on an old answer. */
+  switches?: Record<string, boolean>;
   /** ق-288: twelve months at the plan's annual rate (some months free). */
   annualPriceIqd: number;
   /** How many of those twelve months the owner gives away. */

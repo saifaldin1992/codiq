@@ -22,6 +22,7 @@ import { arLanding } from "./ar-landing";
 import { arBundles } from "./ar-bundles";
 import { arIdentity } from "./ar-identity";
 import { arPlatformBrands } from "./ar-platform-brands";
+import { arPlanGate } from "./ar-plan-gate";
 
 export const ar = {
   ...arCoupons,
@@ -42,6 +43,7 @@ export const ar = {
   ...arBundles,
   ...arIdentity,
   ...arPlatformBrands,
+  ...arPlanGate,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",
