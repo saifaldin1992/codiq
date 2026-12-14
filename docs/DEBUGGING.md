@@ -94,6 +94,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-sale` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
+| `modules/store-export` | — |
 | `modules/store-identity` | `pnpm identity:test` |
 | `modules/store-roles` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
@@ -101,6 +102,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
 | `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
+| `services/export` | — |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
@@ -568,7 +570,7 @@ pnpm market:cart                               # اختبار واحد
 | `STAFF_INVITATION_GONE` | 409 | سُحبت هذه الدعوة — راجع صاحب العمل. | auth/merchant-invitation.ts، auth/staff-invitation.ts |
 | `STAFF_INVITATION_PENDING` | 409 | هذه دعوة لم يقبلها الموظّف بعد — تُفعَّل حين يقبلها بنفسه عند تسجيل دخوله إلى متجرك. | auth/merchant-invitation.ts، auth/staff-invitation.ts، services/staff.service.ts |
 | `STAFF_NOT_FOUND` | 404 | لا موظّف بهذا البريد على المنصّة لدعوته. | services/merchant-team.service.ts |
-| `STAFF_PERMISSION_DENIED` | 403 | غرفة الفريق لفريق هذا المتجر نفسه. | auth/staff-permissions.ts، services/soft-delete/soft-delete.service.ts |
+| `STAFF_PERMISSION_DENIED` | 403 | النسخة الكاملة لصاحب المتجر وحده. | auth/staff-permissions.ts، modules/store-export/routes.ts، services/soft-delete/soft-delete.service.ts |
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
 | `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |
 | `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |

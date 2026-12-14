@@ -278,9 +278,29 @@
       "model": "PlatformBrand",
       "column": "created_at",
       "index": "platform_brands_created_id_idx"
+    },
+    {
+      "key": "services/export/sheets.ts#exportCustomersCsv",
+      "model": "Customer",
+      "column": "created_at",
+      "index": "customers_store_created_id_idx"
+    },
+    {
+      "key": "services/export/sheets.ts#exportLedgerCsv",
+      "model": "LedgerEntry",
+      "column": "created_at",
+      "index": "ledger_entries_store_created_idx"
+    },
+    {
+      "key": "services/export/sheets.ts#exportReviewsCsv",
+      "model": "ProductReview",
+      "column": "created_at",
+      "index": "product_reviews_store_idx"
     }
   ],
-  "schemaOnlyIndexes": ["InventoryReservation.@@index([storeId, productId, status])"],
+  "schemaOnlyIndexes": [
+    "InventoryReservation.@@index([storeId, productId, status])"
+  ],
   "_schemaOnlyIndexes": [
     "Declared in schema.prisma, created by NO migration — the drift migration",
     "20260904100000 named in passing and nobody had a guard for. Left standing and",

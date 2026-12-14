@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ShieldAlert, FileUp, LoaderCircle, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiError } from "./shared";
+import { FullExportCard } from "./full-export";
 
 // ---------- Phase 20B-3 (D-25): CSV import/export ----------
 
@@ -224,6 +225,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           تنزيل products.csv
         </a>
       </section>
+      {storeSlug ? <FullExportCard storeSlug={storeSlug} /> : null}
     </div>
   );
 }

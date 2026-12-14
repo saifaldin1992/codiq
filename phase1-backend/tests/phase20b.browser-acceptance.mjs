@@ -291,6 +291,17 @@ try {
     include: { variants: true },
   });
   assert.equal(importedProduct.variants.length, 2);
+  // ح-6: the owner's full copy, from the same screen — a real ZIP holding the imported product.
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/import-export`);
+  const [fullCopy] = await Promise.all([
+    merchantPage.waitForEvent("download"),
+    merchantPage.getByTestId("store-full-export").click(),
+  ]);
+  assert.match(fullCopy.suggestedFilename(), /^codiq-.*\.zip$/);
+  const zipBytes = fs.readFileSync(await fullCopy.path());
+  assert.equal(zipBytes.subarray(0, 4).toString("hex"), "504b0304", "a ZIP archive");
+  await merchantPage.getByTestId("store-full-export").scrollIntoViewIfNeeded();
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-full-export.png` });
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await merchantPage.getByText("منتج CSV").waitFor();
 

@@ -493,6 +493,8 @@ jobs:
         run: pnpm delivery-record:test
       - name: "Integration — up to three photos with a review, under its rules (س-6)"
         run: pnpm review-photos:test
+      - name: "Integration — the store's full copy, one ZIP, owner only (ح-6)"
+        run: pnpm store-export:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

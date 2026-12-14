@@ -29,6 +29,8 @@ export const UNITS = {
   "phase1-backend/src/services/delivery":
     "التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية",
   "phase1-backend/src/services/entitlement": "الخطط وحدودها ونسخها، والاشتراكات",
+  "phase1-backend/src/services/export":
+    "النسخة الكاملة من بيانات المتجر (ح-6): أوراق CSV وملف ZIP",
   "phase1-backend/src/services/finance": "دفتر القيود والتسويات والتقارير الماليّة",
   "phase1-backend/src/services/orders":
     "تصفية قائمة الطلبات وتصديرها، وسجلّ الزبون عند الباب (ج-12)",
@@ -82,6 +84,7 @@ export const UNITS = {
   "phase1-backend/src/modules/product-sale": "الخصم المجدول: نسبة بين تاريخين ويعود السعر وحده",
   "phase1-backend/src/modules/delivery-stages": "مراحل التوصيل التي يستعملها المتجر من قائمة ثابتة",
   "phase1-backend/src/modules/customer-groups": "مجموعات العملاء اليدويّة (VIP، جملة…) وأعضاؤها",
+  "phase1-backend/src/modules/store-export": "النسخة الكاملة من بيانات المتجر في ملفّ ZIP واحد",
   "phase1-backend/src/modules/store-roles": "أدوار الفريق التي يسمّيها المتجر وتسليمها للموظّفين",
   "phase1-backend/src/modules/merchant-security": "التحقّق بخطوتين للتاجر: تفعيله وإيقافه",
   "phase1-backend/src/modules/market-wheel": "السوق — عجلة الجوائز",

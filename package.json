@@ -277,6 +277,7 @@
     "delivery-days:test": "tsx phase1-backend/tests/delivery-days.integration.mjs",
     "delivery-record:test": "tsx phase1-backend/tests/delivery-record.integration.mjs",
     "review-photos:test": "tsx phase1-backend/tests/review-photos.integration.mjs",
+    "store-export:test": "tsx phase1-backend/tests/store-export.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",
