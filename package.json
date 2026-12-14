@@ -261,6 +261,7 @@
     "config:test": "tsx phase1-backend/tests/config.integration.mjs",
     "capability:guard": "node phase1-backend/tests/capability-registry.guard.mjs",
     "customer:block": "tsx phase1-backend/tests/customer-block.integration.mjs",
+    "customer:activity": "tsx phase1-backend/tests/customer-activity.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",

@@ -24,6 +24,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProfitCard } from "@/components/ProfitCard";
+import { summaryTiles, type CustomersSummary } from "@/components/customers/activity";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 
@@ -61,12 +62,6 @@ type TopProduct = {
   revenueIqd: number;
 };
 type FunnelRow = { status: string; count: number };
-type CustomersSummary = {
-  totalCustomers: number;
-  newCustomers: number;
-  activeCustomers: number;
-  prospectCustomers: number;
-};
 type CouponUsage = {
   id: string;
   code: string;
@@ -529,13 +524,8 @@ export function MerchantAnalytics({
             <FunnelBars funnel={funnel.filter((row) => STATUS_LABELS[row.status])} />
           ) : null}
           {customers ? (
-            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-codiq-neutral-soft pt-4 sm:grid-cols-4">
-              {[
-                { label: "إجمالي العملاء", value: customers.totalCustomers },
-                { label: "جدد (٣٠ يوماً)", value: customers.newCustomers },
-                { label: "نشطون", value: customers.activeCustomers },
-                { label: "محتملون", value: customers.prospectCustomers },
-              ].map((entry) => (
+            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-codiq-neutral-soft pt-4 sm:grid-cols-3">
+              {summaryTiles(customers).map((entry) => (
                 <div
                   key={entry.label}
                   className="rounded-xl bg-codiq-surface-sunken px-3 py-2.5 text-center"

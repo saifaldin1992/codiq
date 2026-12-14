@@ -342,6 +342,20 @@ try {
   await merchantPage.getByText(customerA.fullName).waitFor();
   await merchantPage.getByRole("button", { name: "إخراج من «VIP»" }).click();
   await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
+  // ت-2 activity: a shopper with no purchase is labelled so, and «معرّضون للفقد» narrows.
+  await vipChip.click(); // the group chip toggles off, so the whole store is listed again
+  await merchantPage.getByText("عميل خارج المجموعة").waitFor();
+  const outsiderBadge = merchantPage
+    .locator("div.rounded-2xl")
+    .filter({ hasText: "عميل خارج المجموعة" })
+    .filter({ has: merchantPage.getByTestId("customer-activity") })
+    .getByTestId("customer-activity");
+  assert.equal(await outsiderBadge.getAttribute("data-activity"), "prospect");
+  const segments = merchantPage.getByRole("group", { name: "شرائح العملاء" });
+  await segments.getByRole("button", { name: "معرّضون للفقد" }).click();
+  await merchantPage.getByText("لا يوجد عملاء ضمن هذه الشريحة.").waitFor();
+  await segments.getByRole("button", { name: "المحتملون" }).click();
+  await merchantPage.getByText("عميل خارج المجموعة").waitFor();
 
   // ل-1/ل-2: «يحتاج متابعة» in the top bar lists what waits and leads to it; the menu's badge
   // on «بحاجة لإجراء» shows the same number.

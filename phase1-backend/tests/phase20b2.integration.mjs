@@ -426,11 +426,14 @@ try {
     returned: 1,
   });
   const customersSummary = await request(`${analyticsBase}/customers`, { token: tokenA });
+  // ت-2: order4's shopper has only the cancelled order — no purchase, so a prospect.
   assert.deepEqual(customersSummary.payload.customers, {
     totalCustomers: 4,
     newCustomers: 4,
-    activeCustomers: 4,
-    prospectCustomers: 0,
+    activeCustomers: 3,
+    atRiskCustomers: 0,
+    inactiveCustomers: 0,
+    prospectCustomers: 1,
   });
   summary.funnel = funnelMap;
 

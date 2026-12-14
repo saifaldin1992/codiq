@@ -18,6 +18,7 @@ import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { ORDER_STATUSES } from "./order-lifecycle.service.js";
+import { activityWhere } from "./customer-activity.js";
 import { LIVE } from "./soft-delete/constants.js";
 
 const SERIES_INTERVALS = ["day", "week", "month"] as const;
@@ -285,19 +286,22 @@ export async function statusFunnel(storeId: string, query: Record<string, unknow
   };
 }
 
-/** Customer segments per the approved pass-A definitions (customer-directory.service.ts). */
+/** Customer segments: new = 30 days; the activity counts are customer-activity.ts (ت-2). */
 export async function customersSummary(storeId: string) {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [total, recent, active] = await Promise.all([
-    prisma.customer.count({ where: { storeId } }),
-    prisma.customer.count({ where: { storeId, createdAt: { gte: thirtyDaysAgo } } }),
-    prisma.customer.count({ where: { storeId, orders: { some: {} } } }),
+  const count = (where: object) => prisma.customer.count({ where: { storeId, ...where } });
+  const [total, recent, active, atRisk, inactive, prospect] = await Promise.all([
+    count({}),
+    count({ createdAt: { gte: thirtyDaysAgo } }),
+    ...(["active", "at_risk", "inactive", "prospect"] as const).map((a) => count(activityWhere(a))),
   ]);
   return {
     totalCustomers: total,
     newCustomers: recent,
     activeCustomers: active,
-    prospectCustomers: total - active,
+    atRiskCustomers: atRisk,
+    inactiveCustomers: inactive,
+    prospectCustomers: prospect,
   };
 }
 

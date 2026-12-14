@@ -445,6 +445,10 @@ jobs:
       - name: "Integration — the merchant can block a shopper (ق-179)"
         run: pnpm customer:block
 
+      # ت-2. Activity segments: active 90 days, at risk 90–180, inactive 180+.
+      - name: "Integration — customer activity segments (ت-2)"
+        run: pnpm customer:activity
+
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
       - name: "Integration — message ceilings: owner writes, merchant reads (ق-180)"

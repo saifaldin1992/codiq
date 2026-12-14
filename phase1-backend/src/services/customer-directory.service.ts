@@ -1,9 +1,8 @@
 /**
  * codiq menus pass A — store-scoped customer directory.
  * Serves the merchant AND staff «العملاء» pages through one guard-protected
- * read (requireStoreActor with "customers.view" at the route). Segments follow
- * the owner-approved definitions: new = registered within the last 30 days,
- * active = has at least one order, prospect = registered with zero orders.
+ * read (requireStoreActor with "customers.view" at the route). new = registered
+ * within the last 30 days; the activity segments are customer-activity.ts (ت-2).
  */
 import { HttpError } from "../auth/auth.errors.js";
 import type { StoreActor } from "../auth/staff-permissions.js";
@@ -17,9 +16,10 @@ import {
   readListCursor,
 } from "./list-page.js";
 import { phoneNeedle } from "./merchant-search.service.js";
+import { activityOf, activityWhere, lastPurchaseSelect } from "./customer-activity.js";
 import { mergeSearchPages, searchEngine } from "./search/index.js";
 
-const SEGMENTS = ["new", "active", "prospect"] as const;
+const SEGMENTS = ["new", "active", "at_risk", "inactive", "prospect"] as const;
 type CustomerSegment = (typeof SEGMENTS)[number];
 
 type CustomerDirectoryRow = {
@@ -29,6 +29,8 @@ type CustomerDirectoryRow = {
   email: string | null;
   createdAt: Date;
   ordersCount: number;
+  lastOrderAt: Date | null;
+  activity: ReturnType<typeof activityOf>;
   groups: { id: string; name: string }[];
 };
 
@@ -38,7 +40,7 @@ function parseSegment(value: unknown): CustomerSegment | undefined {
     throw new HttpError(
       422,
       "INVALID_CUSTOMER_SEGMENT",
-      "segment يجب أن يكون new أو active أو prospect."
+      "segment يجب أن يكون new أو active أو at_risk أو inactive أو prospect."
     );
   }
   return value as CustomerSegment;
@@ -100,8 +102,7 @@ async function directoryFilter(storeId: string, query: Record<string, unknown>) 
   return {
     storeId,
     ...(segment === "new" ? { createdAt: { gte: thirtyDaysAgo } } : {}),
-    ...(segment === "active" ? { orders: { some: {} } } : {}),
-    ...(segment === "prospect" ? { orders: { none: {} } } : {}),
+    ...(segment && segment !== "new" ? activityWhere(segment) : {}),
     ...(q ? { id: { in: await customerSearchIds(storeId, q) } } : {}),
     ...(groupId ? { groupMemberships: { some: { groupId, storeId } } } : {}),
   };
@@ -142,6 +143,7 @@ export async function listStoreCustomers(
       isGuest: true,
       createdAt: true,
       _count: { select: { orders: true } },
+      ...lastPurchaseSelect,
       groupMemberships: {
         select: { group: { select: { id: true, name: true } } },
         orderBy: { group: { name: "asc" } },
@@ -154,16 +156,15 @@ export async function listStoreCustomers(
     encodeListCursor(LIST_KIND, last.createdAt, last.id)
   );
   return {
-    customers: page.map((row) => ({
-      id: row.id,
-      fullName: row.fullName,
-      phone: row.phone,
-      email: row.email,
-      isActive: row.isActive,
-      createdAt: row.createdAt,
-      ordersCount: row._count.orders,
-      groups: row.groupMemberships.map((membership) => membership.group),
-    })),
+    customers: page.map((row) => {
+      const lastOrderAt = row.orders[0]?.createdAt ?? null;
+      return {
+        ...{ id: row.id, fullName: row.fullName, phone: row.phone, email: row.email },
+        ...{ isActive: row.isActive, createdAt: row.createdAt, ordersCount: row._count.orders },
+        ...{ lastOrderAt, activity: activityOf(lastOrderAt) },
+        groups: row.groupMemberships.map((membership) => membership.group),
+      };
+    }),
     nextCursor,
   };
 }

@@ -1,10 +1,16 @@
 /**
  * codiq menus pass A — store customers (merchant and staff; the server enforces customers.view).
- * Segments: الجدد = سجّلوا خلال ٣٠ يوماً، النشطون = لديهم طلب، المحتملون = لم يطلبوا بعد.
+ * Segments: الجدد = سجّلوا خلال ٣٠ يوماً؛ شرائح النشاط في customers/activity.tsx (ت-2).
  */
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, RefreshCw, Search, UserRound, UsersRound } from "lucide-react";
 import { CustomerAccess } from "@/components/customers/access-control";
+import {
+  ActivityBadge,
+  SEGMENT_CHIPS,
+  type Activity,
+  type Segment,
+} from "@/components/customers/activity";
 import { GroupsBar, useCustomerGroups } from "@/components/customers/groups-bar";
 import { RowGroups } from "@/components/customers/row-groups";
 import { Button } from "@/components/ui/button";
@@ -24,8 +30,8 @@ type CustomerRow = {
   ordersCount: number;
   isActive: boolean;
   groups: GroupTag[];
+  activity?: Activity;
 };
-type Segment = "" | "new" | "active" | "prospect";
 
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 
@@ -91,13 +97,6 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
     );
   }
 
-  const chips: { value: Segment; label: string }[] = [
-    { value: "", label: "الكل" },
-    { value: "new", label: "الجدد" },
-    { value: "active", label: "النشطون" },
-    { value: "prospect", label: "المحتملون" },
-  ];
-
   const patchRow = (id: string, change: Partial<CustomerRow>) =>
     setCustomers((rows) =>
       (rows ?? []).map((row) => (row.id === id ? { ...row, ...change } : row))
@@ -119,7 +118,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         </Button>
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="شرائح العملاء">
-        {chips.map((chip) => (
+        {SEGMENT_CHIPS.map((chip) => (
           <button
             key={chip.value || "all"}
             type="button"
@@ -219,6 +218,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-semibold">
+              <ActivityBadge activity={customer.activity} />
               <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                 الطلبات: {customer.ordersCount}
               </span>

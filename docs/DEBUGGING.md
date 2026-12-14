@@ -282,7 +282,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |
 | `INVALID_CUSTOMER_CREDENTIALS` | 401 | رقم الهاتف أو كلمة المرور غير صحيحة. | auth/auth.service.ts |
 | `INVALID_CUSTOMER_GROUP` | 422 | المجموعة المطلوبة غير صالحة. | services/customer-directory.service.ts |
-| `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو prospect. | services/customer-directory.service.ts |
+| `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو at_risk أو inactive أو prospect. | services/customer-directory.service.ts |
 | `INVALID_DATE_FILTER` | 400 | التاريخان بصيغة صحيحة (ISO). | services/analytics.service.ts، services/finance/reports.ts، services/finance/settlements.ts و3 غيرها |
 | `INVALID_DELIVERY_FIELD` | 422 | لا شيء لتحديثه: أرسل اسم المندوب أو رقم الشحنة. | services/delivery/fields.ts، services/delivery/handover.ts |
 | `INVALID_DELIVERY_WINDOW` | 422 | تاريخ البداية قبل تاريخ النهاية. | services/delivery/fields.ts |

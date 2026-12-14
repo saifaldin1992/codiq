@@ -93386,7 +93386,7 @@
         422
       ],
       "messages": [
-        "segment يجب أن يكون new أو active أو prospect."
+        "segment يجب أن يكون new أو active أو at_risk أو inactive أو prospect."
       ]
     },
     "INVALID_DATE_FILTER": {

@@ -1,4 +1,4 @@
-/** The customers directory — blocking (ق-179) and ت-2's customer groups. */
+/** The customers directory — blocking (ق-179), ت-2's groups and activity segments. */
 export const arCustomers = {
   "customers.access.block": "حظر",
   "customers.access.unblock": "رفع الحظر",
@@ -22,4 +22,17 @@ export const arCustomers = {
   "customers.groups.addTo": "+ مجموعة",
   "customers.groups.removeFrom": "إخراج من «{name}»",
   "customers.groups.failed": "تعذر تعديل المجموعات.",
+  "customers.segment.all": "الكل",
+  "customers.segment.new": "الجدد",
+  "customers.segment.active": "النشطون",
+  "customers.segment.at_risk": "معرّضون للفقد",
+  "customers.segment.inactive": "غير النشطين",
+  "customers.segment.prospect": "المحتملون",
+  "customers.summary.total": "إجمالي العملاء",
+  "customers.summary.new": "جدد (٣٠ يوماً)",
+  "customers.summary.active": "نشطون (٩٠ يوماً)",
+  "customers.activity.active": "نشط",
+  "customers.activity.at_risk": "معرّض للفقد",
+  "customers.activity.inactive": "غير نشط",
+  "customers.activity.prospect": "لم يشترِ بعد",
 } as const;
