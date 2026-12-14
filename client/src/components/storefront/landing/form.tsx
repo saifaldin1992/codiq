@@ -23,7 +23,13 @@ const EMPTY: LandingForm = {
 const FIELD =
   "w-full rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-canvas)] px-3.5 py-2.5 text-sm";
 
-type Props = { storeSlug: string; variantId: string; quantity: number; unitPriceIqd: number };
+type Props = {
+  storeSlug: string;
+  variantId: string;
+  quantity: number;
+  unitPriceIqd: number;
+  freeDelivery: boolean; // ك-5: the checkout charges no fee for it
+};
 
 function useAreas(storeSlug: string) {
   const [areas, setAreas] = useState<DeliveryArea[] | null>(null);
@@ -98,7 +104,9 @@ function Totals({ items, fee }: { items: number; fee: number | null }) {
     <dl className="space-y-1 rounded-xl bg-[var(--storefront-accent-soft)] p-3 text-sm">
       <div className="flex justify-between">
         <dt>{t("landing.form.delivery")}</dt>
-        <dd className="tabular-nums">{fee === null ? "—" : formatIqd.format(fee)}</dd>
+        <dd className="tabular-nums" data-testid="landing-fee">
+          {fee === null ? "—" : fee === 0 ? t("storefront.freeDelivery") : formatIqd.format(fee)}
+        </dd>
       </div>
       <div className="flex justify-between font-black text-[var(--storefront-accent)]">
         <dt>{t("landing.form.total")}</dt>
@@ -114,7 +122,8 @@ export function LandingOrderForm(props: Props) {
   const areas = useAreas(props.storeSlug);
   const [form, setForm] = useState<LandingForm>(EMPTY);
   const { busy, error, submit } = useLandingSubmit(props);
-  const fee = areas?.find((area) => area.key === form.governorate)?.amountIqd ?? null;
+  const rate = areas?.find((area) => area.key === form.governorate)?.amountIqd ?? null;
+  const fee = rate !== null && props.freeDelivery ? 0 : rate;
   const complete = [form.fullName, form.phone, form.city, form.fullAddress].every((v) => v.trim());
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

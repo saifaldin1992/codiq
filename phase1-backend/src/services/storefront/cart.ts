@@ -1,7 +1,5 @@
-/**
- * Storefront — cart. Split verbatim from storefront.service.ts (review batch 2, ت-٣);
- * storefront.service.ts re-exports what it always exported.
- */
+/** Storefront — cart. Split from storefront.service.ts, which re-exports it (review batch 2). */
+import { hasFreeDelivery } from "../../../../shared/storefront/free-delivery.js";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { LIVE } from "../soft-delete/constants.js";
@@ -23,9 +21,8 @@ import {
 } from "./shared.js";
 
 /**
- * What every cart read returns its lines with: the product with its first image, the
- * variant, the lines in the order they were added. One definition, not ten copies
- * (review batch 2, ر-٥ — three copies had lost the ordering).
+ * Every cart read's lines: product with first image, variant, in the order added. One
+ * definition, not ten copies (review batch 2, ر-٥ — three copies had lost the ordering).
  */
 const CART_WITH_ITEMS = {
   items: {
@@ -61,6 +58,7 @@ function cartPayload(cart: Prisma.ShoppingCartGetPayload<{ include: typeof CART_
             priceIqd: item.product.priceIqd,
             stockQuantity: item.product.stockQuantity,
             image: item.product.images?.[0] ?? null,
+            freeDelivery: hasFreeDelivery(item.product.tags), // ك-5
           }
         : null,
       variant: item.variant

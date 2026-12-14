@@ -691,6 +691,31 @@ try {
   assert.ok(pastLanding <= 1, `landing page: ${pastLanding}px past a phone's width`);
   await guestContext.close();
 
+  // ك-5: tagged «توصيل مجاني», the page says so and the form's total carries no fee — and the
+  // order the server writes matches it.
+  await prisma.product.update({ where: { id: advertised.id }, data: { tags: ["free_delivery"] } });
+  const freeContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const freePage = await freeContext.newPage();
+  await freePage.goto(`${base}/store/${storeA.slug}/products/${advertised.id}`);
+  await freePage.getByTestId("free-delivery-badge").waitFor();
+  await freePage.getByTestId("landing-fullName").fill("ضيف التوصيل المجاني");
+  await freePage.getByTestId("landing-phone").fill("07801234568");
+  await freePage.getByTestId("landing-governorate").selectOption("Baghdad");
+  await freePage.getByTestId("landing-city").fill("بغداد");
+  await freePage.getByTestId("landing-fullAddress").fill("المنصور، شارع ١٤ رمضان");
+  await freePage.getByTestId("landing-total").getByText(iqd(20000)).waitFor();
+  await freePage.getByTestId("landing-fee").getByText("توصيل مجاني").waitFor();
+  await freePage.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/free-delivery-landing.png`,
+  });
+  await freePage.getByTestId("landing-submit").click();
+  await freePage.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
+  const freeOrder = await prisma.storeOrder.findFirstOrThrow({
+    where: { storeId: storeA.id, customerName: "ضيف التوصيل المجاني" },
+  });
+  assert.deepEqual([freeOrder.deliveryFeeIqd, freeOrder.totalIqd], [0, 20000]);
+  await freeContext.close();
+
   // م-4: the merchant makes a bundle of two products from the catalog search; a shopper opens
   // its link on a phone, adds it whole, and the cart and the checkout take the saving off.
   for (const [sku, name, priceIqd] of [

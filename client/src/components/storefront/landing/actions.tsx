@@ -99,6 +99,7 @@ export function ProductActions(props: Props) {
           variantId={props.variantId as string}
           quantity={props.quantity}
           unitPriceIqd={props.unitPriceIqd}
+          freeDelivery={props.product.freeDelivery === true}
         />
       ) : (
         <PlainButtons {...props} landing={landing} />

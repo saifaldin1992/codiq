@@ -2,6 +2,7 @@
  * Storefront — checkout. Split verbatim from storefront.service.ts (review batch 2, ت-٣);
  * storefront.service.ts re-exports what it always exported.
  */
+import { hasFreeDelivery, shipsFree } from "../../../../shared/storefront/free-delivery.js";
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -459,9 +460,10 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 price_iqd: number;
                 max_per_order: number | null;
                 is_preorder: boolean;
+                tags: string[];
               }>
             >(Prisma.sql`
-      SELECT v.id, v.product_id, v.sku, v.name, v.is_default, p.name AS product_name, v.is_active AS variant_active, p.is_active AS product_active, p.requires_prescription, v.stock_quantity, codiq_live_price(v.product_id, v.price_iqd, now()) AS price_iqd, p.max_per_order, p.is_preorder
+      SELECT v.id, v.product_id, v.sku, v.name, v.is_default, p.name AS product_name, v.is_active AS variant_active, p.is_active AS product_active, p.requires_prescription, v.stock_quantity, codiq_live_price(v.product_id, v.price_iqd, now()) AS price_iqd, p.max_per_order, p.is_preorder, p.tags
       FROM product_variants v
       JOIN products p ON p.id = v.product_id AND p.store_id = v.store_id
       WHERE v.store_id = ${storeId}::uuid
@@ -484,19 +486,15 @@ export async function checkout(storeId: string, customerId: string, input: Check
               priceIqd: variant.price_iqd,
               maxPerOrder: variant.max_per_order,
               isPreorder: variant.is_preorder,
+              freeDelivery: hasFreeDelivery(variant.tags),
             }));
             const variantById = new Map(variants.map((variant) => [variant.id, variant]));
             // ق-221 — THE REFUSAL NAMES THE LINE.
-            //
-            // «One or more cart products are unavailable» to a shopper with ten lines is
-            // an instruction to fix something without being told what. A COD shopper
-            // refused at the last step with nothing to act on does not edit his cart; he
-            // closes the tab — there is no saved card pulling him back and no receipt
-            // trail. So every refusal below carries `lines`: the product, the variant,
-            // what he asked for and what is left, for EVERY offending line at once rather
-            // than the first one found — the same shape `reorderIntoCart` already returns
-            // as `skipped[]`. The codes and the sentences are unchanged; only `details`
-            // grew, so no caller that read the code breaks.
+            // «Some products are unavailable» to a shopper with ten lines says fix something
+            // without saying what; a COD shopper refused at the last step closes the tab. So
+            // every refusal below carries `lines` — product, variant, asked and left — for EVERY
+            // offending line, the shape `reorderIntoCart` returns as `skipped[]`. Codes and
+            // sentences unchanged; only `details` grew.
             const unavailable = cart.items.filter((item) => {
               const variant = variantById.get(item.variantId);
               return !variant || !variant.productActive || !variant.variantActive;
@@ -652,11 +650,11 @@ export async function checkout(storeId: string, customerId: string, input: Check
               ? computeCouponDiscount(coupon, subtotalIqd - bundles.totalIqd)
               : { discountIqd: 0, freeShipping: false };
             const discountIqd = couponResult.discountIqd + bundles.totalIqd;
-            const deliveryFeeIqd = couponResult.freeShipping ? 0 : deliveryRate.amountIqd;
-            // CD-5: the redemption is priced and WRITTEN inside this transaction, after
-            // the coupon, so points can never buy what the coupon already discounted.
-            // The order id is not minted yet, so the spend row is written just below
-            // with the order — see `redeemLoyaltyPoints`, which is called there.
+            // ك-5: every line tagged «توصيل مجاني» — no fee, and no coupon saving booked for it.
+            const free = shipsFree(cart.items.map((item) => variantById.get(item.variantId)!));
+            const deliveryFeeIqd = couponResult.freeShipping || free ? 0 : deliveryRate.amountIqd;
+            // CD-5: the redemption is priced and WRITTEN in this transaction, after the coupon,
+            // so points never buy what it discounted; the spend row goes in with the order below.
             const loyaltyRequest = requestedLoyaltyPoints(input.loyaltyPoints);
             const loyaltyPreview =
               loyaltyRequest > 0
@@ -803,7 +801,8 @@ export async function checkout(storeId: string, customerId: string, input: Check
                   orderId: order.id,
                   customerId,
                   discountIqd: couponResult.discountIqd,
-                  waivedDeliveryFeeIqd: couponResult.freeShipping ? deliveryRate.amountIqd : 0,
+                  waivedDeliveryFeeIqd:
+                    couponResult.freeShipping && !free ? deliveryRate.amountIqd : 0,
                 },
               });
             await tx.inventoryReservation.createMany({

@@ -2,6 +2,7 @@
  * Storefront — catalog. Split verbatim from storefront.service.ts (review batch 2, ت-٣);
  * storefront.service.ts re-exports what it always exported.
  */
+import { hasFreeDelivery } from "../../../../shared/storefront/free-delivery.js";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 // 19-د: UUID_PATTERN moved out of this file so every keyset list validates its
@@ -393,6 +394,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     images: product.images,
     isActive: product.isActive,
     requiresPrescription: product.requiresPrescription,
+    freeDelivery: hasFreeDelivery(product.tags), // ك-5: a promise the checkout keeps
     isAvailable: variants.some((variant) => variant.isAvailable),
     variants,
     createdAt: product.createdAt,

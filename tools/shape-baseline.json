@@ -673,7 +673,7 @@
   },
   "phase1-backend/src/services/storefront/cart.ts": {
    "longLines": 0,
-   "oversize": 283,
+   "oversize": 281,
    "longFunctions": 6
   },
   "phase1-backend/src/services/storefront/catalog.ts": {
@@ -683,7 +683,7 @@
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
    "longLines": 4,
-   "oversize": 477,
+   "oversize": 476,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {
@@ -1518,7 +1518,7 @@
   },
   "client/src/pages/StorefrontProductPage.tsx": {
    "longLines": 0,
-   "oversize": 96,
+   "oversize": 90,
    "longFunctions": 1
   },
   "client/src/pages/StorefrontTrackOrderPage.tsx": {

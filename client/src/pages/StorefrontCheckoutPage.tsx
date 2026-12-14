@@ -42,6 +42,7 @@ import {
   storefrontApi,
 } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
+import { freeLine, shipsFree } from "@shared/storefront/free-delivery";
 import {
   BundleSavingLines,
   useCartBundleSaving,
@@ -257,8 +258,7 @@ export default function StorefrontCheckoutPage() {
   );
   const couponOff = appliedCoupon?.discountIqd ?? 0;
   const discount = couponOff + bundleSaving.totalIqd;
-  // ق-201: a guest's fee is read off the public area list for his governorate (the number the
-  // server will charge): the quote route needs a saved address and he has none.
+  // ق-201: a guest's fee comes off the public area list (he has no saved address to quote).
   const guestArea = guestMode
     ? (areas.find((area) => area.key === draft.governorate) ?? null)
     : null;
@@ -267,10 +267,10 @@ export default function StorefrontCheckoutPage() {
       ? { governorate: guestArea.name, amountIqd: guestArea.amountIqd }
       : null
     : delivery;
-  const effectiveDeliveryFee = appliedCoupon?.freeShipping ? 0 : (knownDelivery?.amountIqd ?? 0);
-  // CD-5: the page must show the SAME total the server will compute, or the
-  // shopper is surprised at the last step. The server caps the redemption at
-  // what is left to pay for goods, so this cap mirrors it exactly.
+  // ك-5: a cart of «توصيل مجاني» products alone ships free, by the checkout's own rule.
+  const freeFee = appliedCoupon?.freeShipping || shipsFree(cart.items.map(freeLine));
+  const effectiveDeliveryFee = freeFee ? 0 : (knownDelivery?.amountIqd ?? 0);
+  // CD-5: the SAME total the server computes — it caps the redemption at what is left for goods.
   const payableForGoods = Math.max(0, subtotal - discount);
   const loyaltyDiscount = customer ? Math.min(loyaltyDiscountIqd, payableForGoods) : 0;
   const total = subtotal - discount - loyaltyDiscount + effectiveDeliveryFee;
@@ -832,7 +832,7 @@ export default function StorefrontCheckoutPage() {
               <strong className="tabular-nums">
                 {loadingQuote
                   ? "جارٍ الحساب…"
-                  : appliedCoupon?.freeShipping && knownDelivery
+                  : freeFee && knownDelivery
                     ? "مجاني"
                     : knownDelivery
                       ? `${formatIqd.format(knownDelivery.amountIqd)} د.ع`

@@ -1,8 +1,7 @@
 /**
- * إتمام الشراء — for ONE store: delivery or pick-up, the address, how to pay,
- * a coupon, a note, and the total the store's own checkout will charge. The
- * idempotency key lives for the page, so a double tap or a retry after a
- * dropped connection is the same order, never two.
+ * إتمام الشراء — for ONE store: delivery or pick-up, address, payment, coupon, note, and the
+ * total the store's own checkout will charge. The idempotency key lives for the page, so a
+ * double tap or a retry after a dropped connection is the same order, never two.
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
@@ -74,7 +73,8 @@ export function MarketCheckoutPage() {
   const fee = useMemo(
     () =>
       summary?.delivery.available
-        ? summary.coupon && "freeShipping" in summary.coupon && summary.coupon.freeShipping
+        ? summary.delivery.free ||
+          (summary.coupon && "freeShipping" in summary.coupon && summary.coupon.freeShipping)
           ? 0
           : (summary.delivery.amountIqd ?? 0)
         : 0,

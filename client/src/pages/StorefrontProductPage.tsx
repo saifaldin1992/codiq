@@ -16,6 +16,7 @@ import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { StorefrontVariantPicker } from "@/components/variants/storefront-picker";
 import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
 import { SaleCountdown } from "@/components/storefront/sale-countdown";
+import { ProductBadges } from "@/components/storefront/product-badges";
 import { ProductDetails } from "@/components/storefront/product-details";
 import { categoryPath } from "@/lib/category-tree";
 import {
@@ -284,14 +285,7 @@ export default function StorefrontProductPage() {
                 {rating.count ? `(${number.format(rating.count)} تقييم)` : "لا تقييمات بعد"}
               </span>
             </div>
-            {product.requiresPrescription ? (
-              <span
-                data-testid="prescription-badge"
-                className="mt-3 inline-flex w-fit items-center rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-800"
-              >
-                يتطلب وصفة طبية
-              </span>
-            ) : null}
+            <ProductBadges {...product} />
             <p
               data-testid="product-price"
               className="mt-4 text-3xl font-black tabular-nums text-[var(--storefront-accent)]"

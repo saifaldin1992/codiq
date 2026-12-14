@@ -23,7 +23,8 @@ type Summary = {
   lines: CartLine[];
   ready: boolean;
   subtotalIqd: number;
-  delivery: { available: boolean; amountIqd: number | null; reason: string | null };
+  // ك-5: `free` — every line is tagged «توصيل مجاني», so no fee whatever the table says.
+  delivery: { available: boolean; amountIqd: number | null; reason: string | null; free?: boolean };
   coupon: { code: string; discountIqd: number; freeShipping: boolean } | { error: string } | null;
   discountIqd: number;
   /** Marketplace M8b: the market coupons he holds, and the one chosen. The platform pays them. */

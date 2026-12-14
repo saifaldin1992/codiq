@@ -2,6 +2,7 @@
  * The market cart — view. Split verbatim from cart.service.ts (review batch 2, ت-١٥);
  * cart.service.ts re-exports what it always exported.
  */
+import { hasFreeDelivery } from "../../../../../shared/storefront/free-delivery.js";
 import { prisma } from "../../../db/prisma.js";
 import { livePrices } from "../../../services/live-price.js";
 import { CLOSED_STORE_STATUSES, cartFor, MAX_LINES } from "./rules.js";
@@ -39,6 +40,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
               deletedAt: true,
               maxPerOrder: true,
               isPreorder: true,
+              tags: true,
               images: {
                 select: { id: true },
                 orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -85,6 +87,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       lines: unknown[];
       subtotalIqd: number;
       ready: boolean;
+      shipsFree: boolean; // ك-5: every line is tagged «توصيل مجاني»
     }
   >();
   for (const line of lines) {
@@ -130,6 +133,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       lines: [],
       subtotalIqd: 0,
       ready: true,
+      shipsFree: true,
     };
     group.lines.push({
       id: line.id,
@@ -141,6 +145,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
           : null,
         isPreorder: product.isPreorder,
         maxPerOrder: product.maxPerOrder,
+        freeDelivery: hasFreeDelivery(product.tags),
       },
       variant: { id: line.variant.id, name: line.variant.isDefault ? null : line.variant.name },
       addons,
@@ -154,6 +159,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       available: product.isPreorder ? null : available,
       problem,
     });
+    group.shipsFree &&= hasFreeDelivery(product.tags);
     if (problem === null) group.subtotalIqd += unitPriceIqd * line.quantity;
     else group.ready = false;
     groups.set(store.id, group);

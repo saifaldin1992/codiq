@@ -43,8 +43,8 @@ export type StorefrontProduct = {
   // ق-200: the parent pointer feeds the breadcrumb; nothing else changes.
   category?: { id: string; name: string; parentCategoryId?: string | null } | null;
   image?: { id: string; sortOrder: number } | null;
-  // Phase 20B-1: the storefront shows a prescription badge on flagged products.
-  requiresPrescription?: boolean;
+  requiresPrescription?: boolean; // Phase 20B-1: the prescription badge
+  freeDelivery?: boolean; // ك-5: tagged «توصيل مجاني» — the checkout keeps the promise
   isAvailable: boolean;
   /** Audit 12-أ: more than one active variant — the card links to the product page instead of adding the default. */
   hasOptions?: boolean;
@@ -92,6 +92,7 @@ type CartItem = {
     priceIqd: number;
     stockQuantity: number;
     image?: { id: string } | null;
+    freeDelivery?: boolean; // ك-5
   } | null;
   variant?: {
     id: string;
@@ -221,8 +222,7 @@ export type CouponPreview = {
   discountIqd: number;
   freeShipping: boolean;
 };
-// ق-205: every money term the server stores reaches this type — the shopper's
-// own order page must add up exactly as the merchant's does (ق-187, mirrored).
+// ق-205: every stored money term — the shopper's order page adds up as the merchant's (ق-187).
 export type CustomerOrder = OrderListItem & {
   subtotalIqd: number;
   deliveryFeeIqd: number;

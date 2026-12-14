@@ -132,11 +132,12 @@ export async function checkoutSummary(
     }
   }
   const discount = coupon && "discountIqd" in coupon ? coupon.discountIqd : 0;
-  const fee = delivery.available
-    ? coupon && "freeShipping" in coupon && coupon.freeShipping
+  // ك-5: a store's cart of «توصيل مجاني» products alone ships free (ق-298).
+  const free = delivery.available && input.fulfilment !== "pickup" && group.shipsFree;
+  const fee =
+    !delivery.available || free || (coupon && "freeShipping" in coupon && coupon.freeShipping)
       ? 0
-      : (delivery.amountIqd ?? 0)
-    : 0;
+      : (delivery.amountIqd ?? 0);
   // Marketplace M8b: the platform coupons he holds that work here, on what is left after the
   // store's coupon.
   const platformCoupons = await applicableCoupons(
@@ -166,7 +167,7 @@ export async function checkoutSummary(
     lines: group.lines,
     ready: group.ready,
     subtotalIqd: group.subtotalIqd,
-    delivery,
+    delivery: { ...delivery, free },
     coupon,
     discountIqd: discount,
     platformCoupons,

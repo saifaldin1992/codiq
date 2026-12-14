@@ -485,6 +485,8 @@ jobs:
         run: pnpm plan-switches:test
       - name: "Integration — the landing page's testimonials and live numbers (ع-13)"
         run: pnpm platform-landing:test
+      - name: "Integration — «توصيل مجاني» on a product is kept by the checkout (ك-5)"
+        run: pnpm free-delivery:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
