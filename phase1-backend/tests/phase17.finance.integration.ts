@@ -1474,6 +1474,7 @@ try {
         subtotalIqd: 7000,
         deliveryFeeIqd: 0,
         loyaltyDiscountIqd: 0,
+        receivedByMerchantIqd: 0,
         viaMarket: false,
       });
       markStamped();
