@@ -59,6 +59,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
 | `modules/invoice-settings` | — |
+| `modules/manual-orders` | — |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password` |
@@ -101,7 +102,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (503)
+## ٥. فهرس رموز الأخطاء (505)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -179,7 +180,7 @@ pnpm market:cart                               # اختبار واحد
 | `CSV_TOO_LARGE` | 422 | — | services/csv-transfer.service.ts |
 | `CSV_VALIDATION_FAILED` | 422 | الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً). | http/routes/catalog.ts |
 | `CUSTOMER_ACCOUNT_EXISTS` | 409 | هذا الرقم مسجّل لدينا — سجّل الدخول لإتمام الطلب. | services/guest-checkout.service.ts |
-| `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
+| `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/manual-orders/service.ts، modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
 | `CUSTOMER_GROUP_IN_USE` | 409 | كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً. | modules/customer-groups/service.ts |
 | `CUSTOMER_GROUP_LIMIT` | 409 | — | modules/customer-groups/service.ts |
 | `CUSTOMER_GROUP_NAME_TAKEN` | 409 | توجد مجموعة بهذا الاسم في متجرك. | modules/customer-groups/service.ts |
@@ -243,7 +244,7 @@ pnpm market:cart                               # اختبار واحد
 | `HELP_SECTION_EXISTS` | 409 | يوجد قسم بهذا المعرّف. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_EMPTY` | 409 | انقل أسئلة القسم أو احذفها أولاً. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_FOUND` | 404، 422 | القسم غير موجود. | modules/market-help/help.service.ts |
-| `IDEMPOTENCY_KEY_REUSED` | 409 | استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | استُعمل مفتاح هذا الطلب لطلب مختلف. | modules/manual-orders/service.ts، modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/merchant-context.ts، auth/platform-permissions.ts و1 غيرها |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-variants.service.ts |
@@ -386,6 +387,7 @@ pnpm market:cart                               # اختبار واحد
 | `MAINTENANCE_WINDOW_NOT_LIVE` | 409 | هذه النافذة انتهت أو أُلغيت من قبل. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_PLATFORM_OWNED` | 403 | هذه النافذة من المنصّة — تواصل مع الدعم لرفعها. | services/maintenance.service.ts |
 | `MALL_NOT_FOUND` | 404 | المول غير موجود. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
+| `MANUAL_ORDER_LINES_REFUSED` | 422 | سطر أو أكثر لا يُطلب: منتج غير متاح، أو كمية فوق المتوفّر، أو خصم فوق سعر السطر. | modules/manual-orders/service.ts |
 | `MAP_BOX_INVALID` | 422 | حدود الخريطة غير صالحة. | modules/market-stores/directory.service.ts |
 | `MAP_TILE_NOT_FOUND` | 404 | لا خريطة لهذا المكان. | modules/market-stores/map-tiles.service.ts |
 | `MAP_TILE_UPSTREAM` | 502 | تعذّر جلب الخريطة الآن. | modules/market-stores/map-tiles.service.ts |
@@ -423,7 +425,7 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_NOT_RETURNED` | 422 | التسوية اليدوية متاحة للطلبات المرتجعة فقط. | services/finance/ledger.ts |
 | `ORDER_PAYMENT_PENDING` | 422 | الزبون لم يُكمل الدفع الإلكترونيّ بعد — اقبل الطلب بعد وصول الدفع. | services/order-lifecycle.service.ts |
 | `ORDER_TAGS_CONFLICT` | 409 | جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد. | http/errors.ts |
-| `ORDER_TOTAL_TOO_LARGE` | 422 | مبلغ الطلب أكبر من المسموح لطلبٍ واحد — قسّمه على أكثر من طلب. | services/storefront/checkout.ts |
+| `ORDER_TOTAL_TOO_LARGE` | 422 | مبلغ الطلب أكبر من المسموح لطلبٍ واحد — قسّمه على أكثر من طلب. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
 | `ORDER_TRANSITION_FAILED` | 500 | تعذّر تغيير حالة الطلب. حاول مرة أخرى. | services/order-lifecycle.service.ts |
 | `ORDER_VERSION_CONFLICT` | 409 | تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | services/delivery/handover.ts، services/order-lifecycle.service.ts، services/order-self-cancel.service.ts |
 | `OVERRIDE_NOT_FOUND` | 404 | التجاوز المطلوب غير موجود. | services/availability/overrides.ts |
@@ -485,6 +487,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة. | services/storefront/checkout.ts |
 | `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، services/storefront/rate-limit.ts |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
+| `RECEIVED_EXCEEDS_TOTAL` | 422 | المبلغ المستلَم أكبر من مبلغ الطلب — راجع المبلغ أو الخصم. | modules/manual-orders/service.ts |
 | `REEL_CHANGED` | 409 | تغيّر هذا المقطع للتوّ — حدّث القائمة. | modules/market-reels/reels.service.ts |
 | `REEL_NOT_FOUND` | 404 | المقطع غير موجود. | modules/market-reels/reels.service.ts |
 | `REEL_QUEUE_FULL` | 409 | — | modules/market-reels/reel-quota.ts |
@@ -552,8 +555,8 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_BRAND_NAME_TAKEN` | 409 | توجد علامة بهذا الاسم في متجرك. | modules/store-brands/service.ts |
 | `STORE_ENVIRONMENT_UNAVAILABLE` | 503 | بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
-| `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و20 غيرها |
+| `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
+| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و21 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |

@@ -458,6 +458,11 @@ jobs:
       - name: "Integration — money paid to the merchant directly (ج-1)"
         run: pnpm merchant-received:test
 
+      # ج-1. The order a merchant enters by hand: the customer by phone, vacation allowed,
+      # money received, a discount per line, the fee from the table — then an ordinary order.
+      - name: "Integration — the order entered by hand (ج-1)"
+        run: pnpm manual-orders:test
+
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
       - name: "Integration — message ceilings: owner writes, merchant reads (ق-180)"

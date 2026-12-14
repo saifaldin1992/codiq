@@ -93,7 +93,8 @@ export async function settleStorefrontReservations(
   order: { id: string; source: string },
   toStatus: string
 ) {
-  if (order.source !== "storefront") return;
+  // ج-1: a hand-entered order reserves its stock exactly as a checkout does.
+  if (order.source !== "storefront" && order.source !== "manual") return;
   const reservations = await tx.inventoryReservation.findMany({
     where: { storeId, orderId: order.id },
   });

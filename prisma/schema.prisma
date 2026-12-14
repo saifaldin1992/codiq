@@ -1040,6 +1040,9 @@ model OrderItem {
   quantity     Int
   unitPriceIqd Int             @map("unit_price_iqd")
   lineTotalIqd Int             @map("line_total_iqd")
+  /// ج-1 (4): the part of the order's discount this line carries (0..unit × quantity). The line
+  /// total stays unit × quantity; the order's `discountIqd` is the sum. A coupon leaves it 0.
+  discountIqd  Int             @default(0) @map("discount_iqd")
   /// Marketplace M5: [{id, name, priceIqd}] — the add-ons already inside unitPriceIqd, by name.
   addons       Json            @default("[]") @db.JsonB
   /// ج-2: the variant's cost when the line was sold (a trigger copies it from variant_costs).
