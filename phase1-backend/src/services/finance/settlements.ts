@@ -153,6 +153,7 @@ async function draftSettlement(
     subtotalIqd: true,
     deliveryFeeIqd: true,
     loyaltyDiscountIqd: true,
+    receivedByMerchantIqd: true,
     commissionIqd: true,
     platformDiscountIqd: true,
   } as const;
@@ -175,6 +176,9 @@ async function draftSettlement(
     deliveryFeeIqd: (added._sum.deliveryFeeIqd ?? 0) - (subtracted._sum.deliveryFeeIqd ?? 0),
     loyaltyDiscountIqd:
       (added._sum.loyaltyDiscountIqd ?? 0) - (subtracted._sum.loyaltyDiscountIqd ?? 0),
+    // ج-1 (3): paid to the merchant directly; the platform never held it.
+    receivedByMerchantIqd:
+      (added._sum.receivedByMerchantIqd ?? 0) - (subtracted._sum.receivedByMerchantIqd ?? 0),
     commissionIqd: (added._sum.commissionIqd ?? 0) - (subtracted._sum.commissionIqd ?? 0),
     // Marketplace M8b: market coupons the PLATFORM paid in this period. Not a term of the payout
     // (the store is paid as if the shopper had paid it): stated so the merchant sees why the
@@ -182,8 +186,9 @@ async function draftSettlement(
     platformDiscountIqd:
       (added._sum.platformDiscountIqd ?? 0) - (subtracted._sum.platformDiscountIqd ?? 0),
   };
-  const netPayoutIqd =
-    totals.subtotalIqd + totals.deliveryFeeIqd - totals.loyaltyDiscountIqd - totals.commissionIqd;
+  const deductions =
+    totals.loyaltyDiscountIqd + totals.receivedByMerchantIqd + totals.commissionIqd;
+  const netPayoutIqd = totals.subtotalIqd + totals.deliveryFeeIqd - deductions;
   return { totals, netPayoutIqd };
 }
 
@@ -211,6 +216,7 @@ export async function previewSettlement(body: Record<string, unknown>) {
     subtotalIqd: totals.subtotalIqd,
     deliveryFeeIqd: totals.deliveryFeeIqd,
     loyaltyDiscountIqd: totals.loyaltyDiscountIqd,
+    receivedByMerchantIqd: totals.receivedByMerchantIqd,
     commissionIqd: totals.commissionIqd,
     platformDiscountIqd: totals.platformDiscountIqd,
     netPayoutIqd,
@@ -257,6 +263,7 @@ export async function createSettlement(actor: PlatformActor, body: Record<string
         subtotalIqd: totals.subtotalIqd,
         deliveryFeeIqd: totals.deliveryFeeIqd,
         loyaltyDiscountIqd: totals.loyaltyDiscountIqd,
+        receivedByMerchantIqd: totals.receivedByMerchantIqd,
         commissionIqd: totals.commissionIqd,
         note,
       },

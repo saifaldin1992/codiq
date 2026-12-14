@@ -98,14 +98,16 @@ export function windowFrom(query: Record<string, unknown>): {
  * Review batch 4, م-٢ — the cash the courier collects at the door: what is STILL OWED, not the
  * order total. A card or partner order was paid before it left the shelf; an instalment plan
  * paid the goods and left the delivery fee to be paid in cash (M13a). Everything else — cash on
- * delivery, a transfer nobody has confirmed — is the whole total.
+ * delivery, a transfer nobody has confirmed — is the whole total, less what the merchant was
+ * already paid directly for a manual order (ج-1 (3)).
  */
 export function cashToCollectIqd(order: {
   paymentStatus: string;
   totalIqd: number;
   deliveryFeeIqd: number;
+  receivedIqd: number;
 }): number {
   if (order.paymentStatus === "paid" || order.paymentStatus === "refunded") return 0;
   if (order.paymentStatus === "instalments") return order.deliveryFeeIqd;
-  return order.totalIqd;
+  return order.totalIqd - order.receivedIqd;
 }

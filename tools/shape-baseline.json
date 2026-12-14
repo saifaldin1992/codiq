@@ -768,7 +768,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 0,
-   "oversize": 162,
+   "oversize": 159,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {

@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6647,
-  "blocks": 475,
-  "percent": 3.99
+  "duplicatedLines": 6600,
+  "blocks": 474,
+  "percent": 3.96
  },
  "files": {
   "client/src/components/ActivityLog.tsx": 8,
@@ -103,17 +103,16 @@
   "phase1-backend/src/modules/market-stores/profile.service.ts": 8,
   "phase1-backend/src/modules/market-wheel/wheel/wins.ts": 10,
   "phase1-backend/src/notifications/notification-outbox.service.ts": 20,
-  "phase1-backend/src/services/analytics.service.ts": 23,
+  "phase1-backend/src/services/analytics.service.ts": 16,
   "phase1-backend/src/services/delivery/manifest.ts": 18,
   "phase1-backend/src/services/delivery/reconciliation.ts": 26,
-  "phase1-backend/src/services/finance/reports.ts": 24,
+  "phase1-backend/src/services/finance/signed-totals.ts": 8,
   "phase1-backend/src/services/governorates.ts": 21,
   "phase1-backend/src/services/incidents.service.ts": 9,
   "phase1-backend/src/services/inventory-movements.service.ts": 9,
   "phase1-backend/src/services/maintenance.service.ts": 9,
   "phase1-backend/src/services/merchant-home.service.ts": 8,
   "phase1-backend/src/services/merchant-monthly-report.service.ts": 8,
-  "phase1-backend/src/services/merchant-wallet.service.ts": 24,
   "phase1-backend/src/services/order-lifecycle.service.ts": 8,
   "phase1-backend/src/services/order-notes.service.ts": 14,
   "phase1-backend/src/services/password-reset/request.ts": 22,

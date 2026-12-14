@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, Wallet } from "lucide-react";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { receivedYouRow } from "./finance-received";
 
 type Wallet = {
   period: { from: string | null; to: string };
@@ -23,6 +24,8 @@ type Wallet = {
     subtotalIqd: number;
     deliveryFeeIqd: number;
     loyaltyDiscountIqd: number;
+    /** ج-1 (3): paid to him directly for a manual order; it leaves the payout. */
+    receivedByMerchantIqd?: number;
     commissionIqd: number;
     netPayoutIqd: number;
   };
@@ -109,6 +112,7 @@ export function MerchantWalletCard() {
           ...(pending.loyaltyDiscountIqd
             ? [{ label: "خصم النقاط", value: `− ${money.format(pending.loyaltyDiscountIqd)} د.ع` }]
             : []),
+          ...receivedYouRow(pending.receivedByMerchantIqd),
           { label: "عمولة المنصة", value: `− ${money.format(pending.commissionIqd)} د.ع` },
         ].map((part) => (
           <div key={part.label} className="rounded-2xl bg-white/10 px-3.5 py-2.5">

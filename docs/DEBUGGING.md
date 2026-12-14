@@ -91,9 +91,9 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
-| `services/delivery` | `pnpm delivery:test`، `pnpm md1:test` |
+| `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
 | `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
-| `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm phase17:test` |
+| `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
 | `services/password-reset` | `pnpm pr1:test` |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |

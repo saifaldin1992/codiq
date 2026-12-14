@@ -30,6 +30,11 @@ export const arOrders = {
   "orders.board.paymentStatus.awaiting_payment": "بانتظار الدفع",
   "orders.board.paymentStatus.instalments": "بالأقساط",
   "orders.board.paymentStatus.paid": "مدفوع",
+  "orders.board.paymentStatus.partially_paid": "مدفوع جزئيّاً",
+  "finance.received": "مدفوع للتاجر مباشرة",
+  "finance.receivedYou": "مدفوع لك مباشرة",
+  "finance.amount": "{amount} د.ع",
+  "finance.receivedPart": " − مدفوع للتاجر مباشرة {amount}",
   "orders.board.paymentStatus.refunded": "أُعيد المبلغ",
   "stages.title": "مراحل التوصيل التي تستعملها",
   "stages.body":

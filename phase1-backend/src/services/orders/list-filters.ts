@@ -31,6 +31,7 @@ const ORDER_PAYMENT_STATUSES = [
   "awaiting_payment",
   "instalments",
   "paid",
+  "partially_paid",
   "refunded",
 ] as const;
 /** store = the store's own site, market = ordered through the market, pos = the counter. */

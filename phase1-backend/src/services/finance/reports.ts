@@ -11,6 +11,7 @@ import {
   pageOf,
   encodeListCursor,
 } from "../list-page.js";
+import { signedLedgerTotals } from "./signed-totals.js";
 
 export function parseReportRange(query: Record<string, unknown>) {
   const parse = (value: unknown, fallback: Date) => {
@@ -26,39 +27,6 @@ export function parseReportRange(query: Record<string, unknown>) {
   if (to <= from)
     throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
   return { from, to };
-}
-
-/** Aggregated signed totals computed in the database, so they stay exact past any page size. */
-function totalsFromGroups(
-  groups: {
-    entryType: string;
-    _count: { _all: number };
-    _sum: {
-      subtotalIqd: number | null;
-      deliveryFeeIqd: number | null;
-      loyaltyDiscountIqd: number | null;
-      commissionIqd: number | null;
-    };
-  }[]
-) {
-  const totals = {
-    completedOrders: 0,
-    reversedOrders: 0,
-    subtotalIqd: 0,
-    deliveryFeeIqd: 0,
-    loyaltyDiscountIqd: 0,
-    commissionIqd: 0,
-  };
-  for (const group of groups) {
-    const sign = group.entryType === "order_completed" ? 1 : -1;
-    if (sign === 1) totals.completedOrders += group._count._all;
-    else totals.reversedOrders += group._count._all;
-    totals.subtotalIqd += sign * (group._sum.subtotalIqd ?? 0);
-    totals.deliveryFeeIqd += sign * (group._sum.deliveryFeeIqd ?? 0);
-    totals.loyaltyDiscountIqd += sign * (group._sum.loyaltyDiscountIqd ?? 0);
-    totals.commissionIqd += sign * (group._sum.commissionIqd ?? 0);
-  }
-  return totals;
 }
 
 /**
@@ -105,6 +73,7 @@ export async function merchantFinanceReport(merchantId: string, query: Record<st
         subtotalIqd: true,
         deliveryFeeIqd: true,
         loyaltyDiscountIqd: true,
+        receivedByMerchantIqd: true,
         commissionIqd: true,
         commissionBps: true,
         planCode: true,
@@ -122,6 +91,7 @@ export async function merchantFinanceReport(merchantId: string, query: Record<st
         subtotalIqd: true,
         deliveryFeeIqd: true,
         loyaltyDiscountIqd: true,
+        receivedByMerchantIqd: true,
         commissionIqd: true,
       },
     }),
@@ -129,7 +99,7 @@ export async function merchantFinanceReport(merchantId: string, query: Record<st
   const { page: entries, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(FINANCE_ENTRIES_KIND, last.createdAt, last.id)
   );
-  return { period: { from, to }, totals: totalsFromGroups(groups), entries, nextCursor };
+  return { period: { from, to }, totals: signedLedgerTotals(groups), entries, nextCursor };
 }
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
@@ -169,6 +139,7 @@ export async function platformFinanceReport(query: Record<string, unknown>) {
       subtotalIqd: true,
       deliveryFeeIqd: true,
       loyaltyDiscountIqd: true,
+      receivedByMerchantIqd: true,
       commissionIqd: true,
     },
   });
@@ -199,10 +170,10 @@ export async function platformFinanceReport(query: Record<string, unknown>) {
   }
   return {
     period: { from, to },
-    totals: totalsFromGroups(groups),
+    totals: signedLedgerTotals(groups),
     merchants: Array.from(byMerchant.values())
       .map((row) => {
-        const totals = totalsFromGroups(row.groups);
+        const totals = signedLedgerTotals(row.groups);
         return {
           merchantId: row.merchantId,
           email: row.email,

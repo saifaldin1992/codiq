@@ -34,6 +34,7 @@ function manifestLine(order: {
   totalIqd: number;
   deliveryFeeIqd: number;
   paymentStatus: string;
+  receivedIqd: number;
   customerNote: string | null;
   courierName: string | null;
   trackingNumber: string | null;
@@ -100,6 +101,7 @@ export async function courierManifestCsv(
         totalIqd: true,
         deliveryFeeIqd: true,
         paymentStatus: true,
+        receivedIqd: true,
         customerNote: true,
         ...deliverySelect,
       },

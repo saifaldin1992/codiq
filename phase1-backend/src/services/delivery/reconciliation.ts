@@ -50,6 +50,7 @@ function foldOrder(
     totalIqd: number;
     deliveryFeeIqd: number;
     paymentStatus: string;
+    receivedIqd: number;
     version: number;
     courierName: string | null;
     trackingNumber: string | null;
@@ -141,6 +142,7 @@ export async function codReconciliation(storeId: string, query: Record<string, u
         totalIqd: true,
         deliveryFeeIqd: true,
         paymentStatus: true,
+        receivedIqd: true,
         version: true,
         ...deliverySelect,
       },

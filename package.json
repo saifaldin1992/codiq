@@ -263,6 +263,7 @@
     "customer:block": "tsx phase1-backend/tests/customer-block.integration.mjs",
     "customer:activity": "tsx phase1-backend/tests/customer-activity.integration.mjs",
     "coupon-campaign:test": "tsx phase1-backend/tests/coupon-campaign.integration.mjs",
+    "merchant-received:test": "tsx phase1-backend/tests/merchant-received.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",

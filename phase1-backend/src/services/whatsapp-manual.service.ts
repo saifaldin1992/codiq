@@ -178,7 +178,7 @@ function renderWhatsappTemplate(template: string, context: RenderContext): strin
 /** The courier message speaks of the cash still owed; the others of the order's amount. */
 function contextFor(
   key: WhatsappTemplateKey,
-  order: { paymentStatus: string; totalIqd: number; deliveryFeeIqd: number },
+  order: { paymentStatus: string; totalIqd: number; deliveryFeeIqd: number; receivedIqd: number },
   context: RenderContext
 ): RenderContext {
   return key === "courierDispatched" ? { ...context, cashIqd: cashToCollectIqd(order) } : context;
@@ -201,6 +201,7 @@ async function scopedOrder(storeId: string, orderId: string) {
       totalIqd: true,
       deliveryFeeIqd: true,
       paymentStatus: true,
+      receivedIqd: true,
       status: true,
     },
   });

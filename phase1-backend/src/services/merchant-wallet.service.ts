@@ -27,6 +27,7 @@
  * helper.
  */
 import { prisma } from "../db/prisma.js";
+import { signedLedgerTotals } from "./finance/signed-totals.js";
 
 interface MerchantWallet {
   /** The window this balance covers — always shown, never implied. */
@@ -43,42 +44,12 @@ interface MerchantWallet {
     commissionIqd: number;
     /** 19-د: what points paid for. The courier never collected it, so it leaves the payout. */
     loyaltyDiscountIqd: number;
+    /** ج-1 (3): what the merchant was paid directly — the platform never held it. */
+    receivedByMerchantIqd: number;
     /** What the platform owes him: sales plus delivery, less points and its commission. */
     netPayoutIqd: number;
   };
   lifetime: { settledCount: number; settledNetIqd: number };
-}
-
-function signedTotals(
-  groups: {
-    entryType: string;
-    _count: { _all: number };
-    _sum: {
-      subtotalIqd: number | null;
-      deliveryFeeIqd: number | null;
-      loyaltyDiscountIqd: number | null;
-      commissionIqd: number | null;
-    };
-  }[]
-) {
-  const totals = {
-    completedOrders: 0,
-    reversedOrders: 0,
-    subtotalIqd: 0,
-    deliveryFeeIqd: 0,
-    loyaltyDiscountIqd: 0,
-    commissionIqd: 0,
-  };
-  for (const group of groups) {
-    const sign = group.entryType === "order_completed" ? 1 : -1;
-    if (sign === 1) totals.completedOrders += group._count._all;
-    else totals.reversedOrders += group._count._all;
-    totals.subtotalIqd += sign * (group._sum.subtotalIqd ?? 0);
-    totals.deliveryFeeIqd += sign * (group._sum.deliveryFeeIqd ?? 0);
-    totals.loyaltyDiscountIqd += sign * (group._sum.loyaltyDiscountIqd ?? 0);
-    totals.commissionIqd += sign * (group._sum.commissionIqd ?? 0);
-  }
-  return totals;
 }
 
 /**
@@ -95,16 +66,20 @@ function signedTotals(
  * subtotal would move the commission base, and the owner decided on 2026-09-04
  * that it does not move: a coupon reduces the base («العمولة على المجموع بعد
  * الخصم», 20B-1 §8.4), redeemed points do not.
+ *
+ * ج-1 (3) adds the same kind of term: money the merchant was paid directly for a manual order
+ * never passed through the platform, so it leaves the payout and not the commission base.
  */
 function netPayout(parts: {
   subtotalIqd: number;
   deliveryFeeIqd: number;
   loyaltyDiscountIqd: number | null;
+  receivedByMerchantIqd: number;
   commissionIqd: number;
 }): number {
-  return (
-    parts.subtotalIqd + parts.deliveryFeeIqd - (parts.loyaltyDiscountIqd ?? 0) - parts.commissionIqd
-  );
+  const deductions =
+    (parts.loyaltyDiscountIqd ?? 0) + parts.receivedByMerchantIqd + parts.commissionIqd;
+  return parts.subtotalIqd + parts.deliveryFeeIqd - deductions;
 }
 
 export async function merchantWallet(
@@ -120,6 +95,7 @@ export async function merchantWallet(
       subtotalIqd: true,
       deliveryFeeIqd: true,
       loyaltyDiscountIqd: true,
+      receivedByMerchantIqd: true,
       commissionIqd: true,
       createdAt: true,
     },
@@ -136,6 +112,7 @@ export async function merchantWallet(
         subtotalIqd: true,
         deliveryFeeIqd: true,
         loyaltyDiscountIqd: true,
+        receivedByMerchantIqd: true,
         commissionIqd: true,
       },
     }),
@@ -146,12 +123,13 @@ export async function merchantWallet(
         subtotalIqd: true,
         deliveryFeeIqd: true,
         loyaltyDiscountIqd: true,
+        receivedByMerchantIqd: true,
         commissionIqd: true,
       },
     }),
   ]);
 
-  const totals = signedTotals(groups);
+  const totals = signedLedgerTotals(groups);
   return {
     period: { from, to: now },
     lastSettlement: lastSettlement
@@ -169,6 +147,7 @@ export async function merchantWallet(
         subtotalIqd: settledAggregate._sum.subtotalIqd ?? 0,
         deliveryFeeIqd: settledAggregate._sum.deliveryFeeIqd ?? 0,
         loyaltyDiscountIqd: settledAggregate._sum.loyaltyDiscountIqd ?? 0,
+        receivedByMerchantIqd: settledAggregate._sum.receivedByMerchantIqd ?? 0,
         commissionIqd: settledAggregate._sum.commissionIqd ?? 0,
       }),
     },

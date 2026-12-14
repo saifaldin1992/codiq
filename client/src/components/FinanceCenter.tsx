@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { netDue, receivedCard, receivedPart } from "./finance-received";
 import { dashboardApi } from "@/lib/dashboard-api";
 import type {
   Totals,
@@ -19,14 +20,6 @@ import type {
   SettlementPreview,
 } from "./finance-center-types";
 import { numberFormat as money } from "@/lib/locale";
-
-/**
- * Audit 17-ب: what the platform owes — the merchant wallet's `netPayout` formula. The four
- * cards alone invited «sales + delivery − commission», overstating it by redeemed points.
- */
-const netDue = (totals: Totals) =>
-  totals.subtotalIqd + totals.deliveryFeeIqd - totals.loyaltyDiscountIqd - totals.commissionIqd;
-
 
 const api = dashboardApi;
 
@@ -39,11 +32,12 @@ function TotalsCards({ totals }: { totals: Totals }) {
     { label: "مبيعات (صافي)", value: `${money.format(totals.subtotalIqd)} د.ع` },
     { label: "توصيل", value: `${money.format(totals.deliveryFeeIqd)} د.ع` },
     { label: "نقاط ولاء مستردة", value: `${money.format(totals.loyaltyDiscountIqd)} د.ع` },
+    receivedCard(totals.receivedByMerchantIqd),
     { label: "عمولات المنصة", value: `${money.format(totals.commissionIqd)} د.ع` },
     { label: "المستحق للتجار (صافي)", value: `${money.format(netDue(totals))} د.ع` },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
       {cards.map((card) => (
         <div
           key={card.label}
@@ -358,7 +352,8 @@ export function FinanceCenter() {
                         <p className="mt-1 text-[11px] leading-6 text-codiq-text-muted">
                           مبيعات {money.format(preview.subtotalIqd)} + توصيل{" "}
                           {money.format(preview.deliveryFeeIqd)} − نقاط{" "}
-                          {money.format(preview.loyaltyDiscountIqd)} − عمولة{" "}
+                          {money.format(preview.loyaltyDiscountIqd)}
+                          {receivedPart(preview.receivedByMerchantIqd)} − عمولة{" "}
                           {money.format(preview.commissionIqd)} ·{" "}
                           {money.format(preview.ordersCount)} طلب
                         </p>

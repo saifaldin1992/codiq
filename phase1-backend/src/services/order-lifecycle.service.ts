@@ -445,7 +445,7 @@ export async function transitionOrderStatus(
         prescriptionStatus: true,
         customerId: true,
         loyaltyDiscountIqd: true,
-        platformDiscountIqd: true,
+        platformDiscountIqd: true, receivedIqd: true,
         paymentStatus: true,
         fulfilment: true,
       },
@@ -575,7 +575,7 @@ export async function transitionOrderStatus(
         orderId,
         subtotalIqd: current.subtotalIqd - current.discountIqd,
         deliveryFeeIqd: current.deliveryFeeIqd,
-        loyaltyDiscountIqd: current.loyaltyDiscountIqd,
+        loyaltyDiscountIqd: current.loyaltyDiscountIqd, receivedByMerchantIqd: current.receivedIqd,
         platformDiscountIqd: current.platformDiscountIqd, viaMarket: current.viaMarket,
       });
       // CD-5: points are decided in the SAME transaction as the money, on what

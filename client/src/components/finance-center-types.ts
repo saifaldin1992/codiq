@@ -5,6 +5,8 @@ export type Totals = {
   subtotalIqd: number;
   deliveryFeeIqd: number;
   loyaltyDiscountIqd: number;
+  /** ج-1 (3): paid to the merchant directly — the platform never held it. */
+  receivedByMerchantIqd?: number;
   commissionIqd: number;
 };
 export type MerchantRow = {
@@ -39,6 +41,7 @@ export type SettlementPreview = {
   subtotalIqd: number;
   deliveryFeeIqd: number;
   loyaltyDiscountIqd: number;
+  receivedByMerchantIqd?: number;
   commissionIqd: number;
   platformDiscountIqd?: number;
   netPayoutIqd: number;

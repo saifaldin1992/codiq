@@ -2,7 +2,7 @@
  * Finance — ledger. Split verbatim from finance.service.ts (review batch 2, ت-١٠);
  * finance.service.ts re-exports what it always exported.
  */
-import type { Prisma } from "@prisma/client";
+import type { LedgerEntry, Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
@@ -93,6 +93,8 @@ export async function recordOrderCompletion(
     subtotalIqd: number;
     deliveryFeeIqd: number;
     loyaltyDiscountIqd: number;
+    /** ج-1 (3): paid to the merchant directly — a payout deduction, like the points. */
+    receivedByMerchantIqd: number;
     platformDiscountIqd?: number;
     /** ق-300: the market brought the order — its rate, not the plan's. */
     viaMarket: boolean;
@@ -115,6 +117,7 @@ export async function recordOrderCompletion(
       subtotalIqd: input.subtotalIqd,
       deliveryFeeIqd: input.deliveryFeeIqd,
       loyaltyDiscountIqd: input.loyaltyDiscountIqd,
+      receivedByMerchantIqd: input.receivedByMerchantIqd,
       // Marketplace M8b: recorded, never deducted — the platform pays it.
       platformDiscountIqd: input.platformDiscountIqd ?? 0,
       commissionIqd: commissionFor(input.subtotalIqd, bps),
@@ -122,6 +125,26 @@ export async function recordOrderCompletion(
       planCode: plan.code,
     },
   });
+}
+
+/**
+ * The amounts a reversal copies from the completion it undoes — every money term, so a
+ * term added to the completion (points, 19-د; paid directly, ج-1) cannot be forgotten in
+ * one of the two reversal paths.
+ */
+function reversalOf(completion: LedgerEntry) {
+  return {
+    storeId: completion.storeId,
+    orderId: completion.orderId,
+    subtotalIqd: completion.subtotalIqd,
+    deliveryFeeIqd: completion.deliveryFeeIqd,
+    loyaltyDiscountIqd: completion.loyaltyDiscountIqd ?? 0,
+    receivedByMerchantIqd: completion.receivedByMerchantIqd,
+    platformDiscountIqd: completion.platformDiscountIqd,
+    commissionIqd: completion.commissionIqd,
+    commissionBps: completion.commissionBps,
+    planCode: completion.planCode,
+  };
 }
 
 type ReturnReversalOutcome = "reversed" | "outside_window" | "no_completion_entry";
@@ -149,16 +172,8 @@ export async function recordOrderReturn(
   await tx.ledgerEntry.create({
     data: {
       createdAt,
-      storeId: completion.storeId,
-      orderId: completion.orderId,
+      ...reversalOf(completion),
       entryType: "order_returned",
-      subtotalIqd: completion.subtotalIqd,
-      deliveryFeeIqd: completion.deliveryFeeIqd,
-      loyaltyDiscountIqd: completion.loyaltyDiscountIqd ?? 0,
-      platformDiscountIqd: completion.platformDiscountIqd,
-      commissionIqd: completion.commissionIqd,
-      commissionBps: completion.commissionBps,
-      planCode: completion.planCode,
       note: "automatic_return_reversal",
     },
   });
@@ -198,16 +213,8 @@ export async function createManualReturnAdjustment(
     const entry = await tx.ledgerEntry.create({
       data: {
         createdAt: await stampForStore(tx, completion.storeId),
-        storeId: completion.storeId,
-        orderId: completion.orderId,
+        ...reversalOf(completion),
         entryType: "manual_adjustment",
-        subtotalIqd: completion.subtotalIqd,
-        deliveryFeeIqd: completion.deliveryFeeIqd,
-        loyaltyDiscountIqd: completion.loyaltyDiscountIqd ?? 0,
-        platformDiscountIqd: completion.platformDiscountIqd,
-        commissionIqd: completion.commissionIqd,
-        commissionBps: completion.commissionBps,
-        planCode: completion.planCode,
         note: note ?? "manual_late_return_reversal",
       },
     });

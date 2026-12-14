@@ -20,6 +20,7 @@ const PAYMENT_STATUSES = [
   "awaiting_payment",
   "instalments",
   "paid",
+  "partially_paid",
   "refunded",
 ] as const;
 const CHANNELS = ["store", "market", "pos"] as const;

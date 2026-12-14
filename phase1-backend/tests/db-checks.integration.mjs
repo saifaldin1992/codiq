@@ -111,7 +111,7 @@ const [broken] = await prisma.$queryRaw`
     (SELECT count(*) FROM market_payments WHERE fee_iqd < 0)::int AS fees,
     (SELECT count(*) FROM store_orders
       WHERE payment_status NOT IN ('unpaid', 'awaiting_transfer', 'awaiting_payment', 'instalments',
-                                 'paid', 'refunded'))::int AS orders,
+                                 'paid', 'refunded', 'partially_paid'))::int AS orders,
     (SELECT count(*) FROM (SELECT order_id FROM ledger_entries
                             WHERE entry_type IN ('order_returned', 'manual_adjustment')
                             GROUP BY order_id HAVING count(*) > 1) twice)::int AS "reversedTwice"`;

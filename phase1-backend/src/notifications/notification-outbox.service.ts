@@ -238,7 +238,7 @@ export async function enqueueCourierDispatched(
   // transaction, so the notice and the order agree.
   const payment = await tx.storeOrder.findUniqueOrThrow({
     where: { id: input.orderId },
-    select: { paymentStatus: true, totalIqd: true, deliveryFeeIqd: true },
+    select: { paymentStatus: true, totalIqd: true, deliveryFeeIqd: true, receivedIqd: true },
   });
   try {
     await tx.notificationOutbox.create({

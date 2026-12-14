@@ -453,6 +453,11 @@ jobs:
       - name: "Integration — coupon campaign tag and usage per campaign (ع-6)"
         run: pnpm coupon-campaign:test
 
+      # ج-1 (3). Money paid to the merchant directly: the courier collects the rest, the payout
+      # subtracts it, the commission base does not move, and a return reverses it.
+      - name: "Integration — money paid to the merchant directly (ج-1)"
+        run: pnpm merchant-received:test
+
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.
       - name: "Integration — message ceilings: owner writes, merchant reads (ق-180)"
