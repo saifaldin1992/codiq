@@ -1533,7 +1533,7 @@
   },
   "client/src/pages/home/page.tsx": {
    "longLines": 1,
-   "oversize": 411,
+   "oversize": 401,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {

@@ -44,6 +44,7 @@ import { customerInvoiceModule } from "./customer-invoice/index.js";
 import { storeBrandsModule } from "./store-brands/index.js";
 import { platformBrandsModule } from "./platform-brands/index.js";
 import { planSwitchesModule } from "./plan-switches/index.js";
+import { platformLandingModule } from "./platform-landing/index.js";
 import { productSaleModule } from "./product-sale/index.js";
 import { merchantAttentionModule } from "./merchant-attention/index.js";
 import { orderBoardModule } from "./order-board/index.js";
@@ -92,6 +93,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   storeBrandsModule,
   platformBrandsModule,
   planSwitchesModule,
+  platformLandingModule,
   productSaleModule,
   deliveryStagesModule,
   customerGroupsModule,

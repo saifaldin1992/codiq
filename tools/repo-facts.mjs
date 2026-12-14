@@ -53,6 +53,7 @@ export function testsByPart() {
     "modules/store-identity": ["identity:test"],
     "modules/platform-brands": ["platform-brands:test"],
     "modules/plan-switches": ["plan-switches:test"],
+    "modules/platform-landing": ["platform-landing:test"],
     "services/delivery": ["delivery:test", "md1:test"],
     "services/landing": ["landing-orders:test"],
     "services/bundles": ["bundles:test", "bundle:unit"],

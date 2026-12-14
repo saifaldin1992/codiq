@@ -178,9 +178,9 @@ export const ownerNavGroups: NavGroup[] = [
         status: "implemented",
       },
       { label: "الشروط والخصوصية", path: "/platform/dashboard/legal", status: "implemented" },
-      // ق-249 (المرحلة 29): what the platform offers, whether it is on, and for whom.
+      { label: t("testimonials"), path: "/platform/dashboard/testimonials", status: "implemented" },
+      // ق-249 what the platform offers and for whom · the modules and the events each one hears
       { label: "الخدمات والإتاحة", path: "/platform/dashboard/services", status: "implemented" },
-      // The platform's modules and the domain events each one listens to (modules/registry.ts).
       { label: "الوحدات", path: "/platform/dashboard/modules", status: "implemented" },
       { label: "طاقم المنصة", path: "/platform/dashboard/platform-staff", status: "implemented" },
       { label: "رسائل الفريق", path: "/platform/dashboard/team-messages", status: "implemented" },

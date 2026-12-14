@@ -396,6 +396,28 @@ try {
   await merchant.getByTestId("plan-switch-row-bundles").waitFor();
   summary.planGate = true;
 
+  // ── ع-13: a published testimonial reaches the landing page, beside the questions ──
+  await owner.goto(`${base}/platform/dashboard/testimonials`);
+  await owner.getByTestId("testimonial-authorName").fill(`${runId} أمّ علي`);
+  await owner.getByTestId("testimonial-storeName").fill("عطور الكرادة");
+  await owner
+    .getByTestId("testimonial-quote")
+    .fill("صارت طلبات الإعلان تصلني مرتّبة بأرقام الزبائن.");
+  await owner.getByTestId("testimonial-published").check();
+  await owner.getByTestId("testimonial-save").click();
+  await owner.getByTestId("testimonial-row").getByText(`${runId} أمّ علي`).waitFor();
+  await page.goto(`${base}/`);
+  await page.getByTestId("home-testimonials").getByText(`${runId} أمّ علي`).waitFor();
+  await page.getByTestId("home-faq").getByText("هل أحتاج بطاقة ائتمان لأبدأ؟").click();
+  for (const section of ["home-problems", "home-testimonials", "home-faq"]) {
+    const shown = page.getByTestId(section);
+    await shown.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900); // the sections reveal as they scroll in
+    const dir = process.env.CODIQ_TEST_ARTIFACTS_DIR;
+    if (dir) await shown.screenshot({ path: `${dir}/${section}.png` });
+  }
+  summary.landing = true;
+
   assert.deepEqual(errors, [], "no script errors");
   console.log(
     JSON.stringify({ suite: "market-support-browser", status: "passed", summary }, null, 2)
@@ -405,6 +427,8 @@ try {
   const pending = { storeId: { in: storeIds }, status: "pending" };
   await prisma.storeIdentityRequest.deleteMany({ where: pending }).catch(() => undefined);
   await prisma.platformBrand.deleteMany({ where: { slug: { startsWith: runId } } }).catch(() => {});
+  const ours = { authorName: { startsWith: runId } };
+  await prisma.platformTestimonial.deleteMany({ where: ours }).catch(() => {});
   await prisma.store
     .updateMany({
       where: { id: { in: storeIds } },

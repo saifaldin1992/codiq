@@ -692,5 +692,18 @@
         "reason": "BOUNDED — a search box (ك-3): the platform's brands whose name holds the letters typed, at most ten (take: 10). The merchant narrows by typing, not by paging."
       }
     ]
+  },
+  "modules/platform-landing/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/testimonials",
+        "reason": "BOUNDED — at most twelve testimonials (MAX_TESTIMONIALS, refused past it with TESTIMONIALS_FULL): the landing page's merchant words, every one on the owner's single screen."
+      },
+      {
+        "route": "GET /public/landing",
+        "reason": "BOUNDED — the published testimonials (twelve at most, MAX_TESTIMONIALS) and two live numbers: one landing-page payload."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

@@ -85,6 +85,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/order-board` | — |
 | `modules/plan-switches` | `pnpm plan-switches:test` |
 | `modules/platform-brands` | `pnpm platform-brands:test` |
+| `modules/platform-landing` | `pnpm platform-landing:test` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
 | `modules/product-bundles` | `pnpm bundles:test` |
@@ -109,7 +110,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (516)
+## ٥. فهرس رموز الأخطاء (518)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -589,6 +590,8 @@ pnpm market:cart                               # اختبار واحد
 | `TEAM_MEMBER_NOT_FOUND` | 404 | هذا الزميل ليس في الفريق. | modules/messaging/team.ts |
 | `TEAM_SELF_MESSAGE` | 422 | لا تُراسل نفسك. | modules/messaging/team.ts |
 | `TEAM_THREAD_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/team.ts |
+| `TESTIMONIAL_NOT_FOUND` | 404 | الشهادة غير موجودة. | modules/platform-landing/service.ts |
+| `TESTIMONIALS_FULL` | 409 | — | modules/platform-landing/service.ts |
 | `TICKET_ALREADY_OPEN` | 409 | لديك تذكرة مفتوحة لهذا الطلب. | modules/market-support/tickets.service.ts |
 | `TICKET_ATTACHMENTS_FULL` | 409 | — | modules/market-support/tickets.service.ts |
 | `TICKET_AWAITING_SUPPORT` | 409 | انتظر ردّ فريق الدعم أوّلاً. | modules/market-support/tickets.service.ts |

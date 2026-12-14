@@ -45,6 +45,7 @@ import { CapabilityMarquee, StatCounter } from "./showcase";
 import { PricingSection } from "./pricing";
 import { SignupForm } from "./signup";
 import { FooterBottom } from "./footer-bottom";
+import { LandingFaq, MerchantVoices, ProblemSolution } from "./story-lazy";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -319,7 +320,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={90}>
             <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-codiq-text sm:text-[3.4rem] sm:leading-[1.18]">
-              أطلق متجرك الإلكتروني في العراق{" "}
+              متجر حقيقي لصفحتك على السوشيال{" "}
               <span className="whitespace-nowrap text-codiq-accent">خلال دقائق</span>
             </h1>
           </Reveal>
@@ -364,11 +365,9 @@ export default function Home() {
         </div>
       </section>
 
+      <ProblemSolution />
       {/* 3 --------------------------- product-story: one sticky stage, three beats */}
-      <section
-        id="product"
-        className="border-y border-codiq-border bg-codiq-surface"
-      >
+      <section id="product" className="border-y border-codiq-border bg-codiq-surface">
         <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
           <Reveal className="mx-auto max-w-2xl text-center">
             <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
@@ -435,9 +434,7 @@ export default function Home() {
                 <p className="text-[1.15rem] font-bold leading-7 tracking-[-0.02em] text-codiq-text">
                   {pillar.title}
                 </p>
-                <p className="text-[15px] leading-8 text-codiq-text-secondary">
-                  {pillar.text}
-                </p>
+                <p className="text-[15px] leading-8 text-codiq-text-secondary">{pillar.text}</p>
               </div>
             </Reveal>
           ))}
@@ -539,16 +536,8 @@ export default function Home() {
                   </Reveal>
                 ))}
               </ul>
-              {/*
-                The disclaimer, not a footnote.
-
-                «قيد العمل» above is what qualifies the chips; this sentence is
-                what qualifies the promise — no gateway agreement is signed. It
-                keeps its own bordered card, its alert icon, 13.5px type at
-                8.41:1, so the qualification is read as easily as the claim it
-                qualifies. Same testid, same legal wording, always on screen
-                whenever the chips are.
-              */}
+              {/* The disclaimer qualifies the promise (no gateway agreement is signed): its own
+                  bordered card and alert icon, always on screen whenever the chips are. */}
               <p
                 data-testid="payments-disclaimer"
                 className="mt-4 flex items-start gap-2.5 rounded-2xl border border-codiq-warning-border bg-codiq-warning-soft px-4 py-3.5 text-[13.5px] font-semibold leading-7 text-codiq-text-secondary"
@@ -568,6 +557,7 @@ export default function Home() {
         </div>
       </section>
 
+      <MerchantVoices />
       {/* 6 --------------------------------------------- how: a typographic rail */}
       <section id="how" className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
@@ -632,6 +622,7 @@ export default function Home() {
         onUpgrade={(plan) => void requestUpgradeAsMerchant(plan)}
       />
 
+      <LandingFaq />
       {/* 8 ------------------------------------------------ closing CTA + registration */}
       <section id="signup" className="relative mt-20 overflow-hidden lg:mt-28">
         <div
@@ -687,9 +678,7 @@ export default function Home() {
             <div dir="ltr" className="flex items-center gap-2.5">
               <BrandMark className="h-8 w-8 rounded-lg" />
               <p className="text-sm font-bold tracking-[-0.03em] text-codiq-text">Codiq</p>
-              <p
-                className="text-xs font-semibold leading-6 text-codiq-text-secondary"
-              >
+              <p className="text-xs font-semibold leading-6 text-codiq-text-secondary">
                 منصة المتاجر الإلكترونية في العراق
               </p>
             </div>

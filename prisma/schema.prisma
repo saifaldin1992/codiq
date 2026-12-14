@@ -3913,3 +3913,18 @@ model PlatformBrand {
   @@index([createdAt, id], map: "platform_brands_created_id_idx")
   @@map("platform_brands")
 }
+
+/// Ideas study ع-13: a merchant's words for the landing page; only the published ones show.
+model PlatformTestimonial {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorName  String   @map("author_name") @db.Text
+  storeName   String   @map("store_name") @db.Text
+  /// 10–400 characters.
+  quote       String   @db.Text
+  isPublished Boolean  @default(false) @map("is_published")
+  /// 0–999, smaller first.
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("platform_testimonials")
+}
