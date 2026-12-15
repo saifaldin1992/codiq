@@ -16,7 +16,13 @@ import {
   readListCursor,
 } from "./list-page.js";
 import { phoneNeedle } from "./merchant-search.service.js";
-import { activityOf, activityWhere, lastPurchaseSelect } from "./customer-activity.js";
+import {
+  activityOf,
+  activityWhere,
+  lastPurchaseSelect,
+  purchaseStats,
+  NO_PURCHASE,
+} from "./customer-activity.js";
 import { mergeSearchPages, searchEngine } from "./search/index.js";
 
 const SEGMENTS = ["new", "active", "at_risk", "inactive", "prospect"] as const;
@@ -30,6 +36,8 @@ type CustomerDirectoryRow = {
   createdAt: Date;
   ordersCount: number;
   lastOrderAt: Date | null;
+  firstOrderAt: Date | null;
+  averageOrderIqd: number | null;
   activity: ReturnType<typeof activityOf>;
   groups: { id: string; name: string }[];
 };
@@ -155,10 +163,12 @@ export async function listStoreCustomers(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(LIST_KIND, last.createdAt, last.id)
   );
+  const stats = await purchaseStats(storeId, page);
   return {
     customers: page.map((row) => {
       const lastOrderAt = row.orders[0]?.createdAt ?? null;
       return {
+        ...(stats.get(row.id) ?? NO_PURCHASE),
         ...{ id: row.id, fullName: row.fullName, phone: row.phone, email: row.email },
         ...{ isActive: row.isActive, createdAt: row.createdAt, ordersCount: row._count.orders },
         ...{ lastOrderAt, activity: activityOf(lastOrderAt) },

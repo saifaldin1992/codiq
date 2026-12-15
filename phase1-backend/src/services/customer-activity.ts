@@ -6,6 +6,7 @@
  * prospect = no purchase at all. The directory filter and the analytics
  * counts both read these, so the two screens cannot disagree.
  */
+import { dbForStore } from "../db/tenant-router.js";
 import { NON_CONSUMING_STATUSES } from "./coupon.service.js";
 
 type Activity = "active" | "at_risk" | "inactive" | "prospect";
@@ -53,3 +54,32 @@ export const lastPurchaseSelect = {
     take: 1,
   },
 };
+
+/**
+ * ع-10: per customer, the first purchase and the average purchase (whole dinars), in one grouped
+ * read for a directory page. A customer with no purchase is simply absent from the map.
+ */
+export async function purchaseStats(storeId: string, customers: { id: string }[]) {
+  if (customers.length === 0) return new Map<string, PurchaseStats>();
+  const db = await dbForStore(storeId);
+  const rows = await db.storeOrder.groupBy({
+    by: ["customerId"],
+    where: { storeId, customerId: { in: customers.map((customer) => customer.id) }, ...purchase },
+    _min: { createdAt: true },
+    _avg: { totalIqd: true },
+  });
+  return new Map<string, PurchaseStats>(
+    rows.map((row) => [
+      row.customerId as string,
+      {
+        firstOrderAt: row._min.createdAt,
+        averageOrderIqd: row._avg.totalIqd === null ? null : Math.round(row._avg.totalIqd),
+      },
+    ])
+  );
+}
+
+type PurchaseStats = { firstOrderAt: Date | null; averageOrderIqd: number | null };
+
+/** What a directory row says for a customer who has not bought yet. */
+export const NO_PURCHASE: PurchaseStats = { firstOrderAt: null, averageOrderIqd: null };

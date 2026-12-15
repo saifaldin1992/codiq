@@ -7,6 +7,7 @@
 import { arCosts } from "./ar-costs";
 import { arProductInsights } from "./ar-product-insights";
 import { arTeamPresence } from "./ar-team-presence";
+import { arCustomerPurchases } from "./ar-customer-purchases";
 import { arReelFilters } from "./ar-reel-filters";
 import { arCoupons } from "./ar-coupons";
 import { arCustomers } from "./ar-customers";
@@ -33,6 +34,7 @@ export const ar = {
   ...arCosts,
   ...arProductInsights,
   ...arTeamPresence,
+  ...arCustomerPurchases,
   ...arReelFilters,
   ...arHome,
   ...arOrders,

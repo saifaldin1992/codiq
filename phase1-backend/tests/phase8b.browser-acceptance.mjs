@@ -348,6 +348,17 @@ try {
     .locator("div.rounded-2xl")
     .filter({ hasText: customerA.fullName })
     .filter({ has: merchantPage.getByTestId("customer-block") });
+  // ع-10: a customer who bought shows his first purchase and the average; one who never did, neither.
+  await rowOfA.getByTestId("customer-first-order").waitFor();
+  assert.match(
+    await rowOfA.getByTestId("customer-average-order").innerText(),
+    /متوسّط الطلب: .+ د\.ع/
+  );
+  const outsiderRow = merchantPage
+    .locator("div.rounded-2xl")
+    .filter({ hasText: "عميل خارج المجموعة" })
+    .filter({ has: merchantPage.getByTestId("customer-block") });
+  assert.equal(await outsiderRow.getByTestId("customer-first-order").count(), 0);
   await rowOfA.getByLabel("+ مجموعة").selectOption({ label: "VIP" });
   await vipChip.filter({ hasText: "VIP · 1" }).waitFor();
   await vipChip.click();

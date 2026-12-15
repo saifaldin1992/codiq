@@ -3,6 +3,7 @@
  * active = an order within 90 days, at_risk = the last order 90–180 days ago,
  * inactive = the last order more than 180 days ago. A cancelled or rejected
  * order is not a purchase, so it never makes a shopper active.
+ * ع-10: each row also says when the first purchase was and what a purchase averages.
  *
  * Run: pnpm customer:activity
  */
@@ -36,18 +37,18 @@ try {
         createdAt: daysAgo(createdDaysAgo),
       },
     });
-  const buys = (customer, days, status = "completed") =>
-    makeOrder({ customerId: customer.id, status, createdAt: daysAgo(days) });
+  const buys = (customer, days, status = "completed", totalIqd = 5000) =>
+    makeOrder({ customerId: customer.id, status, createdAt: daysAgo(days), totalIqd });
 
   const fresh = await shopper("جديد بلا طلب", 2);
   const active = await shopper("نشط", 400);
   await buys(active, 200);
-  await buys(active, 10);
+  await buys(active, 10, "completed", 15000);
   const atRisk = await shopper("معرّض", 400);
   await buys(atRisk, 120);
   const cancelledRecent = await shopper("ألغى مؤخّراً", 400);
   await buys(cancelledRecent, 150);
-  await buys(cancelledRecent, 5, "cancelled");
+  await buys(cancelledRecent, 5, "cancelled", 90000);
   const inactive = await shopper("غير نشط", 400);
   await buys(inactive, 200);
   const onlyRejected = await shopper("مرفوض فقط", 400);
@@ -82,6 +83,23 @@ try {
   assert.ok(Math.abs(last - daysAgo(10).getTime()) < 60_000, "lastOrderAt is the newest purchase");
   assert.equal(byName.get(fresh.fullName).lastOrderAt, null);
   assert.equal(byName.get(cancelledRecent.fullName).ordersCount, 2, "the count stays every order");
+
+  // ع-10: the first purchase and the average purchase — cancelled and rejected orders are no
+  // purchase, so they move neither; a shopper with no purchase has neither.
+  const first = new Date(byName.get(active.fullName).firstOrderAt).getTime();
+  assert.ok(
+    Math.abs(first - daysAgo(200).getTime()) < 60_000,
+    "firstOrderAt is the oldest purchase"
+  );
+  assert.equal(byName.get(active.fullName).averageOrderIqd, 10000, "(5000 + 15000) / 2");
+  assert.equal(
+    byName.get(cancelledRecent.fullName).averageOrderIqd,
+    5000,
+    "the cancelled one is out"
+  );
+  assert.equal(byName.get(onlyRejected.fullName).firstOrderAt, null);
+  assert.equal(byName.get(onlyRejected.fullName).averageOrderIqd, null);
+  assert.equal(byName.get(fresh.fullName).averageOrderIqd, null);
 
   const bad = await request(`${directory}?segment=lapsed`, { token: store.token });
   assert.equal(bad.status, 422);

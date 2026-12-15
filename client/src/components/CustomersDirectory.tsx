@@ -11,6 +11,7 @@ import {
   type Activity,
   type Segment,
 } from "@/components/customers/activity";
+import { PurchaseChips } from "@/components/customers/purchase-chips";
 import { GroupsBar, useCustomerGroups } from "@/components/customers/groups-bar";
 import { RowGroups } from "@/components/customers/row-groups";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,9 @@ type CustomerRow = {
   isActive: boolean;
   groups: GroupTag[];
   activity?: Activity;
+  /** ع-10: the first purchase and the average purchase; null without one. */
+  firstOrderAt?: string | null;
+  averageOrderIqd?: number | null;
 };
 
 const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
@@ -217,11 +221,12 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
                 />
               </div>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
               <ActivityBadge activity={customer.activity} />
               <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                 الطلبات: {customer.ordersCount}
               </span>
+              <PurchaseChips {...customer} />
               <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
                 سجّل: {dateFormat.format(new Date(customer.createdAt))}
               </span>
