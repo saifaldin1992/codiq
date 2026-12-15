@@ -207,6 +207,7 @@ try {
       "trial.ending": "operational",
       "order.courier_dispatched": "operational",
       "order.created": "operational",
+      "order.digital_delivered": "operational", // ر-1: the buyer's codes are ready
       "order.status_changed": "operational",
       // PR-1: the account-recovery link. Operational beyond argument — it is
       // about something the recipient did seconds ago, and no unsubscribe may
