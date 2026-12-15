@@ -342,15 +342,13 @@ export async function listProducts(
   rawLimit: unknown,
   rawCursor: unknown,
   lowStockOnly: boolean,
-  rawQuery?: string
+  rawQuery?: string,
+  categoryId?: string
 ) {
   const limit = parseListLimit(rawLimit);
-  // 20-2: an opaque `(createdAt, id)` cursor and a keyset predicate. The
-  // store-scoped anchor read that used to run on EVERY page is gone with it —
-  // the cursor already carries the ordering value, so there is nothing to look
-  // up. `legacy:` is the one-time ramp for the bare product uuid this route
-  // minted before this branch, resolved through the same `scopedProduct` the
-  // old code used, so a foreign or purged id is still a 404.
+  // 20-2: an opaque `(createdAt, id)` cursor and a keyset predicate, so no anchor read per page.
+  // `legacy:` is the one-time ramp for the bare product uuid this route minted before, resolved
+  // through the same `scopedProduct` the old code used, so a foreign or purged id is still 404.
   const cursor = await readListCursor(CATALOG_LIST_KIND, rawCursor, {
     legacy: async (id) => ({ value: (await scopedProduct(storeId, id)).createdAt }),
   });
@@ -373,6 +371,7 @@ export async function listProducts(
     ...LIVE,
     ...(lowStockOnly ? { variants: { some: { isLowStock: true, deletedAt: null } } } : {}),
     ...(matchedIds ? { id: { in: matchedIds } } : {}),
+    ...(categoryId ? { categoryId } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };
   // The id tiebreaker is load-bearing, not cosmetic: a CSV import writes many

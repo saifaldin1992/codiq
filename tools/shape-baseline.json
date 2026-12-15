@@ -73,7 +73,7 @@
   },
   "phase1-backend/src/http/routes/catalog.ts": {
    "longLines": 0,
-   "oversize": 15,
+   "oversize": 14,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/marketing.ts": {
@@ -613,7 +613,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 3,
-   "oversize": 664,
+   "oversize": 663,
    "longFunctions": 3
   },
   "phase1-backend/src/services/recommendation.service.ts": {

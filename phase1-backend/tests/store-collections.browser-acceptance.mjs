@@ -1,9 +1,10 @@
 /**
  * Phase 33 (ق-279) in a real browser, on a phone:
  *
- *   the merchant opens «مجموعات المتجر», creates «عروض العيد», finds his product by name and adds
- *   it; the shopper opens the store's front page and sees a rail under that title with the
- *   product in it.
+ *   the merchant opens «مجموعات المتجر», creates «عروض العيد», and in the one product picker (ك-9)
+ *   finds his product by name, a second one by its category, sees «2 محدّد», puts the second
+ *   first and saves; the shopper opens the store's front page and sees a rail under that title
+ *   with the products in that order.
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
@@ -36,6 +37,31 @@ try {
     password,
   });
   storeIds.push(store.id);
+  const category = await prisma.productCategory.create({
+    data: { storeId: store.id, name: "عطور", normalizedName: "عطور" },
+  });
+  const perfume = await prisma.product.create({
+    data: {
+      storeId: store.id,
+      sku: `${runId}-B`,
+      name: "عطر المساء",
+      priceIqd: 9000,
+      stockQuantity: 3,
+      categoryId: category.id,
+    },
+  });
+  // Twenty newer products in the same category put «عطر المساء» on the picker's second page.
+  await prisma.product.createMany({
+    data: Array.from({ length: 20 }, (_, index) => ({
+      storeId: store.id,
+      sku: `${runId}-F${index}`,
+      name: `عطر رقم ${index + 1}`,
+      priceIqd: 5000,
+      stockQuantity: 1,
+      categoryId: category.id,
+      createdAt: new Date(Date.now() + 1000 + index),
+    })),
+  });
 
   const session = await phoneBrowser();
   browser = session.browser;
@@ -49,9 +75,25 @@ try {
   await form.getByRole("button", { name: "مجموعة جديدة" }).click();
   const card = merchant.getByTestId("store-collection");
   await card.waitFor();
-  await card.getByLabel("ابحث عن منتجٍ لإضافته").fill(product.name);
-  await card.getByRole("button", { name: product.name }).click();
-  await card.locator("ol li").filter({ hasText: product.name }).waitFor();
+  await card.getByTestId("collection-pick").click();
+  const picker = merchant.getByTestId("product-picker");
+  const candidate = (name) => picker.getByTestId("picker-candidate").filter({ hasText: name });
+  await picker.getByTestId("picker-search").fill(product.name);
+  await candidate(product.name).click();
+  await picker.getByTestId("picker-search").fill("");
+  await picker.getByTestId("picker-category").selectOption(category.id);
+  await candidate(product.name).waitFor({ state: "detached" });
+  await picker.getByTestId("picker-more").click();
+  await candidate(perfume.name).click();
+  await picker.getByTestId("picker-count").filter({ hasText: "2 محدّد" }).waitFor();
+  const chosen = picker.getByTestId("picker-chosen-item");
+  await chosen.nth(1).getByRole("button", { name: "أعلى" }).click();
+  await chosen.first().filter({ hasText: perfume.name }).waitFor();
+  await picker.getByTestId("picker-done").click();
+  await picker.waitFor({ state: "detached" });
+  const rows = card.locator("ol li");
+  await rows.nth(1).filter({ hasText: product.name }).waitFor();
+  await rows.first().filter({ hasText: perfume.name }).waitFor();
 
   const shopper = await phone("shopper");
   await shopper.goto(`${base}/store/${store.slug}`);
@@ -59,6 +101,11 @@ try {
   await rail.waitFor();
   assert.equal(await rail.getAttribute("aria-label"), "عروض العيد", "the rail carries its title");
   await rail.getByText(product.name).first().waitFor();
+  const railText = await rail.innerText();
+  assert.ok(
+    railText.indexOf(perfume.name) < railText.indexOf(product.name),
+    "the rail keeps the order picked"
+  );
 
   assert.deepEqual(errors, [], "no script errors on either phone");
   console.log(JSON.stringify({ suite: "store-collections-browser", ok: true }));

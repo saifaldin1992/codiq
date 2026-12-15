@@ -88,6 +88,8 @@ export const posProductSearchQuerySchema = z.object({
  */
 export const catalogProductSearchQuerySchema = z.object({
   q: optionalSearchNeedleSchema,
+  /** ك-9: the product picker narrows to one category. */
+  categoryId: z.string().uuid("معرّف التصنيف غير صالح.").optional(),
 });
 
 /**

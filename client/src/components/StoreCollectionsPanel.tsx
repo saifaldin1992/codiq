@@ -4,10 +4,12 @@
  * «مجموعاتي» block in «واجهة المتجر». The server checks every product is his.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CircleAlert, Plus, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleAlert, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { ProductPickerDialog } from "@/components/catalog/product-picker";
+import { t } from "@/i18n";
 
 type Item = { id: string; name: string; isActive: boolean };
 type Collection = { id: string; title: string; isActive: boolean; products: Item[] };
@@ -38,43 +40,22 @@ function ErrorLine({ text }: { text: string | null }) {
   ) : null;
 }
 
-/** Search the store's own products and hand one back. */
-function ProductPicker({ base, onPick }: { base: string; onPick: (item: Item) => void }) {
-  const [query, setQuery] = useState("");
-  const [found, setFound] = useState<Item[]>([]);
-  useEffect(() => {
-    const needle = query.trim();
-    if (needle.length < 2) return setFound([]);
-    const timer = window.setTimeout(() => {
-      request(`${base}/catalog/products?limit=8&q=${encodeURIComponent(needle)}`)
-        .then((body) => setFound((body as unknown as { products: Item[] }).products))
-        .catch(() => setFound([]));
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [base, query]);
+/** ك-9: the one product picker, opened on this collection's products in their order. */
+function PickProducts(props: { storeSlug: string; chosen: Item[]; save: (items: Item[]) => void }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="space-y-2">
-      <label className="relative block">
-        <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-        <Input
-          aria-label="ابحث عن منتجٍ لإضافته"
-          placeholder="ابحث عن منتجٍ لإضافته"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="pr-9"
-        />
-      </label>
-      {found.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => onPick(item)}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-sm hover:bg-codiq-surface-sunken"
-        >
-          <Plus className="h-4 w-4 text-codiq-accent" /> {item.name}
-        </button>
-      ))}
-    </div>
+    <>
+      <Button variant="outline" data-testid="collection-pick" onClick={() => setOpen(true)}>
+        <Plus className="ml-1 h-4 w-4" /> {t("picker.open")}
+      </Button>
+      <ProductPickerDialog
+        storeSlug={props.storeSlug}
+        open={open}
+        onOpenChange={setOpen}
+        initial={props.chosen}
+        onDone={props.save}
+      />
+    </>
   );
 }
 
@@ -144,7 +125,12 @@ function CollectionHeader(props: {
   );
 }
 
-function CollectionCard(props: { collection: Collection; base: string; onChanged: Changed }) {
+function CollectionCard(props: {
+  collection: Collection;
+  base: string;
+  storeSlug: string;
+  onChanged: Changed;
+}) {
   const { collection, base, onChanged } = props;
   const run = (url: string, init: RequestInit) =>
     request(url, init).then(
@@ -185,12 +171,10 @@ function CollectionCard(props: { collection: Collection; base: string; onChanged
           />
         ))}
       </ol>
-      <ProductPicker
-        base={base}
-        onPick={(item) =>
-          !collection.products.some((chosen) => chosen.id === item.id) &&
-          void save([...collection.products, item])
-        }
+      <PickProducts
+        storeSlug={props.storeSlug}
+        chosen={collection.products}
+        save={(items) => void save(items)}
       />
     </li>
   );
@@ -261,6 +245,7 @@ export function StoreCollectionsPanel({ storeSlug = "" }: { storeSlug?: string }
             key={`${collection.id}:${collection.title}`}
             collection={collection}
             base={base}
+            storeSlug={storeSlug}
             onChanged={changed}
           />
         ))}

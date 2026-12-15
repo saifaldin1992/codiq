@@ -509,6 +509,20 @@ try {
   assert.equal(lowStock.status, 200);
   assert.equal(lowStock.payload.products[0].id, productA.payload.product.id);
   assert.equal(lowStock.payload.products[0].isLowStock, true);
+  // ك-9: the product picker narrows to one category — the store's own; another store's category
+  // matches nothing here, and a malformed id is refused rather than ignored.
+  const inCategory = (id) =>
+    request(`/merchant/stores/${storeA.slug}/catalog/products?categoryId=${id}`, { token: tokenA });
+  const coffeeShelf = await inCategory(categoryA.payload.category.id);
+  assert.equal(coffeeShelf.status, 200);
+  assert.ok(coffeeShelf.payload.products.some((row) => row.id === productA.payload.product.id));
+  const coffeeId = categoryA.payload.category.id;
+  assert.ok(
+    coffeeShelf.payload.products.every((row) => row.category?.id === coffeeId),
+    "only the chosen category"
+  );
+  assert.deepEqual((await inCategory(categoryB.payload.category.id)).payload.products, []);
+  assert.equal((await inCategory("not-a-uuid")).status, 422);
   const inventory = await request(
     `/merchant/stores/${storeA.slug}/catalog/products/${productA.payload.product.id}/inventory`,
     { token: tokenA, method: "POST", body: { stockQuantity: 10, reason: "استلام شحنة" } }
