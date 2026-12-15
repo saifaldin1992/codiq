@@ -257,8 +257,31 @@ try {
   await merchantPage
     .locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]')
     .setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: wide });
+  // L-12: on a phone the same window rises from the bottom edge, full width; on a wide screen
+  // it stays centred.
+  const dialogBox = async () =>
+    merchantPage.locator('[data-slot="dialog-content"]').evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return { left: box.left, right: box.right, bottom: box.bottom, top: box.top };
+    });
+  await merchantPage.setViewportSize({ width: 390, height: 844 });
   await merchantPage.getByTestId("chosen-image-crop").click();
   await merchantPage.getByTestId("crop-window").waitFor();
+  await merchantPage.waitForTimeout(400); // the slide-in
+  const phoneBox = await dialogBox();
+  assert.deepEqual(
+    [phoneBox.left, phoneBox.right, phoneBox.bottom],
+    [0, 390, 844],
+    `a phone dialog is a bottom sheet: ${JSON.stringify(phoneBox)}`
+  );
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-dialog-phone.png` });
+  await merchantPage.keyboard.press("Escape");
+  await merchantPage.getByTestId("crop-window").waitFor({ state: "detached" });
+  await merchantPage.setViewportSize({ width: 1280, height: 900 });
+  await merchantPage.getByTestId("chosen-image-crop").click();
+  await merchantPage.getByTestId("crop-window").waitFor();
+  const wideBox = await dialogBox();
+  assert.ok(wideBox.left > 0 && wideBox.bottom < 900, `centred: ${JSON.stringify(wideBox)}`);
   await merchantPage.getByTestId("crop-zoom").fill("1.5");
   await merchantPage.waitForTimeout(400); // the window's fade-in, for a readable screenshot
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-image-crop.png` });
