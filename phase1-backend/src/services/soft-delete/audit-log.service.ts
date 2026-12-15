@@ -119,7 +119,8 @@ export async function listAuditEvents(
   storeId: string,
   rawLimit: unknown,
   rawCursor: unknown,
-  rawEntityType?: unknown
+  rawEntityType?: unknown,
+  rawEntityId?: unknown
 ) {
   const limit = parseListLimit(rawLimit, AUDIT_PAGE_MAX);
   // 20-2: the cursor now CARRIES `(createdAt, id)` instead of being an event id
@@ -144,10 +145,16 @@ export async function listAuditEvents(
     },
   });
   const entityType = typeof rawEntityType === "string" && rawEntityType ? rawEntityType : undefined;
+  // ع-4: one item's own history — «سجلّ هذا العنصر». The id is a uuid column, so anything else
+  // is refused here rather than reaching the database as a cast error.
+  const entityId = typeof rawEntityId === "string" && rawEntityId ? rawEntityId : undefined;
+  if (entityId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entityId))
+    throw new HttpError(400, "INVALID_ENTITY_ID", "معرّف العنصر غير صالح.");
   const rows = await prisma.storeAuditEvent.findMany({
     where: {
       storeId,
       ...(entityType ? { entityType } : {}),
+      ...(entityId ? { entityId } : {}),
       // `(createdAt, id) < (cursor.createdAt, cursor.id)` — evaluated by the
       // database against the same filter, so no row can fall between two pages.
       ...keysetWhere("createdAt", "desc", cursor),

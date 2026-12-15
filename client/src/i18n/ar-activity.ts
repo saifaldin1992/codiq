@@ -1,0 +1,38 @@
+/**
+ * «سجل النشاط» — the words of each line (PG-2), and ع-4: one item's own history and the details
+ * an event carries. The action is a noun, never a conjugated verb (the actor's gender is unknown).
+ */
+export const arActivity = {
+  "activity.action.soft_deleted": "إزالة",
+  "activity.action.restored": "استعادة",
+  "activity.action.purged": "حذف نهائي",
+  "activity.action.purge_blocked": "تعذّر الحذف النهائي",
+  "activity.action.verification.granted": "منح توثيق",
+  "activity.action.verification.revoked": "سحب توثيق",
+  "activity.action.customer.blocked": "حظر",
+  "activity.action.customer.unblocked": "رفع الحظر",
+  "activity.action.review.hidden": "إخفاء",
+  "activity.action.review.unhidden": "إظهار",
+  "activity.action.return.approved": "قبول",
+  "activity.action.return.rejected": "رفض",
+  "activity.entity.product": "المنتج",
+  "activity.entity.customer": "الزبون",
+  "activity.entity.product_variant": "متغيّر المنتج",
+  "activity.entity.product_category": "التصنيف",
+  "activity.entity.coupon": "الكوبون",
+  "activity.entity.staff_membership": "عضوية",
+  "activity.entity.store_verification": "توثيق المتجر",
+  "activity.entity.product_review": "المراجعة",
+  "activity.entity.return_request": "طلب الإرجاع",
+  "activity.actor.merchant": "التاجر",
+  "activity.actor.staff": "موظف",
+  "activity.actor.platform_owner": "إدارة المنصة",
+  "activity.actor.system": "النظام",
+  "activity.itemOnly": "سجلّ هذا العنصر",
+  "activity.focus": "سجلّ «{label}» وحده",
+  "activity.showAll": "عرض الكلّ",
+  "activity.reason": "السبب: {reason}",
+  "activity.revived": "عاد مع منتجه.",
+  "activity.skuChanged": "SKU: {from} ← {to}",
+  "activity.codeChanged": "الرمز: {from} ← {to}",
+} as const;

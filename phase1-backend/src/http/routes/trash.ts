@@ -115,7 +115,8 @@ export function registerTrashRoutes(app: Express) {
             store.id,
             request.query.limit,
             request.query.cursor,
-            request.query.entityType
+            request.query.entityType,
+            request.query.entityId
           )),
         });
     })

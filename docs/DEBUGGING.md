@@ -115,7 +115,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (525)
+## ٥. فهرس رموز الأخطاء (526)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -310,6 +310,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_DEVICE_LABEL` | 422 | اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير ١». | services/pos.service.ts |
 | `INVALID_DISPLAY_NAME` | 400 | اسم العرض حرفان على الأقل. | auth/auth.service.ts، services/merchant-team.service.ts، services/platform-staff.service.ts و1 غيرها |
 | `INVALID_EMAIL` | 400 | البريد مطلوب. | auth/identity.ts |
+| `INVALID_ENTITY_ID` | 400 | معرّف العنصر غير صالح. | services/soft-delete/audit-log.service.ts |
 | `INVALID_FLAG_CODE` | 422 | رمز العلم: حروف صغيرة وأرقام ونقاط وشرطات سفليّة، حتى 60 حرفاً. | services/feature-flags.service.ts |
 | `INVALID_FLAG_DEFAULT` | 422 | enabledDefault قيمة منطقيّة. | services/feature-flags.service.ts |
 | `INVALID_FLAG_DESCRIPTION` | 422 | وصف العلم حتى 300 حرف. | services/feature-flags.service.ts |

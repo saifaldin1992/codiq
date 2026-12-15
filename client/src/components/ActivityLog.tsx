@@ -17,18 +17,10 @@
  * Read-only by construction: `store_audit_events` is append-only in the database
  * (`store_audit_events_immutable`), so there is nothing here to edit or delete.
  */
-import {
-  BadgeCheck,
-  BadgeX,
-  History,
-  LoaderCircle,
-  RotateCcw,
-  ShieldAlert,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+import { History, LoaderCircle, ShieldAlert, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import { t } from "@/i18n";
+import { ActivityEntry, type AuditEvent } from "@/components/activity/entry";
 import { Button } from "@/components/ui/button";
 import {
   TrashApiError,
@@ -37,85 +29,6 @@ import {
   trashApi,
 } from "@/components/DeleteConfirmSheet";
 import { LOCALE } from "@/lib/locale";
-
-interface AuditEvent {
-  id: string;
-  entityType: string;
-  entityId: string;
-  entityLabel: string;
-  entitySecondary: string | null;
-  action: string;
-  actorKind: string;
-  actorLabel: string;
-  /// MD-6: the owner's reason, when there is one. The API has always returned
-  /// `metadata`; until now nothing here read it, so a note written for the
-  /// merchant reached him as an empty line.
-  metadata?: Record<string, unknown> | null;
-  createdAt: string;
-}
-
-const ACTION_NOUN: Record<string, string> = {
-  soft_deleted: "إزالة",
-  "customer.blocked": "حظر",
-  "customer.unblocked": "رفع الحظر",
-  restored: "استعادة",
-  purged: "حذف نهائي",
-  purge_blocked: "تعذّر الحذف النهائي",
-  // MD-6: an act of the PLATFORM on this store, not of the merchant on his own
-  // rows -- the only entries here whose actor is the owner.
-  "verification.granted": "منح توثيق",
-  "verification.revoked": "سحب توثيق",
-};
-
-const ACTION_STYLE: Record<string, { icon: LucideIcon; tint: string; ring: string }> = {
-  soft_deleted: {
-    icon: Trash2,
-    tint: "bg-codiq-danger-soft text-codiq-danger-on-soft",
-    ring: "bg-codiq-danger-border",
-  },
-  restored: {
-    icon: RotateCcw,
-    tint: "bg-codiq-success-soft text-codiq-success",
-    ring: "bg-codiq-success-border",
-  },
-  purged: {
-    icon: Trash2,
-    tint: "bg-codiq-neutral-soft text-codiq-text-muted",
-    ring: "bg-codiq-border-strong",
-  },
-  purge_blocked: {
-    icon: TriangleAlert,
-    tint: "bg-codiq-warning-soft text-codiq-warning",
-    ring: "bg-codiq-warning-border",
-  },
-  "verification.granted": {
-    icon: BadgeCheck,
-    tint: "bg-codiq-accent-soft text-codiq-accent-hover",
-    ring: "bg-codiq-accent-tint",
-  },
-  "verification.revoked": {
-    icon: BadgeX,
-    tint: "bg-codiq-warning-soft text-codiq-warning",
-    ring: "bg-codiq-warning-border",
-  },
-};
-
-const ENTITY_NOUN: Record<string, string> = {
-  product: "المنتج",
-  customer: "الزبون",
-  product_variant: "متغيّر المنتج",
-  product_category: "التصنيف",
-  coupon: "الكوبون",
-  staff_membership: "عضوية",
-  store_verification: "توثيق المتجر",
-};
-
-const ACTOR_KIND: Record<string, string> = {
-  merchant: "التاجر",
-  staff: "موظف",
-  platform_owner: "إدارة المنصة",
-  system: "النظام",
-};
 
 const ENTITY_FILTERS: Array<{ value: string; label: string }> = [
   { value: "", label: "كل الأنواع" },
@@ -144,6 +57,8 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [entityType, setEntityType] = useState("");
+  // ع-4: one item's own history, from its name in a line.
+  const [focus, setFocus] = useState<AuditEvent | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -159,7 +74,10 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
       const ticket = (request.current += 1);
       const query = new URLSearchParams({ limit: "25" });
       if (after) query.set("cursor", after);
-      if (entityType) query.set("entityType", entityType);
+      if (focus) {
+        query.set("entityType", focus.entityType);
+        query.set("entityId", focus.entityId);
+      } else if (entityType) query.set("entityType", entityType);
       try {
         const data = await trashApi<{ events: AuditEvent[]; nextCursor: string | null }>(
           `${base}/audit-events?${query.toString()}`
@@ -174,7 +92,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         if (replace) setEvents([]);
       }
     },
-    [base, entityType]
+    [base, entityType, focus]
   );
 
   useEffect(() => {
@@ -227,6 +145,24 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         </label>
       </div>
 
+      {focus ? (
+        <p
+          data-testid="activity-focus"
+          className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold text-codiq-text"
+        >
+          {t("activity.focus", { label: focus.entityLabel })}
+          <button
+            type="button"
+            data-testid="activity-focus-clear"
+            className="inline-flex items-center gap-1 rounded-full bg-codiq-neutral-soft px-2.5 py-1"
+            onClick={() => setFocus(null)}
+          >
+            <X className="h-3 w-3" />
+            {t("activity.showAll")}
+          </button>
+        </p>
+      ) : null}
+
       {loading ? (
         <p className="mt-6 flex items-center gap-2 text-sm text-codiq-text-secondary">
           <LoaderCircle className="h-4 w-4 animate-spin text-codiq-accent" />
@@ -251,50 +187,15 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
 
       {events.length ? (
         <ol data-testid="activity-timeline" className="mt-6 space-y-0">
-          {events.map((event, index) => {
-            const style = ACTION_STYLE[event.action] ?? ACTION_STYLE.purged!;
-            const Icon = style.icon;
-            const last = index === events.length - 1;
-            return (
-              <li key={event.id} data-testid="activity-entry" className="relative flex gap-3 pb-5">
-                {last ? null : (
-                  <span
-                    aria-hidden
-                    className={`absolute right-[19px] top-10 bottom-0 w-px ${style.ring}`}
-                  />
-                )}
-                <span
-                  className={`relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full ${style.tint}`}
-                >
-                  <Icon className="h-4 w-4" strokeWidth={1.8} />
-                </span>
-                <div className="min-w-0 flex-1 pt-1.5">
-                  <p className="text-sm leading-7 text-codiq-text">
-                    <span className="font-bold">{ACTION_NOUN[event.action] ?? event.action}</span>{" "}
-                    {ENTITY_NOUN[event.entityType] ?? event.entityType} «{event.entityLabel}»
-                    {event.entitySecondary ? (
-                      <span className="mr-1.5 text-xs text-codiq-text-muted" dir="ltr">
-                        {event.entitySecondary}
-                      </span>
-                    ) : null}
-                  </p>
-                  {typeof event.metadata?.note === "string" && event.metadata.note ? (
-                    // MD-6: the owner is told on his own screen that this note
-                    // travels to the merchant. This is where it arrives — without
-                    // it that warning would be asking him to self-censor for an
-                    // audience that never reads him.
-                    <p className="mt-1 rounded-xl bg-codiq-canvas px-3 py-2 text-[13px] leading-6 text-codiq-text-secondary">
-                      {event.metadata.note}
-                    </p>
-                  ) : null}
-                  <p className="mt-0.5 text-xs text-codiq-text-muted">
-                    {event.actorLabel} ({ACTOR_KIND[event.actorKind] ?? event.actorKind}) ·{" "}
-                    <time dateTime={event.createdAt}>{whenLabel(event.createdAt)}</time>
-                  </p>
-                </div>
-              </li>
-            );
-          })}
+          {events.map((event, index) => (
+            <ActivityEntry
+              key={event.id}
+              event={event}
+              last={index === events.length - 1}
+              when={whenLabel(event.createdAt)}
+              onFocus={focus ? undefined : setFocus}
+            />
+          ))}
         </ol>
       ) : null}
 

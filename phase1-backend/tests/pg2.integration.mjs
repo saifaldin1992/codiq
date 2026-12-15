@@ -1362,6 +1362,21 @@ try {
     (event) => event.entityId === soldProduct.id && event.action === "soft_deleted"
   );
   assert.ok(soldEvent, "audit: the soft delete was recorded");
+  // ع-4: the log narrowed to ONE item — every line is that item's, and a malformed id is refused.
+  const oneItem = await request(
+    `/merchant/stores/${slug}/audit-events?entityType=product&entityId=${soldProduct.id}&limit=100`,
+    { token }
+  );
+  assert.equal(oneItem.status, 200, JSON.stringify(oneItem.payload));
+  assert.ok(oneItem.payload.events.length > 0, "ع-4: the item has its own history");
+  assert.ok(
+    oneItem.payload.events.every((event) => event.entityId === soldProduct.id),
+    "ع-4: nothing of another item"
+  );
+  const badItem = await request(`/merchant/stores/${slug}/audit-events?entityId=not-an-id`, {
+    token,
+  });
+  assert.equal(badItem.status, 400, JSON.stringify(badItem.payload));
   assert.equal(soldEvent.entityLabel, "منتج مباع");
   assert.equal(soldEvent.entitySecondary, "PG2-SOLD");
   assert.equal(soldEvent.actorKind, "merchant");

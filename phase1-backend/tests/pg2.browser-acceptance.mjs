@@ -536,6 +536,29 @@ try {
     await target.getByTestId("trash-tab-activity").click();
     await target.getByTestId("activity-timeline").waitFor();
   });
+  // ع-4: an item's name narrows the log to that item alone, and «عرض الكلّ» brings the rest back.
+  await page.goto(`${base}/merchant/stores/${slug}/dashboard/settings/trash`);
+  await page.getByTestId("trash-tab-activity").click();
+  await page.getByTestId("activity-timeline").waitFor();
+  const allLines = await page.getByTestId("activity-entry").count();
+  const firstLink = page.getByTestId("activity-entity-link").first();
+  const itemName = (await firstLink.innerText()).replace(/[«»]/g, "").trim();
+  await firstLink.click();
+  await page.getByTestId("activity-focus").getByText(`سجلّ «${itemName}» وحده`).waitFor();
+  await page.waitForFunction(
+    (name) =>
+      Array.from(document.querySelectorAll('[data-testid="activity-entry"]')).every((line) =>
+        line.textContent.includes(`«${name}»`)
+      ),
+    itemName
+  );
+  await page.screenshot({ path: `${artifactsDir}/pg2-activity-one-item.png` });
+  await page.getByTestId("activity-focus-clear").click();
+  await page.getByTestId("activity-focus").waitFor({ state: "detached" });
+  await page.waitForFunction(
+    (count) => document.querySelectorAll('[data-testid="activity-entry"]').length >= count,
+    Math.min(allLines, 25)
+  );
 
   // ---------------------------------------------------------------- MD-4
   // «البائع الاجتماعي» — the share image is generated in the browser, so the

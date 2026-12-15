@@ -6,8 +6,8 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 283,
-  "oversizeFiles": 91,
+  "longLines": 282,
+  "oversizeFiles": 90,
   "longFunctions": 423
  },
  "files": {
@@ -722,8 +722,8 @@
    "longFunctions": 2
   },
   "client/src/components/ActivityLog.tsx": {
-   "longLines": 1,
-   "oversize": 1,
+   "longLines": 0,
+   "oversize": 0,
    "longFunctions": 1
   },
   "client/src/components/AddressForm.tsx": {
