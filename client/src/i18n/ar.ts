@@ -6,6 +6,7 @@
  */
 import { arCosts } from "./ar-costs";
 import { arProductInsights } from "./ar-product-insights";
+import { arTeamPresence } from "./ar-team-presence";
 import { arReelFilters } from "./ar-reel-filters";
 import { arCoupons } from "./ar-coupons";
 import { arCustomers } from "./ar-customers";
@@ -31,6 +32,7 @@ export const ar = {
   ...arCoupons,
   ...arCosts,
   ...arProductInsights,
+  ...arTeamPresence,
   ...arReelFilters,
   ...arHome,
   ...arOrders,
@@ -115,8 +117,7 @@ export const ar = {
   "trustBadge.original": "منتجات أصليّة",
   "trustBadge.nationwide": "توصيل لكلّ المحافظات",
   "storefront.trust.title": "شارات الثقة",
-  "storefront.trust.hint":
-    "وعود يراها الزبون في شريط أسفل كلّ صفحة. اختر ما يصدق على متجرك فقط.",
+  "storefront.trust.hint": "وعود يراها الزبون في شريط أسفل كلّ صفحة. اختر ما يصدق على متجرك فقط.",
   "storefront.trust.strip": "ما يقدّمه المتجر",
   "planComparison.title": "مقارنة الخطط",
   "planComparison.current": "خطتك",

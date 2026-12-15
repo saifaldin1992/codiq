@@ -15,4 +15,7 @@ export type TeamMembership = {
   permissions: string[];
   /** Ideas study ع-3: the store's own role, when he holds one. */
   customRole?: { id: string; name: string } | null;
+  /** Ideas study ل-3: a live session seen in the last five minutes, and when he was last seen. */
+  online?: boolean;
+  lastSeenAt?: string | null;
 };

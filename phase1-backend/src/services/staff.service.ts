@@ -78,13 +78,37 @@ export async function storeMembership(storeId: string, membershipId: string) {
   return membershipPayload(membership);
 }
 
-export async function listStoreTeam(storeId: string) {
+/**
+ * Ideas study ل-3 (ق-297): «المتّصل الآن». A member is online when one of his live sessions was
+ * seen within this window. Sessions are stamped at most once a minute while in use
+ * (session.service.ts), so five minutes tolerates a few quiet minutes without calling a person
+ * who closed the tab an hour ago «online». The team list is behind `team.manage`, which only the
+ * owner and the store manager hold — that route IS the visibility rule.
+ */
+const ONLINE_WINDOW_MS = 5 * 60_000;
+
+export async function listStoreTeam(storeId: string, now = new Date()) {
   const memberships = await prisma.storeStaffMembership.findMany({
     where: { storeId, ...LIVE },
     select: membershipSelect,
     orderBy: { createdAt: "asc" },
   });
-  return memberships.map(membershipPayload);
+  const seen = await prisma.staffSession.groupBy({
+    by: ["membershipId"],
+    where: {
+      storeId,
+      membershipId: { in: memberships.map((m) => m.id) },
+      revokedAt: null,
+      expiresAt: { gt: now },
+    },
+    _max: { lastSeenAt: true },
+  });
+  const lastSeen = new Map(seen.map((row) => [row.membershipId, row._max.lastSeenAt]));
+  return memberships.map((membership) => {
+    const lastSeenAt = lastSeen.get(membership.id) ?? null;
+    const online = !!lastSeenAt && now.valueOf() - lastSeenAt.valueOf() <= ONLINE_WINDOW_MS;
+    return { ...membershipPayload(membership), online, lastSeenAt };
+  });
 }
 
 /**

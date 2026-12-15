@@ -18,11 +18,11 @@ import {
   teamApi as api,
   teamErrorText,
 } from "@/components/TeamShared";
-import { TeamInvitationBadge, TeamInvitePrompt } from "@/components/TeamInvitation";
+import { MemberStatus } from "./team/presence";
+import { TeamInvitePrompt } from "@/components/TeamInvitation";
 import { Input } from "@/components/ui/input";
-// PG-2 (plan §1.و exception 6): `is_active` now carries two meanings, so the UI
-// must name them apart — «إيقاف» keeps the member in the roster, «إزالة من
-// الفريق» moves the membership to the trash bin and kills its sessions.
+// PG-2 (plan §1.و exc. 6): «إيقاف» keeps the member in the roster; «إزالة من الفريق»
+// moves the membership to the trash bin and kills its sessions — the UI names them apart.
 import {
   DeleteConfirmSheet,
   UndoBar,
@@ -71,7 +71,6 @@ const errorText = (error: unknown) =>
       "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.",
     DUPLICATE_IDENTITY: "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.",
   });
-
 
 export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
   const [team, setTeam] = useState<Membership[] | null>(null);
@@ -373,7 +372,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   <p className="truncate text-sm font-bold text-codiq-text">
                     {membership.staff.displayName}
                   </p>
-                  {membership.invitationPending ? <TeamInvitationBadge /> : null}
+                  <MemberStatus {...membership} />
                   <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
                     {membership.staff.email}
                   </p>

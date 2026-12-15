@@ -329,6 +329,13 @@ try {
   );
   assert.equal(deniedTeamCall.code, "STAFF_PERMISSION_DENIED");
 
+  // ---------- ل-3: the owner sees the signed-in employee «متّصل الآن» ----------
+  await merchantPage.reload();
+  await merchantPage
+    .getByTestId(`team-row-${staffEmail}`)
+    .getByTestId("team-presence-online")
+    .waitFor();
+
   // ---------- disabling the membership kills the live session ----------
   const membership = await prisma.storeStaffMembership.findFirst({
     where: { staff: { email: staffEmail } },
