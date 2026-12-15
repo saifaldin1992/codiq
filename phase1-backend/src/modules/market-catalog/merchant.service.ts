@@ -62,6 +62,7 @@ const FIELDS_SELECT = {
   isPreorder: true,
   preorderReleaseOn: true,
   preorderShipsBy: true,
+  preorderCap: true,
   maxPerOrder: true,
   instalmentsEligible: true,
   instalmentsCashPrice: true,
@@ -92,6 +93,7 @@ function fieldsView(row: FieldsRow) {
     isPreorder: row.isPreorder,
     preorderReleaseOn: dateOnly(row.preorderReleaseOn),
     preorderShipsBy: dateOnly(row.preorderShipsBy),
+    preorderCap: row.preorderCap,
     maxPerOrder: row.maxPerOrder,
     instalmentsEligible: row.instalmentsEligible,
     instalmentsCashPrice: row.instalmentsCashPrice,
@@ -165,6 +167,11 @@ export async function updateProductMarketFields(
         ? new Date(`${input.preorderShipsBy}T00:00:00Z`)
         : null,
       maxPerOrder: input.maxPerOrder,
+      // س-5: no pre-order, no cap; left out, the cap stays as it was.
+      ...(!input.isPreorder ? { preorderCap: null } : {}),
+      ...(input.isPreorder && input.preorderCap !== undefined
+        ? { preorderCap: input.preorderCap }
+        : {}),
       ...(input.instalmentsEligible !== undefined
         ? { instalmentsEligible: input.instalmentsEligible }
         : {}),

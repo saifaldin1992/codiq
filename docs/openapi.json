@@ -686,6 +686,7 @@
                   "PLATFORM_PERMISSION_DENIED",
                   "PLATFORM_THREAD_NOT_FOUND",
                   "POINTS_NOT_ENOUGH",
+                  "PREORDER_CAP_REACHED",
                   "PRESCRIPTION_ALREADY_SUBMITTED",
                   "PRESCRIPTION_NOT_APPROVED",
                   "PRESCRIPTION_NOT_REQUIRED",
@@ -2892,6 +2893,18 @@
               {
                 "type": "string",
                 "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preorderCap": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
               },
               {
                 "type": "null"
@@ -90643,7 +90656,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PREORDER_CAP_REACHED` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -90670,6 +90683,7 @@
               "PICKUP_NOT_AVAILABLE",
               "PLATFORM_COUPON_ACCOUNT_ONLY",
               "PLATFORM_COUPON_NOT_APPLICABLE",
+              "PREORDER_CAP_REACHED",
               "PRODUCT_UNAVAILABLE",
               "STORE_ON_VACATION",
               "VALIDATION_FAILED"
@@ -100486,6 +100500,14 @@
         409
       ],
       "messages": []
+    },
+    "PREORDER_CAP_REACHED": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "اكتمل الحجز المسبق لمنتج أو أكثر في سلتك أو لم يبقَ منه ما طلبت. راجع السلة."
+      ]
     },
     "PRESCRIPTION_ALREADY_SUBMITTED": {
       "statuses": [

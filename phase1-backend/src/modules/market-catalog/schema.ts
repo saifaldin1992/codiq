@@ -116,6 +116,8 @@ export const productMarketFieldsSchema = z
     isPreorder: z.boolean(),
     preorderReleaseOn: isoDate.nullable(),
     preorderShipsBy: isoDate.nullable(),
+    /** Ideas study س-5: optional, so older callers leave it as it is. */
+    preorderCap: z.number().int().min(1).max(100_000).nullable().optional(),
     maxPerOrder: z.number().int().min(1).max(99).nullable(),
     /** Marketplace M13a (E6): optional, so older callers leave them as they are. */
     instalmentsEligible: z.boolean().optional(),
@@ -123,7 +125,8 @@ export const productMarketFieldsSchema = z
   })
   .refine(
     (value) =>
-      value.isPreorder || (value.preorderReleaseOn === null && value.preorderShipsBy === null),
+      value.isPreorder ||
+      (value.preorderReleaseOn === null && value.preorderShipsBy === null && !value.preorderCap),
     { message: "تواريخ الطلب المسبق للمنتجات المسبقة فقط", path: ["isPreorder"] }
   )
   .refine(

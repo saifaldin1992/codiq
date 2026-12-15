@@ -42,16 +42,7 @@ import { SwatchDot } from "@/components/variants/swatch";
 import { SellerBox } from "../components/SellerBox";
 import { ProductTitle } from "../components/ProductTitle";
 import { copyAndNotify } from "@/lib/notify";
-
-const day = (value: string | null) =>
-  value
-    ? new Date(`${value}T00:00:00Z`).toLocaleDateString("ar-IQ", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        timeZone: "UTC",
-      })
-    : null;
+import { PreorderNote } from "@/market/components/PreorderNote";
 
 export function MarketProductPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -320,16 +311,7 @@ export function MarketProductPage() {
             <span>بيع {product.sold30d.toLocaleString("ar-IQ")} هذا الشهر</span>
           ) : null}
         </div>
-        {product.preorder ? (
-          <div
-            className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs leading-6 text-codiq-accent"
-            data-testid="market-product-preorder"
-          >
-            احجزه الآن قبل وصول الشحنة.
-            {product.preorder.releaseOn ? ` يصدر في ${day(product.preorder.releaseOn)}.` : ""}
-            {product.preorder.shipsBy ? ` يُشحن بحلول ${day(product.preorder.shipsBy)}.` : ""}
-          </div>
-        ) : null}
+        {product.preorder ? <PreorderNote preorder={product.preorder} /> : null}
       </section>
 
       {product.variants.length > 1 ? (

@@ -499,6 +499,8 @@ jobs:
         run: pnpm product-insights:test
       - name: "Integration — «المتّصل الآن» on the team list, owner and manager only (L-3)"
         run: pnpm team-presence:test
+      - name: "Integration — a capped pre-order: booked, left, refused past the cap (S-5)"
+        run: pnpm preorder-cap:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

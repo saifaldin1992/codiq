@@ -197,6 +197,25 @@ try {
   assert.match(await shopper.getByTestId("market-product-specs").innerText(), /256GB/);
   assert.match(await shopper.getByTestId("market-product-addons").innerText(), /تغليف هدية/);
   assert.match(await shopper.getByTestId("market-product-limit").innerText(), /٢|2/);
+  // س-5: a capped pre-order says how many are booked and how many are left.
+  const capped = await prisma.product.create({
+    data: {
+      storeId: store.id,
+      sku: `${runId}-PRE`,
+      name: "ساعة بحجز محدود",
+      priceIqd: 7000,
+      isActive: true,
+      isPreorder: true,
+      preorderCap: 5,
+    },
+    select: { id: true },
+  });
+  await shopper.goto(`${base}/market/p/${capped.id}`);
+  assert.match(
+    await shopper.getByTestId("market-product-preorder-room").innerText(),
+    /حجزه (0|٠) · بقي (5|٥)/
+  );
+  await shopper.goBack();
   assert.equal(
     await shopper.getByTestId("market-product-buy").getAttribute("href"),
     `/store/${store.slug}/products/${product.id}`

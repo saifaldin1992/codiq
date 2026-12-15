@@ -31,6 +31,7 @@ import { categoryWithDescendants } from "./categories.service.js";
 import { recordSearch } from "./search.service.js";
 import type { MarketProductQuery, MarketProductSort } from "./schema.js";
 import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
+import { preorderRoomOf } from "../../services/preorder-bookings.js";
 
 const LIMIT_MAX = 60;
 const SOLD_COLUMN: Record<string, Prisma.Sql> = {
@@ -328,6 +329,7 @@ export async function marketProductPage(productId: string, options: { countView:
         description: true,
         specs: true,
         requiresPrescription: true,
+        preorderCap: true,
         instalmentsEligible: true,
         instalmentsCashPrice: true,
         marketCategory: { select: { slug: true, nameAr: true } },
@@ -392,7 +394,11 @@ export async function marketProductPage(productId: string, options: { countView:
       })),
       addons: product.addons,
       preorder: row.is_preorder
-        ? { releaseOn: dateOnly(row.preorder_release_on), shipsBy: dateOnly(row.preorder_ships_by) }
+        ? {
+            releaseOn: dateOnly(row.preorder_release_on),
+            shipsBy: dateOnly(row.preorder_ships_by),
+            room: await preorderRoomOf(store.id, row.id, product.preorderCap), // س-5
+          }
         : null,
       maxPerOrder: row.max_per_order,
       storefrontPath: `/store/${encodeURIComponent(row.store_slug)}/products/${encodeURIComponent(row.id)}`,

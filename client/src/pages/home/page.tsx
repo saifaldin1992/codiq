@@ -43,9 +43,8 @@ import {
 } from "./content";
 import { CapabilityMarquee, StatCounter } from "./showcase";
 import { PricingSection } from "./pricing";
-import { SignupForm } from "./signup";
 import { FooterBottom } from "./footer-bottom";
-import { LandingFaq, MerchantVoices, ProblemSolution } from "./story-lazy";
+import { LandingFaq, MerchantVoices, ProblemSolution, SignupForm } from "./story-lazy";
 
 export default function Home() {
   const [, navigate] = useLocation();

@@ -44,7 +44,12 @@ export type MarketProductDetail = MarketProductCard & {
     isAvailable: boolean;
   }[];
   addons: { id: string; name: string; priceIqd: number }[];
-  preorder: { releaseOn: string | null; shipsBy: string | null } | null;
+  preorder: {
+    releaseOn: string | null;
+    shipsBy: string | null;
+    /** Ideas study س-5: the booking counter, when the store capped the pre-order. */
+    room?: { cap: number; booked: number; left: number } | null;
+  } | null;
   maxPerOrder: number | null;
   storefrontPath: string;
   /**

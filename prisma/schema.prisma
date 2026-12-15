@@ -727,6 +727,8 @@ model Product {
   isPreorder            Boolean                  @default(false) @map("is_preorder")
   preorderReleaseOn     DateTime?                @map("preorder_release_on") @db.Date
   preorderShipsBy       DateTime?                @map("preorder_ships_by") @db.Date
+  /// Ideas study س-5: units open orders may hold at once while a pre-order. NULL: no cap.
+  preorderCap           Int?                     @map("preorder_cap")
   maxPerOrder           Int?                     @map("max_per_order")
   marketCategory        MarketCategory?          @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
   addons                ProductAddon[]

@@ -548,6 +548,7 @@ try {
   assert.deepEqual(watchPage.payload.product.preorder, {
     releaseOn: "2030-01-01",
     shipsBy: "2030-01-15",
+    room: null, // س-5: no cap set
   });
   assert.equal(
     (await api.request(`/market/products/${hidden.id}`)).status,

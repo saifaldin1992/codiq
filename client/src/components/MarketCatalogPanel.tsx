@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 
 type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
@@ -30,6 +31,7 @@ type Row = {
   isPreorder: boolean;
   preorderReleaseOn: string | null;
   preorderShipsBy: string | null;
+  preorderCap: number | null;
   maxPerOrder: number | null;
   instalmentsEligible: boolean;
   instalmentsCashPrice: boolean;
@@ -215,9 +217,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
                       : ""}{" "}
                     ·{" "}
                     {nameOf(row.effectiveMarketCategoryId) ?? (
-                      <span className="font-semibold text-codiq-warning">
-                        بلا فئة في السوق
-                      </span>
+                      <span className="font-semibold text-codiq-warning">بلا فئة في السوق</span>
                     )}
                     {row.isPreorder ? " · طلب مسبق" : ""}
                     {row.addons.length ? ` · ${row.addons.length} إضافة` : ""}
@@ -304,6 +304,7 @@ function ProductEditor({
           isPreorder: draft.isPreorder,
           preorderReleaseOn: draft.isPreorder ? draft.preorderReleaseOn || null : null,
           preorderShipsBy: draft.isPreorder ? draft.preorderShipsBy || null : null,
+          preorderCap: draft.isPreorder ? draft.preorderCap : null,
           maxPerOrder: draft.max ? Number(draft.max) : null,
           instalmentsEligible: draft.instalmentsEligible,
           instalmentsCashPrice: draft.instalmentsEligible && draft.instalmentsCashPrice,
@@ -328,8 +329,7 @@ function ProductEditor({
     }
   };
 
-  const input =
-    "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
+  const input = "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
   return (
     <div
       className="mt-3 space-y-4 rounded-2xl bg-codiq-surface-sunken p-4"
@@ -442,28 +442,7 @@ function ProductEditor({
           />{" "}
           طلب مسبق (يُحجز قبل وصول الشحنة)
         </label>
-        {draft.isPreorder ? (
-          <div className="grid gap-2 sm:grid-cols-2">
-            <label className="space-y-1 text-xs">
-              <span>يصدر في</span>
-              <input
-                type="date"
-                value={draft.preorderReleaseOn ?? ""}
-                onChange={(event) => set({ preorderReleaseOn: event.target.value || null })}
-                className={input}
-              />
-            </label>
-            <label className="space-y-1 text-xs">
-              <span>يُشحن بحلول</span>
-              <input
-                type="date"
-                value={draft.preorderShipsBy ?? ""}
-                onChange={(event) => set({ preorderShipsBy: event.target.value || null })}
-                className={input}
-              />
-            </label>
-          </div>
-        ) : null}
+        {draft.isPreorder ? <PreorderFields draft={draft} set={set} input={input} /> : null}
       </div>
       <div className="space-y-2">
         <p className="text-sm font-semibold">المواصفات</p>

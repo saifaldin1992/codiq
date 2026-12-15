@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 284,
+  "longLines": 283,
   "oversizeFiles": 91,
   "longFunctions": 424
  },
@@ -682,8 +682,8 @@
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
-   "longLines": 4,
-   "oversize": 476,
+   "longLines": 3,
+   "oversize": 451,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {
@@ -803,7 +803,7 @@
   },
   "client/src/components/MarketCatalogPanel.tsx": {
    "longLines": 0,
-   "oversize": 280,
+   "oversize": 259,
    "longFunctions": 2
   },
   "client/src/components/MarketDealsPanel.tsx": {
@@ -1353,7 +1353,7 @@
   },
   "client/src/market/pages/MarketProductPage.tsx": {
    "longLines": 0,
-   "oversize": 174,
+   "oversize": 157,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketReelsPage.tsx": {
@@ -1533,7 +1533,7 @@
   },
   "client/src/pages/home/page.tsx": {
    "longLines": 1,
-   "oversize": 401,
+   "oversize": 400,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {
