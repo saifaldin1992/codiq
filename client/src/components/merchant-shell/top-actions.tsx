@@ -6,6 +6,7 @@
 import { BellDot, Plus } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/i18n";
+import { AllSectionsButton } from "./all-sections";
 import {
   ATTENTION_KEYS,
   ATTENTION_PATHS,
@@ -61,6 +62,7 @@ export function MerchantTopActions({ counts, go }: Props) {
           <span className="rounded-full bg-codiq-neutral-soft px-1.5 tabular-nums">{total}</span>
         </button>
       ) : null}
+      <AllSectionsButton className={pill} go={go} />
       {open === "create" ? (
         <div className={panel} role="menu">
           {QUICK.map((item) => (

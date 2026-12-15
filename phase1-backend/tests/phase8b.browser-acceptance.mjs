@@ -381,6 +381,20 @@ try {
   await segments.getByRole("button", { name: "المحتملون" }).click();
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
 
+  // ل-8: «كلّ الأقسام» opens every working screen on one sheet; a pick closes it and goes there.
+  await merchantPage.getByTestId("top-all-sections").click();
+  const sections = merchantPage.getByTestId("all-sections");
+  await sections.waitFor();
+  await sections.evaluate((node) =>
+    Promise.all(node.closest("[role=dialog]").getAnimations().map((motion) => motion.finished))
+  );
+  await merchantPage.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/phase8b-all-sections.png`,
+  });
+  await sections.getByTestId("all-sections-entry").filter({ hasText: /^جميع الطلبات$/ }).click();
+  await merchantPage.waitForURL(/\/dashboard\/orders$/);
+  await sections.waitFor({ state: "detached" });
+
   // ل-1/ل-2: «يحتاج متابعة» in the top bar lists what waits and leads to it; the menu's badge
   // on «بحاجة لإجراء» shows the same number.
   await merchantPage.getByTestId("top-attention").click();
