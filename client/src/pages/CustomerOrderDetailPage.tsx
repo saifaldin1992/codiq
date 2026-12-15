@@ -5,11 +5,9 @@ import {
   CheckCircle2,
   CircleX,
   Clock3,
-  FileHeart,
   PackageSearch,
   ReceiptText,
   RotateCcw,
-  UploadCloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
@@ -19,30 +17,8 @@ import { CustomerOrder, errorMessage, formatIqd, storefrontApi } from "@/lib/sto
 import { useReorder } from "@/lib/use-reorder";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { CustomerInvoiceButton } from "@/components/order-print/customer-invoice";
-
-const prescriptionLabels: Record<string, { title: string; detail: string; tone: string }> = {
-  pending_upload: {
-    title: "بانتظار رفع الوصفة",
-    detail:
-      "يتضمن الطلب منتجًا بوصفة طبية. ارفع صورة واضحة للوصفة (JPEG/PNG/WebP حتى 5 MB) ليبدأ المتجر بالمعالجة.",
-    tone: "border-amber-200 bg-amber-50 text-amber-900",
-  },
-  pending_review: {
-    title: "الوصفة قيد المراجعة",
-    detail: "استلم المتجر وصفتك وسيراجعها قبل بدء المعالجة.",
-    tone: "border-sky-200 bg-sky-50 text-sky-900",
-  },
-  approved: {
-    title: "الوصفة معتمدة",
-    detail: "اعتمد المتجر وصفتك ويمكنه الآن معالجة الطلب.",
-    tone: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  },
-  rejected: {
-    title: "الوصفة مرفوضة — أعد الرفع",
-    detail: "رفض المتجر الوصفة المرفوعة. ارفع صورة أوضح أو وصفة صحيحة لمتابعة الطلب.",
-    tone: "border-red-200 bg-red-50 text-red-900",
-  },
-};
+import { PrescriptionSection } from "@/components/storefront/order/prescription-section";
+import { StorefrontDigitalItems } from "@/components/digital/received-items";
 
 /**
  * PG-1: calling off an order the store has not started yet.
@@ -152,88 +128,6 @@ function CancelOrderSection({
           data-testid="cancel-order-error"
           className="mt-3 text-xs font-bold text-codiq-danger-hover"
         >
-          {error}
-        </p>
-      ) : null}
-    </section>
-  );
-}
-
-/** Phase 20B-1: post-order prescription upload — the checkout itself never touches files. */
-function PrescriptionSection({
-  slug,
-  order,
-  onChanged,
-}: {
-  slug: string;
-  order: CustomerOrder;
-  onChanged: () => Promise<void>;
-}) {
-  const [file, setFile] = useState<File | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  if (!order.prescriptionStatus) return null;
-  const meta = prescriptionLabels[order.prescriptionStatus] ?? prescriptionLabels.pending_upload;
-  const canUpload =
-    order.prescriptionStatus === "pending_upload" || order.prescriptionStatus === "rejected";
-  const hasFile =
-    order.prescriptionStatus === "pending_review" ||
-    order.prescriptionStatus === "approved" ||
-    order.prescriptionStatus === "rejected";
-  async function upload() {
-    if (!file || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await storefrontApi.uploadPrescription(slug, order.id, file);
-      setFile(null);
-      await onChanged();
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <section
-      data-testid="prescription-section"
-      className={`rounded-[26px] border p-5 sm:p-6 ${meta.tone}`}
-    >
-      <div className="flex items-center gap-2">
-        <FileHeart className="h-5 w-5" />
-        <h2 className="font-black">{meta.title}</h2>
-      </div>
-      <p className="mt-2 text-sm leading-6">{meta.detail}</p>
-      {hasFile ? (
-        <img
-          src={storefrontApi.prescriptionUrl(slug, order.id)}
-          alt="الوصفة المرفوعة"
-          className="mt-4 max-h-64 rounded-2xl border border-white/60 object-contain"
-        />
-      ) : null}
-      {canUpload ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            data-testid="prescription-file-input"
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            className="block text-xs"
-          />
-          <Button
-            type="button"
-            disabled={!file || busy}
-            data-testid="prescription-upload-button"
-            onClick={() => void upload()}
-            className="rounded-xl"
-          >
-            <UploadCloud className="ml-2 h-4 w-4" />
-            {busy ? "جارٍ الرفع…" : "رفع الوصفة"}
-          </Button>
-        </div>
-      ) : null}
-      {error ? (
-        <p role="alert" className="mt-3 text-xs font-bold">
           {error}
         </p>
       ) : null}
@@ -418,6 +312,7 @@ export default function CustomerOrderDetailPage() {
       </div>
       <GuestPasswordCard />
       <PrescriptionSection slug={storeSlug} order={order} onChanged={load} />
+      <StorefrontDigitalItems storeSlug={storeSlug} orderId={order.id} />
       <CancelOrderSection slug={storeSlug} order={order} onCancelled={load} />
       <div className="grid gap-6 md:grid-cols-[1fr_300px]">
         <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">

@@ -58,6 +58,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
+| `modules/digital-products` | — |
 | `modules/invoice-settings` | — |
 | `modules/landing-orders` | `pnpm landing-orders:test` |
 | `modules/manual-orders` | `pnpm manual-orders:test` |
@@ -98,7 +99,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-export` | — |
 | `modules/store-identity` | `pnpm identity:test` |
 | `modules/store-roles` | — |
-| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -114,7 +115,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (521)
+## ٥. فهرس رموز الأخطاء (525)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -223,6 +224,8 @@ pnpm market:cart                               # اختبار واحد
 | `DEMO_READ_ONLY` | 403 | — | demo/demo-mode.ts |
 | `DEMO_REGISTRATION_DISABLED` | 403 | — | demo/demo-mode.ts |
 | `DEVICE_REVOKED` | 403 | هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر. | services/pos.service.ts |
+| `DIGITAL_CODE_NOT_FOUND` | 404 | الرمز غير موجود أو بيع. | modules/digital-products/service.ts |
+| `DIGITAL_PRODUCT_HAS_OPTIONS` | 422 | المنتج الرقميّ بخيار واحد؛ احذف الخيارات الأخرى أولاً. | modules/digital-products/service.ts |
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
 | `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon-admin.service.ts |
@@ -434,10 +437,12 @@ pnpm market:cart                               # اختبار واحد
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
 | `NO_ACTIVE_SUBSCRIPTION` | 403 | لا يوجد اشتراك نشط لهذا التاجر؛ راجِع إدارة المنصة. | services/entitlement/plans.ts |
 | `NO_SPINS_LEFT` | 409 | خلصت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
+| `NOT_A_CODES_PRODUCT` | 422 | اجعل المنتج «رموزاً» قبل رفع الرموز. | modules/digital-products/service.ts |
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
+| `ORDER_CLOSED` | 409 | الطلب ملغى؛ لا يُسلَّم شيء. | modules/digital-products/routes.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
 | `ORDER_NOT_CANCELLABLE` | 409 | بدأ المتجر بتجهيز طلبك، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
-| `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts، modules/market-support/tickets.service.ts و1 غيرها |
+| `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/digital-products/routes.ts، modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts و2 غيرها |
 | `ORDER_NOT_INVOICED` | 409 | لا فاتورة لطلب أُلغي أو رُفض. | modules/customer-invoice/service.ts |
 | `ORDER_NOT_RATABLE` | 422 | التقييم متاح بعد استلام الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `ORDER_NOT_RETURNABLE` | 422 | الإرجاع متاح للطلبات المستلمة فقط. إن لم يصلك الطلب بعد، تواصل مع المتجر. | services/return-request.service.ts |
@@ -504,7 +509,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_DUPLICATE_FAILED` | 500 | تعذر إنشاء نسخة المنتج. | services/product-catalog.service.ts |
 | `PRODUCT_HAS_ACTIVE_RESERVATION` | 409 | هذا المنتج عليه حجز مخزون نشط لطلب قائم — لا يمكن إزالته الآن. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
-| `PRODUCT_NOT_FOUND` | 404، 422 | المنتج غير موجود في متجرك. | modules/market-campaigns/campaigns/deals.ts، modules/market-cart/cart/rules.ts، modules/market-catalog/merchant.service.ts و5 غيرها |
+| `PRODUCT_NOT_FOUND` | 404، 422 | المنتج غير موجود في متجرك. | modules/digital-products/service.ts، modules/market-campaigns/campaigns/deals.ts، modules/market-cart/cart/rules.ts و6 غيرها |
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `PRODUCT_SALE_WINDOW` | 422 | — | modules/product-sale/service.ts |
 | `PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة. | services/storefront/checkout.ts |

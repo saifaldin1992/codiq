@@ -36,6 +36,7 @@ import {
 import { OrderFact, OrderFactLabel } from "./fact";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
+import { OrderDigitalPanel } from "./digital";
 import { OrderWhatsappPanel } from "./whatsapp";
 import { DeliveryRecordChip } from "./delivery-record";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
@@ -467,8 +468,7 @@ export function OrderDetail({
           ) : null}
         </section>
       ) : null}
-      {/* MD-1: internal notes + tags. Merchant scope only — the platform overview
-        stays a read-only mirror and never carries the merchant's private labels. */}
+      {/* MD-1: notes + tags, merchant scope only — the platform mirror never sees them. */}
       {scope.kind === "merchant" ? (
         <>
           <OrderMarketPanel
@@ -479,11 +479,10 @@ export function OrderDetail({
             onChanged={() => void load()}
           />
           <OrderInternalPanel scope={scope} orderId={order.id} />
+          <OrderDigitalPanel scope={scope} orderId={order.id} orderStatus={order.status} />
+          {/* WA-1 (ق-131/ق-139): merchant scope only, like the notes. */}
+          <OrderWhatsappPanel scope={scope} orderId={order.id} orderStatus={order.status} />
         </>
-      ) : null}
-      {/* WA-1 (ق-131/ق-139): merchant scope only, like the notes. */}
-      {scope.kind === "merchant" ? (
-        <OrderWhatsappPanel scope={scope} orderId={order.id} orderStatus={order.status} />
       ) : null}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <div className="space-y-5">

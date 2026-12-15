@@ -37,7 +37,7 @@ export const CODE_VISIBLE_STATUSES = new Set(["processing", "preparation", "out_
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The shopper's own order, from whichever store. A miss is a 404, never a 403. */
-async function ownedOrder(shopperId: string, orderId: string) {
+export async function ownedOrder(shopperId: string, orderId: string) {
   if (!UUID.test(orderId)) throw new HttpError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");
   const order = await prisma.storeOrder.findFirst({
     where: { id: orderId, customer: { shopperId } },

@@ -69,6 +69,7 @@ export const UNITS = {
   "phase1-backend/src/modules/delivery-rates": "سعر توصيل واحد لكلّ المحافظات بخطوة واحدة",
   "phase1-backend/src/modules/product-costs": "كلفة كلّ متغيّر (خاصّة بالتاجر) وربح البضاعة",
   "phase1-backend/src/modules/product-insights": "أداء المنتج: مبيعه وربحه وتقييمه وآخر طلباته",
+  "phase1-backend/src/modules/digital-products": "رموز ومحتوى يُسلَّمان بعد الدفع",
   "phase1-backend/src/modules/merchant-indicators": "مؤشّرات الرئيسيّة مقارنةً بالفترة السابقة",
   "phase1-backend/src/modules/manual-orders": "الطلب الذي يُدخله التاجر باليد لزبون اتّصل أو راسل",
   "phase1-backend/src/modules/landing-orders": "طلب الضيف من صفحة منتج فتحها إعلان",

@@ -125,6 +125,14 @@ export function renderMessage(row: {
   // CD-1b: «مندوبك في الطريق» — the courier-dispatched notice, customers only.
   if (row.eventType === "order.courier_dispatched")
     return courierDispatchedMessage(storeName, payload, linkLine);
+  // Digital products: a LINK to the order, never the codes — a code is money, and mail is kept.
+  if (row.eventType === "order.digital_delivered")
+    return {
+      subject: `مشترياتك الرقميّة جاهزة — ${storeName}`,
+      body:
+        `دفعتَ طلبك ${String(payload.orderNumber ?? "")} من ${storeName}، وما اشتريته جاهز.` +
+        linkLine("افتحه من صفحة الطلب:", payload.path),
+    };
   // Phase 20B-2: abandoned-cart recovery message (customers with email only).
   if (row.eventType === "cart.abandoned") {
     const couponCode =

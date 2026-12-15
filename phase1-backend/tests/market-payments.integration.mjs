@@ -276,7 +276,23 @@ try {
     "the wrong amount"
   );
   assert.equal((await order(card.payload.order.id)).paymentStatus, "awaiting_payment");
+  // Digital products: the card paying hands the purchase over at once.
+  await prisma.product.update({
+    where: { id: phone.id },
+    data: { digitalKind: "content", digitalContent: "https://codiq.test/guide" },
+  });
   assert.equal((await notify(good)).payload.status, "paid");
+  assert.deepEqual(
+    (await prisma.digitalDelivery.findMany({ where: { orderId: card.payload.order.id } })).map(
+      (row) => row.payload
+    ),
+    ["https://codiq.test/guide"],
+    "a digital product is handed over the moment the card pays"
+  );
+  await prisma.product.update({
+    where: { id: phone.id },
+    data: { digitalKind: null, digitalContent: null },
+  });
   assert.equal((await notify(good)).payload.duplicate, true, "the same notification twice is one");
   assert.equal((await order(card.payload.order.id)).paymentStatus, "paid");
   await accept(card.payload.order.id);

@@ -20,6 +20,7 @@ import { OrderTicketLink } from "../MarketTicketsPages";
 import { MessageStoreButton } from "../MarketMessagesPages";
 import { OnlinePaymentCard, OrderTotals } from "./parts";
 import { OrderLoadFailed } from "./OrderLoadFailed";
+import { MarketDigitalItems } from "@/components/digital/received-items";
 import { LOCALE } from "@/lib/locale";
 
 export type OrderDetail = {
@@ -221,6 +222,7 @@ export function MarketOrderPage() {
       {order.onlinePayment ? (
         <OnlinePaymentCard payment={order.onlinePayment} deliveryFeeIqd={order.deliveryFeeIqd} />
       ) : null}
+      <MarketDigitalItems orderId={order.id} />
       <OrderTotals order={order} />
       <section className="space-y-1 rounded-[24px] bg-codiq-surface p-4 text-xs text-codiq-text-secondary shadow-sm">
         <p className="text-sm font-black text-codiq-text">

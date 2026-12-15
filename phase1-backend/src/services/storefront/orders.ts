@@ -18,6 +18,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 // this direction carries no cycle.
 import { RESERVATION_EXPIRY_RELEASE_REASON } from "../reservation-expiry-job.js";
 import { enqueueLowStockIfCrossed } from "../../notifications/notification-outbox.service.js";
+import { deliverOwed, settleDigitalOnCancel } from "../digital-delivery.js";
 
 const CUSTOMER_ORDERS_KIND = "storefront.account.orders";
 
@@ -95,6 +96,10 @@ export async function settleStorefrontReservations(
 ) {
   // ج-1: a hand-entered order reserves its stock exactly as a checkout does.
   if (order.source !== "storefront" && order.source !== "manual") return;
+  // Digital products: completed means the money is in; a cancel takes back the handed codes.
+  if (toStatus === "completed") await deliverOwed(tx, storeId, order.id);
+  if (toStatus === "cancelled" || toStatus === "rejected")
+    await settleDigitalOnCancel(tx, storeId, order.id);
   const reservations = await tx.inventoryReservation.findMany({
     where: { storeId, orderId: order.id },
   });

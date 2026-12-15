@@ -13,6 +13,7 @@
 import assert from "node:assert/strict";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
+import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
 
 const testId = `pcap-${Date.now()}`;
 const { prisma, server, base, request } = await startTestApi(
@@ -77,65 +78,17 @@ try {
   assert.equal(saved.status, 200, JSON.stringify(saved.payload));
   assert.equal(saved.payload.product.preorderCap, 3);
 
-  // A shopper of the store, with an address.
-  let seq = 0;
-  const shopper = async (n) => {
-    const phone = `+9647${String(Date.now() + n).slice(-9)}`;
-    const registered = await request(`/store/${slug}/account/register`, {
-      method: "POST",
-      body: {
-        phone,
-        email: `${testId}.s${n}@codiq.test`,
-        password: "PreorderShopper!2026",
-        fullName: `زبون ${n}`,
-      },
-    });
-    assert.equal(registered.status, 201, JSON.stringify(registered.payload));
-    const shopperToken = registered.payload.accessToken;
-    const address = await request(`/store/${slug}/account/addresses`, {
-      method: "POST",
-      token: shopperToken,
-      body: {
-        recipientName: `زبون ${n}`,
-        fullAddress: "شارع 1",
-        city: "Baghdad",
-        governorate: "Baghdad",
-        phoneContact: phone,
-        isDefault: true,
-      },
-    });
-    assert.equal(address.status, 201, JSON.stringify(address.payload));
-    return { token: shopperToken, addressId: address.payload.address.id };
-  };
-  const add = async (who, quantity) => {
-    const added = await request(`/store/${slug}/cart/items`, {
-      method: "POST",
-      token: who.token,
-      body: { productId: product.id, variantId: variant.id, quantity },
-    });
-    assert.ok([200, 201].includes(added.status), JSON.stringify(added.payload));
-  };
-  // A refused checkout leaves its lines in the cart, so paying again is a second tap.
-  const pay = async (who) => {
-    seq += 1;
-    const cart = await request(`/store/${slug}/cart`, { token: who.token });
-    await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-    const response = await fetch(`${base}/store/${slug}/checkout`, {
-      method: "POST",
-      headers: {
-        origin: base,
-        authorization: `Bearer ${who.token}`,
-        "content-type": "application/json",
-        "idempotency-key": `${testId}-key-${String(seq).padStart(4, "0")}`,
-      },
-      body: JSON.stringify({
-        cartVersion: cart.payload.cart.version,
-        addressId: who.addressId,
-        paymentMethodCode: "cod",
-      }),
-    });
-    return { status: response.status, payload: await response.json() };
-  };
+  // A shopper of the store, with an address; a refused checkout leaves its lines in the cart.
+  const buyer = storefrontBuyer({
+    request,
+    prisma,
+    base,
+    slug,
+    testId,
+    password: "PreorderShopper!2026",
+  });
+  const { shopper, pay } = buyer;
+  const add = (who, quantity) => buyer.add(who, product.id, variant.id, quantity);
 
   // 2. two units fit, two more do not — one is left, and the refusal says so.
   const first = await shopper(1);

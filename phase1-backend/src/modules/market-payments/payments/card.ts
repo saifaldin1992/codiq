@@ -10,6 +10,7 @@ import { cancelUnpaidOrder } from "./cancel-unpaid.js";
 import { logger } from "../../../logging/logger.js";
 import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
 import { event } from "./events.js";
+import { deliverOwed } from "../../../services/digital-delivery.js";
 
 export const CARD_WINDOW_MS = 30 * 60 * 1000;
 
@@ -127,9 +128,14 @@ export async function handleCardNotification(rawBody: Buffer, signature: string 
       await refundCard(payment.id, "وصل الدفع بعد إلغاء الطلب.");
       return { ok: true, status: "refunded" };
     }
-    await prisma.storeOrder.updateMany({
-      where: { id: payment.order.id, paymentStatus: "awaiting_payment" },
-      data: { paymentStatus: "paid" },
+    const paidOrder = payment.order;
+    await prisma.$transaction(async (tx) => {
+      const paid = await tx.storeOrder.updateMany({
+        where: { id: paidOrder.id, paymentStatus: "awaiting_payment" },
+        data: { paymentStatus: "paid" },
+      });
+      // Digital products are handed over the moment the card pays.
+      if (paid.count === 1) await deliverOwed(tx, paidOrder.storeId, paidOrder.id);
     });
   }
   return { ok: true, status: "paid" };

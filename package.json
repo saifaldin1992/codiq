@@ -162,6 +162,7 @@
     "product-insights:test": "tsx phase1-backend/tests/product-insights.integration.mjs",
     "team-presence:test": "tsx phase1-backend/tests/team-presence.integration.mjs",
     "preorder-cap:test": "tsx phase1-backend/tests/preorder-cap.integration.mjs",
+    "digital-products:test": "tsx phase1-backend/tests/digital-products.integration.mjs",
     "merchant-indicators:test": "tsx phase1-backend/tests/merchant-indicators.integration.mjs",
     "order-board:test": "tsx phase1-backend/tests/order-board.integration.mjs",
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",

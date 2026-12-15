@@ -727,5 +727,26 @@
         "reason": "AGGREGATE/BOUNDED — per-variant sums over completed orders for ONE product, one rating average, and a fixed top-10 of its latest orders. Nothing grows with the store."
       }
     ]
+  },
+  "modules/digital-products/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/catalog/products/:productId/digital",
+        "reason": "BOUNDED — one product's digital settings and counts; the only list inside is the 50 newest unsold codes (take: 50), so a wrong paste can be taken back. The full count is the number beside it."
+      },
+      {
+        "route": "GET /store/:storeSlug/account/orders/:orderId/digital",
+        "reason": "BOUNDED — what ONE order handed over: at most one code per unit bought plus one content per line, so the order's own size bounds it, and the buyer reads it all on the order page."
+      },
+      {
+        "route": "GET /merchant/stores/:storeSlug/orders/:orderId/digital",
+        "reason": "BOUNDED — what ONE order handed over and still owes, the same bound as the buyer's view of it: the order's own lines."
+      },
+      {
+        "route": "GET /market/orders/:orderId/digital",
+        "reason": "BOUNDED — the market twin of the store's order view: what ONE order handed over, bounded by the order's own lines."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

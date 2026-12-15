@@ -22,5 +22,7 @@ export {
   pendingRatings,
   myRatings,
 } from "./after-sales/shopper.js";
+// The shopper's own order, from whichever store — digital products read it too.
+export { ownedOrder } from "./after-sales/shopper.js";
 export { ensureHandoverCode, afterSalesState, afterSalesOptions } from "./after-sales/state.js";
 export { storeOrderMarketView, setDeliveryStage, confirmHandover } from "./after-sales/store.js";

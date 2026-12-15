@@ -305,6 +305,17 @@ try {
   await insights.getByText("لا طلبات فيها هذا المنتج بعد.").waitFor();
   await insights.scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-product-insights.png` });
+  // Digital products: the same editor makes it «codes» and takes a paste; a repeat is skipped.
+  const digitalPanel = merchantPage.getByTestId(`digital-panel-${croppedProduct.id}`);
+  await digitalPanel.getByTestId("digital-kind-codes").check();
+  await digitalPanel.getByTestId("digital-save").click();
+  await digitalPanel.getByTestId("digital-message").getByText("حُفظ.").waitFor();
+  await digitalPanel.getByTestId("digital-codes-input").fill("GIFT-1\nGIFT-2\nGIFT-1");
+  await digitalPanel.getByTestId("digital-add-codes").click();
+  await digitalPanel.getByText("أُضيف 2، وتُخطّي 1 (فارغ أو مكرّر).").waitFor();
+  assert.equal(await prisma.digitalCode.count({ where: { productId: croppedProduct.id } }), 2);
+  await digitalPanel.scrollIntoViewIfNeeded();
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-digital-codes.png` });
 
   // ج-9: the merchant's own words after an order, written in «واجهة المتجر».
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/storefront`);
@@ -547,6 +558,27 @@ try {
   const invoiceDialog = shopperPage.getByTestId("customer-invoice");
   await invoiceDialog.getByRole("button", { name: "إغلاق", exact: true }).click();
   await invoiceDialog.waitFor({ state: "detached" });
+  // Digital products: a cash order of a «content» product — the merchant presses «the money is
+  // in» on the order, and the buyer finds the content on the same order page.
+  const [couponLine] = await prisma.orderItem.findMany({ where: { orderId: couponOrderId } });
+  const guide = "https://codiq.test/guide-20b";
+  await prisma.product.update({
+    where: { id: couponLine.productId },
+    data: { digitalKind: "content", digitalContent: guide },
+  });
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/orders/${couponOrderId}`);
+  const orderDigital = merchantPage.getByTestId("order-digital-panel");
+  await orderDigital.getByTestId("order-digital-deliver").click();
+  await orderDigital.getByText("سُلِّم كلّ شيء.").waitFor();
+  await orderDigital.getByTestId("digital-received-item").getByText(guide).waitFor();
+  await shopperPage.reload();
+  await shopperPage.getByTestId("digital-received").getByText(guide).waitFor();
+  await shopperPage.getByTestId("digital-received").scrollIntoViewIfNeeded();
+  await shopperPage.screenshot({ path: `${artifactsDir}/phase20b-digital-received.png` });
+  await prisma.product.update({
+    where: { id: couponLine.productId },
+    data: { digitalKind: null, digitalContent: null },
+  });
 
   // ---------- 6. prescription journey ----------
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${rxProduct.id}`);

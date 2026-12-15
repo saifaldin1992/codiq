@@ -427,6 +427,9 @@ model Store {
   variantCosts VariantCost[]
   reviewPhotos ProductReviewPhoto[]
 
+  digitalCodes      DigitalCode[]
+  digitalDeliveries DigitalDelivery[]
+
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "stores_created_id_idx")
@@ -729,6 +732,11 @@ model Product {
   preorderShipsBy       DateTime?                @map("preorder_ships_by") @db.Date
   /// Ideas study س-5: units open orders may hold at once while a pre-order. NULL: no cap.
   preorderCap           Int?                     @map("preorder_cap")
+  /// Digital products: 'codes' (one uploaded code per unit) or 'content' (the same for every
+  /// buyer, in digitalContent). NULL: a physical product. Handed over once the order is paid.
+  digitalKind           String?                  @map("digital_kind") @db.Text
+  digitalContent        String?                  @map("digital_content") @db.Text
+  digitalCodes          DigitalCode[]
   maxPerOrder           Int?                     @map("max_per_order")
   marketCategory        MarketCategory?          @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
   addons                ProductAddon[]
@@ -1040,6 +1048,9 @@ model StoreOrder {
   /// Phase 33 (ق-278): the four columns above, mirrored by trigger as shipment 1.
   shipments          Shipment[]
 
+  digitalCodes      DigitalCode[]
+  digitalDeliveries DigitalDelivery[]
+
   @@unique([storeId, orderNumber])
   @@unique([id, storeId])
   @@index([storeId])
@@ -1080,6 +1091,8 @@ model OrderItem {
   order        StoreOrder      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product      Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "order_items_variant_fk")
+
+  digitalDeliveries DigitalDelivery[]
 
   @@index([orderId])
   @@index([productId])
@@ -3959,4 +3972,43 @@ model PlatformTestimonial {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("platform_testimonials")
+}
+
+/// Digital products: one uploaded code — `available`, or `delivered` with the order it went to.
+/// The product's single variant carries the codes as stock, so checkout's reservation guards them.
+model DigitalCode {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String      @map("store_id") @db.Uuid
+  productId   String      @map("product_id") @db.Uuid
+  code        String      @db.Text
+  status      String      @default("available") @db.Text
+  orderId     String?     @map("order_id") @db.Uuid
+  deliveredAt DateTime?   @map("delivered_at") @db.Timestamptz(6)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "digital_codes_product_fk")
+  order       StoreOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, code], map: "digital_codes_unique")
+  @@index([productId, status, createdAt], map: "digital_codes_product_status_idx")
+  @@index([orderId], map: "digital_codes_order_idx")
+  @@map("digital_codes")
+}
+
+/// Digital products: what a buyer received, as it was handed over (a code, or the content then).
+model DigitalDelivery {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String     @map("store_id") @db.Uuid
+  orderId     String     @map("order_id") @db.Uuid
+  orderItemId String     @map("order_item_id") @db.Uuid
+  productName String     @map("product_name") @db.Text
+  kind        String     @db.Text
+  payload     String     @db.Text
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  store       Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order       StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem   OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt], map: "digital_deliveries_order_idx")
+  @@map("digital_deliveries")
 }
