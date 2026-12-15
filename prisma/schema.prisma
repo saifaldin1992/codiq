@@ -3777,16 +3777,18 @@ model Shipment {
 
 /// Phase 33 (ق-279): a titled, ordered list of the store's products, curated by hand (ق-271).
 model StoreCollection {
-  id        String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId   String                   @map("store_id") @db.Uuid
+  id         String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String                   @map("store_id") @db.Uuid
   /// 1–60 characters after trimming (CHECK).
-  title     String                   @db.Text
-  position  Int                      @default(0)
-  isActive  Boolean                  @default(true) @map("is_active")
-  createdAt DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store     Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  items     StoreCollectionProduct[]
+  title      String                   @db.Text
+  position   Int                      @default(0)
+  isActive   Boolean                  @default(true) @map("is_active")
+  /// م-7: also a campaign page, linked from the storefront menu.
+  showInMenu Boolean                  @default(false) @map("show_in_menu")
+  createdAt  DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store      Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items      StoreCollectionProduct[]
 
   @@unique([id, storeId], map: "store_collections_id_store_uq")
   @@index([storeId, position], map: "store_collections_store_position_idx")

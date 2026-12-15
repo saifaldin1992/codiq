@@ -27,6 +27,7 @@ import { arOrders } from "./ar-orders";
 import { arShell } from "./ar-shell";
 import { arEmpty } from "./ar-empty";
 import { arPicker } from "./ar-picker";
+import { arCampaign } from "./ar-campaign";
 import { arManualOrder } from "./ar-manual-order";
 import { arLanding } from "./ar-landing";
 import { arBundles } from "./ar-bundles";
@@ -52,6 +53,7 @@ export const ar = {
   ...arShell,
   ...arEmpty,
   ...arPicker,
+  ...arCampaign,
   ...arInvoice,
   ...arVariants,
   ...arTeam,

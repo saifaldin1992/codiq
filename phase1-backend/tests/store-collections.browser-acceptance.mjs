@@ -94,6 +94,12 @@ try {
   const rows = card.locator("ol li");
   await rows.nth(1).filter({ hasText: product.name }).waitFor();
   await rows.first().filter({ hasText: perfume.name }).waitFor();
+  // م-7: the collection is also a campaign page, linked from the store menu once switched on.
+  const menuSwitch = card.getByTestId("collection-menu");
+  await menuSwitch.click();
+  await merchant.waitForFunction(
+    () => document.querySelector('[data-testid="collection-menu"]')?.ariaPressed === "true"
+  );
 
   const shopper = await phone("shopper");
   await shopper.goto(`${base}/store/${store.slug}`);
@@ -106,6 +112,16 @@ try {
     railText.indexOf(perfume.name) < railText.indexOf(product.name),
     "the rail keeps the order picked"
   );
+  await shopper.getByTestId("storefront-menu").click();
+  await shopper.getByTestId("drawer-campaigns").getByRole("link", { name: "عروض العيد" }).click();
+  await shopper.waitForURL(/\/collections\/[0-9a-f-]{36}$/);
+  const campaign = shopper.getByTestId("campaign-page");
+  await campaign.getByRole("heading", { name: "عروض العيد" }).waitFor();
+  const pageText = await campaign.innerText();
+  assert.ok(pageText.indexOf(perfume.name) < pageText.indexOf(product.name), "the page keeps it");
+  await shopper.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/m7-campaign-page.png`,
+  });
 
   assert.deepEqual(errors, [], "no script errors on either phone");
   console.log(JSON.stringify({ suite: "store-collections-browser", ok: true }));

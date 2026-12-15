@@ -11,13 +11,13 @@ import { ArrowRight, ChevronLeft, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useStorefront } from "@/components/StorefrontProvider";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductGrid } from "@/components/storefront/product-grid";
 import { BrandChips, SubcategoryChips } from "@/components/storefront/catalog-chips";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { buildCategoryTree, categoryPath } from "@/lib/category-tree";
 import { errorMessage, ProductSort, StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
-import { trackAddToCart } from "@/lib/storefront-pixels";
 
+const NO_PRODUCTS = "لم يضف هذا المتجر منتجات فعالة بعد.";
 const SORT_LABELS: Record<ProductSort, string> = {
   newest: "الأحدث",
   best_selling: "الأكثر مبيعاً",
@@ -34,7 +34,7 @@ export default function StorefrontCatalogPage() {
     categoryId?: string;
   }>();
   const [, navigate] = useLocation();
-  const { categories, setCart, setNotice } = useStorefront();
+  const { categories } = useStorefront();
   // The URL is the state, read through `useSearch()`. wouter's `location` is the PATH only,
   // so a memo keyed on it never saw `?q=…` or `?sort=…` change: a search typed on this page
   // changed the address bar and not the products — filters only worked on a fresh load.
@@ -49,7 +49,6 @@ export default function StorefrontCatalogPage() {
   const [loading, setLoading] = useState(true);
   const [moreLoading, setMoreLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [adding, setAdding] = useState<string | null>(null);
   const [queryDraft, setQueryDraft] = useState(query);
   useEffect(() => {
     setQueryDraft(query);
@@ -136,21 +135,6 @@ export default function StorefrontCatalogPage() {
     event.preventDefault();
     go({ q: queryDraft.trim(), categoryId: "" });
   }
-  async function add(productId: string) {
-    setAdding(productId);
-    try {
-      const data = await storefrontApi.addCartItem(storeSlug, productId, 1);
-      setCart(data.cart);
-      setNotice("تمت إضافة المنتج إلى السلة.");
-      const added = products.find((product) => product.id === productId);
-      if (added) trackAddToCart(added.minPriceIqd ?? added.priceIqd);
-    } catch (caught) {
-      setNotice(errorMessage(caught));
-    } finally {
-      setAdding(null);
-    }
-  }
-
   const title = query ? `نتائج البحث عن «${query}»` : current ? current.name : "كل المنتجات";
   const hasFilters = Boolean(query || categoryId || brandId || sort !== "newest");
 
@@ -247,26 +231,12 @@ export default function StorefrontCatalogPage() {
       ) : !products.length ? (
         <EmptyState
           title={hasFilters ? "لا توجد نتائج مطابقة" : "لا توجد منتجات متاحة"}
-          detail={
-            hasFilters
-              ? "جرّب عبارة بحث أو تصنيفاً مختلفاً."
-              : "لم يضف هذا المتجر منتجات فعالة بعد."
-          }
+          detail={hasFilters ? "جرّب عبارة بحث أو تصنيفاً مختلفاً." : NO_PRODUCTS}
           action={{ label: "العودة إلى الرئيسية", onClick: () => navigate(`/store/${storeSlug}`) }}
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                slug={storeSlug}
-                product={product}
-                adding={adding === product.id}
-                onAdd={(id) => void add(id)}
-              />
-            ))}
-          </div>
+          <ProductGrid slug={storeSlug} products={products} />
           {cursor ? (
             <div className="flex justify-center">
               <Button

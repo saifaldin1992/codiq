@@ -6902,6 +6902,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "showInMenu": {
+            "type": "boolean"
+          },
           "position": {
             "type": "integer",
             "minimum": 0,

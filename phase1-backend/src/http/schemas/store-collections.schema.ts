@@ -13,6 +13,7 @@ export const updateStoreCollectionSchema = z
   .object({
     title: title.optional(),
     isActive: z.boolean().optional(),
+    showInMenu: z.boolean().optional(), // م-7
     position: z.number().int().min(0).max(1000).optional(),
   })
   .refine((body) => Object.values(body).some((value) => value !== undefined), {

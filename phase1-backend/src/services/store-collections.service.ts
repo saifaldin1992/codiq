@@ -26,6 +26,7 @@ const COLLECTION_SELECT = {
   title: true,
   position: true,
   isActive: true,
+  showInMenu: true,
   items: {
     orderBy: { position: "asc" },
     select: { productId: true, product: { select: { name: true, isActive: true } } },
@@ -37,6 +38,7 @@ type CollectionRow = {
   title: string;
   position: number;
   isActive: boolean;
+  showInMenu: boolean;
   items: { productId: string; product: { name: string; isActive: boolean } }[];
 };
 
@@ -45,6 +47,7 @@ const view = (row: CollectionRow) => ({
   title: row.title,
   position: row.position,
   isActive: row.isActive,
+  showInMenu: row.showInMenu,
   products: row.items.map((item) => ({
     id: item.productId,
     name: item.product.name,
@@ -91,7 +94,7 @@ export async function createStoreCollection(storeId: string, input: { title: str
 export async function updateStoreCollection(
   storeId: string,
   collectionId: string,
-  input: { title?: string; isActive?: boolean; position?: number }
+  input: { title?: string; isActive?: boolean; showInMenu?: boolean; position?: number }
 ) {
   if (!UUID_PATTERN.test(collectionId)) throw notFound();
   const db = await dbForStoreWrite(storeId);
@@ -167,7 +170,7 @@ export async function publicCollections(storeId: string) {
       items: { some: { product: { isActive: true, ...LIVE } } },
     },
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-    select: { id: true, title: true },
+    select: { id: true, title: true, showInMenu: true }, // م-7: a menu link to its own page
   });
   return { collections: rows };
 }

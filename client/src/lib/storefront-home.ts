@@ -26,3 +26,6 @@ export type ProductFilters = {
   collectionId?: string;
   brandId?: string; // ك-3: one of the store's brands
 };
+
+/** ق-279 / م-7: the active hand-picked collections, in his order, with the menu switch. */
+export type CollectionLinks = { collections: { id: string; title: string; showInMenu: boolean }[] };

@@ -12,7 +12,13 @@ import { ProductPickerDialog } from "@/components/catalog/product-picker";
 import { t } from "@/i18n";
 
 type Item = { id: string; name: string; isActive: boolean };
-type Collection = { id: string; title: string; isActive: boolean; products: Item[] };
+type Collection = {
+  id: string;
+  title: string;
+  isActive: boolean;
+  showInMenu: boolean; // م-7: also a campaign page linked from the store menu
+  products: Item[];
+};
 type Call = (url: string, init?: RequestInit) => Promise<{ collection?: Collection } | null>;
 
 const INTRO =
@@ -55,6 +61,36 @@ function PickProducts(props: { storeSlug: string; chosen: Item[]; save: (items: 
         initial={props.chosen}
         onDone={props.save}
       />
+    </>
+  );
+}
+
+/** م-7: the collection as a page of its own, linked from the storefront menu when switched on. */
+function CampaignControls(props: {
+  collection: Collection;
+  storeSlug: string;
+  patch: (body: object) => void;
+}) {
+  const { collection, patch } = props;
+  return (
+    <>
+      <Button
+        variant={collection.showInMenu ? "secondary" : "outline"}
+        aria-pressed={collection.showInMenu}
+        data-testid="collection-menu"
+        onClick={() => patch({ showInMenu: !collection.showInMenu })}
+      >
+        {collection.showInMenu ? t("campaign.inMenu") : t("campaign.notInMenu")}
+      </Button>
+      <a
+        href={`/store/${props.storeSlug}/collections/${collection.id}`}
+        target="_blank"
+        rel="noreferrer"
+        data-testid="collection-page-link"
+        className="text-sm font-bold text-codiq-accent hover:underline"
+      >
+        {t("campaign.open")}
+      </a>
     </>
   );
 }
@@ -171,11 +207,14 @@ function CollectionCard(props: {
           />
         ))}
       </ol>
-      <PickProducts
-        storeSlug={props.storeSlug}
-        chosen={collection.products}
-        save={(items) => void save(items)}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <PickProducts
+          storeSlug={props.storeSlug}
+          chosen={collection.products}
+          save={(items) => void save(items)}
+        />
+        <CampaignControls collection={collection} storeSlug={props.storeSlug} patch={patch} />
+      </div>
     </li>
   );
 }

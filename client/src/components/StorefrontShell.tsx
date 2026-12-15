@@ -49,6 +49,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { StorefrontTheme } from "@/components/StorefrontTheme";
 import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
+import { DrawerCampaigns, DrawerPolicies } from "@/components/storefront/drawer-links";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
 import { errorMessage, StorefrontCategory, storefrontApi } from "@/lib/storefront-api";
 
@@ -356,31 +357,8 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                       </>
                     )}
                   </ul>
-                  {config?.policies?.length ? (
-                    <>
-                      <p className="mt-4 px-3 text-[11px] font-bold uppercase tracking-wide text-[var(--storefront-muted)]">
-                        السياسات
-                      </p>
-                      <ul className="mt-1 space-y-0.5">
-                        {config.policies.map((kind) => (
-                          <li key={kind}>
-                            <SheetClose asChild>
-                              <Link
-                                href={`/store/${slug}/policies/${kind}`}
-                                className="block rounded-xl px-3 py-2 text-sm hover:bg-[var(--storefront-accent-soft)]"
-                              >
-                                {kind === "return"
-                                  ? "سياسة الإرجاع والاستبدال"
-                                  : kind === "privacy"
-                                    ? "سياسة الخصوصية"
-                                    : "سياسة التوصيل"}
-                              </Link>
-                            </SheetClose>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : null}
+                  <DrawerCampaigns slug={slug} />
+                  <DrawerPolicies slug={slug} policies={config?.policies} />
                 </nav>
               </SheetContent>
             </Sheet>

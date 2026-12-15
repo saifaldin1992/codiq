@@ -232,6 +232,7 @@ function Router() {
              have pages of their own. */}
           <Route path={"/store/:storeSlug/products"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/categories/:categoryId"} component={StorefrontWrapper} />
+          <Route path={"/store/:storeSlug/collections/:id"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/policies/:kind"} component={StorefrontWrapper} />
           {/* ق-211: the pages the merchant wrote himself, linked from «روابط مهمة». */}
           <Route path={"/store/:storeSlug/pages/:pageSlug"} component={StorefrontWrapper} />

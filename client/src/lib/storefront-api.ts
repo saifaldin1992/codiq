@@ -1,6 +1,6 @@
 import { ERROR_TEXT } from "./error-text";
 import type { DeliveryDays } from "@shared/storefront/delivery-days";
-import type { HomeSection, ProductFilters } from "./storefront-home";
+import type { CollectionLinks, HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
 import type { ApiErrorCode } from "./storefront-error-codes";
@@ -343,9 +343,7 @@ export const storefrontApi = {
   categories: (slug: string) =>
     storefrontRequest<{ categories: StorefrontCategory[] }>(path(slug, "categories")),
   brands: (slug: string) => storefrontRequest<{ brands: StoreBrandTag[] }>(path(slug, "brands")),
-  // ق-279: the merchant's active hand-picked collections, in his order.
-  collections: (slug: string) =>
-    storefrontRequest<{ collections: { id: string; title: string }[] }>(path(slug, "collections")),
+  collections: (slug: string) => storefrontRequest<CollectionLinks>(path(slug, "collections")),
   // ق-198: the merchant's own front-page slides, live ones only, in his order.
   banners: (slug: string) => storefrontRequest<{ banners: StoreBanner[] }>(path(slug, "banners")),
   // ق-200: the store-wide public review feed — shopper-visible rows only.

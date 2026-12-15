@@ -119,6 +119,22 @@ try {
     ["هدايا"],
     "the shopper lists the active collection"
   );
+  // م-7: a collection is a menu link (its own campaign page) only once the merchant says so.
+  assert.equal(listed.payload.collections[0].showInMenu, false, "a rail only by default");
+  const inMenu = await request(merchantPath(a, `/${collection.id}`), {
+    method: "PATCH",
+    token: a.token,
+    body: { showInMenu: true },
+  });
+  assert.equal(inMenu.payload.collection.showInMenu, true);
+  const menu = (await request(`/store/${a.slug}/collections`)).payload.collections;
+  assert.deepEqual(menu, [{ id: collection.id, title: "هدايا", showInMenu: true }]);
+  const notBoolean = await request(merchantPath(a, `/${collection.id}`), {
+    method: "PATCH",
+    token: a.token,
+    body: { showInMenu: "yes" },
+  });
+  assert.equal(notBoolean.status, 422, "the switch is a boolean");
   const shown = await rail(a, collection.id);
   assert.equal(shown.status, 200, JSON.stringify(shown.payload));
   assert.deepEqual(
