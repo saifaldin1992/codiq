@@ -6,7 +6,7 @@ export const arDigital = {
   "digital.kind.codes": "رموز (رمز لكلّ قطعة)",
   "digital.kind.content": "محتوى واحد لكلّ مشترٍ",
   "digital.content": "ما يستلمه المشتري (رابط أو نصّ)",
-  "digital.save": "حفظ",
+  "digital.save": "حفظ نوع التسليم",
   "digital.saved": "حُفظ.",
   "digital.counts": "متاح {available} · سُلِّم {delivered}",
   "digital.codesInput": "الصق الرموز، رمزاً في كلّ سطر",
