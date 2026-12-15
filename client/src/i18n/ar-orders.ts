@@ -21,6 +21,8 @@ export const arOrders = {
   "orders.board.any": "الكل",
   "orders.board.clearProduct": "إزالة المنتج",
   "orders.board.reset": "مسح التصفية الأدقّ",
+  "orders.bulk.terminal":
+    "هذه حالة نهائية: لا يمكن إرجاع الطلب منها إلى أي حالة أخرى، ولا يمكن التراجع عن هذا الإجراء من اللوحة.",
   "orders.board.searchHint": "رقم الطلب أو اسم العميل أو الهاتف أو رقم البوليصة",
   "orders.board.channel.store": "موقع المتجر",
   "orders.board.channel.market": "السوق",

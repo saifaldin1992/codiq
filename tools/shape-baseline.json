@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 282,
   "oversizeFiles": 90,
-  "longFunctions": 423
+  "longFunctions": 422
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -1153,8 +1153,8 @@
   },
   "client/src/components/order-workspace/list.tsx": {
    "longLines": 1,
-   "oversize": 451,
-   "longFunctions": 2
+   "oversize": 392,
+   "longFunctions": 1
   },
   "client/src/components/order-workspace/market.tsx": {
    "longLines": 0,

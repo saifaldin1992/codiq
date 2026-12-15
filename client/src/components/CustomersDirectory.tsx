@@ -3,42 +3,23 @@
  * Segments: الجدد = سجّلوا خلال ٣٠ يوماً؛ شرائح النشاط في customers/activity.tsx (ت-2).
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, RefreshCw, Search, UserRound, UsersRound } from "lucide-react";
-import { CustomerAccess } from "@/components/customers/access-control";
+import { CircleAlert, LoaderCircle, RefreshCw, Search, UsersRound } from "lucide-react";
 import { CustomersEmpty } from "@/components/customers/empty";
+import { SEGMENT_CHIPS, type Segment } from "@/components/customers/activity";
 import {
-  ActivityBadge,
-  SEGMENT_CHIPS,
-  type Activity,
-  type Segment,
-} from "@/components/customers/activity";
-import { PurchaseChips } from "@/components/customers/purchase-chips";
+  CUSTOMER_COLUMNS,
+  CustomerRowCard,
+  type CustomerColumn,
+  type CustomerRow,
+} from "@/components/customers/customer-row";
+import { AppliedFiltersChip, ListViewMenu } from "@/components/ui/list-prefs";
+import { useListPrefs } from "@/lib/list-prefs";
 import { GroupsBar, useCustomerGroups } from "@/components/customers/groups-bar";
-import { RowGroups } from "@/components/customers/row-groups";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
-import type { GroupTag } from "@/lib/customer-groups";
 import { dashboardApi } from "@/lib/dashboard-api";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
-
-type CustomerRow = {
-  id: string;
-  fullName: string;
-  isGuest?: boolean;
-  phone: string | null;
-  email: string | null;
-  createdAt: string;
-  ordersCount: number;
-  isActive: boolean;
-  groups: GroupTag[];
-  activity?: Activity;
-  /** ع-10: the first purchase and the average purchase; null without one. */
-  firstOrderAt?: string | null;
-  averageOrderIqd?: number | null;
-};
-
-const dateFormat = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 
 const api = <T,>(url: string, init?: RequestInit) => dashboardApi<T>(url, init);
 
@@ -62,6 +43,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   const [appliedSearch, setAppliedSearch] = useState(initialSearchFromLocation);
   const [failure, setFailure] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const view = useListPrefs<CustomerColumn>("customers"); // ل-10
 
   const latest = useLatestOnly();
   const load = useCallback(
@@ -69,7 +51,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
       if (!storeSlug) return;
       if (cursor) setLoadingMore(true);
       try {
-        const params = new URLSearchParams({ limit: "25" });
+        const params = new URLSearchParams({ limit: String(view.pageSize) });
         if (segment) params.set("segment", segment);
         if (group) params.set("group", group);
         if (appliedSearch.trim()) params.set("q", appliedSearch.trim());
@@ -88,7 +70,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         setLoadingMore(false);
       }
     },
-    [latest, storeSlug, segment, group, appliedSearch]
+    [latest, storeSlug, segment, group, appliedSearch, view.pageSize]
   );
   useEffect(() => {
     void load();
@@ -107,20 +89,31 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
       (rows ?? []).map((row) => (row.id === id ? { ...row, ...change } : row))
     );
 
+  const filterCount = [segment, group, appliedSearch].filter(Boolean).length;
+  const clearFilters = () => {
+    setSegment("");
+    setGroup("");
+    setSearch("");
+    setAppliedSearch("");
+  };
   return (
     <div className="max-w-[860px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <UsersRound className="h-4 w-4" /> عملاء المتجر الحالي — شرائح وبحث داخل صفحة واحدة
         </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
-        >
-          <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <AppliedFiltersChip count={filterCount} onClear={clearFilters} />
+          <ListViewMenu prefs={view} columns={CUSTOMER_COLUMNS} />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void load()}
+            className="rounded-xl text-codiq-text-secondary"
+          >
+            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
+          </Button>
+        </div>
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="شرائح العملاء">
         {SEGMENT_CHIPS.map((chip) => (
@@ -180,71 +173,20 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         </p>
       ) : null}
       {customers !== null && customers.length === 0 ? (
-        <CustomersEmpty
-          filtered={Boolean(segment || group || appliedSearch)}
-          onClear={() => {
-            setSegment("");
-            setGroup("");
-            setSearch("");
-            setAppliedSearch("");
-          }}
-        />
+        <CustomersEmpty filtered={filterCount > 0} onClear={clearFilters} />
       ) : null}
       <div className="space-y-2">
         {customers?.map((customer) => (
-          <div
+          <CustomerRowCard
             key={customer.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
-                <UserRound className="h-4.5 w-4.5" />
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-codiq-text">
-                  {customer.fullName}
-                  {customer.isActive ? null : (
-                    <span
-                      data-testid="customer-blocked"
-                      className="mr-2 rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-codiq-danger"
-                    >
-                      محظور
-                    </span>
-                  )}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-codiq-text-muted" dir="ltr">
-                  {[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}
-                </p>
-                <RowGroups
-                  storeSlug={storeSlug}
-                  customerId={customer.id}
-                  tags={customer.groups ?? []}
-                  groups={groups}
-                  onChanged={(tags) => {
-                    patchRow(customer.id, { groups: tags });
-                    void reloadGroups();
-                  }}
-                  onError={setFailure}
-                />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <ActivityBadge activity={customer.activity} />
-              <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
-                الطلبات: {customer.ordersCount}
-              </span>
-              <PurchaseChips {...customer} />
-              <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
-                سجّل: {dateFormat.format(new Date(customer.createdAt))}
-              </span>
-              <CustomerAccess
-                storeSlug={storeSlug}
-                customer={customer}
-                onChanged={(isActive) => patchRow(customer.id, { isActive })}
-                onError={setFailure}
-              />
-            </div>
-          </div>
+            storeSlug={storeSlug}
+            customer={customer}
+            groups={groups}
+            view={view}
+            patch={(change) => patchRow(customer.id, change)}
+            onGroupsChanged={() => void reloadGroups()}
+            onError={setFailure}
+          />
         ))}
       </div>
       {nextCursor ? (

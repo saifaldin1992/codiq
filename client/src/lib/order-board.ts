@@ -32,20 +32,23 @@ export function boardParams(params: URLSearchParams, board: BoardFilters | undef
   return params;
 }
 
-/** ل-11: does anything beyond the screen's own status narrow the list? */
-export function isNarrowed(
-  applied: { q: string; from: string; to: string; storeSlug: string; merchantId: string } & {
-    status: string;
-    tag: string;
-    board: BoardFilters;
-  },
-  modeStatus: string
-) {
-  const { q, from, to, storeSlug, merchantId, tag } = applied;
+type AppliedOrderFilters = { q: string; from: string; to: string; storeSlug: string } & {
+  merchantId: string;
+  status: string;
+  tag: string;
+  board: BoardFilters;
+};
+
+/**
+ * ل-10 / ل-11: how many filters narrow the list (none = nothing to clear). A date range is one;
+ * a variant rides its product.
+ */
+export function appliedFilterCount(applied: AppliedOrderFilters, modeStatus: string) {
+  const { q, from, to, storeSlug, merchantId, tag, board } = applied;
   return (
-    [q, from, to, storeSlug, merchantId, tag].some(Boolean) ||
-    applied.status !== modeStatus ||
-    Object.values(applied.board).some(Boolean)
+    [q, from || to, storeSlug, merchantId, tag].filter(Boolean).length +
+    (applied.status !== modeStatus ? 1 : 0) +
+    Object.entries(board).filter(([name, value]) => value && name !== "variantId").length
   );
 }
 

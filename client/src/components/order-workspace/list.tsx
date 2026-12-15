@@ -10,9 +10,6 @@ import {
   ListChecks,
   Printer,
   Search,
-  UserRound,
-  Store,
-  CalendarDays,
   PackageOpen,
   RefreshCw,
 } from "lucide-react";
@@ -22,9 +19,11 @@ import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { t } from "@/i18n";
 import { ordersExportHref } from "@/lib/order-export";
-import { EMPTY_BOARD, boardParams, countsQuery, isNarrowed } from "@/lib/order-board";
-import { BoardFilterBar, StageBadge, chipCount, useStatusCounts } from "./board-filters";
-import { DeliveryRecordChip } from "./delivery-record";
+import { EMPTY_BOARD, appliedFilterCount, boardParams, countsQuery } from "@/lib/order-board";
+import { BoardFilterBar, chipCount, useStatusCounts } from "./board-filters";
+import { ORDER_COLUMNS, OrderRow, type OrderColumn } from "./order-row";
+import { AppliedFiltersChip, ListViewMenu } from "@/components/ui/list-prefs";
+import { useListPrefs } from "@/lib/list-prefs";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   type Scope,
@@ -44,10 +43,6 @@ import {
   FilterField,
   Notice,
   LoadingCard,
-  detailPath,
-  StatusBadge,
-  formatAmount,
-  formatDate,
   basePath,
 } from "./shared";
 
@@ -96,6 +91,7 @@ export function OrderList({
   const ordersApiPath = basePath(scope); // the same two paths, written once in shared
   const merchantSlug = scope.kind === "merchant" ? scope.storeSlug : null;
   const latest = useLatestOnly(); // a slow answer for the previous filter never paints this one
+  const view = useListPrefs<OrderColumn>("orders"); // ل-10: columns and rows per page
 
   const load = useCallback(
     async (cursorMap?: Record<string, string>, append = false) => {
@@ -108,7 +104,7 @@ export function OrderList({
         const results = await latest(
           Promise.all(
             targets.map(async (statusKey) => {
-              const params = new URLSearchParams({ limit: "25" });
+              const params = new URLSearchParams({ limit: String(view.pageSize) });
               if (applied.q.trim()) params.set("q", applied.q.trim());
               if (applied.from) params.set("from", dayStartIso(applied.from));
               if (applied.to) params.set("to", dayEndIso(applied.to));
@@ -155,7 +151,7 @@ export function OrderList({
         setLoadingMore(false);
       }
     },
-    [applied, ordersApiPath, scope.kind, latest]
+    [applied, ordersApiPath, scope.kind, latest, view.pageSize]
   );
 
   useEffect(() => {
@@ -204,7 +200,7 @@ export function OrderList({
     setApplied((current) => ({ ...current, tag: current.tag === value ? "" : value }));
   }
   const tagFilter = applied.tag;
-  const narrowed = isNarrowed(applied, modeStatus); // ل-11
+  const filterCount = appliedFilterCount(applied, modeStatus); // ل-10 / ل-11
   const visibleOrders = orders;
   const selectableIds = useMemo(() => visibleOrders.map((order) => order.id), [visibleOrders]);
   const selectedVisible = useMemo(
@@ -298,7 +294,9 @@ export function OrderList({
                 : "إشراف عالمي للقراءة فقط على طلبات المتاجر."}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <AppliedFiltersChip count={filterCount} onClear={clearFilters} />
+            <ListViewMenu prefs={view} columns={ORDER_COLUMNS} />
             {exportHref ? (
               <a
                 data-testid="orders-export-csv"
@@ -483,9 +481,7 @@ export function OrderList({
                         >
                           {selectedVisible.length}
                         </span>{" "}
-                        طلباً إلى «{statuses[confirmTerminal].label}». هذه حالة نهائية: لا يمكن
-                        إرجاع الطلب منها إلى أي حالة أخرى، ولا يمكن التراجع عن هذا الإجراء من
-                        اللوحة.
+                        طلباً إلى «{statuses[confirmTerminal].label}». {t("orders.bulk.terminal")}
                       </>
                     ) : null}
                   </DialogDescription>
@@ -659,71 +655,16 @@ export function OrderList({
       ) : visibleOrders.length ? (
         <div className="space-y-3">
           {visibleOrders.map((order) => (
-            <article
+            <OrderRow
               key={order.id}
-              className="rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm transition hover:border-codiq-border-strong sm:p-5"
-            >
-              <div className="flex items-start gap-3">
-                {scope.kind === "merchant" ? (
-                  <input
-                    type="checkbox"
-                    data-testid={`order-select-${order.orderNumber}`}
-                    aria-label={`تحديد الطلب ${order.orderNumber}`}
-                    checked={selected.includes(order.id)}
-                    onChange={() => toggleSelected(order.id)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-codiq-accent"
-                  />
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => navigate(detailPath(scope, order.id))}
-                  className="min-w-0 flex-1 text-right"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-bold text-codiq-text">{order.orderNumber}</p>
-                        <StatusBadge status={order.status} />
-                        <StageBadge board={board} order={order} />
-                        <DeliveryRecordChip record={order.deliveryRecord} />
-                      </div>
-                      <p className="mt-2 flex items-center gap-1.5 text-xs text-codiq-text-muted">
-                        <UserRound className="h-3.5 w-3.5" />
-                        {order.customerName}
-                      </p>
-                      {scope.kind === "platform" && order.store ? (
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-codiq-text-muted">
-                          <Store className="h-3.5 w-3.5" />
-                          {order.store.name} · {order.store.merchant?.businessName ?? ""}
-                        </p>
-                      ) : null}
-                      {order.internalTags?.length ? (
-                        <span
-                          data-testid={`order-tags-${order.orderNumber}`}
-                          className="mt-2 flex flex-wrap gap-1"
-                        >
-                          {order.internalTags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="text-left">
-                      <p className="font-bold text-codiq-text">{formatAmount(order.totalIqd)}</p>
-                      <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-codiq-text-muted">
-                        <CalendarDays className="h-3.5 w-3.5" />
-                        {formatDate(order.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              </div>
-            </article>
+              order={order}
+              scope={scope}
+              board={board}
+              view={view}
+              selected={selected.includes(order.id)}
+              onToggle={() => toggleSelected(order.id)}
+              navigate={navigate}
+            />
           ))}
         </div>
       ) : (
@@ -731,7 +672,7 @@ export function OrderList({
           icon={PackageOpen}
           title={t("empty.orders.title")}
           hint={tagFilter ? t("empty.orders.tagHint", { tag: tagFilter }) : t("empty.orders.hint")}
-          action={narrowed ? { label: t("empty.orders.clear"), onClick: clearFilters } : null}
+          action={filterCount ? { label: t("empty.orders.clear"), onClick: clearFilters } : null}
           testId="orders-empty"
         />
       )}

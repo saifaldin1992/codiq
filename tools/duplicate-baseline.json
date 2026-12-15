@@ -1,12 +1,12 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6552,
+  "duplicatedLines": 6547,
   "blocks": 469,
-  "percent": 3.7
+  "percent": 3.69
  },
  "files": {
-  "client/src/components/CustomersDirectory.tsx": 27,
+  "client/src/components/CustomersDirectory.tsx": 24,
   "client/src/components/DeliveryCenter.tsx": 8,
   "client/src/components/EmailComplaintsSection.tsx": 8,
   "client/src/components/FinanceCenter.tsx": 33,
@@ -29,7 +29,7 @@
   "client/src/components/PlatformMarketPaymentsPanel.tsx": 8,
   "client/src/components/PlatformMarketReelsPanel.tsx": 8,
   "client/src/components/PlatformSettingsPanel.tsx": 20,
-  "client/src/components/PlatformStoresDirectory.tsx": 39,
+  "client/src/components/PlatformStoresDirectory.tsx": 37,
   "client/src/components/PlatformTeamManager.tsx": 31,
   "client/src/components/ProductReviews.tsx": 8,
   "client/src/components/RegistrationCenter.tsx": 39,

@@ -273,6 +273,38 @@ try {
   await merchantPage.getByTestId("orders-board-reset").click();
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
 
+  // ل-10: the «N فلتر مطبَّق» chip counts what narrows the list and clears all of it at once.
+  const appliedChip = merchantPage.getByTestId("applied-filters");
+  await merchantPage.getByLabel("من تاريخ").fill("2000-01-01");
+  await merchantPage.getByRole("button", { name: "تطبيق" }).click();
+  await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
+  await appliedChip.filter({ hasText: "2 فلتر مطبَّق" }).waitFor();
+  await appliedChip.click();
+  await merchantPage.getByText("UI-A-PAGE-26").waitFor();
+  await appliedChip.waitFor({ state: "detached" });
+  assert.equal(await merchantPage.getByLabel("من تاريخ").inputValue(), "");
+  // ل-10: «العرض» hides a column and sets the rows per page; both outlive a reload.
+  const orderRows = merchantPage.getByTestId("order-row");
+  assert.equal(await orderRows.count(), 25);
+  await merchantPage.getByTestId("list-view").click();
+  await merchantPage.getByTestId("list-col-customer").uncheck();
+  await merchantPage.getByTestId("order-row-customer").first().waitFor({ state: "detached" });
+  await merchantPage.getByTestId("list-page-size").selectOption("50");
+  await merchantPage.waitForFunction(
+    () => document.querySelectorAll('[data-testid="order-row"]').length > 25
+  );
+  await merchantPage.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/l10-orders-view.png`,
+  });
+  await merchantPage.reload();
+  await merchantPage.getByText("UI-A-PAGE-26").waitFor();
+  assert.ok((await orderRows.count()) > 25, "the page size is remembered");
+  assert.equal(await merchantPage.getByTestId("order-row-customer").count(), 0);
+  await merchantPage.getByTestId("list-view").click();
+  await merchantPage.getByTestId("list-col-customer").check();
+  await merchantPage.getByTestId("list-page-size").selectOption("25");
+  await merchantPage.getByTestId("order-row-customer").first().waitFor();
+
   // ع-1: the merchant chooses the delivery stages he uses; the choice is the store's, so it
   // survives a reload.
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/shipping`);
@@ -383,18 +415,36 @@ try {
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
   await segments.getByRole("button", { name: "المحتملون" }).click();
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
+  // ل-10 on customers: the contact column hides; the chip counts segment + search, then clears.
+  await merchantPage.getByTestId("list-view").click();
+  await merchantPage.getByTestId("list-col-contact").uncheck();
+  await merchantPage.getByTestId("customer-row-contact").first().waitFor({ state: "detached" });
+  await merchantPage.getByLabel("البحث في العملاء").fill("خارج");
+  await merchantPage.getByRole("button", { name: "بحث", exact: true }).click();
+  await merchantPage.getByTestId("applied-filters").filter({ hasText: "2 فلتر مطبَّق" }).click();
+  await merchantPage.getByText(customerA.fullName).waitFor();
+  await merchantPage.getByTestId("applied-filters").waitFor({ state: "detached" });
+  await merchantPage.getByTestId("list-col-contact").check();
 
   // ل-8: «كلّ الأقسام» opens every working screen on one sheet; a pick closes it and goes there.
   await merchantPage.getByTestId("top-all-sections").click();
   const sections = merchantPage.getByTestId("all-sections");
   await sections.waitFor();
   await sections.evaluate((node) =>
-    Promise.all(node.closest("[role=dialog]").getAnimations().map((motion) => motion.finished))
+    Promise.all(
+      node
+        .closest("[role=dialog]")
+        .getAnimations()
+        .map((motion) => motion.finished)
+    )
   );
   await merchantPage.screenshot({
     path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/phase8b-all-sections.png`,
   });
-  await sections.getByTestId("all-sections-entry").filter({ hasText: /^جميع الطلبات$/ }).click();
+  await sections
+    .getByTestId("all-sections-entry")
+    .filter({ hasText: /^جميع الطلبات$/ })
+    .click();
   await merchantPage.waitForURL(/\/dashboard\/orders$/);
   await sections.waitFor({ state: "detached" });
 
