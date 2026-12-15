@@ -495,6 +495,8 @@ jobs:
         run: pnpm review-photos:test
       - name: "Integration — the store's full copy, one ZIP, owner only (ح-6)"
         run: pnpm store-export:test
+      - name: "Integration — one product's own page: sales, profit, rating, orders (K-7)"
+        run: pnpm product-insights:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

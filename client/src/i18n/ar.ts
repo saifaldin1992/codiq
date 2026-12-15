@@ -5,6 +5,7 @@
  * still written inside the code and lets that number fall, never rise.
  */
 import { arCosts } from "./ar-costs";
+import { arProductInsights } from "./ar-product-insights";
 import { arCoupons } from "./ar-coupons";
 import { arCustomers } from "./ar-customers";
 import { arHome } from "./ar-home";
@@ -28,6 +29,7 @@ import { arTestimonials } from "./ar-testimonials";
 export const ar = {
   ...arCoupons,
   ...arCosts,
+  ...arProductInsights,
   ...arHome,
   ...arOrders,
   ...arCustomers,

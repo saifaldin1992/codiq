@@ -79,12 +79,29 @@ export async function setVariantCosts(
   return variantCosts(storeId, productId);
 }
 
-type ChannelRow = {
-  channel: "online" | "pos";
-  goods_iqd: bigint;
-  costed_goods_iqd: bigint;
-  cost_iqd: bigint;
-};
+/** The three goods sums over `order_items oi`, shared with one product's page (K-7). */
+export const GOODS_SUMS = Prisma.sql`
+  COALESCE(SUM(oi.line_total_iqd), 0)::bigint AS goods_iqd,
+  COALESCE(SUM(oi.line_total_iqd) FILTER (WHERE oi.unit_cost_iqd IS NOT NULL), 0)::bigint
+    AS costed_goods_iqd,
+  COALESCE(SUM(oi.quantity::bigint * oi.unit_cost_iqd), 0)::bigint AS cost_iqd`;
+export type GoodsSums = { goods_iqd: bigint; costed_goods_iqd: bigint; cost_iqd: bigint };
+
+/** The sums as figures: the uncosted revenue apart, the profit on the costed part only. */
+export function goodsProfit(row: GoodsSums | undefined) {
+  const goodsIqd = Number(row?.goods_iqd ?? 0);
+  const costedGoodsIqd = Number(row?.costed_goods_iqd ?? 0);
+  const costIqd = Number(row?.cost_iqd ?? 0);
+  return {
+    goodsIqd,
+    costedGoodsIqd,
+    uncostedGoodsIqd: goodsIqd - costedGoodsIqd,
+    costIqd,
+    profitIqd: costedGoodsIqd - costIqd,
+  };
+}
+
+type ChannelRow = GoodsSums & { channel: "online" | "pos" };
 
 /** Goods profit over completed orders in the window, online and counter apart. */
 export async function profitReport(storeId: string, query: Record<string, unknown>) {
@@ -93,11 +110,7 @@ export async function profitReport(storeId: string, query: Record<string, unknow
   // The POS axis is the sale time (soldAt), every other order's is created_at — the same two
   // clocks analyticsSummary reads, so the two reports agree on what «this week» holds.
   const rows = await db.$queryRaw<ChannelRow[]>(Prisma.sql`
-    SELECT CASE WHEN o.source = 'pos' THEN 'pos' ELSE 'online' END AS channel,
-           COALESCE(SUM(oi.line_total_iqd), 0)::bigint AS goods_iqd,
-           COALESCE(SUM(oi.line_total_iqd) FILTER (WHERE oi.unit_cost_iqd IS NOT NULL), 0)::bigint
-             AS costed_goods_iqd,
-           COALESCE(SUM(oi.quantity::bigint * oi.unit_cost_iqd), 0)::bigint AS cost_iqd
+    SELECT CASE WHEN o.source = 'pos' THEN 'pos' ELSE 'online' END AS channel, ${GOODS_SUMS}
     FROM order_items oi
     JOIN store_orders o ON o.id = oi.order_id
     WHERE o.store_id = ${storeId}::uuid
@@ -106,18 +119,7 @@ export async function profitReport(storeId: string, query: Record<string, unknow
         OR (o.source = 'pos' AND o.sold_at BETWEEN ${from} AND ${to}))
     GROUP BY 1
   `);
-  const channel = (name: ChannelRow["channel"]) => {
-    const row = rows.find((candidate) => candidate.channel === name);
-    const goodsIqd = Number(row?.goods_iqd ?? 0);
-    const costedGoodsIqd = Number(row?.costed_goods_iqd ?? 0);
-    const costIqd = Number(row?.cost_iqd ?? 0);
-    return {
-      goodsIqd,
-      costedGoodsIqd,
-      uncostedGoodsIqd: goodsIqd - costedGoodsIqd,
-      costIqd,
-      profitIqd: costedGoodsIqd - costIqd,
-    };
-  };
+  const channel = (name: ChannelRow["channel"]) =>
+    goodsProfit(rows.find((candidate) => candidate.channel === name));
   return { period: { from, to }, online: channel("online"), pos: channel("pos") };
 }

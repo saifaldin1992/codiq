@@ -274,6 +274,14 @@ try {
   const [croppedImage] = croppedProduct.images;
   assert.equal(croppedImage.width, croppedImage.height, "and it is square");
   assert.equal(croppedImage.width, 200, "300 px tall at 1.5× zoom keeps a 200 px square");
+  // K-7: the product's own performance, under its editor. Never sold yet: it says so.
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
+  await merchantPage.getByTestId(`product-edit-CROP-${storeSlug}`).click();
+  const insights = merchantPage.getByTestId(`insights-panel-${croppedProduct.id}`);
+  await insights.getByText("لم يُبع بعد.").waitFor();
+  await insights.getByText("لا طلبات فيها هذا المنتج بعد.").waitFor();
+  await insights.scrollIntoViewIfNeeded();
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-product-insights.png` });
 
   // ج-9: the merchant's own words after an order, written in «واجهة المتجر».
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/storefront`);

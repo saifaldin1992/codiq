@@ -719,5 +719,13 @@
         "reason": "NOT A JSON ENVELOPE — a ZIP byte stream with its own Content-Disposition. There is no object to carry an echo in."
       }
     ]
+  },
+  "modules/product-insights/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/catalog/products/:productId/insights",
+        "reason": "AGGREGATE/BOUNDED — per-variant sums over completed orders for ONE product, one rating average, and a fixed top-10 of its latest orders. Nothing grows with the store."
+      }
+    ]
   }
 }

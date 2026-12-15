@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startTestApi } from "./helpers/json-app.mjs";
-import { ownStaffPassword } from "./helpers/own-staff-password.ts";
+import { hireOrderStaff, sellLines } from "./helpers/order-staff.mjs";
 
 const testId = `pcost-${Date.now()}`;
 const { prisma, server, base, request } = await startTestApi(
@@ -86,27 +86,7 @@ try {
   const shopper = await request(`/store/${testId}/products/${shirt.id}`);
   assert.equal(shopper.status, 200, JSON.stringify(shopper.payload));
   assert.ok(!COST_KEY.test(JSON.stringify(shopper.payload)), "a shopper never sees a cost");
-  const staffEmail = `${testId}.staff@codiq.test`;
-  const staffPassword = "pcost-staff-temp-pass";
-  const hired = await request(`/merchant/stores/${testId}/team`, {
-    method: "POST",
-    token,
-    body: {
-      email: staffEmail,
-      displayName: "موظف الطلبات",
-      temporaryPassword: staffPassword,
-      roleCode: "store_staff",
-    },
-  });
-  assert.equal(hired.status, 201, JSON.stringify(hired.payload));
-  await ownStaffPassword(base, testId, staffEmail, staffPassword);
-  const staffToken = (
-    await request(`/auth/staff/stores/${testId}/login`, {
-      method: "POST",
-      body: { email: staffEmail, password: staffPassword },
-    })
-  ).payload.accessToken;
-  assert.ok(staffToken, "the employee signed in");
+  const staffToken = await hireOrderStaff(request, base, { slug: testId, token, testId });
   for (const path of [costsOf(shirt), `/merchant/stores/${testId}/marketing/analytics/profit`]) {
     const refused = await request(path, { token: staffToken });
     assert.equal(refused.status, 403, `${path}: ${JSON.stringify(refused.payload)}`);
@@ -117,29 +97,8 @@ try {
   let orderSeq = 0;
   const sell = async (lines, { status = "completed", source = "storefront" } = {}) => {
     orderSeq += 1;
-    const total = lines.reduce((sum, line) => sum + line.quantity * line.unitPriceIqd, 0);
-    const order = await prisma.storeOrder.create({
-      data: {
-        storeId: store.id,
-        orderNumber: `${testId}-${orderSeq}`,
-        status,
-        source,
-        customerName: "زبون الربح",
-        totalIqd: total,
-        items: {
-          create: lines.map((line) => ({
-            productId: line.product.id,
-            variantId: line.variantId,
-            productName: line.product.name,
-            quantity: line.quantity,
-            unitPriceIqd: line.unitPriceIqd,
-            lineTotalIqd: line.quantity * line.unitPriceIqd,
-          })),
-        },
-      },
-      include: { items: true },
-    });
-    return order.items;
+    const order = { storeId: store.id, orderNumber: `${testId}-${orderSeq}`, status, source };
+    return (await sellLines(prisma, order, lines)).items;
   };
   const shirtLine = { product: shirt, variantId: shirtVariant.variantId, unitPriceIqd: 10000 };
   const mugLine = { product: mug, variantId: mugVariantId, unitPriceIqd: 3000 };
