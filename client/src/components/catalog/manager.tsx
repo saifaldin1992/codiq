@@ -45,6 +45,7 @@ import { CategoryManager } from "./categories";
 import { CsvTransferPanel } from "./csv";
 import { ChosenImages } from "./image-crop";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { ProductsEmpty } from "./empty";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
@@ -625,11 +626,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 />
               ))}
               {!products.length ? (
-                <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
-                  {activeQuery
-                    ? "لا يطابق أي منتج هذه التصفية."
-                    : "لا توجد منتجات بعد. استخدم «إضافة منتج» لإنشاء أول منتج فعلي."}
-                </div>
+                <ProductsEmpty filtered={!!activeQuery} onClear={() => setListFilter("")} />
               ) : null}
               <LoadMoreButton
                 cursor={cursor}

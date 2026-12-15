@@ -32,6 +32,23 @@ export function boardParams(params: URLSearchParams, board: BoardFilters | undef
   return params;
 }
 
+/** ل-11: does anything beyond the screen's own status narrow the list? */
+export function isNarrowed(
+  applied: { q: string; from: string; to: string; storeSlug: string; merchantId: string } & {
+    status: string;
+    tag: string;
+    board: BoardFilters;
+  },
+  modeStatus: string
+) {
+  const { q, from, to, storeSlug, merchantId, tag } = applied;
+  return (
+    [q, from, to, storeSlug, merchantId, tag].some(Boolean) ||
+    applied.status !== modeStatus ||
+    Object.values(applied.board).some(Boolean)
+  );
+}
+
 /** The counts' query: every filter on screen except the status (the tabs choose that). */
 export function countsQuery(applied: {
   q: string;

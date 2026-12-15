@@ -9,14 +9,22 @@ import {
   UndoBar,
   DeleteConfirmSheet,
 } from "@/components/DeleteConfirmSheet";
-import { ShieldAlert, LoaderCircle, RefreshCw } from "lucide-react";
+import { ShieldAlert, LoaderCircle, RefreshCw, TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { type Coupon, type Draft, emptyDraft, api, draftBody, draftOf } from "./shared";
 import { CouponForm } from "./CouponForm";
 import { CouponCard } from "./CouponCard";
 import { type CouponTab, CouponStateTabs } from "./CouponStateTabs";
+
+/** ل-11: the empty list's first step — the form above it, focused. */
+function focusForm() {
+  const field = document.getElementById("coupon-code");
+  field?.scrollIntoView({ block: "center", behavior: "smooth" });
+  field?.focus({ preventScroll: true });
+}
 
 export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -211,11 +219,13 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
           />
         ))}
         {!coupons.length ? (
-          <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
-            {tab === "all"
-              ? "لا توجد كوبونات بعد. أنشئ أول كوبون لتفعيل الخصومات في المتجر."
-              : t("coupon.tab.empty")}
-          </div>
+          <EmptyState
+            icon={TicketPercent}
+            title={tab === "all" ? t("empty.coupons.title") : t("coupon.tab.empty")}
+            hint={tab === "all" ? t("empty.coupons.hint") : undefined}
+            action={tab === "all" ? { label: t("empty.coupons.action"), onClick: focusForm } : null}
+            testId="coupons-empty"
+          />
         ) : null}
         <LoadMoreButton
           cursor={nextCursor}

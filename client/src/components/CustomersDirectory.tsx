@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, RefreshCw, Search, UserRound, UsersRound } from "lucide-react";
 import { CustomerAccess } from "@/components/customers/access-control";
+import { CustomersEmpty } from "@/components/customers/empty";
 import {
   ActivityBadge,
   SEGMENT_CHIPS,
@@ -179,9 +180,15 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         </p>
       ) : null}
       {customers !== null && customers.length === 0 ? (
-        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
-          لا يوجد عملاء ضمن هذه الشريحة.
-        </p>
+        <CustomersEmpty
+          filtered={Boolean(segment || group || appliedSearch)}
+          onClear={() => {
+            setSegment("");
+            setGroup("");
+            setSearch("");
+            setAppliedSearch("");
+          }}
+        />
       ) : null}
       <div className="space-y-2">
         {customers?.map((customer) => (

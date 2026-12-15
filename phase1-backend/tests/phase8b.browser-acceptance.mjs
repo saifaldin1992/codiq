@@ -261,7 +261,8 @@ try {
   await merchantPage.getByLabel("من تاريخ").fill("2100-01-01");
   await merchantPage.getByRole("button", { name: "تطبيق" }).click();
   await merchantPage.getByText("لا توجد طلبات تطابق المرشحات الحالية.").waitFor();
-  await merchantPage.getByRole("button", { name: "مسح", exact: true }).click();
+  // ل-11: the empty list offers to clear what narrowed it.
+  await merchantPage.getByTestId("orders-empty").getByTestId("empty-state-action").click();
 
   // ع-2: every status tab carries its count, and a finer filter narrows the list AND the counts
   // (no order here came through the counter, so «الكاشير» leaves nothing and «الكل» reads zero).
@@ -378,6 +379,8 @@ try {
   const segments = merchantPage.getByRole("group", { name: "شرائح العملاء" });
   await segments.getByRole("button", { name: "معرّضون للفقد" }).click();
   await merchantPage.getByText("لا يوجد عملاء ضمن هذه الشريحة.").waitFor();
+  await merchantPage.getByTestId("customers-empty").getByTestId("empty-state-action").click();
+  await merchantPage.getByText("عميل خارج المجموعة").waitFor();
   await segments.getByRole("button", { name: "المحتملون" }).click();
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
 
@@ -750,6 +753,13 @@ try {
     await prisma.product.create({
       data: { storeId: storeA.id, sku, name, priceIqd, stockQuantity: 5 },
     });
+  // ل-11: a search that matched nothing offers to clear it.
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/products`);
+  await merchantPage.getByTestId("product-list-filter").fill("لا منتج بهذا الاسم");
+  const productsEmpty = merchantPage.getByTestId("products-empty");
+  await productsEmpty.getByTestId("empty-state-action").click();
+  await merchantPage.getByText("عطر الحزمة").first().waitFor();
+  assert.equal(await productsEmpty.count(), 0);
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/products/bundles`);
   await merchantPage.getByTestId("bundle-new").click();
   await merchantPage.getByTestId("bundle-name").fill("حزمة العناية");

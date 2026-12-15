@@ -119,6 +119,23 @@ try {
   }
   assert.deepEqual(emptyStore, [], "no request names an empty store");
 
+  // ل-11: an empty store's lists say what is missing and offer the first step as a button.
+  const firstStep = async (screen, testId) => {
+    await page.goto(`${base}/merchant/stores/${runId}/dashboard/${screen}`);
+    await page.getByTestId(testId).getByTestId("empty-state-action").click();
+  };
+  await firstStep("products", "products-empty");
+  await page.waitForURL(/\/dashboard\/products\/add$/);
+  await firstStep("customers", "customers-empty");
+  await page.waitForURL(/\/dashboard\/customers\/add$/);
+  await page.goto(`${base}/merchant/stores/${runId}/dashboard/products`);
+  await page.getByTestId("products-empty").waitFor();
+  await page.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/l11-products-empty.png`,
+  });
+  await firstStep("marketing/coupons", "coupons-empty");
+  await page.waitForFunction(() => document.activeElement?.id === "coupon-code");
+
   // Platform review, second walk (2026-12-04): what a merchant read that was ours, not his.
   const product = await prisma.product.create({
     data: { storeId: store.id, sku: `${runId}-P`, name: "منتج", priceIqd: 1000, stockQuantity: 5 },

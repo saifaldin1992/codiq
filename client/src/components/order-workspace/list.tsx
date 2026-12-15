@@ -17,11 +17,12 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { t } from "@/i18n";
 import { ordersExportHref } from "@/lib/order-export";
-import { EMPTY_BOARD, boardParams, countsQuery } from "@/lib/order-board";
+import { EMPTY_BOARD, boardParams, countsQuery, isNarrowed } from "@/lib/order-board";
 import { BoardFilterBar, StageBadge, chipCount, useStatusCounts } from "./board-filters";
 import { DeliveryRecordChip } from "./delivery-record";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -203,6 +204,7 @@ export function OrderList({
     setApplied((current) => ({ ...current, tag: current.tag === value ? "" : value }));
   }
   const tagFilter = applied.tag;
+  const narrowed = isNarrowed(applied, modeStatus); // ل-11
   const visibleOrders = orders;
   const selectableIds = useMemo(() => visibleOrders.map((order) => order.id), [visibleOrders]);
   const selectedVisible = useMemo(
@@ -725,15 +727,13 @@ export function OrderList({
           ))}
         </div>
       ) : (
-        <div className="rounded-[24px] bg-codiq-surface p-8 text-center shadow-sm">
-          <PackageOpen className="mx-auto h-7 w-7 text-codiq-text-muted" />
-          <p className="mt-3 font-bold text-[#465977]">لا توجد طلبات تطابق المرشحات الحالية.</p>
-          <p className="mt-1 text-sm text-codiq-text-muted">
-            {tagFilter
-              ? `لا يحمل أي طلب في المتجر الوسم «${tagFilter}» مع بقية المرشحات — البحث يشمل كل طلبات المتجر لا الصفحة المعروضة.`
-              : "يمكنك مسح المرشحات أو تجربة نطاق تاريخ مختلف."}
-          </p>
-        </div>
+        <EmptyState
+          icon={PackageOpen}
+          title={t("empty.orders.title")}
+          hint={tagFilter ? t("empty.orders.tagHint", { tag: tagFilter }) : t("empty.orders.hint")}
+          action={narrowed ? { label: t("empty.orders.clear"), onClick: clearFilters } : null}
+          testId="orders-empty"
+        />
       )}
       {hasMore ? (
         <div className="flex justify-center">

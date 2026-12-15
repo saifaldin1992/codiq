@@ -106,6 +106,7 @@ function CouponFields({ draft, setDraft }: DraftProps) {
       <Field label={t("coupon.form.code")}>
         <input
           required
+          id="coupon-code"
           data-testid="coupon-code-input"
           value={draft.code}
           onChange={set("code")}

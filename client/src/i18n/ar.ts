@@ -25,6 +25,7 @@ import { arSale } from "./ar-sale";
 import { arDescription } from "./ar-description";
 import { arOrders } from "./ar-orders";
 import { arShell } from "./ar-shell";
+import { arEmpty } from "./ar-empty";
 import { arManualOrder } from "./ar-manual-order";
 import { arLanding } from "./ar-landing";
 import { arBundles } from "./ar-bundles";
@@ -48,6 +49,7 @@ export const ar = {
   ...arOrders,
   ...arCustomers,
   ...arShell,
+  ...arEmpty,
   ...arInvoice,
   ...arVariants,
   ...arTeam,
