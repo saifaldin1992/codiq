@@ -96,6 +96,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-sale` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
+| `modules/store-couriers` | — |
 | `modules/store-export` | — |
 | `modules/store-identity` | `pnpm identity:test` |
 | `modules/store-roles` | — |
@@ -115,7 +116,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (526)
+## ٥. فهرس رموز الأخطاء (528)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -531,7 +532,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و77 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و78 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
@@ -584,6 +585,8 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |
 | `STORE_BRAND_LIMIT` | 409 | — | modules/store-brands/service.ts |
 | `STORE_BRAND_NAME_TAKEN` | 409 | توجد علامة بهذا الاسم في متجرك. | modules/store-brands/service.ts |
+| `STORE_COURIER_LIMIT` | 409 | — | modules/store-couriers/service.ts |
+| `STORE_COURIER_NAME_TAKEN` | 409 | يوجد مندوب بهذا الاسم في متجرك. | modules/store-couriers/service.ts |
 | `STORE_ENVIRONMENT_UNAVAILABLE` | 503 | بيئة هذا المتجر غير متاحة الآن. حاول بعد قليل. | db/tenant-router.ts |
 | `STORE_IDENTITY_REQUIRED` | 409 | وثّق هويّة المتجر قبل إعادته للسوق. | modules/market-stores/moderation.service.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |

@@ -20,6 +20,7 @@ import { LateDaysCard } from "@/components/home/LateDaysCard";
 import { DeliveryCenter } from "@/components/DeliveryCenter";
 import { DeliveryRatesManager } from "@/components/DeliveryRatesManager";
 import { DeliveryStagesCard } from "@/components/DeliveryStagesCard";
+import { StoreCouriersCard } from "@/components/StoreCouriersCard";
 import { LoyaltySettingsCard } from "@/components/LoyaltySettingsCard";
 import { MarketProfilePanel } from "@/components/MarketProfilePanel";
 import { IdentityCard } from "@/components/identity/IdentityCard";
@@ -177,6 +178,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <>
       <DeliveryRatesManager storeSlug={storeSlug} />
       {storeSlug ? <DeliveryStagesCard storeSlug={storeSlug} /> : null}
+      {storeSlug ? <StoreCouriersCard storeSlug={storeSlug} /> : null}
       {storeSlug ? <LateDaysCard storeSlug={storeSlug} /> : null}
     </>
   ),

@@ -753,7 +753,7 @@
   },
   "client/src/components/DeliveryCenter.tsx": {
    "longLines": 0,
-   "oversize": 71,
+   "oversize": 62,
    "longFunctions": 1
   },
   "client/src/components/DeliveryRatesManager.tsx": {
@@ -1143,7 +1143,7 @@
   },
   "client/src/components/order-workspace/detail.tsx": {
    "longLines": 0,
-   "oversize": 388,
+   "oversize": 383,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/internal.tsx": {

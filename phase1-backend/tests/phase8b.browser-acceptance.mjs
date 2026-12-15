@@ -323,6 +323,25 @@ try {
     () => document.querySelector('[data-testid="delivery-stage-postponed"]')?.checked === true
   );
 
+  // ج-10: the store's own couriers — kept on the shipping screen, offered first at handover.
+  const couriersCard = merchantPage.getByTestId("store-couriers-card");
+  const courierRows = couriersCard.getByTestId("courier-row");
+  await couriersCard.getByLabel("اسم المندوب").fill("مندوب الكرخ");
+  await couriersCard.getByLabel("هاتفه (اختياري)").fill("0770 111 2233");
+  await couriersCard.getByTestId("courier-gov-Basra").check();
+  await couriersCard.getByTestId("courier-save").click();
+  await courierRows
+    .filter({ hasText: "مندوب الكرخ" })
+    .filter({ hasText: "+9647701112233" })
+    .waitFor();
+  await couriersCard.getByLabel("اسم المندوب").fill("مندوب بغداد");
+  await couriersCard.getByTestId("courier-gov-Baghdad").check();
+  await couriersCard.getByTestId("courier-save").click();
+  await courierRows.filter({ hasText: "مندوب بغداد" }).filter({ hasText: "بغداد" }).waitFor();
+  await couriersCard.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/j10-couriers.png`,
+  });
+
   // ل-4: every settings screen carries the tab row of all of them; a tab keeps the store.
   const settingsTabs = merchantPage.getByRole("navigation", { name: "أقسام الإعدادات" });
   assert.equal(await settingsTabs.locator('[aria-current="page"]').textContent(), "التوصيل");
@@ -496,6 +515,14 @@ try {
   assert.equal(invalidNew, 422);
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التجهيز»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التوصيل»" }).waitFor();
+  // ج-10: a Baghdad order offers the courier who covers Baghdad before the Basra one.
+  await merchantPage.waitForFunction(
+    () => document.querySelectorAll("#courier-suggestions option").length >= 2
+  );
+  const offered = await merchantPage
+    .locator("#courier-suggestions option")
+    .evaluateAll((options) => options.map((option) => option.value));
+  assert.deepEqual(offered.slice(0, 2), ["مندوب بغداد", "مندوب الكرخ"]);
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التوصيل»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).click();

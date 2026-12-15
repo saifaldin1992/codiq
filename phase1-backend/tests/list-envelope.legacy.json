@@ -748,5 +748,13 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/store-couriers/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/settings/couriers",
+        "reason": "BOUNDED — a store holds at most 100 couriers (COURIER_LIMIT, refused at creation with 409), each a name, a phone and its governorates."
+      }
+    ]
   }
 }

@@ -21,17 +21,8 @@ import { Button } from "@/components/ui/button";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
+import { CourierName, type CourierRow } from "@/components/delivery-courier";
 
-type CourierRow = {
-  courierName: string;
-  handedOver: number;
-  delivered: number;
-  returned: number;
-  inTransit: number;
-  collectedIqd: number;
-  receivedIqd: number;
-  outstandingIqd: number;
-};
 type OutstandingRow = {
   id: string;
   orderNumber: string;
@@ -262,7 +253,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                   {report.couriers.map((row) => (
                     <tr key={row.courierName} className="border-t border-codiq-border">
                       <td className="py-2 font-semibold text-codiq-text">
-                        {row.courierName}
+                        <CourierName row={row} />
                       </td>
                       <td>{row.handedOver}</td>
                       <td>{row.delivered}</td>

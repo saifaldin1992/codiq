@@ -121,12 +121,11 @@ export function OrderDetail({
   }
   useEffect(() => {
     if (scope.kind !== "merchant") return;
-    api<{ couriers: string[] }>(`${basePath(scope)}/couriers`)
+    const near = new URLSearchParams({ governorate: order?.shippingGovernorate ?? "" }); // ج-10
+    api<{ couriers: string[] }>(`${basePath(scope)}/couriers?${near}`)
       .then((result) => setCourierSuggestions(result.couriers))
-      .catch(() => {
-        /* suggestions only */
-      });
-  }, [scope]);
+      .catch(() => undefined); // suggestions only
+  }, [scope, order?.shippingGovernorate]);
   useEffect(() => {
     if (order) {
       setCourierName(order.courierName ?? "");
@@ -572,9 +571,7 @@ export function OrderDetail({
                       </span>
                     </div>
                     {event.note ? (
-                      <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
-                        {event.note}
-                      </p>
+                      <p className="mt-1 text-sm leading-6 text-codiq-text-muted">{event.note}</p>
                     ) : null}
                   </div>
                 </div>
@@ -612,9 +609,7 @@ export function OrderDetail({
                 </p>
               ) : null}
               <p data-testid="order-payment">
-                <span className="block text-[11px] font-bold text-codiq-text-muted">
-                  الدفع
-                </span>
+                <span className="block text-[11px] font-bold text-codiq-text-muted">الدفع</span>
                 <span className="mt-1 block font-semibold text-codiq-text">
                   {PAYMENT_METHOD_LABEL[order.paymentMethodCode ?? ""] ??
                     order.paymentMethodCode ??

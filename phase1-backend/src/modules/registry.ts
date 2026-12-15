@@ -38,6 +38,7 @@ import { productCostsModule } from "./product-costs/index.js";
 import { merchantIndicatorsModule } from "./merchant-indicators/index.js";
 import { deliveryStagesModule } from "./delivery-stages/index.js";
 import { customerGroupsModule } from "./customer-groups/index.js";
+import { storeCouriersModule } from "./store-couriers/index.js";
 import { storeRolesModule } from "./store-roles/index.js";
 import { storeExportModule } from "./store-export/index.js";
 import { productInsightsModule } from "./product-insights/index.js";
@@ -100,6 +101,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   productSaleModule,
   deliveryStagesModule,
   customerGroupsModule,
+  storeCouriersModule,
   storeRolesModule,
   storeExportModule,
   productInsightsModule,

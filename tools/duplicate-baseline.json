@@ -1,13 +1,12 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6547,
-  "blocks": 469,
-  "percent": 3.69
+  "duplicatedLines": 6515,
+  "blocks": 465,
+  "percent": 3.66
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
-  "client/src/components/DeliveryCenter.tsx": 8,
   "client/src/components/EmailComplaintsSection.tsx": 8,
   "client/src/components/FinanceCenter.tsx": 33,
   "client/src/components/InventoryMovementsPanel.tsx": 36,
@@ -105,7 +104,7 @@
   "phase1-backend/src/notifications/notification-outbox.service.ts": 20,
   "phase1-backend/src/services/analytics.service.ts": 16,
   "phase1-backend/src/services/delivery/manifest.ts": 18,
-  "phase1-backend/src/services/delivery/reconciliation.ts": 26,
+  "phase1-backend/src/services/delivery/reconciliation.ts": 18,
   "phase1-backend/src/services/finance/signed-totals.ts": 8,
   "phase1-backend/src/services/governorates.ts": 21,
   "phase1-backend/src/services/incidents.service.ts": 9,
@@ -207,14 +206,14 @@
   "phase1-backend/tests/phase19a.sessions.integration.mjs": 13,
   "phase1-backend/tests/phase19b.owner-totp.integration.mjs": 18,
   "phase1-backend/tests/phase19c.password-change.integration.mjs": 25,
-  "phase1-backend/tests/phase20a.browser-acceptance.mjs": 51,
+  "phase1-backend/tests/phase20a.browser-acceptance.mjs": 43,
   "phase1-backend/tests/phase20a.variants.integration.mjs": 39,
   "phase1-backend/tests/phase20b.browser-acceptance.mjs": 43,
   "phase1-backend/tests/phase20b1.integration.mjs": 65,
   "phase1-backend/tests/phase20b2.integration.mjs": 65,
   "phase1-backend/tests/phase20b3.integration.mjs": 34,
   "phase1-backend/tests/phase6.manual-provisioning.integration.ts": 8,
-  "phase1-backend/tests/phase8b.browser-acceptance.mjs": 17,
+  "phase1-backend/tests/phase8b.browser-acceptance.mjs": 9,
   "phase1-backend/tests/phase9a.storefront.integration.mjs": 18,
   "phase1-backend/tests/phase9b.browser-acceptance.mjs": 10,
   "phase1-backend/tests/phase9b.cookie-session.acceptance.mjs": 10,

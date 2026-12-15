@@ -1095,6 +1095,9 @@ jobs:
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 
+      - name: "Integration — the store's own couriers: list, suggestions by governorate, phone (J-10)"
+        run: pnpm store-couriers:test
+
       - name: Integration — ت-2 a coupon kept for one customer group (preview and checkout lock)
         run: pnpm coupon-groups:test
 

@@ -12,12 +12,14 @@ import {
 import { prisma } from "../../db/prisma.js";
 import { exportOrdersCsv } from "../../services/csv-transfer.service.js";
 import {
-  codReconciliation,
   courierManifestCsv,
-  listCourierNames,
   markCodCollected,
   updateOrderDelivery,
 } from "../../services/delivery.service.js";
+import {
+  handoverCourierNames,
+  reconciliationWithPhones,
+} from "../../modules/store-couriers/service.js";
 import { listDeliveryRates, updateDeliveryRate } from "../../services/delivery-rates.service.js";
 import {
   SEARCH_PERMISSIONS,
@@ -325,9 +327,8 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       await assertCapabilityAvailable("delivery.handover", store);
-      response
-        .status(200)
-        .json({ storeSlug: store.slug, couriers: await listCourierNames(store.id) });
+      const couriers = await handoverCourierNames(store.id, request.query);
+      response.status(200).json({ storeSlug: store.slug, couriers });
     })
   );
   app.get(
@@ -335,9 +336,8 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       await assertCapabilityAvailable("delivery.cod_reconciliation", store);
-      response
-        .status(200)
-        .json({ storeSlug: store.slug, ...(await codReconciliation(store.id, request.query)) });
+      const report = await reconciliationWithPhones(store.id, request.query);
+      response.status(200).json({ storeSlug: store.slug, ...report });
     })
   );
   app.post(

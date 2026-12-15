@@ -299,6 +299,7 @@ model Store {
   /// ج-8: the invoice customizer's choices (services/invoice-settings.service.ts).
   invoiceSettings           Json                      @default("{}") @map("invoice_settings")
   customerGroups            CustomerGroup[]
+  couriers                  StoreCourier[]
   brands                    StoreBrand[]
   bundles                   ProductBundle[]
   homeSections              Json                      @default("[]") @map("home_sections") @db.JsonB
@@ -3906,6 +3907,23 @@ model CustomerGroup {
 
   @@unique([id, storeId], map: "customer_groups_id_store_uq")
   @@map("customer_groups")
+}
+
+/// Ideas study ج-10 — one of the store's own couriers. Orders keep the courier's name (ق-246);
+/// this list suggests it and puts the phone on the courier's statement.
+model StoreCourier {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  /// 1–120 characters; unique per store whatever the letter case (store_couriers_store_name_uq).
+  name         String   @db.Text
+  phone        String?  @db.Text
+  /// Governorate keys (services/governorates.ts) the courier covers; empty = anywhere.
+  governorates String[] @default([])
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([id, storeId], map: "store_couriers_id_store_uq")
+  @@map("store_couriers")
 }
 
 /// Ideas study ت-2 — one customer in one group; both keys carry the store.
