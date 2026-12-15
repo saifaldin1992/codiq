@@ -182,6 +182,26 @@ const VISIBLE = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_ac
 const COMPARE = Prisma.sql`(CASE WHEN dl.deal_percent IS NOT NULL THEN GREATEST(COALESCE(p.compare_at_price_iqd, 0), v.list_min_price) ELSE p.compare_at_price_iqd END)`;
 const DISCOUNT = Prisma.sql`(CASE WHEN ${COMPARE} > v.min_price THEN round((${COMPARE} - v.min_price) * 100.0 / ${COMPARE})::int ELSE 0 END)`;
 
+type OfferAndRating = Pick<MarketProductQuery, "discount" | "rating">;
+/** The «عروض» and rating floors; «ممتاز» is high stars WITH enough reviews to mean it. */
+function offerAndRating({ discount, rating }: OfferAndRating): Prisma.Sql[] {
+  const where: Prisma.Sql[] = [];
+  const atLeast = discount === "any" ? 1 : Number(discount);
+  if (discount) where.push(Prisma.sql`${DISCOUNT} >= ${atLeast}`);
+  if (rating === "3") where.push(Prisma.sql`s.rating_avg >= 3`);
+  if (rating === "excellent")
+    where.push(
+      Prisma.sql`s.rating_count >= 5 AND (s.rating_avg::float8 * s.rating_count + 20) / (s.rating_count + 5) >= 4.5`
+    );
+  return where;
+}
+
+/** Ideas study S-7: «this product is in the market and passes these floors», for reels. */
+export function productPassesSql(productId: Prisma.Sql, filter: OfferAndRating) {
+  const where = [VISIBLE, Prisma.sql`p.id = ${productId}`, ...offerAndRating(filter)];
+  return Prisma.sql`EXISTS (SELECT 1 ${BASE_FROM} WHERE ${Prisma.join(where, " AND ")})`;
+}
+
 /** Ideas study ك-3: products whose store brand is linked to this platform brand. */
 const BRAND_IS = (slug: string) =>
   Prisma.sql`EXISTS (
@@ -230,15 +250,7 @@ export async function listMarketProducts(query: MarketProductQuery) {
   }
   if (query.minPrice !== undefined) where.push(Prisma.sql`v.min_price >= ${query.minPrice}`);
   if (query.maxPrice !== undefined) where.push(Prisma.sql`v.min_price <= ${query.maxPrice}`);
-  if (query.discount === "any") where.push(Prisma.sql`${DISCOUNT} > 0`);
-  if (query.discount === "30") where.push(Prisma.sql`${DISCOUNT} >= 30`);
-  if (query.discount === "50") where.push(Prisma.sql`${DISCOUNT} >= 50`);
-  if (query.rating === "3") where.push(Prisma.sql`s.rating_avg >= 3`);
-  // «ممتاز»: high stars WITH enough reviews to mean it.
-  if (query.rating === "excellent")
-    where.push(
-      Prisma.sql`s.rating_count >= 5 AND (s.rating_avg::float8 * s.rating_count + 20) / (s.rating_count + 5) >= 4.5`
-    );
+  where.push(...offerAndRating(query));
   if (query.condition) where.push(Prisma.sql`p.condition = ${query.condition}`);
   if (query.tag) where.push(Prisma.sql`${query.tag} = ANY(p.tags)`);
   if (query.preorder) where.push(Prisma.sql`p.is_preorder`);

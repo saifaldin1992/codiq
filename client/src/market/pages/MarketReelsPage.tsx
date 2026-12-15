@@ -15,6 +15,8 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreOnScroll } from "../components/MoreButton";
 import { ReelProductCard, ReelsSearch, ReelsShelf, type MarketReel } from "../components/ReelBits";
 import { copyAndNotify } from "@/lib/notify";
+import { t } from "@/i18n";
+import { ReelFilters, reelFilterParams } from "../components/ReelFilters";
 
 const counted = new Set<string>();
 const VIEW_AFTER_MS = 2000;
@@ -187,6 +189,10 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
   const query = new URLSearchParams();
   if (store) query.set("store", store);
   if (words) query.set("q", words);
+  const { discount, rating } = reelFilterParams(params);
+  for (const [key, value] of [["discount", discount], ["rating", rating]] as const)
+    if (value) query.set(key, value);
+  const filtered = Boolean(discount || rating);
   const list = useMarketList<MarketReel>(
     `/api/market/reels${query.toString() ? `?${query.toString()}` : ""}`,
     "reels"
@@ -220,13 +226,18 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
     return (
       <div className="space-y-3">
         {words ? <ReelsSearch /> : null}
+        {filtered ? <ReelFilters /> : null}
         <MarketEmptyState
           icon={Clapperboard}
-          title={words ? "لا ريلز تطابق بحثك" : "لا ريلز بعد"}
+          title={
+            words ? "لا ريلز تطابق بحثك" : filtered ? t("reels.filter.emptyTitle") : "لا ريلز بعد"
+          }
           body={
             words
               ? "جرّب كلمة أخرى: اسم المنتج أو المتجر."
-              : "المتاجر تنشر فيديوهات قصيرة لمنتجاتها — ارجع قريباً."
+              : filtered
+                ? t("reels.filter.emptyBody")
+                : "المتاجر تنشر فيديوهات قصيرة لمنتجاتها — ارجع قريباً."
           }
           testId="market-reels-empty"
         />
@@ -241,7 +252,8 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
         شاهد المنتجات بالفيديو واطلبها مباشرة
       </p>
       <ReelsSearch />
-      {store || words || first ? null : (
+      <ReelFilters />
+      {store || words || first || filtered ? null : (
         <ReelsShelf trending title="الأكثر رواجاً الآن" testId="market-reels-trending" />
       )}
       <div

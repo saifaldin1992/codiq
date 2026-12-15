@@ -93,6 +93,8 @@ export function registerMarketReelsRoutes(app: Express) {
             storeSlug: query.store,
             productId: query.product,
             sort: query.sort,
+            discount: query.discount,
+            rating: query.rating,
             q: query.q || undefined,
             cursor: query.cursor,
             limit: query.limit,

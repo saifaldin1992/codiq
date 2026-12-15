@@ -242,6 +242,26 @@ try {
   await page.waitForURL((url) => url.searchParams.get("q") === "القماش");
   await page.locator(`[data-testid="market-reel"][data-reel-id="${reel.id}"]`).waitFor();
   summary.trendingAndSearch = true;
+  // S-7: «عروض» narrows the feed to discounted products, and says so when none is.
+  await page.goto(`${base}/market/reels?store=${store.slug}`);
+  await page.locator(`[data-testid="market-reel"][data-reel-id="${reel.id}"]`).waitFor();
+  await page.getByTestId("reels-filter-discount-any").click();
+  await page.waitForURL((url) => url.searchParams.get("discount") === "any");
+  await page.getByTestId("market-reels-empty").getByText("لا ريلز بهذه التصفية").waitFor();
+  await prisma.product.update({ where: { id: dress.id }, data: { compareAtPriceIqd: 60000 } });
+  await page.reload();
+  await page.locator(`[data-testid="market-reel"][data-reel-id="${reel.id}"]`).waitFor();
+  assert.equal(
+    await page.getByTestId("reels-filter-discount-any").getAttribute("aria-pressed"),
+    "true",
+    "the chip shows it is on"
+  );
+  if (process.env.CODIQ_TEST_ARTIFACTS_DIR)
+    await page.screenshot({ path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR}/market-reels-offers.png` });
+  await page.getByTestId("reels-filter-discount-any").click();
+  await page.waitForURL((url) => !url.searchParams.has("discount"));
+  await prisma.product.update({ where: { id: dress.id }, data: { compareAtPriceIqd: null } });
+  summary.offersFilter = true;
   await page.goto(`${base}/market/s/${store.slug}`);
   await page.getByTestId("market-reels-shelf").getByText("ريلز المتجر").waitFor();
   await page.getByTestId("market-reels-shelf-item").first().click();

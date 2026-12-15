@@ -4146,6 +4146,21 @@
               "views"
             ]
           },
+          "discount": {
+            "type": "string",
+            "enum": [
+              "30",
+              "50",
+              "any"
+            ]
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "3",
+              "excellent"
+            ]
+          },
           "q": {
             "type": "string",
             "maxLength": 80
@@ -26213,6 +26228,31 @@
               "enum": [
                 "new",
                 "views"
+              ]
+            }
+          },
+          {
+            "name": "discount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "30",
+                "50",
+                "any"
+              ]
+            }
+          },
+          {
+            "name": "rating",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "3",
+                "excellent"
               ]
             }
           },

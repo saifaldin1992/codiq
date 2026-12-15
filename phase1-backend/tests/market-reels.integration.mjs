@@ -340,6 +340,47 @@ try {
     422,
     "a malformed product id is refused"
   );
+  // Ideas study S-7 (Gini): «عروض» and a rating floor, by the market's own rules — the same
+  // discount the product card shows, the same «3+» and «ممتاز» as the products filters.
+  const inFeed = async (query) =>
+    (await client().request(`/market/reels?store=${A.store.slug}&${query}`)).payload.reels.map(
+      (row) => row.id
+    );
+  assert.deepEqual(await inFeed("discount=any"), [], "no discount, no offer");
+  await prisma.product.update({ where: { id: A.product.id }, data: { compareAtPriceIqd: 30000 } });
+  assert.deepEqual(await inFeed("discount=any"), [reelId], "the product went on offer");
+  assert.deepEqual(await inFeed("discount=50"), [reelId], "15 000 from 30 000 is 50%");
+  await prisma.product.update({ where: { id: A.product.id }, data: { compareAtPriceIqd: 20000 } });
+  assert.deepEqual(await inFeed("discount=50"), [], "25% is not 50%");
+  assert.deepEqual(await inFeed("discount=any&sort=views"), [reelId], "the top list narrows too");
+  assert.deepEqual(
+    await inFeed(`discount=any&q=${encodeURIComponent("طريقة الاستعمال")}`),
+    [reelId],
+    "…and with words"
+  );
+  assert.deepEqual(
+    await inFeed(`discount=any&q=${encodeURIComponent(`لا-يوجد-${testId}`)}`),
+    [],
+    "…which still narrow"
+  );
+  assert.deepEqual(await inFeed("rating=3"), [], "no rating yet");
+  await prisma.$executeRaw`
+    INSERT INTO product_market_stats (product_id, store_id, rating_avg, rating_count)
+    VALUES (${A.product.id}::uuid, ${A.store.id}::uuid, 4.8, 12)
+    ON CONFLICT (product_id) DO UPDATE SET rating_avg = 4.8, rating_count = 12`;
+  assert.deepEqual(await inFeed("rating=excellent"), [reelId], "4.8 over 12 reviews");
+  assert.deepEqual(await inFeed("rating=3&discount=any"), [reelId], "both at once");
+  await prisma.$executeRaw`
+    UPDATE product_market_stats SET rating_avg = 4.8, rating_count = 2
+     WHERE product_id = ${A.product.id}::uuid`;
+  assert.deepEqual(await inFeed("rating=excellent"), [], "two reviews do not make «ممتاز»");
+  const pageOne = await client().request(`/market/reels?discount=any&limit=1`);
+  assert.equal(pageOne.status, 200, JSON.stringify(pageOne.payload));
+  assert.ok(pageOne.payload.reels.length <= 1, "the narrowed feed still pages");
+  assert.equal((await client().request("/market/reels?discount=yes")).status, 422);
+  await prisma.product.update({ where: { id: A.product.id }, data: { compareAtPriceIqd: null } });
+  await prisma.$executeRaw`DELETE FROM product_market_stats WHERE product_id = ${A.product.id}::uuid`;
+  summary.filters = true;
   const bReel = (await up(B, reelForm(mp4))).payload.reel.id;
   await owner.request(`/platform/market/reels/${bReel}/decision`, {
     method: "POST",

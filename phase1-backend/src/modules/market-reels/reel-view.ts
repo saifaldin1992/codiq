@@ -67,6 +67,8 @@ export interface FeedInput {
   storeSlug?: string;
   productId?: string;
   sort?: "new" | "views";
+  discount?: "any" | "30" | "50";
+  rating?: "3" | "excellent";
   q?: string;
   cursor?: unknown;
   limit?: unknown;

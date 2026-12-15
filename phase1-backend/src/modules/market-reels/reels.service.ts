@@ -28,6 +28,7 @@ import {
   putReelVideo,
 } from "../../services/product-image-storage.service.js";
 import { feedWhere, present, VISIBLE, type FeedInput } from "./reel-view.js";
+import { filteredReelIds } from "./reel-filters.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_KIND = "market-reels";
@@ -39,20 +40,29 @@ const FEED_KIND = "market-reels";
 export async function reelsFeed(input: FeedInput, shopperId: string | null) {
   const trending = input.sort === "views";
   const limit = parseListLimit(input.limit, 20, trending ? 6 : 8);
-  const kind = `${FEED_KIND}.${input.storeSlug ?? "all"}.${input.productId ?? ""}.${input.q ?? ""}`;
+  const filters = `${input.discount ?? ""}.${input.rating ?? ""}`;
+  const narrowed = `${input.storeSlug ?? "all"}.${input.productId ?? ""}.${input.q ?? ""}`;
+  const kind = `${FEED_KIND}.${narrowed}.${filters}`;
   const cursor = trending ? null : decodeListCursor(kind, input.cursor);
   const at = cursor ? cursorDate(cursor) : null;
+  const take = trending ? limit : limit + 1;
+  // S-7: narrowed by the market's own offer and rating rules — the page's ids come from SQL
+  // (reel-filters.ts) in this same order, so the rows below need no re-sorting.
+  const ids =
+    input.discount || input.rating ? await filteredReelIds(input, cursor ?? null, take) : null;
   const rows = await prisma.marketReel.findMany({
-    where: {
-      AND: [feedWhere(input)],
-      ...(cursor && at
-        ? { OR: [{ publishedAt: { lt: at } }, { publishedAt: at, id: { lt: cursor.id } }] }
-        : {}),
-    },
+    where: ids
+      ? { id: { in: ids } }
+      : {
+          AND: [feedWhere(input)],
+          ...(cursor && at
+            ? { OR: [{ publishedAt: { lt: at } }, { publishedAt: at, id: { lt: cursor.id } }] }
+            : {}),
+        },
     orderBy: trending
       ? [{ viewCount: "desc" }, { id: "desc" }]
       : [{ publishedAt: "desc" }, { id: "desc" }],
-    take: trending ? limit : limit + 1,
+    take,
     include: { store: { select: { slug: true, name: true, logoObjectKey: true } } },
   });
   if (trending) return { reels: await present(rows, shopperId), nextCursor: null };

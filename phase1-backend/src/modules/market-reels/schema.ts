@@ -24,6 +24,9 @@ export const reelFeedQuerySchema = z.object({
   product: z.string().uuid("معرّف المنتج غير صالح.").optional(),
   /** «views»: «الأكثر رواجاً الآن», a top list without a cursor. Default: newest first. */
   sort: z.enum(["new", "views"]).optional(),
+  /** S-7: the products filters' «عروض» and rating floors, the same values and meaning. */
+  discount: z.enum(["any", "30", "50"]).optional(),
+  rating: z.enum(["3", "excellent"]).optional(),
   q: z.string().trim().max(80).optional(),
   cursor: z.string().max(512).optional(),
   limit: z.unknown().optional(),
