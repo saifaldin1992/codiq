@@ -488,6 +488,14 @@ try {
     0,
     "nothing was renamed or restored silently"
   );
+  // ع-4: the merchant accepts the suggestion; the log will show the SKU before and after.
+  await page
+    .getByTestId(`trash-row-product-${linen.id}`)
+    .getByTestId("trash-conflict-submit")
+    .click();
+  await page.getByTestId(`trash-row-product-${linen.id}`).waitFor({ state: "detached" });
+  const restoredLinen = await prisma.product.findUniqueOrThrow({ where: { id: linen.id } });
+  assert.deepEqual([restoredLinen.deletedAt, restoredLinen.sku], [null, "SKU-300-1"]);
 
   // Symptom 4 (ع-1) — the sheet and the bar must tell ONE story about one row.
   // The sheet promises a sold product is kept for the records; the bar used to
@@ -555,6 +563,11 @@ try {
   await page.screenshot({ path: `${artifactsDir}/pg2-activity-one-item.png` });
   await page.getByTestId("activity-focus-clear").click();
   await page.getByTestId("activity-focus").waitFor({ state: "detached" });
+  // ع-4: the restore under a new SKU says both, before and after.
+  await page
+    .getByTestId("activity-entry")
+    .filter({ hasText: "SKU: SKU-300 ← SKU-300-1" })
+    .waitFor();
   await page.waitForFunction(
     (count) => document.querySelectorAll('[data-testid="activity-entry"]').length >= count,
     Math.min(allLines, 25)

@@ -17,6 +17,8 @@ import assert from "node:assert/strict";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
+import { cookieBrowser } from "./helpers/cookie-browser.mjs";
+import { registerTestShopper } from "./helpers/market-shopper.mjs";
 
 const testId = `dig-${Date.now()}`;
 const { prisma, server, base, request } = await startTestApi(
@@ -151,6 +153,22 @@ try {
   assert.deepEqual(codes, ["AAAA-1111", "BBBB-2222"], "the oldest codes, one per unit");
   const stranger = await shopper(2);
   assert.equal((await mine(stranger, order.id)).status, 404, "nobody else sees them");
+  // The same codes on the market's order page, for the market shopper the store customer is.
+  const marketOf = async (phoneTail) => {
+    const browser = cookieBrowser(base);
+    const made = await registerTestShopper(browser.request, prisma, `077${phoneTail}`);
+    return { browser, id: made.shopper.id };
+  };
+  const tail = String(Date.now()).slice(-7);
+  const owner = await marketOf(`1${tail}`);
+  const { customerId } = await prisma.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
+  await prisma.customer.update({ where: { id: customerId }, data: { shopperId: owner.id } });
+  const onMarket = (who) => who.browser.request(`/market/orders/${order.id}/digital`);
+  const marketSeen = await onMarket(owner);
+  assert.equal(marketSeen.status, 200, JSON.stringify(marketSeen.payload));
+  assert.deepEqual(marketSeen.payload.items.map((item) => item.payload).sort(), codes);
+  const marketStranger = await marketOf(`2${tail}`);
+  assert.equal((await onMarket(marketStranger)).status, 404, "another shopper sees nothing");
   const mail = await prisma.notificationOutbox.findFirst({
     where: { storeId, eventType: "order.digital_delivered" },
   });
