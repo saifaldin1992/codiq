@@ -13,7 +13,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 2 | 343 | components، components/ui، contexts، lib، pages | — |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 268 | 48718 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 269 | 48741 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 18 | 1696 | contexts، hooks، i18n، lib | client/src، components، market، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 5 | 1012 | i18n | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 51 | — | client/src، components، components/ui |
@@ -114,7 +114,7 @@
 | `phase1-backend/src/modules/product-sale` | الخصم المجدول: نسبة بين تاريخين ويعود السعر وحده | 3 | 88 | auth، db، http، http/schemas، modules، services، services/soft-delete | modules |
 | `phase1-backend/src/modules/store-brands` | العلامات التجاريّة: علامات المتجر والتصفّح بها | 3 | 204 | auth، db، http، http/schemas، modules، modules/platform-brands، services/soft-delete | modules |
 | `phase1-backend/src/modules/store-collections` | مجموعات المتجر اليدويّة على واجهته | 2 | 100 | auth، http، http/schemas، modules، services | modules |
-| `phase1-backend/src/modules/store-couriers` | مناديب المتجر بأسمائهم وهواتفهم ومحافظاتهم | 3 | 162 | auth، db، http، http/schemas، modules، services | http/routes، modules |
+| `phase1-backend/src/modules/store-couriers` | مناديب المتجر بأسمائهم وهواتفهم ومحافظاتهم | 3 | 177 | auth، db، http، http/schemas، modules، services | http/routes، modules |
 | `phase1-backend/src/modules/store-export` | النسخة الكاملة من بيانات المتجر في ملفّ ZIP واحد | 2 | 42 | auth، http، modules، services، services/export | modules |
 | `phase1-backend/src/modules/store-identity` | توثيق هويّة المتجر: شرط البقاء في السوق (ل-6) | 6 | 431 | auth، db، http، logging، modules، services | modules، modules/market-stores، notifications |
 | `phase1-backend/src/modules/store-roles` | أدوار الفريق التي يسمّيها المتجر وتسليمها للموظّفين | 3 | 268 | auth، db، demo، http، http/schemas، modules، services، services/entitlement، services/soft-delete | modules |
@@ -124,7 +124,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4911 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 338 | 95197 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، tools | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 338 | 95210 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، tools | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 171 | 12775 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 436 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 6 | 364 | — | components، lib، market، pages، http/schemas، modules/market-account، modules/market-cart، modules/market-stores، services، services/storefront |

@@ -39,6 +39,7 @@ import { OrderInternalPanel } from "./internal";
 import { OrderDigitalPanel } from "./digital";
 import { OrderWhatsappPanel } from "./whatsapp";
 import { DeliveryRecordChip } from "./delivery-record";
+import { useCourierSuggestions } from "./courier-suggestions";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 
 export function OrderDetail({
@@ -57,7 +58,6 @@ export function OrderDetail({
   // ق-246: the handover facts, typed beside «قيد التوصيل» — when the courier is known.
   const [courierName, setCourierName] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
-  const [courierSuggestions, setCourierSuggestions] = useState<string[]>([]);
   const [pendingDelivery, setPendingDelivery] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<OrderStatus | null>(null);
   const [pendingReview, setPendingReview] = useState<"approved" | "rejected" | null>(null);
@@ -119,13 +119,7 @@ export function OrderDetail({
       setPendingDelivery(false);
     }
   }
-  useEffect(() => {
-    if (scope.kind !== "merchant") return;
-    const near = new URLSearchParams({ governorate: order?.shippingGovernorate ?? "" }); // ج-10
-    api<{ couriers: string[] }>(`${basePath(scope)}/couriers?${near}`)
-      .then((result) => setCourierSuggestions(result.couriers))
-      .catch(() => undefined); // suggestions only
-  }, [scope, order?.shippingGovernorate]);
+  const courierSuggestions = useCourierSuggestions(scope, order, setCourierName); // ج-10, ع-5
   useEffect(() => {
     if (order) {
       setCourierName(order.courierName ?? "");

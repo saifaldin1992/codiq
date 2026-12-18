@@ -541,6 +541,12 @@ try {
     .locator("#courier-suggestions option")
     .evaluateAll((options) => options.map((option) => option.value));
   assert.deepEqual(offered.slice(0, 2), ["مندوب بغداد", "مندوب الكرخ"]);
+  // ع-5: the field starts with Baghdad's default courier; the merchant may clear it (as here).
+  const courierField = merchantPage.getByLabel("شركة التوصيل");
+  await merchantPage.waitForFunction(
+    () => document.querySelector("input[list='courier-suggestions']")?.value === "مندوب بغداد"
+  );
+  await courierField.fill("");
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التوصيل»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).click();

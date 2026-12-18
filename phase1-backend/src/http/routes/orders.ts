@@ -327,8 +327,8 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "orders.view");
       await assertCapabilityAvailable("delivery.handover", store);
-      const couriers = await handoverCourierNames(store.id, request.query);
-      response.status(200).json({ storeSlug: store.slug, couriers });
+      const names = await handoverCourierNames(store.id, request.query);
+      response.status(200).json({ storeSlug: store.slug, ...names });
     })
   );
   app.get(

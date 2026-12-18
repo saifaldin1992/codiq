@@ -85,12 +85,28 @@ async function courierPhones(storeId: string) {
 }
 
 /**
+ * ع-5 — the governorate's default courier: the one courier on the list who names it, else the
+ * one who covers anywhere; null when none or several do, or the governorate is unknown.
+ */
+function defaultCourier(roster: { name: string; governorates: string[] }[], key: string | null) {
+  if (!key) return null;
+  const named = roster.filter((row) => row.governorates.includes(key));
+  const pool = named.length ? named : roster.filter((row) => !row.governorates.length);
+  return pool.length === 1 ? pool[0].name : null;
+}
+
+/**
  * GET orders/couriers (ق-246's suggestions), now led by the store's couriers. `?governorate=`
- * (the order's) puts those who cover it first; an unknown one is ignored, never refused.
+ * (the order's) puts those who cover it first, and names its default courier (ع-5), which the
+ * handover field starts with; an unknown governorate is ignored, never refused.
  */
 export async function handoverCourierNames(storeId: string, query: Record<string, unknown>) {
-  const raw = query.governorate;
-  return courierSuggestions(storeId, await listCourierNames(storeId), toGovernorateKey(raw));
+  const key = toGovernorateKey(query.governorate);
+  const [couriers, roster] = await Promise.all([
+    courierSuggestions(storeId, await listCourierNames(storeId), key),
+    listStoreCouriers(storeId),
+  ]);
+  return { couriers, suggested: defaultCourier(roster, key) };
 }
 
 /** The cash statement (ق-246) with each courier's phone from the store's list, or null. */

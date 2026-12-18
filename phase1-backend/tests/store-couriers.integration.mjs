@@ -84,6 +84,13 @@ try {
   assert.deepEqual(forMosul.payload.couriers, ["سريع", "مندوب الموصل", "أبو علي", "شركة الفهد"]);
   const unknown = await suggest("?governorate=Atlantis");
   assert.equal(unknown.status, 200, "an unknown governorate is ignored, not refused");
+  // ع-5: the governorate's default courier fills the handover field — the one courier who names
+  // it, else the one who covers anywhere; none when the order has no known governorate.
+  assert.equal(forBasra.payload.suggested, "أبو علي", "the one who names Basra");
+  assert.equal(forMosul.payload.suggested, "مندوب الموصل");
+  assert.equal((await suggest("?governorate=Baghdad")).payload.suggested, "سريع", "anywhere");
+  assert.equal(unknown.payload.suggested, null, "no known governorate, no default");
+  assert.equal((await suggest("")).payload.suggested, null);
 
   // 3. the cash statement names the phone.
   const statement = await request(`/merchant/stores/${a.slug}/orders/cod-reconciliation`, {
