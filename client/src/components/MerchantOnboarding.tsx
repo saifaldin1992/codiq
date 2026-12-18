@@ -2,11 +2,13 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, Circle, PackageCheck, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
+import { t } from "@/i18n";
+import { shareStoreLink, STORE_SHARED_EVENT } from "@/lib/store-share";
 
 /**
  * PG-8 (ق-76) — the first path a new merchant walks.
  *
- * Four of the five steps read their state from his actual store, so the card can
+ * Four of the six steps read their state from his actual store, so the card can
  * never claim he did something he has since undone. The fifth is «see what an
  * arriving order looks like» — and it CREATES NOTHING: the example below is
  * rendered from his own product and never inserted, which is how it stays out of
@@ -61,14 +63,20 @@ const LABELS: Record<string, { title: string; hint: string; cta: string }> = {
     hint: "متجر غير منشور لا يراه زبون.",
     cta: "إعدادات المتجر",
   },
+  store_shared: {
+    title: t("onboarding.share.title"),
+    hint: t("onboarding.share.hint"),
+    cta: t("onboarding.share.cta"),
+  },
 };
-
 
 export function MerchantOnboarding({
   storeSlug,
+  storeName,
   navigate,
 }: {
   storeSlug?: string;
+  storeName?: string;
   navigate: (path: string) => void;
 }) {
   const [state, setState] = useState<Onboarding | null>(null);
@@ -91,6 +99,10 @@ export function MerchantOnboarding({
 
   useEffect(() => {
     void load();
+    // A share from the home page's own button ticks the step here too (ع-8).
+    const reload = () => void load();
+    window.addEventListener(STORE_SHARED_EVENT, reload);
+    return () => window.removeEventListener(STORE_SHARED_EVENT, reload);
   }, [load]);
 
   async function post(action: "preview-seen" | "dismiss") {
@@ -107,6 +119,7 @@ export function MerchantOnboarding({
   }
 
   if (!state?.visible) return null;
+  const percent = Math.round((state.completedCount / state.totalCount) * 100);
 
   return (
     <section
@@ -119,9 +132,14 @@ export function MerchantOnboarding({
             <Sparkles className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-bold text-codiq-text">ابدأ متجرك في خمس خطوات</p>
+            <p data-testid="onboarding-ready" className="text-sm font-bold text-codiq-text">
+              {t("onboarding.ready", { pct: money.format(percent) })}
+            </p>
             <p className="text-[12px] text-codiq-text-muted">
-              أنجزت {money.format(state.completedCount)} من {money.format(state.totalCount)}
+              {t("onboarding.progress", {
+                done: money.format(state.completedCount),
+                total: money.format(state.totalCount),
+              })}
             </p>
           </div>
         </div>
@@ -141,7 +159,7 @@ export function MerchantOnboarding({
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-codiq-border">
         <div
           className="h-full rounded-full bg-codiq-accent transition-all"
-          style={{ width: `${Math.round((state.completedCount / state.totalCount) * 100)}%` }}
+          style={{ width: `${percent}%` }}
         />
       </div>
 
@@ -186,6 +204,8 @@ export function MerchantOnboarding({
                     if (step.key === "order_preview") {
                       setShowPreview(true);
                       void post("preview-seen");
+                    } else if (step.key === "store_shared" && storeSlug) {
+                      void shareStoreLink(storeSlug, storeName ?? storeSlug);
                     } else if (step.href) navigate(step.href);
                   }}
                   className="h-8 shrink-0 rounded-xl text-[12px]"

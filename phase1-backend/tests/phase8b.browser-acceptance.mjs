@@ -230,6 +230,24 @@ try {
     storeSlug: storeA.slug,
   });
 
+  // ع-8 — the first path says how ready the store is and ends with sharing its link.
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard`);
+  await merchantPage.getByTestId("merchant-onboarding").waitFor();
+  const readyBefore = await merchantPage.getByTestId("onboarding-ready").innerText();
+  assert.match(readyBefore, /^متجرك جاهز بنسبة [٠-٩]+٪$/, readyBefore);
+  await merchantPage.evaluate(() => {
+    Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
+  });
+  await merchantPage.getByTestId("onboarding-cta-store_shared").click();
+  await merchantPage.getByTestId("onboarding-cta-store_shared").waitFor({ state: "detached" });
+  const readyAfter = await merchantPage.getByTestId("onboarding-ready").innerText();
+  assert.notEqual(readyAfter, readyBefore, "ع-8: the share moves the percentage");
+  const sharedAt = await prisma.store.findUniqueOrThrow({
+    where: { id: storeA.id },
+    select: { onboardingSharedAt: true },
+  });
+  assert.ok(sharedAt.onboardingSharedAt, "ع-8: the server kept the share");
+
   // M-01, M-03, M-05: store-scoped list, searching, and cursor pagination.
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders`);
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();

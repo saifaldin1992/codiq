@@ -1156,7 +1156,7 @@ try {
     (await request(onboardingUrl, { token: merchantTokenA })).payload.onboarding;
 
   const startState = await onboardingAt();
-  assert.equal(startState.totalCount, 5, "PG-8: five steps");
+  assert.equal(startState.totalCount, 6, "PG-8: five steps, and ع-8 the share");
   assert.equal(
     startState.steps.find((s) => s.key === "first_product").done,
     true,

@@ -1,6 +1,7 @@
 import {
   dismissOnboarding,
   markOnboardingPreviewSeen,
+  markOnboardingShared,
   merchantOnboarding,
 } from "../../services/merchant-onboarding.service.js";
 import type { Express } from "express";
@@ -99,6 +100,15 @@ export function registerMerchantRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.view");
       await markOnboardingPreviewSeen(store.id);
+      response.status(200).json({ onboarding: await merchantOnboarding(store.slug, store.id) });
+    })
+  );
+  app.post(
+    "/merchant/stores/:storeSlug/onboarding/shared",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { store } = await requireStoreActor(request, "catalog.products.view");
+      await markOnboardingShared(store.id);
       response.status(200).json({ onboarding: await merchantOnboarding(store.slug, store.id) });
     })
   );

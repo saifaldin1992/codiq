@@ -313,6 +313,8 @@ model Store {
   /// the product it claims he created.
   onboardingPreviewSeenAt   DateTime?                 @map("onboarding_preview_seen_at") @db.Timestamptz(6)
   onboardingDismissedAt     DateTime?                 @map("onboarding_dismissed_at") @db.Timestamptz(6)
+  /// ع-8: he shared the store's link from the dashboard — recorded nowhere else.
+  onboardingSharedAt        DateTime?                 @map("onboarding_shared_at") @db.Timestamptz(6)
   /// MD-6: an owner-granted verification badge. Either both of the first two
   /// are set or neither -- a claim the platform makes to shoppers always names
   /// the owner who made it. History lives in store_audit_events.

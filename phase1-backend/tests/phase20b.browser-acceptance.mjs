@@ -276,7 +276,9 @@ try {
   );
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-dialog-phone.png` });
   await merchantPage.keyboard.press("Escape");
-  await merchantPage.getByTestId("crop-window").waitFor({ state: "detached" });
+  // The picture leaves at once; the dialog itself leaves after its closing slide. A click on
+  // «قصّ» before then lands on a closing dialog and is lost (seen once in CI), so wait for it.
+  await merchantPage.locator('[data-slot="dialog-content"]').waitFor({ state: "detached" });
   await merchantPage.setViewportSize({ width: 1280, height: 900 });
   await merchantPage.getByTestId("chosen-image-crop").click();
   await merchantPage.getByTestId("crop-window").waitFor();

@@ -1,7 +1,8 @@
 /**
  * PG-8 (ق-76) — the new merchant's first path.
  *
- * FIVE STEPS, AND FOUR OF THEM ARE READ FROM REALITY. «أضف أول منتج» is complete
+ * SIX STEPS (the sixth, «شارك رابط متجرك», is ع-8), AND FOUR ARE READ FROM REALITY.
+ * «أضف أول منتج» is complete
  * because a product exists, not because a flag says so. That is the acceptance
  * criterion, and the reason behind it is worth keeping visible: a manual flag
  * drifts the first time a merchant deletes the very product it claims he added,
@@ -28,7 +29,8 @@ type OnboardingStepKey =
   | "product_image"
   | "delivery_enabled"
   | "order_preview"
-  | "store_published";
+  | "store_published"
+  | "store_shared";
 
 interface OnboardingStep {
   key: OnboardingStepKey;
@@ -60,7 +62,12 @@ export async function merchantOnboarding(
   const [store, product, image, deliveryRate] = await Promise.all([
     prisma.store.findUniqueOrThrow({
       where: { id: storeId },
-      select: { isActive: true, onboardingPreviewSeenAt: true, onboardingDismissedAt: true },
+      select: {
+        isActive: true,
+        onboardingPreviewSeenAt: true,
+        onboardingDismissedAt: true,
+        onboardingSharedAt: true,
+      },
     }),
     prisma.product.findFirst({
       where: { storeId, deletedAt: null },
@@ -80,6 +87,10 @@ export async function merchantOnboarding(
     { key: "delivery_enabled", done: Boolean(deliveryRate), href: `${base}/settings/shipping` },
     { key: "order_preview", done: Boolean(store.onboardingPreviewSeenAt), href: null },
     { key: "store_published", done: store.isActive, href: `${base}/settings/store` },
+    // ع-8 — a published store nobody has heard of sells nothing. Recorded, like the
+    // preview, because a share leaves no other trace; stores that had finished the
+    // five earlier steps were backfilled by the migration so the card stays gone.
+    { key: "store_shared", done: Boolean(store.onboardingSharedAt), href: null },
   ];
   const completedCount = steps.filter((step) => step.done).length;
 
@@ -111,6 +122,14 @@ export async function markOnboardingPreviewSeen(storeId: string, now = new Date(
   await prisma.store.updateMany({
     where: { id: storeId, onboardingPreviewSeenAt: null },
     data: { onboardingPreviewSeenAt: now },
+  });
+}
+
+/** He shared the store's link (the share sheet, or the copied link). Kept at the first time. */
+export async function markOnboardingShared(storeId: string, now = new Date()): Promise<void> {
+  await prisma.store.updateMany({
+    where: { id: storeId, onboardingSharedAt: null },
+    data: { onboardingSharedAt: now },
   });
 }
 

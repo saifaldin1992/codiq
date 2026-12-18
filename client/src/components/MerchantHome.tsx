@@ -42,7 +42,7 @@ import { PeriodIndicators } from "@/components/home/PeriodIndicators";
 import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
-import { copyAndNotify } from "@/lib/notify";
+import { shareStoreLink } from "@/lib/store-share";
 
 type DaySummary = {
   day: string;
@@ -330,16 +330,7 @@ export function MerchantHome({
     []
   );
   async function share() {
-    if (!storeUrl) return;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: home?.store.name ?? storeSlug, url: storeUrl });
-        return;
-      }
-      await copyAndNotify(storeUrl);
-    } catch {
-      /* the shopper cancelled the sheet, or the clipboard is not available */
-    }
+    if (storeSlug) await shareStoreLink(storeSlug, home?.store.name ?? storeSlug);
   }
   function dismissPromo() {
     setPromo(false);
@@ -599,7 +590,11 @@ export function MerchantHome({
           </li>
         </ul>
         <div className="mt-4">
-          <MerchantOnboarding storeSlug={storeSlug} navigate={navigate} />
+          <MerchantOnboarding
+            storeSlug={storeSlug}
+            storeName={home?.store.name}
+            navigate={navigate}
+          />
         </div>
       </section>
 

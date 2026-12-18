@@ -168,6 +168,7 @@
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "store-couriers:test": "tsx phase1-backend/tests/store-couriers.integration.mjs",
+    "onboarding-share:test": "tsx phase1-backend/tests/onboarding-share.integration.mjs",
     "coupon-groups:test": "tsx phase1-backend/tests/coupon-groups.integration.mjs",
     "customer-invoice:test": "tsx phase1-backend/tests/customer-invoice.integration.mjs",
     "store-brands:test": "tsx phase1-backend/tests/store-brands.integration.mjs",
