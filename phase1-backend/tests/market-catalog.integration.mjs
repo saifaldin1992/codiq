@@ -531,6 +531,11 @@ try {
   summary.stats = true;
 
   // ── 5. the product page ─────────────────────────────────────────────────
+  // ع-9: the market page carries a variant's quantity note, as the store page does.
+  await prisma.productVariant.updateMany({
+    where: { productId: iphone.id },
+    data: { quantityNote: "علبة واحدة" },
+  });
   const page = await api.request(`/market/products/${iphone.id}`);
   assert.equal(page.status, 200, JSON.stringify(page.payload));
   const shown = page.payload.product;
@@ -543,6 +548,7 @@ try {
   assert.equal(shown.category.slug, "phones");
   assert.equal(shown.maxPerOrder, 2);
   assert.equal(shown.variants.length, 1);
+  assert.equal(shown.variants[0].quantityNote, "علبة واحدة");
   assert.equal(shown.storefrontPath, `/store/${a.slug}/products/${iphone.id}`);
   const watchPage = await api.request(`/market/products/${watch.id}`);
   assert.deepEqual(watchPage.payload.product.preorder, {

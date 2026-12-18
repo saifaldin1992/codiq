@@ -1,10 +1,11 @@
 /**
  * The store product page's variant picker (Phase 20A): one button per variant with its
- * price, «نفد» when sold out, and the variant's colour swatch when it has one (ك-2).
+ * price, «نفد» when sold out, the variant's colour swatch when it has one (ك-2), and its
+ * quantity note («5×5 مل», ع-9).
  */
 import { t } from "@/i18n";
 import { formatIqd, type ProductVariantOption } from "@/lib/storefront-api";
-import { SwatchDot } from "./swatch";
+import { VariantLabel } from "./label";
 
 const BUTTON = "rounded-xl border px-3.5 py-2 text-right text-sm font-bold transition";
 const CHOSEN =
@@ -38,8 +39,7 @@ export function StorefrontVariantPicker({
               onClick={() => onSelect(variant.id)}
               className={`${BUTTON} ${selected ? CHOSEN : IDLE} ${off}`}
             >
-              <SwatchDot color={variant.swatch} />
-              <span>{variant.name}</span>
+              <VariantLabel variant={variant} />
               <span className="mr-2 text-xs font-black">
                 {t("variants.price", { price: formatIqd.format(variant.priceIqd) })}
               </span>

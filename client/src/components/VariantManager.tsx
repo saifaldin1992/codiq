@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
+import { QuantityNote, QuantityNoteField } from "@/components/variants/quantity-note";
+import { VariantField } from "@/components/variants/variant-field";
 import { type OptionRow, VariantOptionsEditor } from "@/components/variants/options-editor";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
@@ -27,6 +29,7 @@ export type ProductVariantRecord = {
   position: number;
   options: Record<string, unknown>;
   swatch: string | null;
+  quantityNote: string | null;
 };
 
 
@@ -48,23 +51,6 @@ async function variantApi<T>(url: string, init?: RequestInit): Promise<T> {
   }
 }
 
-function VariantField({
-  label,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
-  return (
-    <label className="block text-right">
-      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-        {label}
-      </span>
-      <input
-        {...props}
-        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
-      />
-    </label>
-  );
-}
-
 type VariantDraft = {
   name: string;
   sku: string;
@@ -74,6 +60,7 @@ type VariantDraft = {
   isActive: boolean;
   options: OptionRow[];
   swatch: string | null;
+  quantityNote: string;
 };
 const emptyDraft: VariantDraft = {
   name: "",
@@ -84,6 +71,7 @@ const emptyDraft: VariantDraft = {
   isActive: true,
   options: [],
   swatch: null,
+  quantityNote: "",
 };
 
 function draftFromVariant(variant: ProductVariantRecord): VariantDraft {
@@ -99,6 +87,7 @@ function draftFromVariant(variant: ProductVariantRecord): VariantDraft {
       value: String(value),
     })),
     swatch: variant.swatch ?? null,
+    quantityNote: variant.quantityNote ?? "",
   };
 }
 
@@ -176,6 +165,10 @@ function VariantForm({
         />
         متغير فعّال في المتجر
       </label>
+      <QuantityNoteField
+        value={draft.quantityNote}
+        onChange={(quantityNote) => setDraft({ ...draft, quantityNote })}
+      />
       <SwatchField value={draft.swatch} onChange={(swatch) => setDraft({ ...draft, swatch })} />
       <VariantOptionsEditor
         rows={draft.options}
@@ -344,6 +337,7 @@ export function VariantManager({
             isActive: draft.isActive,
             options: optionsPayload(draft.options),
             swatch: draft.swatch,
+            quantityNote: draft.quantityNote,
           }),
         }),
       "تم إنشاء المتغير داخل المنتج الحالي."
@@ -368,6 +362,7 @@ export function VariantManager({
             isActive: draft.isActive,
             options: optionsPayload(draft.options),
             swatch: draft.swatch,
+            quantityNote: draft.quantityNote,
           }),
         }),
       "تم تحديث المتغير."
@@ -477,6 +472,7 @@ export function VariantManager({
               <div className="flex flex-wrap items-center gap-2">
                 <SwatchDot color={variant.swatch} />
                 <span className="text-sm font-bold text-codiq-text-secondary">{variant.name}</span>
+                <QuantityNote note={variant.quantityNote} />
                 <VariantBadges variant={variant} />
               </div>
               <span className="text-xs font-bold text-codiq-accent">

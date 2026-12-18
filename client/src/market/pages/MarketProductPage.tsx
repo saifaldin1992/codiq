@@ -38,7 +38,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
 import { ProductBuyBox } from "../components/ProductBuyBox";
 import { ReelsShelf } from "../components/ReelBits";
-import { SwatchDot } from "@/components/variants/swatch";
+import { VariantLabel } from "@/components/variants/label";
 import { SellerBox } from "../components/SellerBox";
 import { ProductTitle } from "../components/ProductTitle";
 import { copyAndNotify } from "@/lib/notify";
@@ -327,8 +327,7 @@ export function MarketProductPage() {
                 disabled={!row.isAvailable && !product.isPreorder}
                 className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
               >
-                <SwatchDot color={row.swatch} />
-                {row.name}
+                <VariantLabel variant={row} />
                 {!row.isAvailable ? " · نفد" : ""}
               </button>
             ))}

@@ -1125,6 +1125,9 @@ jobs:
       - name: Integration — ك-2 a variant's colour swatch, on the merchant's editor and the product page
         run: pnpm variant-swatch:test
 
+      - name: Integration — ع-9 a variant's quantity note, on the editor and both product pages
+        run: pnpm variant-quantity-note:test
+
       - name: Integration — ع-3 roles the store names itself, held to the delegation rule
         run: pnpm custom-roles:test
 

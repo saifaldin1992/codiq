@@ -85,6 +85,8 @@ const variantSwatch = z
   .regex(/^#[0-9a-fA-F]{6}$/, "لون الخيار يُكتب بصيغة #rrggbb.")
   .nullable()
   .optional();
+// Ideas study ع-9: «5×5 مل», trimmed by the service (an empty note clears it).
+const variantQuantityNote = z.string().max(80).nullable().optional();
 
 export const createCategorySchema = z.object({
   name: requiredText(120),
@@ -179,6 +181,7 @@ export const createVariantSchema = z.object({
   isActive: z.unknown().optional(),
   options: variantOptions.optional(),
   swatch: variantSwatch,
+  quantityNote: variantQuantityNote,
 });
 
 export const updateVariantSchema = z.object({
@@ -192,4 +195,5 @@ export const updateVariantSchema = z.object({
   isActive: z.boolean().optional(),
   options: variantOptions.optional(),
   swatch: variantSwatch,
+  quantityNote: variantQuantityNote,
 });

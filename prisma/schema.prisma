@@ -817,6 +817,8 @@ model ProductVariant {
   options               Json                   @default("{}") @db.JsonB
   // Ideas study ك-2: a #rrggbb colour drawn on the picker button; null = none.
   swatch                String?                @db.Text
+  // Ideas study ع-9: «5×5 مل» under the variant's name; null = none (1..40 characters).
+  quantityNote          String?                @map("quantity_note") @db.Text
   createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete (cascaded from the parent product; a variant is never

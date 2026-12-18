@@ -53,7 +53,6 @@ export type StorefrontProduct = {
   // ق-200: the «جديد» badge is an age threshold over this, computed on the client.
   createdAt?: string;
 };
-// Phase 20A: each active variant reports its availability, never raw stock quantities.
 export type ProductVariantOption = {
   id: string;
   name: string;
@@ -61,10 +60,11 @@ export type ProductVariantOption = {
   priceIqd: number;
   listPriceIqd?: number | null; // M8a/ك-4: set only while a deal or a sale lowers it
   options: Record<string, unknown>;
-  swatch?: string | null;
+  swatch?: string | null; // ك-2
+  quantityNote?: string | null; // ع-9: «5×5 مل»
   position: number;
   isDefault: boolean;
-  isAvailable: boolean;
+  isAvailable: boolean; // Phase 20A: availability only, never raw stock quantities
 };
 /** ق-199: a typed attribute group — the merchant's own vocabulary («النوتة العطرية»: مقدمة / قلب / قاعدة). */
 type ProductAttributeGroup = { group: string; rows: Array<{ key: string; value: string }> };

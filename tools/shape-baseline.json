@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 282,
+  "longLines": 281,
   "oversizeFiles": 90,
   "longFunctions": 422
  },
@@ -613,7 +613,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 3,
-   "oversize": 663,
+   "oversize": 655,
    "longFunctions": 3
   },
   "phase1-backend/src/services/recommendation.service.ts": {
@@ -1108,7 +1108,7 @@
   },
   "client/src/components/VariantManager.tsx": {
    "longLines": 0,
-   "oversize": 326,
+   "oversize": 323,
    "longFunctions": 4
   },
   "client/src/components/catalog/categories.tsx": {
@@ -1353,7 +1353,7 @@
   },
   "client/src/market/pages/MarketProductPage.tsx": {
    "longLines": 0,
-   "oversize": 157,
+   "oversize": 156,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketReelsPage.tsx": {
@@ -1532,8 +1532,8 @@
    "longFunctions": 1
   },
   "client/src/pages/home/page.tsx": {
-   "longLines": 1,
-   "oversize": 400,
+   "longLines": 0,
+   "oversize": 396,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {

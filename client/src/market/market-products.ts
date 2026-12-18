@@ -41,6 +41,7 @@ export type MarketProductDetail = MarketProductCard & {
     listPriceIqd: number | null;
     options: Record<string, string>;
     swatch: string | null;
+    quantityNote: string | null;
     isAvailable: boolean;
   }[];
   addons: { id: string; name: string; priceIqd: number }[];

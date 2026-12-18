@@ -208,7 +208,7 @@ try {
   );
 
   async function addVariant({ name, sku, price, stock, optionKey, optionValue, ...rest }) {
-    const { expectedCount, swatch } = rest;
+    const { expectedCount, swatch, quantityNote } = rest;
     await merchantPage.getByRole("button", { name: "إضافة متغير" }).click();
     await merchantPage.getByLabel("اسم المتغير").fill(name);
     await merchantPage.getByLabel("SKU المتغير").fill(sku);
@@ -223,6 +223,9 @@ try {
       await merchantPage.getByTestId("variant-swatch-on").check();
       await merchantPage.getByTestId("variant-swatch").fill(swatch);
     }
+    // Ideas study ع-9: the optional quantity note («5×5 مل»).
+    if (quantityNote)
+      await merchantPage.getByTestId("variant-quantity-note-input").fill(quantityNote);
     await merchantPage.getByRole("button", { name: "حفظ المتغير" }).click();
     await merchantPage.getByTestId(`variant-row-${sku}`).waitFor();
     // The variants counter on the card updates only after the quiet parent
@@ -238,6 +241,7 @@ try {
     optionValue: "أحمر",
     expectedCount: 2,
     swatch: "#c0392b",
+    quantityNote: "5×5 مل",
   });
   await addVariant({
     name: "أزرق / M",
@@ -285,7 +289,9 @@ try {
   // ك-3: the product page names its brand; the link opens the catalog narrowed to it.
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${product.id}`);
   // ك-6: and draws the description's list as a list.
-  const shopperDescription = shopperPage.getByTestId("product-details").getByTestId("rich-description");
+  const shopperDescription = shopperPage
+    .getByTestId("product-details")
+    .getByTestId("rich-description");
   await shopperDescription.locator("li").nth(1).waitFor();
   assert.deepEqual(await shopperDescription.locator("li").allInnerTexts(), [
     "قطن مصري",
@@ -298,7 +304,7 @@ try {
   await shopperPage.getByText("قميص المتغيرات").first().waitFor();
   await shopperPage.getByTestId("brand-chip-all").click();
   await shopperPage.waitForURL(
-    (url) => url.pathname.endsWith(`/store/${storeSlug}/products`) && !url.search,
+    (url) => url.pathname.endsWith(`/store/${storeSlug}/products`) && !url.search
   );
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${product.id}`);
   await shopperPage.getByTestId("variant-picker").waitFor();
@@ -321,6 +327,16 @@ try {
   );
   assert.equal(await swatchOf(blueSku).count(), 0, "a variant without a swatch draws none");
   await merchantPage.getByTestId(`variant-row-${redSku}`).locator("[data-swatch]").waitFor();
+  // ع-9: the red variant carries its quantity note on both sides; the blue one has none.
+  const noteOf = (sku) =>
+    shopperPage.getByTestId(`variant-option-${sku}`).getByTestId("variant-quantity-note");
+  assert.equal(await noteOf(redSku).textContent(), "5×5 مل", "red shows its quantity note");
+  assert.equal(await noteOf(blueSku).count(), 0, "a variant without a note shows none");
+  await merchantPage
+    .getByTestId(`variant-row-${redSku}`)
+    .getByTestId("variant-quantity-note")
+    .filter({ hasText: "5×5 مل" })
+    .waitFor();
   await shopperPage.getByTestId(`variant-option-${redSku}`).click();
   await shopperPage
     .getByTestId("product-price")

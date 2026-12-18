@@ -23,7 +23,12 @@ import {
 import { inSearchOrder, mergeSearchPages, searchEngine } from "./search/index.js";
 import type { AuditActor } from "./soft-delete/audit-log.service.js";
 import { LIVE } from "./soft-delete/constants.js";
-import { variantOptions, variantSwatch } from "./variant-fields.js";
+import {
+  variantOptions,
+  variantPayload,
+  variantQuantityNote,
+  variantSwatch,
+} from "./variant-fields.js";
 import { softDelete } from "./soft-delete/soft-delete.service.js";
 
 const variantOrder = [
@@ -209,24 +214,6 @@ async function resolveParentCategoryId(storeId: string, value: unknown, category
       `الحد الأقصى لعمق شجرة التصنيفات هو ${CATEGORY_MAX_DEPTH} مستويات.`
     );
   return value;
-}
-
-function variantPayload(variant: ProductVariant) {
-  return {
-    id: variant.id,
-    productId: variant.productId,
-    sku: variant.sku,
-    name: variant.name,
-    priceIqd: variant.priceIqd,
-    stockQuantity: variant.stockQuantity,
-    lowStockThreshold: variant.lowStockThreshold,
-    isLowStock: variant.isLowStock,
-    isDefault: variant.isDefault,
-    isActive: variant.isActive,
-    position: variant.position,
-    options: variant.options,
-    swatch: variant.swatch,
-  };
 }
 
 export function productPayload(
@@ -746,6 +733,7 @@ export async function createVariant(
         position: (maxPosition._max.position ?? -1) + 1,
         options,
         swatch: variantSwatch(body.swatch) ?? null,
+        quantityNote: variantQuantityNote(body.quantityNote) ?? null,
       },
     });
     if (stockQuantity > 0)
@@ -785,6 +773,8 @@ export async function updateVariant(
   const options = variantOptions(body.options);
   if (options !== undefined) data.options = options;
   if (body.swatch !== undefined) data.swatch = variantSwatch(body.swatch);
+  const quantityNote = variantQuantityNote(body.quantityNote);
+  if (quantityNote !== undefined) data.quantityNote = quantityNote;
   // ق-243: stock is refused by the schema on this route — `adjustVariantInventory`
   // is the door, and it locks the row before it computes anything.
   if (sku !== undefined && sku !== variant.sku)
@@ -974,6 +964,7 @@ export async function duplicateProduct(storeId: string, productId: string) {
         position: variant.position,
         options: variant.options as Prisma.InputJsonValue,
         swatch: variant.swatch,
+        quantityNote: variant.quantityNote,
       };
       if (variant.isDefault)
         await tx.productVariant.update({ where: { id: createdDefault.id }, data: shared });
