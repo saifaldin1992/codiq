@@ -29,6 +29,7 @@ import { switchesFrom } from "./entitlement/plans.js";
 import { assertStoreSlugNotReserved, isReservedStoreSlug } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { domainEvents } from "../events/domain-events.js";
+import { signupSurvey } from "./signup-survey.js";
 
 const STORE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
 const SELF_REGISTRATION_MODE_KEY = "merchant_self_registration_mode";
@@ -81,7 +82,11 @@ export async function registerMerchantWithStore(input: {
   storeSlug: unknown;
   ownerName: unknown;
   phone: unknown;
+  businessType?: unknown;
+  salesChannels?: unknown;
+  monthlyOrders?: unknown;
 }) {
+  const { businessType, ...survey } = signupSurvey(input); // ع-14
   if (typeof input.businessName !== "string" || input.businessName.trim().length < 2) {
     throw new HttpError(
       400,
@@ -144,6 +149,7 @@ export async function registerMerchantWithStore(input: {
         ownerName,
         phone,
         phoneNormalized: phone,
+        ...survey,
       },
       select: {
         id: true,
@@ -160,6 +166,8 @@ export async function registerMerchantWithStore(input: {
       tx
     );
     if (!approved) await tx.store.update({ where: { id: store.id }, data: { isActive: false } });
+    // ع-14: the survey's business type prefills the market profile (ل-7's list).
+    if (businessType) await tx.store.update({ where: { id: store.id }, data: { businessType } });
     return { merchant, store: { id: store.id, slug: store.slug, name: store.name } };
   });
   domainEvents.emit("merchant.registered", {
@@ -196,7 +204,9 @@ export async function listRegistrationRequests(rawLimit?: unknown, rawCursor?: u
       phoneNormalized: true,
       businessName: true,
       createdAt: true,
-      stores: { select: { slug: true, name: true } },
+      signupChannels: true, // ع-14
+      signupMonthlyOrders: true,
+      stores: { select: { slug: true, name: true, businessType: true } },
     },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     take: limit + 1,

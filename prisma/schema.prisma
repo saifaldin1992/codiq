@@ -55,6 +55,9 @@ model Merchant {
   totpSecret                 String?                      @map("totp_secret") @db.Text
   totpEnabledAt              DateTime?                    @map("totp_enabled_at") @db.Timestamptz(6)
   totpLastStep               BigInt?                      @map("totp_last_step")
+  /// ع-14: the survey before signup — where he sells today and the orders a month (owner's view).
+  signupChannels             String[]                     @default([]) @map("signup_channels")
+  signupMonthlyOrders        String?                      @map("signup_monthly_orders") @db.Text
   recoveryCodes              MerchantRecoveryCode[]
   createdAt                  DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                  DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)

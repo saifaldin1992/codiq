@@ -7,6 +7,7 @@ import { CircleAlert, LoaderCircle, RefreshCw, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { type SurveyAnswers, SurveyAnswersLine } from "@/components/registration/survey-answers";
 
 type RegistrationRequest = {
   id: string;
@@ -15,8 +16,8 @@ type RegistrationRequest = {
   phone: string | null;
   businessName: string;
   createdAt: string;
-  stores: { slug: string; name: string }[];
-};
+  stores: { slug: string; name: string; businessType?: string | null }[];
+} & SurveyAnswers;
 
 export function RegistrationCenter() {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -197,6 +198,7 @@ export function RegistrationCenter() {
                     ) : null}
                   </p>
                 ) : null}
+                <SurveyAnswersLine request={request} email={request.email} />
               </div>
               <div className="flex items-center gap-2">
                 <Button

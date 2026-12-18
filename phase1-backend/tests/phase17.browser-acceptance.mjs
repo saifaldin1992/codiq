@@ -139,6 +139,10 @@ try {
   await landingPage.getByTestId("signup-phone").fill("07709000017");
   await landingPage.getByTestId("signup-email").fill(merchantEmail);
   await landingPage.getByTestId("signup-password").fill(merchantPassword);
+  // ع-14: the optional survey above the fields — its answers ride along with the registration.
+  await landingPage.getByTestId("survey-business-type").selectOption("عطور");
+  await landingPage.getByTestId("survey-channel-instagram").check({ force: true });
+  await landingPage.getByTestId("survey-orders-1-50").check({ force: true });
   const signupResponsePromise = landingPage.waitForResponse(
     (response) =>
       response.url().endsWith("/api/public/merchants/register") &&
@@ -151,6 +155,12 @@ try {
     "landing signup must create the merchant"
   );
   await landingPage.getByTestId("signup-success").waitFor();
+  const surveyed = await prisma.store.findUnique({
+    where: { slug: storeSlug },
+    select: { businessType: true, merchant: { select: { signupChannels: true } } },
+  });
+  assert.equal(surveyed.businessType, "عطور", "ع-14: the business type prefills the profile");
+  assert.deepEqual(surveyed.merchant.signupChannels, ["instagram"]);
   await landingPage.screenshot({
     path: `${artifactsDir}/phase17-landing-signup.png`,
     fullPage: true,
@@ -186,12 +196,20 @@ try {
       storeSlug: `p17p-${runId.slice(-8)}`,
       email: pendingEmail,
       password: "Pending17Password!",
+      businessType: "عطور",
+      salesChannels: ["whatsapp"],
+      monthlyOrders: "51-300",
     }),
   });
   assert.equal(pendingRegister.response.status, 201);
   assert.equal(pendingRegister.body.approvalStatus, "pending");
   await ownerPage.getByRole("button", { name: "تحديث" }).click();
   await ownerPage.getByTestId(`registration-request-${pendingEmail}`).waitFor();
+  // ع-14: the owner reads the applicant's survey answers beside the application.
+  assert.equal(
+    await ownerPage.getByTestId(`registration-survey-${pendingEmail}`).textContent(),
+    "عطور · واتساب · الطلبات شهرياً: ٥١–٣٠٠"
+  );
   const approvePromise = ownerPage.waitForResponse(
     (response) => response.url().includes("/approval") && response.request().method() === "POST"
   );

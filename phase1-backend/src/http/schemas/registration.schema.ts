@@ -35,4 +35,8 @@ export const registerMerchantSchema = z.object({
   phone: z.string(),
   email: z.string(),
   password: z.string(),
+  // ع-14: the optional survey — its lists are the service's to enforce (signup-survey.ts).
+  businessType: z.unknown().optional(),
+  salesChannels: z.unknown().optional(),
+  monthlyOrders: z.unknown().optional(),
 });

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import type { PublicPlan } from "./content";
+import { SignupSurvey, surveyAnswers } from "./signup-survey";
 
 /**
  * The public register contract stays untouched (it never accepts a plan):
@@ -94,6 +95,7 @@ export function SignupForm({
           storeSlug: form.get("storeSlug"),
           email: form.get("email"),
           password: form.get("password"),
+          ...surveyAnswers(form), // ع-14
         }),
       });
       const body = await response.json().catch(() => null);
@@ -203,6 +205,7 @@ export function SignupForm({
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <SignupSurvey />
       <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>اسم النشاط التجاري</span>
         <Input data-testid="signup-business" name="businessName" required minLength={2} />

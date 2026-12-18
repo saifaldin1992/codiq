@@ -6653,7 +6653,10 @@
           },
           "password": {
             "type": "string"
-          }
+          },
+          "businessType": {},
+          "salesChannels": {},
+          "monthlyOrders": {}
         },
         "required": [
           "businessName",
@@ -83942,7 +83945,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`CART_EMPTY` · `INSTALMENT_AMOUNT_CHANGED` · `INVALID_DELIVERY_WINDOW` · `INVALID_INCIDENT` · `PARTNER_BODY_INVALID` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PRODUCT_SALE_WINDOW`",
+            "description": "`CART_EMPTY` · `INSTALMENT_AMOUNT_CHANGED` · `INVALID_DELIVERY_WINDOW` · `INVALID_INCIDENT` · `INVALID_INPUT` · `PARTNER_BODY_INVALID` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PRODUCT_SALE_WINDOW`",
             "content": {
               "application/json": {
                 "schema": {
@@ -83955,6 +83958,7 @@
               "INSTALMENT_AMOUNT_CHANGED",
               "INVALID_DELIVERY_WINDOW",
               "INVALID_INCIDENT",
+              "INVALID_INPUT",
               "PARTNER_BODY_INVALID",
               "PAYMENT_METHOD_NOT_SUPPORTED",
               "PRODUCT_SALE_WINDOW"

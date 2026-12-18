@@ -324,7 +324,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و18 غيرها |
+| `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و19 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |

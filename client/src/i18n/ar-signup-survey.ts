@@ -1,0 +1,21 @@
+/** Ideas study ع-14: the short survey before signup, on the landing form. */
+export const arSignupSurvey = {
+  "survey.title": "عرّفنا بنشاطك (اختياريّ)",
+  "survey.hint": "نجهّز متجرك على مقاسك، ويمكنك تخطّي الأسئلة.",
+  "survey.businessType": "نوع النشاط",
+  "survey.channels": "أين تبيع اليوم؟",
+  "survey.channel.instagram": "إنستغرام",
+  "survey.channel.facebook": "فيسبوك",
+  "survey.channel.tiktok": "تيك توك",
+  "survey.channel.whatsapp": "واتساب",
+  "survey.channel.shop": "محلّ",
+  "survey.channel.platform": "منصّة أخرى",
+  "survey.channel.nowhere": "لم أبدأ بعد",
+  "survey.orders": "كم طلباً تستقبل في الشهر؟",
+  "survey.orders.none": "لا شيء بعد",
+  "survey.orders.1-50": "١–٥٠",
+  "survey.orders.51-300": "٥١–٣٠٠",
+  "survey.orders.300+": "أكثر من ٣٠٠",
+  "survey.ordersShort": "الطلبات شهرياً: {band}",
+  "survey.separator": "، ",
+};

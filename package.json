@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -179,6 +179,7 @@
     "invoice-settings:test": "tsx phase1-backend/tests/invoice-settings.integration.mjs",
     "variant-swatch:test": "tsx phase1-backend/tests/variant-swatch.integration.mjs",
     "variant-quantity-note:test": "tsx phase1-backend/tests/variant-quantity-note.integration.mjs",
+    "signup-survey:test": "tsx phase1-backend/tests/signup-survey.integration.mjs",
     "custom-roles:test": "tsx phase1-backend/tests/custom-roles.integration.mjs",
     "md3:test": "tsx phase1-backend/tests/md3.integration.mjs",
     "md6:test": "tsx phase1-backend/tests/md6.integration.mjs",
