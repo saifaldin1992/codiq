@@ -1,0 +1,46 @@
+/*
+ * Astryx inside Codiq — the design system's tokens read Codiq's own colours.
+ *
+ * Astryx ships its components (astryx.css, layered) and a neutral theme (theme.css, scoped to
+ * [data-astryx-theme="neutral"]). This file is unlayered, so it wins over both, and it maps the
+ * theme's colour roles onto the variables Codiq already maintains: the platform's palette, its
+ * night palette (the `dark` class), and — inside a storefront — the merchant's own accent
+ * (--storefront-*, which StorefrontShell falls back to the platform's). Astryx components
+ * therefore look like the rest of the page in every store and in both modes, with no second
+ * palette to keep in step. The font is the platform's Arabic font; Astryx's own font files
+ * are not loaded.
+ *
+ * Deliberately NOT imported: @astryxdesign/core/reset.css — Tailwind's preflight is the page's
+ * reset, and a second one would restyle every Codiq screen.
+ */
+[data-astryx-theme="neutral"] {
+  --font-family-body: var(--font-sans);
+  --font-family-heading: var(--font-sans);
+
+  --color-accent: var(--storefront-accent, var(--codiq-accent));
+  --color-accent-muted: var(--storefront-accent-soft, var(--codiq-accent-soft));
+  --color-on-accent: #fff;
+  --color-text-accent: var(--storefront-accent, var(--codiq-accent));
+  --color-icon-accent: var(--storefront-accent, var(--codiq-accent));
+
+  --color-text-primary: var(--storefront-text, var(--codiq-text));
+  --color-text-secondary: var(--storefront-muted, var(--codiq-text-secondary));
+  --color-icon-primary: var(--storefront-text, var(--codiq-text));
+  --color-icon-secondary: var(--storefront-muted, var(--codiq-text-secondary));
+
+  --color-background-body: var(--storefront-canvas, var(--codiq-canvas));
+  --color-background-surface: var(--storefront-surface, var(--codiq-surface));
+  --color-background-card: var(--storefront-surface, var(--codiq-surface));
+  --color-background-popover: var(--storefront-surface, var(--codiq-surface));
+  --color-background-muted: var(--codiq-surface-sunken);
+
+  --color-border: var(--storefront-border, var(--codiq-border));
+  --color-border-emphasized: var(--codiq-border-strong);
+
+  --color-success: var(--codiq-success);
+  --color-success-muted: var(--codiq-success-soft);
+  --color-warning: var(--codiq-warning);
+  --color-warning-muted: var(--codiq-warning-soft);
+  --color-error: var(--codiq-danger);
+  --color-error-muted: var(--codiq-danger-soft);
+}

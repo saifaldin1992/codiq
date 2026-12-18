@@ -31,6 +31,7 @@ import { arCampaign } from "./ar-campaign";
 import { arList } from "./ar-list";
 import { arCouriers } from "./ar-couriers";
 import { arOnboarding } from "./ar-onboarding";
+import { arStoreHelp } from "./ar-store-help";
 import { arManualOrder } from "./ar-manual-order";
 import { arLanding } from "./ar-landing";
 import { arBundles } from "./ar-bundles";
@@ -60,6 +61,7 @@ export const ar = {
   ...arList,
   ...arCouriers,
   ...arOnboarding,
+  ...arStoreHelp,
   ...arInvoice,
   ...arVariants,
   ...arTeam,

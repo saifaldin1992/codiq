@@ -1,0 +1,21 @@
+/** Ideas study ع-15 — the store's «الدعم والمعلومات» page. */
+export const arStoreHelp = {
+  "help.title": "الدعم والمعلومات",
+  "help.lead": "كلّ ما تحتاجه من {store} في مكان واحد: كيف تصل إلينا، وأين طلبك، وسياساتنا.",
+  "help.contact": "تواصل معنا",
+  "help.whatsapp": "واتساب",
+  "help.call": "اتصال",
+  "help.email": "البريد",
+  "help.address": "العنوان",
+  "help.order": "طلبك",
+  "help.track": "أين طلبي؟",
+  "help.trackHint": "برقم الطلب ورقم الهاتف، بلا حساب.",
+  "help.orders": "طلباتي",
+  "help.ordersHint": "كلّ طلباتك من هذا المتجر.",
+  "help.message": "راسل المتجر",
+  "help.messageHint": "رسالة مكتوبة يصلك ردّها هنا.",
+  "help.policies": "سياساتنا",
+  "help.pages": "صفحات أخرى",
+  "help.noContact": "لم يضف المتجر وسيلة تواصل بعد — راسله من «راسل المتجر».",
+  "help.link": "الدعم والمعلومات",
+} as const;

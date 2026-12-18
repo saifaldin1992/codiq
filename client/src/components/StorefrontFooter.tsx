@@ -8,6 +8,8 @@
  * brand bitmaps that would advertise a payment method that is not live.
  */
 import { Link } from "wouter";
+import { t } from "@/i18n";
+import { displayPhone, whatsappHref } from "@/lib/contact-links";
 import { arCookieConsent } from "@/i18n/ar-cookie-consent";
 import { forgetPixelConsent } from "@/lib/pixel-consent";
 import { CookieConsent } from "@/components/storefront/cookie-consent";
@@ -17,6 +19,7 @@ import {
   Facebook,
   Ghost,
   Instagram,
+  LifeBuoy,
   Mail,
   MapPin,
   MessageCircle,
@@ -35,20 +38,6 @@ function copyrightYears(now = new Date()): string {
   const year = now.getFullYear();
   return year > START_YEAR ? `${START_YEAR}–${year}` : String(START_YEAR);
 }
-
-/** Shown the Iraqi way (07…), dialled the E.164 way. */
-function displayPhone(e164: string): string {
-  return e164.startsWith("+964") ? `0${e164.slice(4)}` : e164;
-}
-function whatsappHref(e164: string): string {
-  return `https://wa.me/${e164.replace(/[^0-9]/g, "")}`;
-}
-
-const POLICY_LABELS = {
-  return: "سياسة الإرجاع والاستبدال",
-  privacy: "سياسة الخصوصية",
-  delivery: "سياسة التوصيل",
-} as const;
 
 export function StorefrontFooter({
   slug,
@@ -96,13 +85,23 @@ export function StorefrontFooter({
                 أين طلبي؟
               </Link>
             </li>
+            <li>
+              <Link
+                href={`/store/${slug}/help`}
+                data-testid="footer-help-link"
+                className="inline-flex items-center gap-1.5 hover:text-[var(--storefront-accent)]"
+              >
+                <LifeBuoy className="h-4 w-4" />
+                {t("help.link")}
+              </Link>
+            </li>
             {policies.map((kind) => (
               <li key={kind}>
                 <Link
                   href={`/store/${slug}/policies/${kind}`}
                   className="hover:text-[var(--storefront-accent)]"
                 >
-                  {POLICY_LABELS[kind]}
+                  {t(`drawer.policy.${kind}`)}
                 </Link>
               </li>
             ))}

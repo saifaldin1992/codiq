@@ -1469,6 +1469,9 @@ jobs:
       - name: "Browser — phase 33 the merchant builds a collection, the shopper sees its rail (ق-279)"
         run: node --import tsx phase1-backend/tests/store-collections.browser-acceptance.mjs
 
+      - name: "Browser — ع-15 the store's support page, built from Astryx (phone and desktop)"
+        run: node --import tsx phase1-backend/tests/store-help.browser-acceptance.mjs
+
       - name: "Browser — a new store is hidden from search until its merchant switches it on (ق-286)"
         run: node --import tsx phase1-backend/tests/search-indexing.browser-acceptance.mjs
 

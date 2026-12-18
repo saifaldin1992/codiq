@@ -9,6 +9,7 @@
  * have pages. Every branch here has a <Route> in App.tsx — the
  * storefront-routes guard holds the two lists equal.
  */
+import { lazy, Suspense } from "react";
 import { useLocation, useParams } from "wouter";
 import CustomerReturnsPage from "@/pages/CustomerReturnsPage";
 import CustomerAddressesPage from "@/pages/CustomerAddressesPage";
@@ -30,6 +31,8 @@ import StorefrontCheckoutPage from "./StorefrontCheckoutPage";
 import CustomerOrdersPage from "./CustomerOrdersPage";
 import CustomerOrderDetailPage from "./CustomerOrderDetailPage";
 import StorefrontTrackOrderPage from "./StorefrontTrackOrderPage";
+// ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
+const StorefrontHelpPage = lazy(() => import("./StorefrontHelpPage"));
 
 export default function StorefrontWrapper() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -59,6 +62,12 @@ export default function StorefrontWrapper() {
   // CD-1a: the public «أين طلبي؟» page — inside the storefront shell, but it
   // needs no customer session of any kind.
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
+  else if (/\/help$/.test(location))
+    page = (
+      <Suspense fallback={null}>
+        <StorefrontHelpPage />
+      </Suspense>
+    );
   return (
     <StorefrontProvider slug={storeSlug}>
       <StorefrontShell>{page}</StorefrontShell>

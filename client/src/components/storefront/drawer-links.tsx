@@ -57,5 +57,7 @@ export function DrawerPolicies({ slug, policies }: { slug: string; policies?: Po
     `/store/${slug}/policies/${kind}`,
     t(`drawer.policy.${kind}`),
   ]);
+  // ع-15: the page that gathers contact, the order's whereabouts and these same policies.
+  links.unshift([`/store/${slug}/help`, t("help.link")]);
   return <LinkList title={t("drawer.policies")} testId="drawer-policies" links={links} />;
 }
