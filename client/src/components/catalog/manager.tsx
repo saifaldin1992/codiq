@@ -19,9 +19,9 @@ import {
   UndoBar,
   DeleteConfirmSheet,
 } from "@/components/DeleteConfirmSheet";
-import { ShieldAlert, LoaderCircle, ImagePlus, PackagePlus, RefreshCw } from "lucide-react";
+import { ShieldAlert, LoaderCircle, ImagePlus, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { useListPrefs } from "@/lib/list-prefs";
 import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
 import { CatalogProductCard } from "./product-card";
 import { VariantInventoryPanel } from "@/components/VariantManager";
@@ -39,13 +39,13 @@ import {
   SEARCH_DEBOUNCE_MS,
   allowedImageTypes,
   Input,
-  SHORT_QUERY_MESSAGE,
 } from "./shared";
 import { CategoryManager } from "./categories";
 import { CsvTransferPanel } from "./csv";
 import { ChosenImages } from "./image-crop";
 import { askConfirm } from "@/components/ui/confirm-dialog";
-import { ProductsEmpty } from "./empty";
+import { ProductListSection } from "./product-list";
+import { NO_FILTERS, filtersQuery, type ProductField } from "./list-filters";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
@@ -91,6 +91,10 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     return seed.length >= MIN_SEARCH_LENGTH ? seed : "";
   });
   const [searching, setSearching] = useState(false);
+  // ل-10: the list's filters and how it shows (what each card carries, how many per page — 100,
+  // the page this list always loaded, until the merchant picks another).
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const prefs = useListPrefs<ProductField>("products", 100);
   // PG-2: the sheet is opened by setting a target; the undo bar survives until
   // the merchant dismisses it or acts again.
   const [deleteTarget, setDeleteTarget] = useState<(DeleteTarget & { label: string }) | null>(null);
@@ -101,6 +105,11 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   // queue read the same `products` array and have no search box of their own,
   // so a `?q=` left in the address bar must not narrow their haystack.
   const activeQuery = mode === "list" ? appliedQuery : "";
+  const listQuery =
+    mode === "list"
+      ? `${activeQuery ? `&q=${encodeURIComponent(activeQuery)}` : ""}${filtersQuery(filters)}`
+      : "";
+  const listUrl = `/products?limit=${mode === "list" ? prefs.pageSize : 100}${listQuery}`;
   // Phase 20A-2: `quiet` refreshes in place (after variant mutations) without
   // swapping the whole workspace to the loading state.
   const refresh = useCallback(
@@ -115,16 +124,15 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         // «الجرد» built its low-stock alerts from that page — a store past a hundred products
         // was told «no alerts» while some ran out. The list follows the cursor now, a reload
         // keeps the pages on screen, and the alerts read every low-stock page from the server.
-        const query = activeQuery ? `&q=${encodeURIComponent(activeQuery)}` : "";
-        const keep = shownFor.current.query === activeQuery ? shownFor.current.count : 0;
+        const keep = shownFor.current.query === listUrl ? shownFor.current.count : 0;
         const [page, categoryData, low] = await Promise.all([
-          refetchPages<Product>(`${base}/products?limit=100${query}`, "products", keep),
+          refetchPages<Product>(`${base}${listUrl}`, "products", keep),
           api<{ categories: Category[] }>(`${base}/categories`),
           mode === "inventory"
             ? fetchAllPages<Product>(`${base}/products?limit=100&lowStock=true`, "products")
             : null,
         ]);
-        shownFor.current = { query: activeQuery, count: page.rows.length };
+        shownFor.current = { query: listUrl, count: page.rows.length };
         setProducts(page.rows);
         setCursor(page.nextCursor);
         if (low) setLowStockRows(low);
@@ -137,7 +145,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         setSearching(false);
       }
     },
-    [base, activeQuery, mode]
+    [base, listUrl, mode]
   );
 
   // PG-6: a query-driven reload is QUIET. The loading branch below replaces the
@@ -184,14 +192,9 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     if (!base) return;
     setLoadingMore(true);
     try {
-      const query = activeQuery ? `&q=${encodeURIComponent(activeQuery)}` : "";
-      const page = await fetchPage<Product>(
-        `${base}/products?limit=100${query}`,
-        "products",
-        after
-      );
+      const page = await fetchPage<Product>(`${base}${listUrl}`, "products", after);
       setProducts((current) => [...current, ...page.rows]);
-      shownFor.current = { query: activeQuery, count: products.length + page.rows.length };
+      shownFor.current = { query: listUrl, count: products.length + page.rows.length };
       setCursor(page.nextCursor);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر تحميل بيانات المنتج.");
@@ -520,11 +523,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             </span>
           </label>
           <ChosenImages files={files} onChange={setFiles} />
-          <Button
-            disabled={busy}
-            type="submit"
-            className="rounded-xl bg-codiq-accent px-5"
-          >
+          <Button disabled={busy} type="submit" className="rounded-xl bg-codiq-accent px-5">
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
             ) : (
@@ -560,83 +559,45 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         </div>
       ) : null}
       {mode === "list" ? (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold text-[#435672]" data-testid="product-list-count">
-              {activeQuery
-                ? `${products.length} منتج يطابق «${activeQuery}» في كامل المتجر`
-                : `${products.length} منتج في المتجر الحالي`}
-              {searching ? (
-                <span className="ms-2 text-xs font-semibold text-codiq-text-muted">
-                  جارٍ البحث…
-                </span>
-              ) : null}
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                aria-label="البحث في منتجات المتجر"
-                data-testid="product-list-filter"
-                value={listFilter}
-                onChange={(event) => setListFilter(event.target.value)}
-                placeholder="ابحث بالاسم أو SKU…"
-                className="w-52 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent"
-              />
-              {listFilter ? (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setListFilter("")}>
-                  مسح
-                </Button>
-              ) : null}
-              <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
-                <RefreshCw className="ml-1 h-3.5 w-3.5" />
-                تحديث
-              </Button>
-            </div>
-          </div>
-          {/* PG-6: the floor the server's schema enforces, said on the client so a
-          single character never becomes a 400 the merchant has to read. */}
-          {tooShort ? (
-            <div
-              data-testid="product-search-min-length"
-              className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted"
-            >
-              {SHORT_QUERY_MESSAGE}
-            </div>
-          ) : (
-            <>
-              {products.map((product) => (
-                <CatalogProductCard
-                  key={product.id}
-                  product={product}
-                  base={base}
-                  categories={categories}
-                  busy={busy}
-                  editing={editing === product.id}
-                  variantsOpen={variantsOpen === product.id}
-                  actions={{
-                    onEdit: () => setEditing(product.id),
-                    onShare: () => setSharing(product),
-                    onDuplicate: () => void duplicate(product),
-                    onRemove: () => askRemoveProduct(product),
-                    onToggleVariants: () =>
-                      setVariantsOpen(variantsOpen === product.id ? null : product.id),
-                  }}
-                  onSave={(values) => void saveProduct(product, values)}
-                  onCancel={() => setEditing(null)}
-                  onVariantsChanged={() => void refresh(true)}
-                />
-              ))}
-              {!products.length ? (
-                <ProductsEmpty filtered={!!activeQuery} onClear={() => setListFilter("")} />
-              ) : null}
-              <LoadMoreButton
-                cursor={cursor}
-                busy={loadingMore}
-                onLoad={(after) => void loadMore(after)}
-                testId="products-more"
-              />
-            </>
+        <ProductListSection
+          products={products}
+          categories={categories}
+          activeQuery={activeQuery}
+          searching={searching}
+          tooShort={tooShort}
+          listFilter={listFilter}
+          setListFilter={setListFilter}
+          filters={filters}
+          setFilters={setFilters}
+          prefs={prefs}
+          onRefresh={() => void refresh()}
+          cursor={cursor}
+          loadingMore={loadingMore}
+          onLoadMore={(after) => void loadMore(after)}
+          renderCard={(product) => (
+            <CatalogProductCard
+              key={product.id}
+              shows={prefs.shows}
+              product={product}
+              base={base}
+              categories={categories}
+              busy={busy}
+              editing={editing === product.id}
+              variantsOpen={variantsOpen === product.id}
+              actions={{
+                onEdit: () => setEditing(product.id),
+                onShare: () => setSharing(product),
+                onDuplicate: () => void duplicate(product),
+                onRemove: () => askRemoveProduct(product),
+                onToggleVariants: () =>
+                  setVariantsOpen(variantsOpen === product.id ? null : product.id),
+              }}
+              onSave={(values) => void saveProduct(product, values)}
+              onCancel={() => setEditing(null)}
+              onVariantsChanged={() => void refresh(true)}
+            />
           )}
-        </div>
+        />
       ) : null}
     </div>
   );

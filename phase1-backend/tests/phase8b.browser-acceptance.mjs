@@ -890,6 +890,38 @@ try {
   await productsEmpty.getByTestId("empty-state-action").click();
   await merchantPage.getByText("عطر الحزمة").first().waitFor();
   assert.equal(await productsEmpty.count(), 0);
+  // ل-10 on the products list: the status filter narrows the whole store, the chip counts it and
+  // clears it; «العرض» hides a card field and sets the page size, and both outlive a reload.
+  await prisma.product.create({
+    data: { storeId: storeA.id, sku: "FILTER-DRAFT", name: "مسودّة الفلتر", priceIqd: 1000 },
+  });
+  await prisma.product.updateMany({
+    where: { storeId: storeA.id, sku: "FILTER-DRAFT" },
+    data: { isActive: false, publishedAt: null },
+  });
+  await merchantPage.getByTestId("product-filter-status").selectOption("draft");
+  await merchantPage.getByText("مسودّة الفلتر").waitFor();
+  await merchantPage.getByText("عطر الحزمة").waitFor({ state: "detached" });
+  const productChip = merchantPage.getByTestId("applied-filters");
+  await productChip.filter({ hasText: "1 فلتر مطبَّق" }).click();
+  await merchantPage.getByText("عطر الحزمة").first().waitFor();
+  assert.equal(await merchantPage.getByTestId("product-filter-status").inputValue(), "");
+  await merchantPage.getByTestId("list-view").click();
+  await merchantPage.getByTestId("list-col-pricing").uncheck();
+  await merchantPage.getByTestId("product-pricing-BUNDLE-001").waitFor({ state: "detached" });
+  await merchantPage.getByTestId("list-page-size").selectOption("25");
+  await merchantPage.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/l10-products-view.png`,
+  });
+  await merchantPage.reload();
+  await merchantPage.getByText("عطر الحزمة").first().waitFor();
+  assert.equal(await merchantPage.getByTestId("product-pricing-BUNDLE-001").count(), 0);
+  await merchantPage.getByTestId("list-view").click();
+  assert.equal(await merchantPage.getByTestId("list-page-size").inputValue(), "25");
+  await merchantPage.getByTestId("list-col-pricing").check();
+  await merchantPage.getByTestId("list-page-size").selectOption("100");
+  await merchantPage.getByTestId("product-pricing-BUNDLE-001").waitFor();
+  await prisma.product.deleteMany({ where: { storeId: storeA.id, sku: "FILTER-DRAFT" } });
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/products/bundles`);
   await merchantPage.getByTestId("bundle-new").click();
   await merchantPage.getByTestId("bundle-name").fill("حزمة العناية");

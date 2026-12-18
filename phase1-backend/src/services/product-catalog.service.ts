@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { productListWhere, type ProductListFilter } from "./catalog-list-filter.js";
 import { fieldLabel } from "./field-labels.js";
 import type { ProductVariant } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
@@ -328,9 +329,8 @@ export async function listProducts(
   storeId: string,
   rawLimit: unknown,
   rawCursor: unknown,
-  lowStockOnly: boolean,
-  rawQuery?: string,
-  categoryId?: string
+  filter: ProductListFilter,
+  rawQuery?: string
 ) {
   const limit = parseListLimit(rawLimit);
   // 20-2: an opaque `(createdAt, id)` cursor and a keyset predicate, so no anchor read per page.
@@ -352,13 +352,11 @@ export async function listProducts(
         SEARCH_ID_CAP
       ).hits.map((hit) => hit.id)
     : undefined;
-  // Phase 20A: a product is low-stock when ANY of its variants is low-stock.
   const where: Prisma.ProductWhereInput = {
     storeId,
     ...LIVE,
-    ...(lowStockOnly ? { variants: { some: { isLowStock: true, deletedAt: null } } } : {}),
+    ...productListWhere(filter),
     ...(matchedIds ? { id: { in: matchedIds } } : {}),
-    ...(categoryId ? { categoryId } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };
   // The id tiebreaker is load-bearing, not cosmetic: a CSV import writes many

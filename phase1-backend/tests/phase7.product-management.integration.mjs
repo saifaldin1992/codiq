@@ -523,6 +523,37 @@ try {
   );
   assert.deepEqual((await inCategory(categoryB.payload.category.id)).payload.products, []);
   assert.equal((await inCategory("not-a-uuid")).status, 422);
+  // ل-10: the list narrows by where a product stands with the shop — live, a draft never
+  // published, or hidden after it was published.
+  const standing = async (sku, data) =>
+    (
+      await prisma.product.create({
+        data: { storeId: storeA.id, sku, name: sku, priceIqd: 1000, ...data },
+      })
+    ).id;
+  const liveId = await standing(`${testId}-LIVE`, { isActive: true, publishedAt: new Date() });
+  const draftId = await standing(`${testId}-DRAFT`, { isActive: false, publishedAt: null });
+  const hiddenId = await standing(`${testId}-HIDDEN`, { isActive: false, publishedAt: new Date() });
+  const byStatus = async (status) => {
+    const answer = await request(
+      `/merchant/stores/${storeA.slug}/catalog/products?status=${status}`,
+      { token: tokenA }
+    );
+    const ids = (answer.payload.products ?? []).map((row) => row.id);
+    return { code: answer.status, ids, rows: answer.payload.products ?? [] };
+  };
+  const shelf = { active: liveId, draft: draftId, hidden: hiddenId };
+  for (const [status, ownId] of Object.entries(shelf)) {
+    const { code, ids, rows } = await byStatus(status);
+    assert.equal(code, 200, status);
+    const others = Object.values(shelf).filter((id) => id !== ownId);
+    assert.ok(ids.includes(ownId) && !others.some((id) => ids.includes(id)), `only «${status}»`);
+    const matches = { active: (r) => r.isActive, draft: (r) => r.isDraft };
+    const hiddenRow = (r) => !r.isActive && !r.isDraft;
+    assert.ok(rows.every(matches[status] ?? hiddenRow), `every row is «${status}»`);
+  }
+  assert.equal((await byStatus("deleted")).code, 422, "an unknown status is refused");
+  await prisma.product.deleteMany({ where: { id: { in: Object.values(shelf) } } });
   const inventory = await request(
     `/merchant/stores/${storeA.slug}/catalog/products/${productA.payload.product.id}/inventory`,
     { token: tokenA, method: "POST", body: { stockQuantity: 10, reason: "استلام شحنة" } }

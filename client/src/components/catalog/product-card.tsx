@@ -17,6 +17,7 @@ import { ProductDigitalPanel } from "./digital-panel";
 import { ProductSalePanel } from "./sale-panel";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
+import type { ProductField } from "./list-filters";
 import { type Category, type Product, money } from "./shared";
 
 /** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
@@ -32,20 +33,15 @@ function PublicationChip({ product }: { product: Product }) {
   );
 }
 
-function ProductSummary({ product, base }: { product: Product; base: string | null }) {
+/** ل-10: every field shows unless the merchant hid it in «العرض». */
+type Shows = (field: ProductField) => boolean;
+const showsAll: Shows = () => true;
+
+function ProductSummary(props: { product: Product; base: string | null; shows: Shows }) {
+  const { product, base, shows } = props;
   return (
     <div className="flex items-start gap-4">
-      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-codiq-accent-soft text-xs text-codiq-accent-hover">
-        {product.images[0] ? (
-          <img
-            src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
-            alt={product.name}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <ImagePlus className="h-5 w-5" />
-        )}
-      </div>
+      {shows("photo") ? <ProductThumb product={product} base={base} /> : null}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-codiq-text">{product.name}</h3>
@@ -55,21 +51,53 @@ function ProductSummary({ product, base }: { product: Product; base: string | nu
             </span>
           ) : null}
           <PublicationChip product={product} />
-          <span
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-codiq-danger-soft text-codiq-danger-on-soft" : "bg-codiq-success-soft text-codiq-success"}`}
-          >
-            {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
-          </span>
+          {shows("stock") ? <StockChip product={product} /> : null}
         </div>
-        <p className="mt-1 text-xs text-codiq-text-muted">
-          SKU: {product.sku} · {money.format(product.priceIqd)} د.ع · الكمية:{" "}
-          {product.stockQuantity}
-        </p>
-        <p className="mt-1 text-xs text-codiq-text-muted">
-          {product.category?.name ?? "بلا تصنيف"} · {product.images.length} صورة
-        </p>
+        {shows("pricing") ? (
+          <p
+            className="mt-1 text-xs text-codiq-text-muted"
+            data-testid={`product-pricing-${product.sku}`}
+          >
+            SKU: {product.sku} · {money.format(product.priceIqd)} د.ع · الكمية:{" "}
+            {product.stockQuantity}
+          </p>
+        ) : null}
+        {shows("shelf") ? (
+          <p className="mt-1 text-xs text-codiq-text-muted">
+            {product.category?.name ?? "بلا تصنيف"} · {product.images.length} صورة
+          </p>
+        ) : null}
       </div>
     </div>
+  );
+}
+
+function ProductThumb({ product, base }: { product: Product; base: string | null }) {
+  return (
+    <div
+      data-testid={`product-photo-${product.sku}`}
+      className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-codiq-accent-soft text-xs text-codiq-accent-hover"
+    >
+      {product.images[0] ? (
+        <img
+          src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
+          alt={product.name}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <ImagePlus className="h-5 w-5" />
+      )}
+    </div>
+  );
+}
+
+function StockChip({ product }: { product: Product }) {
+  return (
+    <span
+      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-codiq-danger-soft text-codiq-danger-on-soft" : "bg-codiq-success-soft text-codiq-success"}`}
+    >
+      {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
+    </span>
   );
 }
 
@@ -144,6 +172,7 @@ function ProductActions({
 
 export function CatalogProductCard(props: {
   product: Product;
+  shows?: Shows;
   base: string | null;
   categories: Category[];
   busy: boolean;
@@ -157,7 +186,7 @@ export function CatalogProductCard(props: {
   const { product, base } = props;
   return (
     <article className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm">
-      <ProductSummary product={product} base={base} />
+      <ProductSummary product={product} base={base} shows={props.shows ?? showsAll} />
       {props.editing ? (
         <>
           <ProductEditor

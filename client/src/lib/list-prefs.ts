@@ -11,21 +11,22 @@ export type PageSize = (typeof PAGE_SIZES)[number];
 type Stored = { hidden: string[]; pageSize: PageSize };
 const storageKey = (list: string) => `codiq.list.${list}`;
 
-function read(list: string): Stored {
+function read(list: string, fallback: PageSize): Stored {
   try {
     const raw = JSON.parse(window.localStorage.getItem(storageKey(list)) ?? "null");
     const hidden = Array.isArray(raw?.hidden)
       ? raw.hidden.filter((c: unknown) => typeof c === "string")
       : [];
-    const pageSize = PAGE_SIZES.includes(raw?.pageSize) ? (raw.pageSize as PageSize) : 25;
+    const pageSize = PAGE_SIZES.includes(raw?.pageSize) ? (raw.pageSize as PageSize) : fallback;
     return { hidden, pageSize };
   } catch {
-    return { hidden: [], pageSize: 25 };
+    return { hidden: [], pageSize: fallback };
   }
 }
 
-export function useListPrefs<Column extends string>(list: string) {
-  const [prefs, setPrefs] = useState<Stored>(() => read(list));
+/** `fallback`: the list's page size before the merchant picks one (the products list: 100). */
+export function useListPrefs<Column extends string>(list: string, fallback: PageSize = 25) {
+  const [prefs, setPrefs] = useState<Stored>(() => read(list, fallback));
   const save = useCallback(
     (next: Stored) => {
       setPrefs(next);

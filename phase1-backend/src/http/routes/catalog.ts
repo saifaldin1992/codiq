@@ -146,16 +146,16 @@ export function registerCatalogRoutes(app: ExpressApp) {
     "/merchant/stores/:storeSlug/catalog/products",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "catalog.products.view");
-      // PG-6 `q` and ك-9 `categoryId` land with a schema; `limit`, `cursor` and `lowStock` keep
-      // their pre-existing clamping, which 20-2 unifies everywhere at once.
-      const { q, categoryId } = parseOrThrow(catalogProductSearchQuerySchema, request.query);
+      // PG-6 `q`, ك-9 `categoryId` and ل-10 `status` land with a schema; `limit`, `cursor` and
+      // `lowStock` keep their pre-existing clamping, which 20-2 unifies everywhere at once.
+      const { q, ...narrow } = parseOrThrow(catalogProductSearchQuerySchema, request.query);
+      const filter = { ...narrow, lowStockOnly: request.query.lowStock === "true" };
       const page = await listProducts(
         store.id,
         request.query.limit,
         request.query.cursor,
-        request.query.lowStock === "true",
-        q,
-        categoryId
+        filter,
+        q
       );
       response.status(200).json({ storeSlug: store.slug, ...page });
     })

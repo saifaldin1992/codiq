@@ -5,7 +5,7 @@ export const arEmpty = {
   "empty.products.action": "إضافة منتج",
   "empty.products.filtered": "لا يطابق أي منتج هذه التصفية.",
   "empty.products.filteredHint": "البحث يشمل كلّ منتجات المتجر، لا الصفحة المعروضة وحدها.",
-  "empty.products.clear": "مسح البحث",
+  "empty.products.clear": "مسح البحث والتصفية",
   "empty.orders.title": "لا توجد طلبات تطابق المرشحات الحالية.",
   "empty.orders.hint": "يمكنك مسح المرشحات أو تجربة نطاق تاريخ مختلف.",
   "empty.orders.tagHint":

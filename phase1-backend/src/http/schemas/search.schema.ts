@@ -24,6 +24,7 @@
  *   deliberately, in one sweep, rather than by accident here.
  */
 import { z } from "zod";
+import { PRODUCT_LIST_STATUSES } from "../../services/catalog-list-filter.js";
 
 /**
  * Below two characters a trigram index has no full trigram to stand on, and the query degrades to a
@@ -90,6 +91,8 @@ export const catalogProductSearchQuerySchema = z.object({
   q: optionalSearchNeedleSchema,
   /** ك-9: the product picker narrows to one category. */
   categoryId: z.string().uuid("معرّف التصنيف غير صالح.").optional(),
+  /** ل-10: live in the shop, a draft never published, or hidden after publishing. */
+  status: z.enum(PRODUCT_LIST_STATUSES).optional(),
 });
 
 /**

@@ -12,9 +12,12 @@ import type { MessageKey } from "@/i18n/ar";
 export function ListViewMenu<Column extends string>({
   prefs,
   columns,
+  legend = "list.columns",
 }: {
   prefs: ListPrefs<Column>;
   columns: readonly Column[];
+  /** What the choices are called: table columns, or what a card shows (the products list). */
+  legend?: MessageKey;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -33,7 +36,7 @@ export function ListViewMenu<Column extends string>({
         <SlidersHorizontal className="ml-1 h-3.5 w-3.5" />
         {t("list.view")}
       </Button>
-      {open ? <ViewPanel id={panelId} prefs={prefs} columns={columns} /> : null}
+      {open ? <ViewPanel id={panelId} prefs={prefs} columns={columns} legend={legend} /> : null}
     </div>
   );
 }
@@ -42,10 +45,12 @@ function ViewPanel<Column extends string>({
   id,
   prefs,
   columns,
+  legend,
 }: {
   id: string;
   prefs: ListPrefs<Column>;
   columns: readonly Column[];
+  legend: MessageKey;
 }) {
   return (
     <div
@@ -54,7 +59,7 @@ function ViewPanel<Column extends string>({
       className="absolute left-0 z-30 mt-2 w-56 space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-xs shadow-lg"
     >
       <fieldset className="space-y-1.5">
-        <legend className="mb-1 font-bold text-codiq-text-secondary">{t("list.columns")}</legend>
+        <legend className="mb-1 font-bold text-codiq-text-secondary">{t(legend)}</legend>
         {columns.map((column) => (
           <label key={column} className="flex items-center gap-2 text-codiq-text">
             <input
