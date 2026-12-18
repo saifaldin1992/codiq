@@ -80,6 +80,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |
 | `modules/merchant-attention` | — |
 | `modules/merchant-indicators` | — |
+| `modules/merchant-profile` | — |
 | `modules/merchant-security` | — |
 | `modules/merchant-team` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
@@ -293,7 +294,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_BANNER_LINK` | 422 | رابط الشريحة يجب أن يبدأ بـ http:// أو https:// | services/store-banner.service.ts |
 | `INVALID_BANNER_ORDER` | 422 | ترتيب الشريحة يجب أن يكون رقماً صحيحاً موجباً. | services/store-banner.service.ts |
 | `INVALID_BULK_SELECTION` | 422 | expectedVersion يجب أن يكون رقماً صحيحاً موجباً. | services/order-bulk.service.ts |
-| `INVALID_BUSINESS_NAME` | 400 | اسم النشاط حرفان على الأقل. | auth/auth.service.ts، services/manual-provisioning.service.ts، services/registration.service.ts |
+| `INVALID_BUSINESS_NAME` | 400 | اسم النشاط حرفان على الأقل. | auth/auth.service.ts، modules/merchant-profile/service.ts، services/manual-provisioning.service.ts و1 غيرها |
 | `INVALID_CANCELLATION_REASON` | 400 | السبب نص غير فارغ. | services/order-self-cancel.service.ts |
 | `INVALID_CART_QUANTITY` | 422 | — | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/shared.ts |
 | `INVALID_CART_VERSION` | 400 | نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة. | services/storefront/shared.ts |
@@ -532,7 +533,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و78 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و79 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |

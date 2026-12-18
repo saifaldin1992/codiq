@@ -1131,6 +1131,9 @@ jobs:
       - name: Integration — ع-14 the survey before signup, prefilled and shown to the owner
         run: pnpm signup-survey:test
 
+      - name: Integration — ع-11 the merchant's profile, read and edited in place
+        run: pnpm merchant-profile:test
+
       - name: Integration — ع-3 roles the store names itself, held to the delegation rule
         run: pnpm custom-roles:test
 

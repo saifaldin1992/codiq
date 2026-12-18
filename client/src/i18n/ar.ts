@@ -33,6 +33,7 @@ import { arCouriers } from "./ar-couriers";
 import { arOnboarding } from "./ar-onboarding";
 import { arStoreHelp } from "./ar-store-help";
 import { arSignupSurvey } from "./ar-signup-survey";
+import { arMerchantProfile } from "./ar-merchant-profile";
 import { arManualOrder } from "./ar-manual-order";
 import { arLanding } from "./ar-landing";
 import { arBundles } from "./ar-bundles";
@@ -64,6 +65,7 @@ export const ar = {
   ...arOnboarding,
   ...arStoreHelp,
   ...arSignupSurvey,
+  ...arMerchantProfile,
   ...arInvoice,
   ...arVariants,
   ...arTeam,

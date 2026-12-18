@@ -62,6 +62,7 @@ import {
   type NavEntryStatus,
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ProfileDrawer } from "@/components/merchant-profile/ProfileDrawer";
 import { useNavAvailability } from "@/components/merchant-shell/nav-availability";
 import { MerchantTopActions } from "@/components/merchant-shell/top-actions";
 import { t } from "@/i18n";
@@ -366,15 +367,7 @@ function MerchantSidebar({
       </nav>
 
       <div className="m-3 rounded-[20px] bg-codiq-canvas p-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-surface text-codiq-accent shadow-sm">
-            <CircleUserRound className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-codiq-text">حساب التاجر</p>
-            <p className="truncate text-[11px] text-codiq-text-muted">متاجرك وفريقك</p>
-          </div>
-        </div>
+        <ProfileDrawer onSecurity={() => changePage("/merchant/dashboard/account/security")} />
         <div className="mt-3 flex gap-2">
           <ThemeToggle />
           <button

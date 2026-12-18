@@ -86,6 +86,7 @@ export const UNITS = {
   "phase1-backend/src/modules/product-sale": "الخصم المجدول: نسبة بين تاريخين ويعود السعر وحده",
   "phase1-backend/src/modules/delivery-stages": "مراحل التوصيل التي يستعملها المتجر من قائمة ثابتة",
   "phase1-backend/src/modules/store-couriers": "مناديب المتجر بأسمائهم وهواتفهم ومحافظاتهم",
+  "phase1-backend/src/modules/merchant-profile": "ملفّ التاجر: اسمه واسم نشاطه في مكانهما",
   "phase1-backend/src/modules/customer-groups": "مجموعات العملاء اليدويّة (VIP، جملة…) وأعضاؤها",
   "phase1-backend/src/modules/store-export": "النسخة الكاملة من بيانات المتجر في ملفّ ZIP واحد",
   "phase1-backend/src/modules/store-roles": "أدوار الفريق التي يسمّيها المتجر وتسليمها للموظّفين",

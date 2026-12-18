@@ -248,6 +248,35 @@ try {
   });
   assert.ok(sharedAt.onboardingSharedAt, "ع-8: the server kept the share");
 
+  // ع-11 — the sidebar's account card opens the profile drawer; the name is edited in place.
+  const profileCard = merchantPage.locator('[data-testid="profile-card"]:visible');
+  await profileCard.filter({ hasText: "تاجر قبول A" }).waitFor();
+  await profileCard.click();
+  const drawer = merchantPage.getByTestId("profile-drawer");
+  await drawer.getByTestId("profile-edit-ownerName").click();
+  await drawer.getByTestId("profile-input-ownerName").fill("علي التاجر");
+  await drawer.getByTestId("profile-input-ownerName").press("Enter");
+  await drawer.getByTestId("profile-field-ownerName").filter({ hasText: "علي التاجر" }).waitFor();
+  await drawer.screenshot({
+    path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/a11-profile-drawer.png`,
+  });
+  await drawer.getByTestId("profile-edit-businessName").click();
+  await drawer.getByTestId("profile-input-businessName").fill("ع");
+  await drawer.getByTestId("profile-save-businessName").click();
+  await drawer.getByTestId("profile-error").waitFor(); // too short: refused, still editing
+  await drawer.getByTestId("profile-input-businessName").press("Escape");
+  await drawer
+    .getByTestId("profile-field-businessName")
+    .filter({ hasText: "تاجر قبول A" })
+    .waitFor();
+  const kept = await prisma.merchant.findUniqueOrThrow({
+    where: { id: merchantA.merchant.id },
+    select: { ownerName: true, businessName: true },
+  });
+  assert.deepEqual(kept, { ownerName: "علي التاجر", businessName: "تاجر قبول A" });
+  await merchantPage.keyboard.press("Escape");
+  await profileCard.filter({ hasText: "علي التاجر" }).waitFor();
+
   // M-01, M-03, M-05: store-scoped list, searching, and cursor pagination.
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders`);
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();

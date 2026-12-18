@@ -244,7 +244,7 @@
  "client/src/pages/DemoEntryPage.tsx": 6,
  "client/src/pages/EngineeringArchitectureDashboard.tsx": 63,
  "client/src/pages/LegalPage.tsx": 5,
- "client/src/pages/MerchantDashboard.tsx": 88,
+ "client/src/pages/MerchantDashboard.tsx": 86,
  "client/src/pages/OwnerDashboard.tsx": 35,
  "client/src/pages/PasswordResetConsume.tsx": 22,
  "client/src/pages/PasswordResetRequest.tsx": 22,

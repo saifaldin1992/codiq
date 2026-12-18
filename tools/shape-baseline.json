@@ -1468,7 +1468,7 @@
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 2,
-   "oversize": 481,
+   "oversize": 474,
    "longFunctions": 3
   },
   "client/src/pages/OwnerDashboard.tsx": {
