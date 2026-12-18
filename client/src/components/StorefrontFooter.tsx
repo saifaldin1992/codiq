@@ -10,6 +10,7 @@
 import { Link } from "wouter";
 import { t } from "@/i18n";
 import { displayPhone, whatsappHref } from "@/lib/contact-links";
+import { APP_VERSION, copyrightYear } from "@/lib/app-version";
 import { arCookieConsent } from "@/i18n/ar-cookie-consent";
 import { forgetPixelConsent } from "@/lib/pixel-consent";
 import { CookieConsent } from "@/components/storefront/cookie-consent";
@@ -32,12 +33,6 @@ import {
 } from "lucide-react";
 import type { StorefrontConfig } from "@/lib/storefront-api";
 import { StorefrontTrustStrip } from "./StorefrontTrustStrip";
-
-const START_YEAR = 2025;
-function copyrightYears(now = new Date()): string {
-  const year = now.getFullYear();
-  return year > START_YEAR ? `${START_YEAR}–${year}` : String(START_YEAR);
-}
 
 export function StorefrontFooter({
   slug,
@@ -284,13 +279,16 @@ export function StorefrontFooter({
       <div className="border-t border-[var(--storefront-border)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[var(--storefront-muted)] sm:px-6">
           <span>
-            الحقوق محفوظة © {copyrightYears()} {config?.name ?? slug}
+            الحقوق محفوظة © {copyrightYear()} {config?.name ?? slug}
           </span>
           <a
             href="/"
             className="inline-flex items-center gap-1 font-bold text-[var(--storefront-text)] hover:text-[var(--storefront-accent)]"
           >
             مدعوم من <span className="tracking-wide">Codiq</span>
+            <span dir="ltr" data-testid="footer-version" className="font-normal">
+              {APP_VERSION}
+            </span>
           </a>
         </div>
       </div>

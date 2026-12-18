@@ -172,11 +172,6 @@ export default function Home() {
     }
   }
 
-  // Owner rule: the start year is fixed at 2025, the end is the client clock — never a typed-in year.
-  const startYear = 2025;
-  const currentYear = new Date().getFullYear();
-  const copyrightYears = currentYear > startYear ? `${startYear}–${currentYear}` : `${startYear}`;
-
   /** One story beat's text block — shared by the theater and the stacked layout. */
   const beatText = (index: number) => (
     <div
@@ -717,7 +712,7 @@ export default function Home() {
               ) : null}
             </div>
           </div>
-          <FooterBottom copyrightYears={copyrightYears} />
+          <FooterBottom />
         </div>
       </footer>
     </div>

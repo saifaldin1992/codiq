@@ -9,6 +9,7 @@
  *   Astryx cards carry the store's own accent colour.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { killTree } from "./helpers/child-process.mjs";
 import { phoneBrowser } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
@@ -107,6 +108,20 @@ try {
   assert.equal(colours.astryx, colours.store, "Astryx's accent is the store's own");
   await wide.getByTestId("help-contact-whatsapp").waitFor();
   await wide.screenshot({ path: `${artifacts}/e15-help-desktop.png`, fullPage: true });
+
+  // ق-312: this year only (Baghdad's), and the platform's version as built — on the store's
+  // footer and on the platform's own landing page.
+  const year = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 4);
+  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  const storeFooter = await wide.locator("footer").innerText();
+  assert.ok(storeFooter.includes(`© ${year} `), `this year only: ${storeFooter}`);
+  assert.ok(!/20\d\d–20\d\d/.test(storeFooter), "no range of years");
+  assert.equal(await wide.getByTestId("footer-version").innerText(), `v${version}`);
+  await wide.goto(`${base}/`);
+  const landing = wide.getByTestId("landing-copyright");
+  await landing.waitFor();
+  assert.ok((await landing.innerText()).includes(`© ${year} Codiq`), "this year on the landing");
+  assert.equal(await wide.getByTestId("landing-version").innerText(), `v${version}`);
 
   assert.deepEqual(opened.errors, [], "no script errors");
   console.log(JSON.stringify({ suite: "store-help-browser", ok: true, colours }));

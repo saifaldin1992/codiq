@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -97,6 +97,7 @@
     "merchant-invitation:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-team-invitation.browser-acceptance.mjs",
     "product-preview:browser": "pnpm build && node --import tsx phase1-backend/tests/product-preview.browser-acceptance.mjs",
     "store-collections:browser": "pnpm build && node --import tsx phase1-backend/tests/store-collections.browser-acceptance.mjs",
+    "version:test": "node phase1-backend/tests/bump-version.unit.mjs",
     "store-help:browser": "pnpm build && node --import tsx phase1-backend/tests/store-help.browser-acceptance.mjs",
     "merchant-team:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-team.browser-acceptance.mjs",
     "cookie:secure": "tsx phase1-backend/tests/cookie-secure-check.mjs",

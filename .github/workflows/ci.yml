@@ -775,6 +775,9 @@ jobs:
       - name: Guard — a document that states a countable fact must state the true one (ق-189)
         run: pnpm docs:fresh
 
+      - name: "ق-312 the version rises by the kind of each update (feat → minor, fix → patch)"
+        run: pnpm version:test
+
       - name: Guard — every test file in the repository is run by CI (review batch 12)
         run: pnpm ci:wiring
 
