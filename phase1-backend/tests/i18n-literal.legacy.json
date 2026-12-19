@@ -89,7 +89,7 @@
  "client/src/components/StorefrontFooter.tsx": 19,
  "client/src/components/StorefrontSettingsPanel.tsx": 104,
  "client/src/components/StorefrontShell.tsx": 48,
- "client/src/components/StorefrontStates.tsx": 3,
+ "client/src/components/StorefrontStates.tsx": 2,
  "client/src/components/SubscriptionBilling.tsx": 13,
  "client/src/components/SubscriptionPanel.tsx": 25,
  "client/src/components/SubscriptionsManager.tsx": 15,
@@ -265,6 +265,6 @@
  "client/src/pages/home/pricing.tsx": 27,
  "client/src/pages/home/showcase.tsx": 2,
  "client/src/pages/home/signup.tsx": 25,
- "client/src/pages/till/page.tsx": 91,
+ "client/src/pages/till/page.tsx": 89,
  "client/src/pages/till/shared.tsx": 23
 }

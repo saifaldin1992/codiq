@@ -3,11 +3,12 @@
  * (shown only here), prizes to send, and a shopper's log for support.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, Plus, Search } from "lucide-react";
+import { CircleAlert, CircleCheck, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { askText } from "@/components/ui/confirm-dialog";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Prize = {
   id: string;
@@ -132,14 +133,11 @@ export function PlatformMarketWheelPanel() {
       maxWinsPerShopper: 3,
       claimDays: 7,
     };
-    const {
-      id: _id,
-      prizes: _prizes,
-      ...rest
-    } = { id: "", prizes: [], ...base, ...patch } as Wheel;
+    const full = { id: "", prizes: [], ...base, ...patch } as Wheel;
+    const { id: _id, prizes: _prizes, ...rest } = full;
     return JSON.stringify(rest);
   };
-  if (!wheels) return <LoaderCircle className="h-5 w-5 animate-spin" />;
+  if (!wheels) return <LoadingSkeleton />;
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-wheel">
       {failure ? (

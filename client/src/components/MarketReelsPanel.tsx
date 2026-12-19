@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Reel = {
   id: string;
@@ -231,9 +232,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
       </form>
       <section className={card}>
         <h2 className="text-base font-black text-codiq-text">فيديوهاتك</h2>
-        {!reels ? (
-          <LoaderCircle className="h-5 w-5 animate-spin" />
-        ) : !reels.length ? (
+        {!reels ? <LoadingSkeleton /> : !reels.length ? (
           <p className="text-sm text-codiq-text-muted">لم ترفع فيديو بعد.</p>
         ) : (
           <ul className="divide-y divide-codiq-border">

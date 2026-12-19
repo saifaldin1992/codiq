@@ -42,6 +42,7 @@ import {
   type TrashEntityType,
 } from "@/components/DeleteConfirmSheet";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 const TAB_ORDER: TrashEntityType[] = ["product", "product_category", "coupon", "staff_membership"];
 
@@ -349,10 +350,7 @@ export function TrashBin({
         ) : (
           <div className="space-y-3">
             {loading ? (
-              <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
-                <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-                جارٍ تحميل سلة المحذوفات…
-              </div>
+              <LoadingSkeleton label="جارٍ تحميل سلة المحذوفات…" boxed />
             ) : null}
             {failure ? (
               <div

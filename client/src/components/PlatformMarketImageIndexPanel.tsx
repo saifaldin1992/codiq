@@ -8,6 +8,7 @@ import { CircleAlert, CircleCheck, LoaderCircle, ScanSearch } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Status = { model: string; indexed: number; pending: number };
 type Run = Status & { indexedNow: number; failed: number };
@@ -70,9 +71,7 @@ export function PlatformMarketImageIndexPanel() {
           لكلّ منتج معروض في السوق «بصمة» لصورته الرئيسيّة (الألوان والنقشة والشكل) يقارنها البحث
           بصورة المتسوّق. تُحسب عند رفع الصورة؛ هنا ما فاتها.
         </p>
-        {!status ? (
-          <LoaderCircle className="h-5 w-5 animate-spin" />
-        ) : (
+        {!status ? <LoadingSkeleton /> : (
           <dl className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-codiq-surface-sunken p-3">
               <dt className="text-[11px] text-codiq-text-muted">مفهرسة</dt>

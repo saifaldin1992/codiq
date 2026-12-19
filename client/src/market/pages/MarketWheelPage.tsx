@@ -13,6 +13,7 @@ import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -303,7 +304,7 @@ export function MarketWheelPage() {
             data-testid="market-wheel-spin"
           >
             {spinning ? (
-              <LoaderCircle className="h-5 w-5 animate-spin" />
+              <LoaderCircle className="h-4 w-4 animate-spin" />
             ) : (
               <Sparkles className="h-5 w-5" />
             )}{" "}
@@ -417,9 +418,7 @@ function WheelPrizes() {
           {failure}
         </p>
       ) : null}
-      {!list.items ? (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin" />
-      ) : list.items.length === 0 ? (
+      {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
         <MarketEmptyState icon={Gift} title="ما ربحت جوائز بعد" body="لفّ العجلة، جائزتك قريبة." />
       ) : null}
       {list.items?.map((win) => (
@@ -498,7 +497,7 @@ function WheelBoard() {
     () => ["var(--codiq-warning)", "var(--codiq-text-muted)", "var(--codiq-accent)"],
     []
   );
-  if (!board) return <LoaderCircle className="mx-auto h-5 w-5 animate-spin" />;
+  if (!board) return <LoadingSkeleton />;
   return (
     <div className="space-y-3" data-testid="market-wheel-board">
       {board.me ? (
@@ -558,9 +557,7 @@ export function MarketWheelLogPage() {
         ← العجلة
       </Link>
       <h1 className="text-xl font-black text-codiq-text">سجلّ لفّاتي</h1>
-      {!list.items ? (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin" />
-      ) : list.items.length === 0 ? (
+      {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
         <MarketEmptyState icon={Sparkles} title="لم تلفّ العجلة بعد" />
       ) : (
         <ul className="divide-y divide-codiq-border overflow-hidden rounded-[22px] bg-codiq-surface shadow-sm">

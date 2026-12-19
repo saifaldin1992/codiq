@@ -2,12 +2,12 @@
  * The orders workspace — shared. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
-import { LoaderCircle } from "lucide-react";
 import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
 import type { LineDiscount, OrderReceived } from "./money-extras";
 import type { DeliveryRecord } from "@/lib/delivery-record";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 export { ApiError };
 
 export type OrderStatus =
@@ -291,10 +291,7 @@ export function Notice({
 
 export function LoadingCard({ text = "جارٍ تحميل الطلبات…" }: { text?: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary shadow-sm">
-      <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-      {text}
-    </div>
+    <LoadingSkeleton label={text} boxed className="shadow-sm" />
   );
 }
 

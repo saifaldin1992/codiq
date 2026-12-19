@@ -3,7 +3,7 @@
  * holding `messages.reply`. Each store's inbox is its own (ق-262): every URL here is the store's.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, LoaderCircle, MessagesSquare } from "lucide-react";
+import { ArrowRight, MessagesSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MessageThread, Failure, type SavedReply } from "@/messaging/MessageThread";
 import { jsonCall as call, threadCalls } from "@/messaging/http";
@@ -16,6 +16,7 @@ import {
 } from "@/messaging/types";
 import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 const FILTERS = [
   { value: "waiting_store", label: "تنتظر ردّك" },
   { value: "", label: "الكلّ" },
@@ -184,7 +185,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
         ))}
       </div>
       <Failure text={inbox.failure} />
-      {!inbox.items && !inbox.failure ? <LoaderCircle className="mx-auto animate-spin" /> : null}
+      {!inbox.items && !inbox.failure ? <LoadingSkeleton /> : null}
       {inbox.items?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا محادثات هنا.</p>
       ) : null}

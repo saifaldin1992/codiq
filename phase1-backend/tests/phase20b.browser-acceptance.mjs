@@ -396,8 +396,20 @@ try {
   assert.equal(await merchantPage.getByTestId("restore-run").count(), 0, "nothing to restore");
   await merchantPage.getByTestId("store-full-export").scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-full-export.png` });
+  // Video tip #1: while the catalog is on its way the page shows its shape, not a spinner.
+  let held = 0;
+  await merchantPage.route("**/api/merchant/stores/*/catalog/products**", async (route) => {
+    if (held++ === 0) await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
+  const skeleton = merchantPage.getByTestId("loading-skeleton").first();
+  await skeleton.waitFor();
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-skeleton.png` });
+  assert.equal(await skeleton.getAttribute("role"), "status", "announced to screen readers");
+  assert.equal(await merchantPage.locator("svg.animate-spin.h-5").count(), 0, "no big spinner");
   await merchantPage.getByText("منتج CSV").waitFor();
+  assert.equal(await merchantPage.getByTestId("loading-skeleton").count(), 0, "gone once loaded");
 
   // 4. Abandoned-carts panel: opt-in toggle persists through the API.
   await merchantPage.goto(

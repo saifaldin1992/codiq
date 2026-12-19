@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { LifeBuoy, LoaderCircle, MessagesSquare } from "lucide-react";
+import { LifeBuoy, MessagesSquare } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -20,6 +20,7 @@ import {
   type ThreadPayload,
 } from "../../messaging/types";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
@@ -101,9 +102,7 @@ export function MarketMessagesPage() {
     <div className="space-y-4" data-testid="market-messages">
       <h1 className="text-xl font-black text-codiq-text">رسائلي</h1>
       <TicketsRow />
-      {!list.items ? (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-codiq-text-muted" />
-      ) : null}
+      {!list.items ? <LoadingSkeleton /> : null}
       {list.items?.length === 0 ? (
         <MarketEmptyState
           icon={MessagesSquare}

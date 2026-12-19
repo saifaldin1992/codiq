@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { BellOff, CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-react";
+import { BellOff, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 /**
  * PG-3 — the unsubscribe page.
@@ -89,10 +90,7 @@ export default function UnsubscribePage() {
     <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-12">
       <section className="w-full rounded-[28px] border border-codiq-border bg-codiq-surface p-7 shadow-sm sm:p-9">
         {loading ? (
-          <p className="flex items-center gap-3 text-sm text-codiq-text-secondary">
-            <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-            جارٍ فتح الرابط…
-          </p>
+          <LoadingSkeleton label="جارٍ فتح الرابط…" />
         ) : error && !state ? (
           <>
             <h1 className="text-xl font-black text-codiq-text">تعذّر فتح الرابط</h1>

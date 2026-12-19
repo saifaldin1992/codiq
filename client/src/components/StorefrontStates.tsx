@@ -1,15 +1,15 @@
-import { AlertCircle, LoaderCircle, PackageOpen, RefreshCw } from "lucide-react";
+import { AlertCircle, PackageOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { t } from "@/i18n";
 
-export function LoadingState({ label = "جارٍ التحميل…" }: { label?: string }) {
+export function LoadingState({ label = t("loading.generic") }: { label?: string }) {
   return (
-    <div
-      aria-live="polite"
-      className="flex min-h-48 items-center justify-center gap-3 rounded-[26px] border border-[var(--storefront-border,var(--codiq-border))] bg-[var(--storefront-surface,#fff)] p-7 text-sm font-semibold text-[var(--storefront-muted,var(--codiq-text-muted))]"
-    >
-      <LoaderCircle className="h-5 w-5 animate-spin text-[var(--storefront-accent,#1769CF)]" />
-      {label}
-    </div>
+    <LoadingSkeleton
+      label={label}
+      shape="cards"
+      className="min-h-48 rounded-[26px] border border-[var(--storefront-border,var(--codiq-border))] bg-[var(--storefront-surface,#fff)] p-7"
+    />
   );
 }
 export function EmptyState({

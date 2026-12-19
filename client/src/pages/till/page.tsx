@@ -63,6 +63,7 @@ import {
   type DevicesReply,
   TillDialog,
 } from "./shared";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 export default function TillPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -800,10 +801,11 @@ export default function TillPage() {
 
       {/* -------- device loading / error / none -------- */}
       {devices === null && !devicesError && (
-        <div className="mx-auto flex max-w-[1400px] items-center gap-3 p-6 text-sm text-codiq-text-muted">
-          <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" /> جارٍ تحميل
-          أجهزة الكاشير…
-        </div>
+        <LoadingSkeleton
+          label="جارٍ تحميل أجهزة الكاشير…"
+          shape="cards"
+          className="mx-auto max-w-[1400px] p-6"
+        />
       )}
       {devicesError && (
         <div className="mx-auto max-w-[560px] p-6">
@@ -865,10 +867,7 @@ export default function TillPage() {
             </div>
 
             {products === null && !catalogError && (
-              <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
-                <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" /> جارٍ
-                تحميل الكتالوج…
-              </div>
+              <LoadingSkeleton label="جارٍ تحميل الكتالوج…" boxed />
             )}
             {catalogError && (
               <div className="rounded-2xl bg-codiq-danger-soft p-5 text-sm font-semibold text-codiq-danger">
@@ -1254,7 +1253,7 @@ export default function TillPage() {
             className="mt-4 w-full rounded-2xl py-6 text-base font-bold"
           >
             {submitting ? (
-              <LoaderCircle className="h-5 w-5 animate-spin" />
+              <LoaderCircle className="h-4 w-4 animate-spin" />
             ) : payError ? (
               "إعادة المحاولة"
             ) : (

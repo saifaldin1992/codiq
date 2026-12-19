@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearch } from "wouter";
-import { LoaderCircle } from "lucide-react";
+
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument } from "@/lib/legal-pages";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { t } from "@/i18n";
 
 type LegalPageEntry = (typeof LEGAL_PAGES)[number];
 
@@ -61,7 +63,7 @@ export default function LegalPage() {
       {error ? (
         <p className="text-codiq-danger">{error}</p>
       ) : !doc ? (
-        <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-codiq-text-muted" />
+        <LoadingSkeleton label={t("loading.page")} shape="lines" />
       ) : (
         <article>
           <h1 className="text-2xl font-bold text-codiq-text">{doc.title}</h1>

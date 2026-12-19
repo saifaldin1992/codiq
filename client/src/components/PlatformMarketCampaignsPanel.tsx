@@ -3,12 +3,13 @@
  * stores' deals to approve or reject. A started hour is fixed: no re-deciding.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { askText } from "@/components/ui/confirm-dialog";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type CampaignRow = {
   id: string;
@@ -207,9 +208,7 @@ export function PlatformMarketCampaignsPanel() {
             </Button>
           </section>
           <section className={card}>
-            {!rows ? (
-              <LoaderCircle className="h-5 w-5 animate-spin" />
-            ) : rows.length === 0 ? (
+            {!rows ? <LoadingSkeleton /> : rows.length === 0 ? (
               <p className="text-sm text-codiq-text-muted">لا حملات بعد.</p>
             ) : (
               <ul className="divide-y divide-codiq-border">
@@ -290,7 +289,7 @@ function CampaignEditor({
       report.fail((error as Error).message);
     }
   }
-  if (!detail) return <LoaderCircle className="h-5 w-5 animate-spin" />;
+  if (!detail) return <LoadingSkeleton />;
   const c = detail.campaign;
   const body = (patch: Partial<typeof c>) =>
     JSON.stringify({

@@ -4,7 +4,7 @@
  * the paper will say before he prints a real one. Saved once, applied to every print.
  */
 import { useEffect, useState } from "react";
-import { LoaderCircle } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import {
@@ -16,6 +16,7 @@ import {
 import { notifyDone } from "@/lib/notify";
 import type { Sheet } from "./documents";
 import { Invoice } from "./invoice";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 const TEXTS = [
   { key: "headerNote", max: 200, hint: "invoice.settings.headerHint" },
@@ -82,7 +83,7 @@ export function InvoiceCustomizer({ storeSlug }: { storeSlug: string }) {
         setFailure(error instanceof Error ? error.message : t("invoice.settings.failed"));
       });
   }, [storeSlug]);
-  if (!choice) return <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />;
+  if (!choice) return <LoadingSkeleton />;
 
   async function save(current: InvoiceChoice) {
     setBusy(true);

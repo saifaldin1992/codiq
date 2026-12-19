@@ -11,6 +11,7 @@ import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument, type LegalKind } from "@/lib/legal-pages";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Version = {
   id: string;
@@ -94,7 +95,7 @@ export function PlatformLegalPanel() {
       {error ? <p className="text-sm text-codiq-danger">{error}</p> : null}
       {!docs ? (
         error ? null : (
-          <LoaderCircle className="h-6 w-6 animate-spin text-codiq-text-muted" />
+          <LoadingSkeleton />
         )
       ) : doc ? (
         <LegalEditor key={kind} doc={doc} onPublished={load} onDirty={markDirty} />

@@ -4,9 +4,10 @@
  * when the TEST providers are on, and when online payment is off.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Payment = {
   id: string;
@@ -97,9 +98,7 @@ export function PlatformMarketPaymentsPanel() {
           </Button>
         ))}
       </div>
-      {!page ? (
-        <LoaderCircle className="h-5 w-5 animate-spin" />
-      ) : !page.payments.length ? (
+      {!page ? <LoadingSkeleton /> : !page.payments.length ? (
         <p className="text-sm text-codiq-text-muted">لا مدفوعات هنا.</p>
       ) : (
         <div className="overflow-x-auto rounded-[24px] border border-codiq-border bg-codiq-surface">

@@ -8,6 +8,7 @@ import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, ShieldAlert } from "l
 import { Button } from "@/components/ui/button";
 import { TicketEarlierNote } from "./TicketEarlierNote";
 import type { Card, View } from "./support-ticket-types";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -123,9 +124,7 @@ export function SupportTicketsWorkspace({
         </p>
       ) : null}
       <section className={card}>
-        {!tickets ? (
-          <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />
-        ) : tickets.length === 0 ? (
+        {!tickets ? <LoadingSkeleton /> : tickets.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا تذاكر هنا.</p>
         ) : (
           <ul className="divide-y divide-codiq-border">

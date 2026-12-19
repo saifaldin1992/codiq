@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { dashboardFetch } from "@/lib/dashboard-api";
 import { arIntegrations } from "@/i18n/ar-integrations";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Settings = {
   metaPixelId: string | null;
@@ -119,12 +120,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
     );
   if (!settings && !failure)
     return (
-      <div
-        className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary"
-      >
-        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-        جارٍ تحميل إعدادات التكاملات…
-      </div>
+      <LoadingSkeleton label="جارٍ تحميل إعدادات التكاملات…" boxed />
     );
 
   return (

@@ -9,7 +9,7 @@ import {
   UndoBar,
   DeleteConfirmSheet,
 } from "@/components/DeleteConfirmSheet";
-import { ShieldAlert, LoaderCircle, RefreshCw, TicketPercent } from "lucide-react";
+import { ShieldAlert, RefreshCw, TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -18,6 +18,7 @@ import { type Coupon, type Draft, emptyDraft, api, draftBody, draftOf } from "./
 import { CouponForm } from "./CouponForm";
 import { CouponCard } from "./CouponCard";
 import { type CouponTab, CouponStateTabs } from "./CouponStateTabs";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 /** ل-11: the empty list's first step — the form above it, focused. */
 function focusForm() {
@@ -136,13 +137,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         اختر متجرًا من «متاجري» قبل إدارة الكوبونات.
       </div>
     );
-  if (loading)
-    return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
-        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-        جارٍ تحميل كوبونات المتجر…
-      </div>
-    );
+  if (loading) return <LoadingSkeleton label="جارٍ تحميل كوبونات المتجر…" boxed />;
 
   return (
     <div className="space-y-5">

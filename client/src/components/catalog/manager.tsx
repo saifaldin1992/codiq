@@ -46,6 +46,7 @@ import { ChosenImages } from "./image-crop";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { ProductListSection } from "./product-list";
 import { NO_FILTERS, filtersQuery, type ProductField } from "./list-filters";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
@@ -347,13 +348,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         صريح.
       </div>
     );
-  if (loading)
-    return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
-        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-        جارٍ تحميل كتالوج المتجر…
-      </div>
-    );
+  if (loading) return <LoadingSkeleton label="جارٍ تحميل كتالوج المتجر…" boxed />;
 
   return (
     <div className="space-y-5">

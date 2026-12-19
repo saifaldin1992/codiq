@@ -278,7 +278,7 @@ export function SignupForm({
               their own article («المجانية»), so «خطة المجانية» would read wrong
               while «خطة «المجانية»» works for every name the owner may choose. */}
           {pending ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" />
+            <LoaderCircle className="h-4 w-4 animate-spin" />
           ) : (
             <>
               أنشئ متجرك الآن — خطة «{defaultPlan?.name ?? "المجانية"}»{" "}

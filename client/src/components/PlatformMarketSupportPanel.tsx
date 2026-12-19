@@ -8,6 +8,7 @@ import { CircleAlert, CircleCheck, LoaderCircle, Plus, Star, Trash2 } from "luci
 import { Button } from "@/components/ui/button";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -476,9 +477,7 @@ function MessagesTab({ report }: { report: Report }) {
           </button>
         ))}
       </div>
-      {!messages ? (
-        <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />
-      ) : messages.length === 0 ? (
+      {!messages ? <LoadingSkeleton /> : messages.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا رسائل.</p>
       ) : (
         <ul className="divide-y divide-codiq-border">
@@ -566,7 +565,7 @@ function FeedbackTab() {
   }, []);
   if (failure) return <p className="text-sm text-codiq-danger">{failure}</p>;
   if (!data)
-    return <LoaderCircle className="h-5 w-5 animate-spin text-codiq-text-muted" />;
+    return <LoadingSkeleton />;
   const top = Math.max(1, ...data.distribution.map((row) => row.count));
   return (
     <section className={card} data-testid="market-support-feedback">

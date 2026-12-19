@@ -18,6 +18,7 @@ import {
   type ThreadApi,
   type ThreadSide,
 } from "./types";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 function Bubble({
   message,
@@ -229,7 +230,7 @@ export function MessageThread({
   const actions = useThreadActions(api, state);
   const safety = useSafetyActions(api, state);
   if (!conversation)
-    return failure ? <Failure text={failure} /> : <LoaderCircle className="mx-auto animate-spin" />;
+    return failure ? <Failure text={failure} /> : <LoadingSkeleton shape="lines" />;
   const buyer = side !== "store";
   const closed = conversation.status === "closed";
   // The buttons answer while the assistant does — and a closed round reopens with it.

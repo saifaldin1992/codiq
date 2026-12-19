@@ -3,12 +3,13 @@
  * market and approves it, or rejects it with a reason the store sees.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type QueueReel = {
   id: string;
@@ -101,9 +102,7 @@ export function PlatformMarketReelsPanel() {
           </Button>
         ))}
       </div>
-      {!reels ? (
-        <LoaderCircle className="h-5 w-5 animate-spin" />
-      ) : !reels.length ? (
+      {!reels ? <LoadingSkeleton /> : !reels.length ? (
         <p className="text-sm text-codiq-text-muted" data-testid="platform-reels-empty">
           لا فيديوهات هنا.
         </p>

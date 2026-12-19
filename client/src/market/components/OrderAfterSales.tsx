@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, RotateCcw, Star, XCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 export type AfterSales = {
   deliveryStage: { code: string; label: string } | null;
@@ -233,9 +234,7 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
           onChange={setReason}
           name="cancel-reason"
         />
-      ) : (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-codiq-text-muted" />
-      )}
+      ) : <LoadingSkeleton />}
       <textarea
         value={details}
         onChange={(event) => setDetails(event.target.value)}
@@ -558,9 +557,7 @@ export function ReturnOrder({
           onChange={setReason}
           name="return-reason"
         />
-      ) : (
-        <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-codiq-text-muted" />
-      )}
+      ) : <LoadingSkeleton />}
       <textarea
         value={details}
         onChange={(event) => setDetails(event.target.value)}

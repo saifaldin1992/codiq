@@ -46,7 +46,7 @@ function AddTile({ busy, onFile }: { busy: boolean; onFile: (file: File) => void
   return (
     <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--storefront-border)] text-[11px] font-bold text-[var(--storefront-muted)]">
       {busy ? (
-        <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />
+        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
       ) : (
         <ImagePlus className="h-5 w-5" aria-hidden />
       )}

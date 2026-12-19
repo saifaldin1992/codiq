@@ -3,9 +3,10 @@
  * them: the store is still paid in full) and what the programme costs.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, Plus } from "lucide-react";
+import { CircleAlert, CircleCheck, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Coupon = {
   id: string;
@@ -266,9 +267,7 @@ export function PlatformMarketCouponsPanel() {
         </Button>
       </section>
       <section className={card}>
-        {!coupons ? (
-          <LoaderCircle className="h-5 w-5 animate-spin" />
-        ) : coupons.length === 0 ? (
+        {!coupons ? <LoadingSkeleton /> : coupons.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا كوبونات بعد.</p>
         ) : (
           <ul className="divide-y divide-codiq-border">

@@ -18,10 +18,11 @@
  * its price cut off.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleAlert, Download, LoaderCircle, Share2 } from "lucide-react";
+import { CircleAlert, Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/hooks/useFocusTrap";
 import { numberFormat as money } from "@/lib/locale";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -276,11 +277,7 @@ export function ProductShareCard({
             role="img"
             aria-label={`صورة مشاركة لمنتج ${product.name}`}
           />
-          {busy ? (
-            <div className="absolute inset-0 grid place-items-center bg-white/70">
-              <LoaderCircle className="h-6 w-6 animate-spin text-codiq-accent" />
-            </div>
-          ) : null}
+          {busy ? <Skeleton className="absolute inset-0 rounded-none opacity-80" /> : null}
         </div>
         {failure ? (
           <p className="flex items-center gap-2 rounded-xl bg-codiq-danger-soft px-3 py-2 text-[13px] font-semibold text-codiq-danger">

@@ -10,7 +10,6 @@
 import {
   BarChart3,
   ClipboardList,
-  LoaderCircle,
   PackageSearch,
   RefreshCw,
   ShieldAlert,
@@ -27,6 +26,7 @@ import { summaryTiles, type CustomersSummary } from "@/components/customers/acti
 import { CouponUsageReport, type CouponUsageAnswer } from "@/components/coupons/usage-report";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 
 type Summary = {
   period: { from: string; to: string };
@@ -357,10 +357,7 @@ export function MerchantAnalytics({
         </p>
       ) : null}
       {loading && !summary ? (
-        <div className="flex items-center gap-3 rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-secondary">
-          <LoaderCircle className="h-5 w-5 animate-spin text-codiq-accent" />
-          جارٍ تجميع أرقام المتجر…
-        </div>
+        <LoadingSkeleton label="جارٍ تجميع أرقام المتجر…" boxed />
       ) : null}
 
       {summary ? (
