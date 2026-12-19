@@ -40,10 +40,16 @@ self.addEventListener("install", (event) => {
           self.__PRECACHE__.map((url) =>
             fetch(url, { cache: "no-cache" }).then((response) => {
               const type = response.headers.get("content-type") || "";
-              const isShell = url === "/index.html";
-              const typeOk = isShell
-                ? type.indexOf("text/html") !== -1
-                : type.indexOf("javascript") !== -1 || type.indexOf("text/css") !== -1;
+              /* The type each extension promises — the fonts (ق-326) are font/woff2. */
+              const expected =
+                url === "/index.html"
+                  ? "text/html"
+                  : /\.woff2$/.test(url)
+                    ? "font/woff2"
+                    : /\.css$/.test(url)
+                      ? "text/css"
+                      : "javascript";
+              const typeOk = type.indexOf(expected) !== -1;
               if (!response.ok || !typeOk)
                 throw new Error(
                   "codiq-till precache mismatch: " + url + " (" + response.status + " " + type + ")"
