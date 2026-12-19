@@ -93,6 +93,30 @@ try {
     await context.close();
   }
 
+  // The landing's hero must not move when its web font arrives late: on slow 3G that swap lands
+  // seconds after first paint, and in CI it pushed / past the CLS budget (its h1 now holds three
+  // lines on a phone, min-h-[3lh]). Measured directly, so it holds whatever fallback font the
+  // machine has: where the lede under the heading stands with the web font blocked, and where it
+  // stands once the font has loaded.
+  const ledeTop = async (blockFonts) => {
+    const context = await browser.newContext({ ...devices["Pixel 5"] });
+    if (blockFonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    const page = await context.newPage();
+    await page.goto(`${base}/`);
+    await page.locator("h1").first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(1_500); // the hero's reveal animation settles
+    // The heading sits in its reveal wrapper; the wrapper after it holds the lede.
+    const top = await page.evaluate(
+      () =>
+        document.querySelector("h1").parentElement.nextElementSibling.getBoundingClientRect().top
+    );
+    await context.close();
+    return Math.round(top);
+  };
+  const [fallbackTop, webFontTop] = [await ledeTop(true), await ledeTop(false)];
+  assert.equal(webFontTop, fallbackTop, "/: the hero keeps its place when the web font arrives");
+
   console.log(JSON.stringify({ suite: "slow-network", measured }));
   for (const [path, numbers] of Object.entries(measured)) {
     for (const [metric, limit] of Object.entries(budget.pages[path])) {

@@ -313,7 +313,7 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal delay={90}>
-            <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-codiq-text sm:text-[3.4rem] sm:leading-[1.18]">
+            <h1 className="mx-auto mt-5 min-h-[3lh] max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-codiq-text sm:min-h-0 sm:text-[3.4rem] sm:leading-[1.18]">
               متجر حقيقي لصفحتك على السوشيال{" "}
               <span className="whitespace-nowrap text-codiq-accent">خلال دقائق</span>
             </h1>
