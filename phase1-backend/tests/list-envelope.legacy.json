@@ -765,5 +765,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/api-keys/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/api-keys",
+        "reason": "BOUNDED — at most ten live keys per store (MAX_LIVE_KEYS, refused at creation with 409), and the read stops at fifty rows with the revoked ones (ق-323)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

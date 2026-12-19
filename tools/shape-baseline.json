@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 280,
+  "longLines": 279,
   "oversizeFiles": 90,
   "longFunctions": 421
  },
@@ -1232,8 +1232,8 @@
    "longFunctions": 1
   },
   "client/src/config/navigation.ts": {
-   "longLines": 3,
-   "oversize": 206,
+   "longLines": 2,
+   "oversize": 136,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {

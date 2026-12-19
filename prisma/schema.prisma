@@ -438,6 +438,7 @@ model Store {
   digitalCodes      DigitalCode[]
   digitalDeliveries DigitalDelivery[]
 
+  apiKeys           StoreApiKey[]
   pushSubscriptions PushSubscription[]
 
   @@index([merchantId])
@@ -4097,4 +4098,21 @@ model DigitalDelivery {
 
   @@index([orderId, createdAt], map: "digital_deliveries_order_idx")
   @@map("digital_deliveries")
+}
+
+/// ق-323 (ت-9): a store's API key — read and write on catalogue, stock and orders, as its owner.
+model StoreApiKey {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  name       String    @db.Text
+  prefix     String    @db.Text
+  secretHash String    @unique @map("secret_hash") @db.Text
+  createdBy  String    @map("created_by") @db.Uuid
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt(sort: Desc)], map: "store_api_keys_store_idx")
+  @@map("store_api_keys")
 }

@@ -42,6 +42,7 @@ import { MerchantPaymentsPanel } from "@/components/MerchantPaymentsPanel";
 import { MerchantServicesPanel } from "@/components/MerchantServicesPanel";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { PosDevicesPanel } from "@/components/PosDevicesPanel";
+import { ApiKeysPanel } from "@/components/api-keys/ApiKeysPanel";
 import { ReturnsQueue } from "@/components/ReturnsQueue";
 import { ReviewModeration } from "@/components/ReviewModeration";
 import { StockForecastPanel } from "@/components/StockForecastPanel";
@@ -218,6 +219,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <InvoiceCustomizer storeSlug={storeSlug ?? ""} />
   )),
   "/merchant/dashboard/settings/pos": ({ storeSlug }) => <PosDevicesPanel storeSlug={storeSlug} />,
+  "/merchant/dashboard/settings/api-keys": ({ storeSlug }) => (
+    <ApiKeysPanel storeSlug={storeSlug} />
+  ),
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,
   "/merchant/dashboard/orders/settlements": () => <MerchantFinancePanel />,

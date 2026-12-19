@@ -1124,6 +1124,9 @@ jobs:
       - name: Integration — ق-322 «بدأ عرض الساعة» to followers who said yes to offers, once
         run: pnpm push:deals:test
 
+      - name: Integration — ق-323 store API keys (once-shown secret, scoped, revocable)
+        run: pnpm api-keys:test
+
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 
@@ -1510,6 +1513,9 @@ jobs:
       # ق-322: the phone-notifications switch in the market and a store, and the worker's notice.
       - name: Browser — phone notifications switch on, read back, and off
         run: node --import tsx phase1-backend/tests/push.browser-acceptance.mjs
+
+      - name: "Browser — «مفاتيح API»: make, use from outside, revoke"
+        run: node --import tsx phase1-backend/tests/api-keys.browser-acceptance.mjs
 
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs

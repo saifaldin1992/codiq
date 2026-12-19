@@ -53,6 +53,7 @@ pnpm market:cart                               # اختبار واحد
 | الجزء | الاختبارات |
 |---|---|
 | `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:mirror`، `pnpm password:policy`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `modules/api-keys` | — |
 | `modules/customer-birthday` | — |
 | `modules/customer-groups` | — |
 | `modules/customer-invoice` | — |
@@ -122,7 +123,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (536)
+## ٥. فهرس رموز الأخطاء (538)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -140,6 +141,8 @@ pnpm market:cart                               # اختبار واحد
 | `ALREADY_REVERSED` | 409 | هذا الطلب معكوس مالياً بالفعل. | http/errors.ts، services/finance/ledger.ts |
 | `ALT_PHONE_SAME` | 422 | الرقم البديل هو نفس رقم الهاتف — أدخل رقماً آخر أو اتركه فارغاً. | modules/market-account/account.service.ts |
 | `ANNOUNCEMENT_TEXT_REQUIRED` | 422 | اكتب نص شريط الإعلان قبل تفعيله. | services/storefront-config.service.ts |
+| `API_KEY_LIMIT` | 409 | — | modules/api-keys/service.ts |
+| `API_KEY_NOT_FOUND` | 404 | لا يوجد مفتاح فعّال بهذا. | modules/api-keys/service.ts |
 | `ARCHIVED_PLAN_NOT_RECOMMENDABLE` | 409 | لا يمكن ترشيح خطة مؤرشفة — أعِد تفعيلها أولاً ثم رشّحه. | services/entitlement/catalog.ts |
 | `BANNER_LIMIT_REACHED` | 422 | — | services/store-banner.service.ts |
 | `BANNER_NOT_FOUND` | 404 | البنر غير موجود. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
@@ -430,7 +433,7 @@ pnpm market:cart                               # اختبار واحد
 | `MARKET_PROFILE_INCOMPLETE` | 422 | أكمل ملفّ المتجر قبل طلب الانضمام إلى السوق. | modules/market-stores/profile.service.ts |
 | `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff-delegation.ts |
 | `MERCHANT_CELL_SPLIT` | 409 | — | http/separation-refusals.ts |
-| `MERCHANT_DISABLED` | 403 | حساب التاجر موقوف — تواصل مع إدارة المنصة. | auth/merchant-membership.ts، auth/staff-permissions.ts، http/shared.ts و2 غيرها |
+| `MERCHANT_DISABLED` | 403 | حساب التاجر موقوف — تواصل مع إدارة المنصة. | auth/api-key-actor.ts، auth/merchant-membership.ts، auth/staff-permissions.ts و3 غيرها |
 | `MERCHANT_INVITATION_EXPIRED` | 410 | — | auth/merchant-invitation.ts |
 | `MERCHANT_INVITATION_PENDING` | 409 | لم يقبل الدعوة بعد — هو وحده من يفعّل عضويّته بقبولها. | services/merchant-team.service.ts |
 | `MERCHANT_MEMBER_EXISTS` | 409 | هذا الشخص في فريقك الإداري أصلاً. | services/merchant-team-invitation.service.ts |
@@ -596,7 +599,7 @@ pnpm market:cart                               # اختبار واحد
 | `STAFF_PERMISSION_DENIED` | 403 | النسخة الكاملة لصاحب المتجر وحده. | auth/staff-permissions.ts، modules/store-export/routes.ts، services/soft-delete/soft-delete.service.ts |
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
 | `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |
-| `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/staff-permissions.ts، http/shared.ts، services/storefront/checkout.ts |
+| `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/api-key-actor.ts، auth/staff-permissions.ts، http/shared.ts و1 غيرها |
 | `STORE_BRAND_LIMIT` | 409 | — | modules/store-brands/service.ts |
 | `STORE_BRAND_NAME_TAKEN` | 409 | توجد علامة بهذا الاسم في متجرك. | modules/store-brands/service.ts |
 | `STORE_COURIER_LIMIT` | 409 | — | modules/store-couriers/service.ts |
@@ -605,7 +608,7 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_IDENTITY_REQUIRED` | 409 | وثّق هويّة المتجر قبل إعادته للسوق. | modules/market-stores/moderation.service.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/staff-permissions.ts، db/tenant-router.ts و21 غيرها |
+| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/store-by-slug.ts، db/tenant-router.ts و21 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |

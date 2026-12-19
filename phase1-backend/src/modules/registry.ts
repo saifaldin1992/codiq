@@ -61,6 +61,7 @@ import { productBundlesModule } from "./product-bundles/index.js";
 import { storeIdentityModule } from "./store-identity/index.js";
 import { webVitalsModule } from "./web-vitals/index.js";
 import { pushNotificationsModule } from "./push-notifications/index.js";
+import { apiKeysModule } from "./api-keys/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -98,6 +99,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   storeIdentityModule,
   webVitalsModule,
   pushNotificationsModule,
+  apiKeysModule,
   merchantAttentionModule,
   invoiceSettingsModule,
   customerInvoiceModule,

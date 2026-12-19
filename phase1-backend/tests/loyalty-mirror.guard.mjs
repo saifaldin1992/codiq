@@ -77,7 +77,9 @@ assert.deepEqual(
 
 // The screen must actually be reachable. A card nobody can open is the defect
 // this whole decision exists to close, and it would otherwise pass silently.
-const navigation = read("client/src/config/navigation.ts");
+// ق-323: the settings group lives in its own file, listed by navigation.ts.
+const navigation =
+  read("client/src/config/navigation.ts") + read("client/src/config/merchant-settings-nav.ts");
 // The merchant screens are mounted from the screen registry, not from MerchantDashboard.tsx itself.
 const dashboard = read("client/src/dashboard/merchant-screens.tsx");
 assert.ok(

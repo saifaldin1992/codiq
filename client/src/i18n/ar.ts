@@ -47,6 +47,8 @@ import { arPlanGate } from "./ar-plan-gate";
 import { arTestimonials } from "./ar-testimonials";
 import { arVitals } from "./ar-vitals";
 import { arPush } from "./ar-push";
+import { arApiKeys } from "./ar-api-keys";
+import { arSettingsNav } from "./ar-settings-nav";
 
 export const ar = {
   ...arCoupons,
@@ -92,6 +94,8 @@ export const ar = {
   ...arTestimonials,
   ...arVitals,
   ...arPush,
+  ...arApiKeys,
+  ...arSettingsNav,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",

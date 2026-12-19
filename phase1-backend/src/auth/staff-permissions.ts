@@ -12,6 +12,9 @@ import { identityBoundaryMessage } from "./redirects.js";
 import { readWebSessionCookie } from "../http/session-cookie.js";
 import { liveMerchantMember, projectsStorePermissions } from "./merchant-membership.js";
 import { assertMerchantOwnsHisPassword } from "./merchant-password.js";
+import { resolveStoreBySlug } from "./store-by-slug.js";
+import { isApiKeyToken, resolveApiKeyActor } from "./api-key-actor.js";
+import { holdsPermissions } from "./permission-check.js";
 
 export const PERMISSION_CODES = [
   "catalog.products.view",
@@ -47,6 +50,12 @@ export const PERMISSION_CODES = [
 ] as const;
 
 export type PermissionCode = (typeof PERMISSION_CODES)[number];
+
+/** ق-323: what an API key may do — the codes before `customers.manage`. Read at call time. */
+export const KEY_PERMISSIONS: readonly PermissionCode[] = PERMISSION_CODES.slice(
+  0,
+  PERMISSION_CODES.indexOf("customers.manage")
+);
 
 export const STAFF_ROLE_CODES = ["store_manager", "store_staff"] as const;
 export type StaffRoleCode = (typeof STAFF_ROLE_CODES)[number];
@@ -125,7 +134,7 @@ interface StoreStaffContext {
 }
 
 export type StoreActor =
-  | { kind: "merchant"; id: string }
+  | { kind: "merchant"; id: string; apiKeyId?: string }
   | { kind: "staff"; id: string; membershipId: string; merchantLevel?: true };
 
 export interface StoreActorContext {
@@ -147,26 +156,6 @@ export function bearerTokenFromRequest(request: Request): string {
   const sessionCookie = readWebSessionCookie(request);
   if (sessionCookie) return sessionCookie;
   throw new HttpError(401, "MISSING_SESSION", "سجّل الدخول لمتابعة هذه الخطوة.");
-}
-
-async function resolveStoreBySlug(storeSlug: string) {
-  // ق-192: `merchant.isActive` is selected because the guards below must refuse
-  // a disabled merchant. It was not, and that is the whole defect — see the
-  // comment on the merchant branch of `resolveStoreActor`.
-  // ق-218 rides the SAME select rather than a second query: the guard already
-  // reads the merchant row's live state on every store request.
-  const store = await prisma.store.findUnique({
-    where: { slug: storeSlug },
-    select: {
-      id: true,
-      slug: true,
-      merchantId: true,
-      isActive: true,
-      merchant: { select: { isActive: true, passwordSetByProvisionerAt: true } },
-    },
-  });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-  return store;
 }
 
 /**
@@ -332,6 +321,8 @@ async function resolveStoreActor(
   mode: "every" | "some"
 ): Promise<StoreActorContext> {
   const token = bearerTokenFromRequest(request);
+  // ق-323: a store's API key acts as its owner, within the key's own permissions.
+  if (isApiKeyToken(token)) return resolveApiKeyActor(request, token, permissions, mode);
   const kind = readSessionClaims(token).identityKind;
   if (kind === "merchant") {
     const claims = await verifyTypedSession(token, "merchant");
@@ -372,11 +363,7 @@ async function resolveStoreActor(
   }
   if (kind === "staff") {
     const context = await requireStoreStaff(request);
-    const satisfied =
-      mode === "every"
-        ? permissions.every((code) => context.permissions.has(code))
-        : permissions.some((code) => context.permissions.has(code));
-    if (!satisfied) {
+    if (!holdsPermissions(context.permissions, permissions, mode)) {
       const missing = permissions.filter((code) => !context.permissions.has(code)).join(", ");
       throw new HttpError(
         403,

@@ -8,6 +8,7 @@ import type { Express, Request } from "express";
 import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
+import { isOwnerInPerson } from "../../auth/api-key-actor.js";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
 import { fullStoreExport } from "../../services/export/full-export.js";
 import { RESTORE_UPLOAD_BYTES, restoreStoreCopy } from "../../services/export/restore.js";
@@ -27,7 +28,7 @@ const copyUpload = multer({
 /** The owner of the store and nobody else — the copy is his, and restore writes his catalog. */
 async function requireOwner(request: Request) {
   const { store, actor } = await requireStoreActor(request, "settings.manage");
-  if (actor.kind !== "merchant")
+  if (!isOwnerInPerson(actor))
     throw new HttpError(403, "STAFF_PERMISSION_DENIED", "النسخة الكاملة لصاحب المتجر وحده.");
   return store;
 }

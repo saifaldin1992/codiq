@@ -15,7 +15,6 @@ import {
   Layers3,
   Megaphone,
   PackageSearch,
-  Settings2,
   ShoppingBag,
   Store,
   UserRound,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { t } from "@/i18n";
+import { merchantSettingsGroup } from "./merchant-settings-nav";
 
 /** Mirrors the staff pattern: implemented now, or scheduled for a named phase. */
 export type NavEntryStatus = "implemented" | { phase: string };
@@ -34,7 +34,7 @@ export type NavEntry = {
   status: NavEntryStatus;
   capability?: string;
 };
-type NavGroup = { id: string; label: string; icon: LucideIcon; entries: NavEntry[] };
+export type NavGroup = { id: string; label: string; icon: LucideIcon; entries: NavEntry[] };
 
 /** Mirrors PERMISSION_CODES in phase1-backend/src/auth/staff-permissions.ts (the server source of truth). */
 export type StorePermissionCode =
@@ -412,77 +412,7 @@ export const merchantNavGroups: NavGroup[] = [
       },
     ],
   },
-  {
-    id: "settings",
-    label: "الإعدادات",
-    icon: Settings2,
-    entries: [
-      // ق-199/ق-204: the shop's FACE first — everything a shopper sees that differs from shop to
-      // shop (name, logo, slides, contact, policies, home sections…) is edited here and only here.
-      {
-        label: "واجهة المتجر",
-        path: "/merchant/dashboard/settings/storefront",
-        status: "implemented",
-      },
-      // ق-279 (المرحلة 33): hand-picked collections, each a rail on the front page.
-      {
-        label: "مجموعات المتجر",
-        path: "/merchant/dashboard/settings/collections",
-        status: "implemented",
-      },
-      {
-        label: "إعدادات المتجر",
-        path: "/merchant/dashboard/settings/store",
-        status: "implemented",
-      },
-      // Marketplace M1: the store in the shared market — listing request, place, hours, cover, reputation.
-      { label: "السوق", path: "/merchant/dashboard/settings/market", status: "implemented" },
-      // ق-249 (المرحلة 29): what works in this store right now, and why not when not.
-      { label: "الخدمات", path: "/merchant/dashboard/settings/services", status: "implemented" },
-      // ق-251: the configuration hierarchy as the merchant reads it, and his own level of it.
-      { label: "التهيئة", path: "/merchant/dashboard/settings/config", status: "implemented" },
-      // ق-209: real switches — cash, wallet transfers, and the gateways that wait for 25أ.
-      { label: "الدفع", path: "/merchant/dashboard/settings/payments", status: "implemented" },
-      {
-        label: "التوصيل",
-        path: "/merchant/dashboard/settings/shipping",
-        status: "implemented",
-        capability: "delivery.rates",
-      },
-      { label: t("invoice"), path: "/merchant/dashboard/settings/invoice", status: "implemented" },
-      {
-        label: "الإشعارات",
-        path: "/merchant/dashboard/settings/notifications",
-        status: "implemented",
-      },
-      // ق-166: without this entry `loyaltyEnabled` never left false in any store.
-      {
-        label: "برنامج النقاط",
-        path: "/merchant/dashboard/settings/loyalty",
-        status: "implemented",
-        capability: "offers.loyalty",
-      },
-      {
-        label: "التكاملات",
-        path: "/merchant/dashboard/settings/integrations",
-        status: "implemented",
-        capability: "marketing.pixels",
-      },
-      {
-        label: "الكاشير",
-        path: "/merchant/dashboard/settings/pos",
-        status: "implemented",
-        capability: "pos.devices",
-      },
-      {
-        label: "فريق المتجر",
-        path: "/merchant/dashboard/stores/team",
-        status: "implemented",
-        capability: "team.staff",
-      },
-      { label: "سلة المحذوفات", path: "/merchant/dashboard/settings/trash", status: "implemented" },
-    ],
-  },
+  merchantSettingsGroup,
   {
     // ق-204: a group of its own — several stores per merchant is a first-order promise.
     id: "stores",

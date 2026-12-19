@@ -147,7 +147,7 @@
  "client/src/components/ui/password-strength-meter.tsx": 4,
  "client/src/components/ui/sheet.tsx": 1,
  "client/src/config/merchant-roadmap.ts": 13,
- "client/src/config/navigation.ts": 107,
+ "client/src/config/navigation.ts": 92,
  "client/src/config/platform-permission-labels.ts": 16,
  "client/src/config/platform-staff-navigation.ts": 18,
  "client/src/config/staff-navigation.ts": 19,

@@ -6,6 +6,7 @@
 import type { Express as ExpressApp } from "express";
 import { asyncRoute } from "../shared.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
+import { isOwnerInPerson } from "../../auth/api-key-actor.js";
 import { merchantHome } from "../../services/merchant-home.service.js";
 
 export function registerMerchantHomeRoutes(app: ExpressApp) {
@@ -22,7 +23,7 @@ export function registerMerchantHomeRoutes(app: ExpressApp) {
           store.merchantId,
           request.query as Record<string, unknown>,
           new Date(),
-          { includeWallet: actor.kind === "merchant" }
+          { includeWallet: isOwnerInPerson(actor) }
         ),
       });
     })
