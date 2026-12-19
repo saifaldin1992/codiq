@@ -9,6 +9,7 @@ import { BellRing, Gift, SlidersHorizontal, UserRoundCheck } from "lucide-react"
 import { useStorefront } from "@/components/StorefrontProvider";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, storefrontApi, type CustomerPreferences } from "@/lib/storefront-api";
+import { BirthdayCard } from "@/components/storefront/birthday-card";
 
 const SOURCE_TEXT: Record<string, string> = {
   default: "الإعداد الافتراضيّ",
@@ -101,6 +102,7 @@ export default function CustomerPreferencesPage() {
             </li>
           );
         })}
+        <BirthdayCard slug={slug} />
       </ul>
     </section>
   );

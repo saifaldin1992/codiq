@@ -11,6 +11,7 @@ import type { CustomerGroup, GroupTag } from "@/lib/customer-groups";
 import type { ListPrefs } from "@/lib/list-prefs";
 import { dayFormat } from "@/lib/locale";
 import { t } from "@/i18n";
+import { BirthdayChip } from "@/components/customers/birthday-chip";
 
 export type CustomerRow = {
   id: string;
@@ -19,6 +20,8 @@ export type CustomerRow = {
   phone: string | null;
   email: string | null;
   createdAt: string;
+  /** ق-316: the birthday he gave, `YYYY-MM-DD`; null when none. */
+  birthDate?: string | null;
   ordersCount: number;
   isActive: boolean;
   groups: GroupTag[];
@@ -132,6 +135,7 @@ function CustomerChips({
         <span className={chip}>{t("list.customer.orders", { count: customer.ordersCount })}</span>
       ) : null}
       {view.shows("purchases") ? <PurchaseChips {...customer} /> : null}
+      {customer.birthDate ? <BirthdayChip birthDate={customer.birthDate} /> : null}
       {view.shows("joined") ? (
         <span className={chip}>
           {t("list.customer.joined", {

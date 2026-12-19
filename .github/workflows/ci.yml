@@ -1109,6 +1109,9 @@ jobs:
       - name: Integration — ع-1 delivery stages the store uses, from a fixed list
         run: pnpm order-stages:test
 
+      - name: Integration — ق-316 the customer's optional birthday, seen by the merchant
+        run: pnpm customer-birthday:test
+
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 

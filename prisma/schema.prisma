@@ -496,6 +496,8 @@ model Customer {
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(email)) STORED — migration 20260904090000. Read-only.
   searchEmail        String?               @default(dbgenerated()) @map("search_email") @db.Text
   isActive           Boolean               @default(true) @map("is_active")
+  /// ق-316: optional, given by the customer; the merchant sees it and acts on it himself.
+  birthDate          DateTime?             @map("birth_date") @db.Date
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   store              Store                 @relation(fields: [storeId], references: [id], onDelete: Restrict)

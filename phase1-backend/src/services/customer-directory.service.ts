@@ -4,6 +4,7 @@
  * read (requireStoreActor with "customers.view" at the route). new = registered
  * within the last 30 days; the activity segments are customer-activity.ts (ت-2).
  */
+import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import type { StoreActor } from "../auth/staff-permissions.js";
 import { recordAuditEvent } from "./soft-delete/audit-log.service.js";
@@ -24,6 +25,7 @@ import {
   NO_PURCHASE,
 } from "./customer-activity.js";
 import { mergeSearchPages, searchEngine } from "./search/index.js";
+import { birthDateText } from "./storefront/birth-date.js";
 
 const SEGMENTS = ["new", "active", "at_risk", "inactive", "prospect"] as const;
 type CustomerSegment = (typeof SEGMENTS)[number];
@@ -34,6 +36,8 @@ type CustomerDirectoryRow = {
   phone: string | null;
   email: string | null;
   createdAt: Date;
+  /** ق-316: the birthday he gave, `YYYY-MM-DD`; null when he gave none. */
+  birthDate: string | null;
   ordersCount: number;
   lastOrderAt: Date | null;
   firstOrderAt: Date | null;
@@ -116,6 +120,27 @@ async function directoryFilter(storeId: string, query: Record<string, unknown>) 
   };
 }
 
+/**
+ * One directory row. ق-201: `isGuest` lets the directory say «ضيف» — a shopper who bought
+ * without choosing a password, and whom the merchant cannot expect to sign in.
+ */
+const DIRECTORY_ROW = {
+  id: true,
+  fullName: true,
+  phone: true,
+  email: true,
+  isActive: true,
+  isGuest: true,
+  birthDate: true, // ق-316
+  createdAt: true,
+  _count: { select: { orders: true } },
+  ...lastPurchaseSelect,
+  groupMemberships: {
+    select: { group: { select: { id: true, name: true } } },
+    orderBy: { group: { name: "asc" as const } },
+  },
+} satisfies Prisma.CustomerSelect;
+
 export async function listStoreCustomers(
   storeId: string,
   query: Record<string, unknown>
@@ -140,23 +165,7 @@ export async function listStoreCustomers(
   };
   const rows = await prisma.customer.findMany({
     where,
-    // ق-201: `isGuest` lets the directory say «ضيف» — a shopper who bought
-    // without choosing a password, and whom the merchant cannot expect to sign in.
-    select: {
-      id: true,
-      fullName: true,
-      phone: true,
-      email: true,
-      isActive: true,
-      isGuest: true,
-      createdAt: true,
-      _count: { select: { orders: true } },
-      ...lastPurchaseSelect,
-      groupMemberships: {
-        select: { group: { select: { id: true, name: true } } },
-        orderBy: { group: { name: "asc" } },
-      },
-    },
+    select: DIRECTORY_ROW,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
   });
@@ -171,7 +180,11 @@ export async function listStoreCustomers(
         ...(stats.get(row.id) ?? NO_PURCHASE),
         ...{ id: row.id, fullName: row.fullName, phone: row.phone, email: row.email },
         ...{ isActive: row.isActive, createdAt: row.createdAt, ordersCount: row._count.orders },
-        ...{ lastOrderAt, activity: activityOf(lastOrderAt) },
+        ...{
+          lastOrderAt,
+          activity: activityOf(lastOrderAt),
+          birthDate: birthDateText(row.birthDate),
+        },
         groups: row.groupMemberships.map((membership) => membership.group),
       };
     }),

@@ -433,11 +433,22 @@ try {
 
   // ت-2: a group made on the customers screen, a customer put in it from their row, the chip
   // narrowing the list to that group, and the «×» taking them out again.
+  // ق-316: he gave his birthday, so his row says it; the merchant acts on it himself.
   await prisma.customer.create({
-    data: { storeId: storeA.id, fullName: "عميل خارج المجموعة", isGuest: true },
+    data: {
+      storeId: storeA.id,
+      fullName: "عميل خارج المجموعة",
+      isGuest: true,
+      birthDate: new Date("1990-06-15T00:00:00Z"),
+    },
   });
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/customers`);
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
+  await merchantPage
+    .getByTestId("customer-birthday")
+    .filter({ hasText: /عيد (الميلاد|ميلاده)/ })
+    .waitFor();
+  assert.equal(await merchantPage.getByTestId("customer-birthday").count(), 1, "only his row");
   await merchantPage.getByRole("button", { name: "إدارة المجموعات" }).click();
   await merchantPage.getByLabel("اسم مجموعة جديدة (مثل: كبار العملاء)").fill("VIP");
   await merchantPage.getByRole("button", { name: "إضافة", exact: true }).click();
