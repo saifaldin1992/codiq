@@ -31,6 +31,7 @@
  * unauthenticated, and the existing `mail: { configured }` field set that rule.
  */
 import { sessionWeakness } from "./session-weakness.js";
+import { OBSERVABILITY_GROUPS } from "./environment-observability.js";
 
 type GroupVerdict = "ok" | "incomplete" | "absent";
 
@@ -44,7 +45,7 @@ type GroupVerdict = "ok" | "incomplete" | "absent";
  */
 export const SESSION_SECRET_MIN_BYTES = 32;
 
-interface EnvironmentGroup {
+export interface EnvironmentGroup {
   /** Stable key, used by `/ready` and by the preflight's exit code. */
   key: string;
   /** What stops working when this group is not satisfied. Written for an operator, in Arabic. */
@@ -163,23 +164,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     ],
     requiredInDeployment: true,
   },
-  {
-    /**
-     * ق-235 — the reporter that lives outside.
-     *
-     * `requiredInDeployment` is FALSE, deliberately: a deployment without error
-     * reporting is degraded, not broken, and making it a boot-blocker would be
-     * the same mistake ق-231 refused — a fix that takes a live platform down on
-     * the day it ships. But it is listed, so `pnpm env:check` and `/ready` can
-     * answer «is anything watching?» — which on 2026-09-09 nothing could, and
-     * the outage ran for two days.
-     */
-    key: "observability",
-    consequence:
-      "لا شيء يُبلّغ عن أعطال الخادم من خارجه — انقطاعٌ كالذي جرى في 2026-09-09 يمرّ صامتاً حتى يشتكي تاجر.",
-    required: ["SENTRY_DSN"],
-    requiredInDeployment: false,
-  },
+  ...OBSERVABILITY_GROUPS,
   {
     // Marketplace M13b. Optional: the partner app (sign-in from it, payment links it pays).
     // The shared secret signs both directions; short is forgeable.

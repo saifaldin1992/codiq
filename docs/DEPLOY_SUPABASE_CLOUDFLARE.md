@@ -99,7 +99,7 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 | Secret | `SESSION_JWT_SECRET` | `openssl rand -base64 48` |
 | Secret | `PRODUCT_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للصور |
 | Secret | `CODIQ_RESEND_API_KEY` · `CODIQ_MAIL_FROM` · `CODIQ_RESEND_WEBHOOK_SECRET` | البريد |
-| Secret (اختياريّ) | `SENTRY_DSN` · `CODIQ_MAP_TILE_URL` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PARTNER_APP_SECRET` | المراقبة والخريطة والدفع والشريك |
+| Secret (اختياريّ) | `SENTRY_DSN` · `CODIQ_OTEL_ENDPOINT` · `CODIQ_OTEL_HEADERS` · `CODIQ_OTEL_SAMPLE_RATIO` · `CODIQ_MAP_TILE_URL` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PARTNER_APP_SECRET` | المراقبة والتتبّع (`docs/TRACING.md`) والخريطة والدفع والشريك |
 | Secret | `CODIQ_ENCRYPTION_KEY` | `openssl rand -base64 48` — **لا تغيّره أبداً بعد الإطلاق** إلّا بالتدوير عبر `_PREVIOUS` |
 | Secret | `CLOUDFLARE_API_TOKEN` | توكن بصلاحيّات Workers Scripts + Containers + Account |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |

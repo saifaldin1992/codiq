@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -176,6 +176,7 @@
     "push:test": "tsx phase1-backend/tests/push.integration.mjs",
     "push:deals:test": "tsx phase1-backend/tests/push-deals.integration.mjs",
     "api-keys:test": "tsx phase1-backend/tests/api-keys.integration.mjs",
+    "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "store-couriers:test": "tsx phase1-backend/tests/store-couriers.integration.mjs",
     "onboarding-share:test": "tsx phase1-backend/tests/onboarding-share.integration.mjs",

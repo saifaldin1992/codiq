@@ -22,6 +22,7 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { currentLogContext, newCorrelationId, runWithLogContext } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
+import { recordSpan, SPAN_KIND, tracingEnabled } from "../observability/tracing.js";
 
 export const CORRELATION_HEADER = "x-request-id";
 
@@ -100,8 +101,33 @@ export function correlationMiddleware(): RequestHandler {
             });
           });
         }
+        if (tracingEnabled()) traceRequest(request, response, requestId);
         next();
       }
     );
   };
+}
+
+/** ق-324: one server span per request — its pattern, method, status and time; nothing else. */
+function traceRequest(request: Request, response: Response, requestId: string) {
+  const startMs = Date.now();
+  const upstream = request.header("traceparent");
+  response.on("finish", () => {
+    const route = routePatternOf(request);
+    recordSpan({
+      name: `${request.method} ${route}`,
+      kind: SPAN_KIND.server,
+      spanId: requestId,
+      startMs,
+      endMs: Date.now(),
+      failed: response.statusCode >= 500,
+      attributes: {
+        "http.request.method": request.method,
+        "http.route": route,
+        "http.response.status_code": response.statusCode,
+        "codiq.request_id": requestId,
+      },
+      ...(upstream ? { upstream } : {}),
+    });
+  });
 }

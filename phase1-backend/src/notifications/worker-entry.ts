@@ -22,6 +22,7 @@
  * its turn. Nothing about what any of them does has changed.
  */
 import { prisma } from "../db/prisma.js";
+import { flushTracing, initTracing } from "../observability/tracing.js";
 import { ABANDONED_CART_SCAN_INTERVAL_MS, scanAbandonedCarts } from "./abandoned-cart-scanner.js";
 import {
   purgeExpiredSoftDeletes,
@@ -205,6 +206,8 @@ const JOBS: ScheduledJob[] = [
 ];
 
 const tickMs = intervalFromEnv(process.env.CODIQ_JOB_TICK_MS, JOB_TICK_MS);
+// ق-324: before the first tick, so the boot burst is traced too. Inert without an endpoint.
+initTracing(process.env, "codiq-worker");
 const scheduler = startJobScheduler(JOBS, tickMs);
 logger.info("worker.started", { job: "scheduler", tickMs, jobs: JOBS.map((job) => job.name) });
 
@@ -236,6 +239,7 @@ async function shutdown(signal: string) {
   setOutboxSignalSink(null);
   scheduler.stop();
   worker.stop();
+  await flushTracing();
   await prisma.$disconnect();
   process.exit(0);
 }

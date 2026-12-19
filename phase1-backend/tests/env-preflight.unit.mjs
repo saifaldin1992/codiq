@@ -42,6 +42,7 @@ const COMPLETE = {
   // ق-235: present in the baseline because the baseline means «fully
   // configured», and a deployment nothing is watching is not that.
   SENTRY_DSN: "https://k@o0.ingest.de.sentry.io/1",
+  CODIQ_OTEL_ENDPOINT: "https://otlp.example.com/otlp",
   PRODUCT_S3_BUCKET: "b",
   CODIQ_MAP_TILE_URL: "https://tiles.example/{z}/{x}/{y}.png?key=k",
   // ر-د (ق-266): the chat assistant's model; optional, so absent only reads «absent».

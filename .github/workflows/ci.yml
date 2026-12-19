@@ -1126,6 +1126,8 @@ jobs:
 
       - name: Integration — ق-323 store API keys (once-shown secret, scoped, revocable)
         run: pnpm api-keys:test
+      - name: Integration — ق-324 OpenTelemetry spans (inert, pattern only, request id as span id)
+        run: pnpm tracing:test
 
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test

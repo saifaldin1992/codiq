@@ -18,6 +18,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
+import { recordSpan, SPAN_KIND, tracingEnabled } from "../observability/tracing.js";
 
 interface LogContext {
   /** 16 hex characters. See `newCorrelationId`. */
@@ -83,5 +84,24 @@ export function runWithLogContext<T>(seed: LogContext, run: () => T): T {
  * because the interesting question is always «which run».
  */
 export function runJobPass<T>(job: string, run: () => Promise<T>): Promise<T> {
-  return storage.run({ requestId: newCorrelationId(), startedAt: Date.now(), job }, run);
+  const requestId = newCorrelationId();
+  const startMs = Date.now();
+  const pass = storage.run({ requestId, startedAt: startMs, job }, run);
+  if (!tracingEnabled()) return pass;
+  // ق-324: a job pass is a span too, kept whatever the sampling — the id is its span id.
+  const span = (failed: boolean) =>
+    recordSpan({
+      name: `job ${job}`,
+      kind: SPAN_KIND.internal,
+      spanId: requestId,
+      startMs,
+      endMs: Date.now(),
+      failed,
+      attributes: { "codiq.job": job, "codiq.request_id": requestId },
+    });
+  pass.then(
+    () => span(false),
+    () => span(true)
+  );
+  return pass;
 }

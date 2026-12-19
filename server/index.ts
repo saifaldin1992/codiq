@@ -21,6 +21,7 @@ import { securityHeaders } from "../phase1-backend/src/http/security-headers.js"
 import { logger } from "../phase1-backend/src/logging/logger.js";
 import { testSwitchBootRefusal } from "../phase1-backend/src/config/session-weakness.js";
 import { initSentry } from "../phase1-backend/src/observability/sentry.js";
+import { flushTracing, initTracing } from "../phase1-backend/src/observability/tracing.js";
 import {
   OUTBOX_SIGNAL_MESSAGE,
   setOutboxSignalSink,
@@ -122,6 +123,8 @@ async function startServer() {
   // and every test are byte-for-byte unchanged.
   if (initSentry())
     logger.info("sentry.enabled", { environment: process.env.NODE_ENV ?? "unknown" });
+  // ق-324: inert unless CODIQ_OTEL_ENDPOINT is set; tracing.ts says what a span carries.
+  if (initTracing()) logger.info("tracing.enabled", {});
   const app = express();
   const server = createServer(app);
   // 19-د (D-34): TLS ends one proxy hop before the app (the Worker), so `req.secure`
@@ -197,7 +200,7 @@ async function startServer() {
   // handlers already running for events that committed.
   installGracefulShutdown(server, stopOutboxWorker, {
     beforeExit: async () => {
-      await Promise.allSettled([flushVisits(), domainEvents.drain()]);
+      await Promise.allSettled([flushVisits(), domainEvents.drain(), flushTracing()]);
     },
   });
 
