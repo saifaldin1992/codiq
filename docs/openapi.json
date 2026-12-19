@@ -4035,6 +4035,7 @@
                   "with_courier",
                   "on_the_way",
                   "postponed",
+                  "undeliverable",
                   "returning"
                 ]
               },

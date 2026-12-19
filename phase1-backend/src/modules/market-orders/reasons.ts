@@ -36,7 +36,9 @@ export const DELIVERY_STAGES = [
   { code: "at_warehouse", label: "في المخزن" },
   { code: "with_courier", label: "مع المندوب" },
   { code: "on_the_way", label: "في الطريق إليك" },
-  { code: "postponed", label: "مؤجّل" },
+  // ق-320: «مؤجّل» split in two — the customer asked to wait, or the courier could not deliver.
+  { code: "postponed", label: "أجّل الزبون" },
+  { code: "undeliverable", label: "تعذّر التسليم" },
   { code: "returning", label: "راجع إلى المتجر" },
 ] as const;
 

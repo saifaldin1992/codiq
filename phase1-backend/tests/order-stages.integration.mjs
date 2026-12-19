@@ -44,7 +44,11 @@ try {
   const codes = first.payload.stages.map((stage) => stage.code);
   assert.equal(codes[0], "prepared", "«تمّ التجهيز» heads the list");
   assert.equal(first.payload.stages[0].label, "تمّ التجهيز");
-  assert.equal(codes.length, 6);
+  assert.equal(codes.length, 7);
+  // ق-320: «مؤجّل» is two stages now — the customer asked to wait, or the courier could not deliver.
+  const labelOf = (code) => first.payload.stages.find((stage) => stage.code === code)?.label;
+  assert.equal(labelOf("postponed"), "أجّل الزبون");
+  assert.equal(labelOf("undeliverable"), "تعذّر التسليم");
   assert.ok(
     first.payload.stages.every((stage) => stage.enabled),
     "every stage until hidden"
@@ -56,6 +60,10 @@ try {
       token,
       body: { stage },
     });
+  const failed = await stageOf(out.id, "undeliverable");
+  assert.equal(failed.status, 200, JSON.stringify(failed.payload));
+  assert.equal(failed.payload.order?.deliveryStage ?? failed.payload.deliveryStage, "undeliverable");
+  assert.equal((await stageOf(out.id, null)).status, 200, "and cleared again");
   const packedNow = await stageOf(packed.id, "prepared");
   assert.equal(packedNow.status, 200, JSON.stringify(packedNow.payload));
   assert.equal(packedNow.payload.deliveryStage, "prepared");
@@ -116,10 +124,10 @@ try {
   assert.equal(board.status, 200, JSON.stringify(board.payload));
   assert.deepEqual(
     board.payload.deliveryStages.filter((stage) => stage.enabled).map((stage) => stage.code),
-    ["prepared", "at_warehouse", "with_courier", "returning"],
+    ["prepared", "at_warehouse", "with_courier", "undeliverable", "returning"],
     "the list filter offers the stages in use"
   );
-  assert.equal(board.payload.deliveryStages.length, 6, "every label, for the row badges");
+  assert.equal(board.payload.deliveryStages.length, 7, "every label, for the row badges");
   assert.ok(finished.id);
 
   console.log(JSON.stringify({ suite: "order-stages", status: "passed", stages: codes }));

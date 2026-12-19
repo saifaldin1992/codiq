@@ -48,6 +48,7 @@ const DELIVERY_STAGE_CODES = [
   "with_courier",
   "on_the_way",
   "postponed",
+  "undeliverable",
   "returning",
 ] as const;
 const STAGED_STATUSES = ["preparation", "out_for_delivery"];
