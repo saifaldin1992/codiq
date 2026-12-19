@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { Cake } from "lucide-react";
 import { t } from "@/i18n";
+import { baghdadToday } from "@/lib/baghdad-time";
 import { birthdayApi } from "@/lib/customer-birthday";
 import { errorMessage } from "@/lib/storefront-api";
 
@@ -69,7 +70,7 @@ export function BirthdayCard({ slug }: { slug: string }) {
           type="date"
           dir="ltr"
           value={value}
-          max={new Date().toISOString().slice(0, 10)}
+          max={baghdadToday()}
           min="1900-01-01"
           onChange={(event) => setValue(event.target.value)}
           className={FIELD}

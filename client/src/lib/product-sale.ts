@@ -21,14 +21,6 @@ export function deleteProductSale(url: string) {
   return dashboardApi<Saved>(url, { method: "DELETE" });
 }
 
-/** An instant as a `datetime-local` value on this device's clock. */
-export function toLocalInput(value: string | Date) {
-  const date = new Date(value);
-  const pad = (part: number) => String(part).padStart(2, "0");
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 type SaleState = "running" | "scheduled" | "ended";
 
 export function saleState(sale: ProductSale, now = Date.now()): SaleState {

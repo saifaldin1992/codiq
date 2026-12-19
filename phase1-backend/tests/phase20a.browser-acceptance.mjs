@@ -185,10 +185,23 @@ try {
   // ك-4: a scheduled sale saved from the same card (its defaults: from now, for a week), then
   // cleared — the storefront steps below price the product at its list price again.
   await merchantPage.getByTestId("product-sale-percent").fill("15");
+  // The times are typed and read on Baghdad's clock, whatever the browser's zone (it was the
+  // device's, so a merchant abroad saw his sale start three hours off).
+  const typedStart = await merchantPage.getByTestId("product-sale-starts").inputValue();
+  const baghdadNow = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 16);
+  assert.ok(
+    Math.abs(Date.parse(`${typedStart}Z`) - Date.parse(`${baghdadNow}Z`)) <= 120_000,
+    `the default start is Baghdad's now: ${typedStart} vs ${baghdadNow}`
+  );
   await merchantPage.getByTestId("product-sale-save").click();
   await merchantPage.locator('[data-testid="product-sale-state"][data-state="running"]').waitFor();
   const onSale = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
   assert.equal(onSale.salePercent, 15, "the card saved the sale");
+  assert.equal(
+    onSale.saleStartsAt.toISOString(),
+    new Date(`${typedStart}:00+03:00`).toISOString(),
+    "what was typed is stored as Baghdad time"
+  );
   await merchantPage.getByTestId("product-sale-clear").click();
   await merchantPage.getByTestId("product-sale-state").waitFor({ state: "detached" });
   const cleared = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });

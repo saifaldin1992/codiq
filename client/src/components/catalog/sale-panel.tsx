@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Percent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
 import { dateTimeFormat, numberFormat } from "@/lib/locale";
 import { notifyDone } from "@/lib/notify";
 import {
@@ -14,7 +15,6 @@ import {
   putProductSale,
   salePrice,
   saleState,
-  toLocalInput,
   type ProductSale,
 } from "@/lib/product-sale";
 
@@ -32,9 +32,11 @@ function useSaleForm({ base, product }: Props) {
   const url = `${base}/products/${encodeURIComponent(product.id)}/sale`;
   const [sale, setSale] = useState(product.sale ?? null);
   const [percent, setPercent] = useState(String(sale?.percent ?? 10));
-  const [startsAt, setStartsAt] = useState(toLocalInput(sale?.startsAt ?? new Date()));
+  const [startsAt, setStartsAt] = useState(
+    toBaghdadInput(sale?.startsAt ?? new Date().toISOString())
+  );
   const [endsAt, setEndsAt] = useState(
-    toLocalInput(sale?.endsAt ?? new Date(Date.now() + 7 * 24 * HOUR))
+    toBaghdadInput(sale?.endsAt ?? new Date(Date.now() + 7 * 24 * HOUR).toISOString())
   );
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -55,8 +57,8 @@ function useSaleForm({ base, product }: Props) {
     run(() =>
       putProductSale(url, {
         percent: Number(percent),
-        startsAt: new Date(startsAt).toISOString(),
-        endsAt: new Date(endsAt).toISOString(),
+        startsAt: fromBaghdadInput(startsAt),
+        endsAt: fromBaghdadInput(endsAt),
       })
     );
   const clear = () => run(() => deleteProductSale(url));

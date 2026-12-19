@@ -3,19 +3,16 @@
  * a warmer chip when it is close, so the merchant can reach out himself. Nothing is sent for it.
  */
 import { t } from "@/i18n";
+import { dayForDisplay } from "@/lib/baghdad-time";
 import { daysToBirthday } from "@/lib/customer-birthday";
 import { LOCALE } from "@/lib/locale";
 
-const dayMonth = new Intl.DateTimeFormat(LOCALE, {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
+const dayMonth = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long" });
 const SOON_DAYS = 7;
 
 export function BirthdayChip({ birthDate }: { birthDate: string }) {
   const days = daysToBirthday(birthDate);
-  const date = dayMonth.format(new Date(`${birthDate}T00:00:00Z`));
+  const date = dayMonth.format(dayForDisplay(birthDate));
   const soon = days <= SOON_DAYS;
   const text =
     days === 0

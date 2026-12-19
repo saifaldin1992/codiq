@@ -45,6 +45,8 @@ const MODULE = path.join(CLIENT, "lib", "baghdad-time.ts");
 const FORBIDDEN = [
   { pattern: /T00:00:00|T23:59:59|T12:00:00/, why: "a day bound written by hand" },
   { pattern: /getTimezoneOffset/, why: "the browser's zone" },
+  // A calendar read off the device: its day, month, year or hour is the browser's, not Baghdad's.
+  { pattern: /\.get(FullYear|Month|Date|Hours|Minutes)\(\)/, why: "the browser's calendar" },
   { pattern: /\.slice\(0, 16\)/, why: "a datetime-local value cut from an ISO string" },
   {
     pattern: /toISOString\(\)\.slice\(0, 10\)|[a-z]At\.slice\(0, 10\)/,
