@@ -57,11 +57,18 @@ export async function signInMerchantOnPage(page, base, email, password) {
 /**
  * Chromium (at CODIQ_CHROMIUM_PATH when set), and `phone(who)`: a fresh iPhone-sized context per
  * person, whose script errors land in `errors` labelled with who saw them.
+ *
+ * `fullBrowser`: the real Chromium in headless mode instead of Playwright's default headless
+ * SHELL, which has no notification platform — showNotification() puts nothing up there (ق-322).
  */
-export async function phoneBrowser() {
+export async function phoneBrowser({ fullBrowser = false } = {}) {
   const { chromium, devices } = await import("playwright");
   const browser = await chromium.launch(
-    process.env.CODIQ_CHROMIUM_PATH ? { executablePath: process.env.CODIQ_CHROMIUM_PATH } : {}
+    process.env.CODIQ_CHROMIUM_PATH
+      ? { executablePath: process.env.CODIQ_CHROMIUM_PATH }
+      : fullBrowser
+        ? { channel: "chromium" }
+        : {}
   );
   const errors = [];
   const phone = async (who) => {

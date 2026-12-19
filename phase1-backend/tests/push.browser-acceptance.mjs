@@ -113,7 +113,7 @@ let browser;
 const summary = {};
 try {
   await Promise.all([waitUntilUp(`${base}/api/health`), waitUntilUp(`${bare.base}/api/health`)]);
-  const opened = await phoneBrowser();
+  const opened = await phoneBrowser({ fullBrowser: true });
   browser = opened.browser;
   const { phone: phonePage, errors } = opened;
   const keys = browserKeys();
