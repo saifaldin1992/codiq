@@ -75,6 +75,8 @@ export interface Violation {
  * `*_deleted_implies_inactive` constraint — never the other way round.
  */
 export const ALLOWLIST: Record<string, string> = {
+  "services/export/restore.ts:restoreStoreCopy":
+    "restoreStoreCopy (ح-6) — the SKUs a restore must NOT recreate include the trashed ones: the store's SKU uniqueness spans the trash bin, so recreating a trashed SKU would collide with the row the merchant can still restore from «المحذوفات». Only `sku` is selected, nothing of the trashed row reaches the response.",
   "services/platform-staff.service.ts:removePlatformStaff":
     "removePlatformStaff (19-ب / ق-143) — `platform_staff` is NOT one of the five models PG-2 governs: it has no trash bin, no restore door, no purge job, and no TRASH_ENTITY_TYPES entry, deliberately (a removed platform-staff member is re-created, not un-deleted). Rule 3 exists so a MERCHANT-facing soft delete cannot bypass softDelete() and lose its audit event and retention clock; here the audit event is written in the same transaction by recordPlatformAuditEvent and every read of the table filters `deletedAt: null` through requirePlatformStaff/requireLiveMember. Routing this through services/soft-delete/ would mean minting a trash entity type the owner never asked for.",
   "services/storefront/catalog.ts:publicCategories":

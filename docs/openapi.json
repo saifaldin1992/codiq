@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 673 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 674 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -738,6 +738,10 @@
                   "RESERVED_STORE_SLUG",
                   "RESOURCE_NOT_FOUND",
                   "RESOURCE_REFERENCED",
+                  "RESTORE_BAD_ZIP",
+                  "RESTORE_FILE_REQUIRED",
+                  "RESTORE_NOT_A_COPY",
+                  "RESTORE_TOO_LARGE",
                   "RETURN_ALREADY_DECIDED",
                   "RETURN_ALREADY_INSPECTED",
                   "RETURN_ALREADY_REQUESTED",
@@ -35231,7 +35235,7 @@
             ]
           },
           "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`STAFF_PERMISSION_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -35240,10 +35244,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED",
-              "MERCHANT_DISABLED",
-              "STAFF_PERMISSION_DENIED",
-              "STORE_BOUNDARY_DENIED"
+              "STAFF_PERMISSION_DENIED"
             ]
           },
           "404": {
@@ -35263,7 +35264,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`INVALID_INCIDENT`",
+            "description": "`INVALID_INCIDENT` · `RESTORE_BAD_ZIP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -35272,7 +35273,8 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INCIDENT"
+              "INVALID_INCIDENT",
+              "RESTORE_BAD_ZIP"
             ]
           },
           "423": {
@@ -79513,6 +79515,187 @@
         }
       }
     },
+    "/merchant/stores/{storeSlug}/export/restore": {
+      "post": {
+        "operationId": "postMerchantStoresByStoreSlugExportRestore",
+        "tags": [
+          "store-export"
+        ],
+        "summary": "POST /merchant/stores/{storeSlug}/export/restore",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `settings.manage`.\n\n**سقف**: محكومة بعدّاد `storefront_rate_limits` — التجاوز `429 RATE_LIMITED`. المفتاح (نطاق، صاحب الطلب)، لا المسار: البادئتان تتقاسمان دلواً واحداً.\n\n**رفع**: `multipart/form-data` عبر multer، والتحقق من الهوية يسبق قراءة أول بايت.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "يُقرأ من `request.query` مباشرة — لا مخطط zod يصفه بعد، فالنوع هنا هو ما يصل على السلك."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `STAFF_PERMISSION_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "STAFF_PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND",
+              "STORE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`CSV_EMPTY` · `CSV_PARSE_ERROR` · `CSV_TOO_LARGE` · `CSV_VALIDATION_FAILED` · `INVALID_INCIDENT` · `RESTORE_FILE_REQUIRED` · `RESTORE_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSV_EMPTY",
+              "CSV_PARSE_ERROR",
+              "CSV_TOO_LARGE",
+              "CSV_VALIDATION_FAILED",
+              "INVALID_INCIDENT",
+              "RESTORE_FILE_REQUIRED",
+              "RESTORE_TOO_LARGE"
+            ]
+          },
+          "423": {
+            "description": "`CAPABILITY_UNAVAILABLE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CAPABILITY_UNAVAILABLE"
+            ]
+          },
+          "429": {
+            "description": "`RATE_LIMITED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RATE_LIMITED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/store-export/routes.ts",
+        "x-codiq-permissions": [
+          "settings.manage"
+        ],
+        "x-codiq-rate-limited": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                },
+                "description": "رفع متعدد الأجزاء عبر multer — الحقل والسقف مذكوران في وصف العملية."
+              }
+            }
+          }
+        }
+      }
+    },
     "/merchant/stores/{storeSlug}/inventory/returns/{reservationId}/resolve": {
       "post": {
         "operationId": "postMerchantStoresByStoreSlugInventoryReturnsByReservationIdResolve",
@@ -100321,7 +100504,8 @@
         422
       ],
       "messages": [
-        "الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً)."
+        "الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً).",
+        "لم يُستعَد شيء — في منتجات النسخة صفوف مرفوضة، وهي معلّمة في المعاينة."
       ]
     },
     "CUSTOMER_ACCOUNT_EXISTS": {
@@ -103157,6 +103341,39 @@
         "لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى."
       ]
     },
+    "RESTORE_BAD_ZIP": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها.",
+        "ملفّ داخل النسخة تالف. ارفع النسخة كما نزّلتها."
+      ]
+    },
+    "RESTORE_FILE_REQUIRED": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "أرفق ملف النسخة (ZIP) في الحقل «file»."
+      ]
+    },
+    "RESTORE_NOT_A_COPY": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "هذا الملف ليس نسخة كوديك: لا يحوي products.csv."
+      ]
+    },
+    "RESTORE_TOO_LARGE": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "النسخة أكبر ممّا تقبله الاستعادة."
+      ]
+    },
     "RETURN_ALREADY_DECIDED": {
       "statuses": [
         409
@@ -104051,8 +104268,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 672,
-    "operations": 673,
+    "routesInRoutingTable": 673,
+    "operations": 674,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

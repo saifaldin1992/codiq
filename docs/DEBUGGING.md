@@ -106,7 +106,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
 | `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
-| `services/export` | — |
+| `services/export` | `pnpm store-export:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
@@ -117,7 +117,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (528)
+## ٥. فهرس رموز الأخطاء (532)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -196,7 +196,7 @@ pnpm market:cart                               # اختبار واحد
 | `CSV_INVALID_ENCODING` | 422 | الملف ليس بترميز UTF-8 صالح. احفظ الملف بترميز UTF-8 (مع أو دون BOM) ثم أعِد المحاولة. | services/csv-transfer.service.ts |
 | `CSV_PARSE_ERROR` | 422 | تعذر قراءة الملف: حقل مقتبس غير مُغلق. راجِع علامات الاقتباس ثم أعِد المحاولة. | services/csv-transfer.service.ts |
 | `CSV_TOO_LARGE` | 422 | — | services/csv-transfer.service.ts |
-| `CSV_VALIDATION_FAILED` | 422 | الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً). | http/routes/catalog.ts |
+| `CSV_VALIDATION_FAILED` | 422 | الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً). | http/routes/catalog.ts، modules/store-export/routes.ts |
 | `CUSTOMER_ACCOUNT_EXISTS` | 409 | هذا الرقم مسجّل لدينا — سجّل الدخول لإتمام الطلب. | services/guest-checkout.service.ts |
 | `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/manual-orders/service.ts، modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
 | `CUSTOMER_GROUP_IN_USE` | 409 | كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً. | modules/customer-groups/service.ts |
@@ -535,6 +535,10 @@ pnpm market:cart                               # اختبار واحد
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
 | `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و79 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
+| `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/restore.ts، services/export/unzip.ts |
+| `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP) في الحقل «file». | modules/store-export/routes.ts |
+| `RESTORE_NOT_A_COPY` | 422 | هذا الملف ليس نسخة كوديك: لا يحوي products.csv. | services/export/restore.ts |
+| `RESTORE_TOO_LARGE` | 422 | النسخة أكبر ممّا تقبله الاستعادة. | services/export/unzip.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
 | `RETURN_ALREADY_REQUESTED` | 409 | لديك طلب إرجاع مفتوح لهذا الطلب. | services/return-request.service.ts |

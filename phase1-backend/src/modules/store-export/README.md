@@ -6,9 +6,10 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (1)
+## المسارات (2)
 
 - `GET /merchant/stores/:storeSlug/export/full.zip`
+- `POST /merchant/stores/:storeSlug/export/restore`
 
 ## الجداول (0)
 

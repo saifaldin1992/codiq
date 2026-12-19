@@ -7,6 +7,9 @@
  *   3. A name typed as a formula is defused in the sheet (CWE-1236), as in every export.
  *   4. A staff member — even one granted «settings.manage» — is refused: the owner only.
  *   5. Another merchant reaches nothing.
+ *   6. The product pictures are inside (images/ + images.csv), and «استعادة من نسخة» brings the
+ *      missing products and their pictures back: previewed first, added once, never twice, and
+ *      a file that is not an intact Codiq copy is refused whole.
  *
  * Run: pnpm store-export:test
  */
@@ -19,13 +22,37 @@ import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 import { ownStaffPassword } from "./helpers/own-staff-password.js";
+import { startMotoBucket, TINY_PNG } from "./helpers/moto-bucket.mjs";
 
 const testId = `sexp-${Date.now()}`;
+const bucket = await startMotoBucket(4607, `codiq-${testId}`);
 const digits = String(Date.now()).slice(-6);
 const { prisma, server, base, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "store-export-test-secret-only-not-for-production"
 );
 const clearLimits = () => prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+const { zipFiles } = await import("../src/services/export/zip.ts");
+
+async function upload(path, token, field, bytes, name, type) {
+  await clearLimits();
+  const form = new FormData();
+  form.append(field, new Blob([bytes], { type }), name);
+  const response = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: { origin: base, authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return { status: response.status, payload: await response.json().catch(() => null) };
+}
+const restore = (slug, token, bytes, dryRun) =>
+  upload(
+    `/merchant/stores/${slug}/export/restore${dryRun ? "?dryRun=true" : ""}`,
+    token,
+    "file",
+    bytes,
+    "copy.zip",
+    "application/zip"
+  );
 
 async function download(slug, token) {
   await clearLimits();
@@ -69,6 +96,15 @@ try {
   const variant = await prisma.productVariant.findFirstOrThrow({
     where: { productId: product.id },
   });
+  const pictured = await upload(
+    `/merchant/stores/${a.slug}/catalog/products/${product.id}/images`,
+    a.token,
+    "images",
+    TINY_PNG,
+    "shirt.png",
+    "image/png"
+  );
+  assert.equal(pictured.status, 201, JSON.stringify(pictured.payload));
 
   // A guest order from a customer whose «name» is a formula, carried through to completed.
   const phone = `07716${digits}`;
@@ -122,6 +158,8 @@ try {
   assert.deepEqual(readdirSync(out).sort(), [
     "README.txt",
     "customers.csv",
+    "images",
+    "images.csv",
     "ledger.csv",
     "orders.csv",
     "products.csv",
@@ -148,6 +186,64 @@ try {
   assert.ok(read("products.csv").includes(`${testId}-P`));
   assert.equal(rows("reviews.csv").length, 1, "the header, no reviews yet");
   assert.ok(read("README.txt").includes("customers.csv"));
+  // ---------- 6. the pictures, and restoring from the copy ----------
+  assert.deepEqual(rows("images.csv"), ["product_sku,file", `${testId}-P,images/1.webp`]);
+  const picture = readFileSync(path.join(out, "images", "1.webp"));
+  assert.equal(picture.subarray(8, 12).toString(), "WEBP", "the stored picture itself");
+  // Into store B, which has none of it: the preview says what will come, and writes nothing.
+  const preview = await restore(b.slug, b.token, zip.bytes, true);
+  assert.equal(preview.status, 200, JSON.stringify(preview.payload));
+  assert.deepEqual(
+    [preview.payload.newProducts, preview.payload.skippedProducts, preview.payload.images],
+    [1, 0, 1]
+  );
+  const inB = () =>
+    prisma.product.findMany({ where: { storeId: b.id }, include: { images: true } });
+  assert.equal((await inB()).length, 0, "the preview wrote nothing");
+  const restored = await restore(b.slug, b.token, zip.bytes, false);
+  assert.equal(restored.status, 201, JSON.stringify(restored.payload));
+  assert.deepEqual([restored.payload.createdProducts, restored.payload.imagesAdded], [1, 1]);
+  const [copy] = await inB();
+  assert.deepEqual([copy.sku, copy.name, copy.images.length], [`${testId}-P`, "قميص قطن", 1]);
+  // Again: everything is already there, so nothing is added twice.
+  const again = await restore(b.slug, b.token, zip.bytes, false);
+  assert.equal(again.status, 201, JSON.stringify(again.payload));
+  assert.deepEqual(
+    [again.payload.createdProducts, again.payload.skippedProducts, again.payload.imagesAdded],
+    [0, 1, 0]
+  );
+  assert.equal((await inB())[0].images.length, 1);
+  // Not a copy, not a ZIP, or a ZIP whose bytes were changed: refused, nothing written.
+  const notCopy = await restore(
+    b.slug,
+    b.token,
+    zipFiles([{ name: "x.txt", data: Buffer.from("x") }])
+  );
+  assert.equal(notCopy.payload?.error?.code, "RESTORE_NOT_A_COPY");
+  // A copy whose product rows are broken: the whole restore is refused, rows named.
+  const brokenRows = await restore(
+    b.slug,
+    b.token,
+    zipFiles([
+      {
+        name: "products.csv",
+        data: Buffer.from(
+          "product_sku,product_name,variant_sku,price_iqd\r\n" +
+            `${testId}-BAD,منتج,${testId}-BAD-1,not-a-price\r\n`
+        ),
+      },
+    ])
+  );
+  assert.equal(brokenRows.status, 422, JSON.stringify(brokenRows.payload));
+  assert.equal(brokenRows.payload.error.code, "CSV_VALIDATION_FAILED");
+  assert.ok(brokenRows.payload.error.validation.errors.length > 0, "the rows are named");
+  const garbage = await restore(b.slug, b.token, Buffer.from("not a zip at all"));
+  assert.equal(garbage.payload?.error?.code, "RESTORE_BAD_ZIP");
+  const doctored = Buffer.from(zip.bytes);
+  doctored[30 + "products.csv".length + 8] ^= 0xff; // past the name: products.csv's bytes
+  const tampered = await restore(b.slug, b.token, doctored, false);
+  assert.equal(tampered.status, 422, JSON.stringify(tampered.payload));
+  assert.equal((await inB()).length, 1);
 
   // ---------- 4. staff, even with settings.manage: refused ----------
   const staffEmail = `${testId}.staff@codiq.test`;
@@ -180,13 +276,18 @@ try {
   assert.equal(staffLogin.status, 200, JSON.stringify(staffLogin.payload));
   const asStaff = await download(a.slug, staffLogin.payload.accessToken);
   assert.equal(asStaff.status, 403, asStaff.bytes.toString());
+  const staffRestore = await restore(a.slug, staffLogin.payload.accessToken, zip.bytes, true);
+  assert.equal(staffRestore.status, 403, JSON.stringify(staffRestore.payload));
 
   // ---------- 5. another merchant ----------
   const asStranger = await download(a.slug, b.token);
   assert.ok([403, 404].includes(asStranger.status), String(asStranger.status));
+  const strangerRestore = await restore(a.slug, b.token, zip.bytes, true);
+  assert.ok([403, 404].includes(strangerRestore.status), String(strangerRestore.status));
 
   console.log("store-export: ok");
 } finally {
   server.close();
   await prisma.$disconnect();
+  bucket.stop();
 }

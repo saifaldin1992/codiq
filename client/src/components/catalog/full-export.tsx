@@ -4,6 +4,7 @@
  */
 import { Archive, FileDown } from "lucide-react";
 import { arStoreExport as words } from "@/i18n/ar-store-export";
+import { FullRestorePanel } from "./full-restore";
 
 export function FullExportCard({ storeSlug }: { storeSlug: string }) {
   if (!window.location.pathname.startsWith("/merchant/")) return null;
@@ -29,6 +30,7 @@ export function FullExportCard({ storeSlug }: { storeSlug: string }) {
         <FileDown className="h-4 w-4" aria-hidden />
         {words.download}
       </a>
+      <FullRestorePanel storeSlug={storeSlug} />
     </section>
   );
 }

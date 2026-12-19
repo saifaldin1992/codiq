@@ -1,11 +1,12 @@
 /**
  * Ideas study ح-6 (ق-122's open question, «أين بياناتي إن غادرت؟») — everything the store owns,
  * in one ZIP: products, orders, customers, the finance ledger and the reviews, each the CSV a
- * spreadsheet opens, and a read-me saying what each file is. Product images are not inside —
- * the read-me says so rather than letting the merchant find out later.
+ * spreadsheet opens, the product pictures (images.ts), and a read-me saying what each file is.
+ * Products and their pictures come back through «استعادة» (restore.ts).
  */
 import { prisma } from "../../db/prisma.js";
 import { exportOrdersCsv, exportProductsCsv } from "../csv-transfer.service.js";
+import { exportImages } from "./images.js";
 import { exportCustomersCsv, exportLedgerCsv, exportReviewsCsv } from "./sheets.js";
 import { zipFiles } from "./zip.js";
 
@@ -17,7 +18,7 @@ async function sheet(fill: (write: Write) => Promise<void>) {
   return Buffer.from(parts.join(""), "utf8");
 }
 
-function readMe(store: { name: string }, at: Date) {
+function readMe(store: { name: string }, at: Date, omitted: number) {
   return [
     `نسخة كاملة من بيانات متجر «${store.name}» — أُخذت في ${at.toISOString()}`,
     "",
@@ -26,9 +27,12 @@ function readMe(store: { name: string }, at: Date) {
     "customers.csv  الزبائن: الاسم والهاتف والبريد وعدد الطلبات ومجموع المكتمل منها",
     "ledger.csv     دفتر القيود الماليّة: كلّ طلب مكتمل وعمولته",
     "reviews.csv    المراجعات وتقييماتها، المخفيّ منها والمسحوب",
+    "images/        صور المنتجات بأكبر حجم محفوظ",
+    "images.csv     أيّ صورة لأيّ منتج (بالـ SKU) وبأيّ ترتيب",
     "",
     "الملفّات بترميز UTF-8 وتُفتح في Excel أو Google Sheets.",
-    "صور المنتجات غير مضمّنة في هذه النسخة.",
+    "«استعادة من نسخة» في «استيراد وتصدير» تعيد المنتجات الناقصة وصورها من هذا الملفّ نفسه.",
+    ...(omitted ? [`${omitted} صورة لم تدخل النسخة لأنّ حجمها تجاوز الحدّ.`] : []),
     "",
   ].join("\r\n");
 }
@@ -38,13 +42,16 @@ export async function fullStoreExport(storeId: string, at = new Date()) {
     where: { id: storeId },
     select: { id: true, name: true },
   });
+  const images = await exportImages(store.id);
   const files = [
     { name: "products.csv", data: await sheet((w) => exportProductsCsv(store.id, w)) },
     { name: "orders.csv", data: await sheet((w) => exportOrdersCsv(store.id, {}, w)) },
     { name: "customers.csv", data: await sheet((w) => exportCustomersCsv(store.id, w)) },
     { name: "ledger.csv", data: await sheet((w) => exportLedgerCsv(store.id, w)) },
     { name: "reviews.csv", data: await sheet((w) => exportReviewsCsv(store.id, w)) },
-    { name: "README.txt", data: Buffer.from(`\uFEFF${readMe(store, at)}`, "utf8") },
+    { name: "images.csv", data: images.manifest },
+    ...images.files,
+    { name: "README.txt", data: Buffer.from(`\uFEFF${readMe(store, at, images.omitted)}`, "utf8") },
   ];
   return zipFiles(files, at);
 }

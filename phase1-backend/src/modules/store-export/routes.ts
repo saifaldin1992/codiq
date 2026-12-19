@@ -4,20 +4,39 @@
  * no combination of permissions stands in for owning the store. Throttled: each download reads
  * the whole store.
  */
-import type { Express } from "express";
+import type { Express, Request } from "express";
+import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
 import { fullStoreExport } from "../../services/export/full-export.js";
-import { asyncRoute, limitUpload } from "../../http/shared.js";
+import { RESTORE_UPLOAD_BYTES, restoreStoreCopy } from "../../services/export/restore.js";
+import {
+  asyncRoute,
+  authenticatedUpload,
+  limitUpload,
+  requireTrustedWriteOrigin,
+  uploadLimits,
+} from "../../http/shared.js";
+
+const copyUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: uploadLimits({ fileSize: RESTORE_UPLOAD_BYTES, files: 1 }),
+});
+
+/** The owner of the store and nobody else — the copy is his, and restore writes his catalog. */
+async function requireOwner(request: Request) {
+  const { store, actor } = await requireStoreActor(request, "settings.manage");
+  if (actor.kind !== "merchant")
+    throw new HttpError(403, "STAFF_PERMISSION_DENIED", "النسخة الكاملة لصاحب المتجر وحده.");
+  return store;
+}
 
 export function registerStoreExportRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/export/full.zip",
     asyncRoute(async (request, response) => {
-      const { store, actor } = await requireStoreActor(request, "settings.manage");
-      if (actor.kind !== "merchant")
-        throw new HttpError(403, "STAFF_PERMISSION_DENIED", "النسخة الكاملة لصاحب المتجر وحده.");
+      const store = await requireOwner(request);
       await assertCapabilityAvailable("data.csv", store);
       await limitUpload("store_full_export", store.id);
       const zip = await fullStoreExport(store.id);
@@ -29,6 +48,33 @@ export function registerStoreExportRoutes(app: Express) {
         `attachment; filename="codiq-${store.slug}-${day}.zip"`
       );
       response.status(200).send(zip);
+    })
+  );
+  // ح-6: «استعادة من نسخة» — the missing products and their pictures back from his own copy.
+  app.post(
+    "/merchant/stores/:storeSlug/export/restore",
+    authenticatedUpload(async (request) => {
+      requireTrustedWriteOrigin(request);
+      const store = await requireOwner(request);
+      await assertCapabilityAvailable("data.csv", store);
+      await limitUpload("store_restore", store.id);
+    }, copyUpload.single("file")),
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const store = await requireOwner(request);
+      await assertCapabilityAvailable("data.csv", store);
+      if (!request.file?.buffer?.length)
+        throw new HttpError(422, "RESTORE_FILE_REQUIRED", "أرفق ملف النسخة (ZIP) في الحقل «file».");
+      const dryRun = request.query.dryRun === "true";
+      const result = await restoreStoreCopy(store.id, request.file.buffer, dryRun);
+      if ("rejected" in result)
+        throw new HttpError(
+          422,
+          "CSV_VALIDATION_FAILED",
+          "لم يُستعَد شيء — في منتجات النسخة صفوف مرفوضة، وهي معلّمة في المعاينة.",
+          { validation: result }
+        );
+      response.status(dryRun ? 200 : 201).json(result);
     })
   );
 }

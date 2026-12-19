@@ -7,11 +7,13 @@
  */
 import { crc32, deflateRawSync } from "node:zlib";
 
-type Entry = { name: string; data: Buffer };
+/** `stored`: kept as is — a WebP picture is already compressed, deflating it only costs time. */
+type Entry = { name: string; data: Buffer; stored?: boolean };
 
 const LIMIT = 0xffff_fff0;
 const UTF8 = 0x0800;
 const DEFLATE = 8;
+const STORED = 0;
 
 /** DOS date/time, the only clock the format knows. */
 function dosStamp(at: Date) {
@@ -27,14 +29,15 @@ export function zipFiles(entries: readonly Entry[], at = new Date()): Buffer {
   let offset = 0;
   for (const entry of entries) {
     const name = Buffer.from(entry.name, "utf8");
-    const packed = deflateRawSync(entry.data);
+    const method = entry.stored ? STORED : DEFLATE;
+    const packed = entry.stored ? entry.data : deflateRawSync(entry.data);
     const crc = crc32(entry.data);
     if (entry.data.length > LIMIT || offset > LIMIT) throw new Error("ZIP_TOO_LARGE");
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4); // version needed: 2.0 (deflate)
     local.writeUInt16LE(UTF8, 6);
-    local.writeUInt16LE(DEFLATE, 8);
+    local.writeUInt16LE(method, 8);
     local.writeUInt16LE(time, 10);
     local.writeUInt16LE(date, 12);
     local.writeUInt32LE(crc, 14);
@@ -46,7 +49,7 @@ export function zipFiles(entries: readonly Entry[], at = new Date()): Buffer {
     central.writeUInt16LE(20, 4); // made by
     central.writeUInt16LE(20, 6); // needed
     central.writeUInt16LE(UTF8, 8);
-    central.writeUInt16LE(DEFLATE, 10);
+    central.writeUInt16LE(method, 10);
     central.writeUInt16LE(time, 12);
     central.writeUInt16LE(date, 14);
     central.writeUInt32LE(crc, 16);

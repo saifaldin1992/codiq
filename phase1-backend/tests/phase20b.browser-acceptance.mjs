@@ -387,6 +387,13 @@ try {
   assert.match(fullCopy.suggestedFilename(), /^codiq-.*\.zip$/);
   const zipBytes = fs.readFileSync(await fullCopy.path());
   assert.equal(zipBytes.subarray(0, 4).toString("hex"), "504b0304", "a ZIP archive");
+  // «استعادة من نسخة»: the same copy, previewed over the store it came from, adds nothing.
+  const copyPath = `${artifactsDir}/phase20b-copy.zip`;
+  fs.writeFileSync(copyPath, zipBytes);
+  await merchantPage.getByTestId("restore-file").setInputFiles(copyPath);
+  await merchantPage.getByTestId("restore-preview").click();
+  await merchantPage.getByTestId("restore-nothing").waitFor();
+  assert.equal(await merchantPage.getByTestId("restore-run").count(), 0, "nothing to restore");
   await merchantPage.getByTestId("store-full-export").scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-full-export.png` });
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
@@ -441,7 +448,9 @@ try {
       typeof window.snaptr === "function"
   );
   assert.ok(
-    await shopperPage.evaluate(() => Boolean(document.querySelector('script[src*="sc-static.net"]'))),
+    await shopperPage.evaluate(() =>
+      Boolean(document.querySelector('script[src*="sc-static.net"]'))
+    ),
     "Snap Pixel script tag injected in the storefront (ت-3)"
   );
   // ح-5: a shopper who declines gets no pixel, now or after a reload, and is not asked again.
@@ -458,7 +467,8 @@ try {
     await declinePage.evaluate(() => ({
       bar: Boolean(document.querySelector('[data-testid="cookie-consent"]')),
       fbq: typeof window.fbq,
-      scripts: document.querySelectorAll('script[src*="facebook"], script[src*="sc-static"]').length,
+      scripts: document.querySelectorAll('script[src*="facebook"], script[src*="sc-static"]')
+        .length,
     })),
     { bar: false, fbq: "undefined", scripts: 0 },
     "a declined shopper is not tracked and not asked again"
@@ -640,7 +650,10 @@ try {
   assert.equal(await printButton.isVisible(), false, "the orders list is not printed");
   assert.equal(await printed.isVisible(), true, "the invoice is");
   await merchantPage.emulateMedia({ media: "screen" });
-  await merchantPage.getByRole("dialog").getByRole("button", { name: "إغلاق", exact: true }).click();
+  await merchantPage
+    .getByRole("dialog")
+    .getByRole("button", { name: "إغلاق", exact: true })
+    .click();
 
   // ---------- 7. analytics renders real numbers after a completion ----------
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/orders/${couponOrderId}`);
