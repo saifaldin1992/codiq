@@ -1,0 +1,70 @@
+/**
+ * ق-331 in a real browser — «روابط Webhooks».
+ *
+ *   The owner finds it under «الإعدادات», adds an https address for new orders; the signing
+ *   secret is shown once and a reload no longer shows it. «أرسل تجربة» says it did not arrive
+ *   (the address is on .invalid, a name that never resolves). A stopped address reads
+ *   «متوقّف» and «شغّله من جديد» brings it back; «احذف» asks first.
+ */
+import assert from "node:assert/strict";
+import { killTree } from "./helpers/child-process.mjs";
+import { merchantDesk, openSettingsScreen } from "./helpers/browser-session.mjs";
+import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
+
+const runId = `whkui${Date.now().toString(36)}`;
+const { dbUrl, prisma } = await testDatabase();
+const { web, base } = startWebServer({ port: 3313, dbUrl });
+const address = "https://hooks.codiq-test.invalid/orders";
+
+let browser;
+const summary = {};
+try {
+  await waitUntilUp(`${base}/api/health`);
+  const desk = await merchantDesk(prisma, registerMerchantDirect, base, runId);
+  ({ browser } = desk);
+  const { page, store } = desk;
+
+  await openSettingsScreen(page, "روابط Webhooks", "/settings/webhooks", "webhooks");
+  await page.getByText("لا روابط بعد.").waitFor();
+  await page.getByTestId("webhook-url").fill(address);
+  await page.getByTestId("webhook-event-order.status_changed").check();
+  await page.getByTestId("webhook-add").click();
+  const shown = page.getByTestId("webhook-secret");
+  await shown.waitFor();
+  const secret = (await shown.locator("code").textContent())?.trim() ?? "";
+  assert.match(secret, /^whsec_[A-Za-z0-9_-]{43}$/);
+  await page.getByText(address).waitFor();
+  const saved = await prisma.storeWebhook.findFirstOrThrow({ where: { storeId: store.id } });
+  assert.deepEqual([...saved.events].sort(), ["order.created", "order.status_changed"]);
+  summary.added = true;
+
+  await page.reload();
+  await page.getByText(address).waitFor();
+  assert.equal(await page.getByTestId("webhook-secret").count(), 0, "shown once only");
+  assert.equal(await page.getByText(secret).count(), 0);
+
+  await page.getByTestId("webhook-ping").click();
+  await page.getByText(/لم تصل التجربة/).waitFor();
+  summary.ping = true;
+
+  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { disabledAt: new Date() } });
+  await page.reload();
+  await page.getByText("متوقّف بعد فشل متكرّر").waitFor();
+  await page.getByRole("button", { name: "شغّله من جديد" }).click();
+  await page.getByText("يعمل", { exact: true }).waitFor();
+  summary.enabled = true;
+
+  await page.getByRole("button", { name: "احذف" }).click();
+  await page.getByTestId("confirm-accept").click();
+  await page.getByText("لا روابط بعد.").waitFor();
+  assert.equal(await prisma.storeWebhook.count({ where: { storeId: store.id } }), 0);
+  summary.deleted = true;
+
+  assert.deepEqual(desk.errors, [], "no script errors");
+  console.log(JSON.stringify({ suite: "webhooks-browser", ok: true, summary }, null, 2));
+} finally {
+  await browser?.close();
+  await prisma.$disconnect();
+  await killTree(web);
+}

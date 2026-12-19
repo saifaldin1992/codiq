@@ -93,6 +93,7 @@ export const UNITS = {
   "phase1-backend/src/modules/return-policy": "مدّة الإرجاع التي يحدّدها المتجر (ق-315)",
   "phase1-backend/src/modules/push-notifications": "إشعارات الهاتف للمتسوّق (ق-322)",
   "phase1-backend/src/modules/api-keys": "مفاتيح API للمتجر (ق-323)",
+  "phase1-backend/src/modules/store-webhooks": "روابط Webhooks للمتجر (ق-331)",
   "phase1-backend/src/modules/web-vitals": "سرعة الصفحات عند الزوّار الحقيقيّين، بلا هويّة (ق-327)",
   "phase1-backend/src/modules/store-export": "النسخة الكاملة من بيانات المتجر في ملفّ ZIP واحد",
   "phase1-backend/src/modules/store-roles": "أدوار الفريق التي يسمّيها المتجر وتسليمها للموظّفين",

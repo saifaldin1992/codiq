@@ -43,6 +43,7 @@ import { MerchantServicesPanel } from "@/components/MerchantServicesPanel";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { PosDevicesPanel } from "@/components/PosDevicesPanel";
 import { ApiKeysPanel } from "@/components/api-keys/ApiKeysPanel";
+import { WebhooksPanel } from "@/components/webhooks/WebhooksPanel";
 import { PushBroadcastPanel } from "@/components/push/PushBroadcastPanel";
 import { ReturnsQueue } from "@/components/ReturnsQueue";
 import { ReviewModeration } from "@/components/ReviewModeration";
@@ -225,6 +226,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   ),
   "/merchant/dashboard/settings/api-keys": ({ storeSlug }) => (
     <ApiKeysPanel storeSlug={storeSlug} />
+  ),
+  "/merchant/dashboard/settings/webhooks": ({ storeSlug }) => (
+    <WebhooksPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,

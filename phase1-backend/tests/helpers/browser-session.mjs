@@ -100,3 +100,11 @@ export async function merchantDesk(prisma, registerMerchantDirect, base, runId) 
   await page.waitForLoadState("networkidle");
   return { ...merchant, browser: opened.browser, errors: opened.errors, page };
 }
+
+/** A screen under «الإعدادات», opened from the sidebar; waits for its URL and its testid. */
+export async function openSettingsScreen(page, label, pathEnd, testId) {
+  await page.getByRole("button", { name: "الإعدادات" }).first().click();
+  await page.getByRole("button", { name: label }).first().click();
+  await page.waitForURL((url) => url.pathname.endsWith(pathEnd));
+  await page.getByTestId(testId).waitFor();
+}

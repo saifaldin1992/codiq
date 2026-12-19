@@ -93,6 +93,12 @@ export const merchantSettingsGroup: NavGroup = {
       path: "/merchant/dashboard/settings/api-keys",
       status: "implemented",
     },
+    // ق-331 (24-د): the owner's addresses that hear about orders the moment they happen.
+    {
+      label: t("webhooks.title"),
+      path: "/merchant/dashboard/settings/webhooks",
+      status: "implemented",
+    },
     {
       label: t("settingsNav.trash"),
       path: "/merchant/dashboard/settings/trash",

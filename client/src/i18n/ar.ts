@@ -47,7 +47,8 @@ import { arPlanGate } from "./ar-plan-gate";
 import { arTestimonials } from "./ar-testimonials";
 import { arVitals } from "./ar-vitals";
 import { arPush } from "./ar-push";
-import { arApiKeys } from "./ar-api-keys";
+import { arApiKeys, arSecretOnce } from "./ar-api-keys";
+import { arWebhooks } from "./ar-webhooks";
 import { arSettingsNav } from "./ar-settings-nav";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arMarketingNav } from "./ar-marketing-nav";
@@ -97,6 +98,8 @@ export const ar = {
   ...arVitals,
   ...arPush,
   ...arApiKeys,
+  ...arSecretOnce,
+  ...arWebhooks,
   ...arSettingsNav,
   ...arPushBroadcast,
   ...arMarketingNav,

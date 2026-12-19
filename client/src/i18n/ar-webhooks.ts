@@ -1,0 +1,38 @@
+/** ق-331 — the merchant's «Webhooks» screen. */
+export const arWebhooks = {
+  "webhooks.title": "روابط Webhooks",
+  "webhooks.intro":
+    "نُخبر نظامك فور حدوث شيء في متجرك: طلب جديد، أو تغيّر حالة طلب، أو زبون جديد. نرسل طلب POST موقَّعاً إلى العنوان الذي تضعه، وإن لم يُجب نعيد المحاولة حتى يومين.",
+  "webhooks.signing":
+    "تحقّق من كلّ طلب: احسب HMAC-SHA256 بالسرّ على «t.النصّ» وقارنه بـ v1 في الترويسة، وارفض ما عمره أكثر من خمس دقائق.",
+  "webhooks.thin":
+    "نرسل الأرقام والمعرّفات فقط، لا اسم الزبون ولا هاتفه — اطلب التفاصيل بمفتاح API.",
+  "webhooks.url": "العنوان (https)",
+  "webhooks.events": "ما تريد أن نخبرك به",
+  "webhooks.event.order.created": "طلب جديد",
+  "webhooks.event.order.status_changed": "تغيّر حالة طلب",
+  "webhooks.event.customer.registered": "زبون جديد",
+  "webhooks.event.ping": "تجربة",
+  "webhooks.add": "أضف الرابط",
+  "webhooks.empty": "لا روابط بعد.",
+  "webhooks.active": "يعمل",
+  "webhooks.stopped": "متوقّف بعد فشل متكرّر",
+  "webhooks.enable": "شغّله من جديد",
+  "webhooks.enabled": "عاد الرابط للعمل.",
+  "webhooks.ping": "أرسل تجربة",
+  "webhooks.pingOk": "وصلت التجربة ({status}).",
+  "webhooks.pingFailed": "لم تصل التجربة: {error}",
+  "webhooks.lastSuccess": "آخر نجاح",
+  "webhooks.never": "لم ينجح بعد",
+  "webhooks.delete": "احذف",
+  "webhooks.deleteAsk": "حذف الرابط {url}؟ لن نرسل إليه شيئاً بعد الآن.",
+  "webhooks.deleted": "حُذف الرابط.",
+  "webhooks.log": "آخر الإرسالات",
+  "webhooks.logEmpty": "لم نرسل شيئاً بعد.",
+  "webhooks.status.pending": "ننتظر إعادة المحاولة",
+  "webhooks.status.delivered": "وصل",
+  "webhooks.status.failed": "فشل",
+  "webhooks.attempts": "المحاولات {n} من {max}",
+  "webhooks.nextTry": "المحاولة التالية",
+  "webhooks.failed": "تعذّر إتمام العملية.",
+} as const;

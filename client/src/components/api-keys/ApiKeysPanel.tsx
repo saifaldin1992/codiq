@@ -2,14 +2,16 @@
  * ق-323 (ت-9) — «مفاتيح API»: the store's owner makes a key, copies it once, and revokes it.
  * The server keeps only a hash, so the secret on this screen is the only copy there will be.
  */
-import { useCallback, useEffect, useState } from "react";
-import { Copy, KeyRound } from "lucide-react";
+import { useState } from "react";
+import { useDashboardResource } from "@/lib/use-dashboard-resource";
+import { KeyRound } from "lucide-react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { copyAndNotify, notifyDone } from "@/lib/notify";
+import { notifyDone } from "@/lib/notify";
+import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { formatWhen } from "@/components/pos-review-queue";
 
 type Key = {
@@ -23,54 +25,13 @@ type Key = {
 
 function useKeys(storeSlug: string) {
   const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/api-keys`;
-  const [keys, setKeys] = useState<Key[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const load = useCallback(() => {
-    dashboardApi<{ keys: Key[] }>(base)
-      .then((answer) => setKeys(answer.keys))
-      .catch((error: Error) => setFailure(error.message));
-  }, [base]);
-  useEffect(load, [load]);
-  const act = async <T,>(run: () => Promise<T>) => {
-    setFailure(null);
-    try {
-      const answer = await run();
-      load();
-      return answer;
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : t("apiKeys.failed"));
-      return null;
-    }
-  };
+  const { data, failure, act } = useDashboardResource<{ keys: Key[] }>(base, t("apiKeys.failed"));
   const create = (name: string) =>
     act(() =>
       dashboardApi<{ secret: string }>(base, { method: "POST", body: JSON.stringify({ name }) })
     );
   const revoke = (id: string) => act(() => dashboardApi(`${base}/${id}`, { method: "DELETE" }));
-  return { keys, failure, create, revoke };
-}
-
-function NewSecret({ secret }: { secret: string }) {
-  return (
-    <div
-      className="space-y-2 rounded-xl border border-codiq-warning bg-codiq-warning-soft p-3"
-      data-testid="api-key-secret"
-    >
-      <p className="text-sm font-bold text-codiq-text">{t("apiKeys.secretTitle")}</p>
-      <code dir="ltr" className="block break-all text-xs text-codiq-text">
-        {secret}
-      </code>
-      <p className="text-xs text-codiq-text-secondary">{t("apiKeys.secretWarning")}</p>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => void copyAndNotify(secret, t("apiKeys.copied"))}
-      >
-        <Copy className="h-4 w-4" /> {t("apiKeys.copy")}
-      </Button>
-    </div>
-  );
+  return { keys: data?.keys ?? null, failure, create, revoke };
 }
 
 function KeyRow({ entry, onRevoke }: { entry: Key; onRevoke: () => void }) {
@@ -129,7 +90,7 @@ function NewKeyForm({ create }: { create: (name: string) => Promise<{ secret: st
           {t("apiKeys.create")}
         </Button>
       </form>
-      {secret ? <NewSecret secret={secret} /> : null}
+      {secret ? <OneTimeSecret secret={secret} testId="api-key-secret" /> : null}
     </>
   );
 }

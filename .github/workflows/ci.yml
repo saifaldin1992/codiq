@@ -1128,6 +1128,8 @@ jobs:
 
       - name: Integration — ق-323 store API keys (once-shown secret, scoped, revocable)
         run: pnpm api-keys:test
+      - name: "Integration — ق-331 store webhooks (signed, retried 8 times, stopped, no inside addresses)"
+        run: pnpm webhooks:test
       - name: Integration — ق-324 OpenTelemetry spans (inert, pattern only, request id as span id)
         run: pnpm tracing:test
 
@@ -1522,6 +1524,9 @@ jobs:
 
       - name: "Browser — «مفاتيح API»: make, use from outside, revoke"
         run: node --import tsx phase1-backend/tests/api-keys.browser-acceptance.mjs
+
+      - name: "Browser — «روابط Webhooks»: add, secret once, test, stop and start, delete"
+        run: node --import tsx phase1-backend/tests/webhooks.browser-acceptance.mjs
 
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs

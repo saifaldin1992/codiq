@@ -6,10 +6,6 @@ export const arApiKeys = {
   "apiKeys.usage": "أرسله في كلّ طلب هكذا:",
   "apiKeys.name": "اسم المفتاح (لتعرف ما يستعمله)",
   "apiKeys.create": "أنشئ مفتاحاً",
-  "apiKeys.secretTitle": "مفتاحك الجديد",
-  "apiKeys.secretWarning": "انسخه الآن واحفظه في مكان آمن — لن نعرضه مرّة أخرى.",
-  "apiKeys.copy": "انسخ المفتاح",
-  "apiKeys.copied": "نُسخ المفتاح.",
   "apiKeys.empty": "لا مفاتيح بعد.",
   "apiKeys.created": "أُنشئ",
   "apiKeys.lastUsed": "آخر استعمال",
@@ -19,4 +15,12 @@ export const arApiKeys = {
   "apiKeys.revokeAsk": "إلغاء المفتاح «{name}»؟ يتوقّف كلّ ما يستعمله فوراً، ولا رجعة.",
   "apiKeys.revokedNow": "أُلغي المفتاح.",
   "apiKeys.failed": "تعذّر إتمام العملية.",
+} as const;
+
+/** A secret shown once (API key, webhook signing secret). */
+export const arSecretOnce = {
+  "secretOnce.title": "انسخه الآن",
+  "secretOnce.warning": "احفظه في مكان آمن — لن نعرضه مرّة أخرى.",
+  "secretOnce.copy": "انسخ",
+  "secretOnce.copied": "نُسخ.",
 } as const;

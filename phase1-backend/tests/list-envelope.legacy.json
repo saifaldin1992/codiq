@@ -783,5 +783,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/store-webhooks/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/webhooks",
+        "reason": "BOUNDED — at most five addresses per store (MAX_WEBHOOKS) and the last twenty deliveries (RECENT in service.ts): a settings screen, not a list to page through (ق-331)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

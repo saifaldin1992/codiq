@@ -202,13 +202,19 @@ try {
   await merchantPage.getByLabel("تحديد كلّ العملاء والرسائل").check();
   await merchantPage.getByTestId("role-code-orders.view").check();
   const ordersGroup = merchantPage.getByLabel("تحديد كلّ الطلبات والكاشير");
-  assert.equal(await ordersGroup.evaluate((box) => box.indeterminate), true, "one of three: partly");
+  assert.equal(
+    await ordersGroup.evaluate((box) => box.indeterminate),
+    true,
+    "one of three: partly"
+  );
   await merchantPage.getByTestId("role-save").click();
   await merchantPage.getByTestId("role-row-خدمة العملاء").waitFor();
   const customRole = await prisma.storeRole.findFirstOrThrow({ where: { name: "خدمة العملاء" } });
   const roleCodes = ["customers.manage", "customers.view", "messages.reply", "orders.view"];
   assert.deepEqual([...customRole.permissions].sort(), roleCodes);
-  const roleMenu = merchantPage.getByTestId(`team-row-${staffEmail}`).getByTestId("team-role-select");
+  const roleMenu = merchantPage
+    .getByTestId(`team-row-${staffEmail}`)
+    .getByTestId("team-role-select");
   const handedOut = merchantPage.waitForResponse((r) => r.url().endsWith("/custom-role"));
   await roleMenu.selectOption({ label: "خدمة العملاء" });
   assert.ok((await handedOut).ok(), "the role menu hands the store role out");

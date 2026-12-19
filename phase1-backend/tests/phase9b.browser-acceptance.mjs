@@ -185,12 +185,10 @@ try {
     await outOfStockCard.getByRole("button", { name: "نفد المخزون" }).isDisabled(),
     true
   );
-  const storefrontVariables = await pageA
-    .getByTestId("storefront-shell")
-    .evaluate((element) => ({
-      accent: getComputedStyle(element).getPropertyValue("--storefront-accent").trim(),
-      surface: getComputedStyle(element).getPropertyValue("--storefront-surface").trim(),
-    }));
+  const storefrontVariables = await pageA.getByTestId("storefront-shell").evaluate((element) => ({
+    accent: getComputedStyle(element).getPropertyValue("--storefront-accent").trim(),
+    surface: getComputedStyle(element).getPropertyValue("--storefront-surface").trim(),
+  }));
   // ق-203: the storefront speaks the platform tokens now — Codiq blue, not its own.
   // A hex colour has three spellings a browser may hand back (#fff, #FFFFFF,
   // rgb(...)); the aliases are asserted for their VALUE, so normalise before
@@ -279,11 +277,7 @@ try {
   // م-6: the phone's tab bar has its own cart tab; this is the header's link.
   const headerCart = pageA.getByRole("banner").getByRole("link", { name: /السلة/ });
   await headerCart.focus();
-  assert.equal(
-    await headerCart
-      .evaluate((element) => document.activeElement === element),
-    true
-  );
+  assert.equal(await headerCart.evaluate((element) => document.activeElement === element), true);
   await pageA.getByText("سلتك").waitFor();
   const mobileLayout = await pageA.evaluate(() => ({
     viewportWidth: window.innerWidth,

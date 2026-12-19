@@ -105,6 +105,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-export` | — |
 | `modules/store-identity` | `pnpm identity:test` |
 | `modules/store-roles` | — |
+| `modules/store-webhooks` | `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
 | `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
@@ -123,7 +124,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (540)
+## ٥. فهرس رموز الأخطاء (543)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -653,8 +654,11 @@ pnpm market:cart                               # اختبار واحد
 | `VARIANT_TRASHED` | 409 | أحد أصناف هذه البيعة في سلة المحذوفات — استرجعه أولاً ثم أرجِع البيعة. | services/pos-returns.service.ts، services/return-inspection.service.ts |
 | `WALLET_NUMBER_REQUIRED` | 422 | — | services/payment-methods.service.ts |
 | `WEAK_PASSWORD` | 400 | — | auth/password-policy.ts |
+| `WEBHOOK_LIMIT` | 409 | — | modules/store-webhooks/service.ts |
 | `WEBHOOK_NOT_CONFIGURED` | 503 | لم يُضبط سرّ رابط Resend (CODIQ_RESEND_WEBHOOK_SECRET)، فالرابط معطّل. | http/routes/webhooks.ts |
+| `WEBHOOK_NOT_FOUND` | 404 | لا يوجد رابط بهذا. | modules/store-webhooks/service.ts |
 | `WEBHOOK_SIGNATURE_INVALID` | 401 | توقيع الرابط غير صحيح. | http/routes/webhooks.ts |
+| `WEBHOOK_URL_REFUSED` | 422 | — | modules/store-webhooks/service.ts |
 | `WHATSAPP_NO_RECIPIENT_PHONE` | 422 | لا يوجد رقم هاتف صالح لهذا الطلب، فلا رسالة يمكن إرسالها. | services/whatsapp-manual.service.ts |
 | `WHEEL_CLOSED` | 409 | العجلة مسكّرة حالياً. | modules/market-wheel/wheel/play.ts |
 | `WHEEL_NOT_FOUND` | 404 | العجلة غير موجودة. | modules/market-wheel/wheel/owner.ts |

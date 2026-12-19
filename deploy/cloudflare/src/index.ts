@@ -58,6 +58,8 @@ const PASSTHROUGH = [
   "CODIQ_VAPID_SUBJECT",
   // Tests only: ignored when NODE_ENV is production (endpoint.ts).
   "CODIQ_PUSH_TEST_HOST",
+  // Tests only: ignored when NODE_ENV is production (store-webhooks/address.ts).
+  "CODIQ_WEBHOOK_TEST_HOST",
   "CODIQ_ABANDONED_CART_SCAN_INTERVAL_MS",
   "CODIQ_ALLOW_OWNER_REGISTRATION",
   "CODIQ_ALLOW_TEST_SWITCHES",

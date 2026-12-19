@@ -15,7 +15,10 @@ const quoted = (text, prefix) =>
     .map((key) => key.slice(1, -1))
     .filter((key) => key.startsWith(prefix));
 
-export const OWNER_PATHS = quoted(read("client/src/pages/owner-screens.ts"), "/platform/dashboard/");
+export const OWNER_PATHS = quoted(
+  read("client/src/pages/owner-screens.ts"),
+  "/platform/dashboard/"
+);
 
 export const MERCHANT_SECTIONS = quoted(
   read("client/src/dashboard/merchant-screens.tsx"),

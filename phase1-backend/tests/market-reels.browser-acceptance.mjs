@@ -257,7 +257,9 @@ try {
     "the chip shows it is on"
   );
   if (process.env.CODIQ_TEST_ARTIFACTS_DIR)
-    await page.screenshot({ path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR}/market-reels-offers.png` });
+    await page.screenshot({
+      path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR}/market-reels-offers.png`,
+    });
   await page.getByTestId("reels-filter-discount-any").click();
   await page.waitForURL((url) => !url.searchParams.has("discount"));
   await prisma.product.update({ where: { id: dress.id }, data: { compareAtPriceIqd: null } });

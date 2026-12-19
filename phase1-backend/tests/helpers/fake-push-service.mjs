@@ -6,12 +6,8 @@
  * the browser's private key (RFC 8291 / RFC 8188, written out here) — so a test reads exactly what
  * the phone would show, and a message the browser could not decrypt fails the test.
  */
-import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
-import https from "node:https";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { startSelfSignedServer } from "./self-signed-https.mjs";
 
 const b64url = (buffer) => Buffer.from(buffer).toString("base64url");
 
@@ -54,49 +50,18 @@ export function decryptPush(body, keys) {
 }
 
 export async function startFakePushService() {
-  const dir = mkdtempSync(join(tmpdir(), "codiq-push-"));
-  execFileSync(
-    "openssl",
-    [
-      "req",
-      "-x509",
-      "-newkey",
-      "ec",
-      "-pkeyopt",
-      "ec_paramgen_curve:prime256v1",
-      "-nodes",
-      "-keyout",
-      join(dir, "key.pem"),
-      "-out",
-      join(dir, "cert.pem"),
-      "-days",
-      "1",
-      "-subj",
-      "/CN=127.0.0.1",
-    ],
-    { stdio: "ignore" }
-  );
   const received = [];
   const gone = new Set();
-  const server = https.createServer(
-    { key: readFileSync(join(dir, "key.pem")), cert: readFileSync(join(dir, "cert.pem")) },
-    (request, response) => {
-      const chunks = [];
-      request.on("data", (chunk) => chunks.push(chunk));
-      request.on("end", () => {
-        received.push({ path: request.url, headers: request.headers, body: Buffer.concat(chunks) });
-        response.writeHead(gone.has(request.url) ? 410 : 201).end();
-      });
-    }
-  );
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const host = `127.0.0.1:${server.address().port}`;
+  const { host, close } = await startSelfSignedServer((request, body) => {
+    received.push({ path: request.url, headers: request.headers, body });
+    return gone.has(request.url) ? 410 : 201;
+  });
   return {
     host,
     endpoint: (name) => `https://${host}/push/${name}`,
     received,
     markGone: (name) => gone.add(`/push/${name}`),
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close,
   };
 }
 

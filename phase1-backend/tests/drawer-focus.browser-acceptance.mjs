@@ -36,11 +36,12 @@ async function checkDrawer(page, who) {
   const opener = page.getByRole("button", { name: "فتح القائمة" });
   await opener.waitFor();
   // Closed: nothing in the hidden menu can take focus, so Tab never lands there.
-  const reachable = await page.evaluate(() =>
-    [...document.querySelectorAll("aside.fixed a[href], aside.fixed button")].filter((item) => {
-      item.focus();
-      return document.activeElement === item;
-    }).length
+  const reachable = await page.evaluate(
+    () =>
+      [...document.querySelectorAll("aside.fixed a[href], aside.fixed button")].filter((item) => {
+        item.focus();
+        return document.activeElement === item;
+      }).length
   );
   assert.equal(reachable, 0, `${who}: ${reachable} controls of the closed menu take focus`);
   // Open: focus moves in, and Tab stays in.
