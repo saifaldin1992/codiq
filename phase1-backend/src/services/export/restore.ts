@@ -8,15 +8,21 @@
  * reviews are history written by other people and by money; they stay in the copy to read, and
  * are never written back.
  *
+ * ق-321: the categories and coupons it is missing come back too (catalog-extras.ts), and its
+ * settings are set to the copy's (settings-copy.ts) — each through its own screen's rules.
+ *
  * `dryRun` answers what would happen and writes nothing — the import's own mandatory preview.
  */
 import { HttpError } from "../../auth/auth.errors.js";
+import { assertCapabilityAvailable } from "../availability.service.js";
 import { dbForStore } from "../../db/tenant-router.js";
 import { csvLine, csvUnguardField, parseCsv } from "../csv.js";
 import { commitProductsImport, validateProductsCsv } from "../csv-transfer.service.js";
 import { addProductImages } from "../product-catalog.service.js";
 import { LIVE } from "../soft-delete/constants.js";
 import { detectedImageType } from "../storage/validate.js";
+import { restoreCategories, restoreCoupons } from "./catalog-extras.js";
+import { restoreSettings } from "./settings-copy.js";
 import { readZip } from "./unzip.js";
 
 /** The upload route's ceiling; the bound on what the archive may unpack to sits above it. */
@@ -24,6 +30,8 @@ export const RESTORE_UPLOAD_BYTES = 100 * 1024 * 1024;
 const LIMITS = { maxEntries: 20_000, maxTotalBytes: 300 * 1024 * 1024 };
 /** As many as one upload takes (the gallery route's cap). */
 const IMAGES_PER_PRODUCT = 8;
+
+type Store = { id: string; merchantId: string };
 
 const notACopy = () =>
   new HttpError(422, "RESTORE_NOT_A_COPY", "هذا الملف ليس نسخة كوديك: لا يحوي products.csv.");
@@ -105,7 +113,37 @@ async function fillGalleries(storeId: string, pictures: Map<string, Buffer[]>) {
   return { added, failed };
 }
 
-export async function restoreStoreCopy(storeId: string, zip: Buffer, dryRun: boolean) {
+/** Coupons are a plan feature: a store whose plan has them closed gets none back. */
+async function couponsOpen(store: Store) {
+  try {
+    await assertCapabilityAvailable("offers.coupons", store);
+    return true;
+  } catch (error) {
+    if (error instanceof HttpError) return false;
+    throw error;
+  }
+}
+
+/** ق-321 — after the products (which may already create some categories of their own). */
+async function restoreExtras(store: Store, entries: Map<string, Buffer>, dryRun: boolean) {
+  const categories = await restoreCategories(store.id, entries.get("categories.csv"), dryRun);
+  const coupons = (await couponsOpen(store))
+    ? await restoreCoupons(store.id, entries.get("coupons.csv"), dryRun)
+    : { created: 0, failed: [] };
+  const settings = await restoreSettings(store, entries.get("settings.json"), dryRun);
+  const counts = dryRun
+    ? { newCategories: categories.created, newCoupons: coupons.created }
+    : { createdCategories: categories.created, createdCoupons: coupons.created };
+  return {
+    ...counts,
+    couponsFailed: coupons.failed,
+    settings: settings.sections,
+    settingsRefused: settings.refused,
+  };
+}
+
+export async function restoreStoreCopy(store: Store, zip: Buffer, dryRun: boolean) {
+  const storeId = store.id;
   const entries = new Map(readZip(zip, LIMITS).map((entry) => [entry.name, entry.data]));
   const products = entries.get("products.csv");
   if (!products) throw notACopy();
@@ -127,7 +165,7 @@ export async function restoreStoreCopy(storeId: string, zip: Buffer, dryRun: boo
       (sum, count) => sum + Math.min(count, IMAGES_PER_PRODUCT),
       0
     );
-    return { dryRun: true, ...preview, images };
+    return { dryRun: true, ...preview, images, ...(await restoreExtras(store, entries, true)) };
   }
   if (preview.errors.length) return { dryRun: false, ...preview, rejected: true as const };
   const created = validation ? await commitProductsImport(storeId, validation) : null;
@@ -139,5 +177,6 @@ export async function restoreStoreCopy(storeId: string, zip: Buffer, dryRun: boo
     createdVariants: created?.createdVariants ?? 0,
     imagesAdded: images.added,
     imagesFailed: images.failed,
+    ...(await restoreExtras(store, entries, false)),
   };
 }

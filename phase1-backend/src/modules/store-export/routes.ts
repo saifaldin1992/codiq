@@ -66,7 +66,7 @@ export function registerStoreExportRoutes(app: Express) {
       if (!request.file?.buffer?.length)
         throw new HttpError(422, "RESTORE_FILE_REQUIRED", "أرفق ملف النسخة (ZIP) في الحقل «file».");
       const dryRun = request.query.dryRun === "true";
-      const result = await restoreStoreCopy(store.id, request.file.buffer, dryRun);
+      const result = await restoreStoreCopy(store, request.file.buffer, dryRun);
       if ("rejected" in result)
         throw new HttpError(
           422,

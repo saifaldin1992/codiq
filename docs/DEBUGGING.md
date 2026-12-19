@@ -540,7 +540,7 @@ pnpm market:cart                               # اختبار واحد
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
 | `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و79 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
-| `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/restore.ts، services/export/unzip.ts |
+| `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP) في الحقل «file». | modules/store-export/routes.ts |
 | `RESTORE_NOT_A_COPY` | 422 | هذا الملف ليس نسخة كوديك: لا يحوي products.csv. | services/export/restore.ts |
 | `RESTORE_TOO_LARGE` | 422 | النسخة أكبر ممّا تقبله الاستعادة. | services/export/unzip.ts |

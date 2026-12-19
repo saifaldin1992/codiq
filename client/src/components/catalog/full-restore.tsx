@@ -1,7 +1,8 @@
 /**
  * Ideas study ح-6 — «استعادة من نسخة»: the owner uploads the ZIP the full copy gave him, sees what
  * it would add (the server's dry run), and only then restores. Restore only adds what the store
- * is missing — products and their pictures — and never writes orders, customers or the ledger.
+ * is missing — products and their pictures, and since ق-321 categories and coupons — sets the
+ * store's settings back to the copy's, and never writes orders, customers or the ledger.
  */
 import { useState } from "react";
 import { ArchiveRestore, LoaderCircle } from "lucide-react";
@@ -10,14 +11,67 @@ import { arStoreExport as words } from "@/i18n/ar-store-export";
 import { apiError } from "./shared";
 
 type RowError = { row: number; column: string; message: string };
-type Plan = {
+type Extras = { couponsFailed?: string[]; settings?: string[]; settingsRefused?: string[] };
+type Plan = Extras & {
   newProducts: number;
   newVariants: number;
   skippedProducts: number;
   images: number;
+  newCategories?: number;
+  newCoupons?: number;
   errors: RowError[];
 };
-type Done = { createdProducts: number; imagesAdded: number; imagesFailed: string[] };
+type Done = Extras & {
+  createdProducts: number;
+  imagesAdded: number;
+  imagesFailed: string[];
+  createdCategories?: number;
+  createdCoupons?: number;
+};
+
+const SETTING_NAMES: Record<string, string> = {
+  storefront: words.settingStorefront,
+  orders: words.settingOrders,
+  invoice: words.settingInvoice,
+  loyalty: words.settingLoyalty,
+};
+const settingNames = (list: string[] = []) =>
+  list.map((name) => SETTING_NAMES[name] ?? name).join(words.listSeparator);
+const hasWork = (plan: Plan) =>
+  plan.newProducts + plan.images + (plan.newCategories ?? 0) + (plan.newCoupons ?? 0) > 0 ||
+  Boolean(plan.settings?.length);
+
+/** ق-321: what restore does besides products — the counts, and the settings it sets or refuses. */
+function ExtrasLines({
+  extras,
+  counts,
+  settingsText,
+}: {
+  extras: Extras;
+  counts: string;
+  settingsText: string;
+}) {
+  return (
+    <>
+      <p>{counts}</p>
+      {extras.settings?.length ? (
+        <p>{fill(settingsText, { settings: settingNames(extras.settings) })}</p>
+      ) : null}
+      {extras.settingsRefused?.length ? (
+        <p className="text-codiq-danger-hover">
+          {fill(words.restoreSettingsRefused, { settings: settingNames(extras.settingsRefused) })}
+        </p>
+      ) : null}
+      {extras.couponsFailed?.length ? (
+        <p className="text-codiq-danger-hover">
+          {fill(words.restoreFailedCoupons, {
+            codes: extras.couponsFailed.join(words.listSeparator),
+          })}
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (whole, name: string) =>
@@ -53,21 +107,31 @@ function PlanLine({ plan }: { plan: Plan }) {
         ))}
       </div>
     );
-  if (!plan.newProducts && !plan.images)
+  if (!hasWork(plan))
     return (
       <p className="text-xs text-codiq-text-muted" data-testid="restore-nothing">
         {words.restoreNothing}
       </p>
     );
   return (
-    <p className="text-xs text-codiq-text" data-testid="restore-plan">
-      {fill(words.restorePlan, {
-        products: plan.newProducts,
-        variants: plan.newVariants,
-        images: plan.images,
-        skipped: plan.skippedProducts,
-      })}
-    </p>
+    <div className="space-y-1 text-xs text-codiq-text" data-testid="restore-plan">
+      <p>
+        {fill(words.restorePlan, {
+          products: plan.newProducts,
+          variants: plan.newVariants,
+          images: plan.images,
+          skipped: plan.skippedProducts,
+        })}
+      </p>
+      <ExtrasLines
+        extras={plan}
+        counts={fill(words.restoreExtras, {
+          categories: plan.newCategories ?? 0,
+          coupons: plan.newCoupons ?? 0,
+        })}
+        settingsText={words.restoreSettings}
+      />
+    </div>
   );
 }
 
@@ -77,6 +141,14 @@ function DoneLine({ done }: { done: Done }) {
       <p className="font-bold text-codiq-success">
         {fill(words.restoreDone, { products: done.createdProducts, images: done.imagesAdded })}
       </p>
+      <ExtrasLines
+        extras={done}
+        counts={fill(words.restoreDoneExtras, {
+          categories: done.createdCategories ?? 0,
+          coupons: done.createdCoupons ?? 0,
+        })}
+        settingsText={words.restoreDoneSettings}
+      />
       {done.imagesFailed.length ? (
         <p className="text-codiq-danger-hover">
           {fill(words.restoreFailedImages, { skus: done.imagesFailed.join(words.listSeparator) })}
@@ -123,7 +195,7 @@ function useRestore(storeSlug: string) {
 
 export function FullRestorePanel({ storeSlug }: { storeSlug: string }) {
   const { file, plan, done, failure, busy, run, pick } = useRestore(storeSlug);
-  const ready = plan && !plan.errors.length && (plan.newProducts > 0 || plan.images > 0);
+  const ready = plan && !plan.errors.length && hasWork(plan);
   return (
     <div className="mt-6 space-y-3 border-t border-codiq-border pt-5" data-testid="store-restore">
       <h3 className="flex items-center gap-2 text-sm font-bold text-codiq-text">

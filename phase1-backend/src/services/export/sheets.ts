@@ -108,7 +108,11 @@ export async function exportCustomersCsv(storeId: string, write: Write) {
         select,
       }),
     async (page) => {
-      const { count, spent } = await customerTotals(db, storeId, page.map((row) => row.id));
+      const { count, spent } = await customerTotals(
+        db,
+        storeId,
+        page.map((row) => row.id)
+      );
       for (const row of page)
         write(
           csvGuardedLine([

@@ -145,6 +145,34 @@ try {
     assert.equal(moved.status, 200, `${toStatus}: ${JSON.stringify(moved.payload)}`);
   }
 
+  // ق-321: what else the copy brings back — an empty category tree, a coupon, the settings.
+  const call = (path, method, body) => request(path, { method, token: a.token, body });
+  const parent = await call(`/merchant/stores/${a.slug}/catalog/categories`, "POST", {
+    name: "إكسسوارات",
+  });
+  assert.equal(parent.status, 201, JSON.stringify(parent.payload));
+  const child = await call(`/merchant/stores/${a.slug}/catalog/categories`, "POST", {
+    name: "ساعات",
+    parentCategoryId: parent.payload.category.id,
+  });
+  assert.equal(child.status, 201, JSON.stringify(child.payload));
+  const coupon = await call(`/merchant/stores/${a.slug}/marketing/coupons`, "POST", {
+    code: "WELCOME10",
+    kind: "percent",
+    percentOff: 10,
+    minSubtotalIqd: 5000,
+  });
+  assert.equal(coupon.status, 201, JSON.stringify(coupon.payload));
+  const look = await call(`/merchant/stores/${a.slug}/storefront`, "PUT", {
+    headline: "أهلاً بكم",
+    themeFont: "cairo",
+  });
+  assert.equal(look.status, 200, JSON.stringify(look.payload));
+  await prisma.store.update({
+    where: { id: a.id },
+    data: { returnWindowDays: 10, lateAfterDaysOther: 6 },
+  });
+
   // ---------- 1. the owner's ZIP ----------
   const zip = await download(a.slug, a.token);
   assert.equal(zip.status, 200, zip.bytes.toString().slice(0, 300));
@@ -157,6 +185,8 @@ try {
   const out = path.join(dir, "out");
   assert.deepEqual(readdirSync(out).sort(), [
     "README.txt",
+    "categories.csv",
+    "coupons.csv",
     "customers.csv",
     "images",
     "images.csv",
@@ -164,6 +194,7 @@ try {
     "orders.csv",
     "products.csv",
     "reviews.csv",
+    "settings.json",
   ]);
   const read = (name) => readFileSync(path.join(out, name), "utf8").replace(/^\uFEFF/, "");
   const rows = (name) => read(name).trim().split("\r\n");
@@ -197,6 +228,12 @@ try {
     [preview.payload.newProducts, preview.payload.skippedProducts, preview.payload.images],
     [1, 0, 1]
   );
+  assert.deepEqual(
+    [preview.payload.newCategories, preview.payload.newCoupons, preview.payload.settings],
+    [2, 1, ["storefront", "orders"]],
+    "ق-321: the preview names the categories, the coupons and the settings that would change " +
+      "(the invoice and loyalty sections already say what store B says)"
+  );
   const inB = () =>
     prisma.product.findMany({ where: { storeId: b.id }, include: { images: true } });
   assert.equal((await inB()).length, 0, "the preview wrote nothing");
@@ -205,12 +242,39 @@ try {
   assert.deepEqual([restored.payload.createdProducts, restored.payload.imagesAdded], [1, 1]);
   const [copy] = await inB();
   assert.deepEqual([copy.sku, copy.name, copy.images.length], [`${testId}-P`, "قميص قطن", 1]);
+  const bCategories = await prisma.productCategory.findMany({
+    where: { storeId: b.id, deletedAt: null },
+    include: { parent: true },
+  });
+  const watches = bCategories.find((row) => row.name === "ساعات");
+  assert.equal(watches?.parent?.name, "إكسسوارات", "ق-321: the tree comes back with its parents");
+  const bCoupon = await prisma.coupon.findFirstOrThrow({ where: { storeId: b.id } });
+  assert.deepEqual(
+    [bCoupon.code, bCoupon.kind, bCoupon.percentOff, bCoupon.minSubtotalIqd],
+    ["WELCOME10", "percent", 10, 5000]
+  );
+  const bStore = await prisma.store.findUniqueOrThrow({ where: { id: b.id } });
+  assert.deepEqual(
+    [bStore.headline, bStore.themeFont, bStore.returnWindowDays, bStore.lateAfterDaysOther],
+    ["أهلاً بكم", "cairo", 10, 6],
+    "ق-321: the store's settings are the copy's again"
+  );
+  assert.notEqual(bStore.name, "متجر أ", "…but never its name or identity");
+  assert.deepEqual(
+    [restored.payload.createdCategories, restored.payload.createdCoupons],
+    [2, 1]
+  );
   // Again: everything is already there, so nothing is added twice.
   const again = await restore(b.slug, b.token, zip.bytes, false);
   assert.equal(again.status, 201, JSON.stringify(again.payload));
   assert.deepEqual(
     [again.payload.createdProducts, again.payload.skippedProducts, again.payload.imagesAdded],
     [0, 1, 0]
+  );
+  assert.deepEqual(
+    [again.payload.createdCategories, again.payload.createdCoupons],
+    [0, 0],
+    "ق-321: categories and coupons the store has are left as they are"
   );
   assert.equal((await inB())[0].images.length, 1);
   // Not a copy, not a ZIP, or a ZIP whose bytes were changed: refused, nothing written.
