@@ -17,6 +17,7 @@
     "shape:report": "node tools/code-shape.mjs --report",
     "unused:guard": "node tools/unused-code.mjs",
     "unused:report": "node tools/unused-code.mjs --report",
+    "unuseddeps:unit": "node phase1-backend/tests/unused-deps.unit.mjs",
     "duplicates:guard": "node tools/duplicate-code.mjs",
     "duplicates:report": "node tools/duplicate-code.mjs --report",
     "review:report": "node tools/review-report.mjs",

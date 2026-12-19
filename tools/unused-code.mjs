@@ -8,6 +8,12 @@
  *                every test, script and tool the repository runs)
  *   exports      exported names no other file imports
  *   dependencies packages in package.json that no file imports and no script names
+ *   unlisted     packages a file imports that package.json does not declare — they
+ *                resolve today only through another package's install (video tip #11)
+ *   runtimeDev   packages the SERVER imports at run time that are declared only as
+ *                devDependencies. The build bundles with `--packages=external` and the
+ *                image installs `--prod`, so such a package passes every test and the
+ *                deployed server dies on its first import.
  *
  * Entry points are read, not guessed: every file a package.json script or the
  * CI workflow runs, the client's main, the vite and eslint configs, every test.
@@ -22,6 +28,7 @@
  *   node tools/unused-code.mjs --write         record lower counts
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { builtinModules } from "node:module";
 import { dirname, join, normalize, relative } from "node:path";
 import ts from "typescript";
 
@@ -94,6 +101,10 @@ function dynamicNames(call) {
 const used = new Map(); // file → Set(names) | "*"
 const edges = new Map(); // file → Set(files)
 const bare = new Set();
+/** file → Map(package → imported at run time?) — a type-only import is erased by the build. */
+const packagesOf = new Map();
+const packageName = (spec) =>
+  spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];
 const markUsed = (file, name) => {
   const set = used.get(file) ?? new Set();
   set.add(name);
@@ -112,11 +123,15 @@ for (const file of all) {
   );
   const exported = new Set();
   const out = new Set();
-  const link = (spec, names) => {
+  const imported = new Map();
+  packagesOf.set(file, imported);
+  const link = (spec, names, typeOnly = false) => {
     const target = resolve(file, spec);
     if (!target) {
-      if (!spec.startsWith(".") && !spec.startsWith("node:"))
-        bare.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+      if (!spec.startsWith(".") && !spec.startsWith("node:")) {
+        bare.add(packageName(spec));
+        imported.set(packageName(spec), imported.get(packageName(spec)) || !typeOnly);
+      }
       return;
     }
     out.add(target);
@@ -132,7 +147,16 @@ for (const file of all) {
         for (const el of clause.namedBindings.elements)
           names.push((el.propertyName ?? el.name).text);
       if (!clause) names.push("*"); // side-effect import
-      link(node.moduleSpecifier.text, names);
+      const typeOnly =
+        clause?.isTypeOnly ||
+        Boolean(
+          !clause?.name &&
+          clause?.namedBindings &&
+          ts.isNamedImports(clause.namedBindings) &&
+          clause.namedBindings.elements.length &&
+          clause.namedBindings.elements.every((el) => el.isTypeOnly)
+        );
+      link(node.moduleSpecifier.text, names, typeOnly);
     } else if (ts.isExportDeclaration(node)) {
       if (node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
         if (!node.exportClause) {
@@ -273,10 +297,39 @@ const unusedDeps = Object.keys(allDeps)
   })
   .sort();
 
+// Unlisted: imported somewhere, declared nowhere. `@/` and `@shared/` are this repository's
+// own aliases and never reach here; a builtin may be written without `node:`.
+const builtins = new Set(builtinModules);
+const unlistedDeps = [...bare]
+  .filter((dep) => !(dep in allDeps) && !builtins.has(dep) && !dep.startsWith("virtual:"))
+  .sort();
+
+// Run-time devDependencies: walk the server bundles' own entry points (the esbuild commands in
+// the build script) through every import, and keep the packages they load for real.
+const serverEntries = [...(pkg.scripts?.build ?? "").matchAll(/esbuild (\S+\.ts)/g)].map(
+  (match) => match[1]
+);
+const serverFiles = new Set();
+const pending = serverEntries.filter((file) => all.has(file));
+while (pending.length) {
+  const file = pending.pop();
+  if (serverFiles.has(file)) continue;
+  serverFiles.add(file);
+  pending.push(...(edges.get(file) ?? []));
+}
+const runtimeDev = new Set();
+for (const file of serverFiles)
+  for (const [dep, runtime] of packagesOf.get(file) ?? [])
+    if (runtime && !(dep in (pkg.dependencies ?? {})) && dep in (pkg.devDependencies ?? {}))
+      runtimeDev.add(dep);
+const runtimeDevDeps = [...runtimeDev].sort();
+
 const counts = {
   unreachedFiles: unreachedFiles.length,
   unusedExports: unusedExports.length,
   unusedDependencies: unusedDeps.length,
+  unlistedDependencies: unlistedDeps.length,
+  runtimeDevDependencies: runtimeDevDeps.length,
 };
 const mode = process.argv[2];
 if (mode === "--report") {
@@ -288,6 +341,9 @@ if (mode === "--report") {
         files: all.size,
         unreachedFiles,
         unusedDependencies: unusedDeps,
+        unlistedDependencies: unlistedDeps,
+        runtimeDevDependencies: runtimeDevDeps,
+        serverEntries,
         unusedExports,
       },
       null,
@@ -312,7 +368,14 @@ if (mode === "--write") {
   writeFileSync(
     BASELINE,
     `${JSON.stringify(
-      { counts, unreachedFiles, unusedDependencies: unusedDeps, unusedExports },
+      {
+        counts,
+        unreachedFiles,
+        unusedDependencies: unusedDeps,
+        unlistedDependencies: unlistedDeps,
+        runtimeDevDependencies: runtimeDevDeps,
+        unusedExports,
+      },
       null,
       1
     )}\n`
@@ -329,6 +392,12 @@ const problems = [
   ...fresh(unreachedFiles, baseline.unreachedFiles).map((file) => `new unreachable file: ${file}`),
   ...fresh(unusedExports, baseline.unusedExports).map((entry) => `new unused export: ${entry}`),
   ...fresh(unusedDeps, baseline.unusedDependencies).map((dep) => `new unused dependency: ${dep}`),
+  ...fresh(unlistedDeps, baseline.unlistedDependencies ?? []).map(
+    (dep) => `imported but not in package.json: ${dep}`
+  ),
+  ...fresh(runtimeDevDeps, baseline.runtimeDevDependencies ?? []).map(
+    (dep) => `the server loads it at run time, so it belongs in dependencies: ${dep}`
+  ),
 ];
 if (problems.length) {
   console.error(

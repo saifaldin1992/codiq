@@ -123,6 +123,11 @@ jobs:
 
       - name: Guard — no new unused file, export or dependency (ratchet)
         run: pnpm unused:guard
+      # Video tip #11: the detector above also names an import package.json does not
+      # declare, and a devDependency the server loads at run time (the image installs
+      # --prod). This proves it finds both on a small fixture.
+      - name: "Unit — the dependency checks find what they claim"
+        run: pnpm unuseddeps:unit
 
       - name: Guard — no new duplicated code (ratchet)
         run: pnpm duplicates:guard

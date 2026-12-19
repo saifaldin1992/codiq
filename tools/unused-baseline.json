@@ -2,9 +2,13 @@
  "counts": {
   "unreachedFiles": 0,
   "unusedExports": 0,
-  "unusedDependencies": 0
+  "unusedDependencies": 0,
+  "unlistedDependencies": 0,
+  "runtimeDevDependencies": 0
  },
  "unreachedFiles": [],
  "unusedDependencies": [],
+ "unlistedDependencies": [],
+ "runtimeDevDependencies": [],
  "unusedExports": []
 }
