@@ -53,6 +53,8 @@ export const manualOrderSchema = z
     /** Decision (4): the governorate table's fee unless the merchant types another. */
     deliveryFeeIqd: z.number().int().min(0).max(MAX_DELIVERY_RATE_IQD).optional(),
     note: z.string().trim().max(500).optional(),
+    /** ق-319: he saw the pre-order cap refuse it and takes it past the cap on purpose. */
+    overPreorderCap: z.boolean().default(false),
     /** Decision (3): what the customer already paid him, and how. Absent means nothing yet. */
     received: z
       .object({ amountIqd: z.number().int().min(1), method: z.enum(RECEIVED_METHODS) })

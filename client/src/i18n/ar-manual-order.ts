@@ -48,6 +48,10 @@ export const arManualOrder = {
   "manualOrder.refused.stock": "المتوفّر {available} فقط",
   "manualOrder.refused.discount": "الخصم أكبر من سعر السطر",
   "manualOrder.refused.unavailable": "المنتج غير متاح الآن",
+  "manualOrder.refused.preorder": "بقي من الحجز المسبق {available} فقط",
+  "manualOrder.overCap.hint":
+    "هذا الطلب يتجاوز سقف الحجز المسبق الذي وضعته للمنتج. يمكنك تقليل الكمية، أو تسجيله فوق السقف عمداً — ويُكتب ذلك على الطلب.",
+  "manualOrder.overCap.action": "تجاوز السقف عمداً",
   "orders.money.platformCoupon": "كوبون السوق — تتحمّله المنصّة وتدفعه لك",
   "orders.money.received": "مستلَم مسبقاً — {method}",
   "orders.money.remaining": "يُحصَّل عند التسليم",

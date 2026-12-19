@@ -16,7 +16,8 @@ import { CustomerSection, DeliverySection, PaymentSection, Summary } from "./sec
 
 type Refusal = { variantId: string; reason: string; available?: number };
 
-function refusalText(line: Refusal) {
+function refusalText(line: Refusal, preorder: boolean) {
+  if (preorder) return t("manualOrder.refused.preorder", { available: line.available ?? 0 });
   if (line.reason === "insufficient_stock")
     return t("manualOrder.refused.stock", { available: line.available ?? 0 });
   if (line.reason === "discount_over_price") return t("manualOrder.refused.discount");
@@ -52,25 +53,30 @@ function useManualOrder(storeSlug: string, navigate: (path: string) => void) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [refused, setRefused] = useState<Record<string, string>>({});
+  // ق-319: the pre-order cap refused it — he may take it past the cap, on purpose, once told.
+  const [overCap, setOverCap] = useState(false);
   const edit = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }));
-  async function submit() {
+  async function submit(overPreorderCap = false) {
     setBusy(true);
     setFailure(null);
     setRefused({});
+    setOverCap(false);
     try {
       const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/manual-orders`;
       const answer = await dashboardApi<{ order: { id: string; orderNumber: string } }>(url, {
         method: "POST",
-        body: JSON.stringify(bodyOf(draft, key)),
+        body: JSON.stringify({ ...bodyOf(draft, key), overPreorderCap }),
       });
       notifyDone(t("manualOrder.created", { number: answer.order.orderNumber }));
       navigate(detailPath({ kind: "merchant", storeSlug }, answer.order.id));
     } catch (error) {
       const lines = error instanceof DashboardApiError ? error.details.lines : undefined;
+      const capped = error instanceof DashboardApiError && error.code === "PREORDER_CAP_REACHED";
+      setOverCap(capped);
       if (Array.isArray(lines))
         setRefused(
           Object.fromEntries(
-            (lines as Refusal[]).map((line) => [line.variantId, refusalText(line)])
+            (lines as Refusal[]).map((line) => [line.variantId, refusalText(line, capped)])
           )
         );
       setFailure(error instanceof Error ? error.message : t("manualOrder.failed"));
@@ -78,7 +84,7 @@ function useManualOrder(storeSlug: string, navigate: (path: string) => void) {
       setBusy(false);
     }
   }
-  return { draft, setDraft, edit, busy, failure, refused, submit };
+  return { draft, setDraft, edit, busy, failure, refused, overCap, submit };
 }
 
 const CARD =
@@ -89,16 +95,36 @@ const SAVE =
   "w-full rounded-xl bg-codiq-accent px-5 py-2.5 text-sm font-bold text-white " +
   "hover:bg-codiq-accent-hover disabled:opacity-50";
 
+const OVERRIDE =
+  "w-full rounded-xl border border-codiq-danger px-4 py-2 text-sm font-bold " +
+  "text-codiq-danger disabled:opacity-50";
+
+function OverCap({ busy, onOverride }: { busy: boolean; onOverride: () => void }) {
+  return (
+    <div
+      data-testid="manual-order-over-cap"
+      className="space-y-2 rounded-xl bg-codiq-surface-sunken p-3"
+    >
+      <p className="text-xs leading-6 text-codiq-text-secondary">{t("manualOrder.overCap.hint")}</p>
+      <button type="button" disabled={busy} onClick={onOverride} className={OVERRIDE}>
+        {t("manualOrder.overCap.action")}
+      </button>
+    </div>
+  );
+}
+
 function SubmitPanel({
   totals,
   failure,
   busy,
   empty,
+  onOverride,
 }: {
   totals: ReturnType<typeof totalsOf>;
   failure: string | null;
   busy: boolean;
   empty: boolean;
+  onOverride: (() => void) | null;
 }) {
   return (
     <aside className={`${CARD} h-fit lg:sticky lg:top-5`}>
@@ -108,6 +134,7 @@ function SubmitPanel({
           {failure}
         </p>
       ) : null}
+      {onOverride ? <OverCap busy={busy} onOverride={onOverride} /> : null}
       <button
         type="submit"
         data-testid="manual-order-submit"
@@ -127,7 +154,7 @@ export function ManualOrderForm({
   storeSlug: string;
   navigate: (path: string) => void;
 }) {
-  const { draft, setDraft, edit, busy, failure, refused, submit } = useManualOrder(
+  const { draft, setDraft, edit, busy, failure, refused, overCap, submit } = useManualOrder(
     storeSlug,
     navigate
   );
@@ -170,7 +197,13 @@ export function ManualOrderForm({
           <PaymentSection draft={draft} edit={edit} />
         </section>
       </div>
-      <SubmitPanel totals={totals} failure={failure} busy={busy} empty={!draft.lines.length} />
+      <SubmitPanel
+        totals={totals}
+        failure={failure}
+        busy={busy}
+        empty={!draft.lines.length}
+        onOverride={overCap ? () => void submit(true) : null}
+      />
     </form>
   );
 }

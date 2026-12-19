@@ -114,7 +114,32 @@ try {
   const after = await pay(second);
   assert.equal(after.status, 201, JSON.stringify(after.payload));
 
-  console.log("pre-order cap: set, enforced at checkout, freed by cancelling, shown — passed");
+  // 5. ق-319: the merchant's manual order obeys the cap too, unless he overrides it on purpose —
+  // and the override is written on the order. Two are booked, one is left; he asks for two.
+  const manual = (over, key) =>
+    request(`/merchant/stores/${slug}/manual-orders`, {
+      method: "POST",
+      token,
+      body: {
+        idempotencyKey: `${testId}-${key}`,
+        customer: { fullName: "زبون الهاتف", phone: `0790${String(Date.now()).slice(-7)}` },
+        fulfilment: "pickup",
+        items: [{ variantId: variant.id, quantity: 2 }],
+        ...(over ? { overPreorderCap: true } : {}),
+      },
+    });
+  const held = await manual(false, "manual-1");
+  assert.equal(held.status, 422, JSON.stringify(held.payload));
+  assert.equal(held.payload.error.code, "PREORDER_CAP_REACHED");
+  assert.equal(held.payload.error.lines[0].available, 1, "he is told what is left");
+  const forced = await manual(true, "manual-2");
+  assert.equal(forced.status, 201, JSON.stringify(forced.payload));
+  const created = await prisma.orderStatusEvent.findFirstOrThrow({
+    where: { orderId: forced.payload.order.id, toStatus: "new" },
+  });
+  assert.match(created.note ?? "", /تجاوز سقف الحجز/, "the override is on the order");
+
+  console.log("pre-order cap: set, enforced at checkout and on manual orders, freed, shown — passed");
 } finally {
   server.close();
   await prisma.$disconnect();

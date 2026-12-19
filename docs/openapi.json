@@ -2070,6 +2070,10 @@
             "type": "string",
             "maxLength": 500
           },
+          "overPreorderCap": {
+            "default": false,
+            "type": "boolean"
+          },
           "received": {
             "type": "object",
             "properties": {

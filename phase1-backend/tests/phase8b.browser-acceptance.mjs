@@ -782,6 +782,33 @@ try {
   });
   assert.equal(manualOrder.totalIqd, 32000);
   assert.equal(manualOrder.paymentStatus, "partially_paid");
+  // ق-319: a pre-order capped at one refuses two; he is told, and overrides it on purpose.
+  await prisma.product.create({
+    data: {
+      storeId: storeA.id,
+      sku: "MANUAL-CAP",
+      name: "حجز مسبق محدود",
+      priceIqd: 5000,
+      isPreorder: true,
+      preorderCap: 1,
+    },
+  });
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders/manual`);
+  await merchantPage.getByTestId("manual-order-fullName").fill("زبون الحجز");
+  await merchantPage.getByTestId("manual-order-phone").fill("07712345679");
+  await merchantPage.getByTestId("manual-order-search").fill("حجز مسبق محدود");
+  await merchantPage.getByTestId("manual-order-pick").first().click();
+  await merchantPage.getByTestId("manual-order-quantity").fill("2");
+  await merchantPage.getByTestId("manual-order-line1").fill("الكرادة، شارع ٦٢");
+  await merchantPage.getByTestId("manual-order-fee").fill("3000");
+  await merchantPage.getByTestId("manual-order-submit").click();
+  await merchantPage.getByText(/بقي من الحجز المسبق/).waitFor();
+  await merchantPage.getByTestId("manual-order-over-cap").getByRole("button").click();
+  await merchantPage.waitForURL(/\/dashboard\/orders\/[0-9a-f-]{36}$/);
+  const overCap = await prisma.orderStatusEvent.findFirstOrThrow({
+    where: { storeId: storeA.id, note: { contains: "تجاوز سقف الحجز" } },
+  });
+  assert.equal(overCap.toStatus, "new", "the override is the order's first entry");
 
   // م-1: the merchant switches the ad landing template on; a guest on a phone opens the
   // product, sees the floating «اطلب الآن», fills the inline form — and the order holds this

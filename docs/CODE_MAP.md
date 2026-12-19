@@ -13,13 +13,13 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 2 | 344 | components، components/ui، contexts، lib، pages | — |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 281 | 49419 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 281 | 49450 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 19 | 1783 | contexts، hooks، i18n، lib | client/src، components، market، messaging، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 5 | 1012 | i18n | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 51 | — | client/src، components، components/ui |
 | `client/src/dashboard` | جدول شاشات لوحة التاجر: المسار ← الشاشة | 1 | 268 | components | pages |
 | `client/src/hooks` | خطّافات React المشتركة | 5 | 253 | — | components، components/ui، market، pages |
-| `client/src/i18n` | كتالوج النصوص و`t()` — المرحلة 22 | 51 | 1376 | — | components، components/ui، config، lib، market، pages |
+| `client/src/i18n` | كتالوج النصوص و`t()` — المرحلة 22 | 51 | 1380 | — | components، components/ui، config، lib، market، pages |
 | `client/src/lib` | أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير | 57 | 4477 | components، i18n، shared | client/src، components، components/ui، market، messaging، pages، phase1-backend/tests |
 | `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 84 | 14165 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
 | `client/src/messaging` | محادثة الرسائل المشتركة بين السوق ولوحة المتجر: الصفحة والبطاقات | 10 | 1136 | components/ui، lib | components، market، pages |
@@ -79,7 +79,7 @@
 | `phase1-backend/src/modules/digital-products` | رموز ومحتوى يُسلَّمان بعد الدفع | 4 | 284 | auth، db، http، modules، modules/market-account، modules/market-orders، services | modules |
 | `phase1-backend/src/modules/invoice-settings` | مخصِّص الفاتورة: الترويسة والتذييل وما يُطبع | 2 | 44 | auth، http، http/schemas، modules، services | modules |
 | `phase1-backend/src/modules/landing-orders` | طلب الضيف من صفحة منتج فتحها إعلان | 4 | 220 | auth، db، http، modules، services، services/landing، services/soft-delete، services/storefront | modules |
-| `phase1-backend/src/modules/manual-orders` | الطلب الذي يُدخله التاجر باليد لزبون اتّصل أو راسل | 4 | 381 | auth، db، events، http، modules، services، services/storefront | modules |
+| `phase1-backend/src/modules/manual-orders` | الطلب الذي يُدخله التاجر باليد لزبون اتّصل أو راسل | 4 | 424 | auth، db، events، http، modules، services، services/storefront | modules |
 | `phase1-backend/src/modules/market-account` | السوق — حساب المتسوّق وعناوينه ودخوله | 6 | 932 | phase1-backend/src، auth، db، http، modules، modules/market-catalog، modules/market-stores، notifications، services، services/storefront، shared | modules، modules/digital-products، modules/market-cart، modules/market-help، modules/market-orders، modules/market-partner، modules/market-payments، modules/market-reels، modules/market-rewards، modules/market-support، modules/market-wheel، modules/messaging |
 | `phase1-backend/src/modules/market-campaigns` | السوق — الحملات والعروض بالساعة | 7 | 819 | auth، db، http، modules، modules/market-catalog، modules/market-stores، services | modules |
 | `phase1-backend/src/modules/market-cart` | السوق — السلّة الموحّدة والدفع لكلّ متجر | 12 | 1465 | auth، db، http، modules، modules/market-account، modules/market-orders، modules/market-payments، modules/market-rewards، modules/market-stores، services، shared | modules، modules/market-partner |
@@ -125,7 +125,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4911 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 345 | 96255 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، tools | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 345 | 96306 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، tools | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 172 | 12790 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 436 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 7 | 380 | — | components، lib، market، pages، http/schemas، modules/market-account، modules/market-cart، modules/market-stores، services، services/storefront |

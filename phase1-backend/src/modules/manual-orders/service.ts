@@ -16,6 +16,8 @@
  * the same ledger. What it does NOT take from the storefront, on purpose: the per-order cap
  * (a shopper's limit, not the merchant's), coupons and points (the line discount is the
  * merchant's own tool), add-ons, and the «new order» e-mail to the merchant who typed it.
+ * A capped pre-order (س-5) DOES hold him (ق-319), unless he overrides it on purpose — and then
+ * the order's first timeline entry says so.
  */
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -29,6 +31,7 @@ import { assertWithinPlanLimit } from "../../services/entitlement.service.js";
 import { toGovernorateKey } from "../../services/governorates.js";
 import { deliveryRateForGovernorate } from "../../services/storefront/addresses.js";
 import { hash } from "../../services/storefront/shared.js";
+import { assertPreorderRoom } from "../../services/preorder-bookings.js";
 import type { ManualOrderInput } from "./schema.js";
 
 type Tx = Prisma.TransactionClient;
@@ -81,6 +84,7 @@ interface LockedLine {
   product_id: string;
   sku: string;
   name: string;
+  is_default: boolean;
   product_name: string;
   usable: boolean;
   is_preorder: boolean;
@@ -96,7 +100,7 @@ interface LockedLine {
 async function lockLines(tx: Tx, storeId: string, variantIds: string[]) {
   const ids = Prisma.join([...variantIds].sort().map((id) => Prisma.sql`${id}::uuid`));
   const rows = await tx.$queryRaw<LockedLine[]>(Prisma.sql`
-    SELECT v.id, v.product_id, v.sku, v.name, p.name AS product_name,
+    SELECT v.id, v.product_id, v.sku, v.name, v.is_default, p.name AS product_name,
            (v.is_active AND p.is_active) AS usable, p.is_preorder,
            (v.stock_quantity - COALESCE((SELECT SUM(r.quantity) FROM inventory_reservations r
               WHERE r.variant_id = v.id AND r.status = 'active'), 0))::int AS available,
@@ -109,6 +113,7 @@ async function lockLines(tx: Tx, storeId: string, variantIds: string[]) {
        FOR UPDATE OF v, p`);
   return new Map(rows.map((row) => [row.id, row]));
 }
+type Locked = Awaited<ReturnType<typeof lockLines>>;
 
 /** Every line checked at once, so the refusal names all of them (the checkout's ق-221 rule). */
 function pricedLines(items: ManualOrderInput["items"], locked: Map<string, LockedLine>) {
@@ -158,17 +163,54 @@ function paymentOf(input: ManualOrderInput, totalIqd: number) {
   return { receivedIqd, receivedMethod: input.received?.method ?? null, paymentStatus };
 }
 
+const OVER_CAP_NOTE = "ق-319: تجاوز سقف الحجز المسبق عمداً من التاجر.";
+
+/**
+ * ق-319 — the pre-order cap holds him as it holds a shopper. Refused, he is told what is left
+ * (PREORDER_CAP_REACHED, the checkout's line shape); with `overPreorderCap` it goes through and
+ * the note returned is written on the order. Nothing past the cap: no note.
+ */
+async function preorderCapNote(tx: Tx, storeId: string, input: ManualOrderInput, locked: Locked) {
+  const lines = input.items.map((item) => ({ ...item, id: item.variantId }));
+  const variants = new Map(
+    Array.from(locked.values()).map((row) => [
+      row.id,
+      {
+        productId: row.product_id,
+        productName: row.product_name,
+        name: row.name,
+        isDefault: row.is_default,
+        isPreorder: row.is_preorder,
+      },
+    ])
+  );
+  try {
+    await assertPreorderRoom(tx, storeId, lines, variants);
+    return null;
+  } catch (error) {
+    const capped = error instanceof HttpError && error.code === "PREORDER_CAP_REACHED";
+    if (capped && input.overPreorderCap) return OVER_CAP_NOTE;
+    throw error;
+  }
+}
+
 function manualOrderNumber() {
   return `MO-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
 async function writeOrder(
   tx: Tx,
-  ctx: { storeId: string; actor: Actor; customerId: string; input: ManualOrderInput },
+  ctx: {
+    storeId: string;
+    actor: Actor;
+    customerId: string;
+    input: ManualOrderInput;
+    note: string | null;
+  },
   lines: ReturnType<typeof pricedLines>,
   deliveryFeeIqd: number
 ) {
-  const { storeId, actor, customerId, input } = ctx;
+  const { storeId, actor, customerId, input, note } = ctx;
   const subtotalIqd = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   const discountIqd = lines.reduce((sum, line) => sum + line.item.discountIqd, 0);
   const totalIqd = subtotalIqd - discountIqd + deliveryFeeIqd;
@@ -204,7 +246,7 @@ async function writeOrder(
           toStatus: "new",
           actorKind: actor.kind,
           actorId: actor.id,
-          note: null,
+          note,
         },
       },
     },
@@ -257,8 +299,9 @@ async function placeManualOrder(
     input.items.map((item) => item.variantId)
   );
   const lines = pricedLines(input.items, locked);
+  const note = await preorderCapNote(tx, storeId, input, locked);
   const fee = await deliveryFee(tx, storeId, input);
-  const order = await writeOrder(tx, { storeId, actor, customerId, input }, lines, fee);
+  const order = await writeOrder(tx, { storeId, actor, customerId, input, note }, lines, fee);
   await tx.inventoryReservation.createMany({
     data: lines.map(({ item, row }) => ({
       storeId,

@@ -6,7 +6,7 @@
  *
  * The cap is enforced in the one checkout the storefront and the market both use, under the
  * product row lock that checkout already takes, so two shoppers cannot both take the last unit.
- * A manual order (ج-1) is the merchant's own act and is not held to it.
+ * A manual order (ج-1) is held to it too (ق-319), unless the merchant overrides it on purpose.
  */
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
