@@ -8,16 +8,12 @@
  * anything. The dialog traps focus, closes on Escape (which answers «no») but
  * not on a click outside, and returns focus to the button that opened it.
  */
-import { useEffect, useRef, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
+
+// ق-314: the dialog (Radix, focus trap, scroll lock) is fetched the first time a question is
+// asked, not with the landing page: most visits never ask one.
+const ConfirmView = lazy(() => import("./confirm-view"));
 
 type Options = {
   /** The button that says yes; «تأكيد» unless the act has a better name. */
@@ -27,7 +23,7 @@ type Options = {
   /** A second line under the question. */
   detail?: string;
 };
-type Request = Options & {
+export type Request = Options & {
   message: string;
   /** Set when the dialog asks for a line of text (the old `window.prompt`). */
   field?: true;
@@ -91,89 +87,11 @@ export function ConfirmHost() {
     request.answer(value);
     setRequest(null);
   };
-  const no = request?.field ? null : false;
-  const yes = request?.field ? text.trim() : true;
-
+  // Never asked yet: nothing to mount. Once asked, it stays mounted so a closing dialog animates.
+  if (asked === 0) return null;
   return (
-    <Dialog key={asked} open={request !== null} onOpenChange={(open) => !open && close(no)}>
-      <DialogContent
-        data-testid="confirm-dialog"
-        showCloseButton={false}
-        // An alert dialog: a click outside does not answer it (the click that opened it can
-        // land there as it opens); Escape or «إلغاء» answers no.
-        onPointerDownOutside={(event) => event.preventDefault()}
-      >
-        <form
-          className="grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            close(yes);
-          }}
-        >
-          <DialogHeader className="text-right sm:text-right">
-            <DialogTitle className="leading-7">{request?.message}</DialogTitle>
-            {request?.detail ? (
-              <DialogDescription className="whitespace-pre-line leading-7">
-                {request.detail}
-              </DialogDescription>
-            ) : null}
-          </DialogHeader>
-          {request?.field ? (
-            <ConfirmField label={request.message} value={text} onChange={setText} />
-          ) : null}
-          <ConfirmButtons request={request} text={text} onCancel={() => close(no)} />
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function ConfirmButtons({
-  request,
-  text,
-  onCancel,
-}: {
-  request: Request | null;
-  text: string;
-  onCancel: () => void;
-}) {
-  return (
-    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
-      <Button
-        type="submit"
-        data-testid="confirm-accept"
-        autoFocus={!request?.field}
-        disabled={Boolean(request?.field) && !text.trim()}
-        className={
-          request?.destructive
-            ? "rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
-            : "rounded-xl"
-        }
-      >
-        {request?.confirmLabel ?? t("common.confirm")}
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        data-testid="confirm-cancel"
-        className="rounded-xl"
-        onClick={onCancel}
-      >
-        {t("common.cancel")}
-      </Button>
-    </div>
-  );
-}
-
-function ConfirmField(props: { label: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <input
-      data-testid="confirm-text"
-      aria-label={props.label}
-      autoFocus
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value)}
-      className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-codiq-text"
-    />
+    <Suspense fallback={null}>
+      <ConfirmView request={request} text={text} setText={setText} asked={asked} close={close} />
+    </Suspense>
   );
 }

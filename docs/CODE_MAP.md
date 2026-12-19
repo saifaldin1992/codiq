@@ -14,13 +14,13 @@
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 2 | 344 | components، components/ui، contexts، lib، pages | — |
 | `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 281 | 49450 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
-| `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 19 | 1783 | contexts، hooks، i18n، lib | client/src، components، market، messaging، pages |
+| `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 21 | 1853 | contexts، hooks، i18n، lib | client/src، components، lib، market، messaging، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 5 | 1012 | i18n | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 51 | — | client/src، components، components/ui |
 | `client/src/dashboard` | جدول شاشات لوحة التاجر: المسار ← الشاشة | 1 | 268 | components | pages |
 | `client/src/hooks` | خطّافات React المشتركة | 5 | 253 | — | components، components/ui، market، pages |
 | `client/src/i18n` | كتالوج النصوص و`t()` — المرحلة 22 | 51 | 1380 | — | components، components/ui، config، lib، market، pages |
-| `client/src/lib` | أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير | 57 | 4477 | components، i18n، shared | client/src، components، components/ui، market، messaging، pages، phase1-backend/tests |
+| `client/src/lib` | أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير | 57 | 4480 | components، components/ui، i18n، shared | client/src، components، components/ui، market، messaging، pages، phase1-backend/tests |
 | `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 84 | 14165 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
 | `client/src/messaging` | محادثة الرسائل المشتركة بين السوق ولوحة المتجر: الصفحة والبطاقات | 10 | 1136 | components/ui، lib | components، market، pages |
 | `client/src/pages` | الصفحات: لوحة التاجر ولوحة المالك وصفحة المتجر والكاشير — كلّ مسار صفحة | 49 | 12182 | components، components/ui، config، dashboard، hooks، i18n، lib، messaging، shared | client/src، components |

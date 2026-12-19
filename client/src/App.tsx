@@ -3,7 +3,7 @@
  * navigation routes.
  */
 import { lazy, Suspense, useEffect } from "react";
-import { Toaster } from "@/components/ui/sonner";
+import { ToastHost } from "@/components/ui/toast-host";
 import { ConfirmHost } from "@/components/ui/confirm-dialog";
 import { RouteLoading } from "@/components/ui/skeleton";
 import NotFound from "@/pages/NotFound";
@@ -288,7 +288,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <Toaster />
+        <ToastHost />
         <ConfirmHost />
         <Router />
       </ThemeProvider>

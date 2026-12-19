@@ -1,8 +1,11 @@
+import { useEffect } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-const Toaster = ({ ...props }: ToasterProps) => {
+/** `onMounted` (ق-314): told once sonner's own effects have run — it is listening by then. */
+const Toaster = ({ onMounted, ...props }: ToasterProps & { onMounted?: () => void }) => {
   const { dark } = useTheme();
+  useEffect(() => onMounted?.(), [onMounted]);
 
   return (
     <Sonner

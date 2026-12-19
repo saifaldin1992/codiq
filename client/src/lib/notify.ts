@@ -3,11 +3,14 @@
  * its own. An ERROR never does: it stays inline beside the field that caused it, because it
  * has to be read and fixed (pnpm notify:guard holds both halves).
  */
-import { toast } from "sonner";
 import { t } from "@/i18n";
+import { toasterReady } from "@/components/ui/toast-host";
 
+/** ق-314: sonner arrives with the first toast, not with the landing page. */
 export function notifyDone(text: string) {
-  toast.success(text);
+  void toasterReady()
+    .then(() => import("sonner"))
+    .then(({ toast }) => toast.success(text));
 }
 
 /**
