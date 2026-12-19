@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 281,
+  "longLines": 280,
   "oversizeFiles": 90,
   "longFunctions": 422
  },
@@ -613,7 +613,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 3,
-   "oversize": 655,
+   "oversize": 653,
    "longFunctions": 3
   },
   "phase1-backend/src/services/recommendation.service.ts": {
@@ -828,7 +828,7 @@
   },
   "client/src/components/MerchantAnalytics.tsx": {
    "longLines": 2,
-   "oversize": 218,
+   "oversize": 215,
    "longFunctions": 2
   },
   "client/src/components/MerchantAvailabilityBanner.tsx": {
@@ -928,7 +928,7 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 2,
-   "oversize": 253,
+   "oversize": 252,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
@@ -938,7 +938,7 @@
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
    "longLines": 0,
-   "oversize": 3,
+   "oversize": 2,
    "longFunctions": 1
   },
   "client/src/components/PlatformMarketImageIndexPanel.tsx": {
@@ -963,12 +963,12 @@
   },
   "client/src/components/PlatformMarketSupportPanel.tsx": {
    "longLines": 1,
-   "oversize": 295,
+   "oversize": 294,
    "longFunctions": 4
   },
   "client/src/components/PlatformMarketWheelPanel.tsx": {
    "longLines": 0,
-   "oversize": 195,
+   "oversize": 193,
    "longFunctions": 1
   },
   "client/src/components/PlatformModulesPanel.tsx": {
@@ -1093,12 +1093,12 @@
   },
   "client/src/components/SupportTicketsWorkspace.tsx": {
    "longLines": 0,
-   "oversize": 139,
+   "oversize": 138,
    "longFunctions": 2
   },
   "client/src/components/TrashBin.tsx": {
    "longLines": 0,
-   "oversize": 375,
+   "oversize": 373,
    "longFunctions": 3
   },
   "client/src/components/UpgradeRequestsPanel.tsx": {
@@ -1128,7 +1128,7 @@
   },
   "client/src/components/catalog/manager.tsx": {
    "longLines": 1,
-   "oversize": 329,
+   "oversize": 285,
    "longFunctions": 1
   },
   "client/src/components/coupons/manager.tsx": {
@@ -1163,7 +1163,7 @@
   },
   "client/src/components/order-workspace/shared.tsx": {
    "longLines": 2,
-   "oversize": 4,
+   "oversize": 1,
    "longFunctions": 0
   },
   "client/src/components/order-workspace/whatsapp.tsx": {
@@ -1242,8 +1242,8 @@
    "longFunctions": 1
   },
   "client/src/lib/storefront-api.ts": {
-   "longLines": 9,
-   "oversize": 439,
+   "longLines": 8,
+   "oversize": 390,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1278,7 +1278,7 @@
   },
   "client/src/market/components/OrderAfterSales.tsx": {
    "longLines": 0,
-   "oversize": 281,
+   "oversize": 278,
    "longFunctions": 3
   },
   "client/src/market/components/ProductBrowser.tsx": {
@@ -1398,7 +1398,7 @@
   },
   "client/src/market/pages/MarketWheelPage.tsx": {
    "longLines": 0,
-   "oversize": 279,
+   "oversize": 276,
    "longFunctions": 3
   },
   "client/src/market/pages/orders/detail.tsx": {
@@ -1548,7 +1548,7 @@
   },
   "client/src/pages/till/page.tsx": {
    "longLines": 1,
-   "oversize": 1099,
+   "oversize": 1098,
    "longFunctions": 3
   },
   "shared/search/arabic-normalize.ts": {

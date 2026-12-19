@@ -5,8 +5,9 @@
  *
  * Fails on a screen that defines its own fetch wrapper (`function xApi<T>`, `const api = async`)
  * in a file that calls fetch itself, or its own `…ApiError extends Error`, outside the three API
- * modules: the dashboards' (lib/dashboard-api.ts), the storefront's (lib/storefront-api.ts) and
- * the market's (market/market-api.ts), which follow different servers' rules.
+ * modules: the dashboards' (lib/dashboard-api.ts), the storefront's (lib/storefront-api.ts, its
+ * call in lib/storefront-request.ts) and the market's (market/market-api.ts), which follow
+ * different servers' rules.
  */
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -16,6 +17,7 @@ const root = new URL("../../", import.meta.url).pathname;
 const MODULES = new Set([
   "client/src/lib/dashboard-api.ts",
   "client/src/lib/storefront-api.ts",
+  "client/src/lib/storefront-request.ts",
   "client/src/market/market-api.ts",
 ]);
 const WRAPPER = /(?:function [A-Za-z]*[aA]pi<|(?:const|let) [A-Za-z]*[aA]pi = async)/;

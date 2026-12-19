@@ -7,6 +7,8 @@
  * none) and the rest of its error object as `details`, so a screen can tell «not allowed» from
  * «not found». A screen may name its own fallback for a reply with no message.
  */
+import { onceInFlight } from "./request-dedupe";
+
 export class DashboardApiError extends Error {
   constructor(
     public readonly status: number,
@@ -41,7 +43,7 @@ async function send<T>(url: string, init?: RequestInit, json = true, fallback?: 
 }
 
 export function dashboardApi<T>(url: string, init?: RequestInit, fallback?: string): Promise<T> {
-  return send<T>(url, init, true, fallback);
+  return onceInFlight(url, init, () => send<T>(url, init, true, fallback));
 }
 
 /** The server's Arabic message from an error body, or a plain fallback. */
@@ -55,5 +57,7 @@ export function apiErrorText(payload: unknown) {
 
 /** Like `dashboardApi`, but `init` goes as given — a FormData upload sets its own type. */
 export function dashboardFetch<T>(url: string, init?: RequestInit, fallback?: string) {
-  return send<T>(url, init, false, fallback ?? "تعذر إتمام العملية.");
+  return onceInFlight(url, init, () =>
+    send<T>(url, init, false, fallback ?? "تعذر إتمام العملية.")
+  );
 }

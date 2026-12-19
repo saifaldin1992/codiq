@@ -2,6 +2,7 @@
  * The market's one fetch helper: same-origin, JSON, and an Arabic error message (market-error.ts).
  */
 import { marketErrorText } from "./market-error";
+import { onceInFlight } from "@/lib/request-dedupe";
 
 export class MarketApiError extends Error {
   constructor(
@@ -26,7 +27,11 @@ export async function marketFetch(url: string, init?: RequestInit): Promise<Resp
   }
 }
 
-export async function marketGet<T>(url: string, init?: { signal?: AbortSignal }): Promise<T> {
+export function marketGet<T>(url: string, init?: { signal?: AbortSignal }): Promise<T> {
+  return onceInFlight(url, init, () => sendGet<T>(url, init));
+}
+
+async function sendGet<T>(url: string, init?: { signal?: AbortSignal }): Promise<T> {
   const response = await marketFetch(url, {
     credentials: "same-origin",
     signal: init?.signal,

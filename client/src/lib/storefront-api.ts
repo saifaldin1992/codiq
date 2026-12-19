@@ -1,10 +1,12 @@
 import { ERROR_TEXT } from "./error-text";
+import { StorefrontApiError, storefrontRequest } from "./storefront-request";
 import type { DeliveryDays } from "@shared/storefront/delivery-days";
 import type { CollectionLinks, HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
-import type { ApiErrorCode } from "./storefront-error-codes";
 import type { StorefrontPixelIds } from "./storefront-pixels";
+
+export { StorefrontApiError, storefrontRequest };
 
 /** ق-221: one cart line the server refused, in the words the shopper needs to fix it. */
 export type RefusedCartLine = {
@@ -16,20 +18,6 @@ export type RefusedCartLine = {
   available: number;
   reason: "unavailable" | "insufficient_stock" | "order_limit";
 };
-
-export class StorefrontApiError extends Error {
-  /** Whatever the server merged into its `error` object beside code and message (PG-2 `details`). */
-  readonly details: Record<string, unknown>;
-  constructor(
-    public status: number,
-    public code: ApiErrorCode,
-    message: string,
-    details?: Record<string, unknown>
-  ) {
-    super(message);
-    this.details = details ?? {};
-  }
-}
 
 export type StorefrontProduct = {
   id: string;
@@ -287,44 +275,6 @@ export type CustomerPreferences = {
   guestCheckout: CustomerPreferenceEntry;
   loyalty: CustomerPreferenceEntry;
 };
-
-export async function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    // JSON content type applies to string bodies only — a FormData body (the
-    // prescription upload) must keep its browser-set multipart boundary.
-    response = await fetch(url, {
-      credentials: "same-origin",
-      ...init,
-      headers: {
-        ...(typeof init?.body === "string" ? { "content-type": "application/json" } : {}),
-        ...(init?.headers ?? {}),
-      },
-    });
-  } catch {
-    throw new StorefrontApiError(
-      0,
-      "UNKNOWN",
-      "تعذر الاتصال بالخادم. تحقق من الشبكة ثم حاول مجددًا."
-    );
-  }
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error =
-      payload && typeof payload === "object" && "error" in payload
-        ? (payload as { error?: { code?: string; message?: string } & Record<string, unknown> })
-            .error
-        : undefined;
-    const { code, message, requestId: _requestId, ...details } = error ?? {};
-    throw new StorefrontApiError(
-      response.status,
-      (code as ApiErrorCode) ?? "UNKNOWN",
-      message ?? "تعذر إتمام الطلب.",
-      details
-    );
-  }
-  return payload as T;
-}
 
 export const storefrontApi = {
   // ق-200: `sort` picks a rail; `limit` lets a rail ask for a handful, not a page it cuts.

@@ -160,7 +160,7 @@
  "client/src/lib/legal-pages.ts": 3,
  "client/src/lib/password-strength.ts": 12,
  "client/src/lib/read-error.ts": 1,
- "client/src/lib/storefront-api.ts": 8,
+ "client/src/lib/storefront-api.ts": 6,
  "client/src/lib/till-queue.ts": 1,
  "client/src/lib/use-reorder.ts": 3,
  "client/src/lib/whole-number.ts": 6,
