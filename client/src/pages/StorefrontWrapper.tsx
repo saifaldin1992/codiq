@@ -32,12 +32,14 @@ import StorefrontCheckoutPage from "./StorefrontCheckoutPage";
 import CustomerOrdersPage from "./CustomerOrdersPage";
 import CustomerOrderDetailPage from "./CustomerOrderDetailPage";
 import StorefrontTrackOrderPage from "./StorefrontTrackOrderPage";
+import { useWebManifest } from "@/lib/web-manifest";
 // ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
 const StorefrontHelpPage = lazy(() => import("./StorefrontHelpPage"));
 
 export default function StorefrontWrapper() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
   const [location] = useLocation();
+  useWebManifest(`/api/store/${encodeURIComponent(storeSlug)}/manifest.webmanifest`); // ت-7
   let page = <StorefrontHomePage />;
   if (/\/products$/.test(location)) page = <StorefrontCatalogPage />;
   else if (/\/categories\/[^/]+$/.test(location)) page = <StorefrontCatalogPage />;

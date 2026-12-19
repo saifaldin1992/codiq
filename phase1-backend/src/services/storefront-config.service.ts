@@ -160,7 +160,7 @@ function resolveCustomPages(stored: unknown): CustomPageInput[] {
 }
 
 /** The path the browser fetches; `v` changes with every new upload so the bytes may be cached as immutable. */
-function logoUrl(slug: string, objectKey: string): string {
+export function logoUrl(slug: string, objectKey: string): string {
   const version = objectKey.split("/").pop()?.split(".")[0] ?? "0";
   return `/api/store/${encodeURIComponent(slug)}/logo?v=${encodeURIComponent(version)}`;
 }

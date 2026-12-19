@@ -1,0 +1,12 @@
+{
+  "name": "Codiq ماركت",
+  "short_name": "Codiq",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/market",
+  "scope": "/market",
+  "display": "standalone",
+  "theme_color": "#1E6FDB",
+  "background_color": "#ffffff",
+  "icons": [{ "src": "/market-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

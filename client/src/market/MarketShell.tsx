@@ -25,6 +25,7 @@ import { useMarketCart } from "./market-cart";
 import { PhotoPickerButton } from "./pages/MarketImageSearchPage";
 import { setPendingPhoto } from "./market-photo";
 import { LOCALE } from "@/lib/locale";
+import { useWebManifest } from "@/lib/web-manifest";
 
 const TABS = [
   { href: "/", label: "الرئيسية", icon: House, testId: "home" },
@@ -46,6 +47,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
   const cart = useMarketCart();
   const unread = useUnreadCount();
   const { shopper } = useShopper();
+  useWebManifest("/market.webmanifest"); // ت-7: «Codiq ماركت» on the home screen
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();

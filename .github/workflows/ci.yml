@@ -1446,6 +1446,10 @@ jobs:
       - name: Browser — web vitals on slow 3G with a slow CPU (budget)
         run: pnpm vitals:browser
 
+      # ت-7: the market and every store link a manifest Chromium can install; the landing none.
+      - name: Browser — the market and a store install as phone apps
+        run: pnpm webapp:browser
+
       - name: Browser — marketplace stores directory (merchant asks, owner lists, shopper finds)
         run: node --import tsx phase1-backend/tests/market-stores.browser-acceptance.mjs
 

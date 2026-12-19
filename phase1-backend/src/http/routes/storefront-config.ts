@@ -38,6 +38,7 @@ import {
   getStoreLogoBytes,
   storeImageConstraints,
 } from "../../services/product-image-storage.service.js";
+import { storeAppFace, storeIconSvg, storeWebManifest } from "../../services/storefront-web-app.js";
 
 const logoUpload = multer({
   storage: multer.memoryStorage(),
@@ -113,6 +114,28 @@ export function registerStorefrontConfigRoutes(app: ExpressApp) {
       // which changes with every new upload; a replaced logo is a new URL.
       response.setHeader("cache-control", "public, max-age=31536000, immutable");
       response.status(200).contentType(logo.contentType).send(bytes);
+    })
+  );
+
+  // ت-7 — the store as an app on the shopper's phone: its manifest and the icon it can
+  // always fall back on. Public and shared, like the rest of the storefront's face.
+  app.get(
+    "/store/:storeSlug/manifest.webmanifest",
+    asyncRoute(async (request, response) => {
+      const store = await resolveStorefrontStore(request.params.storeSlug);
+      cachePublicStorefront(response);
+      const manifest = storeWebManifest(store.slug, await storeAppFace(store.id));
+      response.status(200).type("application/manifest+json").send(JSON.stringify(manifest));
+    })
+  );
+
+  app.get(
+    "/store/:storeSlug/icon.svg",
+    asyncRoute(async (request, response) => {
+      const store = await resolveStorefrontStore(request.params.storeSlug);
+      cachePublicStorefront(response);
+      const svg = storeIconSvg(await storeAppFace(store.id));
+      response.status(200).type("image/svg+xml; charset=utf-8").send(svg);
     })
   );
 
