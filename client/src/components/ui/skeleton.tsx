@@ -68,3 +68,21 @@ export function LoadingSkeleton({
     </div>
   );
 }
+
+/**
+ * Video tip #31: while a page's code is still coming. Hidden for its first 300 ms (`cq-delayed`)
+ * so a fast connection never flashes it, which is why the fallback used to be null; on a slow
+ * phone that null was seconds of white. Its words are in the system font: text in Rubik or Inter
+ * makes the browser fetch both web fonts there and then, and on slow 3G those ~90 KB shared the
+ * line with the page's own code and made the market 1.5 s later (measured).
+ */
+export function RouteLoading() {
+  return (
+    <LoadingSkeleton
+      label={t("loading.page")}
+      shape="lines"
+      count={4}
+      className="cq-delayed mx-auto max-w-2xl px-4 py-8 font-[system-ui]"
+    />
+  );
+}

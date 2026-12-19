@@ -1004,3 +1004,16 @@ a[href] {
     display: none !important;
   }
 }
+
+/* Video tip #31: a placeholder a fast load never shows: hidden for its first 300 ms. Visibility,
+   not opacity: an opacity change is the compositor's alone, the page is never painted again, and
+   neither the browser's paint timing nor a screen reader learns that the words appeared. */
+.cq-delayed {
+  visibility: hidden;
+  animation: cq-appear 0s linear 300ms forwards;
+}
+@keyframes cq-appear {
+  to {
+    visibility: visible;
+  }
+}

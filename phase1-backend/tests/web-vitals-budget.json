@@ -1,0 +1,8 @@
+{
+  "comment": "Video tips #31/#30 — cold load on a Pixel 5 over slow 3G (400 ms, 400 kbit/s) with the CPU four times slower. Measured 2026-12-19 after the index.html placeholder and the route skeleton: FCP ≈ 2.2 s on all three (was 5.1 / 8.2 / 5.2 s), LCP 6.1 / 8.8 / 5.8 s, CLS 0.06 / 0.06 / 0.0001. Limits are those plus ~20% for slower CI machines; CLS is held at web.dev's «good» line. Numbers may only fall; raising one is a reviewed edit.",
+  "pages": {
+    "/": { "fcpMs": 2700, "lcpMs": 7400, "cls": 0.1 },
+    "/market": { "fcpMs": 2700, "lcpMs": 10500, "cls": 0.1 },
+    "/legal/terms": { "fcpMs": 2700, "lcpMs": 7000, "cls": 0.1 }
+  }
+}

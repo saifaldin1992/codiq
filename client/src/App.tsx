@@ -5,6 +5,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { ConfirmHost } from "@/components/ui/confirm-dialog";
+import { RouteLoading } from "@/components/ui/skeleton";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -22,8 +23,8 @@ import { useLocation } from "wouter";
  *
  * Two rules keep the browser suites honest:
  * - Home is EAGER, so «/» never suspends and the fallback never flashes there.
- * - The fallback is null (not a spinner): a lazy chunk on a local or same-region
- *   connection resolves faster than a spinner can stop looking like jank.
+ * - The fallback waits 300 ms before it shows (RouteLoading): a lazy chunk on a local or
+ *   same-region connection resolves faster than that, and a slow phone sees the shape.
  */
 const MerchantDashboard = lazy(() => import("./pages/MerchantDashboard"));
 const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
@@ -122,7 +123,7 @@ function Router() {
         it — looking exactly like production. Renders null outside the demo
         environment, so this is a no-op in staging and production. */}
       <DemoBanner />
-      <Suspense fallback={null}>
+      <Suspense fallback={<RouteLoading />}>
         <Switch>
           <Route path={"/"} component={Home} />
           {/* PG-3: reached from a link in an email — no session, and never inside a store shell. */}

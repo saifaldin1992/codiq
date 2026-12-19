@@ -1441,6 +1441,11 @@ jobs:
       - name: Browser — marketplace shell (tabs, delivery location, search)
         run: node --import tsx phase1-backend/tests/market-shell.browser-acceptance.mjs
 
+      # Video tips #31/#30: a slow phone on slow 3G (CPU ×4). FCP, LCP and CLS of the landing,
+      # the market and a legal page stay under web-vitals-budget.json, which may only fall.
+      - name: Browser — web vitals on slow 3G with a slow CPU (budget)
+        run: pnpm vitals:browser
+
       - name: Browser — marketplace stores directory (merchant asks, owner lists, shopper finds)
         run: node --import tsx phase1-backend/tests/market-stores.browser-acceptance.mjs
 

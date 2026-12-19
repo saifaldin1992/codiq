@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -187,6 +187,7 @@
     "md3:test": "tsx phase1-backend/tests/md3.integration.mjs",
     "md6:test": "tsx phase1-backend/tests/md6.integration.mjs",
     "phase20b:browser": "pnpm build && node --import tsx phase1-backend/tests/phase20b.browser-acceptance.mjs",
+    "vitals:browser": "node --import tsx phase1-backend/tests/slow-network.browser-acceptance.mjs",
     "backup:run": "tsx phase1-backend/scripts/backup-database.ts",
     "backup:restore": "tsx phase1-backend/scripts/restore-database.ts",
     "backup:guard": "tsx phase1-backend/tests/backup-recovery.guard.mjs",

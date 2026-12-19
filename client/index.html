@@ -52,10 +52,42 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet" />
+
+    <!-- Video tip #31: what a slow phone shows before the JavaScript has arrived and run. On
+         slow 3G that is seconds, and an empty #root painted nothing at all until then. React
+         replaces this on its first render. It carries no brand and no colour of ours because
+         a merchant's own domain serves this same file, and it waits 300 ms before showing
+         so that a fast load never flashes it. -->
+    <style>
+      .boot-placeholder {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 32px 16px;
+        display: grid;
+        gap: 12px;
+        visibility: hidden;
+        animation: boot-in 0s linear 300ms forwards;
+      }
+      .boot-placeholder i {
+        display: block;
+        height: 12px;
+        border-radius: 12px;
+        background: rgba(127, 127, 127, 0.16);
+      }
+      .boot-placeholder i:first-child { height: 16px; width: 40%; }
+      .boot-placeholder i:nth-child(3) { width: 80%; }
+      .boot-placeholder span { font: 13px/1.6 system-ui, sans-serif; color: #8a94a6; }
+      @keyframes boot-in { to { visibility: visible; } }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-placeholder" data-boot-placeholder role="status" aria-busy="true">
+        <i></i><i></i><i></i><i></i>
+        <span>جارٍ التحميل…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 

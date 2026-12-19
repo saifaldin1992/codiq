@@ -11,6 +11,7 @@
  */
 import { lazy, Suspense } from "react";
 import { useLocation, useParams } from "wouter";
+import { RouteLoading } from "@/components/ui/skeleton";
 import CustomerReturnsPage from "@/pages/CustomerReturnsPage";
 import CustomerAddressesPage from "@/pages/CustomerAddressesPage";
 import CustomerPreferencesPage from "@/pages/CustomerPreferencesPage";
@@ -64,7 +65,7 @@ export default function StorefrontWrapper() {
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
   else if (/\/help$/.test(location))
     page = (
-      <Suspense fallback={null}>
+      <Suspense fallback={<RouteLoading />}>
         <StorefrontHelpPage />
       </Suspense>
     );
