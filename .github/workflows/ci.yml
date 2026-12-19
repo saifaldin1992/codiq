@@ -1533,6 +1533,21 @@ jobs:
       - name: "Browser — /status on a phone: footer link, three parts, an open incident"
         run: node --import tsx phase1-backend/tests/platform-status.browser-acceptance.mjs
 
+      # 24-ج: the real backup and restore tools, end to end, into a fresh database — every table's
+      # rows counted on both sides and the built server ready on the copy. pg_dump must be at
+      # least the server's major (17), as in backup.yml.
+      - name: Install pg_dump 17 (PGDG) for the restore drill
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: "Restore drill — backup, restore into a new database, count every table, /api/ready"
+        run: pnpm backup:drill
+
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs
 

@@ -202,6 +202,7 @@
     "backup:run": "tsx phase1-backend/scripts/backup-database.ts",
     "backup:restore": "tsx phase1-backend/scripts/restore-database.ts",
     "backup:guard": "tsx phase1-backend/tests/backup-recovery.guard.mjs",
+    "backup:drill": "node --import tsx phase1-backend/tests/restore-drill.mjs",
     "demo:seed": "node --import tsx phase1-backend/scripts/seed-demo.ts",
     "owner:create": "node --import tsx phase1-backend/scripts/create-first-owner.ts",
     "owner:email": "node --import tsx phase1-backend/scripts/set-owner-email.ts",
