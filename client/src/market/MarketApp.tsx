@@ -44,8 +44,8 @@ import {
   MarketFavouritesPage,
   MarketFeedbackPage,
   MarketHelpPage,
-  MarketNotificationsPage,
 } from "./pages/MarketHelpPages";
+import { MarketNotificationsRoute } from "./pages/MarketNotificationsRoute";
 import {
   MarketAccountInfoPage,
   MarketAccountPage,
@@ -98,7 +98,7 @@ export default function MarketApp() {
         <Route path="/orders/:id" component={MarketOrderPage} />
         <Route path="/ratings" component={MarketRatingsPage} />
         <Route path="/favourites" component={MarketFavouritesPage} />
-        <Route path="/notifications" component={MarketNotificationsPage} />
+        <Route path="/notifications" component={MarketNotificationsRoute} />
         <Route path="/help" component={MarketHelpPage} />
         <Route path="/help/contact" component={MarketContactPage} />
         <Route path="/feedback" component={MarketFeedbackPage} />

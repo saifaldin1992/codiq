@@ -60,6 +60,7 @@ import { landingOrdersModule } from "./landing-orders/index.js";
 import { productBundlesModule } from "./product-bundles/index.js";
 import { storeIdentityModule } from "./store-identity/index.js";
 import { webVitalsModule } from "./web-vitals/index.js";
+import { pushNotificationsModule } from "./push-notifications/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -96,6 +97,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   productBundlesModule,
   storeIdentityModule,
   webVitalsModule,
+  pushNotificationsModule,
   merchantAttentionModule,
   invoiceSettingsModule,
   customerInvoiceModule,

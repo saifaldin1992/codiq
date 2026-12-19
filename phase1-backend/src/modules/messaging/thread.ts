@@ -5,6 +5,7 @@
 import { Prisma } from "@prisma/client";
 import { dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
+import { domainEvents } from "../../events/domain-events.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
   BUYER_AUTHORS,
@@ -158,6 +159,12 @@ export async function storeSend(
     status: "waiting_customer",
   });
   await markRead(party, row, last);
+  domainEvents.emit("conversation.store_replied", {
+    storeId,
+    conversationId: row.id,
+    shopperId: row.shopperId,
+    customerId: row.customerId,
+  });
   return { messages: created.map((message) => messageView(party, message)) };
 }
 

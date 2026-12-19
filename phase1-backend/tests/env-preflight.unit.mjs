@@ -61,6 +61,9 @@ const COMPLETE = {
   CODIQ_BACKUP_S3_BUCKET: "codiq-dumps",
   CODIQ_BACKUP_S3_ACCESS_KEY_ID: "backup-id",
   CODIQ_BACKUP_S3_SECRET_ACCESS_KEY: "backup-secret",
+  // ق-322: phone notifications; without the pair the shopper hears by mail and page only.
+  CODIQ_VAPID_PUBLIC_KEY: "BPublicKeyOfTheVapidPairInBase64UrlForTheTestOnly",
+  CODIQ_VAPID_PRIVATE_KEY: "privateKeyOfTheVapidPairForTheTestOnly",
 };
 
 // ============================================================

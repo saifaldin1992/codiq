@@ -1118,6 +1118,9 @@ jobs:
       - name: Integration — ق-327 real visitors' speed, anonymous, read by the owner
         run: pnpm web-vitals:test
 
+      - name: Integration — ق-322 phone notifications, encrypted, only to who asked
+        run: pnpm push:test
+
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 
@@ -1500,6 +1503,10 @@ jobs:
 
       - name: Browser — marketplace support ticket end to end (shopper, store, owner)
         run: node --import tsx phase1-backend/tests/market-support.browser-acceptance.mjs
+
+      # ق-322: the phone-notifications switch in the market and a store, and the worker's notice.
+      - name: Browser — phone notifications switch on, read back, and off
+        run: node --import tsx phase1-backend/tests/push.browser-acceptance.mjs
 
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs

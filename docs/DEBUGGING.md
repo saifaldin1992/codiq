@@ -96,6 +96,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-insights` | — |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
+| `modules/push-notifications` | — |
 | `modules/return-policy` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
@@ -121,7 +122,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (534)
+## ٥. فهرس رموز الأخطاء (536)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -522,6 +523,8 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `PRODUCT_SALE_WINDOW` | 422 | — | modules/product-sale/service.ts |
 | `PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة. | services/storefront/checkout.ts |
+| `PUSH_ENDPOINT_REFUSED` | 422 | عنوان الإشعارات ليس من خدمة متصفّح معروفة. | modules/push-notifications/subscriptions.ts |
+| `PUSH_NOT_CONFIGURED` | 409 | الإشعارات غير مفعّلة على المنصّة بعد. | modules/push-notifications/subscriptions.ts |
 | `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، services/storefront/rate-limit.ts |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
 | `RECEIVED_EXCEEDS_TOTAL` | 422 | المبلغ المستلَم أكبر من مبلغ الطلب — راجع المبلغ أو الخصم. | modules/manual-orders/service.ts |

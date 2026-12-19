@@ -438,6 +438,8 @@ model Store {
   digitalCodes      DigitalCode[]
   digitalDeliveries DigitalDelivery[]
 
+  pushSubscriptions PushSubscription[]
+
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "stores_created_id_idx")
@@ -525,6 +527,7 @@ model Customer {
   identity           CustomerIdentity?     @relation(fields: [identityId], references: [id], onDelete: Restrict)
   /// ت-2: the merchant's hand-kept groups this customer is in.
   groupMemberships   CustomerGroupMember[]
+  pushSubscriptions  PushSubscription[]
 
   @@unique([id, storeId])
   @@index([storeId])
@@ -2723,9 +2726,10 @@ model Shopper {
   reelLikes          MarketReelLike[]
   marketCart         MarketCart?
 
-  marketPayments MarketPayment[]
-  partnerLinks   ShopperPartnerLink[]
-  checkoutTokens CheckoutToken[]
+  marketPayments    MarketPayment[]
+  partnerLinks      ShopperPartnerLink[]
+  checkoutTokens    CheckoutToken[]
+  pushSubscriptions PushSubscription[]
 
   @@map("shoppers")
 }
@@ -4025,6 +4029,33 @@ model WebVitalSample {
 
   @@index([recordedAt])
   @@map("web_vital_samples")
+}
+
+/// ق-322: one browser that agreed to push notifications — a market shopper's (market app) or one
+/// store's customer's (that store's app), never both (CHECK push_subscriptions_one_owner). Every
+/// message is encrypted to `p256dh`/`authKey` (RFC 8291). `marketing` is a second, separate yes.
+/// A subscription the push service reports gone (404/410) is deleted.
+model PushSubscription {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  endpoint   String    @unique(map: "push_subscriptions_endpoint_unique") @db.Text
+  p256dh     String    @db.Text
+  authKey    String    @map("auth_key") @db.Text
+  shopperId  String?   @map("shopper_id") @db.Uuid
+  /// The FK is (customer_id, store_id) → customers: never another store's customer.
+  customerId String?   @map("customer_id") @db.Uuid
+  storeId    String?   @map("store_id") @db.Uuid
+  marketing  Boolean   @default(false)
+  failures   Int       @default(0) @db.SmallInt
+  lastSentAt DateTime? @map("last_sent_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shopper    Shopper?  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  store      Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer   Customer? @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade, map: "push_subscriptions_customer_fkey")
+
+  @@index([shopperId], map: "push_subscriptions_shopper_idx")
+  @@index([storeId, customerId], map: "push_subscriptions_customer_idx")
+  @@map("push_subscriptions")
 }
 
 /// Digital products: one uploaded code — `available`, or `delivered` with the order it went to.

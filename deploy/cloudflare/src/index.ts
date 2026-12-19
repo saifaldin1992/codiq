@@ -48,6 +48,12 @@ const PASSTHROUGH = [
   "CODIQ_VISIT_FLUSH_MS",
   "CODIQ_SHUTDOWN_GRACE_MS",
   "SENTRY_DSN",
+  // ق-322: push notifications (off while either key is unset).
+  "CODIQ_VAPID_PUBLIC_KEY",
+  "CODIQ_VAPID_PRIVATE_KEY",
+  "CODIQ_VAPID_SUBJECT",
+  // Tests only: ignored when NODE_ENV is production (endpoint.ts).
+  "CODIQ_PUSH_TEST_HOST",
   "CODIQ_ABANDONED_CART_SCAN_INTERVAL_MS",
   "CODIQ_ALLOW_OWNER_REGISTRATION",
   "CODIQ_ALLOW_TEST_SWITCHES",

@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.17.1",
+  "version": "1.18.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -173,6 +173,7 @@
     "customer-birthday:test": "tsx phase1-backend/tests/customer-birthday.integration.mjs",
     "return-exchange:test": "tsx phase1-backend/tests/return-exchange.integration.mjs",
     "web-vitals:test": "tsx phase1-backend/tests/web-vitals.integration.mjs",
+    "push:test": "tsx phase1-backend/tests/push.integration.mjs",
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "store-couriers:test": "tsx phase1-backend/tests/store-couriers.integration.mjs",
     "onboarding-share:test": "tsx phase1-backend/tests/onboarding-share.integration.mjs",
@@ -338,6 +339,7 @@
     "market:help:browser": "pnpm build && node --import tsx phase1-backend/tests/market-help.browser-acceptance.mjs",
     "market:support": "tsx phase1-backend/tests/market-support.integration.mjs",
     "market:support:browser": "pnpm build && node --import tsx phase1-backend/tests/market-support.browser-acceptance.mjs",
+    "push:browser": "pnpm build && node --import tsx phase1-backend/tests/push.browser-acceptance.mjs",
     "market:campaigns": "tsx phase1-backend/tests/market-campaigns.integration.mjs",
     "market:campaigns:browser": "pnpm build && node --import tsx phase1-backend/tests/market-campaigns.browser-acceptance.mjs",
     "market:rewards": "tsx phase1-backend/tests/market-rewards.integration.mjs",
@@ -404,6 +406,7 @@
     "sharp": "0.35.6",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
+    "web-push": "4.0.0",
     "web-vitals": "6.2.3",
     "wouter": "^3.13.0",
     "zod": "^4.6.6"
@@ -424,6 +427,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "3.6.4",
     "@vitejs/plugin-react": "^5.2.0",
     "c8": "12.0.0",
     "esbuild": "^0.28.2",

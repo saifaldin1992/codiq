@@ -245,6 +245,15 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     requiredInDeployment: false,
   },
   {
+    // ق-322. Optional: without the pair no browser is offered notifications and none is sent.
+    // `npx web-push generate-vapid-keys` makes both; the public half reaches every browser.
+    key: "push",
+    consequence: "لا إشعارات على هاتف المتسوّق — حالة الطلب وردّ المتجر تصله بالبريد والصفحة فقط.",
+    required: ["CODIQ_VAPID_PUBLIC_KEY", "CODIQ_VAPID_PRIVATE_KEY"],
+    optional: ["CODIQ_VAPID_SUBJECT"],
+    requiredInDeployment: false,
+  },
+  {
     key: "storage",
     consequence: "رفع صور المنتجات يفشل عند أول محاولة — والتاجر يكتشفها لا الخادم.",
     // Exactly what s3Config() refuses to run without (the region defaults to us-east-1).

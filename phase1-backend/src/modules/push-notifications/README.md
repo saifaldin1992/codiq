@@ -1,0 +1,33 @@
+# `push-notifications`
+
+<!-- مولَّد: node tools/module-readmes.mjs — لا يُحرَّر باليد. الغرض في tools/units.mjs. -->
+
+إشعارات الهاتف للمتسوّق (ق-322).
+
+كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
+
+## المسارات (7)
+
+- `GET /market/push/subscription`
+- `PUT /market/push/subscription`
+- `DELETE /market/push/subscription`
+- `GET /public/push/key`
+- `GET /store/:storeSlug/push/subscription`
+- `PUT /store/:storeSlug/push/subscription`
+- `DELETE /store/:storeSlug/push/subscription`
+
+## الجداول (3)
+
+`push_subscriptions`، `store_orders`، `stores`
+
+## الاختبارات
+
+—
+
+واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
+
+## أين تُضاف ميزة
+
+- مسار جديد: `routes.ts` (الجلسة والصلاحيّة أوّلاً)، وجسمه مخطّط zod في `schema.ts`.
+- منطقه: ملفّ `*.service.ts` في أعلى الوحدة — لا ملفّ بعد. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
+- اختبار يفشل قبل وينجح بعد، يُشغَّل في CI (`pnpm ci:wiring`).

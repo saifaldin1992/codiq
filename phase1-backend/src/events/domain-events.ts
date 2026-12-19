@@ -46,6 +46,14 @@ interface DomainEventMap {
   };
   /** A merchant account and its first store exist (self-registration or manual provisioning). */
   "merchant.registered": { merchantId: string; storeId: string | null; via: "self" | "manual" };
+  /** The store (its owner or staff) answered a buyer in a conversation (ق-322 pushes it). */
+  "conversation.store_replied": {
+    storeId: string;
+    conversationId: string;
+    /** Who the conversation is with — one of the two is set. */
+    shopperId: string | null;
+    customerId: string | null;
+  };
   /** A storefront customer account was created. */
   "customer.registered": { storeId: string; customerId: string };
   /** A settlement was recorded (money transferred to a merchant). */
