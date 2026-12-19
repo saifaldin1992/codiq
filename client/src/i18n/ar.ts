@@ -11,6 +11,7 @@ import { arCustomerPurchases } from "./ar-customer-purchases";
 import { arPreorder } from "./ar-preorder";
 import { arDigital } from "./ar-digital";
 import { arBirthday } from "./ar-birthday";
+import { arReturns } from "./ar-returns";
 import { arPrescription } from "./ar-prescription";
 import { arActivity } from "./ar-activity";
 import { arReelFilters } from "./ar-reel-filters";
@@ -54,6 +55,7 @@ export const ar = {
   ...arPreorder,
   ...arDigital,
   ...arBirthday,
+  ...arReturns,
   ...arPrescription,
   ...arActivity,
   ...arReelFilters,

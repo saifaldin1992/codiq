@@ -501,7 +501,7 @@ export const storefrontApi = {
     }>(
       `${path(slug, "account", "returns")}?limit=25${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
     ),
-  requestReturn: (slug: string, orderId: string, body: { reason: string }) =>
+  requestReturn: (slug: string, orderId: string, body: { reason: string; kind?: string }) =>
     storefrontRequest<{ request: { id: string; status: string } }>(
       path(slug, "account", "orders", orderId, "returns"),
       { method: "POST", body: JSON.stringify(body) }

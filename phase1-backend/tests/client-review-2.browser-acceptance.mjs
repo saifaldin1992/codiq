@@ -431,6 +431,7 @@ try {
   );
   await shopper.goto(`${base}/store/${runId}/account/orders/${first.id}`);
   await shopper.getByTestId("request-return-open").click({ timeout: 15000 });
+  await shopper.getByTestId("return-kind-exchange").waitFor(); // ق-315: he chooses the kind
   await shopper.getByTestId("return-reason").fill("المقاس غير مناسب");
   await shopper.getByTestId("request-return-confirm").click();
   const refusal = shopper.getByTestId("request-return-error");

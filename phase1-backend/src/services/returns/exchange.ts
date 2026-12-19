@@ -1,0 +1,174 @@
+/**
+ * ق-315 — an approved exchange: the delivered order and its money stay as they are, and a new
+ * order goes out at no price with the same lines. It is an ordinary order from here on — `new`,
+ * reserved stock, the courier, the state machine — with source `exchange`, so no report counts
+ * it as a sale. Stock is checked under the variants' locks; a shelf that cannot cover it is
+ * refused, and the caller's transaction (which flipped the request) rolls back with it.
+ */
+import crypto from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { HttpError } from "../../auth/auth.errors.js";
+import { domainEvents } from "../../events/domain-events.js";
+
+type Tx = Prisma.TransactionClient;
+type Shelf = { id: string; product_id: string; available: number };
+
+async function lockShelf(tx: Tx, storeId: string, variantIds: string[]) {
+  const ids = Prisma.join([...variantIds].sort().map((id) => Prisma.sql`${id}::uuid`));
+  const rows = await tx.$queryRaw<Shelf[]>(Prisma.sql`
+    SELECT v.id, v.product_id,
+           (v.stock_quantity - COALESCE((SELECT SUM(r.quantity) FROM inventory_reservations r
+              WHERE r.variant_id = v.id AND r.status = 'active'), 0))::int AS available
+      FROM product_variants v
+     WHERE v.store_id = ${storeId}::uuid AND v.id IN (${ids}) AND v.deleted_at IS NULL
+     ORDER BY v.product_id ASC, v.id ASC
+       FOR UPDATE OF v`);
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+function exchangeNumber() {
+  return `EX-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+}
+
+type Actor = { kind: string; id: string };
+
+/** Every line's variant, locked, must cover its quantity — or none of it is sent. */
+async function assertShelfCovers(tx: Tx, storeId: string, lines: Array<OrderLine>) {
+  const wanted = new Map<string, number>();
+  for (const item of lines)
+    wanted.set(item.variantId!, (wanted.get(item.variantId!) ?? 0) + item.quantity);
+  const shelf = await lockShelf(tx, storeId, Array.from(wanted.keys()));
+  const short = Array.from(wanted).filter(([id, qty]) => (shelf.get(id)?.available ?? 0) < qty);
+  if (!lines.length || short.length)
+    throw new HttpError(422, "EXCHANGE_STOCK_SHORT", "لا يكفي المخزون لإرسال البديل الآن.", {
+      lines: short.map(([variantId, quantity]) => ({
+        variantId,
+        quantity,
+        available: shelf.get(variantId)?.available ?? 0,
+      })),
+    });
+  return shelf;
+}
+type OrderLine = Prisma.OrderItemGetPayload<object>;
+
+/** The replacement's stock is held like any new order's, until it ships or is cancelled. */
+async function holdStock(
+  tx: Tx,
+  ids: { storeId: string; orderId: string },
+  lines: OrderLine[],
+  shelf: Map<string, Shelf>
+) {
+  await tx.inventoryReservation.createMany({
+    data: lines.map((item) => ({
+      ...ids,
+      productId: shelf.get(item.variantId!)!.product_id,
+      variantId: item.variantId!,
+      quantity: item.quantity,
+      status: "active",
+    })),
+  });
+}
+
+async function createExchangeOrder(
+  tx: Tx,
+  ctx: { storeId: string; actor: Actor; orderId: string }
+) {
+  const { storeId, actor } = ctx;
+  const original = await tx.storeOrder.findFirstOrThrow({
+    where: { id: ctx.orderId, storeId },
+    include: { items: true },
+  });
+  const lines = original.items.filter((item) => item.variantId);
+  const shelf = await assertShelfCovers(tx, storeId, lines);
+  const order = await tx.storeOrder.create({
+    data: {
+      storeId,
+      customerId: original.customerId,
+      orderNumber: exchangeNumber(),
+      status: "new",
+      fulfilment: original.fulfilment,
+      customerName: original.customerName,
+      customerEmail: original.customerEmail,
+      recipientPhone: original.recipientPhone,
+      shippingGovernorate: original.shippingGovernorate,
+      shippingAddressLine1: original.shippingAddressLine1,
+      shippingAddressLine2: original.shippingAddressLine2,
+      totalIqd: 0,
+      paymentStatus: "paid",
+      paymentMethodCode: "cod",
+      source: "exchange",
+      viaMarket: original.viaMarket,
+      updatedByKind: actor.kind,
+      items: {
+        create: lines.map((item) => ({
+          productId: item.productId,
+          variantId: item.variantId,
+          sku: item.sku,
+          productName: item.productName,
+          variantName: item.variantName,
+          quantity: item.quantity,
+          unitPriceIqd: 0,
+          lineTotalIqd: 0,
+        })),
+      },
+      statusEvents: {
+        create: {
+          storeId,
+          fromStatus: null,
+          toStatus: "new",
+          actorKind: actor.kind,
+          actorId: actor.id,
+          note: `استبدال للطلب ${original.orderNumber} (ق-315).`,
+        },
+      },
+    },
+    select: { id: true, orderNumber: true },
+  });
+  await holdStock(tx, { storeId, orderId: order.id }, lines, shelf);
+  return order;
+}
+
+/** Approving an exchange request: the replacement order, named on the request. */
+export async function sendExchange(
+  tx: Tx,
+  ctx: { storeId: string; actor: Actor; request: { id: string; orderId: string } }
+) {
+  const { storeId, actor, request } = ctx;
+  const exchange = await createExchangeOrder(tx, { storeId, actor, orderId: request.orderId });
+  await tx.returnRequest.update({
+    where: { id: request.id },
+    data: { exchangeOrderId: exchange.id },
+  });
+  return exchange;
+}
+
+/** After commit: the replacement is a new order like any other. */
+export function announceExchange(storeId: string, order: { id: string; orderNumber: string }) {
+  domainEvents.emit("order.created", {
+    storeId,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    source: "exchange",
+    totalIqd: 0,
+  });
+}
+
+/** The merchant's queue names each exchange's replacement order beside the request. */
+export async function withExchangeOrders<T extends { exchangeOrderId: string | null }>(
+  db: { storeOrder: Tx["storeOrder"] },
+  storeId: string,
+  rows: T[]
+) {
+  const ids = rows.flatMap((row) => (row.exchangeOrderId ? [row.exchangeOrderId] : []));
+  const orders = ids.length
+    ? await db.storeOrder.findMany({
+        where: { storeId, id: { in: ids } },
+        select: { id: true, orderNumber: true, status: true },
+      })
+    : [];
+  const byId = new Map(orders.map((order) => [order.id, order]));
+  return rows.map((row) => ({
+    ...row,
+    exchangeOrder: row.exchangeOrderId ? (byId.get(row.exchangeOrderId) ?? null) : null,
+  }));
+}

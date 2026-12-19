@@ -569,6 +569,15 @@ try {
   assert.equal(asked.status, 201, JSON.stringify(asked.payload));
   const state = (await view(delivered)).afterSales;
   assert.deepEqual([state.returnRequest.status, state.canReturn], ["requested", false]);
+  assert.equal(state.returnRequest.kind, "refund", "ق-315: no kind asked is a refund");
+  const deliveredAt = await prisma.ledgerEntry.findFirstOrThrow({
+    where: { orderId: delivered, entryType: "order_completed" },
+  });
+  assert.equal(
+    new Date(state.returnBy).valueOf(),
+    deliveredAt.createdAt.valueOf() + 7 * 86_400_000,
+    "ق-315: the store's window, 7 days from delivery by default"
+  );
   assert.equal(
     (await shopper.request(`/market/orders/${delivered}/return`, { method: "DELETE" })).payload
       .returnRequest.status,
@@ -577,8 +586,9 @@ try {
   assert.equal((await view(delivered)).afterSales.canReturn, true, "withdrawn: may ask again");
   const second = await shopper.request(`/market/orders/${delivered}/return`, {
     method: "POST",
-    body: { reasonCode: "damaged", details: "الزجاجة مكسورة" },
+    body: { reasonCode: "damaged", details: "الزجاجة مكسورة", kind: "refund" },
   });
+  assert.equal(second.payload.returnRequest.kind, "refund");
   const decided = await merchant.request(
     `/merchant/stores/${A.slug}/returns/${second.payload.returnRequest.id}/decision`,
     { method: "POST", body: { approve: true, note: "سنستلمه غداً" } }

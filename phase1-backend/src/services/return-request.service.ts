@@ -13,13 +13,17 @@
  * repeated, and a second place the status machine's edges are enforced. Three
  * chances to drift, on the code path that moves money.
  *
- * THE WINDOW IS THE FINANCE WINDOW. A request may be opened only while the order
- * can still be reversed automatically. A separate, longer «returns window» would
+ * THE WINDOW NEVER PASSES THE FINANCE WINDOW. Each store sets its own (ق-315, 7 days from
+ * delivery by default, 15 at most); a request may be opened only inside it, so always while
+ * the order can still be reversed automatically. A separate, longer «returns window» would
  * produce requests that are valid and approvals that quietly cannot reverse —
  * `recordOrderReturn` answers "outside_window" and carries on, leaving the
  * merchant paying commission on a sale he refunded until the platform owner
  * adjusts it by hand. The deadline is stored on the request and reported to the
  * merchant, so approving late is a visible cost rather than a silent one.
+ *
+ * ق-315: the shopper chooses a refund (all of the above) or an EXCHANGE, whose approval moves
+ * no order and no money — it sends a new order at no price (`returns/exchange.ts`).
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { Prisma } from "@prisma/client";
@@ -32,7 +36,8 @@ import {
   readListCursor,
 } from "./list-page.js";
 import type { StoreActor } from "../auth/staff-permissions.js";
-import { RETURN_REVERSAL_WINDOW_DAYS } from "./finance.service.js";
+import { announceExchange, sendExchange, withExchangeOrders } from "./returns/exchange.js";
+import { RETURN_KINDS, returnDeadline, type ReturnKind } from "./returns/window.js";
 import { announceOrderTransition, transitionOrderStatus } from "./order-lifecycle.service.js";
 import { recordAuditEvent } from "./soft-delete/audit-log.service.js";
 
@@ -45,14 +50,37 @@ const PAGE_SIZE = 20;
  * statusUpdatedAt) would tell the merchant one date while the reversal used
  * another.
  */
-async function reversalDeadlineFor(storeId: string, orderId: string): Promise<Date | null> {
+async function reversalDeadlineFor(storeId: string, orderId: string, windowDays: number) {
   const completion = await prisma.ledgerEntry.findFirst({
     where: { storeId, orderId, entryType: "order_completed" },
     orderBy: { createdAt: "desc" },
     select: { createdAt: true },
   });
   if (!completion) return null;
-  return new Date(completion.createdAt.valueOf() + RETURN_REVERSAL_WINDOW_DAYS * 86_400_000);
+  return returnDeadline(completion.createdAt, windowDays);
+}
+
+const CREATED_ROW = {
+  id: true,
+  status: true,
+  kind: true,
+  reason: true,
+  reversalDeadline: true,
+  createdAt: true,
+} as const;
+const DECIDED_ROW = {
+  id: true,
+  status: true,
+  kind: true,
+  exchangeOrderId: true,
+  decisionNote: true,
+  decidedAt: true,
+} as const;
+
+function parseKind(raw: unknown): ReturnKind {
+  if (raw === undefined || raw === null) return "refund";
+  if (RETURN_KINDS.includes(raw as ReturnKind)) return raw as ReturnKind;
+  throw new HttpError(422, "INVALID_RETURN_KIND", "اختر «استبدال» أو «استرداد».");
 }
 
 function parseReason(raw: unknown): string {
@@ -69,14 +97,15 @@ export async function requestReturn(
   storeId: string,
   customerId: string,
   orderId: string,
-  input: { reason: unknown },
+  input: { reason: unknown; kind?: unknown },
   now = new Date()
 ) {
   const reason = parseReason(input.reason);
+  const kind = parseKind(input.kind);
 
   const order = await prisma.storeOrder.findFirst({
     where: { id: orderId, storeId, customerId },
-    select: { id: true, status: true, orderNumber: true },
+    select: { id: true, status: true, store: { select: { returnWindowDays: true } } },
   });
   // 404 for someone else's order too: whether an order exists is not something
   // this endpoint should confirm to a shopper who does not own it.
@@ -92,13 +121,14 @@ export async function requestReturn(
     );
   }
 
-  const deadline = await reversalDeadlineFor(storeId, order.id);
+  const windowDays = order.store.returnWindowDays;
+  const deadline = await reversalDeadlineFor(storeId, order.id, windowDays);
   if (!deadline) throw new HttpError(422, "ORDER_NOT_RETURNABLE", "لا يوجد قيد إتمام لهذا الطلب.");
   if (now > deadline) {
     throw new HttpError(
       422,
       "RETURN_WINDOW_CLOSED",
-      `مهلة الإرجاع (${RETURN_REVERSAL_WINDOW_DAYS} يوماً) انتهت لهذا الطلب. تواصل مع المتجر مباشرة.`
+      `مهلة الإرجاع (${windowDays} يوماً) انتهت لهذا الطلب. تواصل مع المتجر مباشرة.`
     );
   }
 
@@ -112,8 +142,8 @@ export async function requestReturn(
 
   try {
     return await prisma.returnRequest.create({
-      data: { storeId, orderId: order.id, customerId, reason, reversalDeadline: deadline },
-      select: { id: true, status: true, reason: true, reversalDeadline: true, createdAt: true },
+      data: { storeId, orderId: order.id, customerId, reason, kind, reversalDeadline: deadline },
+      select: CREATED_ROW,
     });
   } catch (error) {
     // Review 3, ٤٠: a double tap — both passed the check above; the open-request index lets
@@ -169,6 +199,7 @@ export async function listCustomerReturnRequests(
     select: {
       id: true,
       status: true,
+      kind: true,
       reason: true,
       decisionNote: true,
       decidedAt: true,
@@ -202,6 +233,8 @@ export async function listStoreReturnRequests(storeId: string, query: Record<str
     select: {
       id: true,
       status: true,
+      kind: true,
+      exchangeOrderId: true,
       reason: true,
       decisionNote: true,
       decidedAt: true,
@@ -214,7 +247,7 @@ export async function listStoreReturnRequests(storeId: string, query: Record<str
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(STORE_RETURNS_KIND, last.createdAt, last.id)
   );
-  return { requests: page, nextCursor };
+  return { requests: await withExchangeOrders(prisma, storeId, page), nextCursor };
 }
 
 /**
@@ -255,6 +288,7 @@ export async function decideReturnRequest(
     select: {
       id: true,
       status: true,
+      kind: true,
       orderId: true,
       order: { select: { orderNumber: true, status: true, version: true } },
     },
@@ -269,7 +303,7 @@ export async function decideReturnRequest(
   // order beside a request still «open», which no later click could clear
   // (`returned → returned` is not an edge). Now both commit or neither does.
   const actorRef = { kind: actor.kind, id: actor.id };
-  const { updated, transition } = await prisma.$transaction(async (tx) => {
+  const { updated, transition, exchange } = await prisma.$transaction(async (tx) => {
     // The guarded flip is the first write, so two decisions racing on the same
     // request resolve to one: the loser matches nothing and is refused before
     // it can touch the order.
@@ -289,22 +323,27 @@ export async function decideReturnRequest(
     // this raises the state machine's own error and the flip above rolls back,
     // so the request stays open — the merchant sees why, rather than a request
     // marked approved beside an order that never returned.
-    const transition = input.approve
-      ? await transitionOrderStatus(
-          storeId,
-          actorRef,
-          request.orderId,
-          {
-            toStatus: "returned",
-            expectedVersion: request.order.version,
-            note: `إرجاع بموافقة على طلب الزبون (${request.id})`,
-          },
-          tx
-        )
-      : null;
+    const exchange =
+      input.approve && request.kind === "exchange"
+        ? await sendExchange(tx, { storeId, actor: actorRef, request })
+        : null;
+    const transition =
+      input.approve && !exchange
+        ? await transitionOrderStatus(
+            storeId,
+            actorRef,
+            request.orderId,
+            {
+              toStatus: "returned",
+              expectedVersion: request.order.version,
+              note: `إرجاع بموافقة على طلب الزبون (${request.id})`,
+            },
+            tx
+          )
+        : null;
     const updated = await tx.returnRequest.findUniqueOrThrow({
       where: { id: request.id },
-      select: { id: true, status: true, decisionNote: true, decidedAt: true },
+      select: DECIDED_ROW,
     });
     await recordAuditEvent(tx, {
       storeId,
@@ -315,10 +354,11 @@ export async function decideReturnRequest(
       actor,
       metadata: note ? { note } : {},
     });
-    return { updated, transition };
+    return { updated, transition, exchange };
   });
   // The version check inside the transition guarantees the order was still in
   // the status read above, so that is the edge it left.
   if (transition) announceOrderTransition(storeId, actorRef, transition, request.order.status);
+  if (exchange) announceExchange(storeId, exchange);
   return updated;
 }

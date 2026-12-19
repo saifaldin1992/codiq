@@ -6,6 +6,7 @@ import { randomInt } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../../db/prisma.js";
 import { RETURN_REVERSAL_WINDOW_DAYS } from "../../../services/finance.service.js";
+import { returnDeadline as deadlineAfter } from "../../../services/returns/window.js";
 import {
   labelOf,
   DELIVERY_STAGES,
@@ -85,6 +86,8 @@ export async function afterSalesState(
       select: {
         id: true,
         status: true,
+        kind: true,
+        exchangeOrderId: true,
         reason: true,
         decisionNote: true,
         decidedAt: true,
@@ -96,12 +99,12 @@ export async function afterSalesState(
       ? prisma.ledgerEntry.findFirst({
           where: { storeId: order.storeId, orderId: order.id, entryType: "order_completed" },
           orderBy: { createdAt: "desc" },
-          select: { createdAt: true },
+          select: { createdAt: true, store: { select: { returnWindowDays: true } } },
         })
       : null,
   ]);
   const returnDeadline = completion
-    ? new Date(completion.createdAt.valueOf() + RETURN_REVERSAL_WINDOW_DAYS * DAY_MS)
+    ? deadlineAfter(completion.createdAt, completion.store.returnWindowDays)
     : null;
   const hasOpenReturn = returnRequest?.status === "requested";
   return {
@@ -137,6 +140,7 @@ export function afterSalesOptions() {
     returnReasons: RETURN_REASONS,
     ratingTags: RATING_TAGS,
     ratingWindowDays: RATING_WINDOW_DAYS,
+    /** The longest window any store may set (ق-315); each order's own is its `returnBy`. */
     returnWindowDays: RETURN_REVERSAL_WINDOW_DAYS,
   };
 }

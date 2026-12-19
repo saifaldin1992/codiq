@@ -224,6 +224,7 @@ try {
   const review = await prisma.productReview.findFirstOrThrow({ where: { productId: perfume.id } });
   assert.equal(review.rating, 5, "the product star became a product review");
   await page.getByTestId("market-order-return").click();
+  await page.getByTestId("return-kind-exchange").check();
   await page.getByTestId("return-reason-damaged").check();
   await page.getByTestId("market-return-details").fill("الغطاء مكسور");
   await page.getByTestId("market-return-submit").click();
@@ -232,12 +233,30 @@ try {
     await page.getByTestId("market-return-status-label").innerText(),
     /قيد مراجعة المتجر/
   );
+  const asked = await prisma.returnRequest.findFirstOrThrow({ where: { orderId: second } });
+  assert.equal(asked.kind, "exchange", "ق-315: the shopper's choice travels with the request");
   summaryMark("rateAndReturn");
+
+  // ── ق-315: the merchant sees the kind and the window, approves, the replacement goes out ──
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/returns`);
+  await merchant.getByTestId("return-window-card").waitFor();
+  assert.equal(await merchant.getByTestId("return-window-days").inputValue(), "7");
+  assert.match(await merchant.getByTestId("return-kind-badge").first().innerText(), /استبدال/);
+  await merchant.getByRole("button", { name: "وافق وأرسل البديل" }).click();
+  await merchant.getByTestId("return-exchange-order").waitFor();
+  const decided = await prisma.returnRequest.findUniqueOrThrow({ where: { id: asked.id } });
+  const replacement = await prisma.storeOrder.findUniqueOrThrow({
+    where: { id: decided.exchangeOrderId },
+  });
+  assert.deepEqual([replacement.source, replacement.totalIqd], ["exchange", 0]);
+  await page.reload();
+  await page.getByText("سيرسل لك المتجر البديل").waitFor();
+  summaryMark("exchange");
 
   await page.goto(`${base}/market/ratings`);
   await page.getByTestId("market-ratings-tab-mine").click();
   await page.getByTestId(`market-rated-${second}`).waitFor();
-  await merchant.reload();
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/${second}`);
   await merchant.getByTestId("order-market-rating").waitFor();
   assert.match(await merchant.getByTestId("order-market-rating").innerText(), /المتجر 4\/5/);
   summaryMark("ratings");

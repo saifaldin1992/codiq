@@ -19,6 +19,7 @@ import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { CustomerInvoiceButton } from "@/components/order-print/customer-invoice";
 import { PrescriptionSection } from "@/components/storefront/order/prescription-section";
 import { StorefrontDigitalItems } from "@/components/digital/received-items";
+import { RequestReturnPanel } from "@/components/storefront/request-return-panel";
 
 /**
  * PG-1: calling off an order the store has not started yet.
@@ -126,116 +127,6 @@ function CancelOrderSection({
         <p
           role="alert"
           data-testid="cancel-order-error"
-          className="mt-3 text-xs font-bold text-codiq-danger-hover"
-        >
-          {error}
-        </p>
-      ) : null}
-    </section>
-  );
-}
-
-/**
- * CD-3: the shopper's return request, on the order he received.
- *
- * Only on a `completed` order — you cannot return what has not arrived; an order
- * still in flight is cancelled instead, which is the panel above. And the button
- * says «اطلب إرجاعاً», never «أرجِع»: pressing it asks the merchant, it does not
- * return anything, and a label that promised otherwise would have him waiting
- * for money nobody has agreed to send back.
- */
-function RequestReturnPanel({
-  slug,
-  order,
-}: {
-  slug: string;
-  order: { id: string; status: string };
-}) {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  if (order.status !== "completed") return null;
-
-  async function submit() {
-    setBusy(true);
-    setError(null);
-    try {
-      await storefrontApi.requestReturn(slug, order.id, { reason: reason.trim() });
-      setDone(true);
-      setOpen(false);
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (done) {
-    return (
-      <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success">
-        أُرسل طلب الإرجاع إلى التاجر. تابع حالته من{" "}
-        <Link href={`/store/${slug}/account/returns`} className="underline">
-          إرجاعاتي
-        </Link>
-        .
-      </p>
-    );
-  }
-  if (!open) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        data-testid="request-return-open"
-        onClick={() => setOpen(true)}
-        className="rounded-xl"
-      >
-        <RotateCcw className="ml-1 h-4 w-4" /> اطلب إرجاعاً
-      </Button>
-    );
-  }
-  return (
-    <section
-      data-testid="request-return-panel"
-      className="rounded-[26px] border border-codiq-warning-border bg-codiq-surface p-5"
-    >
-      <h2 className="font-black text-codiq-warning">طلب إرجاع</h2>
-      <p className="mt-1 text-xs leading-6 text-codiq-warning">
-        هذا طلب يُرسل إلى التاجر، وليس إرجاعاً فورياً. سيقرأ سببك ويوافق أو يرفض، وسيصلك رده هنا.
-      </p>
-      <label htmlFor="return-reason" className="mt-4 block text-xs font-bold text-codiq-warning">
-        سبب الإرجاع (مطلوب)
-      </label>
-      <textarea
-        id="return-reason"
-        data-testid="return-reason"
-        value={reason}
-        maxLength={1000}
-        rows={3}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder="مثال: المقاس غير مناسب، أو المنتج وصل به عيب"
-        className="mt-1 w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3 py-2 text-sm outline-none focus:border-[#B08A3E]"
-      />
-      <div className="mt-3 flex gap-2">
-        <Button
-          type="button"
-          disabled={busy || !reason.trim()}
-          data-testid="request-return-confirm"
-          onClick={() => void submit()}
-          className="rounded-xl bg-[#B08A3E] hover:bg-codiq-warning"
-        >
-          إرسال الطلب
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="rounded-xl">
-          إلغاء
-        </Button>
-      </div>
-      {error ? (
-        <p
-          role="alert"
-          data-testid="request-return-error"
           className="mt-3 text-xs font-bold text-codiq-danger-hover"
         >
           {error}

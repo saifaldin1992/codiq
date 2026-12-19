@@ -12,7 +12,12 @@ const details = z.string().trim().max(500).optional();
 
 export const cancelSchema = z.object({ reasonCode: z.enum(codesOf(CANCEL_REASONS)), details });
 export const returnSchema = z
-  .object({ reasonCode: z.enum(codesOf(RETURN_REASONS)), details })
+  .object({
+    reasonCode: z.enum(codesOf(RETURN_REASONS)),
+    details,
+    // ق-315: «استبدال» or «استرداد»; a client from before it asks for a refund.
+    kind: z.enum(["refund", "exchange"]).default("refund"),
+  })
   .refine((value) => value.reasonCode !== "other" || Boolean(value.details), {
     message: "اكتب السبب",
     path: ["details"],

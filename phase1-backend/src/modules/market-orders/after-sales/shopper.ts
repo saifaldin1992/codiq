@@ -89,12 +89,13 @@ export async function cancelMarketOrder(
 export async function requestMarketReturn(
   shopperId: string,
   orderId: string,
-  input: { reasonCode: ReturnReasonCode; details?: string }
+  input: { reasonCode: ReturnReasonCode; details?: string; kind?: "refund" | "exchange" }
 ) {
   const order = await ownedOrder(shopperId, orderId);
   const label = labelOf(RETURN_REASONS, input.reasonCode) ?? "سبب آخر";
   const request = await requestReturn(order.storeId, order.customerId, order.id, {
     reason: withDetails(label, input.details),
+    kind: input.kind,
   });
   return { returnRequest: request };
 }

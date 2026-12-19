@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -171,6 +171,7 @@
     "order-board:test": "tsx phase1-backend/tests/order-board.integration.mjs",
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",
     "customer-birthday:test": "tsx phase1-backend/tests/customer-birthday.integration.mjs",
+    "return-exchange:test": "tsx phase1-backend/tests/return-exchange.integration.mjs",
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "store-couriers:test": "tsx phase1-backend/tests/store-couriers.integration.mjs",
     "onboarding-share:test": "tsx phase1-backend/tests/onboarding-share.integration.mjs",

@@ -22,6 +22,8 @@
     {"route": "POST /store/:storeSlug/products/:productId/reviews/mine/photos", "capability": "cx.reviews"},
     {"route": "POST /store/:storeSlug/account/wishlist", "capability": "cx.wishlist"},
     {"route": "POST /store/:storeSlug/account/orders/:orderId/returns", "capability": "cx.returns"},
+    {"route": "GET /merchant/stores/:storeSlug/settings/returns", "capability": "cx.returns"},
+    {"route": "PUT /merchant/stores/:storeSlug/settings/returns", "capability": "cx.returns"},
     {"route": "POST /merchant/stores/:storeSlug/team", "capability": "team.staff"},
     {"route": "POST /merchant/stores/:storeSlug/marketing/coupons", "capability": "offers.coupons"},
     {"route": "PATCH /merchant/stores/:storeSlug/marketing/coupons/:couponId", "capability": "offers.coupons"},

@@ -419,6 +419,8 @@ model Store {
   /// ج-3: days before an open order counts as late — Baghdad, and everywhere else (1–60).
   lateAfterDaysBaghdad   Int                     @default(3) @map("late_after_days_baghdad") @db.SmallInt
   lateAfterDaysOther     Int                     @default(5) @map("late_after_days_other") @db.SmallInt
+  /// ق-315: days after delivery a return may be asked (1–15, never past the finance window).
+  returnWindowDays       Int                     @default(7) @map("return_window_days") @db.SmallInt
   loyaltyEntries         LoyaltyEntry[]
   banners                StoreBanner[]
   visitsDaily            StoreVisitDaily[]
@@ -2059,6 +2061,9 @@ model ReturnRequest {
   customerId       String    @map("customer_id") @db.Uuid
   status           String    @default("requested") @db.Text
   reason           String    @db.Text
+  /// ق-315: refund | exchange. An approved exchange sends the order named below, at no price.
+  kind             String    @default("refund") @db.Text
+  exchangeOrderId  String?   @map("exchange_order_id") @db.Uuid
   decisionNote     String?   @map("decision_note") @db.Text
   decidedAt        DateTime? @map("decided_at") @db.Timestamptz(6)
   decidedByKind    String?   @map("decided_by_kind") @db.Text

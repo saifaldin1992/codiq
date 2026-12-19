@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6491,
-  "blocks": 463,
-  "percent": 3.59
+  "duplicatedLines": 6482,
+  "blocks": 462,
+  "percent": 3.57
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
@@ -59,7 +59,6 @@
   "client/src/lib/governorates.ts": 21,
   "client/src/lib/password-strength.ts": 207,
   "client/src/lib/storefront-api.ts": 25,
-  "client/src/market/components/OrderAfterSales.tsx": 22,
   "client/src/market/components/ProductBrowser.tsx": 8,
   "client/src/market/components/RankingSheet.tsx": 8,
   "client/src/market/pages/MarketCategoryPage.tsx": 18,
@@ -93,7 +92,7 @@
   "phase1-backend/src/modules/market-help/help.service.ts": 8,
   "phase1-backend/src/modules/market-home/schema.ts": 8,
   "phase1-backend/src/modules/market-orders/after-sales/shopper.ts": 23,
-  "phase1-backend/src/modules/market-orders/after-sales/state.ts": 18,
+  "phase1-backend/src/modules/market-orders/after-sales/state.ts": 20,
   "phase1-backend/src/modules/market-orders/after-sales/store.ts": 10,
   "phase1-backend/src/modules/market-rewards/rewards/points.ts": 9,
   "phase1-backend/src/modules/market-stores/moderation.service.ts": 8,
@@ -117,7 +116,7 @@
   "phase1-backend/src/services/product-catalog.service.ts": 8,
   "phase1-backend/src/services/product-review.service.ts": 16,
   "phase1-backend/src/services/return-inspection.service.ts": 9,
-  "phase1-backend/src/services/return-request.service.ts": 18,
+  "phase1-backend/src/services/return-request.service.ts": 10,
   "phase1-backend/src/services/search/postgres-trigram.engine.ts": 18,
   "phase1-backend/src/services/soft-delete/audit-log.service.ts": 8,
   "phase1-backend/src/services/stock-forecast.service.ts": 9,
@@ -228,6 +227,7 @@
   "phase1-backend/tests/rate-limit-key.integration.mjs": 22,
   "phase1-backend/tests/rehearsal.e2e.mjs": 26,
   "phase1-backend/tests/retention.integration.mjs": 17,
+  "phase1-backend/tests/return-exchange.integration.mjs": 19,
   "phase1-backend/tests/ri1.return-inspection.integration.mjs": 38,
   "phase1-backend/tests/security-pass.acceptance.mjs": 40,
   "phase1-backend/tests/store-banners.integration.mjs": 57,

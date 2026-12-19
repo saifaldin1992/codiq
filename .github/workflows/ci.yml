@@ -1112,6 +1112,9 @@ jobs:
       - name: Integration — ق-316 the customer's optional birthday, seen by the merchant
         run: pnpm customer-birthday:test
 
+      - name: Integration — ق-315 a return is an exchange or a refund, in the store's window
+        run: pnpm return-exchange:test
+
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 

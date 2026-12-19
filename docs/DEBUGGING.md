@@ -96,6 +96,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-insights` | — |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
+| `modules/return-policy` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
 | `modules/store-couriers` | — |
@@ -112,13 +113,14 @@ pnpm market:cart                               # اختبار واحد
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
 | `services/password-reset` | `pnpm pr1:test` |
+| `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (532)
+## ٥. فهرس رموز الأخطاء (534)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -251,6 +253,7 @@ pnpm market:cart                               # اختبار واحد
 | `EMAIL_UNCHANGED` | 422 | هذا هو بريدك الحالي. اكتب البريد الجديد الذي تريد الدخول به. | services/owner-account.service.ts |
 | `EMPTY_MEMBERSHIP_UPDATE` | 400 | roleCode أو isActive مطلوب. | services/platform-staff.service.ts، services/staff.service.ts |
 | `ESCALATION_RESOLVED` | 409 | أُنهيت متابعة الدعم لهذه المحادثة. | modules/messaging/moderation.ts |
+| `EXCHANGE_STOCK_SHORT` | 422 | لا يكفي المخزون لإرسال البديل الآن. | services/returns/exchange.ts |
 | `FAVOURITES_FULL` | 409 | — | modules/market-help/favourites.service.ts |
 | `FEEDBACK_TOO_SOON` | 429 | شكراً لك، وصلنا تقييمك مؤخّراً. يمكنك التقييم مجدّداً بعد أسبوع. | modules/market-help/help.service.ts |
 | `FLAG_NOT_FOUND` | 404 | العلم المطلوب غير موجود. | services/feature-flags.service.ts |
@@ -373,6 +376,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/rails.ts |
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
 | `INVALID_RESET_TOKEN` | 422 | هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة السر. | services/password-reset/consume.ts |
+| `INVALID_RETURN_KIND` | 422 | اختر «استبدال» أو «استرداد». | services/return-request.service.ts |
 | `INVALID_RETURN_REASON` | 422 | السبب يتجاوز 1000 حرف. | services/return-request.service.ts |
 | `INVALID_REVIEW_BODY` | 422 | نص المراجعة يتجاوز 2000 حرف. | services/product-review.service.ts |
 | `INVALID_REVIEW_RATING` | 422 | التقييم يجب أن يكون رقماً من 1 إلى 5. | services/product-review.service.ts |

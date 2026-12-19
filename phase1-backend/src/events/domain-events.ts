@@ -20,12 +20,12 @@
 import { logger } from "../logging/logger.js";
 
 interface DomainEventMap {
-  /** A storefront or guest checkout, or the merchant by hand (ج-1), created an order. */
+  /** A storefront or guest checkout, the merchant by hand (ج-1), or an exchange (ق-315). */
   "order.created": {
     storeId: string;
     orderId: string;
     orderNumber: string;
-    source: "storefront" | "manual";
+    source: "storefront" | "manual" | "exchange";
     totalIqd: number;
   };
   /** A counter (POS) sale was recorded — born completed. */

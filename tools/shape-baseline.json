@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 280,
   "oversizeFiles": 90,
-  "longFunctions": 422
+  "longFunctions": 421
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -1278,7 +1278,7 @@
   },
   "client/src/market/components/OrderAfterSales.tsx": {
    "longLines": 0,
-   "oversize": 272,
+   "oversize": 270,
    "longFunctions": 3
   },
   "client/src/market/components/ProductBrowser.tsx": {
@@ -1433,8 +1433,8 @@
   },
   "client/src/pages/CustomerOrderDetailPage.tsx": {
    "longLines": 3,
-   "oversize": 145,
-   "longFunctions": 3
+   "oversize": 39,
+   "longFunctions": 2
   },
   "client/src/pages/CustomerOrdersPage.tsx": {
    "longLines": 1,

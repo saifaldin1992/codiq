@@ -16,10 +16,14 @@ import { CircleAlert, Clock3, LoaderCircle, RefreshCw, RotateCcw } from "lucide-
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { t } from "@/i18n";
+import { ReturnWindowCard } from "@/components/returns/ReturnWindowCard";
 
 type ReturnRequest = {
   id: string;
   status: string;
+  kind: "refund" | "exchange";
+  exchangeOrder: { id: string; orderNumber: string } | null;
   reason: string;
   decisionNote: string | null;
   decidedAt: string | null;
@@ -130,11 +134,14 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
         </Button>
       </div>
 
+      <ReturnWindowCard storeSlug={storeSlug} />
       {/* Said before he presses, not after he is surprised. */}
       <p className="rounded-2xl bg-codiq-accent-soft px-4 py-3 text-[13px] leading-6 text-codiq-text">
         الموافقة هنا <b className="font-bold">تُرجع الطلب فعلياً</b>: تنقله إلى «مرتجع» وتعكس البيع
         في سجلك المالي — تماماً كما لو فعلتها من شاشة الطلبات. والرفض يحتاج سبباً{" "}
         <b className="font-bold">يقرؤه الزبون</b>. كلا القرارين يُسجَّل في سجل نشاط متجرك.
+        <br />
+        {t("returns.exchangeNote")}
       </p>
 
       {failure ? (
@@ -177,6 +184,9 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                   <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.tint}`}>
                     {status.label}
                   </span>
+                  <span data-testid="return-kind-badge" className="text-[11px] font-bold">
+                    {t(item.kind === "exchange" ? "returns.kindExchange" : "returns.kindRefund")}
+                  </span>
                 </div>
                 {open ? (
                   <div className="flex gap-2">
@@ -186,7 +196,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       onClick={() => void decide(item, true)}
                       className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
                     >
-                      وافق وأرجِع
+                      {item.kind === "exchange" ? t("returns.approveExchange") : "وافق وأرجِع"}
                     </Button>
                     <Button
                       size="sm"
@@ -207,6 +217,11 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
               <p className="mt-1.5 text-[13px] leading-6 text-codiq-text-secondary">
                 سبب الزبون: {item.reason}
               </p>
+              {item.exchangeOrder ? (
+                <p data-testid="return-exchange-order" className="mt-1 text-[12px] font-bold">
+                  {t("returns.exchangeSent", { number: item.exchangeOrder.orderNumber })}
+                </p>
+              ) : null}
               {item.decisionNote ? (
                 <p className="mt-1 text-[12px] text-codiq-text-muted">
                   ردّك: {item.decisionNote}

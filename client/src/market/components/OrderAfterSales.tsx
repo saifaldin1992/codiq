@@ -1,8 +1,7 @@
-/**
- * Marketplace M6 — the after-sales block on one order: the receipt code to hand
- * over, cancelling with a reason, rating, asking for a return.
- */
+/** M6 — after-sales on one order: handover code, cancel, rating, return (ق-315: its kind). */
 import { useEffect, useState } from "react";
+import { t } from "@/i18n";
+import { ReturnKindPicker, type ReturnKind } from "@/components/returns/ReturnKindPicker";
 import { CircleAlert, LoaderCircle, RotateCcw, Star, XCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
@@ -27,6 +26,7 @@ export type AfterSales = {
   returnRequest: {
     id: string;
     status: string;
+    kind?: ReturnKind;
     reason: string;
     decisionNote: string | null;
     decidedAt: string | null;
@@ -466,6 +466,7 @@ export function ReturnOrder({
   const [options, setOptions] = useState<AfterSalesOptions | null>(null);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
+  const [kind, setKind] = useState<ReturnKind>("refund");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   useEffect(() => {
@@ -475,6 +476,7 @@ export function ReturnOrder({
         .catch((error: Error) => setFailure(error.message));
   }, [open]);
   const request = state.returnRequest;
+  const payload = { reasonCode: reason, details: details.trim() || undefined, kind };
   async function call(init: RequestInit) {
     setBusy(true);
     setFailure(null);
@@ -503,7 +505,7 @@ export function ReturnOrder({
         ) : null}
         {request.status === "approved" ? (
           <p className="text-xs text-codiq-text-muted">
-            سيتواصل معك المتجر لاستلام المنتج وردّ المبلغ.
+            {t(request.kind === "exchange" ? "returns.approvedExchange" : "returns.approvedRefund")}
           </p>
         ) : null}
         {request.status === "requested" ? (
@@ -543,6 +545,7 @@ export function ReturnOrder({
   }
   return (
     <section className={card} data-testid="market-return-form">
+      <ReturnKindPicker value={kind} onChange={setKind} name="market-return-kind" />
       <p className="text-sm font-black text-codiq-text">ما سبب الإرجاع؟</p>
       {options ? (
         <ReasonList
@@ -565,12 +568,7 @@ export function ReturnOrder({
       <button
         type="button"
         disabled={!reason || (reason === "other" && !details.trim()) || busy}
-        onClick={() =>
-          void call({
-            method: "POST",
-            body: JSON.stringify({ reasonCode: reason, details: details.trim() || undefined }),
-          })
-        }
+        onClick={() => void call({ method: "POST", body: JSON.stringify(payload) })}
         className={primary}
         data-testid="market-return-submit"
       >

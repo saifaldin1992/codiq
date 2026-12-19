@@ -253,8 +253,8 @@ try {
   const storedRequest = await prisma.returnRequest.findUniqueOrThrow({ where: { id: requestId } });
   assert.equal(
     storedRequest.reversalDeadline.valueOf(),
-    completionEntry.createdAt.valueOf() + RETURN_REVERSAL_WINDOW_DAYS * 86_400_000,
-    "CD-3: the deadline is measured from the SAME entry the reversal measures from, so the merchant is not told one date while the money uses another"
+    completionEntry.createdAt.valueOf() + 7 * 86_400_000,
+    "CD-3: the deadline is measured from the SAME entry the reversal measures from — the store's window, 7 days by default (ق-315), inside the finance window"
   );
 
   // One open request per order.
