@@ -16,13 +16,13 @@
 - `PUT /store/:storeSlug/push/subscription`
 - `DELETE /store/:storeSlug/push/subscription`
 
-## الجداول (3)
+## الجداول (6)
 
-`push_subscriptions`، `store_orders`، `stores`
+`market_deal_slots`، `market_deals`، `push_subscriptions`، `shopper_followed_stores`، `store_orders`، `stores`
 
 ## الاختبارات
 
-—
+`pnpm push:deals:test`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

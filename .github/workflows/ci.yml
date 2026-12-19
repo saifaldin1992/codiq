@@ -1121,6 +1121,9 @@ jobs:
       - name: Integration — ق-322 phone notifications, encrypted, only to who asked
         run: pnpm push:test
 
+      - name: Integration — ق-322 «بدأ عرض الساعة» to followers who said yes to offers, once
+        run: pnpm push:deals:test
+
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 

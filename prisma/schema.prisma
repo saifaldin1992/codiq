@@ -3065,13 +3065,15 @@ model MarketCampaignDay {
 
 /// Marketplace M8a: one hour of «عرض الساعة».
 model MarketDealSlot {
-  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  campaignId String         @map("campaign_id") @db.Uuid
-  title      String?        @db.Text
-  startsAt   DateTime       @map("starts_at") @db.Timestamptz(6)
-  endsAt     DateTime       @map("ends_at") @db.Timestamptz(6)
-  campaign   MarketCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  deals      MarketDeal[]
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId      String         @map("campaign_id") @db.Uuid
+  title           String?        @db.Text
+  startsAt        DateTime       @map("starts_at") @db.Timestamptz(6)
+  endsAt          DateTime       @map("ends_at") @db.Timestamptz(6)
+  /// ق-322: when this hour's start went to followers' phones (claimed once).
+  pushAnnouncedAt DateTime?      @map("push_announced_at") @db.Timestamptz(6)
+  campaign        MarketCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  deals           MarketDeal[]
 
   @@index([campaignId, startsAt], map: "market_deal_slots_campaign_idx")
   @@index([startsAt, endsAt], map: "market_deal_slots_window_idx")

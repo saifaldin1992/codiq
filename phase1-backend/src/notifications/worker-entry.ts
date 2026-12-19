@@ -55,6 +55,7 @@ import {
   tickMaintenanceWindows,
 } from "../services/maintenance.service.js";
 import { scanUnreadMessages, UNREAD_MAIL_INTERVAL_MS } from "../modules/messaging/unread-mail.js";
+import { dealStartJob } from "../modules/push-notifications/deal-start.js";
 import { JOB_TICK_MS, startJobScheduler, type ScheduledJob } from "../jobs/scheduler.js";
 import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signal.js";
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
@@ -185,6 +186,13 @@ const JOBS: ScheduledJob[] = [
     name: "message-unread",
     everyMs: intervalFromEnv(process.env.CODIQ_UNREAD_MAIL_INTERVAL_MS, UNREAD_MAIL_INTERVAL_MS),
     run: () => scanUnreadMessages(),
+  },
+  // ق-322: «بدأ عرض الساعة» to followers who said yes to offers. Each tick announces what is
+  // running and arms a timer for each hour starting before the next tick (deal-start.ts).
+  {
+    name: "deal-start-push",
+    everyMs: 0, // every tick: the timers it arms reach only as far as the next one
+    run: () => dealStartJob(),
   },
   {
     name: "retention",

@@ -96,7 +96,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-insights` | — |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
-| `modules/push-notifications` | — |
+| `modules/push-notifications` | `pnpm push:deals:test` |
 | `modules/return-policy` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
