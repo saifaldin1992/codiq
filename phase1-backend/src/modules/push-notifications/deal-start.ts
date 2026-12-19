@@ -2,7 +2,8 @@
  * ق-322 (second slice) — «بدأ عرض الساعة» on the phone of a shopper who follows the store.
  *
  * Only to a shopper who ticked «والعروض أيضاً»: a deal is an offer, and that box is his yes to
- * offers. One notice per shopper per hour, however many of the stores he follows are in it.
+ * offers. One notice per shopper per hour, however many of the stores he follows are in it, and
+ * within his three offers a week (offer-cap.ts).
  *
  * WHEN: the worker's tick is half an hour, and a deal hour starts on the hour. So each tick
  * announces any hour already running and arms a timer for every hour that starts before the next
@@ -13,6 +14,7 @@ import { dbForMarket } from "../../db/tenant-router.js";
 import { JOB_TICK_MS } from "../../jobs/scheduler.js";
 import { logger } from "../../logging/logger.js";
 import { deliver, TARGET } from "./deliver.js";
+import { claimOfferPush } from "./offer-cap.js";
 import { vapidKeys } from "./vapid.js";
 
 /** Timers already set in this process, by slot — a tick does not set a second one. */
@@ -58,6 +60,8 @@ async function announceSlot(slotId: string, campaignSlug: string) {
   for (const [shopperId, storeNames] of perShopper) {
     const mine = targets.filter((target) => target.shopperId === shopperId);
     if (!mine.length) continue;
+    // ق-322: a deal hour is an offer, and counts toward his three a week (offer-cap.ts).
+    if (!(await claimOfferPush(db, shopperId, "deal"))) continue;
     const [first] = storeNames.sort();
     const body =
       storeNames.length > 1

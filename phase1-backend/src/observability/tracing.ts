@@ -150,7 +150,8 @@ function armFlush() {
   timer.unref();
 }
 
-const toNanos = (ms: number) => `${BigInt(Math.round(ms * 1000)) * 1000n}`;
+/** Milliseconds as OTLP's nanosecond string — exact, with no float in between. */
+const toNanos = (ms: number) => `${Math.round(ms)}000000`;
 
 function attributeValue(value: Attribute) {
   if (typeof value === "number") {

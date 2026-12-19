@@ -99,3 +99,16 @@ export async function startFakePushService() {
     close: () => new Promise((resolve) => server.close(resolve)),
   };
 }
+
+/** A shopper's phone, subscribed at the fake service under `name`; `marketing` is his yes to offers. */
+export function subscribeShopperPhone(prisma, push, keys, name, shopper, marketing) {
+  return prisma.pushSubscription.create({
+    data: {
+      endpoint: push.endpoint(name),
+      p256dh: keys[name].p256dh,
+      authKey: keys[name].authKey,
+      shopperId: shopper.id,
+      marketing,
+    },
+  });
+}

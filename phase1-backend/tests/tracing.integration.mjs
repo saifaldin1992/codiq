@@ -55,7 +55,10 @@ try {
   // ── 6. not https ──
   assert.equal(tracing.initTracing({ CODIQ_OTEL_ENDPOINT: "http://collector.example.com" }), false);
   assert.equal(tracing.tracingEnabled(), false);
-  assert.equal(tracing.tracesUrl("https://otlp.example.com/otlp/"), "https://otlp.example.com/otlp/v1/traces");
+  assert.equal(
+    tracing.tracesUrl("https://otlp.example.com/otlp/"),
+    "https://otlp.example.com/otlp/v1/traces"
+  );
 
   // ── 2. a request is a span ──
   assert.equal(
@@ -71,17 +74,20 @@ try {
   });
   const okId = ok.headers.get("x-request-id");
   const phone = "07701234567";
-  const missing = await fetch(
-    `${base}/nowhere/AbCdEfGhIjKlMnOpQrStUvWxYz012345?q=${phone}`,
-    { headers: { traceparent: "not-a-traceparent" } }
-  );
+  const missing = await fetch(`${base}/nowhere/AbCdEfGhIjKlMnOpQrStUvWxYz012345?q=${phone}`, {
+    headers: { traceparent: "not-a-traceparent" },
+  });
   const missingId = missing.headers.get("x-request-id");
   await new Promise((resolve) => setTimeout(resolve, 50));
   await tracing.flushTracing();
   assert.equal(received.length, 1);
   const [post] = received;
   assert.equal(post.url, "/v1/traces");
-  assert.equal(post.headers.authorization, "Basic abc123", "the backend's key travels in the header");
+  assert.equal(
+    post.headers.authorization,
+    "Basic abc123",
+    "the backend's key travels in the header"
+  );
   assert.equal(post.headers["x-scope"], "codiq");
   const resource = post.body.resourceSpans[0].resource.attributes;
   assert.deepEqual(

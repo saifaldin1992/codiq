@@ -9,11 +9,17 @@
  *   4. An hour starting before the next tick gets a timer and is heard when it starts; a
  *      follower of two stores in it hears ONE notice naming the first «ومتاجر أخرى تتابعها».
  *   5. Without keys nothing runs.
+ *   6. A follower whose three offers this week are spent hears nothing (offer-cap.ts).
  *
  * Run: pnpm push:deals:test
  */
 import assert from "node:assert/strict";
-import { browserKeys, decryptPush, startFakePushService } from "./helpers/fake-push-service.mjs";
+import {
+  browserKeys,
+  decryptPush,
+  startFakePushService,
+  subscribeShopperPhone,
+} from "./helpers/fake-push-service.mjs";
 import { seedTestShopper } from "./helpers/market-shopper.mjs";
 import { messagingWorld } from "./helpers/messaging-world.mjs";
 
@@ -35,7 +41,12 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const push = await startFakePushService();
 process.env.CODIQ_PUSH_TEST_HOST = push.host;
 
-const keys = { fan: browserKeys(), quiet: browserKeys(), stranger: browserKeys() };
+const keys = {
+  fan: browserKeys(),
+  quiet: browserKeys(),
+  stranger: browserKeys(),
+  capped: browserKeys(),
+};
 const seenBy = (name) =>
   push.received
     .filter((r) => r.path === `/push/${name}`)
@@ -49,23 +60,25 @@ try {
   const { A, B } = world;
   const shopper = (n) => seedTestShopper(prisma, `077${digits}${n}`.slice(0, 11));
   const [fan, quiet, stranger] = [await shopper(1), await shopper(2), await shopper(3)];
+  const capped = await shopper(4);
   const browser = (name, who, marketing) =>
-    prisma.pushSubscription.create({
-      data: {
-        endpoint: push.endpoint(name),
-        p256dh: keys[name].p256dh,
-        authKey: keys[name].authKey,
-        shopperId: who.id,
-        marketing,
-      },
-    });
+    subscribeShopperPhone(prisma, push, keys, name, who, marketing);
   await browser("fan", fan, true);
   await browser("quiet", quiet, false);
   await browser("stranger", stranger, true);
+  await browser("capped", capped, true);
+  await prisma.shopperMarketingPush.createMany({
+    data: [1, 2, 3].map((d) => ({
+      shopperId: capped.id,
+      source: "broadcast",
+      sentAt: new Date(Date.now() - d * 86_400_000),
+    })),
+  });
   await prisma.shopperFollowedStore.createMany({
     data: [
       { shopperId: fan.id, storeId: A.store.id },
       { shopperId: quiet.id, storeId: A.store.id },
+      { shopperId: capped.id, storeId: A.store.id },
     ],
   });
   const campaign = async (isPublished, label) => {
@@ -124,6 +137,7 @@ try {
   ]);
   assert.equal(seenBy("quiet").length, 0, "follows, but did not say yes to offers");
   assert.equal(seenBy("stranger").length, 0, "yes to offers, but follows no store in it");
+  assert.equal(seenBy("capped").length, 0, "his three offers this week are spent");
 
   // ── 2. once ──
   await announceStartedDeals();

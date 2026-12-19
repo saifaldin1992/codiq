@@ -7,11 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
-import {
-  merchantWithStore,
-  phoneBrowser,
-  signInMerchantOnPage,
-} from "./helpers/browser-session.mjs";
+import { merchantDesk } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
@@ -23,20 +19,13 @@ let browser;
 const summary = {};
 try {
   await waitUntilUp(`${base}/api/health`);
-  const { email, password, store } = await merchantWithStore(prisma, registerMerchantDirect, {
-    runId,
-    phone: `+9647${String(Date.now()).slice(-9)}`,
-  });
-  const opened = await phoneBrowser();
-  browser = opened.browser;
-  const page = await (
-    await browser.newContext({ viewport: { width: 1280, height: 900 } })
-  ).newPage();
-  page.on("pageerror", (error) => opened.errors.push(`merchant: ${error}`));
-  await signInMerchantOnPage(page, base, email, password);
+  const desk = await merchantDesk(prisma, registerMerchantDirect, base, runId);
+  ({ browser } = desk);
+  const { page, store } = desk;
 
   await page.getByRole("button", { name: "الإعدادات" }).first().click();
   await page.getByRole("button", { name: "مفاتيح API" }).first().click();
+  await page.waitForURL((url) => url.pathname.endsWith("/settings/api-keys"));
   await page.getByTestId("api-keys").waitFor();
   await page.getByText("لا مفاتيح بعد.").waitFor();
   await page.getByTestId("api-key-name").fill("برنامج المخزن");
@@ -66,7 +55,7 @@ try {
   assert.equal(after.status, 401, "revoked");
   summary.revoked = true;
 
-  assert.deepEqual(opened.errors, [], "no script errors");
+  assert.deepEqual(desk.errors, [], "no script errors");
   console.log(JSON.stringify({ suite: "api-keys-browser", ok: true, summary }, null, 2));
 } finally {
   await browser?.close();

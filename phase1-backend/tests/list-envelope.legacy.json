@@ -774,5 +774,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/push-notifications/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/push/broadcasts",
+        "reason": "BOUNDED — the last ten broadcasts (HISTORY in broadcast.ts) at one a week per store: a history screen, not a list to page through (ق-322)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

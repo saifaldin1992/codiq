@@ -57,6 +57,7 @@ import {
 } from "../services/maintenance.service.js";
 import { scanUnreadMessages, UNREAD_MAIL_INTERVAL_MS } from "../modules/messaging/unread-mail.js";
 import { dealStartJob } from "../modules/push-notifications/deal-start.js";
+import { broadcastSweepJob } from "../modules/push-notifications/broadcast.js";
 import { JOB_TICK_MS, startJobScheduler, type ScheduledJob } from "../jobs/scheduler.js";
 import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signal.js";
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
@@ -195,6 +196,8 @@ const JOBS: ScheduledJob[] = [
     everyMs: 0, // every tick: the timers it arms reach only as far as the next one
     run: () => dealStartJob(),
   },
+  // ق-322: a store's broadcast the server did not get to send (restarted after taking it).
+  { name: "push-broadcast-sweep", everyMs: 0, run: () => broadcastSweepJob() },
   {
     name: "retention",
     everyMs: intervalFromEnv(

@@ -6,23 +6,25 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (7)
+## المسارات (9)
 
 - `GET /market/push/subscription`
 - `PUT /market/push/subscription`
 - `DELETE /market/push/subscription`
+- `GET /merchant/stores/:storeSlug/push/broadcasts`
+- `POST /merchant/stores/:storeSlug/push/broadcasts`
 - `GET /public/push/key`
 - `GET /store/:storeSlug/push/subscription`
 - `PUT /store/:storeSlug/push/subscription`
 - `DELETE /store/:storeSlug/push/subscription`
 
-## الجداول (6)
+## الجداول (8)
 
-`market_deal_slots`، `market_deals`، `push_subscriptions`، `shopper_followed_stores`، `store_orders`، `stores`
+`market_deal_slots`، `market_deals`، `push_subscriptions`، `shopper_followed_stores`، `shopper_marketing_pushes`، `store_orders`، `store_push_broadcasts`، `stores`
 
 ## الاختبارات
 
-`pnpm push:deals:test`
+`pnpm push:broadcast:test`، `pnpm push:deals:test`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

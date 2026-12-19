@@ -4,6 +4,7 @@
  *   anyone    GET /public/push/key — on or off, and the public key a browser subscribes with
  *   shopper   GET|PUT|DELETE /market/push/subscription — the market app on his phone
  *   customer  GET|PUT|DELETE /store/:storeSlug/push/subscription — one store's app
+ *   store     GET|POST /merchant/stores/:storeSlug/push/broadcasts — a message to its followers
  *
  * GET takes `?endpoint=` and answers whether that browser is subscribed, and to offers too.
  */
@@ -15,8 +16,10 @@ import {
   requireTrustedWriteOrigin,
 } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
+import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
-import { subscribeSchema, unsubscribeSchema } from "./schema.js";
+import { broadcastOverview, createBroadcast } from "./broadcast.js";
+import { broadcastSchema, subscribeSchema, unsubscribeSchema } from "./schema.js";
 import {
   pushKey,
   pushSubscriptionState,
@@ -85,7 +88,30 @@ function storeRoutes(app: Express) {
   );
 }
 
+/** The owner or the store's manager (settings.manage); an API key never holds it. */
+function broadcastRoutes(app: Express) {
+  app.get(
+    "/merchant/stores/:storeSlug/push/broadcasts",
+    asyncRoute(async (request, response) => {
+      const { store } = await requireStoreActor(request, "settings.manage");
+      response.status(200).json(await broadcastOverview(store));
+    })
+  );
+  app.post(
+    "/merchant/stores/:storeSlug/push/broadcasts",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { store, actor } = await requireStoreActor(request, "settings.manage");
+      const { body } = parseOrThrow(broadcastSchema, request.body ?? {});
+      response.status(202).json({ broadcast: await createBroadcast(store.id, actor.id, body) });
+    })
+  );
+}
+
 export function registerPushRoutes(app: Express) {
+  marketRoutes(app);
+  storeRoutes(app);
+  broadcastRoutes(app);
   app.get(
     "/public/push/key",
     asyncRoute(async (_request, response) => {
@@ -93,6 +119,4 @@ export function registerPushRoutes(app: Express) {
       response.status(200).json(pushKey());
     })
   );
-  marketRoutes(app);
-  storeRoutes(app);
 }

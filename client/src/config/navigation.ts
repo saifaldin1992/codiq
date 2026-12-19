@@ -13,7 +13,6 @@ import {
   ClipboardList,
   CreditCard,
   Layers3,
-  Megaphone,
   PackageSearch,
   ShoppingBag,
   Store,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { t } from "@/i18n";
+import { merchantMarketingGroup } from "./merchant-marketing-nav";
 import { merchantSettingsGroup } from "./merchant-settings-nav";
 
 /** Mirrors the staff pattern: implemented now, or scheduled for a named phase. */
@@ -391,27 +391,7 @@ export const merchantNavGroups: NavGroup[] = [
       },
     ],
   },
-  {
-    id: "marketing",
-    label: "التسويق",
-    icon: Megaphone,
-    entries: [
-      {
-        label: "الكوبونات",
-        path: "/merchant/dashboard/marketing/coupons",
-        status: "implemented",
-        capability: "offers.coupons",
-      },
-      // Named for what it actually is. As a second «التقارير» it competed with
-      // the real one in المالية for the same word.
-      {
-        label: "أداء الكوبونات",
-        path: "/merchant/dashboard/marketing/reports",
-        status: "implemented",
-        capability: "data.analytics",
-      },
-    ],
-  },
+  merchantMarketingGroup,
   merchantSettingsGroup,
   {
     // ق-204: a group of its own — several stores per merchant is a first-order promise.

@@ -440,6 +440,7 @@ model Store {
 
   apiKeys           StoreApiKey[]
   pushSubscriptions PushSubscription[]
+  pushBroadcasts    StorePushBroadcast[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -2731,6 +2732,7 @@ model Shopper {
   partnerLinks      ShopperPartnerLink[]
   checkoutTokens    CheckoutToken[]
   pushSubscriptions PushSubscription[]
+  marketingPushes   ShopperMarketingPush[]
 
   @@map("shoppers")
 }
@@ -4059,6 +4061,35 @@ model PushSubscription {
   @@index([shopperId], map: "push_subscriptions_shopper_idx")
   @@index([storeId, customerId], map: "push_subscriptions_customer_idx")
   @@map("push_subscriptions")
+}
+
+/// ق-322: a store's message to its followers' phones — body only; title and link are fixed.
+model StorePushBroadcast {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  body       String    @db.Text
+  createdBy  String    @map("created_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt  DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+  audience   Int       @default(0)
+  reached    Int       @default(0)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt(sort: Desc)], map: "store_push_broadcasts_store_idx")
+  @@map("store_push_broadcasts")
+}
+
+/// ق-322: one offer push sent to a shopper — what the weekly cap of three counts.
+model ShopperMarketingPush {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopperId String   @map("shopper_id") @db.Uuid
+  source    String   @db.Text
+  sentAt    DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+  shopper   Shopper  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+
+  @@index([shopperId, sentAt(sort: Desc)], map: "shopper_marketing_pushes_shopper_idx")
+  @@map("shopper_marketing_pushes")
 }
 
 /// Digital products: one uploaded code — `available`, or `delivered` with the order it went to.

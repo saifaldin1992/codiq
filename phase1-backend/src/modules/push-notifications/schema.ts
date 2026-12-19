@@ -18,3 +18,6 @@ export const subscribeSchema = z.object({
 export type SubscribeInput = z.infer<typeof subscribeSchema>;
 
 export const unsubscribeSchema = z.object({ endpoint: z.string().url().max(2000) });
+
+/** ق-322: the store writes the body only — its name is the title, its market page the link. */
+export const broadcastSchema = z.object({ body: z.string().trim().min(1).max(120) });

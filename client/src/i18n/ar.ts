@@ -49,6 +49,8 @@ import { arVitals } from "./ar-vitals";
 import { arPush } from "./ar-push";
 import { arApiKeys } from "./ar-api-keys";
 import { arSettingsNav } from "./ar-settings-nav";
+import { arPushBroadcast } from "./ar-push-broadcast";
+import { arMarketingNav } from "./ar-marketing-nav";
 
 export const ar = {
   ...arCoupons,
@@ -96,6 +98,8 @@ export const ar = {
   ...arPush,
   ...arApiKeys,
   ...arSettingsNav,
+  ...arPushBroadcast,
+  ...arMarketingNav,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",

@@ -78,3 +78,25 @@ export async function phoneBrowser({ fullBrowser = false } = {}) {
   };
   return { browser, errors, phone };
 }
+
+/**
+ * A merchant with a store, signed in on a desktop-sized page: the dashboard's own screens.
+ * `registerMerchantDirect` is passed in, as to merchantWithStore.
+ */
+export async function merchantDesk(prisma, registerMerchantDirect, base, runId) {
+  const merchant = await merchantWithStore(prisma, registerMerchantDirect, {
+    runId,
+    phone: `+9647${String(Date.now()).slice(-9)}`,
+  });
+  const opened = await phoneBrowser();
+  const page = await (
+    await opened.browser.newContext({ viewport: { width: 1280, height: 900 } })
+  ).newPage();
+  page.on("pageerror", (error) => opened.errors.push(`merchant: ${error}`));
+  await signInMerchantOnPage(page, base, merchant.email, merchant.password);
+  // Settled before a test clicks the sidebar: a click during the dashboard's first loads can
+  // be undone by them (seen once in five runs of api-keys.browser right after a fresh build).
+  await page.waitForURL((url) => /^\/merchant\/stores\/[^/]+\/dashboard/.test(url.pathname));
+  await page.waitForLoadState("networkidle");
+  return { ...merchant, browser: opened.browser, errors: opened.errors, page };
+}
