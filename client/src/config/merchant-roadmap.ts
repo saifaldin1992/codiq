@@ -1,4 +1,5 @@
 /** Split from navigation.ts, which re-exports it. */
+import { t } from "@/i18n";
 import type { NavEntry } from "./navigation";
 
 /**
@@ -49,3 +50,10 @@ export const merchantRoadmap: NavEntry[] = [
   { label: "الملف الشخصي", path: "/merchant/dashboard/account/profile", status: { phase: "19" } },
   { label: "اللغة", path: "/merchant/dashboard/account/language", status: { phase: "22" } },
 ];
+
+/** The one sidebar entry that leads to everything above. */
+export const merchantRoadmapEntry: NavEntry = {
+  label: t("shell.roadmap"),
+  path: "/merchant/dashboard/roadmap",
+  status: "implemented",
+};

@@ -179,6 +179,7 @@ export const ownerNavGroups: NavGroup[] = [
       },
       { label: "الشروط والخصوصية", path: "/platform/dashboard/legal", status: "implemented" },
       { label: t("testimonials"), path: "/platform/dashboard/testimonials", status: "implemented" },
+      { label: t("vitals"), path: "/platform/dashboard/vitals", status: "implemented" },
       // ق-249 what the platform offers and for whom · the modules and the events each one hears
       { label: "الخدمات والإتاحة", path: "/platform/dashboard/services", status: "implemented" },
       { label: "الوحدات", path: "/platform/dashboard/modules", status: "implemented" },
@@ -504,14 +505,7 @@ export const merchantNavGroups: NavGroup[] = [
   },
 ];
 
-export { merchantRoadmap } from "./merchant-roadmap";
-
-/** The one sidebar entry that leads to everything above. */
-export const merchantRoadmapEntry: NavEntry = {
-  label: "قريباً",
-  path: "/merchant/dashboard/roadmap",
-  status: "implemented",
-};
+export { merchantRoadmap, merchantRoadmapEntry } from "./merchant-roadmap";
 
 /** «قريباً — المرحلة X» text for a scheduled entry; null when implemented. */
 export function comingSoonLabel(status: NavEntryStatus): string | null {

@@ -3,6 +3,7 @@ import App from "./App";
 import "./fonts";
 import "./index.css";
 import { showDatesInBaghdad } from "./lib/baghdad-time";
+import { startWebVitals } from "./lib/web-vitals";
 
 // Every date the app shows is Baghdad's, whatever the browser's zone (review batch 10).
 showDatesInBaghdad();
@@ -41,6 +42,10 @@ try {
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// ق-327: anonymous speed numbers from real visitors, after the first paint.
+if (document.readyState === "complete") startWebVitals();
+else window.addEventListener("load", startWebVitals, { once: true });
 
 // Analytics, injected ONLY when configured. The old static tag in index.html
 // shipped the literal «%VITE_ANALYTICS_ENDPOINT%» whenever the variable was

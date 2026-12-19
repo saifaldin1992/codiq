@@ -1115,6 +1115,9 @@ jobs:
       - name: Integration — ق-315 a return is an exchange or a refund, in the store's window
         run: pnpm return-exchange:test
 
+      - name: Integration — ق-327 real visitors' speed, anonymous, read by the owner
+        run: pnpm web-vitals:test
+
       - name: Integration — ت-2 customer groups kept by hand, and the directory narrowed to one
         run: pnpm customer-groups:test
 

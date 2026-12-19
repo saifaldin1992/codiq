@@ -756,5 +756,14 @@
         "reason": "BOUNDED — a store holds at most 100 couriers (COURIER_LIMIT, refused at creation with 409), each a name, a phone and its governorates."
       }
     ]
+  },
+  "modules/web-vitals/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/vitals",
+        "reason": "BOUNDED — one aggregate row per (page kind × device × metric): six kinds, two devices and five metrics, sixty rows at most whatever the traffic (ق-327). The owner compares them side by side; a page boundary would split one table."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

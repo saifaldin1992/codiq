@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -172,6 +172,7 @@
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",
     "customer-birthday:test": "tsx phase1-backend/tests/customer-birthday.integration.mjs",
     "return-exchange:test": "tsx phase1-backend/tests/return-exchange.integration.mjs",
+    "web-vitals:test": "tsx phase1-backend/tests/web-vitals.integration.mjs",
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "store-couriers:test": "tsx phase1-backend/tests/store-couriers.integration.mjs",
     "onboarding-share:test": "tsx phase1-backend/tests/onboarding-share.integration.mjs",
@@ -403,6 +404,7 @@
     "sharp": "0.35.6",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
+    "web-vitals": "6.2.3",
     "wouter": "^3.13.0",
     "zod": "^4.6.6"
   },

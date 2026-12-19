@@ -4008,6 +4008,25 @@ model PlatformTestimonial {
   @@map("platform_testimonials")
 }
 
+/// ق-327: one speed number from a real visitor's device. Anonymous by construction — no column
+/// can name a person (no address, browser string, path, session or store). Swept after
+/// RETENTION_DAYS.webVitals.
+model WebVitalSample {
+  id         BigInt   @id @default(autoincrement())
+  /// LCP · INP · CLS · FCP · TTFB.
+  metric     String   @db.Text
+  /// Milliseconds, or the unitless layout shift for CLS.
+  value      Float
+  /// market · storefront · merchant · platform · till · landing.
+  surface    String   @db.Text
+  /// mobile · desktop.
+  device     String   @db.Text
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@index([recordedAt])
+  @@map("web_vital_samples")
+}
+
 /// Digital products: one uploaded code — `available`, or `delivered` with the order it went to.
 /// The product's single variant carries the codes as stock, so checkout's reservation guards them.
 model DigitalCode {

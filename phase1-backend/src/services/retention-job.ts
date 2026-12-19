@@ -176,6 +176,17 @@ const SWEEPS: readonly Sweep[] = [
         LIMIT ${limit}
       )`,
   },
+  {
+    // ق-327: anonymous speed numbers; the owner's read reaches 90 days back and no further.
+    table: "web_vital_samples",
+    retentionDays: RETENTION_DAYS.webVitals,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM web_vital_samples WHERE id IN (
+        SELECT id FROM web_vital_samples
+        WHERE recorded_at <= ${cutoff}
+        LIMIT ${limit}
+      )`,
+  },
   // ───────────────────────────────────────────────────────────────────────────
   // STOP. The next sweep you are about to add is probably one of the five
   // tables in `NEVER_AUTO_DELETED` (retention.ts) — ledger_entries,

@@ -418,6 +418,31 @@ try {
   }
   summary.landing = true;
 
+  // ── ق-327: a real visitor's phone sends its speed (no cookie, no name); the owner reads it ──
+  // Automation is not a visitor, so the collector stays silent under it — this context poses as one.
+  await prisma.webVitalSample.deleteMany({ where: { surface: "market" } });
+  const visitor = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+  await visitor.addInitScript(() =>
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false })
+  );
+  await visitor.goto(`${base}/market`, { waitUntil: "load" });
+  await visitor.waitForTimeout(1500); // the collector starts after load and reads the buffer
+  const cookiesBefore = (await visitor.context().cookies()).map((cookie) => cookie.name).sort();
+  await visitor.goto("about:blank"); // pagehide: the beacon goes
+  let marketSamples = [];
+  for (let attempt = 0; attempt < 40 && marketSamples.length === 0; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    marketSamples = await prisma.webVitalSample.findMany({ where: { surface: "market" } });
+  }
+  assert.ok(marketSamples.length > 0, "the visitor's beacon reached the database");
+  assert.ok(marketSamples.every((sample) => sample.device === "mobile"));
+  assert.ok(marketSamples.some((sample) => sample.metric === "TTFB"));
+  const cookiesAfter = (await visitor.context().cookies()).map((cookie) => cookie.name).sort();
+  assert.deepEqual(cookiesAfter, cookiesBefore, "measuring set no cookie");
+  await owner.goto(`${base}/platform/dashboard/vitals`);
+  await owner.getByTestId("vitals-row").filter({ hasText: "السوق" }).first().waitFor();
+  summary.vitals = marketSamples.map((sample) => sample.metric).sort();
+
   // ── م-2/م-3: a ready look in «واجهة المتجر» → the preview → the storefront wears it ──
   const { storePalette } = await import("../../shared/storefront/theme.ts");
   const rose = storePalette("#c2417a").day["--codiq-accent"];
@@ -446,7 +471,15 @@ try {
       getComputedStyle(document.documentElement).getPropertyValue("--codiq-accent").trim() === want,
     rose
   );
-  assert.equal(await page.locator("#store-font-tajawal").count(), 1, "the font is fetched");
+  // ق-326: the store's font comes from our own origin, and the face is really there to draw with.
+  await page.waitForFunction(
+    () =>
+      Array.from(document.fonts).some(
+        (face) => face.family.replace(/["']/g, "") === "Tajawal" && face.status === "loaded"
+      ),
+    null,
+    { timeout: 10_000 }
+  );
   if (shots) await page.screenshot({ path: `${shots}/store-theme-storefront.png` });
   await page.goto(`${base}/market`);
   assert.equal(await page.locator("style[data-store-theme]").count(), 0, "the market is ours");

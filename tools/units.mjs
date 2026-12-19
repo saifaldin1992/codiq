@@ -91,6 +91,7 @@ export const UNITS = {
   "phase1-backend/src/modules/customer-groups": "مجموعات العملاء اليدويّة (VIP، جملة…) وأعضاؤها",
   "phase1-backend/src/modules/customer-birthday": "تاريخ ميلاد الزبون الاختياريّ (ق-316)",
   "phase1-backend/src/modules/return-policy": "مدّة الإرجاع التي يحدّدها المتجر (ق-315)",
+  "phase1-backend/src/modules/web-vitals": "سرعة الصفحات عند الزوّار الحقيقيّين، بلا هويّة (ق-327)",
   "phase1-backend/src/modules/store-export": "النسخة الكاملة من بيانات المتجر في ملفّ ZIP واحد",
   "phase1-backend/src/modules/store-roles": "أدوار الفريق التي يسمّيها المتجر وتسليمها للموظّفين",
   "phase1-backend/src/modules/merchant-security": "التحقّق بخطوتين للتاجر: تفعيله وإيقافه",

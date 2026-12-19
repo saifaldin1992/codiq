@@ -45,6 +45,7 @@ import { arIdentity } from "./ar-identity";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlanGate } from "./ar-plan-gate";
 import { arTestimonials } from "./ar-testimonials";
+import { arVitals } from "./ar-vitals";
 
 export const ar = {
   ...arCoupons,
@@ -88,6 +89,7 @@ export const ar = {
   ...arPlatformBrands,
   ...arPlanGate,
   ...arTestimonials,
+  ...arVitals,
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",

@@ -55,6 +55,11 @@ export const RETENTION_DAYS = {
    * than this mints a second order, which is why the window is not short.
    */
   checkoutRequests: 90,
+  /**
+   * ق-327 `web_vital_samples`, counted from `recorded_at`. The owner reads at most 90 days back;
+   * a sample past that is a number nobody can see.
+   */
+  webVitals: 90,
 } as const;
 
 /** The instant a row of `window` age becomes eligible, given the sweep's `now`. */

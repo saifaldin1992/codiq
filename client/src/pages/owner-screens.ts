@@ -24,6 +24,7 @@ import { RegistrationCenter } from "@/components/RegistrationCenter";
 import { SubscriptionsManager } from "@/components/SubscriptionsManager";
 import { UpgradeRequestsPanel } from "@/components/UpgradeRequestsPanel";
 import { TestimonialsPanel } from "@/components/platform-landing/TestimonialsPanel";
+import { VitalsPanel } from "@/components/platform-vitals/VitalsPanel";
 
 /**
  * The owner's screens that take nothing from the shell, by their path — one line each instead of
@@ -39,6 +40,7 @@ export const OWNER_SCREENS: Record<string, ComponentType> = {
   "/platform/dashboard/market-content": PlatformMarketContentPanel,
   "/platform/dashboard/legal": PlatformLegalPanel,
   "/platform/dashboard/testimonials": TestimonialsPanel,
+  "/platform/dashboard/vitals": VitalsPanel,
   "/platform/dashboard/market-support": PlatformMarketSupportPanel,
   "/platform/dashboard/messages": PlatformMessagesPanel,
   "/platform/dashboard/market-campaigns": PlatformMarketCampaignsPanel,
