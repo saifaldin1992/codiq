@@ -80,6 +80,7 @@ function ProductThumb({ product, base }: { product: Product; base: string | null
     >
       {product.images[0] ? (
         <img
+          loading="lazy"
           src={`${base}/products/${product.id}/images/${product.images[0].id}?v=thumb`}
           alt={product.name}
           className="h-full w-full object-cover"

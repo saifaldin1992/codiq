@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, RotateCcw, Star, XCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import type { AfterSalesOptions, Reason } from "./order-after-sales-types";
 
 export type AfterSales = {
   deliveryStage: { code: string; label: string } | null;
@@ -31,14 +32,6 @@ export type AfterSales = {
     decidedAt: string | null;
     createdAt: string;
   } | null;
-};
-type Reason = { code: string; label: string };
-type AfterSalesOptions = {
-  cancelReasons: Reason[];
-  returnReasons: Reason[];
-  ratingTags: Reason[];
-  ratingWindowDays: number;
-  returnWindowDays: number;
 };
 
 let optionsRequest: Promise<AfterSalesOptions> | null = null;
@@ -179,7 +172,8 @@ export function HandoverCode({ code, pickup }: { code: string; pickup: boolean }
         {code}
       </p>
       {qr ? (
-        <img src={qr} alt={`رمز الاستلام ${code}`} className="mx-auto h-32 w-32 rounded-xl" />
+        <img loading="eager" src={qr}
+          alt={`رمز الاستلام ${code}`} className="mx-auto h-32 w-32 rounded-xl" />
       ) : null}
     </section>
   );

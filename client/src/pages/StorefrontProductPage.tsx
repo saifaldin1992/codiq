@@ -227,7 +227,7 @@ export default function StorefrontProductPage() {
           <div className="space-y-3">
             <div className="relative aspect-square overflow-hidden rounded-[22px] bg-[var(--storefront-accent-soft)]">
               {shown ? (
-                <img
+                <img loading="eager"
                   src={storefrontApi.imageUrl(storeSlug, product.id, shown.id, "full")}
                   alt={product.name}
                   className="h-full w-full object-cover"
@@ -253,7 +253,7 @@ export default function StorefrontProductPage() {
                       onClick={() => setImageId(image.id)}
                       className={`block h-16 w-16 overflow-hidden rounded-xl border-2 ${image.id === shown?.id ? "border-[var(--storefront-accent)]" : "border-transparent"}`}
                     >
-                      <img
+                      <img loading="lazy"
                         src={storefrontApi.imageUrl(storeSlug, product.id, image.id, "thumb")}
                         alt=""
                         className="h-full w-full object-cover"

@@ -1,5 +1,9 @@
 /** Phase 20B-1 — the prescription an order needs, on the shopper's order page. */
 export const arPrescription = {
+  "prescription.order.alt": "الوصفة الطبية المرفوعة",
+  "prescription.order.storeOnly":
+    "ملف الوصفة يُعرض لتاجر المتجر وطاقمه حصراً — خصوصية بيانات طبية.",
+  "prescription.order.notUploaded": "لم يرفع الزبون الوصفة بعد؛ يظهر الملف هنا فور رفعه.",
   "prescription.pending_upload.title": "بانتظار رفع الوصفة",
   "prescription.pending_upload.detail":
     "يتضمن الطلب منتجًا بوصفة طبية. ارفع صورة واضحة للوصفة (JPEG/PNG/WebP حتى 5 MB) ليبدأ المتجر بالمعالجة.",

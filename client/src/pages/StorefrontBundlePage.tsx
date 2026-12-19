@@ -43,6 +43,7 @@ function BundleItems({ slug, bundle }: { slug: string; bundle: ShopperBundle }) 
           >
             {item.imageId ? (
               <img
+                loading="lazy"
                 src={storefrontApi.imageUrl(slug, item.productId, item.imageId, "thumb")}
                 alt={item.productName}
                 className="h-full w-full object-cover"

@@ -72,7 +72,8 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
           data-testid="market-reel-product"
         >
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
+            <img loading="lazy" src={product.imageUrl}
+              alt="" className="h-12 w-12 rounded-xl object-cover" />
           ) : (
             <ShoppingBag className="h-8 w-8 text-codiq-accent" />
           )}
@@ -149,7 +150,8 @@ function ShelfCard({ reel, rank }: { reel: MarketReel; rank?: number }) {
       <span className="absolute inset-x-0 bottom-0 space-y-0.5 bg-gradient-to-t from-codiq-text to-transparent p-1.5 pt-6 text-codiq-surface">
         <span className="flex items-center gap-1 text-[10px] font-bold">
           {reel.store.logoUrl ? (
-            <img src={reel.store.logoUrl} alt="" className="h-4 w-4 rounded-full object-cover" />
+            <img loading="lazy" src={reel.store.logoUrl}
+              alt="" className="h-4 w-4 rounded-full object-cover" />
           ) : null}
           <span className="truncate">{reel.store.name}</span>
         </span>

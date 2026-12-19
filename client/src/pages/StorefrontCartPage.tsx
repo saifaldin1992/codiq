@@ -103,6 +103,7 @@ export default function StorefrontCartPage() {
               >
                 {item.product?.image ? (
                   <img
+                    loading="lazy"
                     src={storefrontApi.imageUrl(
                       slug,
                       item.productId,

@@ -98,6 +98,7 @@ function RequestCard({ entry, onDecided }: { entry: PendingIdentity; onDecided: 
     >
       <a href={identityDocumentUrl(entry.id)} target="_blank" rel="noreferrer">
         <img
+          loading="lazy"
           src={identityDocumentUrl(entry.id)}
           alt={t("identity.owner.document", { store: entry.store.name })}
           className="max-h-56 w-full rounded-2xl border border-codiq-border object-contain"

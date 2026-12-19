@@ -134,6 +134,7 @@ export function MarketImageSearchPage() {
         <div className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm">
           {preview ? (
             <img
+              loading="eager"
               src={preview}
               alt="صورتك"
               className="h-20 w-20 rounded-2xl object-cover"

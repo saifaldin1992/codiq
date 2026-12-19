@@ -15,6 +15,7 @@ import { useCheckoutSummary } from "../use-checkout-summary";
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
+import { SummaryRow as Row } from "../components/SummaryRow";
 
 const newKey = () =>
   (crypto.randomUUID
@@ -234,7 +235,8 @@ export function MarketCheckoutPage() {
             <li key={line.id} className="flex items-center gap-2 text-xs">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-codiq-surface-sunken">
                 {line.product.imageUrl ? (
-                  <img src={line.product.imageUrl} alt="" className="h-full w-full object-cover" />
+                  <img loading="lazy" src={line.product.imageUrl}
+                    alt="" className="h-full w-full object-cover" />
                 ) : (
                   <Package className="h-4 w-4 text-codiq-text-muted" />
                 )}
@@ -517,11 +519,3 @@ export function MarketCheckoutPage() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between text-codiq-text-secondary">
-      <span>{label}</span>
-      <span className="font-bold text-codiq-text">{value}</span>
-    </div>
-  );
-}

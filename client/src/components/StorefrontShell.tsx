@@ -28,7 +28,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -52,23 +52,7 @@ import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
 import { DrawerCampaigns, DrawerPolicies } from "@/components/storefront/drawer-links";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
 import { errorMessage, StorefrontCategory, storefrontApi } from "@/lib/storefront-api";
-
-/**
- * The storefront speaks the platform's tokens — the owner's instruction is
- * Codiq's identity with the reference's arrangement. Aliased once here so
- * every storefront component can keep saying `--storefront-*`.
- */
-const storefrontVariables = {
-  "--storefront-canvas": "var(--codiq-canvas)",
-  "--storefront-surface": "var(--codiq-surface)",
-  "--storefront-text": "var(--codiq-text)",
-  "--storefront-muted": "var(--codiq-text-muted)",
-  "--storefront-accent": "var(--codiq-accent)",
-  "--storefront-accent-hover": "var(--codiq-accent-hover)",
-  "--storefront-accent-soft": "var(--codiq-accent-soft)",
-  "--storefront-accent-strong": "var(--codiq-accent-strong)",
-  "--storefront-border": "var(--codiq-border)",
-} as CSSProperties;
+import { storefrontVariables } from "@/lib/storefront-variables";
 
 /** ق-199: the merchant's one sentence, above everything, moving — with a pause (WCAG 2.2.2), and still when motion is reduced (the CSS handles that). */
 function AnnouncementStrip({ text }: { text: string }) {
@@ -257,6 +241,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                   <SheetTitle className="flex items-center gap-2 text-base font-black text-[var(--storefront-text)]">
                     {config?.logoUrl ? (
                       <img
+                        loading="eager"
                         src={config.logoUrl}
                         alt=""
                         className="h-8 w-8 rounded-lg object-cover"
@@ -369,6 +354,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
             >
               {config?.logoUrl ? (
                 <img
+                  loading="eager"
                   src={config.logoUrl}
                   alt={name}
                   className="h-9 w-9 shrink-0 rounded-xl object-cover"

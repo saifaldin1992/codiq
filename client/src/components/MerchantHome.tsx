@@ -432,7 +432,7 @@ export function MerchantHome({
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
             {store.hasLogo ? (
-              <img
+              <img loading="eager"
                 src={`/api/store/${encodeURIComponent(store.slug)}/logo`}
                 alt=""
                 className="h-12 w-12 rounded-2xl object-cover"

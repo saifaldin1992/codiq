@@ -17,6 +17,7 @@ function BrandHeader({ brand }: { brand: Brand }) {
     <section className="flex items-center gap-4">
       {brand.logoUrl ? (
         <img
+          loading="eager"
           src={brand.logoUrl}
           alt=""
           className="h-16 w-16 rounded-2xl border border-codiq-border bg-codiq-surface object-contain p-1"

@@ -43,6 +43,7 @@ import { writeMarketLocation } from "../market-location";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { copyAndNotify } from "@/lib/notify";
+import type { Address } from "./market-account-types";
 
 const field =
   "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
@@ -85,7 +86,8 @@ export function MarketAccountPage() {
     <div className="space-y-4" data-testid="market-account">
       <section className="flex items-center gap-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         {shopper.avatarUrl ? (
-          <img src={shopper.avatarUrl} alt="" className="h-14 w-14 rounded-full object-cover" />
+          <img loading="eager" src={shopper.avatarUrl}
+            alt="" className="h-14 w-14 rounded-full object-cover" />
         ) : (
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
             <UserRound className="h-7 w-7" />
@@ -347,7 +349,8 @@ export function MarketAccountInfoPage() {
       <h1 className="text-xl font-black text-codiq-text">بياناتي</h1>
       <section className="flex items-center gap-4 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         {shopper.avatarUrl ? (
-          <img src={shopper.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" />
+          <img loading="lazy" src={shopper.avatarUrl}
+            alt="" className="h-16 w-16 rounded-full object-cover" />
         ) : (
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
             <UserRound className="h-8 w-8" />
@@ -475,19 +478,6 @@ export function MarketAccountInfoPage() {
 }
 
 // ── العناوين ─────────────────────────────────────────────────────────────────
-
-type Address = {
-  id: string;
-  label: string;
-  recipientName: string;
-  phone: string;
-  altPhone: string | null;
-  governorate: { key: string; name: string };
-  district: { id: number; name: string };
-  addressLine: string;
-  location: { latitude: number; longitude: number } | null;
-  isDefault: boolean;
-};
 
 export function MarketAddressesPage() {
   const { status, shopper } = useSignedIn();

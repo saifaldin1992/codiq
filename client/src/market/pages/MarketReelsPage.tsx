@@ -162,7 +162,8 @@ function ReelSlide({
           data-testid="market-reel-store"
         >
           {reel.store.logoUrl ? (
-            <img src={reel.store.logoUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
+            <img loading="lazy" src={reel.store.logoUrl}
+              alt="" className="h-7 w-7 rounded-full object-cover" />
           ) : null}
           {reel.store.name}
         </Link>

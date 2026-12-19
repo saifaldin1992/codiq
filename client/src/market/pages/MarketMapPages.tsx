@@ -25,9 +25,9 @@ import { marketGet } from "../market-api";
 import { accountCall, useShopper } from "../market-shopper";
 import { LOCATE_TEXT, locateShopper, type LatLng, type LocateFailure } from "../market-geo";
 import { StoreListRow } from "../components/StoreCards";
-import type { MarketStoreCard } from "../market-types";
 import { StoreMap, type MapBox, type MapConfig, type MapPin } from "../map/StoreMap";
 import { LOCALE } from "@/lib/locale";
+import type { RouteResult } from "./market-map-types";
 
 function useMapConfig() {
   const [config, setConfig] = useState<MapConfig | null>(null);
@@ -198,7 +198,8 @@ export function MarketMapPage() {
           data-testid="market-map-card"
         >
           {selected.logoUrl ? (
-            <img src={selected.logoUrl} alt="" className="h-12 w-12 rounded-2xl object-cover" />
+            <img loading="lazy" src={selected.logoUrl}
+              alt="" className="h-12 w-12 rounded-2xl object-cover" />
           ) : (
             <MapPinned className="h-10 w-10 text-codiq-accent" />
           )}
@@ -264,13 +265,6 @@ type Address = {
   id: string;
   label: string;
   location: { latitude: number; longitude: number } | null;
-};
-type RouteStore = MarketStoreCard & { alongKm: number };
-type RouteResult = {
-  routeKm: number;
-  corridorKm: number;
-  stores: RouteStore[];
-  truncated: boolean;
 };
 const CORRIDORS = [0.5, 1, 2, 5];
 const metres = (km: number) =>

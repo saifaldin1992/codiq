@@ -8,29 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
-
-type Status = "pending" | "listed" | "rejected" | "delisted";
-type Row = {
-  id: string;
-  slug: string;
-  name: string;
-  businessType: string | null;
-  logoUrl: string | null;
-  location: string | null;
-  merchantName: string | null;
-  businessName: string;
-  activeProducts: number;
-  status: Status;
-  statusAt: string | null;
-  note: string | null;
-  verified: boolean;
-  isBrand: boolean;
-  boostedUntil: string | null;
-  ambassadorUntil: string | null;
-  score: number | null;
-  tier: string | null;
-  completedOrders: number;
-};
+import type { Row, Status } from "./platform-market-types";
 
 const TABS: { status: Status; label: string }[] = [
   { status: "pending", label: "بانتظار القرار" },
@@ -188,7 +166,8 @@ export function PlatformMarketPanel() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 {row.logoUrl ? (
-                  <img src={row.logoUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
+                  <img loading="lazy" src={row.logoUrl}
+                    alt="" className="h-12 w-12 rounded-xl object-cover" />
                 ) : (
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
                     <Store className="h-5 w-5" />

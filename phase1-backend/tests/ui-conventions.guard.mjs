@@ -2,7 +2,7 @@
  * Mechanical guards for interface decisions that are cheap to break by accident
  * and expensive to notice: a rule nobody checks is a promise, not a rule.
  *
- * Today it holds two:
+ * Today it holds three:
  *
  * **ق-98 / P27-10** — no raw `type="password"` anywhere in `client/src`. Every
  * password field goes through `components/ui/password-input`, so the reveal
@@ -18,6 +18,12 @@
  * wait reads shorter. A spinner stays only inside an action — a button that is sending, a tile
  * that is uploading — and there it is small: `<LoaderCircle>` at h-4 / size-4 or smaller. A
  * bigger one, or one with no size at all (lucide draws 24px), is a content loader in disguise.
+ *
+ * **Video tip #15** — every `<img>` says when it loads. `loading="lazy"` is the default choice:
+ * a list of forty product cards must not download forty pictures nobody has scrolled to. The
+ * picture the page is about (the first banner, the product's main photo, the header logo, a
+ * receipt about to print) says `eager`. The rule is that the choice is written, not left to the
+ * browser's default, which is eager for everything.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -73,6 +79,30 @@ export function findContentSpinners() {
   return violations;
 }
 
+export function findUndecidedImages() {
+  const violations = [];
+  for (const file of sourceFiles(CLIENT)) {
+    const relativePath = relative(repoRoot, file).replace(/\\/g, "/");
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(/<img\b[\s\S]*?\/>/g)) {
+      if (/\bloading=/.test(match[0])) continue;
+      const line = source.slice(0, match.index).split("\n").length;
+      violations.push({ file: relativePath, line, text: match[0].split("\n")[0].trim() });
+    }
+  }
+  return violations;
+}
+
+const undecided = findUndecidedImages();
+if (undecided.length) {
+  console.error(
+    `Video tip #15: ${undecided.length} <img> without loading=. Say lazy (the default ` +
+      `choice) or eager (the picture the page is about):\n` +
+      undecided.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
+  );
+  process.exitCode = 1;
+}
+
 const spinners = findContentSpinners();
 if (spinners.length) {
   console.error(
@@ -91,13 +121,13 @@ if (violations.length) {
       violations.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
   );
   process.exitCode = 1;
-} else if (!spinners.length) {
+} else if (!spinners.length && !undecided.length) {
   console.log(
     JSON.stringify(
       {
         suite: "ui-conventions",
         status: "passed",
-        summary: { rawPasswordFields: 0, contentSpinners: 0 },
+        summary: { rawPasswordFields: 0, contentSpinners: 0, undecidedImages: 0 },
       },
       null,
       2

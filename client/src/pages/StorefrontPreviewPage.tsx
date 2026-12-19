@@ -58,6 +58,7 @@ function PreviewGallery(props: {
       <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-[var(--storefront-accent-soft)]">
         {product.images[shown] ? (
           <img
+            loading="eager"
             src={picture(product.images[shown].id, "full")}
             alt={product.name}
             className="h-full w-full object-cover"
@@ -69,6 +70,7 @@ function PreviewGallery(props: {
           {product.images.map((image, index) => (
             <button key={image.id} type="button" onClick={() => setShown(index)}>
               <img
+                loading="lazy"
                 src={picture(image.id, "thumb")}
                 alt=""
                 className="h-16 w-16 rounded-xl object-cover"

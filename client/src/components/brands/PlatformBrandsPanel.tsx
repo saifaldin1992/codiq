@@ -177,6 +177,7 @@ function BrandRow({ brand, act }: { brand: OwnerBrand; act: Act }) {
     >
       {brand.logoUrl ? (
         <img
+          loading="lazy"
           src={brand.logoUrl}
           alt=""
           className="h-12 w-12 rounded-xl border border-codiq-border object-contain"

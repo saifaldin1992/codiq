@@ -308,7 +308,7 @@ function TicketDetail({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img
+                <img loading="lazy"
                   src={paths.image(attachment.id)}
                   alt={`مرفق من ${AUTHOR[attachment.authorKind] ?? ""}`}
                   className="h-20 w-20 rounded-xl border border-codiq-border object-cover"

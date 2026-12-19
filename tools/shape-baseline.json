@@ -813,7 +813,7 @@
   },
   "client/src/components/MarketProfilePanel.tsx": {
    "longLines": 0,
-   "oversize": 265,
+   "oversize": 230,
    "longFunctions": 1
   },
   "client/src/components/MarketReelsPanel.tsx": {
@@ -933,7 +933,7 @@
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
    "longLines": 1,
-   "oversize": 996,
+   "oversize": 982,
    "longFunctions": 8
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
@@ -948,7 +948,7 @@
   },
   "client/src/components/PlatformMarketPanel.tsx": {
    "longLines": 1,
-   "oversize": 55,
+   "oversize": 35,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketPaymentsPanel.tsx": {
@@ -1073,12 +1073,12 @@
   },
   "client/src/components/StorefrontSettingsPanel.tsx": {
    "longLines": 0,
-   "oversize": 932,
+   "oversize": 928,
    "longFunctions": 10
   },
   "client/src/components/StorefrontShell.tsx": {
    "longLines": 3,
-   "oversize": 337,
+   "oversize": 324,
    "longFunctions": 1
   },
   "client/src/components/SubscriptionPanel.tsx": {
@@ -1143,7 +1143,7 @@
   },
   "client/src/components/order-workspace/detail.tsx": {
    "longLines": 0,
-   "oversize": 377,
+   "oversize": 366,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/internal.tsx": {
@@ -1278,7 +1278,7 @@
   },
   "client/src/market/components/OrderAfterSales.tsx": {
    "longLines": 0,
-   "oversize": 278,
+   "oversize": 272,
    "longFunctions": 3
   },
   "client/src/market/components/ProductBrowser.tsx": {
@@ -1298,7 +1298,7 @@
   },
   "client/src/market/pages/MarketAccountPages.tsx": {
    "longLines": 1,
-   "oversize": 556,
+   "oversize": 547,
    "longFunctions": 4
   },
   "client/src/market/pages/MarketCampaignPage.tsx": {
@@ -1318,7 +1318,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 3,
-   "oversize": 212,
+   "oversize": 206,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {
@@ -1338,7 +1338,7 @@
   },
   "client/src/market/pages/MarketMapPages.tsx": {
    "longLines": 1,
-   "oversize": 219,
+   "oversize": 213,
    "longFunctions": 2
   },
   "client/src/market/pages/MarketPartnerPages.tsx": {

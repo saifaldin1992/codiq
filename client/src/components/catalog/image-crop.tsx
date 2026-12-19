@@ -90,6 +90,7 @@ function CropWindow({ file, onDone }: { file: File; onDone: (file: File | null) 
         {...pointer}
       >
         <img
+          loading="eager"
           ref={image}
           src={url}
           alt=""
@@ -128,7 +129,7 @@ function Thumb({ file, cropped, onCrop, onRemove }: ThumbProps) {
   const url = usePreview(file);
   return (
     <li className="w-20 space-y-1 text-center" data-testid="chosen-image">
-      <img src={url} alt="" className="h-20 w-20 rounded-xl object-cover" />
+      <img loading="eager" src={url} alt="" className="h-20 w-20 rounded-xl object-cover" />
       <div className="flex justify-center gap-1">
         <button
           type="button"

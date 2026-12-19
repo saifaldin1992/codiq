@@ -92,6 +92,7 @@ export function PrescriptionSection({
       <p className="mt-2 text-sm leading-6">{t(`prescription.${state}.detail`)}</p>
       {hasFile ? (
         <img
+          loading="lazy"
           src={storefrontApi.prescriptionUrl(slug, order.id)}
           alt={t("prescription.uploaded")}
           className="mt-4 max-h-64 rounded-2xl border border-white/60 object-contain"

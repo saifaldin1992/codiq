@@ -402,7 +402,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
         <>
           {qr ? (
             <figure className="mb-5 flex flex-col items-center gap-2">
-              <img
+              <img loading="eager"
                 src={qr}
                 alt="رمز QR يحمل مفتاح المصادقة الثنائية — امسحه بتطبيق المصادقة"
                 data-testid={`${id}-qr`}

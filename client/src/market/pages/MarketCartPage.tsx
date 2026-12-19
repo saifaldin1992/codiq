@@ -135,7 +135,8 @@ export function MarketCartPage() {
             className="flex items-center gap-2 text-sm font-black text-codiq-text"
           >
             {group.store.logoUrl ? (
-              <img src={group.store.logoUrl} alt="" className="h-8 w-8 rounded-xl object-cover" />
+              <img loading="lazy" src={group.store.logoUrl}
+                alt="" className="h-8 w-8 rounded-xl object-cover" />
             ) : (
               <Store className="h-5 w-5 text-codiq-accent" />
             )}{" "}
@@ -206,7 +207,8 @@ function Line({
         className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-codiq-surface-sunken"
       >
         {line.product.imageUrl ? (
-          <img src={line.product.imageUrl} alt="" className="h-full w-full object-cover" />
+          <img loading="lazy" src={line.product.imageUrl}
+            alt="" className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full items-center justify-center text-codiq-text-muted">
             <Package className="h-6 w-6" />

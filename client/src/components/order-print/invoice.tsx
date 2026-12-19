@@ -106,15 +106,7 @@ function InvoiceItems({ storeSlug, order, choice, storefront }: ItemsProps) {
             <tr key={item.id} className="border-b border-codiq-neutral-soft">
               <td className="py-1.5 text-start font-semibold">
                 <span className="flex items-center gap-2">
-                  {src ? (
-                    <img
-                      src={src}
-                      alt=""
-                      className="h-9 w-9 shrink-0 rounded-md object-cover"
-                      // a product taken off sale has no public picture: no broken icon on paper
-                      onError={(event) => (event.currentTarget.hidden = true)}
-                    />
-                  ) : null}
+                  {src ? <ItemPicture src={src} /> : null}
                   <span>
                     {item.productName}
                     {item.variantName ? (
@@ -142,6 +134,20 @@ function InvoiceItems({ storeSlug, order, choice, storefront }: ItemsProps) {
 }
 
 /** The order number as a QR, drawn in the browser (no request leaves it). */
+/** Eager: the sheet is printed as soon as it opens. A product taken off sale has no public
+ * picture — no broken icon on paper. */
+function ItemPicture({ src }: { src: string }) {
+  return (
+    <img
+      loading="eager"
+      src={src}
+      alt=""
+      className="h-9 w-9 shrink-0 rounded-md object-cover"
+      onError={(event) => (event.currentTarget.hidden = true)}
+    />
+  );
+}
+
 function OrderQr({ value }: { value: string }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
@@ -155,6 +161,12 @@ function OrderQr({ value }: { value: string }) {
     };
   }, [value]);
   return src ? (
-    <img src={src} alt={t("invoice.qr")} data-testid="invoice-qr" className="h-16 w-16" />
+    <img
+      loading="eager"
+      src={src}
+      alt={t("invoice.qr")}
+      data-testid="invoice-qr"
+      className="h-16 w-16"
+    />
   ) : null;
 }

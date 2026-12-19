@@ -38,18 +38,8 @@ import { call, Card, useSection, type CustomPage, type Settings } from "./storef
 import { ReachCards } from "./storefront-settings/ReachCards";
 import { ThemeCard } from "./storefront-settings/ThemeCard";
 import { OrderThanksCard } from "./storefront-settings/OrderThanksCard";
+import type { Banner, BannerPlacement } from "./storefront-settings-types";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
-type BannerPlacement = "hero" | "mid";
-type Banner = {
-  id: string;
-  url: string;
-  linkUrl: string | null;
-  altText: string | null;
-  isActive: boolean;
-  sortOrder: number;
-  byteSize: number;
-  placement: BannerPlacement;
-};
 const PLACEMENT_LABEL: Record<BannerPlacement, string> = {
   hero: "السلايدر الرئيسي — أعلى الصفحة",
   mid: "الشريط الترويجي — وسط الصفحة",
@@ -163,7 +153,12 @@ function IdentityCard({
       <div className="flex flex-wrap items-center gap-4">
         <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-codiq-border bg-codiq-canvas">
           {settings.logo ? (
-            <img src={settings.logo.url} alt="شعار المتجر" className="h-full w-full object-cover" />
+            <img
+              loading="lazy"
+              src={settings.logo.url}
+              alt="شعار المتجر"
+              className="h-full w-full object-cover"
+            />
           ) : (
             <ShoppingBag className="h-7 w-7 text-codiq-text-muted" />
           )}
@@ -517,6 +512,7 @@ function BannerRow({
       className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row ${banner.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-border-strong bg-codiq-surface-sunken"}`}
     >
       <img
+        loading="lazy"
         src={banner.url}
         alt={banner.altText ?? ""}
         className="h-24 w-full shrink-0 rounded-xl object-cover sm:w-40"

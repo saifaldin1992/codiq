@@ -456,7 +456,7 @@ export function MarketTicketPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img
+                <img loading="lazy"
                   src={`${url}/attachments/${attachment.id}`}
                   alt="مرفق"
                   className="h-16 w-16 rounded-xl object-cover"

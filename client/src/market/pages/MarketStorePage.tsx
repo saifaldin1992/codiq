@@ -131,7 +131,7 @@ export function MarketStorePage() {
     <div className="-mx-4 -mt-4 space-y-4" data-testid="market-store-page">
       <div className="relative h-36 bg-codiq-accent-soft">
         {store.coverUrl ? (
-          <img src={store.coverUrl} alt="" className="h-full w-full object-cover" />
+          <img loading="eager" src={store.coverUrl} alt="" className="h-full w-full object-cover" />
         ) : null}
         <button
           type="button"
@@ -147,7 +147,7 @@ export function MarketStorePage() {
       <section className="relative mx-4 -mt-12 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         <div className="flex items-start gap-3">
           {store.logoUrl ? (
-            <img
+            <img loading="eager"
               src={store.logoUrl}
               alt=""
               className="-mt-10 h-20 w-20 shrink-0 rounded-[22px] border-4 border-codiq-surface bg-codiq-surface object-cover shadow"

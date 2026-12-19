@@ -215,7 +215,7 @@ export function MarketHomePage() {
                       <div className="flex -space-x-2 space-x-reverse">
                         {mall.logos.map((logo) =>
                           logo.logoUrl ? (
-                            <img
+                            <img loading="lazy"
                               key={logo.slug}
                               src={logo.logoUrl}
                               alt=""

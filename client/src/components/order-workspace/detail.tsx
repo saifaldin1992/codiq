@@ -34,6 +34,7 @@ import {
   PAYMENT_METHOD_LABEL,
 } from "./shared";
 import { OrderFact, OrderFactLabel } from "./fact";
+import { PrescriptionFile } from "./prescription-file";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
 import { OrderDigitalPanel } from "./digital";
@@ -437,23 +438,11 @@ export function OrderDetail({
               </div>
             ) : null}
           </div>
-          {prescriptionHasFile && scope.kind === "merchant" ? (
-            <img
-              src={`${basePath(scope)}/${order.id}/prescription`}
-              alt="الوصفة الطبية المرفوعة"
-              className="mt-4 max-h-72 rounded-2xl border border-codiq-border object-contain"
-            />
-          ) : null}
-          {prescriptionHasFile && scope.kind === "platform" ? (
-            <p className="mt-3 text-sm leading-6 text-codiq-text-muted">
-              ملف الوصفة يُعرض لتاجر المتجر وطاقمه حصراً — خصوصية بيانات طبية.
-            </p>
-          ) : null}
-          {!prescriptionHasFile ? (
-            <p className="mt-3 text-sm leading-6 text-codiq-text-muted">
-              لم يرفع الزبون الوصفة بعد؛ يظهر الملف هنا فور رفعه.
-            </p>
-          ) : null}
+          <PrescriptionFile
+            hasFile={prescriptionHasFile}
+            scope={scope}
+            src={`${basePath(scope)}/${order.id}/prescription`}
+          />
           {order.prescriptionStatus === "rejected" ? (
             <p className="mt-3 text-xs leading-6 text-codiq-danger">
               الوصفة الأخيرة مرفوضة — يمكن للزبون رفع وصفة بديلة من صفحة طلبه.

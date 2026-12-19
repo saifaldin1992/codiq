@@ -13,7 +13,7 @@ type Link = (platformBrandId: string | null, done: string) => Promise<boolean>;
 
 function BrandLogo({ brand }: { brand: PlatformBrandRef }) {
   return brand.logoUrl ? (
-    <img src={brand.logoUrl} alt="" className="h-5 w-5 rounded object-contain" />
+    <img loading="lazy" src={brand.logoUrl} alt="" className="h-5 w-5 rounded object-contain" />
   ) : (
     <Link2 className="h-4 w-4" />
   );

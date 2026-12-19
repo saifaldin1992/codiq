@@ -20,6 +20,7 @@ import { askDelete } from "@/components/ui/confirm-dialog";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time"; // ت-١: Baghdad hours
 
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
+import type { Banner } from "./platform-market-content-types";
 const TABS: { id: Tab; label: string }[] = [
   { id: "home", label: "الواجهة" },
   { id: "banners", label: "البنرات" },
@@ -357,22 +358,6 @@ function HomeTab({ report }: { report: Report }) {
 
 // ── banners ──────────────────────────────────────────────────────────────────
 
-type Banner = {
-  id: string;
-  placement: string;
-  title: string;
-  subtitle: string | null;
-  imageUrl: string | null;
-  linkKind: string;
-  linkTarget: string | null;
-  startsAt: string | null;
-  endsAt: string | null;
-  sortOrder: number;
-  isActive: boolean;
-  isAd: boolean;
-  views: number;
-  clicks: number;
-};
 const PLACEMENTS: Record<string, string> = {
   home_hero: "الرئيسيّة — أعلى",
   home_strip: "الرئيسيّة — شريط",
@@ -579,7 +564,8 @@ function BannersTab({ report }: { report: Report }) {
           >
             <div className="h-14 w-28 overflow-hidden rounded-xl bg-codiq-accent-soft">
               {row.imageUrl ? (
-                <img src={row.imageUrl} alt="" className="h-full w-full object-cover" />
+                <img loading="lazy" src={row.imageUrl}
+                  alt="" className="h-full w-full object-cover" />
               ) : null}
             </div>
             <div className="min-w-0 flex-1">

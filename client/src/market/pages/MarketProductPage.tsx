@@ -439,7 +439,7 @@ export function MarketProductPage() {
           onClose={() => setZoom(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-codiq-text"
         >
-          <img src={zoom} alt="" className="max-h-full max-w-full object-contain" />
+          <img loading="eager" src={zoom} alt="" className="max-h-full max-w-full object-contain" />
           <button
             type="button"
             aria-label="إغلاق"
