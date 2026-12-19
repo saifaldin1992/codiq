@@ -90,6 +90,8 @@ while (queue.length > 0) {
   if (!chunk) fail(`المدخل «${key}» مستورد لكنه غائب عن manifest.`);
   if (chunk.file) expected.push(`/${chunk.file}`);
   for (const sheet of chunk.css ?? []) expected.push(`/${sheet}`);
+  // ق-326: the self-hosted font files the entry's CSS names (the till draws offline).
+  for (const asset of chunk.assets ?? []) if (asset.endsWith(".woff2")) expected.push(`/${asset}`);
   for (const imported of chunk.imports ?? []) queue.push(imported);
 }
 const expectedUnique = expected.filter((url, index) => expected.indexOf(url) === index).sort();
@@ -142,8 +144,7 @@ const expectedHash = createHash("sha256")
   .digest("hex")
   .slice(0, 16);
 const hashMatch = sw.match(/const BUILD_HASH = "([0-9a-f]+)"/);
-if (!hashMatch)
-  fail("لم يُعثر على BUILD_HASH داخل sw.js — تغيّر شكل الملف؛ حدّث هذا الحارس عمداً.");
+if (!hashMatch) fail("لم يُعثر على BUILD_HASH داخل sw.js — تغيّر شكل الملف؛ حدّث هذا الحارس عمداً.");
 if (hashMatch[1] !== expectedHash) {
   fail(
     `BUILD_HASH داخل sw.js (${hashMatch[1]}) لا يساوي المشتق من القائمة الحالية (${expectedHash}) — القائمة من بناء سابق؛ أعد \`pnpm build\` كاملاً.`

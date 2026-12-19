@@ -17,12 +17,12 @@ export const STORE_FONTS = ["rubik", "cairo", "tajawal", "almarai"] as const;
 export type StoreFont = (typeof STORE_FONTS)[number];
 export const DEFAULT_STORE_FONT: StoreFont = "rubik";
 
-/** The CSS family and the Google Fonts name of each; rubik is the platform's own. */
-export const FONT_FAMILIES: Record<StoreFont, { family: string; google: string }> = {
-  rubik: { family: '"Rubik"', google: "Rubik:wght@400;500;600;700" },
-  cairo: { family: '"Cairo"', google: "Cairo:wght@400;500;600;700" },
-  tajawal: { family: '"Tajawal"', google: "Tajawal:wght@400;500;700" },
-  almarai: { family: '"Almarai"', google: "Almarai:wght@400;700" },
+/** The CSS family name of each store font; its faces are bundled (client/src/lib/store-theme). */
+export const FONT_FAMILIES: Record<StoreFont, { family: string }> = {
+  rubik: { family: '"Rubik"' },
+  cairo: { family: '"Cairo"' },
+  tajawal: { family: '"Tajawal"' },
+  almarai: { family: '"Almarai"' },
 };
 
 export const HEX_COLOUR = /^#[0-9a-f]{6}$/;

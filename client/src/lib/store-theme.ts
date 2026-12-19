@@ -1,7 +1,7 @@
 /**
  * Ideas study م-2 — drawing a store's colour and font: the CSS a store's choice becomes, and the
- * font's stylesheet, fetched once and only when a store uses it. Shared by the storefront (on the
- * whole document) and the merchant's preview (on its phone frame only).
+ * font's faces, fetched once and only when a store uses it, from this origin (ق-326).
+ * Shared by the storefront (on the whole document) and the merchant's preview (its phone frame).
  */
 import { FONT_FAMILIES, storePalette, type StoreFont } from "@shared/storefront/theme";
 
@@ -27,14 +27,34 @@ export function themeStylesheet(theme: { accent?: string; font?: StoreFont }) {
   ].join("\n");
 }
 
-/** Adds the font's Google stylesheet once; the platform's own (rubik) is already loaded. */
+/**
+ * ق-326: each store font is bundled as its own lazy chunk — 400, 600 and 700 where the family
+ * has them (Tajawal and Almarai stop at 400 and 700; a 600 is drawn with 700). The platform's
+ * own (rubik) is already loaded by src/fonts.ts.
+ */
+const STORE_FONT_FACES: Record<Exclude<StoreFont, "rubik">, () => Promise<unknown>> = {
+  cairo: () =>
+    Promise.all([
+      import("@fontsource/cairo/arabic-400.css"),
+      import("@fontsource/cairo/arabic-600.css"),
+      import("@fontsource/cairo/arabic-700.css"),
+    ]),
+  tajawal: () =>
+    Promise.all([
+      import("@fontsource/tajawal/arabic-400.css"),
+      import("@fontsource/tajawal/arabic-700.css"),
+    ]),
+  almarai: () =>
+    Promise.all([
+      import("@fontsource/almarai/arabic-400.css"),
+      import("@fontsource/almarai/arabic-700.css"),
+    ]),
+};
+const requested = new Set<StoreFont>();
+
+/** Adds the font's faces once. */
 export function loadStoreFont(font: StoreFont) {
-  if (font === "rubik" || typeof document === "undefined") return;
-  const id = `store-font-${font}`;
-  if (document.getElementById(id)) return;
-  const link = document.createElement("link");
-  link.id = id;
-  link.rel = "stylesheet";
-  link.href = `https://fonts.googleapis.com/css2?family=${FONT_FAMILIES[font].google}&display=swap`;
-  document.head.appendChild(link);
+  if (font === "rubik" || typeof document === "undefined" || requested.has(font)) return;
+  requested.add(font);
+  void STORE_FONT_FACES[font]().catch(() => requested.delete(font));
 }

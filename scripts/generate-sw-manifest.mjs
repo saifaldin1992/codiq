@@ -93,6 +93,8 @@ for (const key of collectClosure([entryKey, tillKey])) {
   const chunk = manifest[key];
   if (chunk.file) urls.push(`/${chunk.file}`);
   for (const sheet of chunk.css ?? []) urls.push(`/${sheet}`);
+  // ق-326: the self-hosted font files the entry's CSS names, so the till draws its type offline.
+  for (const asset of chunk.assets ?? []) if (asset.endsWith(".woff2")) urls.push(`/${asset}`);
 }
 const unique = urls.filter((url, index) => urls.indexOf(url) === index).sort();
 

@@ -8,8 +8,8 @@
  *
  * Scope discipline — fetch is answered ONLY for:
  *   (a) GET /assets/*                  → cache-first (hashed, immutable);
- *   (b) navigations to the till route  → network-first, cached shell fallback;
- *   (c) Google Fonts CSS + font files  → stale-while-revalidate.
+ *   (b) navigations to the till route  → network-first, cached shell fallback.
+ * The fonts are /assets/ files since ق-326 — (a) answers them too.
  * EVERYTHING else — «/», the dashboards, /api/* — gets NO respondWith call:
  * browser default, byte-identical behavior for every non-till surface.
  */
@@ -21,7 +21,6 @@ const BUILD_HASH = "__BUILD_HASH__";
 self.__PRECACHE__ = [];
 
 const PRECACHE_NAME = "codiq-till-" + BUILD_HASH;
-const FONT_CACHE_NAME = "codiq-till-fonts";
 const TILL_ROUTE = /^\/merchant\/stores\/[^/]+\/till\/?$/;
 
 /* NOT addAll. The server's SPA catch-all answers 200 text/html for ANY
@@ -61,7 +60,8 @@ self.addEventListener("install", (event) => {
 /* skipWaiting + clients.claim is safe for THIS scope only because TillPage has
    no post-boot dynamic imports (sw-precache.guard.mjs pins that assumption):
    an already-running old till cannot request an old chunk after activation.
-   The fonts cache is shared across builds and survives the sweep. */
+   ق-326: the fonts are self-hosted /assets/ files, precached with the entry; the old
+   Google-fonts cache («codiq-till-fonts») is swept with every other stale cache. */
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -71,7 +71,7 @@ self.addEventListener("activate", (event) => {
           keys
             .filter(
               (key) =>
-                key.indexOf("codiq-till-") === 0 && key !== PRECACHE_NAME && key !== FONT_CACHE_NAME
+                key.indexOf("codiq-till-") === 0 && key !== PRECACHE_NAME
             )
             .map((key) => caches.delete(key))
         )
@@ -131,27 +131,6 @@ function tillNavigationResponse(request) {
     .catch(cachedTillShell);
 }
 
-/* Both font hosts serve ACAO:*, but the stylesheet <link> is still a no-cors
-   request, so opaque responses are accepted alongside ok ones. Offline with
-   nothing cached degrades to system Arabic type — acceptable. */
-function fontResponse(event) {
-  return caches.open(FONT_CACHE_NAME).then((cache) =>
-    cache.match(event.request).then((hit) => {
-      const refresh = fetch(event.request).then((response) => {
-        if (response && (response.ok || response.type === "opaque")) {
-          const copy = response.clone();
-          cache.put(event.request, copy).catch(() => undefined);
-        }
-        return response;
-      });
-      if (hit) {
-        event.waitUntil(refresh.catch(() => undefined));
-        return hit;
-      }
-      return refresh.catch(() => Response.error());
-    })
-  );
-}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -169,7 +148,4 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    event.respondWith(fontResponse(event));
-  }
 });

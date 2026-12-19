@@ -99,12 +99,6 @@ const PIXEL_BEACON_ORIGINS = [
   "https://tr.snapchat.com", // Snap Pixel events (ت-3)
 ] as const;
 
-/**
- * Google Fonts, verified in `client/index.html` (a `preconnect` pair and one
- * stylesheet `<link>`) and in `client/public/sw.js`, which caches both hosts.
- */
-const FONT_STYLESHEET_ORIGIN = "https://fonts.googleapis.com";
-const FONT_FILE_ORIGIN = "https://fonts.gstatic.com";
 
 type SecuritySurface = "platform" | "storefront";
 
@@ -197,9 +191,10 @@ export function contentSecurityPolicyDirectives(
     // hazard than an inline SCRIPT — it cannot execute — and it is the price of
     // those two libraries; script-src stays clean, which is the directive that
     // matters.
-    "style-src": ["'self'", "'unsafe-inline'", FONT_STYLESHEET_ORIGIN],
+    "style-src": ["'self'", "'unsafe-inline'"],
 
-    "font-src": ["'self'", FONT_FILE_ORIGIN],
+    // ق-326: the fonts are bundled (client/src/fonts.ts) and served from /assets/ here.
+    "font-src": ["'self'"],
 
     // `data:` for the inline SVG favicon in index.html; `blob:` for the canvas
     // the merchant's share card renders (client/src/components/ProductShareCard).
@@ -207,17 +202,9 @@ export function contentSecurityPolicyDirectives(
       ? ["'self'", "data:", "blob:", ...PIXEL_BEACON_ORIGINS]
       : ["'self'", "data:", "blob:"],
 
-    // The font hosts are here for a reason that is easy to miss: the till's
-    // service worker REVALIDATES the Google Fonts stylesheet and files with
-    // fetch() from inside the worker (sw.js `fontResponse`), and a worker is
-    // governed by the CSP served with its OWN script — which is this one. Which
-    // fetch directive a browser charges that request to is not consistent
-    // between engines, so both hosts are allowed under connect-src as well as
-    // under style-src/font-src. Leaving them out here is the sort of thing that
-    // works everywhere in testing and fails on one browser in a shop.
-    "connect-src": storefront
-      ? ["'self'", FONT_STYLESHEET_ORIGIN, FONT_FILE_ORIGIN, ...PIXEL_BEACON_ORIGINS]
-      : ["'self'", FONT_STYLESHEET_ORIGIN, FONT_FILE_ORIGIN],
+    // No font host since ق-326: the till's service worker caches the self-hosted font files
+    // with the rest of /assets/, so nothing it fetches leaves this origin.
+    "connect-src": storefront ? ["'self'", ...PIXEL_BEACON_ORIGINS] : ["'self'"],
 
     // NOT SET, deliberately: `upgrade-insecure-requests`. HSTS below is the
     // mechanism for forcing https, and it is the one that also protects the

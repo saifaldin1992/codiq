@@ -166,27 +166,17 @@ for (const [name, directives] of [
     `${name}: a rewritten form action must not post the customer's address elsewhere`
   );
 
-  // Google Fonts, verified in client/index.html and in the SW's font cache.
-  assert.ok(
-    directives["style-src"].includes("https://fonts.googleapis.com"),
-    `${name}: the font stylesheet <link> in index.html`
-  );
-  assert.ok(
-    directives["font-src"].includes("https://fonts.gstatic.com"),
-    `${name}: the font files that stylesheet names`
-  );
-  // The till's SW revalidates both hosts with fetch() from INSIDE the worker,
-  // and a worker runs under the CSP served with its own script. Which fetch
-  // directive an engine charges that to is not consistent, so both are allowed
-  // under connect-src as well.
-  assert.ok(
-    directives["connect-src"].includes("https://fonts.googleapis.com"),
-    `${name}: sw.js fontResponse() revalidates the stylesheet from inside the worker`
-  );
-  assert.ok(
-    directives["connect-src"].includes("https://fonts.gstatic.com"),
-    `${name}: …and the font files`
-  );
+  // ق-326: the fonts are served from this origin (client/src/fonts.ts, bundled under /assets/),
+  // so no font host is trusted for anything — not styles, not font files, not fetches.
+  for (const directive of ["style-src", "font-src", "connect-src"]) {
+    for (const host of ["https://fonts.googleapis.com", "https://fonts.gstatic.com"]) {
+      assert.ok(
+        !directives[directive].includes(host),
+        `${name}: ${directive} no longer trusts ${host} — the fonts are self-hosted (ق-326)`
+      );
+    }
+  }
+  assert.deepEqual(directives["font-src"], ["'self'"], `${name}: fonts come from here only`);
   assert.ok(
     directives["connect-src"].includes("'self'"),
     `${name}: the SPA and the till queue both talk to /api on this origin`
