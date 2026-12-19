@@ -16,7 +16,12 @@ import {
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { registerMerchantSchema } from "../schemas/registration.schema.js";
 import { parseOrThrow } from "../validate.js";
-import { asyncRoute, requireTrustedWriteOrigin, setWebSession } from "../shared.js";
+import {
+  asyncRoute,
+  cachePublicStorefront,
+  requireTrustedWriteOrigin,
+  setWebSession,
+} from "../shared.js";
 
 import { clientIp } from "../client-ip.js";
 export function registerPublicRoutes(app: Express) {
@@ -26,6 +31,7 @@ export function registerPublicRoutes(app: Express) {
     "/public/brand",
     asyncRoute(async (_request, response) => {
       const logo = await readPlatformLogo();
+      cachePublicStorefront(response);
       response.status(200).json({
         logo: logo
           ? {
@@ -108,13 +114,17 @@ export function registerPublicRoutes(app: Express) {
   app.get(
     "/public/plans",
     asyncRoute(async (_request, response) => {
-      response.status(200).json({ plans: await publicPlans() });
+      const offered = await publicPlans();
+      cachePublicStorefront(response);
+      response.status(200).json({ plans: offered });
     })
   );
   app.get(
     "/public/store-for-host",
     asyncRoute(async (request, response) => {
-      response.status(200).json(await storeForHost(request.query.host));
+      const found = await storeForHost(request.query.host);
+      cachePublicStorefront(response);
+      response.status(200).json(found);
     })
   );
   app.post(
@@ -136,6 +146,7 @@ export function registerPublicRoutes(app: Express) {
   // the hostname, so the banner is right in every environment. Always registered —
   // it answers {demo:false} outside the demo environment.
   app.get("/public/demo-status", (_request, response) => {
+    cachePublicStorefront(response);
     response.status(200).json({ demo: config.demoMode });
   });
   // P27-7: one-click guest entry. Registered ONLY in the demo environment, so in
@@ -183,6 +194,8 @@ export function registerPublicRoutes(app: Express) {
         windowMs: 10 * 60 * 1000,
       });
       const { storeId, emailNormalized } = verifyUnsubscribeToken(request.params.token);
+      // The page shows the address the token was minted for: nobody else's copy.
+      response.setHeader("cache-control", "private, no-store");
       const [store, existing] = await Promise.all([
         prisma.store.findUnique({ where: { id: storeId }, select: { name: true } }),
         prisma.notificationUnsubscribe.findUnique({

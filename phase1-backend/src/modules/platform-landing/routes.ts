@@ -7,7 +7,7 @@
  */
 import type { Express, Request } from "express";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, cachePublicStorefront, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { testimonialParamsSchema, testimonialSchema } from "./schema.js";
 import {
@@ -26,7 +26,9 @@ export function registerPlatformLandingRoutes(app: Express) {
   app.get(
     "/public/landing",
     asyncRoute(async (_request, response) => {
-      response.status(200).json(await publicLanding());
+      const landing = await publicLanding();
+      cachePublicStorefront(response);
+      response.status(200).json(landing);
     })
   );
   app.get(

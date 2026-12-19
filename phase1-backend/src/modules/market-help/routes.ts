@@ -10,7 +10,7 @@
  *            /platform/market/contact-messages · /platform/market/feedback  (orders.oversee)
  */
 import type { Express } from "express";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, cachePublicStorefront, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
@@ -172,7 +172,9 @@ export function registerMarketHelpRoutes(app: Express) {
     "/market/help",
     asyncRoute(async (request, response) => {
       const query = parseOrThrow(helpQuerySchema, request.query ?? {});
-      response.status(200).json({ ...(await helpCenter(query.q)), contactKinds: CONTACT_KINDS });
+      const help = await helpCenter(query.q);
+      cachePublicStorefront(response);
+      response.status(200).json({ ...help, contactKinds: CONTACT_KINDS });
     })
   );
   app.post(
@@ -194,6 +196,7 @@ export function registerMarketHelpRoutes(app: Express) {
   app.get(
     "/market/feedback/options",
     asyncRoute(async (_request, response) => {
+      cachePublicStorefront(response);
       response.status(200).json({ liked: FEEDBACK_LIKES });
     })
   );

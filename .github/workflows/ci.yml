@@ -935,6 +935,12 @@ jobs:
       - name: "Guard — every public byte route names a cache policy"
         run: pnpm imagecache:guard
 
+      # Video tip #27: the same rule for every public READ. A GET under /market,
+      # /public, /legal or /store/:storeSlug names a cache policy or reads an
+      # identity (which ق-230 answers with no-store).
+      - name: "Guard — every public read names a cache policy"
+        run: pnpm readcache:guard
+
       # ق-239: nine independent intervals in the worker meant Neon was awake
       # around the clock — and 99.7% of that came from the eight nobody
       # suspected, not from the five-second outbox loop everybody blamed. The

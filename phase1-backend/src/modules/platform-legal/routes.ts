@@ -5,7 +5,7 @@
  *   owner   GET /platform/legal · PUT /platform/legal/:kind   (brand.manage)
  */
 import type { Express } from "express";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, cachePublicStorefront, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import { legalAdmin, publicLegalDocument, publishLegalDocument } from "./service.js";
@@ -17,7 +17,9 @@ export function registerPlatformLegalRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const kind = parseOrThrow(legalKindSchema, request.params.kind);
       const { version } = parseOrThrow(legalVersionQuerySchema, request.query);
-      response.status(200).json(await publicLegalDocument(kind, version));
+      const document = await publicLegalDocument(kind, version);
+      cachePublicStorefront(response);
+      response.status(200).json(document);
     })
   );
   app.get(

@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -197,6 +197,7 @@
     "sentry:test": "node --import tsx phase1-backend/tests/sentry-scrub.unit.mjs",
     "images:test": "node --import tsx phase1-backend/tests/image-variants.unit.mjs",
     "imagecache:guard": "node phase1-backend/tests/public-bytes-cache.guard.mjs",
+    "readcache:guard": "node phase1-backend/tests/public-read-cache.guard.mjs",
     "workersched:test": "node --import tsx phase1-backend/tests/worker-scheduling.unit.mjs",
     "workertimers:guard": "node phase1-backend/tests/worker-timers.guard.mjs",
     "env:check:test": "node --import tsx phase1-backend/tests/env-preflight.unit.mjs",

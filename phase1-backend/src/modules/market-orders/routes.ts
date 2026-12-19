@@ -5,7 +5,7 @@
  *   merchant  /merchant/stores/:storeSlug/orders/:orderId/market(/delivery-stage|/handover)
  */
 import type { Express } from "express";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, cachePublicStorefront, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
@@ -33,6 +33,7 @@ export function registerMarketOrdersRoutes(app: Express) {
   app.get(
     "/market/after-sales/options",
     asyncRoute(async (_request, response) => {
+      cachePublicStorefront(response);
       response.status(200).json(afterSalesOptions());
     })
   );

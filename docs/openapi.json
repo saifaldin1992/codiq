@@ -23252,9 +23252,12 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "query": {},
+                    "sections": {},
+                    "quick": {},
+                    "results": {},
                     "contactKinds": {}
-                  },
-                  "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
+                  }
                 }
               }
             }
@@ -48903,7 +48906,7 @@
             ]
           },
           "404": {
-            "description": "`RESOURCE_NOT_FOUND`",
+            "description": "`CAMPAIGN_NOT_FOUND` · `RESOURCE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -48912,6 +48915,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "CAMPAIGN_NOT_FOUND",
               "RESOURCE_NOT_FOUND"
             ]
           },
@@ -63009,7 +63013,7 @@
             ]
           },
           "404": {
-            "description": "`RESOURCE_NOT_FOUND`",
+            "description": "`CAMPAIGN_NOT_FOUND` · `RESOURCE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -63018,6 +63022,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "CAMPAIGN_NOT_FOUND",
               "RESOURCE_NOT_FOUND"
             ]
           },

@@ -6,7 +6,7 @@
  *   owner     /platform/market/campaigns(/:campaignId(/days|/slots(/:slotId)|/deals)) · /platform/market/deals/:dealId/decision  (brand.manage)
  */
 import type { Express } from "express";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, cachePublicStorefront, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
@@ -47,7 +47,10 @@ export function registerMarketCampaignRoutes(app: Express) {
   app.get(
     "/market/campaigns/:slug",
     asyncRoute(async (request, response) => {
-      response.status(200).json(await campaignPage(request.params.slug));
+      const page = await campaignPage(request.params.slug);
+      // Thirty seconds at the edge, as the campaign list: an hourly deal turns over.
+      cachePublicStorefront(response, 30);
+      response.status(200).json(page);
     })
   );
 

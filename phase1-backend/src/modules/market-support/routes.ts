@@ -10,6 +10,7 @@ import type { Express, Request } from "express";
 import {
   asyncRoute,
   authenticatedUpload,
+  cachePublicStorefront,
   limitUpload,
   requireTrustedWriteOrigin,
   uploadLimits,
@@ -74,6 +75,7 @@ export function registerMarketSupportRoutes(app: Express) {
   app.get(
     "/market/tickets/options",
     asyncRoute(async (_request, response) => {
+      cachePublicStorefront(response);
       response.status(200).json({
         types: TICKET_TYPES,
         statuses: TICKET_STATUS_LABELS,

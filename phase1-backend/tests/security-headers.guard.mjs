@@ -443,6 +443,29 @@ assert.equal(
   "ق-230: a request with no identity gets no directive from us — the public surface keeps its caching"
 );
 
+// A guest's cart cookie is an identity too. It names one visitor's cart, and the
+// cart's answers (the lines, the bundle discounts on them) are that visitor's
+// alone. Without it on the list a guest's cart went out with no directive at all.
+const guestCart = await get("/health", { cookie: "codiq_cart_some-shop=abc" });
+assert.equal(
+  guestCart.headers["cache-control"],
+  "no-store",
+  "ق-230: «codiq_cart_<store>» is a guest's cart — never cached"
+);
+
+// Video tip #27 — a public read names its policy AND revalidates for free.
+// Express's ETag answers a repeat question with 304 and no body once the
+// browser's copy has gone stale, so a stale copy costs a header, not the document.
+const demoStatus = await get("/public/demo-status");
+assert.match(
+  demoStatus.headers["cache-control"] ?? "",
+  /^public, max-age=\d+, s-maxage=\d+/,
+  "tip #27: a read that is the same for every visitor says how long it may be kept"
+);
+assert.ok(demoStatus.headers.etag, "tip #27: …and carries a validator");
+const revalidated = await get("/public/demo-status", { "if-none-match": demoStatus.headers.etag });
+assert.equal(revalidated.status, 304, "tip #27: a copy that still matches costs a 304, not a body");
+
 // And a route that CHOSE its own directive keeps it. `no-store` is set as the
 // DEFAULT, before the routes, rather than forced at write time — which is why
 // `/openapi.json` still answers `no-cache` to an authenticated integrator and
