@@ -92,6 +92,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/platform-landing` | `pnpm platform-landing:test` |
 | `modules/platform-legal` | — |
 | `modules/platform-modules` | `pnpm events:test` |
+| `modules/platform-status` | — |
 | `modules/product-bundles` | `pnpm bundles:test` |
 | `modules/product-costs` | — |
 | `modules/product-insights` | — |

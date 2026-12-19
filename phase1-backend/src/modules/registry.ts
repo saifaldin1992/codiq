@@ -63,6 +63,7 @@ import { webVitalsModule } from "./web-vitals/index.js";
 import { pushNotificationsModule } from "./push-notifications/index.js";
 import { apiKeysModule } from "./api-keys/index.js";
 import { storeWebhooksModule } from "./store-webhooks/index.js";
+import { platformStatusModule } from "./platform-status/index.js";
 
 /** New modules, appended after the core so the core's matching order never moves. */
 export const EXTENSION_MODULES: readonly PlatformModule[] = [
@@ -102,6 +103,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   pushNotificationsModule,
   apiKeysModule,
   storeWebhooksModule,
+  platformStatusModule,
   merchantAttentionModule,
   invoiceSettingsModule,
   customerInvoiceModule,

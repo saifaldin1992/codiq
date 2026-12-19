@@ -792,5 +792,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/platform-status/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /public/status",
+        "reason": "BOUNDED — ten open incidents, ten resolved in 14 days, ten maintenance windows (take: 10 in service.ts): one public page, not a list to page through (ق-332)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

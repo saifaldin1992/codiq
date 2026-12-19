@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.23.0",
+  "version": "1.24.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -178,6 +178,7 @@
     "push:broadcast:test": "tsx phase1-backend/tests/push-broadcast.integration.mjs",
     "api-keys:test": "tsx phase1-backend/tests/api-keys.integration.mjs",
     "webhooks:test": "tsx phase1-backend/tests/webhooks.integration.mjs",
+    "status:test": "tsx phase1-backend/tests/platform-status.integration.mjs",
     "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",
     "customer-groups:test": "tsx phase1-backend/tests/customer-groups.integration.mjs",
     "store-couriers:test": "tsx phase1-backend/tests/store-couriers.integration.mjs",
@@ -348,6 +349,7 @@
     "push:broadcast:browser": "pnpm build && node --import tsx phase1-backend/tests/push-broadcast.browser-acceptance.mjs",
     "api-keys:browser": "pnpm build && node --import tsx phase1-backend/tests/api-keys.browser-acceptance.mjs",
     "webhooks:browser": "pnpm build && node --import tsx phase1-backend/tests/webhooks.browser-acceptance.mjs",
+    "status:browser": "pnpm build && node --import tsx phase1-backend/tests/platform-status.browser-acceptance.mjs",
     "market:campaigns": "tsx phase1-backend/tests/market-campaigns.integration.mjs",
     "market:campaigns:browser": "pnpm build && node --import tsx phase1-backend/tests/market-campaigns.browser-acceptance.mjs",
     "market:rewards": "tsx phase1-backend/tests/market-rewards.integration.mjs",
