@@ -68,6 +68,22 @@ async function owedLines(tx: Tx, storeId: string, orderId: string) {
   });
 }
 
+/**
+ * ق-318 — true when every line of the cart is a digital product: nothing travels, so checkout
+ * asks no address and charges no delivery. One physical line brings both back.
+ */
+export async function cartIsAllDigital(tx: Tx, variantIds: string[]): Promise<boolean> {
+  if (!variantIds.length) return false;
+  const variants = await tx.productVariant.findMany({
+    where: { id: { in: variantIds }, deletedAt: null },
+    select: { product: { select: { digitalKind: true } } },
+  });
+  return (
+    variants.length === new Set(variantIds).size &&
+    variants.every((variant) => variant.product.digitalKind !== null)
+  );
+}
+
 /** How many things the order still waits for (codes short, or not yet paid). */
 export async function owedCount(tx: Tx, storeId: string, orderId: string) {
   const lines = await owedLines(tx, storeId, orderId);

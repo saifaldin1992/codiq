@@ -83,6 +83,7 @@ type CartItem = {
     stockQuantity: number;
     image?: { id: string } | null;
     freeDelivery?: boolean; // ك-5
+    digital?: boolean; // ق-318
   } | null;
   variant?: {
     id: string;
@@ -319,11 +320,10 @@ export const storefrontApi = {
       body: JSON.stringify(productId ? { productId } : {}),
       keepalive: true,
     }).catch(() => undefined),
-  // ق-201: buying without an account. ق-232: the server issues a customer
-  // session — and returns `account` — ONLY for a shadow row this checkout
-  // created; a phone that already has history here gets the order and nothing
-  // else, because the number was never proof of the person. `account: null`
-  // therefore means «track it by order number and phone», not an error.
+  // ق-201: buying without an account. ق-232: a customer session — and `account` — come back ONLY
+  // for a shadow row this checkout created; a phone with history here gets the order alone (the
+  // number never proved the person), so `account: null` means «track it by order number and
+  // phone», not an error. ق-318: no address for a cart that is all digital.
   guestCheckout: (
     slug: string,
     body: {
@@ -331,7 +331,7 @@ export const storefrontApi = {
       fullName: string;
       phone: string;
       email?: string;
-      address: {
+      address?: {
         recipientName: string;
         fullAddress: string;
         city: string;
@@ -585,7 +585,7 @@ export const storefrontApi = {
     slug: string,
     body: {
       cartVersion: number;
-      addressId: string;
+      addressId?: string; // ق-318: none for an all-digital cart
       paymentMethodCode: string;
       idempotencyKey: string;
       couponCode?: string;

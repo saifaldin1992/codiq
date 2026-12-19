@@ -9,6 +9,7 @@ import { normalizePhone } from "../../auth/identity.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { GOVERNORATE_KEYS, governorateLabel, toGovernorateKey } from "../governorates.js";
 import { requiredText, type CheckoutInput } from "./shared.js";
+import { cartIsAllDigital } from "../digital-delivery.js";
 
 /** The most addresses one customer keeps in one store's book. */
 const MAX_SAVED_ADDRESSES = 20;
@@ -113,6 +114,28 @@ export async function deleteAddress(storeId: string, customerId: string, address
   await prisma.customerAddress.delete({ where: { id: existing.id } });
 }
 
+/**
+ * ق-318 — who a digital-only order goes to: the buyer's own name and phone on file, and no place.
+ * The order's address columns stay empty; the codes and content reach him on the order itself.
+ */
+async function digitalBuyerContact(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  customerId: string
+) {
+  const customer = await tx.customer.findFirst({
+    where: { id: customerId, storeId },
+    select: { fullName: true, phoneNormalized: true },
+  });
+  return {
+    recipientName: customer?.fullName ?? "",
+    phoneContactNormalized: customer?.phoneNormalized ?? null,
+    governorate: null,
+    fullAddress: null,
+    city: null,
+  };
+}
+
 export async function addressForCheckout(
   tx: Prisma.TransactionClient,
   storeId: string,
@@ -202,6 +225,34 @@ export async function deliveryRateForGovernorate(
     );
   }
   return rate;
+}
+
+/**
+ * The fee a checkout charges: none for a cart with no place to go (ق-318), none at the counter
+ * (M5 pick-up, keyed to the address's governorate for the record), else the store's rate.
+ */
+export async function checkoutDeliveryRate(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  { governorate }: { governorate: string | null },
+  pickup: boolean
+) {
+  if (governorate === null) return { governorate: null, amountIqd: 0 };
+  if (pickup) return { governorate: toGovernorateKey(governorate) ?? governorate, amountIqd: 0 };
+  return deliveryRateForGovernorate(tx, storeId, governorate);
+}
+
+/** ق-318 — the address a checkout ships to, or, for a cart that is all digital, the buyer. */
+export async function addressOrDigitalContact(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  customerId: string,
+  input: CheckoutInput,
+  variantIds: string[]
+) {
+  return (await cartIsAllDigital(tx, variantIds))
+    ? digitalBuyerContact(tx, storeId, customerId)
+    : addressForCheckout(tx, storeId, customerId, input);
 }
 
 export async function deliveryQuote(storeId: string, customerId: string, addressId: string) {

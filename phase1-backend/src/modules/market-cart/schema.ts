@@ -34,7 +34,7 @@ export const summaryQuerySchema = z.object({
 const MARKET_NOTE_MAX = 470;
 
 export const placeOrderSchema = z.object({
-  addressId: z.string().uuid(),
+  addressId: z.string().uuid().optional(), // ق-318: an all-digital cart goes nowhere
   fulfilment: z.enum(["delivery", "pickup"]).default("delivery"),
   paymentMethodCode: z.string().trim().min(1).max(40).default("cod"),
   couponCode: z.string().trim().max(40).nullable().optional(),

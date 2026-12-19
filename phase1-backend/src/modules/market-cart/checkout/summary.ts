@@ -83,7 +83,9 @@ export async function checkoutSummary(
     amountIqd: 0,
     reason: null,
   };
-  if (input.fulfilment === "pickup") {
+  if (group.digitalOnly) {
+    // ق-318: nothing travels — the default above (available, no fee) stands, address or none.
+  } else if (input.fulfilment === "pickup") {
     if (!storeRow.pickupEnabled)
       delivery = {
         available: false,
@@ -172,6 +174,7 @@ export async function checkoutSummary(
     },
     lines: group.lines,
     ready: group.ready,
+    digitalOnly: group.digitalOnly,
     subtotalIqd: group.subtotalIqd,
     delivery: { ...delivery, free },
     coupon,

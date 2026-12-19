@@ -37,7 +37,7 @@ export function storefrontBuyer({ request, prisma, base, slug, testId, password 
     });
     assert.ok([200, 201].includes(added.status), JSON.stringify(added.payload));
   };
-  const pay = async (who) => {
+  const pay = async (who, fields = {}) => {
     seq += 1;
     const cart = await request(`/store/${slug}/cart`, { token: who.token });
     await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
@@ -53,6 +53,7 @@ export function storefrontBuyer({ request, prisma, base, slug, testId, password 
         cartVersion: cart.payload.cart.version,
         addressId: who.addressId,
         paymentMethodCode: "cod",
+        ...fields,
       }),
     });
     return { status: response.status, payload: await response.json() };

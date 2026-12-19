@@ -23,6 +23,7 @@ type Summary = {
   };
   lines: CartLine[];
   ready: boolean;
+  digitalOnly?: boolean; // ق-318: no address asked, no fee
   subtotalIqd: number;
   // ك-5: `free` — every line is tagged «توصيل مجاني», so no fee whatever the table says.
   delivery: {
@@ -59,6 +60,12 @@ type Selection = {
 };
 const selectionKey = (s: Selection) =>
   [s.fulfilment, s.addressId ?? "", s.coupon, s.platformCoupon].join("|");
+
+/** One order attempt's idempotency key: a double tap or a retry is the same order. */
+export const newKey = () =>
+  (crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`) + "-market-checkout";
 
 export function useCheckoutSummary(
   slug: string,

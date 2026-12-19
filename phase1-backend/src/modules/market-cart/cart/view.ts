@@ -41,6 +41,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
               maxPerOrder: true,
               isPreorder: true,
               tags: true,
+              digitalKind: true,
               images: {
                 select: { id: true },
                 orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -88,6 +89,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       subtotalIqd: number;
       ready: boolean;
       shipsFree: boolean; // ك-5: every line is tagged «توصيل مجاني»
+      digitalOnly: boolean;
     }
   >();
   for (const line of lines) {
@@ -134,6 +136,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       subtotalIqd: 0,
       ready: true,
       shipsFree: true,
+      digitalOnly: true, // ق-318: every line digital — no address, no fee
     };
     group.lines.push({
       id: line.id,
@@ -146,6 +149,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
         isPreorder: product.isPreorder,
         maxPerOrder: product.maxPerOrder,
         freeDelivery: hasFreeDelivery(product.tags),
+        digital: product.digitalKind !== null,
       },
       variant: { id: line.variant.id, name: line.variant.isDefault ? null : line.variant.name },
       addons,
@@ -160,6 +164,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       problem,
     });
     group.shipsFree &&= hasFreeDelivery(product.tags);
+    group.digitalOnly &&= product.digitalKind !== null;
     if (problem === null) group.subtotalIqd += unitPriceIqd * line.quantity;
     else group.ready = false;
     groups.set(store.id, group);

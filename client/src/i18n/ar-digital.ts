@@ -26,5 +26,8 @@ export const arDigital = {
   "digital.order.deliverHint":
     "يُسلَّم تلقائيّاً عند الدفع بالبطاقة أو عند إكمال الطلب. اضغط هنا إن استلمت المبلغ قبل ذلك.",
   "digital.order.handed": "سُلِّم {count}.",
+  "digital.checkout.title": "لا حاجة لعنوان",
+  "digital.checkout.hint":
+    "كلّ ما في سلّتك منتجات رقميّة: تصلك في صفحة الطلب بعد الدفع، بلا توصيل ولا رسوم توصيل.",
   "digital.order.short": "لم يكفِ المخزون؛ ارفع رموزاً أخرى ثمّ اضغط مجدّداً.",
 } as const;

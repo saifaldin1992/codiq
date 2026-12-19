@@ -24,7 +24,7 @@ export async function placeMarketOrder(
   shopper: ShopperRef,
   storeSlug: string,
   input: {
-    addressId: string;
+    addressId?: string;
     fulfilment: "delivery" | "pickup";
     paymentMethodCode: string;
     couponCode?: string | null;
@@ -58,8 +58,14 @@ export async function placeMarketOrder(
     marketPayment === "card"
       ? { payment: await openCardSession({ ...order, storeId: store.id }, shopper.id) }
       : {};
-  const address = await shopperAddress(shopper.id, input.addressId);
-  const customerId = await customerForShopper(store.id, shopper, address.recipientName);
+  // ق-318: no address for a cart that is all digital — the store checkout below decides, and
+  // refuses (INVALID_ADDRESS) the moment one line would have to travel.
+  const address = input.addressId ? await shopperAddress(shopper.id, input.addressId) : null;
+  const customerId = await customerForShopper(
+    store.id,
+    shopper,
+    address?.recipientName ?? shopper.fullName ?? ""
+  );
 
   // A repeated tap with the same key is the same order, whatever the cart now holds.
   const prior = await priorSucceededCheckout(store.id, customerId, idempotencyKey);
@@ -142,7 +148,7 @@ export async function placeMarketOrder(
 
   // The alternate number reaches the store on the order itself, where the courier reads it.
   const extra = [
-    address.altPhoneNormalized ? `رقم بديل: 0${address.altPhoneNormalized.slice(4)}` : null,
+    address?.altPhoneNormalized ? `رقم بديل: 0${address.altPhoneNormalized.slice(4)}` : null,
     input.note?.trim() || null,
   ]
     .filter(Boolean)
@@ -151,7 +157,7 @@ export async function placeMarketOrder(
     const result = await checkout(store.id, customerId, {
       idempotencyKey,
       cartVersion: storeCartVersion,
-      address: {
+      address: address && {
         recipientName: address.recipientName,
         fullAddress: `${address.district.nameAr} — ${address.addressLine}`,
         city: address.district.nameAr,

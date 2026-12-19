@@ -20,10 +20,7 @@ import {
   MAX_CART_QUANTITY,
 } from "./shared.js";
 
-/**
- * Every cart read's lines: product with first image, variant, in the order added. One
- * definition, not ten copies (review batch 2, ر-٥ — three copies had lost the ordering).
- */
+/** Every cart read's lines: product + first image, variant, in the order added (ر-٥: one copy). */
 const CART_WITH_ITEMS = {
   items: {
     include: {
@@ -59,6 +56,7 @@ function cartPayload(cart: Prisma.ShoppingCartGetPayload<{ include: typeof CART_
             stockQuantity: item.product.stockQuantity,
             image: item.product.images?.[0] ?? null,
             freeDelivery: hasFreeDelivery(item.product.tags), // ك-5
+            digital: item.product.digitalKind !== null, // ق-318: no address when all are
           }
         : null,
       variant: item.variant

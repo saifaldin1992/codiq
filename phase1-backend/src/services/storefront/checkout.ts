@@ -21,7 +21,6 @@ import {
 } from "../../db/serializable-retry.js";
 import { effectiveStoreState } from "../availability.service.js";
 import { assertWithinPlanLimit } from "../entitlement.service.js";
-import { toGovernorateKey } from "../governorates.js";
 import { paymentMethodForCheckout } from "../payment-methods.service.js";
 import { previewLoyaltyRedemption, commitLoyaltyRedemption } from "../loyalty.service.js";
 import {
@@ -37,7 +36,7 @@ import {
   expectedCartVersion,
   CART_STATUS_ACTIVE,
 } from "./shared.js";
-import { addressForCheckout, deliveryRateForGovernorate } from "./addresses.js";
+import { addressOrDigitalContact, checkoutDeliveryRate } from "./addresses.js";
 import { requestedLoyaltyPoints } from "./loyalty-request.js";
 import { cartBundleDiscounts } from "../bundles/cart-discounts.js";
 
@@ -352,7 +351,9 @@ export async function checkout(storeId: string, customerId: string, input: Check
               }
               throw error;
             }
-            const address = await addressForCheckout(tx, storeId, customerId, input);
+            // ق-318: a cart that is all digital goes nowhere — no address asked, no fee charged.
+            const lines = cart.items.map((item) => item.variantId);
+            const address = await addressOrDigitalContact(tx, storeId, customerId, input, lines);
             // Marketplace M5: a counter pick-up needs no courier — no rate, no fee — and
             // only a store that offers it (stores.pickup_enabled, which itself requires
             // the store's place on the map) may take one. The address still carries the
@@ -372,12 +373,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                   "هذا المتجر لا يتيح الاستلام من المتجر."
                 );
             }
-            const deliveryRate = pickup
-              ? {
-                  governorate: toGovernorateKey(address.governorate) ?? address.governorate,
-                  amountIqd: 0,
-                }
-              : await deliveryRateForGovernorate(tx, storeId, address.governorate);
+            const deliveryRate = await checkoutDeliveryRate(tx, storeId, address, pickup);
             // ق-209: any method the merchant switched on — cash at the door, or a
             // manual wallet transfer he named. `undefined` still means cash.
             const paymentMethod = await paymentMethodForCheckout(

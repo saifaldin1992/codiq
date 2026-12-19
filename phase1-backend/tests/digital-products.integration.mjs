@@ -130,6 +130,25 @@ try {
   const first = await shopper(1);
   const order = await buy(first, card, 2);
   assert.equal(order.deliveryFeeIqd ?? 0, 0, "a digital-only order pays no delivery");
+
+  // ق-318: a cart that is all digital asks no address — nothing travels, so there is nowhere to go.
+  const addressless = await shopper(4);
+  await buyer.add(addressless, card.product.id, card.variant.id, 1);
+  const noAddress = await buyer.pay(addressless, { addressId: undefined });
+  assert.equal(noAddress.status, 201, JSON.stringify(noAddress.payload));
+  const stored = await prisma.storeOrder.findUniqueOrThrow({
+    where: { id: noAddress.payload.order.id },
+  });
+  assert.equal(stored.shippingGovernorate, null, "no governorate on a digital-only order");
+  assert.equal(stored.shippingAddressLine1, null, "no address on a digital-only order");
+  assert.equal(stored.deliveryFeeIqd, 0);
+  // One thing that travels brings the address back.
+  const book = await makeProduct("BOOK", "كتاب مطبوع");
+  await buyer.add(addressless, card.product.id, card.variant.id, 1);
+  await buyer.add(addressless, book.product.id, book.variant.id, 1);
+  const mixed = await buyer.pay(addressless, { addressId: undefined });
+  assert.equal(mixed.status, 400, "a cart with a physical line still needs an address");
+  assert.equal(mixed.payload.error.code, "INVALID_ADDRESS");
   let seen = await mine(first, order.id);
   assert.equal(seen.status, 200, JSON.stringify(seen.payload));
   assert.deepEqual(seen.payload.items, [], "nothing is shown before the money is in");
@@ -215,6 +234,36 @@ try {
   assert.equal(await stock(card.variant.id), 1, "only the one code never handed over is left");
   const summary = await request(digital(card.product.id), { token });
   assert.deepEqual(summary.payload.digital.codes, { available: 1, delivered: 2 });
+  // ق-318 on the market too: a card alone asks no address there either.
+  const at = new Date();
+  await prisma.store.update({
+    where: { id: storeId },
+    data: { marketStatus: "listed", marketStatusAt: at, marketListedAt: at },
+  });
+  const more = await request(`${digital(card.product.id)}/codes`, {
+    method: "POST",
+    token,
+    body: { codes: [`DDDD-${tail}`, `EEEE-${tail}`] },
+  });
+  assert.equal(more.status, 201, JSON.stringify(more.payload));
+  const inMarket = await owner.browser.request("/market/cart/items", {
+    method: "POST",
+    body: { productId: card.product.id, variantId: card.variant.id, quantity: 1 },
+  });
+  assert.equal(inMarket.status, 200, JSON.stringify(inMarket.payload));
+  const marketSummary = (await owner.browser.request(`/market/checkout/${slug}`)).payload;
+  assert.equal(marketSummary.digitalOnly, true, JSON.stringify(marketSummary));
+  assert.equal(marketSummary.delivery.available, true, "nothing to deliver, nothing missing");
+  const marketPlaced = await owner.browser.request(`/market/checkout/${slug}`, {
+    method: "POST",
+    body: { paymentMethodCode: "cod" },
+    headers: { "idempotency-key": `digital-market-${tail}` },
+  });
+  assert.equal(marketPlaced.status, 201, JSON.stringify(marketPlaced.payload));
+  const marketOrder = await prisma.storeOrder.findUniqueOrThrow({
+    where: { id: marketPlaced.payload.order.id },
+  });
+  assert.equal(marketOrder.deliveryFeeIqd, 0, "and no fee");
 
   console.log("digital products: codes and content, paid-only hand-over, stock — passed");
 } finally {

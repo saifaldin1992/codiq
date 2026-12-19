@@ -49,10 +49,8 @@ import {
   BundleSavingLines,
   useCartBundleSaving,
 } from "@/components/storefront/bundles/cart-saving";
-
-function newAttemptKey() {
-  return crypto.randomUUID();
-}
+import * as extras from "@/components/storefront/checkout-extras";
+const { newAttemptKey, REFRESH_AND_RETRY } = extras;
 
 const CASH: PublicPaymentMethod = { code: "cod", displayName: "الدفع عند الاستلام", kind: "cod" };
 const POLICY_LABELS = {
@@ -60,13 +58,6 @@ const POLICY_LABELS = {
   privacy: "سياسة الخصوصية",
   delivery: "سياسة التوصيل",
 } as const;
-
-const REFRESH_AND_RETRY: string[] = [
-  "CART_VERSION_CONFLICT",
-  "CART_ALREADY_CHECKED_OUT",
-  "CART_PRICE_CHANGED",
-  "IDEMPOTENCY_KEY_REUSED",
-];
 
 export default function StorefrontCheckoutPage() {
   const {
@@ -262,7 +253,10 @@ export default function StorefrontCheckoutPage() {
   const guestArea = guestMode
     ? (areas.find((area) => area.key === draft.governorate) ?? null)
     : null;
-  const knownDelivery: DeliveryQuote | null = guestMode
+  const digitalOnly = extras.cartIsDigital(cart); // ق-318: nothing to deliver, no fee
+  const knownDelivery: DeliveryQuote | null = digitalOnly
+    ? { governorate: "", amountIqd: 0 }
+    : guestMode
     ? guestArea
       ? { governorate: guestArea.name, amountIqd: guestArea.amountIqd, days: guestArea.days }
       : null
@@ -274,7 +268,7 @@ export default function StorefrontCheckoutPage() {
   const payableForGoods = Math.max(0, subtotal - discount);
   const loyaltyDiscount = customer ? Math.min(loyaltyDiscountIqd, payableForGoods) : 0;
   const total = subtotal - discount - loyaltyDiscount + effectiveDeliveryFee;
-  const addressComplete = Boolean(
+  const addressComplete = digitalOnly || Boolean(
     draft.recipientName.trim() &&
       draft.fullAddress.trim() &&
       draft.city.trim() &&
@@ -315,7 +309,7 @@ export default function StorefrontCheckoutPage() {
           fullName: guestName.trim(),
           phone: guestPhone.trim(),
           email: guestEmail.trim() || undefined,
-          address: {
+          address: digitalOnly ? undefined : {
             recipientName: draft.recipientName.trim(),
             fullAddress: draft.fullAddress.trim(),
             city: draft.city.trim(),
@@ -343,7 +337,7 @@ export default function StorefrontCheckoutPage() {
         return;
       }
       let addressId = selectedAddressId;
-      if (showAddressForm) {
+      if (showAddressForm && !digitalOnly) {
         if (!addressComplete) throw new Error("أكمل جميع حقول عنوان التسليم.");
         const created = await storefrontApi.addAddress(slug, {
           ...draft,
@@ -362,11 +356,12 @@ export default function StorefrontCheckoutPage() {
         setNotice("تم حفظ العنوان وحساب رسوم التوصيل. راجع الملخص ثم أكّد الطلب.");
         return;
       }
-      if (!addressId) throw new Error("اختر عنوان تسليم أو أضف عنواناً جديداً.");
-      if (!delivery) throw new Error(deliveryError ?? "جارٍ حساب رسوم التوصيل للعنوان المختار.");
+      if (!addressId && !digitalOnly) throw new Error("اختر عنوان تسليم أو أضف عنواناً جديداً.");
+      if (!delivery && !digitalOnly)
+        throw new Error(deliveryError ?? "جارٍ حساب رسوم التوصيل للعنوان المختار.");
       const result = await storefrontApi.checkout(slug, {
         cartVersion: activeCart.version,
-        addressId,
+        addressId: digitalOnly ? undefined : (addressId ?? undefined),
         paymentMethodCode,
         idempotencyKey,
         couponCode: appliedCoupon?.code,
@@ -408,7 +403,7 @@ export default function StorefrontCheckoutPage() {
   const heading = "font-black text-codiq-text";
   const canSubmit = guestMode
     ? Boolean(guestName.trim() && guestPhone.trim() && addressComplete && knownDelivery)
-    : showAddressForm
+    : showAddressForm || digitalOnly
       ? true
       : Boolean(selectedAddressId && delivery);
 
@@ -547,7 +542,8 @@ export default function StorefrontCheckoutPage() {
               </p>
             </section>
           ) : null}
-          <section className={card}>
+          {digitalOnly ? <extras.DigitalNoAddress className={card} /> : null}
+          <section className={card} hidden={digitalOnly}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-codiq-accent" />

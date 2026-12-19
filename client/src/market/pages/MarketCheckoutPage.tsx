@@ -11,16 +11,12 @@ import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import type { CheckoutAddress as Address } from "../market-types";
-import { useCheckoutSummary } from "../use-checkout-summary";
+import { newKey, useCheckoutSummary } from "../use-checkout-summary";
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
 import { SummaryRow as Row } from "../components/SummaryRow";
-
-const newKey = () =>
-  (crypto.randomUUID
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`) + "-market-checkout";
+import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -80,7 +76,7 @@ export function MarketCheckoutPage() {
   if (!shopper) return <MarketSignIn />;
 
   const place = async () => {
-    if (!addressId || !summary) return;
+    if ((!addressId && !summary?.digitalOnly) || !summary) return;
     setPlacing(true);
     setFailure(null);
     try {
@@ -92,7 +88,7 @@ export function MarketCheckoutPage() {
         headers: { "idempotency-key": key },
         // Only a coupon the summary accepted travels: a refused one stays on screen as an explanation, never blocks the order.
         body: JSON.stringify({
-          addressId,
+          addressId: summary.digitalOnly ? undefined : addressId,
           fulfilment,
           paymentMethodCode: payment,
           couponCode: summary.coupon && "code" in summary.coupon ? summary.coupon.code : null,
@@ -138,7 +134,7 @@ export function MarketCheckoutPage() {
   const canPlace =
     summary?.ready &&
     summary.delivery.available &&
-    addressId &&
+    (addressId || summary.digitalOnly) &&
     !placing &&
     payment !== "market_partner" &&
     (payment !== "market_instalments" || (plan && planCode.length === 6));
@@ -186,9 +182,11 @@ export function MarketCheckoutPage() {
         </a>
       ) : null}
 
+      {summary?.digitalOnly && <DigitalNoAddress />}
       <section
         className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
         data-testid="market-checkout-addresses"
+        hidden={summary?.digitalOnly}
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-black text-codiq-text">

@@ -673,7 +673,7 @@
   },
   "phase1-backend/src/services/storefront/cart.ts": {
    "longLines": 0,
-   "oversize": 281,
+   "oversize": 279,
    "longFunctions": 6
   },
   "phase1-backend/src/services/storefront/catalog.ts": {
@@ -683,7 +683,7 @@
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
    "longLines": 3,
-   "oversize": 451,
+   "oversize": 447,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {
@@ -1318,7 +1318,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 3,
-   "oversize": 206,
+   "oversize": 205,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {
@@ -1508,7 +1508,7 @@
   },
   "client/src/pages/StorefrontCheckoutPage.tsx": {
    "longLines": 2,
-   "oversize": 588,
+   "oversize": 586,
    "longFunctions": 2
   },
   "client/src/pages/StorefrontHomePage.tsx": {

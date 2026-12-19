@@ -2642,10 +2642,7 @@
               }
             ]
           }
-        },
-        "required": [
-          "addressId"
-        ]
+        }
       },
       "modules.market-cart.schema.summaryQuerySchema": {
         "type": "object",
@@ -93184,7 +93181,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_ADDRESS` · `INVALID_CART_VERSION` · `INVALID_COUPON_CODE` · `INVALID_IDEMPOTENCY_KEY` · `INVALID_JSON_BODY`",
+            "description": "`INVALID_CART_VERSION` · `INVALID_COUPON_CODE` · `INVALID_IDEMPOTENCY_KEY` · `INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -93193,7 +93190,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_ADDRESS",
               "INVALID_CART_VERSION",
               "INVALID_COUPON_CODE",
               "INVALID_IDEMPOTENCY_KEY",
@@ -93276,7 +93272,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PREORDER_CAP_REACHED` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PREORDER_CAP_REACHED` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -93289,7 +93285,6 @@
               "CART_EMPTY",
               "CART_PRICE_CHANGED",
               "COUPON_INVALID",
-              "DELIVERY_UNAVAILABLE_FOR_GOVERNORATE",
               "INSUFFICIENT_AVAILABLE_STOCK",
               "INSUFFICIENT_LOYALTY_POINTS",
               "INVALID_FULFILMENT",
