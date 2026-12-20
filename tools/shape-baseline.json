@@ -1463,17 +1463,17 @@
   },
   "client/src/pages/EngineeringArchitectureDashboard.tsx": {
    "longLines": 2,
-   "oversize": 287,
+   "oversize": 286,
    "longFunctions": 2
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 2,
-   "oversize": 474,
+   "oversize": 472,
    "longFunctions": 3
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 144,
+   "oversize": 142,
    "longFunctions": 2
   },
   "client/src/pages/PasswordResetConsume.tsx": {

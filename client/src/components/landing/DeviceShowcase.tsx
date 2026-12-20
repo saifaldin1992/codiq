@@ -118,7 +118,12 @@ function CartScreen() {
 
 /** 2 — orders: rows carrying the real status palette from the dashboard. */
 function OrdersScreen() {
-  const pills = ["var(--codiq-accent-tint)", "var(--codiq-warning-border)", "#DDD3F4", "#C6E6D3"];
+  const pills = [
+    "var(--codiq-accent-tint)",
+    "var(--codiq-warning-border)",
+    "var(--codiq-accent-soft)",
+    "var(--codiq-success-border)",
+  ];
   return (
     <g>
       <ScreenHeader />
@@ -193,7 +198,7 @@ function CheckoutScreen() {
       />
       <circle cx={34} cy={176} r={11} fill="var(--codiq-surface)" stroke={BLUE} strokeWidth={1.6} />
       <circle cx={34} cy={176} r={4} fill={BLUE} />
-      {bar(54, 168, 56, 5, "#A9C7EE")}
+      {bar(54, 168, 56, 5, "var(--codiq-accent-tint)")}
       {bar(54, 180, 34, 5, "var(--codiq-accent-tint)")}
       {bar(24, 214, 48, 5, "var(--codiq-border-strong)")}
       {bar(104, 214, 24, 5, "var(--codiq-border-strong)")}

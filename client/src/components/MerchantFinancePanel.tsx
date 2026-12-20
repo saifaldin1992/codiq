@@ -20,7 +20,10 @@ const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
     className: "bg-codiq-success-soft text-codiq-success",
   },
   order_returned: { label: "إرجاع", className: "bg-codiq-danger-soft text-codiq-danger" },
-  manual_adjustment: { label: "تسوية يدوية", className: "bg-codiq-danger-soft text-[#825541]" },
+  manual_adjustment: {
+    label: "تسوية يدوية",
+    className: "bg-codiq-danger-soft text-codiq-danger-on-soft",
+  },
 };
 
 export function MerchantFinancePanel() {

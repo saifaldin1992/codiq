@@ -459,7 +459,7 @@ export function FinanceCenter() {
             size="sm"
             disabled={busy || !adjustOrderId.trim()}
             onClick={() => void adjust()}
-            className="rounded-xl bg-[#80584A] text-white hover:bg-[#6E493E]"
+            className="rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
           >
             تسجيل قيد الإرجاع
           </Button>

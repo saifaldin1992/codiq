@@ -596,11 +596,7 @@ export default function MerchantDashboard() {
             storeSlug={storeSlug}
           />
         </aside>
-        <MobileDrawer
-          open={mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          widthClass="w-[328px]"
-        >
+        <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} widthClass="w-[328px]">
           <MerchantSidebar
             location={resolvedLocation}
             navigate={navigate}
@@ -711,7 +707,9 @@ export default function MerchantDashboard() {
               <h1 className="text-3xl font-bold tracking-[-0.04em] text-codiq-text sm:text-[34px]">
                 {currentPage.label}
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-7 text-[#61708A]">{pageMeta.detail}</p>
+              <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-secondary">
+                {pageMeta.detail}
+              </p>
             </div>
           </div>
           <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />

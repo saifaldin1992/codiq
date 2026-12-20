@@ -344,7 +344,7 @@ export function OrderDetail({
                             : undefined
                         }
                         onClick={() => void changeStatus(target)}
-                        className={`rounded-xl ${target === "cancelled" || target === "rejected" || target === "returned" ? "bg-[#80584A] hover:bg-[#6E493E]" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
+                        className={`rounded-xl ${target === "cancelled" || target === "rejected" || target === "returned" ? "bg-codiq-danger hover:bg-codiq-danger-hover" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
                       >
                         {pendingStatus === target ? (
                           <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

@@ -326,11 +326,7 @@ export default function OwnerDashboard() {
         <SidebarContent location={location} navigate={navigate} closeMobile={() => undefined} />
       </aside>
 
-      <MobileDrawer
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        widthClass="w-[310px]"
-      >
+      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} widthClass="w-[310px]">
         <SidebarContent
           location={location}
           navigate={navigate}
@@ -432,7 +428,9 @@ export default function OwnerDashboard() {
               <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
                 إضافة يدوية آمنة
               </p>
-              <h2 className="mb-5 text-xl font-bold text-[#263650]">إنشاء تاجر نشط ومتجره الأول</h2>
+              <h2 className="mb-5 text-xl font-bold text-codiq-text">
+                إنشاء تاجر نشط ومتجره الأول
+              </h2>
               <ManualMerchantForm />
             </div>
           ) : (

@@ -38,48 +38,38 @@ const toneClasses: Record<
   { ring: string; surface: string; icon: string; line: string }
 > = {
   blue: {
-    ring: "border-[#BFD7FF]",
-    surface: "bg-codiq-accent-soft",
-    icon: "text-codiq-accent",
-    line: "bg-[#6EA8FF]",
+    ring: "border-codiq-accent-tint", surface: "bg-codiq-accent-soft",
+    icon: "text-codiq-accent", line: "bg-codiq-accent/60",
   },
   violet: {
-    ring: "border-[#D7C8FF]",
-    surface: "bg-codiq-accent-soft",
-    icon: "text-[#7351D9]",
-    line: "bg-[#AA90FF]",
+    ring: "border-codiq-highlight/30", surface: "bg-codiq-accent-soft",
+    icon: "text-codiq-highlight", line: "bg-codiq-highlight/60",
   },
   teal: {
-    ring: "border-[#BDEDE4]",
-    surface: "bg-codiq-success-soft",
-    icon: "text-[#11816D]",
-    line: "bg-[#57BDAA]",
+    ring: "border-codiq-success-border", surface: "bg-codiq-success-soft",
+    icon: "text-codiq-success", line: "bg-codiq-success/60",
   },
   amber: {
-    ring: "border-[#F8D99B]",
-    surface: "bg-codiq-warning-soft",
-    icon: "text-[#A56700]",
-    line: "bg-[#E7B451]",
+    ring: "border-codiq-warning-border", surface: "bg-codiq-warning-soft",
+    icon: "text-codiq-warning", line: "bg-codiq-rating",
   },
   slate: {
-    ring: "border-codiq-border-strong",
-    surface: "bg-codiq-canvas",
-    icon: "text-codiq-text-secondary",
-    line: "bg-[#92A0B7]",
+    ring: "border-codiq-border-strong", surface: "bg-codiq-canvas",
+    icon: "text-codiq-text-secondary", line: "bg-codiq-text-muted/60",
   },
 };
 
 const statusClasses: Record<RoadmapStage["status"], string> = {
-  "مواءمة مطلوبة": "bg-codiq-warning-soft text-[#9A6200] ring-[#F4D39A]",
-  "قرار مالك مطلوب": "bg-codiq-accent-soft text-[#6147B7] ring-[#D6C7FF]",
-  مخططة: "bg-codiq-accent-soft text-codiq-accent-hover ring-[#BDD7FF]",
-  "بوابة إلزامية": "bg-codiq-success-soft text-codiq-success ring-[#BAE6D4]",
+  "مواءمة مطلوبة": "bg-codiq-warning-soft text-codiq-warning ring-codiq-warning-border",
+  "قرار مالك مطلوب": "bg-codiq-accent-soft text-codiq-highlight ring-codiq-highlight/30",
+  مخططة: "bg-codiq-accent-soft text-codiq-accent-hover ring-codiq-accent-tint",
+  "بوابة إلزامية": "bg-codiq-success-soft text-codiq-success ring-codiq-success-border",
 };
 
 const riskClasses: Record<RoadmapStage["risk"], string> = {
-  عالٍ: "bg-codiq-danger-soft text-[#B3473A]",
-  متوسط: "bg-codiq-warning-soft text-[#946200]",
-  منهجي: "bg-codiq-accent-soft text-[#2769BE]",
+  عالٍ: "bg-codiq-danger-soft text-codiq-danger-on-soft",
+  متوسط: "bg-codiq-warning-soft text-codiq-warning",
+  منهجي: "bg-codiq-accent-soft text-codiq-accent-on-soft",
 };
 
 function LayerIcon({ id, className }: { id: string; className?: string }) {
@@ -96,9 +86,9 @@ function LayerIcon({ id, className }: { id: string; className?: string }) {
 
 function StatusDot({ state }: { state: "done" | "blocked" | "planned" }) {
   if (state === "done")
-    return <CheckCircle2 className="h-4 w-4 text-[#15936D]" aria-hidden="true" />;
+    return <CheckCircle2 className="h-4 w-4 text-codiq-success" aria-hidden="true" />;
   if (state === "blocked")
-    return <CircleAlert className="h-4 w-4 text-[#D38A17]" aria-hidden="true" />;
+    return <CircleAlert className="h-4 w-4 text-codiq-rating" aria-hidden="true" />;
   return <CircleDotDashed className="h-4 w-4 text-codiq-text-muted" aria-hidden="true" />;
 }
 
@@ -132,7 +122,7 @@ function ArchitectureMap({
       </div>
 
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(250px,0.7fr)]">
-        <div className="relative overflow-hidden rounded-[24px] border border-codiq-border bg-[radial-gradient(circle_at_88%_8%,rgba(197,219,255,0.56),transparent_34%),linear-gradient(135deg,#F9FBFF,#F4F7FC)] p-4 sm:p-5">
+        <div className="relative overflow-hidden rounded-[24px] border border-codiq-border bg-[radial-gradient(circle_at_88%_8%,rgba(197,219,255,0.56),transparent_34%),linear-gradient(135deg,var(--codiq-surface-sunken),var(--codiq-canvas))] p-4 sm:p-5">
           <div className="absolute bottom-0 left-8 top-0 w-px bg-gradient-to-b from-transparent via-codiq-border-strong to-transparent" />
           <div className="relative space-y-3">
             {architectureLayers.map((layer, index) => {
@@ -162,7 +152,7 @@ function ArchitectureMap({
                       </span>
                     </span>
                     <ChevronLeft
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${active ? `${tone.icon} -translate-x-0.5` : "text-[#9BA7B9] group-hover:-translate-x-0.5"}`}
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${active ? `${tone.icon} -translate-x-0.5` : "text-codiq-text-muted group-hover:-translate-x-0.5"}`}
                     />
                   </button>
                   {index < architectureLayers.length - 1 ? (
@@ -192,9 +182,11 @@ function ArchitectureMap({
           </p>
           <div className="mt-5 rounded-2xl bg-white/75 p-3.5">
             <p className="flex items-center gap-2 text-xs font-bold text-codiq-text">
-              <AlertTriangle className="h-4 w-4 text-[#D18A17]" /> التحدي القادم
+              <AlertTriangle className="h-4 w-4 text-codiq-rating" /> التحدي القادم
             </p>
-            <p className="mt-2 text-xs leading-6 text-[#61708A]">{activeLayer.challenge}</p>
+            <p className="mt-2 text-xs leading-6 text-codiq-text-secondary">
+              {activeLayer.challenge}
+            </p>
           </div>
           <div className="mt-5 flex flex-wrap gap-1.5">
             {activeLayer.technologies.map((technology) => (
@@ -226,7 +218,7 @@ function StageCard({
     <button
       type="button"
       onClick={() => onSelect(stage)}
-      className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-right transition-all duration-200 active:scale-[0.99] ${selected ? "border-[#9FC5FF] bg-codiq-canvas shadow-[0_12px_28px_rgba(41,95,177,0.1)]" : "border-codiq-border bg-codiq-surface hover:-translate-y-0.5 hover:border-codiq-border-strong hover:shadow-[0_12px_26px_rgba(31,55,98,0.065)]"}`}
+      className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-right transition-all duration-200 active:scale-[0.99] ${selected ? "border-codiq-accent/40 bg-codiq-canvas shadow-[0_12px_28px_rgba(41,95,177,0.1)]" : "border-codiq-border bg-codiq-surface hover:-translate-y-0.5 hover:border-codiq-border-strong hover:shadow-[0_12px_26px_rgba(31,55,98,0.065)]"}`}
       aria-pressed={selected}
     >
       <span
@@ -249,7 +241,7 @@ function StageCard({
           </span>
         </span>
         <ChevronLeft
-          className={`mt-1 h-4 w-4 shrink-0 ${selected ? "text-codiq-accent" : "text-[#A1ADBD]"}`}
+          className={`mt-1 h-4 w-4 shrink-0 ${selected ? "text-codiq-accent" : "text-codiq-text-muted"}`}
         />
       </span>
       <span className="mt-3 block text-xs leading-5 text-codiq-text-muted">
@@ -306,7 +298,7 @@ export default function EngineeringArchitectureDashboard() {
               <CheckCircle2 className="ml-1 inline h-3.5 w-3.5" />
               {engineeringFacts.completedFoundation}
             </span>
-            <span className="rounded-full bg-codiq-warning-soft px-3 py-1.5 text-xs font-bold text-[#9A6200]">
+            <span className="rounded-full bg-codiq-warning-soft px-3 py-1.5 text-xs font-bold text-codiq-warning">
               <CircleAlert className="ml-1 inline h-3.5 w-3.5" />
               {engineeringFacts.blockedCurrent}
             </span>
@@ -324,12 +316,13 @@ export default function EngineeringArchitectureDashboard() {
 
       <main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
         <section className="relative overflow-hidden rounded-[32px] border border-codiq-border-strong bg-codiq-accent-strong px-6 py-7 text-white shadow-[0_20px_50px_rgba(26,53,94,0.19)] sm:px-9 sm:py-9">
-          <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-[#3692FF]/30 blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 h-52 w-52 rounded-full bg-[#4FE2C0]/15 blur-3xl" />
+          <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-codiq-accent/30 blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 h-52 w-52 rounded-full bg-codiq-success/15 blur-3xl" />
           <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(390px,0.8fr)] xl:items-end">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#D4E6FF]">
-                <Sparkles className="h-3.5 w-3.5 text-[#76B7FF]" /> لوحة متابعة توثيقية · لا تنفذ أي
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/90">
+                <Sparkles className="h-3.5 w-3.5 text-codiq-brand-spark" />
+                لوحة متابعة توثيقية · لا تنفذ أي
                 مرحلة تلقائياً
               </div>
               <h1 className="mt-5 max-w-3xl text-3xl font-bold leading-tight tracking-[-0.045em] sm:text-[40px]">
@@ -339,26 +332,26 @@ export default function EngineeringArchitectureDashboard() {
                   البوابة الصحيحة تحدد سرعة التوسع.
                 </span>
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#C7D7EC]">
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70">
                 واجهة داخلية لقراءة الوضع التقني: طبقات النظام الفعلية، نقطة التعطيل التشغيلية، وما
                 الذي يجب إثباته قبل العبور إلى كل مرحلة من 12 إلى 26.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
               <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-4">
-                <p className="text-[11px] font-bold text-[#AFC7E4]">الأساس المنجز</p>
+                <p className="text-[11px] font-bold text-white/70">الأساس المنجز</p>
                 <p className="mt-1 text-lg font-bold">1–11A</p>
-                <p className="mt-1 text-xs text-[#C3D4E9]">هوية، عزل، Storefront وCI</p>
+                <p className="mt-1 text-xs text-white/70">هوية، عزل، Storefront وCI</p>
               </div>
-              <div className="rounded-2xl border border-[#FFCC75]/20 bg-[#FFC868]/10 p-4">
-                <p className="text-[11px] font-bold text-[#FFDDA0]">البوابة الحالية</p>
+              <div className="rounded-2xl border border-codiq-rating/20 bg-codiq-rating/10 p-4">
+                <p className="text-[11px] font-bold text-codiq-rating">البوابة الحالية</p>
                 <p className="mt-1 text-lg font-bold text-white">11B</p>
-                <p className="mt-1 text-xs text-[#F4D6AA]">staging منفصلة غير مؤكدة</p>
+                <p className="mt-1 text-xs text-codiq-rating/80">staging منفصلة غير مؤكدة</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-4">
-                <p className="text-[11px] font-bold text-[#AFC7E4]">المراحل التالية</p>
+                <p className="text-[11px] font-bold text-white/70">المراحل التالية</p>
                 <p className="mt-1 text-lg font-bold">{engineeringFacts.upcomingCount} مرحلة</p>
-                <p className="mt-1 text-xs text-[#C3D4E9]">من مواءمة المنتج إلى جاهزية عالمية</p>
+                <p className="mt-1 text-xs text-white/70">من مواءمة المنتج إلى جاهزية عالمية</p>
               </div>
             </div>
           </div>
@@ -373,7 +366,7 @@ export default function EngineeringArchitectureDashboard() {
                   حدود tenant داخل الخادم والبيانات
                 </p>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-success-soft text-[#15936D]">
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-success-soft text-codiq-success">
                 <LockKeyhole className="h-5 w-5" />
               </span>
             </div>
@@ -401,7 +394,7 @@ export default function EngineeringArchitectureDashboard() {
                 <p className="text-xs font-bold text-codiq-text-muted">قرار قبل التنفيذ</p>
                 <p className="mt-1 text-base font-bold text-codiq-text">لا افتراضات تشغيلية</p>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-warning-soft text-[#B8780A]">
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-warning-soft text-codiq-warning">
                 <ShieldCheck className="h-5 w-5" />
               </span>
             </div>
@@ -446,16 +439,16 @@ export default function EngineeringArchitectureDashboard() {
                     </p>
                   </div>
                   {index < engineeringGates.length - 1 ? (
-                    <span className="absolute -bottom-3 right-7 h-3 border-r border-dashed border-[#B6C7DB]" />
+                    <span className="absolute -bottom-3 right-7 h-3 border-r border-dashed border-codiq-border-strong" />
                   ) : null}
                 </li>
               ))}
             </ol>
             <div className="mt-5 rounded-2xl bg-codiq-accent-strong p-4 text-white">
-              <p className="flex items-center gap-2 text-xs font-bold text-[#BFD8F7]">
+              <p className="flex items-center gap-2 text-xs font-bold text-white/70">
                 <Terminal className="h-4 w-4" /> قاعدة توقف فورية
               </p>
-              <p className="mt-2 text-xs leading-6 text-[#E3EDF9]">
+              <p className="mt-2 text-xs leading-6 text-white/90">
                 مشكلة أمنية أو IDOR أو عدم اتساق قاعدة بيانات تعني التوقف والتقرير، لا إصلاحاً
                 تلقائياً خارج النطاق.
               </p>
@@ -520,7 +513,7 @@ export default function EngineeringArchitectureDashboard() {
           </div>
 
           <div
-            className="mt-6 rounded-[24px] border border-codiq-border-strong bg-[linear-gradient(135deg,#F4F8FF,#FCFDFF)] p-5 sm:p-6"
+            className="mt-6 rounded-[24px] border border-codiq-border-strong bg-[linear-gradient(135deg,var(--codiq-accent-soft),var(--codiq-surface))] p-5 sm:p-6"
             aria-live="polite"
           >
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
@@ -541,12 +534,14 @@ export default function EngineeringArchitectureDashboard() {
                   </span>
                 </div>
                 <h3 className="mt-4 text-xl font-bold text-codiq-text">{activeStage.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-[#5D6C84]">{activeStage.emphasis}</p>
+                <p className="mt-2 text-sm leading-7 text-codiq-text-secondary">
+                  {activeStage.emphasis}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#BFD7FF] bg-codiq-surface px-4 py-2.5 text-xs font-bold text-codiq-accent transition-colors hover:bg-codiq-canvas active:scale-[0.97]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-codiq-accent-tint bg-codiq-surface px-4 py-2.5 text-xs font-bold text-codiq-accent transition-colors hover:bg-codiq-canvas active:scale-[0.97]"
               >
                 <CircleAlert className="h-4 w-4" /> قراءة القرار والضوابط{" "}
                 <ChevronLeft className="h-4 w-4" />
@@ -554,12 +549,16 @@ export default function EngineeringArchitectureDashboard() {
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               <div className="rounded-2xl bg-codiq-surface p-4">
-                <p className="text-xs font-bold text-[#B06811]">التحدي التقني</p>
-                <p className="mt-2 text-sm leading-6 text-[#56657C]">{activeStage.challenge}</p>
+                <p className="text-xs font-bold text-codiq-warning">التحدي التقني</p>
+                <p className="mt-2 text-sm leading-6 text-codiq-text-secondary">
+                  {activeStage.challenge}
+                </p>
               </div>
               <div className="rounded-2xl bg-codiq-surface p-4">
                 <p className="text-xs font-bold text-codiq-success">الضابط المقترح</p>
-                <p className="mt-2 text-sm leading-6 text-[#56657C]">{activeStage.safeguard}</p>
+                <p className="mt-2 text-sm leading-6 text-codiq-text-secondary">
+                  {activeStage.safeguard}
+                </p>
               </div>
             </div>
           </div>
@@ -570,7 +569,7 @@ export default function EngineeringArchitectureDashboard() {
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-[#10253F]/35 backdrop-blur-[1px]"
+          className="fixed inset-0 z-40 bg-codiq-scrim/35 backdrop-blur-[1px]"
           aria-label="إغلاق التفاصيل"
         />
       ) : null}
@@ -595,7 +594,7 @@ export default function EngineeringArchitectureDashboard() {
           </button>
         </div>
         <div className="mt-5 rounded-2xl bg-codiq-warning-soft p-4">
-          <p className="text-xs font-bold text-[#9A6200]">قرار المالك المطلوب أو شرط العبور</p>
+          <p className="text-xs font-bold text-codiq-warning">قرار المالك المطلوب أو شرط العبور</p>
           <p className="mt-2 text-sm leading-6 text-codiq-text-secondary">{activeStage.gate}</p>
         </div>
         <p className="mt-4 text-xs leading-6 text-codiq-text-muted">

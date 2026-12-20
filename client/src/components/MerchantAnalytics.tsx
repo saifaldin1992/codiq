@@ -133,14 +133,14 @@ function SalesSeriesChart({ series, interval }: { series: SeriesBucket[]; interv
             x2={width - padX}
             y1={padTop + chartHeight - chartHeight * fraction}
             y2={padTop + chartHeight - chartHeight * fraction}
-            stroke="#EDF2F9"
+            stroke="var(--codiq-border)"
             strokeWidth={1}
           />
         ))}
         {series.map((bucket, index) => {
           const barHeight = (bucket.totalIqd / maxTotal) * chartHeight;
           return (
-            <g key={bucket.bucketStart}>
+            <g key={bucket.bucketStart} fill="var(--codiq-text-muted)">
               <rect
                 x={x(index) - barWidth / 2}
                 y={padTop + chartHeight - barHeight}
@@ -152,7 +152,7 @@ function SalesSeriesChart({ series, interval }: { series: SeriesBucket[]; interv
               >
                 <title>{`${bucketLabel(bucket.bucketStart, interval)} — ${number.format(bucket.totalIqd)} د.ع · ${number.format(bucket.ordersCount)} طلب`}</title>
               </rect>
-              <text x={x(index)} y={height - 12} textAnchor="middle" fontSize={11} fill="#8994A8">
+              <text x={x(index)} y={height - 12} textAnchor="middle" fontSize={11}>
                 {bucketLabel(bucket.bucketStart, interval)}
               </text>
             </g>
@@ -161,7 +161,7 @@ function SalesSeriesChart({ series, interval }: { series: SeriesBucket[]; interv
         <polyline
           points={points}
           fill="none"
-          stroke="#6F6AFF"
+          stroke="var(--codiq-highlight)"
           strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -172,7 +172,7 @@ function SalesSeriesChart({ series, interval }: { series: SeriesBucket[]; interv
             cx={x(index)}
             cy={padTop + chartHeight - (bucket.ordersCount / maxOrders) * chartHeight}
             r={3.5}
-            fill="#6F6AFF"
+            fill="var(--codiq-highlight)"
           >
             <title>{`${number.format(bucket.ordersCount)} طلب`}</title>
           </circle>

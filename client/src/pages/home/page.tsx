@@ -274,7 +274,7 @@ export default function Home() {
             >
               دخول التاجر
             </Button>
-            {/* Explicit white fill: measured on the page's own #F4F7FB the brand
+            {/* Explicit white fill: measured on the page's own canvas colour the brand
                 blue lands at 4.49:1 — one hundredth under AA. On white it is
                 4.83:1, and a solid outline button reads better in the bar anyway. */}
             <Button
@@ -490,7 +490,7 @@ export default function Home() {
 
           <div className="space-y-7">
             <div>
-              <p className="mb-3 text-[13px] font-bold text-[#3C6B52]">متاح الآن في كل متجر</p>
+              <p className="mb-3 text-[13px] font-bold text-codiq-success">متاح الآن في كل متجر</p>
               <div className="cq-pay cq-pay--live rounded-[20px] border border-codiq-success-border bg-codiq-success-soft p-4">
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-success">

@@ -174,14 +174,14 @@ export const statuses: Record<OrderStatus, { label: string; className: string }>
   new: { label: "جديدة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
   processing: { label: "قيد المعالجة", className: "bg-codiq-warning-soft text-codiq-warning" },
   preparation: { label: "قيد التجهيز", className: "bg-codiq-accent-soft text-codiq-highlight" },
-  out_for_delivery: { label: "قيد التوصيل", className: "bg-codiq-success-soft text-[#237C85]" },
+  out_for_delivery: { label: "قيد التوصيل", className: "bg-codiq-success-soft text-codiq-success" },
   completed: {
     label: "مكتملة",
     className: "bg-codiq-success-soft text-codiq-success",
   },
   cancelled: { label: "ملغاة", className: "bg-codiq-danger-soft text-codiq-danger-on-soft" },
   rejected: { label: "مرفوضة", className: "bg-codiq-danger-soft text-codiq-danger" },
-  returned: { label: "مرتجعة", className: "bg-codiq-danger-soft text-[#825541]" },
+  returned: { label: "مرتجعة", className: "bg-codiq-danger-soft text-codiq-danger-on-soft" },
 };
 
 // Mirrors the `transitions` table in phase1-backend/src/services/order-lifecycle.service.ts.

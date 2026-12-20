@@ -33,7 +33,7 @@ export function OrderRail({ active }: { active: boolean }) {
         {STAGES.map((stage, index) => (
           <li key={stage.label} className="cq-rail__row" style={delayStyle(index * 130)}>
             <span className="cq-rail__node" aria-hidden="true">
-              <Check size={13} strokeWidth={3} color="#FFFFFF" />
+              <Check size={13} strokeWidth={3} color="var(--codiq-brand-ink)" />
             </span>
             <div className="cq-rail__body">
               <p className="text-[15px] font-bold text-codiq-text">{stage.label}</p>
