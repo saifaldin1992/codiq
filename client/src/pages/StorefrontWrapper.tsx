@@ -12,27 +12,29 @@
 import { lazy, Suspense } from "react";
 import { useLocation, useParams } from "wouter";
 import { RouteLoading } from "@/components/ui/skeleton";
-import CustomerReturnsPage from "@/pages/CustomerReturnsPage";
-import CustomerAddressesPage from "@/pages/CustomerAddressesPage";
-import CustomerPreferencesPage from "@/pages/CustomerPreferencesPage";
-import CustomerWishlistPage from "@/pages/CustomerWishlistPage";
-import CustomerMessagesPage from "@/pages/CustomerMessagesPage";
 import { StorefrontProvider } from "../components/StorefrontProvider";
 import { StorefrontShell } from "../components/StorefrontShell";
 import StorefrontHomePage from "./StorefrontHomePage";
 import StorefrontCatalogPage from "./StorefrontCatalogPage";
 import StorefrontProductPage from "./StorefrontProductPage";
-import StorefrontPreviewPage from "./StorefrontPreviewPage";
-import StorefrontPolicyPage from "./StorefrontPolicyPage";
-import StorefrontCartPage from "./StorefrontCartPage";
-import StorefrontBundlePage from "./StorefrontBundlePage";
-import StorefrontCampaignPage from "./StorefrontCampaignPage";
-import CustomerAuthPage from "./CustomerAuthPage";
-import StorefrontCheckoutPage from "./StorefrontCheckoutPage";
-import CustomerOrdersPage from "./CustomerOrdersPage";
-import CustomerOrderDetailPage from "./CustomerOrderDetailPage";
-import StorefrontTrackOrderPage from "./StorefrontTrackOrderPage";
 import { useWebManifest } from "@/lib/web-manifest";
+// ق-339: pages a click reaches load on demand; home, catalog and product stay
+// in the first wave because a shopper lands on them.
+const CustomerReturnsPage = lazy(() => import("@/pages/CustomerReturnsPage"));
+const CustomerAddressesPage = lazy(() => import("@/pages/CustomerAddressesPage"));
+const CustomerPreferencesPage = lazy(() => import("@/pages/CustomerPreferencesPage"));
+const CustomerWishlistPage = lazy(() => import("@/pages/CustomerWishlistPage"));
+const CustomerMessagesPage = lazy(() => import("@/pages/CustomerMessagesPage"));
+const StorefrontPreviewPage = lazy(() => import("./StorefrontPreviewPage"));
+const StorefrontPolicyPage = lazy(() => import("./StorefrontPolicyPage"));
+const StorefrontCartPage = lazy(() => import("./StorefrontCartPage"));
+const StorefrontBundlePage = lazy(() => import("./StorefrontBundlePage"));
+const StorefrontCampaignPage = lazy(() => import("./StorefrontCampaignPage"));
+const CustomerAuthPage = lazy(() => import("./CustomerAuthPage"));
+const StorefrontCheckoutPage = lazy(() => import("./StorefrontCheckoutPage"));
+const CustomerOrdersPage = lazy(() => import("./CustomerOrdersPage"));
+const CustomerOrderDetailPage = lazy(() => import("./CustomerOrderDetailPage"));
+const StorefrontTrackOrderPage = lazy(() => import("./StorefrontTrackOrderPage"));
 // ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
 const StorefrontHelpPage = lazy(() => import("./StorefrontHelpPage"));
 
@@ -65,15 +67,12 @@ export default function StorefrontWrapper() {
   // CD-1a: the public «أين طلبي؟» page — inside the storefront shell, but it
   // needs no customer session of any kind.
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
-  else if (/\/help$/.test(location))
-    page = (
-      <Suspense fallback={<RouteLoading />}>
-        <StorefrontHelpPage />
-      </Suspense>
-    );
+  else if (/\/help$/.test(location)) page = <StorefrontHelpPage />;
   return (
     <StorefrontProvider slug={storeSlug}>
-      <StorefrontShell>{page}</StorefrontShell>
+      <StorefrontShell>
+        <Suspense fallback={<RouteLoading />}>{page}</Suspense>
+      </StorefrontShell>
     </StorefrontProvider>
   );
 }

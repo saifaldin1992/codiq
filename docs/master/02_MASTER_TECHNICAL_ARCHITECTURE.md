@@ -151,7 +151,7 @@ interface ShippingProvider { createShipment(order): Promise<Shipment>; track(ref
 
 ## 15. المتجر العامّ والمظهر والكاش
 
-- SPA يُخدَم من الخادم نفسه؛ بيانات SEO مهيكلة تُحقن؛ حارس `storefront` يمنع تسرّب مسارٍ خاصّ. القرار على Next.js عند 23 بالقياس.
+- SPA يُخدَم من الخادم نفسه؛ بيانات SEO مهيكلة تُحقن؛ حارس `storefront` يمنع تسرّب مسارٍ خاصّ. قيس قرار Next.js عند 23: يبقى SPA (ق-338).
 - **المظهر:** أدوار ألوان في `index.css` (حارس `theme`)، أقسام الرئيسيّة مهيّأة بالبيانات (`home_sections`) — أي «ثيم مهيّأ بالإعداد» كما يطلب MVP ميديكا — و`store_theme` في 21-د ضمن حدود الخطّة. لا بانيَ سحبٍ وإفلات في MVP؛ محرّك واحد في 28-A.
 - **الكاش:** المتصفّح + ضغط الاستجابات؛ لا CDN كاش اليوم (DNS فقط)؛ لا Redis. قاعدة ثابتة: مفتاح الكاش يحمل المتجر، ولا يدخل بيانٌ خاصّ أيّ كاشٍ عامّ. الإبطال بالأحداث (PRODUCT_UPDATED, PRICE_CHANGED, INVENTORY_CHANGED, STORE_THEME_PUBLISHED, AVAILABILITY_CHANGED) حين يُدخل كاش.
 

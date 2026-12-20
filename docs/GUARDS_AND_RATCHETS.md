@@ -166,6 +166,7 @@
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |
 | `outcome-vocabulary` | `pnpm outcome:vocabulary` | كلّ سببٍ يكتبه العامل يقرؤه التاجر (ق-165) |
 | `perf-budget` | `pnpm perf:guard` | ميزانيّة أداء صفحة الهبوط (ق-137) |
+| `storefront-budget` | `pnpm perf:guard` | ما تجلبه صفحة المتجر فوق المدخل — صفحات النقرة الثانية تُحمَّل عند الطلب (ق-339) |
 | `sw-precache` | `pnpm sw:guard` | تخزين عامل الخدمة للكاشير بلا شبكة |
 
 ### الاختبارات والوثائق نفسها

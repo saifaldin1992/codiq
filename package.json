@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.25.4",
+  "version": "1.25.5",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -151,7 +151,7 @@
     "contract:test": "tsx phase1-backend/tests/contract.list-envelope.integration.mjs",
     "csrf:guard": "node phase1-backend/tests/csrf-origin.guard.mjs",
     "login:counter:guard": "node phase1-backend/tests/login-counter.guard.mjs",
-    "perf:guard": "node phase1-backend/tests/perf-budget.guard.mjs",
+    "perf:guard": "node phase1-backend/tests/perf-budget.guard.mjs && node phase1-backend/tests/storefront-budget.guard.mjs",
     "sw:guard": "node phase1-backend/tests/sw-precache.guard.mjs",
     "logging:guard": "node --import tsx phase1-backend/tests/logging.guard.mjs",
     "api:edge:test": "tsx phase1-backend/tests/api-edge.integration.mjs",
