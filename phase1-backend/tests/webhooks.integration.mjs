@@ -147,8 +147,10 @@ try {
     const early = await webhookSweepJob(new Date(clock - 60_000));
     assert.equal(early.delivered, 0);
     const before = received.length;
-    await webhookSweepJob(new Date(clock + 1000));
-    assert.equal(received.length, before + 1, `attempt ${attempt} was sent`);
+    // Two workers on the same tick: the claim lets only one of them send it.
+    const tick = new Date(clock + 1000);
+    await Promise.all([webhookSweepJob(tick), webhookSweepJob(tick)]);
+    assert.equal(received.length, before + 1, `attempt ${attempt} was sent once`);
     delivery = await prisma.storeWebhookDelivery.findUniqueOrThrow({ where: { id: delivery.id } });
     assert.equal(delivery.attempts, attempt);
     clock = delivery.nextAttemptAt.getTime();

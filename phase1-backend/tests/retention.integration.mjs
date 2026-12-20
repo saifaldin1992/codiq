@@ -266,9 +266,14 @@ try {
   );
   const stockBefore = await stockOf(vExpired);
 
-  const firstSweep = await releaseExpiredReservations({ now: new Date() });
-  assert.equal(firstSweep.released, 1, "exactly the 73 h reservation");
-  assert.equal(firstSweep.skipped, 0);
+  // Two workers on the same tick: the guarded flip lets exactly one of them release it.
+  const sweepAt = new Date();
+  const passes = await Promise.all([
+    releaseExpiredReservations({ now: sweepAt }),
+    releaseExpiredReservations({ now: sweepAt }),
+  ]);
+  const firstSweep = { released: passes[0].released + passes[1].released };
+  assert.equal(firstSweep.released, 1, "exactly the 73 h reservation, released once");
 
   const releasedRow = await reservationFor(orderExpired);
   assert.equal(releasedRow.status, "released");

@@ -581,7 +581,8 @@ try {
       cancelled.push(input.planRef);
     };
     await prisma.marketPayment.update({ where: { id: down.paymentId }, data: due });
-    await lenderCancelSweep();
+    // Two workers on the same tick: the claim lets only one of them ask the lender.
+    await Promise.all([lenderCancelSweep(), lenderCancelSweep()]);
     const done = await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } });
     assert.equal(done.lenderCancelDueAt, null, "nothing is owed once the lender has cancelled");
     assert.deepEqual(cancelled, [downRef], "the lender was asked to cancel exactly this plan");

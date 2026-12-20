@@ -257,9 +257,15 @@ try {
     "…and still says growth — the record is what the sweeper fixes"
   );
 
-  const first = await expireLapsedTrials();
-  assert.ok(first.expired >= 1, `ق-128: the lapsed trial is found (${first.expired})`);
-  assert.ok(first.movedToFree >= 1, "ق-128: …and moved");
+  // Two workers on the same tick: the conditioned close lets one of them move him.
+  const [first, rival] = await Promise.all([expireLapsedTrials(), expireLapsedTrials()]);
+  const found = first.expired + rival.expired;
+  assert.ok(found >= 1, `ق-128: the lapsed trial is found (${found})`);
+  assert.equal(
+    await prisma.merchantSubscription.count({ where: { merchantId, status: "active" } }),
+    1,
+    "ق-128: two overlapping passes leave exactly one active row"
+  );
 
   const after = await activePlanForMerchant(prisma, merchantId);
   assert.equal(after.code, "free", "ق-128: he lands on FREE — explicitly written, not inferred");
