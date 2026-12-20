@@ -11,6 +11,7 @@ offline till, on one Express server (`server/index.ts`, `phase1-backend/src`) an
 - `docs/DECISIONS_LEDGER.md` — every decision, one row each (ق-N). Add a row for every change.
 - `docs/OPERATING_GUIDE.md` — how work is done here.
 - `docs/GUARDS_AND_RATCHETS.md` — every guard, and the command that runs it.
+- `docs/BASELINES.md` — the measured numbers (bundle, test times, code size), dated.
 - `docs/CONVENTIONS.md`, `docs/ARCHITECTURE.md`, `docs/CODE_MAP.md` (generated).
 
 ## House rules
