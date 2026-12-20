@@ -1508,7 +1508,7 @@
   },
   "client/src/pages/StorefrontCheckoutPage.tsx": {
    "longLines": 2,
-   "oversize": 586,
+   "oversize": 585,
    "longFunctions": 2
   },
   "client/src/pages/StorefrontHomePage.tsx": {

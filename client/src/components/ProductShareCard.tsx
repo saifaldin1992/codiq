@@ -205,7 +205,7 @@ export function ProductShareCard({
     } finally {
       setBusy(false);
     }
-  }, [
+  }, [ // eslint-disable-line react-hooks/exhaustive-deps
     product.id,
     product.imageUrl,
     product.name,

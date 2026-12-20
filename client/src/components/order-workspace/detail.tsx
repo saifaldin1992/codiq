@@ -122,10 +122,10 @@ export function OrderDetail({
   }
   const courierSuggestions = useCourierSuggestions(scope, order, setCourierName); // ج-10, ع-5
   useEffect(() => {
-    if (order) {
-      setCourierName(order.courierName ?? "");
-      setTrackingNumber(order.trackingNumber ?? "");
-    }
+    if (!order) return;
+    setCourierName(order.courierName ?? "");
+    setTrackingNumber(order.trackingNumber ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the fields, not every new object
   }, [order?.id, order?.courierName, order?.trackingNumber]);
 
   async function changeStatus(toStatus: OrderStatus) {

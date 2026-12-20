@@ -8,7 +8,7 @@
  */
 import { LoyaltyRedeem } from "@/components/LoyaltyRedeem";
 import { AddressForm, emptyAddress, type AddressDraft } from "@/components/AddressForm";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Banknote,
@@ -105,7 +105,8 @@ export default function StorefrontCheckoutPage() {
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   // ق-209: which of the merchant's switched-on methods he picked.
-  const methods = config?.paymentMethods?.length ? config.paymentMethods : [CASH];
+  const offered = config?.paymentMethods;
+  const methods = useMemo(() => (offered?.length ? offered : [CASH]), [offered]);
   const [paymentMethodCode, setPaymentMethodCode] = useState<string>("cod");
   useEffect(() => {
     if (!methods.some((method) => method.code === paymentMethodCode))
@@ -656,9 +657,7 @@ export default function StorefrontCheckoutPage() {
                     />
                     {entry.kind === "cod" ? (
                       <Banknote className="h-5 w-5 text-codiq-success" />
-                    ) : (
-                      <Wallet className="h-5 w-5 text-codiq-accent" />
-                    )}
+                    ) : <Wallet className="h-5 w-5 text-codiq-accent" />}
                     <span className="min-w-0">
                       <span className="block font-bold text-codiq-text">
                         {entry.displayName}

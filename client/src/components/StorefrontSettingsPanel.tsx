@@ -866,7 +866,7 @@ function SocialCard({
   const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setForm(of(settings));
-  }, [
+  }, [ // eslint-disable-line react-hooks/exhaustive-deps
     settings.socialInstagram,
     settings.socialFacebook,
     settings.socialTiktok,

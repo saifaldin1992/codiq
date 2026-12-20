@@ -17,7 +17,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { errorMessage, reorderSkippedNotice, storefrontApi } from "@/lib/storefront-api";
 
 export function useReorder() {
-  const { slug, cart, setCart, setNotice } = useStorefront();
+  const { slug, setCart, setNotice } = useStorefront();
   const [, navigate] = useLocation();
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
   const [inlineNotice, setInlineNotice] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export function useReorder() {
         setPendingOrderId(null);
       }
     },
-    [cart, navigate, pendingOrderId, setCart, setNotice, slug]
+    [navigate, pendingOrderId, setCart, setNotice, slug]
   );
 
   return { reorder, pendingOrderId, inlineNotice };

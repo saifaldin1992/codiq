@@ -3,9 +3,8 @@
   "@typescript-eslint/no-unused-vars": 77,
   "no-useless-assignment": 30,
   "prefer-const": 2,
-  "react-hooks/exhaustive-deps": 9,
   "security/detect-non-literal-fs-filename": 4,
   "security/detect-non-literal-regexp": 46,
   "security/detect-possible-timing-attacks": 1,
-  "security/detect-unsafe-regex": 27
+  "security/detect-unsafe-regex": 23
 }

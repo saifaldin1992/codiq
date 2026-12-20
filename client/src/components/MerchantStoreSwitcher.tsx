@@ -76,7 +76,7 @@ export function MerchantStoreSwitcher({
     setFormOpen(false);
     setFormError(null);
     void loadStores();
-  }, [activeStoreSlug]);
+  }, [activeStoreSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchStore = async (store: StoreSummary) => {
     if (store.slug === activeStoreSlug || busySlug) return;

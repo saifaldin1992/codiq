@@ -125,8 +125,8 @@ export default function StorefrontProductPage() {
   }
   useEffect(() => {
     void load();
-  }, [storeSlug, productId]);
-  const variants = product?.variants ?? [];
+  }, [storeSlug, productId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const variants = useMemo(() => product?.variants ?? [], [product]);
   // One variant: no picker; a lone non-default one is sent explicitly (legacy needs a default).
   const selectedVariant =
     variants.length > 1

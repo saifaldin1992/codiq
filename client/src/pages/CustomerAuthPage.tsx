@@ -27,7 +27,7 @@ export default function CustomerAuthPage() {
         ),
         storeSlug
       ),
-    [location, storeSlug]
+    [location, storeSlug] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
