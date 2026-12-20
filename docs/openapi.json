@@ -97304,19 +97304,6 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
-          "503": {
-            "description": "`TRANSACTION_CONTENTION`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "TRANSACTION_CONTENTION"
-            ]
-          },
           "default": {
             "$ref": "#/components/responses/Error"
           }
@@ -97497,19 +97484,6 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
-          },
-          "503": {
-            "description": "`TRANSACTION_CONTENTION`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "TRANSACTION_CONTENTION"
-            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"

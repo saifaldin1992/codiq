@@ -23,6 +23,33 @@ function monthStartBaghdad(now = new Date()): Date {
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - BAGHDAD_OFFSET_MS);
 }
 
+/**
+ * This month's platform-carried orders across the merchant's stores — the monthly-order quota.
+ *
+ * ق-135: a COUNTER sale does not spend it (a POS sale never passes through the platform's money
+ * path). ق-243: neither does an order that carried no money (`cancelled`, `rejected`); a
+ * `returned` order stays counted — it was a real delivery the platform carried.
+ *
+ * Phase 23 — counted store by store on store_orders(store_id, created_at), never by a join on
+ * stores. Checkout runs this inside SERIALIZABLE, and PostgreSQL remembers what a transaction
+ * read: the join read every store's orders, so any order placed anywhere on the platform aborted
+ * every checkout in flight (40 shoppers in 40 shops: ~8–20 told «مزدحمة»). By store id it reads
+ * only this merchant's orders, and only his own checkouts can collide — the ones the quota is
+ * about.
+ */
+async function monthlyOrderCount(client: DbClient, merchantId: string): Promise<number> {
+  const stores = await client.store.findMany({ where: { merchantId }, select: { id: true } });
+  if (stores.length === 0) return 0;
+  return client.storeOrder.count({
+    where: {
+      storeId: { in: stores.map((store) => store.id) },
+      createdAt: { gte: monthStartBaghdad() },
+      source: { not: "pos" },
+      status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
+    },
+  });
+}
+
 export async function merchantUsage(
   client: DbClient,
   merchantId: string
@@ -71,14 +98,7 @@ export async function merchantUsage(
     // delivery that passed through the platform's money path and was booked —
     // ق-135's definition of what the quota measures. The line is «did the
     // platform carry it», not «did the merchant keep the money».
-    client.storeOrder.count({
-      where: {
-        store: { merchantId },
-        createdAt: { gte: monthStartBaghdad() },
-        source: { not: "pos" },
-        status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
-      },
-    }),
+    monthlyOrderCount(client, merchantId),
     client.productImage.aggregate({ where: { store: { merchantId } }, _sum: { byteSize: true } }),
     // 19-د: prescriptions ride the same bucket and the same 5 MB ceiling as
     // product images, and until now they were charged to NOBODY — a shopper on
@@ -146,8 +166,12 @@ export async function assertWithinPlanLimit(
   }
   const plan = await activePlanForMerchant(client, merchantId);
   const limit = await effectiveLimit(client, plan, feature);
-  const usage = await merchantUsage(client, merchantId);
-  if (usage[feature] + increment > limit) {
+  // Only the meter asked about: the monthly orders alone inside a checkout (see monthlyOrderCount).
+  const used =
+    feature === "max_monthly_orders"
+      ? await monthlyOrderCount(client, merchantId)
+      : (await merchantUsage(client, merchantId))[feature];
+  if (used + increment > limit) {
     throw new HttpError(
       403,
       "PLAN_LIMIT_EXCEEDED",

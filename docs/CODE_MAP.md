@@ -54,7 +54,7 @@
 | `phase1-backend/src/services/availability` | حالة المتجر والخدمات والصيانة | 5 | 1093 | auth، db، services، services/entitlement | services، services/entitlement |
 | `phase1-backend/src/services/bundles` | توزيع خصم الحزمة على أسطرها (م-4) | 2 | 111 | — | http/routes، modules/product-bundles، services/storefront، phase1-backend/tests |
 | `phase1-backend/src/services/delivery` | التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية | 4 | 511 | auth، db، services | notifications، services |
-| `phase1-backend/src/services/entitlement` | الخطط وحدودها ونسخها، والاشتراكات | 8 | 1562 | auth، db، events، services، services/availability، services/soft-delete | http/routes، modules/market-stores، modules/plan-switches، modules/product-bundles، modules/store-domains، modules/store-roles، notifications، services، services/availability، phase1-backend/tests |
+| `phase1-backend/src/services/entitlement` | الخطط وحدودها ونسخها، والاشتراكات | 8 | 1585 | auth، db، events، services، services/availability، services/soft-delete | http/routes، modules/market-stores، modules/plan-switches، modules/product-bundles، modules/store-domains، modules/store-roles، notifications، services، services/availability، phase1-backend/tests |
 | `phase1-backend/src/services/export` | النسخة الكاملة من بيانات المتجر (ح-6): أوراق CSV وملف ZIP | 8 | 914 | auth، db، http/schemas، services، services/finance، services/soft-delete، services/storage | modules/store-export |
 | `phase1-backend/src/services/finance` | دفتر القيود والتسويات والتقارير الماليّة | 5 | 785 | auth، db، events، services | modules/market-rewards، modules/market-stores، modules/return-policy، services، services/export، services/returns |
 | `phase1-backend/src/services/landing` | قواعد قالب صفحة الإعلان (م-1) | 1 | 26 | auth | modules/landing-orders، services، services/storefront |
@@ -65,7 +65,7 @@
 | `phase1-backend/src/services/search` | البحث العربيّ في القاعدة | 3 | 596 | phase1-backend/src، db | http، modules/market-catalog، modules/market-help، services، services/storefront |
 | `phase1-backend/src/services/soft-delete` | سلّة المحذوفات: الحذف والاسترجاع والتفريغ وسجلّ التدقيق | 8 | 2252 | auth، db، demo، logging، services | auth، http، http/routes، modules/landing-orders، modules/merchant-team، modules/product-bundles، modules/product-costs، modules/product-insights، modules/product-sale، modules/store-brands، modules/store-roles، notifications، services، services/entitlement، services/export، services/storefront، phase1-backend/tests |
 | `phase1-backend/src/services/storage` | تخزين الملفّات (الصور والوصفات والمرفقات) على S3 | 6 | 555 | auth، logging، services | modules/platform-brands، services، services/export، services/reviews |
-| `phase1-backend/src/services/storefront` | واجهة المتجر: السلّة والدفع والطلبات والزبون | 13 | 2790 | auth، db، events، notifications، services، services/bundles، services/landing، services/search، services/soft-delete، shared | auth، modules/customer-birthday، modules/landing-orders، modules/manual-orders، modules/market-account، modules/product-previews، services |
+| `phase1-backend/src/services/storefront` | واجهة المتجر: السلّة والدفع والطلبات والزبون | 13 | 2819 | auth، db، events، notifications، services، services/bundles، services/landing، services/search، services/soft-delete، shared | auth، modules/customer-birthday، modules/landing-orders، modules/manual-orders، modules/market-account، modules/product-previews، services |
 
 ## الوحدات
 
@@ -134,7 +134,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4911 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 366 | 99363 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، tools | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 370 | 99631 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، tools | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 182 | 13146 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 439 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: توحيد النصّ العربيّ للبحث | 7 | 380 | — | components، lib، market، pages، http/schemas، modules/market-account، modules/market-cart، modules/market-stores، services، services/storefront |

@@ -6,8 +6,10 @@
  *   node --import tsx phase1-backend/tests/load/seed-scale.mjs --merchants 1000 --products 20
  *
  * Only on a database whose URL names itself a test (the suites' guard), and only rows of its
- * own: everything it writes has the slug or e-mail prefix `load-`, and a rerun removes them
- * first. Inserted in batches of 1,000 so a single statement never holds 10,000 row locks.
+ * own: everything it writes has the slug or e-mail prefix `load-`. It grows the platform: a
+ * rerun with a larger N adds only the merchants still missing (100 → 1,000 → 10,000 on one
+ * database). Each merchant is on the latest growth plan, paid. Inserted in batches of 1,000
+ * so a single statement never holds 10,000 row locks.
  */
 import { Client } from "pg";
 
@@ -25,8 +27,10 @@ const sql = new Client({ connectionString: url });
 await sql.connect();
 
 const started = Date.now();
-await sql.query(`DELETE FROM merchants WHERE email LIKE 'load-%@codiq.test'`);
-for (let from = 0; from < MERCHANTS; from += BATCH) {
+const have = (
+  await sql.query(`SELECT count(*)::int AS n FROM merchants WHERE email LIKE 'load-%@codiq.test'`)
+).rows[0].n;
+for (let from = have; from < MERCHANTS; from += BATCH) {
   const to = Math.min(MERCHANTS, from + BATCH) - 1;
   await sql.query(
     `INSERT INTO merchants (email, password_hash, business_name, approval_status)
@@ -40,6 +44,15 @@ for (let from = 0; from < MERCHANTS; from += BATCH) {
      SELECT m.id, 'متجر ' || i, 'load-' || i, 'load-' || i, 'listed', now(), now(), 'Baghdad'
      FROM generate_series($1::int, $2::int) i
      JOIN merchants m ON m.email = 'load-' || i || '@codiq.test'`,
+    [from, to]
+  );
+  await sql.query(
+    `INSERT INTO merchant_subscriptions (merchant_id, plan_id, plan_version_id, status)
+     SELECT m.id, v.plan_id, v.id, 'active'
+     FROM generate_series($1::int, $2::int) i
+     JOIN merchants m ON m.email = 'load-' || i || '@codiq.test'
+     CROSS JOIN LATERAL (SELECT pv.id, pv.plan_id FROM plan_versions pv JOIN plans p
+       ON p.id = pv.plan_id WHERE p.code = 'growth' ORDER BY pv.version DESC LIMIT 1) v`,
     [from, to]
   );
   await sql.query(

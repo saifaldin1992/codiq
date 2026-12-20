@@ -13,94 +13,26 @@
  * Run: pnpm checkout:race
  */
 import assert from "node:assert/strict";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
-import { cookieBrowser } from "./helpers/cookie-browser.mjs";
+import { checkoutStage, guestPurchase } from "./helpers/guest-purchase.mjs";
 
-const testId = `race-${Date.now()}`;
-const suffix = String(Date.now()).slice(-8);
 const SHOPPERS = 60;
 const STOCK = 10;
-process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 // Each stranger has his own address, as he would in life: the per-address limits stay real.
-process.env.CODIQ_TRUSTED_EDGE = "cloudflare";
-const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
-assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
-
-const { createApp } = await import("../src/http/app.ts");
-const { prisma } = await import("../src/db/prisma.ts");
-
-const server = createApp().listen(0);
-await new Promise((resolve) => server.once("listening", resolve));
-const base = `http://127.0.0.1:${server.address().port}`;
-
-const shopper = (n) => {
-  const browser = cookieBrowser(base);
-  const ip = `198.51.${Math.floor(n / 250)}.${(n % 250) + 1}`;
-  return {
-    request: (path, init = {}) =>
-      browser.request(path, { ...init, headers: { "cf-connecting-ip": ip, ...init.headers } }),
-  };
-};
+const { base, prisma, testId, shop, close } = await checkoutStage("race");
 
 try {
-  const merchant = await registerMerchantDirect({
-    ownerName: "صاحب المتجر",
-    businessName: "متجر السباق",
-    phone: `+96476${suffix}`,
-    email: `${testId}.merchant@codiq.test`,
-    password: "RaceMerchant!2026",
-  });
-  assert.equal(merchant.status, 201, JSON.stringify(merchant.payload));
-  const store = await prisma.store.create({
-    data: {
-      merchantId: merchant.payload.account.id,
-      name: "متجر السباق",
-      slug: `${testId}-s`,
-      defaultSubdomain: `${testId}-s`,
-    },
-  });
-  await prisma.deliveryRate.create({
-    data: { storeId: store.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
-  });
-  const product = await prisma.product.create({
-    data: {
-      storeId: store.id,
-      sku: "RACE-1",
-      name: "آخر القطع",
-      priceIqd: 20000,
-      stockQuantity: STOCK,
-      lowStockThreshold: 0,
-    },
-  });
+  const { store, product } = await shop(0, STOCK);
   const slug = store.slug;
 
-  const attempt = async (n) => {
-    const me = shopper(n);
-    const added = await me.request(`/store/${slug}/cart/items`, {
-      method: "POST",
-      body: { productId: product.id, quantity: 1 },
+  const attempt = (n) =>
+    guestPurchase({
+      base,
+      ip: `198.51.${Math.floor(n / 250)}.${(n % 250) + 1}`,
+      slug,
+      productId: product.id,
+      n,
+      key: `${testId}-${n}`,
     });
-    if (added.status !== 200) return { stage: "cart", ...added };
-    const phone = `0790${String(1000000 + n).slice(-7)}`;
-    const placed = await me.request(`/store/${slug}/checkout/guest`, {
-      method: "POST",
-      headers: { "idempotency-key": `${testId}-${n}` },
-      body: {
-        cartVersion: added.payload.cart.version,
-        fullName: `متسوّق ${n}`,
-        phone,
-        address: {
-          recipientName: `متسوّق ${n}`,
-          fullAddress: "حي المنصور، شارع ١٤",
-          city: "بغداد",
-          governorate: "Baghdad",
-          phoneContact: phone,
-        },
-        paymentMethodCode: "cod",
-      },
-    });
-    return { stage: "checkout", ...placed };
-  };
 
   // Everyone at once: the carts first (so all sixty hold a line), then every checkout together.
   const started = Date.now();
@@ -139,6 +71,5 @@ try {
     JSON.stringify({ suite: "checkout-race", status: "passed", won: won.length, codes, elapsedMs })
   );
 } finally {
-  server.close();
-  await prisma.$disconnect();
+  await close();
 }
