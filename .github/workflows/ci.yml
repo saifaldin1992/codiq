@@ -980,12 +980,12 @@ jobs:
       # break silently the day someone reorders the file.
       - name: "Integration — the bootstrap that mints the first owner (production had none)"
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap?schema=public
-          CODIQ_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap?schema=public
-          CODIQ_POSTGRES_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap?schema=public
-          CODIQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap?schema=public
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap_test?schema=public
+          CODIQ_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap_test?schema=public
+          CODIQ_POSTGRES_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap_test?schema=public
+          CODIQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_owner_bootstrap_test?schema=public
         run: |
-          PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE codiq_ci_owner_bootstrap'
+          PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE codiq_ci_owner_bootstrap_test'
           npx prisma migrate deploy --schema prisma/schema.prisma
           pnpm owner:bootstrap:test
 
@@ -1156,6 +1156,10 @@ jobs:
         run: pnpm a11y-names:guard
       - name: "Unit — ق-349 the crash screen is Arabic, hides the stack and links home"
         run: pnpm error-boundary:unit
+      - name: "Unit — ق-350 a percent coupon rounds down; the minimum subtotal is inclusive"
+        run: pnpm coupon-discount:unit
+      - name: "Guard — ق-350 every test that reaches a database proves it is a test one"
+        run: pnpm test-db-safety:guard
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"

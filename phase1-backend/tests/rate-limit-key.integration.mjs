@@ -236,6 +236,29 @@ try {
     );
   }
   summary.routesCarryTheAddressCeiling = mustCarryCeiling.map((row) => row.scope);
+
+  // ── 5. ق-350: the platform owner's door has its ceiling too ───────────────
+  //
+  // The merchant and staff doors were proved above and in apiv1; the door to the most powerful
+  // account was not — raising its limit to 30,000 passed every suite. Thirty wrong guesses are
+  // answered, the thirty-first is refused.
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+  let ownerAttempts = 0;
+  let ownerStatus = null;
+  for (let attempt = 0; attempt < 45; attempt += 1) {
+    ownerAttempts += 1;
+    const answer = await request("/auth/platform/login", {
+      method: "POST",
+      body: { email: `${testId}.nobody@codiq.test`, password: `guess-${attempt}` },
+    });
+    if (answer.status === 429) {
+      ownerStatus = 429;
+      break;
+    }
+  }
+  assert.equal(ownerStatus, 429, `ق-350: ${ownerAttempts} guesses at the owner's door, no 429`);
+  assert.equal(ownerAttempts, 31, "ق-350: the thirty-first guess is the first one refused");
+  summary.ownerDoorHolds = { attemptsUntil429: ownerAttempts };
   console.log(JSON.stringify({ suite: "rate-limit-key", status: "passed", summary }, null, 2));
 } finally {
   await new Promise((resolve) => server.close(resolve));

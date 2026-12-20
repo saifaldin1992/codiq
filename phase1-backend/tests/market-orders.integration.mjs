@@ -242,6 +242,50 @@ try {
   assert.ok(!JSON.stringify(marketView).includes(`"${code}"`), "nor does the store's market view");
   summary.code = true;
 
+  // ── 2b. ق-350: another store cannot reach this order through its own path ───
+  // Every store-side call reads the order with (id, storeId); dropping the store passed every suite.
+  const otherPassword = "MarketOrdersOther!2026Strong";
+  const otherReg = await registerMerchantDirect({
+    ownerName: "تاجر آخر",
+    businessName: "متجر آخر",
+    phone: `+96476${digits}7`.slice(0, 14),
+    email: `${testId}.other@codiq.test`,
+    password: otherPassword,
+  });
+  assert.equal(otherReg.status, 201, JSON.stringify(otherReg.payload));
+  const B = await prisma.store.create({
+    data: {
+      merchantId: otherReg.payload.account.id,
+      name: `سوق آخر ${testId}`,
+      slug: `${testId}-b`,
+      defaultSubdomain: `${testId}-b`,
+    },
+  });
+  created.stores.push(B.id);
+  const otherLogin = await client().request("/auth/merchant/login", {
+    method: "POST",
+    body: { identifier: `${testId}.other@codiq.test`, password: otherPassword },
+  });
+  const intruder = client(otherLogin.payload.accessToken);
+  const viaB = (path) => `/merchant/stores/${B.slug}/orders/${delivered}/${path}`;
+  assert.equal((await intruder.request(viaB("market"))).status, 404, "B cannot read A's order");
+  const stageViaB = await intruder.request(viaB("delivery-stage"), {
+    method: "PUT",
+    body: { stage: "at_warehouse" },
+  });
+  assert.equal(stageViaB.status, 404, "B cannot move A's order");
+  const guessViaB = await intruder.request(viaB("handover"), {
+    method: "POST",
+    body: { code: "0000" },
+  });
+  assert.equal(guessViaB.status, 404, "B cannot spend A's hand-over attempts");
+  assert.deepEqual(
+    (await merchant.request(m(`${delivered}/market`))).payload.handover,
+    { used: false, attemptsLeft: 5 },
+    "A's order is untouched"
+  );
+  summary.otherStore = true;
+
   // ── 3. delivery stages ───────────────────────────────────────────────────
   assert.equal(
     (

@@ -109,6 +109,11 @@ try {
   await prisma.deliveryRate.create({
     data: { storeId: B.id, governorate: "Basra", amountIqd: 4000, isEnabled: true },
   });
+  // ق-350: B priced Baghdad once and switched it off — a switched-off rate is no rate, so every
+  // «B does not deliver to Baghdad» below covers the switch, not only a governorate never priced.
+  await prisma.deliveryRate.create({
+    data: { storeId: B.id, governorate: "Baghdad", amountIqd: 2500, isEnabled: false },
+  });
   const product = (store, data) =>
     prisma.product.create({
       data: {

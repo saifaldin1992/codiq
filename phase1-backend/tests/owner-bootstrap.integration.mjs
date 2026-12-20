@@ -17,6 +17,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
+const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+process.env.DATABASE_URL = testDatabaseUrl;
+process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 const { createFirstOwner } = await import("../scripts/create-first-owner.ts");
 const { prisma } = await import("../src/db/prisma.ts");
 

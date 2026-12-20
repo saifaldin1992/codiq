@@ -55,7 +55,9 @@ async function threeOptions(label, sale) {
       storeId: store.id,
       sku: `${testId}-${label}`,
       name: `قلادة ${testId} ${label}`,
-      priceIqd: 10000,
+      // ق-350: 9,999 not 10,000 — the cheapest price must leave a fraction too, or rounding
+      // its discount the other way passes (the dearest, 24,999, already did).
+      priceIqd: 9999,
       stockQuantity: 5,
       ...(sale
         ? {
@@ -134,9 +136,9 @@ try {
   const shown = Object.fromEntries(products.map((p) => [p.id, [p.priceIqd, p.maxPriceIqd]]));
   const expected = Object.fromEntries(truth.map((row) => [row.id, [row.min_price, row.max_price]]));
   assert.deepEqual(shown, expected, "each card shows the live price of its cheapest and dearest");
-  assert.deepEqual(expected[plain.id], [10000, 24999], "no discount: the list prices");
-  assert.deepEqual(expected[onSale.id], [8500, 21249], "15% sale, rounded in the shopper's favour");
-  assert.deepEqual(expected[onDeal.id], [6500, 16249], "35% deal beats the 10% sale");
+  assert.deepEqual(expected[plain.id], [9999, 24999], "no discount: the list prices");
+  assert.deepEqual(expected[onSale.id], [8499, 21249], "15% sale, rounded in the shopper's favour");
+  assert.deepEqual(expected[onDeal.id], [6499, 16249], "35% deal beats the 10% sale");
 
   const list = statements.find((sql) => /FROM products p/.test(sql.text));
   assert.ok(list, "the market list statement was caught");

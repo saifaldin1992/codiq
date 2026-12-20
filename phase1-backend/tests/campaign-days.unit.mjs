@@ -6,6 +6,10 @@
  */
 import assert from "node:assert/strict";
 
+const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
+const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+process.env.DATABASE_URL = testDatabaseUrl;
+process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 const { replaceCampaignDays } = await import("../src/modules/market-campaigns/campaigns/owner.ts");
 

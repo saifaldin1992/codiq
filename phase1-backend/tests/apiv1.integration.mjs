@@ -24,16 +24,21 @@
 import assert from "node:assert/strict";
 import express from "express";
 import { randomUUID } from "node:crypto";
-import { API_MOUNT_LEGACY, API_MOUNT_V1 } from "../src/http/api-version.ts";
-import { createApp } from "../src/http/app.ts";
 
 const summary = {};
 
+// ق-350: the check first — this suite deletes rows, so it must know the database is a test one.
+const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
+const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+process.env.DATABASE_URL = testDatabaseUrl;
+process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
+const { API_MOUNT_LEGACY, API_MOUNT_V1 } = await import("../src/http/api-version.ts");
+const { createApp } = await import("../src/http/app.ts");
+const { prisma } = await import("../src/db/prisma.ts");
 // The rate-limit rows this suite is about live in the database for ten minutes,
 // so a second run inside that window would start at the ceiling and «prove» the
 // bucket is shared by finding it already full. Cleared first, deliberately: a
 // test that passes for the wrong reason is the thing this whole phase is about.
-const { prisma } = await import("../src/db/prisma.ts");
 await prisma.$executeRawUnsafe(
   "DELETE FROM storefront_rate_limits WHERE scope IN ('merchant_self_register', 'dashboard_login')"
 );
