@@ -7,6 +7,7 @@ import { t } from "@/i18n";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useLocation } from "wouter";
+import { reportCrash } from "@/lib/crash-report";
 
 interface Props {
   children: ReactNode;
@@ -28,6 +29,7 @@ class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error(error, info.componentStack);
+    reportCrash(error, "app");
   }
 
   render() {
@@ -82,6 +84,7 @@ export class PageBoundaryCore extends Component<PageProps, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error(error, info.componentStack);
+    reportCrash(error, "page");
   }
 
   componentDidUpdate(previous: PageProps) {

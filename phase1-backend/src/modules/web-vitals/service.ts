@@ -5,7 +5,8 @@
  * judge by — against the same «good / needs improvement / poor» lines Google draws.
  */
 import { prisma } from "../../db/prisma.js";
-import type { VitalMetric, VitalsBatch } from "./schema.js";
+import { logger } from "../../logging/logger.js";
+import type { ClientCrash, VitalMetric, VitalsBatch } from "./schema.js";
 
 /** One address may send this many batches in the window; a page sends one or two. */
 export const VITALS_BUDGET = { limit: 30, windowMs: 10 * 60_000 } as const;
@@ -23,6 +24,14 @@ function rate(metric: VitalMetric, p75: number) {
   const line = THRESHOLDS[metric];
   if (p75 <= line.good) return "good";
   return p75 > line.poor ? "poor" : "needs-improvement";
+}
+
+/** A crashing page reports once; a loop of them from one address stops here. */
+export const CRASH_BUDGET = { limit: 10, windowMs: 10 * 60_000 } as const;
+
+/** ق-355: into the server's log, where Sentry and the log search already look. No table. */
+export function recordClientCrash(crash: ClientCrash) {
+  logger.warn("client.crash", crash);
 }
 
 export async function recordVitals(batch: VitalsBatch) {

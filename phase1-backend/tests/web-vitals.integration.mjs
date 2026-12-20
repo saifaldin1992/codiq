@@ -9,6 +9,8 @@
  *   4. The owner reads the 75th percentile per page kind and metric over the days he picks; a
  *      merchant's session cannot.
  *   5. Samples older than the retention window are swept.
+ *   6. ق-355: a page that crashed reports its kind, boundary and error type to the server's log —
+ *      and nothing else: a message, a path or a strange type name is refused.
  *
  * Run: pnpm web-vitals:test
  */
@@ -21,7 +23,8 @@ const { merchantWithOneStore } = await import("./helpers/merchant-sign-in.mjs");
 const { startTestApi } = await import("./helpers/json-app.mjs");
 const { sweepOperationalRetention } = await import("../src/services/retention-job.ts");
 const { RETENTION_DAYS } = await import("../src/services/retention.ts");
-const { VITALS_BUDGET } = await import("../src/modules/web-vitals/service.ts");
+const { VITALS_BUDGET, CRASH_BUDGET } = await import("../src/modules/web-vitals/service.ts");
+const { logger } = await import("../src/logging/logger.ts");
 const { prisma, server, base, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "web-vitals-test-secret-only-not-for-production"
 );
@@ -129,6 +132,42 @@ try {
   });
   assert.equal(swept.byTable["web_vital_samples"], before);
   assert.equal(await prisma.webVitalSample.count(), 0);
+
+  // ---------- 6. a crash in a visitor's browser reaches the log, and only its type ----------
+  const logged = [];
+  const realWarn = logger.warn;
+  logger.warn = (event, fields) => {
+    if (event === "client.crash") logged.push(fields);
+    else realWarn.call(logger, event, fields);
+  };
+  try {
+    const crash = { surface: "merchant", boundary: "page", kind: "TypeError" };
+    const reported = await request("/public/client-errors", { method: "POST", body: crash });
+    assert.equal(reported.status, 204, JSON.stringify(reported.payload));
+    assert.deepEqual(logged, [crash], "the log holds the three facts and nothing more");
+    for (const [why, body] of [
+      ["a message", { ...crash, message: "Cannot read 'phone' of 07701234567" }],
+      ["a path", { ...crash, path: "/merchant/stores/x/orders/42" }],
+      ["a sentence as the type", { ...crash, kind: "TypeError: x is undefined" }],
+      ["an unknown boundary", { ...crash, boundary: "shell" }],
+    ]) {
+      const refused = await request("/public/client-errors", { method: "POST", body });
+      assert.equal(refused.status, 422, `${why} is refused`);
+    }
+    assert.equal(logged.length, 1, "nothing refused reached the log");
+    let last = 0;
+    for (let index = 0; index <= CRASH_BUDGET.limit; index += 1) {
+      const answer = await fetch(`${base}/public/client-errors`, {
+        method: "POST",
+        headers: { origin: base, "content-type": "application/json" },
+        body: JSON.stringify(crash),
+      });
+      last = answer.status;
+    }
+    assert.equal(last, 429, "one address cannot flood the log");
+  } finally {
+    logger.warn = realWarn;
+  }
 
   console.log("web-vitals.integration OK");
 } finally {

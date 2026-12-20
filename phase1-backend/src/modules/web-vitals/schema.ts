@@ -33,6 +33,20 @@ export const vitalsBatchSchema = z.object({
 });
 export type VitalsBatch = z.infer<typeof vitalsBatchSchema>;
 
+/**
+ * ق-355 — a page that crashed in a visitor's browser. Three facts and no more: the kind of page,
+ * which boundary caught it, and the error's TYPE («TypeError»). Never its message, which can
+ * carry a name, a phone or an order; `.strict()` refuses one if a future client sends it.
+ */
+export const clientCrashSchema = z
+  .object({
+    surface: z.enum(VITAL_SURFACES),
+    boundary: z.enum(["page", "app"]),
+    kind: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/),
+  })
+  .strict();
+export type ClientCrash = z.infer<typeof clientCrashSchema>;
+
 export const vitalsReadSchema = z
   .object({ days: z.coerce.number().int().min(1).max(90).default(7) })
   .passthrough();

@@ -57,5 +57,27 @@ for (const shell of [
   assert.match(source, /<PageBoundary[\s>]/, `${shell} wraps its page in PageBoundary`);
 }
 
+// ق-355 — the crash reaches our server with its type only: no message, no path.
+const beacons = [];
+globalThis.window = { location: { pathname: "/merchant/stores/abc/orders/42" } };
+Object.defineProperty(globalThis, "navigator", {
+  configurable: true,
+  value: { sendBeacon: (url, blob) => beacons.push({ url, blob }) },
+});
+const { reportCrash } = await import("../../client/src/lib/crash-report.ts");
+reportCrash(new TypeError("Cannot read 'phone' of 07701234567"), "page");
+assert.equal(beacons.length, 1, "one report");
+assert.equal(beacons[0].url, "/api/public/client-errors");
+const sentBody = JSON.parse(await beacons[0].blob.text());
+assert.deepEqual(sentBody, { surface: "merchant", boundary: "page", kind: "TypeError" });
+const odd = new Error("x");
+odd.name = "Err: <script>";
+reportCrash(odd, "app");
+assert.equal(JSON.parse(await beacons[1].blob.text()).kind, "Error", "an odd type name is not sent");
+globalThis.window.location.pathname = "/status";
+reportCrash(new Error("x"), "app");
+assert.equal(beacons.length, 2, "a page outside the known kinds sends nothing");
+
 console.log("error-boundary.unit: the crash screen is Arabic, hides the stack, links home");
+console.log("error-boundary.unit: a crash is reported by type, page kind and boundary only");
 console.log("error-boundary.unit: a crashed page keeps its shell, and navigating clears it");

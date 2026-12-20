@@ -14,7 +14,7 @@ type Metric = { name: string; value: number };
 const ENDPOINT = "/api/public/vitals";
 
 /** The kind of page — never the path, which can carry a store, an order or a token. */
-function surfaceOf(path: string): Surface | null {
+export function surfaceOf(path: string): Surface | null {
   if (path === "/") return "landing";
   if (/^\/merchant\/stores\/[^/]+\/till(\/|$)/.test(path)) return "till";
   const first = path.split("/")[1];
