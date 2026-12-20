@@ -92,6 +92,12 @@ try {
         token: store.token,
         body: { isEnabled: false },
       }),
+      // ق-334: «نطاق خاصّ» — with domains unconfigured an open plan answers 503, not 403.
+      request(at("/domain"), {
+        method: "POST",
+        token: store.token,
+        body: { hostname: `shop.${testId}.example` },
+      }),
     ]);
   const switchesNow = async () => {
     const read = await request(at("/plan-switches"), { token: store.token });

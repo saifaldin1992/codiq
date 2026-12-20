@@ -30,4 +30,12 @@ export const OBSERVABILITY_GROUPS: EnvironmentGroup[] = [
     optional: ["CODIQ_OTEL_HEADERS", "CODIQ_OTEL_SAMPLE_RATIO"],
     requiredInDeployment: false,
   },
+  {
+    // ق-334: Cloudflare for SaaS — where a merchant's own domain points, and the token that
+    // asks for its certificate. store-domains/cloudflare.ts.
+    key: "customDomains",
+    consequence: "لا يستطيع التاجر ربط نطاقه الخاصّ — يبقى متجره على عنوان المنصّة فقط.",
+    required: ["CODIQ_CUSTOM_DOMAIN_TARGET", "CODIQ_CF_SAAS_ZONE_ID", "CODIQ_CF_SAAS_API_TOKEN"],
+    requiredInDeployment: false,
+  },
 ];

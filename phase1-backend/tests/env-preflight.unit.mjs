@@ -43,6 +43,10 @@ const COMPLETE = {
   // configured», and a deployment nothing is watching is not that.
   SENTRY_DSN: "https://k@o0.ingest.de.sentry.io/1",
   CODIQ_OTEL_ENDPOINT: "https://otlp.example.com/otlp",
+  // ق-334: merchants' own domains through Cloudflare for SaaS.
+  CODIQ_CUSTOM_DOMAIN_TARGET: "stores.example.com",
+  CODIQ_CF_SAAS_ZONE_ID: "zone",
+  CODIQ_CF_SAAS_API_TOKEN: "token-not-real",
   PRODUCT_S3_BUCKET: "b",
   CODIQ_MAP_TILE_URL: "https://tiles.example/{z}/{x}/{y}.png?key=k",
   // ر-د (ق-266): the chat assistant's model; optional, so absent only reads «absent».

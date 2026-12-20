@@ -442,6 +442,7 @@ model Store {
   pushSubscriptions PushSubscription[]
   pushBroadcasts    StorePushBroadcast[]
   webhooks          StoreWebhook[]
+  domain            StoreDomain?
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -4186,4 +4187,24 @@ model StoreWebhookDelivery {
   @@unique([webhookId, eventId])
   @@index([webhookId, createdAt(sort: Desc)], map: "store_webhook_deliveries_webhook_idx")
   @@map("store_webhook_deliveries")
+}
+
+/// ق-334 (24-ب): the merchant's own domain, from TXT proof to an active certificate.
+model StoreDomain {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String    @unique @map("store_id") @db.Uuid
+  hostname      String    @unique @db.Text
+  token         String    @db.Text
+  status        String    @default("pending_dns") @db.Text
+  cfHostnameId  String?   @map("cf_hostname_id") @db.Text
+  lastProblem   String?   @map("last_problem") @db.Text
+  lastCheckedAt DateTime? @map("last_checked_at") @db.Timestamptz(6)
+  createdBy     String    @map("created_by") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  verifiedAt    DateTime? @map("verified_at") @db.Timestamptz(6)
+  activatedAt   DateTime? @map("activated_at") @db.Timestamptz(6)
+  store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([lastCheckedAt], map: "store_domains_waiting_idx")
+  @@map("store_domains")
 }

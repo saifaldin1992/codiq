@@ -130,6 +130,9 @@ jobs:
           CODIQ_VAPID_PUBLIC_KEY: ${{ secrets.CODIQ_VAPID_PUBLIC_KEY }}
           CODIQ_VAPID_PRIVATE_KEY: ${{ secrets.CODIQ_VAPID_PRIVATE_KEY }}
           CODIQ_VAPID_SUBJECT: ${{ secrets.CODIQ_VAPID_SUBJECT }}
+          CODIQ_CUSTOM_DOMAIN_TARGET: ${{ secrets.CODIQ_CUSTOM_DOMAIN_TARGET }}
+          CODIQ_CF_SAAS_ZONE_ID: ${{ secrets.CODIQ_CF_SAAS_ZONE_ID }}
+          CODIQ_CF_SAAS_API_TOKEN: ${{ secrets.CODIQ_CF_SAAS_API_TOKEN }}
           # Staging only, and only to use a test switch: production refuses to boot with one on.
           CODIQ_ALLOW_TEST_SWITCHES: ${{ secrets.CODIQ_ALLOW_TEST_SWITCHES }}
         run: |
@@ -144,7 +147,8 @@ jobs:
             CODIQ_RESEND_WEBHOOK_SECRET CODIQ_MAIL_FROM CODIQ_PAYMENTS_PROVIDER \
             CODIQ_PAYMENTS_WEBHOOK_SECRET CODIQ_PARTNER_APP_SECRET CODIQ_MAP_TILE_URL SENTRY_DSN \
             CODIQ_VAPID_PUBLIC_KEY CODIQ_VAPID_PRIVATE_KEY CODIQ_VAPID_SUBJECT CODIQ_ALLOW_TEST_SWITCHES \
-            CODIQ_OTEL_ENDPOINT CODIQ_OTEL_HEADERS CODIQ_OTEL_SAMPLE_RATIO
+            CODIQ_OTEL_ENDPOINT CODIQ_OTEL_HEADERS CODIQ_OTEL_SAMPLE_RATIO \
+            CODIQ_CUSTOM_DOMAIN_TARGET CODIQ_CF_SAAS_ZONE_ID CODIQ_CF_SAAS_API_TOKEN
           trap 'rm -f secrets.json' EXIT
           # staging is tried by one person at a time: one container, not production's spread of two
           SPREAD=$([ "$WORKER" = codiq ] || echo "--var INSTANCES:1")

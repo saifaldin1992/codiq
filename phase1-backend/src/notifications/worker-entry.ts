@@ -59,6 +59,7 @@ import { scanUnreadMessages, UNREAD_MAIL_INTERVAL_MS } from "../modules/messagin
 import { dealStartJob } from "../modules/push-notifications/deal-start.js";
 import { broadcastSweepJob } from "../modules/push-notifications/broadcast.js";
 import { webhookSweepJob } from "../modules/store-webhooks/dispatch.js";
+import { domainSweepJob } from "../modules/store-domains/service.js";
 import { JOB_TICK_MS, startJobScheduler, type ScheduledJob } from "../jobs/scheduler.js";
 import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signal.js";
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
@@ -201,6 +202,8 @@ const JOBS: ScheduledJob[] = [
   { name: "push-broadcast-sweep", everyMs: 0, run: () => broadcastSweepJob() },
   // ق-331: webhook retries that are due, and the 30-day delivery log trimmed.
   { name: "webhook-delivery", everyMs: 0, run: () => webhookSweepJob() },
+  // ق-334: connected domains still waiting for their records or their certificate.
+  { name: "domain-check", everyMs: 0, run: () => domainSweepJob() },
   {
     name: "retention",
     everyMs: intervalFromEnv(

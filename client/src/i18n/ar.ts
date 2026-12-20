@@ -49,6 +49,7 @@ import { arVitals } from "./ar-vitals";
 import { arPush } from "./ar-push";
 import { arApiKeys, arSecretOnce } from "./ar-api-keys";
 import { arWebhooks } from "./ar-webhooks";
+import { arDomains } from "./ar-domains";
 import { arStatus } from "./ar-status";
 import { arSettingsNav } from "./ar-settings-nav";
 import { arPushBroadcast } from "./ar-push-broadcast";
@@ -101,6 +102,7 @@ export const ar = {
   ...arApiKeys,
   ...arSecretOnce,
   ...arWebhooks,
+  ...arDomains,
   ...arStatus,
   ...arSettingsNav,
   ...arPushBroadcast,

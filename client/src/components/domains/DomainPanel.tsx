@@ -1,0 +1,95 @@
+/**
+ * ق-334 (24-ب) — «نطاقك الخاصّ»: the owner types his domain, copies two records to his DNS
+ * provider, and the platform does the rest — proof, certificate, and the store going live.
+ */
+import { Globe } from "lucide-react";
+import { t } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import { askDelete } from "@/components/ui/confirm-dialog";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { notifyDone } from "@/lib/notify";
+import { useDashboardResource } from "@/lib/use-dashboard-resource";
+import {
+  ConnectForm,
+  DomainState,
+  RecordsTable,
+  type Domain,
+  type DomainRecord,
+} from "./domain-parts";
+
+type Overview = { configured: boolean; domain: Domain | null; records: DomainRecord[] };
+
+function useDomain(storeSlug: string) {
+  const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/domain`;
+  const { data, failure, act } = useDashboardResource<Overview>(base, t("domains.failed"));
+  return {
+    overview: data,
+    failure,
+    connect: (hostname: string) =>
+      act(() => dashboardApi(base, { method: "POST", body: JSON.stringify({ hostname }) })),
+    check: () => act(() => dashboardApi(`${base}/check`, { method: "POST" })),
+    remove: () => act(() => dashboardApi(base, { method: "DELETE" })),
+  };
+}
+
+function Connected({
+  domain,
+  records,
+  hooks,
+}: {
+  domain: Domain;
+  records: DomainRecord[];
+  hooks: ReturnType<typeof useDomain>;
+}) {
+  async function remove() {
+    if (
+      !(await askDelete(t("domains.removeAsk", { hostname: domain.hostname }), t("domains.remove")))
+    )
+      return;
+    if (await hooks.remove()) notifyDone(t("domains.removed"));
+  }
+  const waiting = domain.status === "pending_dns" || domain.status === "pending_tls";
+  return (
+    <div className="space-y-3">
+      <DomainState domain={domain} />
+      {domain.status === "pending_dns" ? <RecordsTable records={records} /> : null}
+      <div className="flex flex-wrap items-center gap-2">
+        {waiting ? (
+          <Button type="button" onClick={() => void hooks.check()} data-testid="domain-check">
+            {t("domains.check")}
+          </Button>
+        ) : null}
+        <Button type="button" variant="outline" onClick={() => void remove()}>
+          {t("domains.remove")}
+        </Button>
+      </div>
+      {waiting ? <p className="text-xs text-codiq-text-muted">{t("domains.auto")}</p> : null}
+    </div>
+  );
+}
+
+export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
+  const hooks = useDomain(storeSlug ?? "");
+  const { overview } = hooks;
+  return (
+    <section className="space-y-4 rounded-2xl bg-codiq-surface p-5" data-testid="domain">
+      <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
+        <Globe className="h-5 w-5 text-codiq-accent" /> {t("domains.title")}
+      </h2>
+      <p className="text-sm leading-6 text-codiq-text-secondary">{t("domains.intro")}</p>
+      {hooks.failure ? (
+        <p role="alert" className="text-sm text-codiq-danger">
+          {hooks.failure}
+        </p>
+      ) : null}
+      {overview && !overview.configured && !overview.domain ? (
+        <p className="text-sm text-codiq-text-muted">{t("domains.notConfigured")}</p>
+      ) : null}
+      {overview?.domain ? (
+        <Connected domain={overview.domain} records={overview.records} hooks={hooks} />
+      ) : overview?.configured ? (
+        <ConnectForm connect={async (hostname) => (await hooks.connect(hostname)) !== null} />
+      ) : null}
+    </section>
+  );
+}

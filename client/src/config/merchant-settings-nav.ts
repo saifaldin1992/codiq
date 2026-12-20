@@ -99,6 +99,12 @@ export const merchantSettingsGroup: NavGroup = {
       path: "/merchant/dashboard/settings/webhooks",
       status: "implemented",
     },
+    // ق-334 (24-ب): the store on the owner's own domain, certificate included.
+    {
+      label: t("domains.title"),
+      path: "/merchant/dashboard/settings/domain",
+      status: "implemented",
+    },
     {
       label: t("settingsNav.trash"),
       path: "/merchant/dashboard/settings/trash",

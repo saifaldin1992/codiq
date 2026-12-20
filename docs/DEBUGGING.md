@@ -103,6 +103,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
 | `modules/store-couriers` | — |
+| `modules/store-domains` | `pnpm domains:test` |
 | `modules/store-export` | — |
 | `modules/store-identity` | `pnpm identity:test` |
 | `modules/store-roles` | — |
@@ -125,7 +126,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (543)
+## ٥. فهرس رموز الأخطاء (548)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -239,6 +240,11 @@ pnpm market:cart                               # اختبار واحد
 | `DIGITAL_CODE_NOT_FOUND` | 404 | الرمز غير موجود أو بيع. | modules/digital-products/service.ts |
 | `DIGITAL_PRODUCT_HAS_OPTIONS` | 422 | المنتج الرقميّ بخيار واحد؛ احذف الخيارات الأخرى أولاً. | modules/digital-products/service.ts |
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
+| `DOMAIN_EXISTS` | 409 | لمتجرك نطاق — احذفه أوّلاً لتضع غيره. | modules/store-domains/service.ts |
+| `DOMAIN_INVALID` | 422 | — | modules/store-domains/service.ts |
+| `DOMAIN_NOT_FOUND` | 404 | لا نطاق مربوطاً بمتجرك. | modules/store-domains/service.ts |
+| `DOMAIN_TAKEN` | 409 | هذا النطاق مربوط بمتجر آخر. | modules/store-domains/service.ts |
+| `DOMAINS_NOT_CONFIGURED` | 503 | ربط النطاقات غير مفعّل على المنصّة بعد. | modules/store-domains/service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
 | `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon-admin.service.ts |
 | `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم مسجّل في المتجر — سجّل دخولك. | auth/customer-phone-holder.ts، http/errors.ts |
