@@ -6,8 +6,8 @@
  * characters are kept: anything shorter is already refused by the length rule,
  * so this file applies the WHOLE ten-thousand list with 2087 strings.
  *
- * Server-only on purpose. The strength meter in the browser mirrors the short
- * curated list in `password-policy.ts` (guarded by `password-mirror.guard.mjs`);
+ * Server-only on purpose. The strength meter in the browser reads the short
+ * curated list from `shared/auth/password-rules.ts`, as the server does (ق-364);
  * shipping ten thousand strings to every shopper's phone would break the
  * landing's size budget for a check the server makes anyway.
  */

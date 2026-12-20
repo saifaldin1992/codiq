@@ -8,14 +8,11 @@
  * request is slow, fails, or is blocked, the visitor still sees a real way to
  * reach the platform rather than a blank line or a spinner.
  *
- * These three strings MIRROR `DEFAULT_PLATFORM_CONTACT` in
- * `phase1-backend/src/services/platform-contact.service.ts`, which is the source
- * of truth. Two copies rather than one shared module because the backend does not
- * import from `shared/` — the house arrangement, stated at the foot of
- * `client/src/config/navigation.ts` and used the same way by the permission-code
- * unions there. They can only disagree while a deploy is half-done, and a footer
- * showing the previous phone number for a few minutes is the whole cost.
+ * The email and phone are `shared/platform/contact.ts`, the same values the server answers
+ * with before the owner sets his own (ق-364), so the two cannot disagree.
  */
+import { PLATFORM_CONTACT_DEFAULTS } from "@shared/platform/contact";
+
 export type PlatformContact = {
   email: string;
   /** E.164, e.g. `+9647701234567` — the storage and link form, never the display one. */
@@ -25,9 +22,9 @@ export type PlatformContact = {
 };
 
 export const PLATFORM_CONTACT_FALLBACK: PlatformContact = {
-  email: "",
-  phone: "",
-  whatsapp: "",
+  ...PLATFORM_CONTACT_DEFAULTS,
+  // The server resolves WhatsApp to the phone when no separate number is set.
+  whatsapp: PLATFORM_CONTACT_DEFAULTS.phone,
 };
 
 /**

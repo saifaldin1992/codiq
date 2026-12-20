@@ -103,6 +103,7 @@ const remote = ci();
 const commit = run("git", ["rev-parse", "--short", "HEAD"]).stdout.trim();
 const day = new Date().toISOString().slice(0, 10);
 
+const storefront = bundle.storefront.toLocaleString("en");
 const page = `# Measured baselines
 
 Measured on ${day} at commit \`${commit}\` by \`node tools/baselines.mjs --write\` (ق-363). A
@@ -116,7 +117,7 @@ page only says where the numbers stood.
 | --- | ---: | --- |
 | Entry script | ${bundle.entryJs.toLocaleString("en")} | ${kb(bundle.entryJs)} |
 | Entry stylesheet | ${bundle.entryCss.toLocaleString("en")} | ${kb(bundle.entryCss)} |
-| A store page's first load, beyond the entry | ${bundle.storefront.toLocaleString("en")} | ${kb(bundle.storefront)} |
+| A store page's first load, beyond the entry | ${storefront} | ${kb(bundle.storefront)} |
 
 ## How long the tests take
 
@@ -141,7 +142,8 @@ ${
 | Shared (\`shared\`) | ${counts.shared.toLocaleString("en")} |
 | Tests (\`phase1-backend/tests\`) | ${counts.tests.toLocaleString("en")} |
 
-Test files: ${counts.unit} unit, ${counts.integration} integration, ${counts.browser} browser, ${counts.guards} guards.
+Test files: ${counts.unit} unit, ${counts.integration} integration, ${counts.browser} browser,
+${counts.guards} guards.
 
 ## The shape debt (\`tools/shape-baseline.json\`)
 

@@ -1074,8 +1074,10 @@ jobs:
       - name: "Guard — Arabic answers go out compressed, and decode back exactly (ق-241)"
         run: pnpm compression:guard
 
-      - name: "Guard — the strength meter and the server policy stay identical"
-        run: pnpm password:mirror
+      # ق-364: one password rule in shared/; this runs the meter and the server on the same
+      # passwords, since only the server adds the breach list.
+      - name: "Unit — the strength meter and the server agree on every password"
+        run: pnpm password:unit
 
       # PG-6 (ق-74). The till filters its offline snapshot in the browser, so
       # one TypeScript copy of the Arabic normalizer is unavoidable — and its
@@ -1090,12 +1092,12 @@ jobs:
       - name: "Guard — every guard still catches what it was written to catch"
         run: pnpm guard:proofs
 
-      # ق-220: the order board's transition table is a hand-copied mirror of the
-      # server's, and its DERIVED terminal set decides whether a bulk move gets the
-      # «هذه حالة نهائية» confirmation. Drift = forty COD orders cancelled with one
-      # click and no warning.
-      - name: "Guard — the order board's transition table mirrors the server's (ق-220)"
-        run: pnpm transitions:mirror
+      # ق-364: eight rules both programs enforce (the password policy, the order state machine,
+      # the loyalty bounds, the governorates, the platform permission codes, the plan switches,
+      # the store-link pattern, the contact defaults) are written once in shared/; a copy
+      # written back anywhere fails.
+      - name: "Guard — a rule both programs enforce is written once, in shared/"
+        run: pnpm shared:rules
 
       - name: "Integration — 19-أ owner second factor (TOTP + recovery codes)"
         run: pnpm phase19b:test

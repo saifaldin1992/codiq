@@ -155,7 +155,6 @@
  "client/src/lib/dashboard-api.ts": 4,
  "client/src/lib/engineering-roadmap-data.ts": 133,
  "client/src/lib/error-text.ts": 38,
- "client/src/lib/governorates.ts": 18,
  "client/src/lib/landing-motion.ts": 2,
  "client/src/lib/legal-pages.ts": 3,
  "client/src/lib/password-strength.ts": 12,

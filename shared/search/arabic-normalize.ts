@@ -11,8 +11,7 @@
  * The one place a copy is unavoidable is the offline till (ق-142): the POS
  * filters its own snapshot inside the browser and must keep working with the
  * network down, so it cannot ask Postgres to normalize anything. This file is
- * that copy, and it is kept honest the way the house already keeps the password
- * policy honest (`pnpm password:mirror`):
+ * that copy, and it is kept honest by running both on the same corpus:
  *
  *   pnpm search:mirror — runs a fixed corpus through BOTH implementations and
  *   fails on the first byte of difference, printing the string, both outputs

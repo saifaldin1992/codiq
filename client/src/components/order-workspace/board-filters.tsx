@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { GOVERNORATES } from "@/lib/governorates";
+import { GOVERNORATES } from "@shared/geo/governorates";
 import { numberFormat } from "@/lib/locale";
 import { EMPTY_BOARD, type BoardFilters } from "@/lib/order-board";
 import { PAYMENT_METHOD_LABEL, type Order } from "./shared";

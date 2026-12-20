@@ -39,7 +39,9 @@ function bodyOf(source, name, open, close) {
 }
 
 function readList(file, name) {
-  const source = stripComments(readFileSync(`${AUTH}/${file}`, "utf8"));
+  // ق-364: a list both programs read lives in shared/; `file` may name it from the repo root.
+  const at = file.startsWith("shared/") ? file : `${AUTH}/${file}`;
+  const source = stripComments(readFileSync(at, "utf8"));
   const list = strings(bodyOf(source, name, "[", "]"));
   if (!list.length) throw new Error(`reference-docs: ${name} in ${file} is empty`);
   return list;
@@ -77,7 +79,7 @@ function permissionsDoc() {
     PERMISSION_CODES: store,
   });
   const keyLimit = store.indexOf("customers.manage");
-  const platform = readList("platform-permissions.ts", "PLATFORM_PERMISSION_CODES");
+  const platform = readList("shared/platform/permission-codes.ts", "PLATFORM_PERMISSION_CODES");
   const platformMatrix = readMatrix("platform-permissions.ts", "PLATFORM_ROLE_MATRIX", {
     PLATFORM_PERMISSION_CODES: platform,
   });

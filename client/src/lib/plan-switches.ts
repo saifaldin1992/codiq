@@ -1,20 +1,14 @@
 /**
- * Ideas study ل-13 — what the store's plan opens. The six switches (ق-342) mirror the server's
- * PLAN_SWITCH_CODES; a screen whose switch is shut shows its feature greyed with «ترقية».
+ * Ideas study ل-13 — what the store's plan opens. The six switches (ق-342) are the server's
+ * own (shared/plans/switches.ts, ق-364); a screen whose switch is shut shows its feature
+ * greyed with «ترقية».
  */
 import { useEffect, useState } from "react";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { PLAN_SWITCH_CODES, type PlanSwitchCode } from "@shared/plans/switches";
 
-export const PLAN_SWITCHES = [
-  "custom_domain",
-  "custom_roles",
-  "bundles",
-  "integrations",
-  "api_keys",
-  "webhooks",
-] as const;
-export type PlanSwitch = (typeof PLAN_SWITCHES)[number];
-type PlanSwitches = { planName: string; switches: Record<PlanSwitch, boolean> };
+export { PLAN_SWITCH_CODES as PLAN_SWITCHES, type PlanSwitchCode as PlanSwitch };
+type PlanSwitches = { planName: string; switches: Record<PlanSwitchCode, boolean> };
 
 /** null while it loads, or when it could not be read — the screen then stays as it was. */
 export function usePlanSwitches(storeSlug: string | undefined) {

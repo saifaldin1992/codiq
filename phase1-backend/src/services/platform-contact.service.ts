@@ -31,6 +31,7 @@ import { IRAQI_MOBILE_E164, normalizeEmail, toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
+import { PLATFORM_CONTACT_DEFAULTS } from "../../../shared/platform/contact.js";
 
 const CONTACT_EMAIL_KEY = "platform.contact.email";
 const CONTACT_PHONE_KEY = "platform.contact.phone";
@@ -43,16 +44,10 @@ const CONTACT_WHATSAPP_KEY = "platform.contact.whatsapp";
  * of the platform, not anybody's login — the owner's sign-in address is a row in
  * `platform_owners` and appears nowhere in this file.
  *
- * `client/src/lib/platform-contact.ts` carries these same two values as the
- * landing page's compiled-in fallback, so a visitor sees the right number before
- * the fetch resolves and even if it never does. Two copies, deliberately: the
- * backend does not import from `shared/`, which is the house arrangement
- * (see the note at the foot of client/src/config/navigation.ts).
+ * The values are shared/platform/contact.ts, which the landing page compiles in as its
+ * fallback too (ق-364), so a visitor sees the right number before the fetch resolves.
  */
-export const DEFAULT_PLATFORM_CONTACT = {
-  email: "",
-  phone: "",
-} as const;
+export const DEFAULT_PLATFORM_CONTACT = PLATFORM_CONTACT_DEFAULTS;
 
 interface PlatformContact {
   email: string;

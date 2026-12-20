@@ -15,27 +15,11 @@ import { bearerToken, requirePlatformOwner } from "../http/shared.js";
 import { readSessionClaims, verifyTypedSession, type SessionClaims } from "./identity.js";
 import { identityBoundaryMessage, type IdentityKind } from "./redirects.js";
 
-export const PLATFORM_PERMISSION_CODES = [
-  "overview.view",
-  "registrations.approve",
-  "merchants.manage",
-  "plans.manage",
-  "finance.view",
-  "finance.settle",
-  "orders.oversee",
-  "brand.manage",
-  "audit.view",
-  // ق-249 (المرحلة 29): what the platform offers and how it is rolled out …
-  "services.manage",
-  // … and the operational hand: what is switched off, where, and why.
-  "availability.manage",
-  // Messaging ر-ب: talking to stores and announcing to merchants …
-  "merchants.message",
-  // … and the moderator's desk: reports on messages, conversations escalated to support.
-  "messages.moderate",
-] as const;
-
-type PlatformPermissionCode = (typeof PLATFORM_PERMISSION_CODES)[number];
+import {
+  PLATFORM_PERMISSION_CODES,
+  type PlatformPermissionCode,
+} from "../../../shared/platform/permission-codes.js";
+export { PLATFORM_PERMISSION_CODES };
 
 export const PLATFORM_STAFF_ROLE_CODES = [
   "registrations_admin",

@@ -9,16 +9,13 @@ import type { LineDiscount, OrderReceived } from "./money-extras";
 import type { DeliveryRecord } from "@/lib/delivery-record";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 export { ApiError };
+import {
+  ORDER_TRANSITIONS,
+  TERMINAL_ORDER_STATUSES,
+  type OrderStatus,
+} from "@shared/orders/transitions";
 
-export type OrderStatus =
-  | "new"
-  | "processing"
-  | "preparation"
-  | "out_for_delivery"
-  | "completed"
-  | "cancelled"
-  | "rejected"
-  | "returned";
+export type { OrderStatus };
 
 // `dashboardBase` on the platform scope: the workspace is mounted in TWO shells (owner, platform
 // staff). The detail link must stay inside whichever mounted it — ق-171 (staff → owner shell).
@@ -184,27 +181,8 @@ export const statuses: Record<OrderStatus, { label: string; className: string }>
   returned: { label: "مرتجعة", className: "bg-codiq-danger-soft text-codiq-danger-on-soft" },
 };
 
-// Mirrors the `transitions` table in phase1-backend/src/services/order-lifecycle.service.ts.
-export const transitions: Record<OrderStatus, OrderStatus[]> = {
-  new: ["processing", "cancelled", "rejected"],
-  processing: ["preparation", "cancelled"],
-  preparation: ["out_for_delivery", "cancelled"],
-  out_for_delivery: ["completed", "returned"],
-  completed: ["returned"],
-  cancelled: [],
-  rejected: [],
-  returned: [],
-};
-
-/**
- * A terminal status has NO outgoing edge — DERIVED from the table above, so it follows the state
- * machine. Moving a batch into one cannot be undone from the UI, so the bulk bar asks first for
- * exactly these targets; the everyday «قيد المعالجة» / «قيد التجهيز» batch stays one click.
- * `md1.integration.mjs` asserts this derived set against the server's own.
- */
-export const TERMINAL_STATUSES: OrderStatus[] = (Object.keys(transitions) as OrderStatus[]).filter(
-  (status) => transitions[status].length === 0
-);
+// ق-364: the state machine is shared/orders/transitions.ts, the one the server enforces.
+export { ORDER_TRANSITIONS as transitions, TERMINAL_ORDER_STATUSES as TERMINAL_STATUSES };
 
 
 

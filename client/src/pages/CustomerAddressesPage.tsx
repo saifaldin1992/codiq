@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { AddressForm, emptyAddress, type AddressDraft } from "@/components/AddressForm";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
-import { governorateLabel } from "@/lib/governorates";
+import { governorateLabel } from "@shared/geo/governorates";
 import { Address, DeliveryArea, errorMessage, storefrontApi } from "@/lib/storefront-api";
 
 type Editing = { id: string | "new"; draft: AddressDraft; isDefault: boolean } | null;

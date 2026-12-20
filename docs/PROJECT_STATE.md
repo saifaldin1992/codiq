@@ -11,7 +11,7 @@
 > **قاعدة مستخلصة:** كل رقمٍ هنا يُعدّ من المستودع أو من البيئة الحيّة عند التحديث،
 > لا يُنسخ من النسخة السابقة.
 
-**القرارات** مسجَّلة مرّة واحدة بمعرّف ثابت في [`DECISIONS_LEDGER.md`](./DECISIONS_LEDGER.md) — آخرها **ق-363**. هذه الوثيقة تحمل **الحالة التشغيلية** لا القرارات.
+**القرارات** مسجَّلة مرّة واحدة بمعرّف ثابت في [`DECISIONS_LEDGER.md`](./DECISIONS_LEDGER.md) — آخرها **ق-364**. هذه الوثيقة تحمل **الحالة التشغيلية** لا القرارات.
 
 **الجاهزيّة للإطلاق** في [`review/platform-review-2-launch.md`](./review/platform-review-2-launch.md) — بأدلّتها المقاسة.
 
@@ -48,7 +48,7 @@
 | staging | لم يُنشر بعد. ينشر من **`main`** بعد نجاح CI عليه، إلى Worker‏ `codiq-staging` ومشروع Supabase‏ `codiq-staging` (ق-259) |
 | production | لم يُنشر بعد. ينشر من **`release`** (ق-134) حين يوافق المالك (دمج `main` فيه)، إلى Worker‏ `codiq` ومشروع Supabase‏ `codiq` (ق-259) |
 | CI | `ci / integration` و`ci / browser acceptance` و`ci / container image` **حاجبة** · الفحص الحيّ (`ci / live healthcheck`) استطلاعيّ غير حاجب ويتخطّى ما دام لا شيء منشوراً |
-| الحرّاس | `theme` · `tone` · `ui` · `validation` · `perf` · `sw` · `csrf` · `headers` · `logging` · `ledger:sign` · `search:mirror` · `password:mirror` · وحارس تسريب PG-2 |
+| الحرّاس | `theme` · `tone` · `ui` · `validation` · `perf` · `sw` · `csrf` · `headers` · `logging` · `ledger:sign` · `search:mirror` · `password:unit` · وحارس تسريب PG-2 |
 
 ## الحالة التشغيليّة
 

@@ -128,28 +128,9 @@ assert.ok(
   "DeliveryRatesManager must not carry its own governorate table again — that private copy is what let the two sides disagree"
 );
 
-// THE MIRROR IS COMPARED, NOT TRUSTED. The client cannot import the server
-// module (its tsconfig does not reach that tree, and `prisma` would come with
-// it), so the list is repeated in `client/src/lib/governorates.ts` — exactly
-// the arrangement that caused this defect. The difference is this block: the
-// two files are compared key by key and name by name, so a mirror that drifts
-// fails the build instead of failing a shopper.
-const mirror = await import("../../client/src/lib/governorates.ts");
-assert.deepEqual(
-  mirror.GOVERNORATES.map((g) => [g.key, g.ar]),
-  GOVERNORATES.map((g) => [g.key, g.ar]),
-  "the client mirror must match the server list exactly — same keys, same Arabic names, same order"
-);
-assert.equal(
-  mirror.governorateLabel("Baghdad"),
-  governorateLabel("Baghdad"),
-  "and both sides must label a key identically"
-);
-assert.equal(
-  mirror.governorateLabel("Nowhere"),
-  governorateLabel("Nowhere"),
-  "…including an unknown key"
-);
+// ONE LIST, NOT A MIRROR (ق-364). The client used to repeat the list in
+// client/src/lib/governorates.ts and this block compared the two; both programs now read
+// shared/geo/governorates.ts, and `pnpm shared:rules` fails on a copy written back anywhere.
 
 const bootstrap = readFileSync(
   fileURLToPath(new URL("../src/services/store-bootstrap.service.ts", import.meta.url)),

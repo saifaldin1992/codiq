@@ -26,16 +26,8 @@ export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
  * not mention it leave it open — so a merchant pinned to a version published before the switches
  * existed keeps everything he subscribed with until he renews.
  */
-export const PLAN_SWITCH_CODES = [
-  "custom_domain",
-  "custom_roles",
-  "bundles",
-  "integrations",
-  // ق-342: the developer surface — opened by the plans that say so, like the four above.
-  "api_keys",
-  "webhooks",
-] as const;
-export type PlanSwitchCode = (typeof PLAN_SWITCH_CODES)[number];
+import { PLAN_SWITCH_CODES, type PlanSwitchCode } from "../../../../shared/plans/switches.js";
+export { PLAN_SWITCH_CODES, type PlanSwitchCode };
 
 export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
   custom_domain: "نطاق خاصّ",

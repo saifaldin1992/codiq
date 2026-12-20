@@ -1,20 +1,6 @@
-/** Mirrors PERMISSION_CODES in phase1-backend/src/auth/platform-permissions.ts. */
-export type PlatformPermissionCode =
-  | "overview.view"
-  | "registrations.approve"
-  | "merchants.manage"
-  | "plans.manage"
-  | "finance.view"
-  | "finance.settle"
-  | "orders.oversee"
-  | "brand.manage"
-  | "audit.view"
-  // ق-249 (المرحلة 29)
-  | "services.manage"
-  | "availability.manage"
-  // Messaging ر-ب (ق-264)
-  | "merchants.message"
-  | "messages.moderate";
+// ق-364: the codes are shared/platform/permission-codes.ts, the list the server enforces.
+import type { PlatformPermissionCode } from "@shared/platform/permission-codes";
+export type { PlatformPermissionCode };
 
 /** What each platform permission is called on the team screen (one name per code, ق-249, ق-264). */
 export const PERMISSION_LABELS: Record<PlatformPermissionCode, string> = {

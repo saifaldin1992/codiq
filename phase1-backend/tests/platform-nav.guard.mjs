@@ -59,8 +59,8 @@ const ACTS_NOT_SCREENS = {
     "a button inside «المالية» — the screen itself is gated by finance.view, settling is what an accountant does on it",
 };
 
-// ── the server's matrix ──────────────────────────────────────────────────────
-const permissions = read("phase1-backend/src/auth/platform-permissions.ts");
+// ── the matrix (shared/, ق-364) ────────────────────────────────────────────
+const permissions = read("shared/platform/permission-codes.ts");
 const matrixBlock = permissions.slice(
   permissions.indexOf("PLATFORM_PERMISSION_CODES = ["),
   permissions.indexOf("] as const")

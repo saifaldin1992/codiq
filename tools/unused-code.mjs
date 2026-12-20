@@ -213,7 +213,9 @@ for (const file of all) {
   if (
     runTexts.includes(file) ||
     /\/tests\/.*\.(mjs|ts)$/.test(file) ||
-    /\.test\.(ts|tsx)$/.test(file)
+    /\.test\.(ts|tsx)$/.test(file) ||
+    // ق-358: the production probes, found by vitest.probes.config.ts's glob, run by hand.
+    /^scripts\/production-probes\/.*\.probe\.ts$/.test(file)
   )
     entries.add(file);
 }

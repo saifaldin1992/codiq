@@ -124,12 +124,10 @@ try {
     !/INSERT INTO platform_settings/i.test(migrationSql),
     "PC-1: the migration seeds no contact row"
   );
-  const clientFallback = readFileSync(
-    fileURLToPath(new URL("../../client/src/lib/platform-contact.ts", import.meta.url)),
-    "utf8"
-  );
-  assert.ok(
-    /email: "",\s*phone: "",\s*whatsapp: ""/.test(clientFallback),
+  const { PLATFORM_CONTACT_FALLBACK } = await import("../../client/src/lib/platform-contact.ts");
+  assert.deepEqual(
+    PLATFORM_CONTACT_FALLBACK,
+    { email: "", phone: "", whatsapp: "" },
     "PC-1: the landing's compiled-in fallback is empty too, so first paint shows nothing borrowed"
   );
   summary.defaultsMirrored = ["service", "migration seed", "client fallback"];

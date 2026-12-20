@@ -172,33 +172,13 @@
   },
   {
     "guard": "loyalty:mirror",
-    "why": "the loyalty screen's limit drifts from the server's",
+    "why": "the loyalty screen loses its menu entry",
+    "expect": "navigation entry",
     "edit": {
-      "file": "client/src/components/LoyaltySettingsCard.tsx",
-      "find": "const EARN_MAX = 1000;",
-      "replace": "const EARN_MAX = 1001;"
-    },
-    "expect": "أقصى نقاط"
-  },
-  {
-    "guard": "transitions:mirror",
-    "why": "the orders screen offers a move the server refuses",
-    "edit": {
-      "file": "client/src/components/order-workspace/shared.tsx",
-      "find": "  completed: [\"returned\"],",
-      "replace": "  completed: [\"returned\", \"cancelled\"],"
-    },
-    "expect": "جدول انتقالات"
-  },
-  {
-    "guard": "password:mirror",
-    "why": "the strength meter's minimum drifts from the policy",
-    "edit": {
-      "file": "client/src/lib/password-strength.ts",
-      "find": "const PASSWORD_MIN_LENGTH = 8;",
-      "replace": "const PASSWORD_MIN_LENGTH = 6;"
-    },
-    "expect": "PASSWORD_MIN_LENGTH"
+      "file": "client/src/config/merchant-settings-nav.ts",
+      "find": "\"/merchant/dashboard/settings/loyalty\"",
+      "replace": "\"/merchant/dashboard/settings/points\""
+    }
   },
   {
     "guard": "baghdad:time",
@@ -600,5 +580,23 @@
       "text": "# Scripts\n"
     },
     "expect": "does not point at scripts/CLAUDE.md"
+  },
+  {
+    "guard": "shared:rules",
+    "why": "the strength meter writes its own common-password list again",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "const COMMON_PASSWORDS = [\"password\"];\nexport default COMMON_PASSWORDS;\n"
+    },
+    "expect": "client/src/guard-proof.ts holds its own copy"
+  },
+  {
+    "guard": "shared:rules",
+    "why": "the order board copies the state machine again",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const t = {\n  out_for_delivery: [\"completed\", \"returned\"],\n};\n"
+    },
+    "expect": "client/src/guard-proof.ts holds its own copy"
   }
 ]

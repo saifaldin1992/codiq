@@ -7,8 +7,8 @@ export type StoreSummary = { id: string; name: string; slug: string; isActive: b
 
 type ApiErrorBody = { error?: { code?: string; message?: string } };
 
-/** ق-346: 3 to 50 characters — mirrors phase1-backend/src/services/store-slug.ts. */
-export const slugPattern = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
+/** ق-346: 3 to 50 characters — the server's own pattern (ق-364). */
+export { STORE_SLUG_PATTERN as slugPattern } from "@shared/stores/slug";
 export const SLUG_HINT =
   "رابط المتجر من 3 إلى 50 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطات في الوسط.";
 

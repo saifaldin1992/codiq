@@ -7,7 +7,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { GOVERNORATES } from "@/lib/governorates";
+import { GOVERNORATES } from "@shared/geo/governorates";
 import { notifyDone } from "@/lib/notify";
 
 type Courier = { id: string; name: string; phone: string | null; governorates: string[] };

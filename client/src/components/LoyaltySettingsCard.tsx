@@ -16,20 +16,16 @@ import { CircleAlert, LoaderCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
+// ق-364: the server's own bounds, so the merchant is told the rule BEFORE he submits. The
+// server re-checks the pair that would result; these make its refusal rare, not unneeded.
+import {
+  LOYALTY_EARN_PER_1000_MAX as EARN_MAX,
+  LOYALTY_MAX_AWARD_IQD_PER_1000 as MAX_AWARD_IQD_PER_1000,
+  LOYALTY_POINT_VALUE_MAX as POINT_VALUE_MAX,
+  LOYALTY_POINT_VALUE_MIN as POINT_VALUE_MIN,
+} from "@shared/loyalty/bounds";
 
 type Loyalty = { enabled: boolean; earnPer1000: number; pointValueIqd: number };
-
-/**
- * Mirrored from `loyalty.service.ts` so the merchant is told the rule BEFORE he
- * submits rather than by a 422 afterwards. The server stays the authority — it
- * re-checks the pair that would result, including a PUT carrying one field —
- * and these bounds exist to make the refusal rare, not to replace it.
- */
-const EARN_MAX = 1000;
-const POINT_VALUE_MIN = 1;
-const POINT_VALUE_MAX = 10000;
-const MAX_AWARD_IQD_PER_1000 = 1000;
-
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");

@@ -3,7 +3,7 @@
  * figures. Each takes the draft and a setter; none keeps state of its own.
  */
 import { t } from "@/i18n";
-import { GOVERNORATES } from "@/lib/governorates";
+import { GOVERNORATES } from "@shared/geo/governorates";
 import { numberFormat as money } from "@/lib/locale";
 import { FIELD } from "./lines";
 import { RECEIVED_METHODS, type Draft, type ReceivedMethod, type totalsOf } from "./model";

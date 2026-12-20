@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import type { PublicPlan } from "./content";
 import { SignupSurvey, surveyAnswers } from "./signup-survey";
+import { STORE_SLUG_PATTERN } from "@shared/stores/slug";
 
 /**
  * The public register contract stays untouched (it never accepts a plan):
@@ -222,7 +223,7 @@ export function SignupForm({
           data-testid="signup-store-slug"
           name="storeSlug"
           required
-          pattern="[a-z0-9][a-z0-9-]{1,48}[a-z0-9]"
+          pattern={STORE_SLUG_PATTERN.source.slice(1, -1)}
           placeholder="my-store"
           dir="ltr"
         />

@@ -5,7 +5,7 @@
  */
 import { wholeNumber } from "@/lib/whole-number";
 import { useCallback, useEffect, useState } from "react";
-import { governorateLabel } from "@/lib/governorates";
+import { governorateLabel } from "@shared/geo/governorates";
 import { CircleAlert, LoaderCircle, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";

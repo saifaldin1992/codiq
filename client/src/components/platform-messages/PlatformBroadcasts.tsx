@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as call } from "@/lib/dashboard-api";
-import { GOVERNORATES } from "@/lib/governorates";
+import { GOVERNORATES } from "@shared/geo/governorates";
 import { usePaged } from "@/messaging/usePaged";
 import { LOCALE } from "@/lib/locale";
 

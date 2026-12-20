@@ -78,9 +78,7 @@ async function pinToPlan(merchantId) {
   });
 }
 
-const { ORDER_STATUSES, TERMINAL_ORDER_STATUSES } = await import(
-  "../src/services/order-lifecycle.service.ts"
-);
+const { TERMINAL_ORDER_STATUSES } = await import("../src/services/order-lifecycle.service.ts");
 const { classifyError } = await import("../src/http/errors.ts");
 const { Prisma: PrismaNamespace } = await import("@prisma/client");
 // The bulk confirmation lives in the client, so its agreement with the server's
@@ -99,7 +97,10 @@ const workspaceSource = ["shared", "list"]
 // The print sheet's window and the papers it prints (split in 21-هـ), read as one.
 const printSource = ["OrderPrintSheet.tsx", "order-print/documents.tsx"]
   .map((file) =>
-    readFileSync(fileURLToPath(new URL(`../../client/src/components/${file}`, import.meta.url)), "utf8")
+    readFileSync(
+      fileURLToPath(new URL(`../../client/src/components/${file}`, import.meta.url)),
+      "utf8"
+    )
   )
   .join("\n");
 
@@ -1643,18 +1644,12 @@ try {
     ["cancelled", "rejected", "returned"],
     "the server derives its terminal set from the transition table"
   );
-  for (const status of ORDER_STATUSES) {
-    const terminal = TERMINAL_ORDER_STATUSES.includes(status);
-    assert.equal(
-      terminal,
-      new RegExp(`${status}: \\[\\]`).test(workspaceSource),
-      `the client's transition mirror agrees about ${status}`
-    );
-  }
+  // ق-364: one table for both sides (shared/orders/transitions.ts); the board re-exports it.
   assert.ok(
-    workspaceSource.includes("transitions[status].length === 0"),
-    "the client DERIVES its terminal set from its transition table, it does not hard-code one"
+    workspaceSource.includes('from "@shared/orders/transitions"'),
+    "the order board reads the server's own transition table"
   );
+
   assert.ok(
     workspaceSource.includes("orders-bulk-confirm"),
     "the bulk bar carries the irreversible-action confirmation"

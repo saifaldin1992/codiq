@@ -32,37 +32,13 @@ import { restockPosReturn } from "./pos-returns.service.js";
 import { announceOrderTransition } from "./order-transition-events.js";
 export { announceOrderTransition };
 
-export const ORDER_STATUSES = [
-  "new",
-  "processing",
-  "preparation",
-  "out_for_delivery",
-  "completed",
-  "cancelled",
-  "rejected",
-  "returned",
-] as const;
-type OrderStatus = (typeof ORDER_STATUSES)[number];
-
-const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
-  new: ["processing", "cancelled", "rejected"],
-  processing: ["preparation", "cancelled"],
-  preparation: ["out_for_delivery", "cancelled"],
-  out_for_delivery: ["completed", "returned"],
-  completed: ["returned"],
-  cancelled: [],
-  rejected: [],
-  returned: [],
-};
-
-/**
- * Statuses with no outgoing edge — DERIVED from the table above so the two can never drift.
- * The bulk UI reads this notion (through its own mirror of the table) to decide which targets
- * deserve an irreversible-action confirmation, and the md1 suite asserts the derived set.
- */
-export const TERMINAL_ORDER_STATUSES: readonly OrderStatus[] = ORDER_STATUSES.filter(
-  (status) => transitions[status].length === 0
-);
+import {
+  ORDER_STATUSES,
+  ORDER_TRANSITIONS as transitions,
+  TERMINAL_ORDER_STATUSES,
+  type OrderStatus,
+} from "../../../shared/orders/transitions.js";
+export { ORDER_STATUSES, TERMINAL_ORDER_STATUSES };
 
 function orderStatus(value: unknown, code = "INVALID_ORDER_STATUS"): OrderStatus {
   if (typeof value !== "string" || !ORDER_STATUSES.includes(value as OrderStatus)) {

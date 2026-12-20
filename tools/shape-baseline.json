@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 275,
-  "oversizeFiles": 90,
-  "longFunctions": 421
+  "oversizeFiles": 88,
+  "longFunctions": 420
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -20,11 +20,6 @@
    "longLines": 1,
    "oversize": 0,
    "longFunctions": 2
-  },
-  "phase1-backend/src/auth/password-policy.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
   },
   "phase1-backend/src/auth/secret-box.ts": {
    "longLines": 1,
@@ -513,7 +508,7 @@
   },
   "phase1-backend/src/services/loyalty.service.ts": {
    "longLines": 0,
-   "oversize": 164,
+   "oversize": 138,
    "longFunctions": 1
   },
   "phase1-backend/src/services/maintenance.service.ts": {
@@ -563,7 +558,7 @@
   },
   "phase1-backend/src/services/order-lifecycle.service.ts": {
    "longLines": 4,
-   "oversize": 295,
+   "oversize": 273,
    "longFunctions": 3
   },
   "phase1-backend/src/services/order-print.service.ts": {
@@ -1163,7 +1158,7 @@
   },
   "client/src/components/order-workspace/shared.tsx": {
    "longLines": 2,
-   "oversize": 1,
+   "oversize": 0,
    "longFunctions": 0
   },
   "client/src/components/order-workspace/whatsapp.tsx": {
@@ -1238,7 +1233,7 @@
   },
   "client/src/lib/password-strength.ts": {
    "longLines": 0,
-   "oversize": 91,
+   "oversize": 0,
    "longFunctions": 1
   },
   "client/src/lib/storefront-api.ts": {
