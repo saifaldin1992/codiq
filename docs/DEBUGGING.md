@@ -67,7 +67,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm campaign-days:unit`، `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password` |
-| `modules/market-catalog` | `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price` |
+| `modules/market-catalog` | `pnpm baghdad-windows:test`، `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price` |
 | `modules/market-geo` | `pnpm market:foundation`، `pnpm market:map` |
 | `modules/market-help` | `pnpm market:help`، `pnpm market:help:browser` |
 | `modules/market-home` | `pnpm market:home`، `pnpm market:home:browser` |
@@ -76,7 +76,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-payments` | `pnpm market:payments`، `pnpm market:payments:browser` |
 | `modules/market-reels` | `pnpm market:reels`، `pnpm market:reels:browser` |
 | `modules/market-rewards` | `pnpm market:rewards`، `pnpm market:rewards:browser` |
-| `modules/market-stores` | `pnpm backend:review`، `pnpm market:map`، `pnpm market:orders`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser` |
+| `modules/market-stores` | `pnpm backend:review`، `pnpm baghdad-windows:test`، `pnpm market:map`، `pnpm market:orders`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser` |
 | `modules/market-support` | `pnpm market:support`، `pnpm market:support:browser` |
 | `modules/market-visual` | `pnpm market:visual`، `pnpm market:visual:browser` |
 | `modules/market-wheel` | `pnpm market:wheel`، `pnpm market:wheel:browser` |

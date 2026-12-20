@@ -10,6 +10,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { judgeStore, type StoreFacts } from "./market-score.js";
+import { baghdadDay } from "../../services/store-traffic.service.js";
 
 type FactRow = {
   store_id: string;
@@ -45,6 +46,8 @@ const ORDERS_WITH_SHOPPER_CANCELS = Prisma.sql`
 async function readFacts(storeIds: readonly string[]): Promise<FactRow[]> {
   if (storeIds.length === 0) return [];
   const ids = Prisma.sql`SELECT unnest(${storeIds}::uuid[]) AS id`;
+  // Visits are written under Baghdad days; the window is cut at Baghdad's today (ق-353).
+  const today = baghdadDay();
   return prisma.$queryRaw<FactRow[]>`
     WITH s AS (${ids}),
     o AS (
@@ -71,7 +74,7 @@ async function readFacts(storeIds: readonly string[]): Promise<FactRow[]> {
                GROUP BY store_id, customer_id) per_customer
        GROUP BY store_id),
     v AS (SELECT store_id, sum(visits)::int AS views_30d FROM store_visits_daily
-           WHERE day > current_date - 30 AND store_id IN (SELECT id FROM s) GROUP BY store_id),
+           WHERE day > ${today}::date - 30 AND store_id IN (SELECT id FROM s) GROUP BY store_id),
     rv AS (SELECT store_id, avg(rating)::float8 AS rating_avg, count(*)::int AS rating_count FROM product_reviews
             WHERE withdrawn_at IS NULL AND store_id IN (SELECT id FROM s) GROUP BY store_id),
     p AS (

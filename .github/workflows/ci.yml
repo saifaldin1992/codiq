@@ -992,6 +992,9 @@ jobs:
       - name: "Integration — ق-128 the free month, and the day after it"
         run: pnpm trial:test
 
+      - name: "Integration — ق-353 the 7- and 30-day windows are Baghdad days"
+        run: pnpm baghdad-windows:test
+
       - name: "Integration — phase 30 paying for a plan: grace, hold, payment (ق-269, ق-272)"
         run: pnpm billing:test
 

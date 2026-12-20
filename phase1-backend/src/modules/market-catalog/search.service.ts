@@ -29,9 +29,12 @@ export async function recordSearch(normalized: string): Promise<void> {
 
 /** Bounded: the top ten of the week. */
 export async function popularSearches() {
+  // The rows carry Baghdad days (recordSearch), so the week is cut at Baghdad's today, not the
+  // database's `current_date`, which is UTC on Supabase and a day ahead from 21:00 (ق-353).
+  const today = baghdadDay();
   const rows = await prisma.$queryRaw<Array<{ term: string; searches: number }>>`
     SELECT term, sum(searches)::int AS searches FROM market_search_terms
-     WHERE day > current_date - 7
+     WHERE day > ${today}::date - 7
      GROUP BY term HAVING sum(searches) >= ${POPULAR_MIN_SEARCHES}
      ORDER BY sum(searches) DESC, term
      LIMIT 10`;

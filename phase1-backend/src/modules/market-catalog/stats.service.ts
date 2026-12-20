@@ -6,6 +6,7 @@
  * rejected orders do not count; POS sales do not either (the market is online).
  */
 import { prisma } from "../../db/prisma.js";
+import { baghdadDay } from "../../services/store-traffic.service.js";
 
 export async function recomputeProductStats(
   storeIds?: readonly string[]
@@ -19,6 +20,8 @@ export async function recomputeProductStats(
       })
     ).map((row) => row.id);
   let written = 0;
+  // Views are written under Baghdad days; the windows are cut at Baghdad's today (ق-353).
+  const today = baghdadDay();
   for (let start = 0; start < ids.length; start += 100) {
     const batch = ids.slice(start, start + 100);
     written += await prisma.$executeRaw`
@@ -36,10 +39,10 @@ export async function recomputeProductStats(
          GROUP BY oi.product_id),
       viewed AS (
         SELECT product_id,
-               sum(views) FILTER (WHERE day > current_date - 7)::int AS w7,
+               sum(views) FILTER (WHERE day > ${today}::date - 7)::int AS w7,
                sum(views)::int AS w30
           FROM product_views_daily
-         WHERE store_id IN (SELECT id FROM s) AND day > current_date - 30
+         WHERE store_id IN (SELECT id FROM s) AND day > ${today}::date - 30
          GROUP BY product_id),
       rated AS (
         SELECT product_id, avg(rating)::numeric(3,2) AS avg_rating, count(*)::int AS n

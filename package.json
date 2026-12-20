@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.26.6",
+  "version": "1.26.7",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -89,6 +89,7 @@
     "keys:rotation": "tsx phase1-backend/tests/keys-rotation-check.mjs",
     "password:policy": "tsx phase1-backend/tests/password-policy-check.mjs",
     "trial:test": "tsx phase1-backend/tests/trial-expiry.integration.mjs",
+    "baghdad-windows:test": "tsx phase1-backend/tests/baghdad-windows.integration.mjs",
     "billing:test": "tsx phase1-backend/tests/subscription-billing.integration.mjs",
     "merchant-team:test": "tsx phase1-backend/tests/merchant-team.integration.mjs",
     "customer-identity:test": "tsx phase1-backend/tests/customer-identity.integration.mjs",
