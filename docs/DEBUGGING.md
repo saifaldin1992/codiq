@@ -57,6 +57,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/customer-birthday` | — |
 | `modules/customer-groups` | — |
 | `modules/customer-invoice` | — |
+| `modules/customer-reliability` | — |
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
@@ -126,7 +127,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (549)
+## ٥. فهرس رموز الأخطاء (550)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -373,7 +374,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_OWNER_NAME` | 422 | الاسم الشخصي يجب أن يتكون من حرفين على الأقل. | auth/contact-normalize.ts |
 | `INVALID_PASSWORD` | 422 | كلمة المرور الحالية غير صحيحة. | services/account-totp.ts، services/owner-account.service.ts، services/password.service.ts |
 | `INVALID_PERMISSION_CODE` | 422 | رمز الصلاحية ليس ضمن مصفوفة صلاحيات المنصة المعتمدة. | auth/platform-permissions.ts، auth/staff-permissions.ts |
-| `INVALID_PHONE` | 400، 422 | اكتب رقم موبايل عراقيّاً صحيحاً. | auth/contact-normalize.ts، modules/market-account/account.service.ts، modules/market-account/password-auth.ts و1 غيرها |
+| `INVALID_PHONE` | 400، 422 | اكتب الرقم بصيغة 07XXXXXXXXX أو ‎+9647XXXXXXXXX. | auth/contact-normalize.ts، modules/customer-reliability/routes.ts، modules/market-account/account.service.ts و2 غيرها |
 | `INVALID_PIXEL_FORMAT` | 422 | — | services/marketing-settings.service.ts |
 | `INVALID_PLATFORM_CONTACT_PHONE` | 422 | — | services/platform-contact.service.ts |
 | `INVALID_PLATFORM_LOGO` | 422 | أرفق ملف الشعار في الحقل «file». | http/routes/platform.ts، services/platform-brand.service.ts |
@@ -391,7 +392,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
 | `INVALID_RESET_TOKEN` | 422 | هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة السر. | services/password-reset/consume.ts |
 | `INVALID_RETURN_KIND` | 422 | اختر «استبدال» أو «استرداد». | services/return-request.service.ts |
-| `INVALID_RETURN_REASON` | 422 | السبب يتجاوز 1000 حرف. | services/return-request.service.ts |
+| `INVALID_RETURN_REASON` | 422 | السبب يتجاوز 1000 حرف. | services/orders/return-reason.ts، services/return-request.service.ts |
 | `INVALID_REVIEW_BODY` | 422 | نص المراجعة يتجاوز 2000 حرف. | services/product-review.service.ts |
 | `INVALID_REVIEW_RATING` | 422 | التقييم يجب أن يكون رقماً من 1 إلى 5. | services/product-review.service.ts |
 | `INVALID_SEARCH_QUERY` | 422 | أدخل حرفين على الأقل للبحث. | services/merchant-search.service.ts، services/storefront/catalog.ts |
@@ -550,6 +551,7 @@ pnpm market:cart                               # اختبار واحد
 | `REEL_TYPE_NOT_ALLOWED` | 422 | المقطع يجب أن يكون فيديو MP4 أو MOV أو WebM. | services/storage/reels.ts |
 | `REEL_VIDEO_REQUIRED` | 422 | اختر المقطع. | modules/market-reels/reels.service.ts |
 | `REGISTRATION_NOT_DECIDED` | 409 | هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من طابور التسجيل. | services/merchant-suspension.service.ts |
+| `RELIABILITY_DAILY_LIMIT` | 429 | — | modules/customer-reliability/service.ts |
 | `REPORT_ALREADY_DECIDED` | 409 | بُتّ في هذا البلاغ من قبل. | modules/messaging/moderation.ts |
 | `REPORT_NOT_ALLOWED` | 422 | تُبلغ عن رسالة كتبها الطرف الآخر فقط. | modules/messaging/moderation.ts |
 | `REPORT_NOT_FOUND` | 404 | البلاغ غير موجود. | modules/messaging/moderation.ts |
@@ -566,7 +568,7 @@ pnpm market:cart                               # اختبار واحد
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
 | `RETURN_ALREADY_REQUESTED` | 409 | لديك طلب إرجاع مفتوح لهذا الطلب. | services/return-request.service.ts |
 | `RETURN_NOT_FOUND` | 404 | لا يوجد طلب إرجاع مفتوح لهذا الطلب. | modules/market-orders/after-sales/shopper.ts |
-| `RETURN_REASON_REQUIRED` | 422 | اكتب سبب الإرجاع — التاجر يحتاجه ليقرر. | services/return-request.service.ts |
+| `RETURN_REASON_REQUIRED` | 422 | اختر سبب الإرجاع من القائمة قبل تحويل الطلب إلى «مُرجَع». | services/orders/return-reason.ts، services/return-request.service.ts |
 | `RETURN_REJECTION_NOTE_REQUIRED` | 422 | رفض طلب الإرجاع يحتاج سبباً — يراه الزبون. | services/return-request.service.ts |
 | `RETURN_WINDOW_CLOSED` | 422 | — | services/return-request.service.ts |
 | `REVIEW_HIDE_REASON_REQUIRED` | 422 | إخفاء مراجعة يحتاج سبباً مكتوباً — يُسجَّل ويطّلع عليه المالك. | services/product-review.service.ts |

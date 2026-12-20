@@ -61,6 +61,7 @@ import { InvoiceCustomizer } from "@/components/order-print/invoice-customizer";
 import { StoreBrandsManager } from "@/components/catalog/brands";
 import { StoreBundlesManager } from "@/components/catalog/bundles";
 import { PlanGate } from "@/components/plans/PlanGate";
+import { CustomerReliabilityPanel } from "@/components/reliability/CustomerReliabilityPanel";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -225,6 +226,12 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/marketing/push": ({ storeSlug }) => (
     <PushBroadcastPanel storeSlug={storeSlug} />
   ),
+  // ق-365: its own menu; the top plan opens it.
+  "/merchant/dashboard/reliability": inStore(({ storeSlug }) => (
+    <PlanGate storeSlug={storeSlug} feature="customer_reliability">
+      <CustomerReliabilityPanel storeSlug={storeSlug ?? ""} />
+    </PlanGate>
+  )),
   "/merchant/dashboard/settings/api-keys": ({ storeSlug }) => (
     <PlanGate storeSlug={storeSlug} feature="api_keys" keepRemoval>
       <ApiKeysPanel storeSlug={storeSlug} />

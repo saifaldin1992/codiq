@@ -86,6 +86,8 @@ export const bulkOrderStatusSchema = z.object({
   // Service-owned: a non-string note is a 400 `INVALID_ORDER_NOTE`, refused once
   // up-front for the whole batch rather than fifty times.
   note: z.unknown().optional(),
+  // ق-365: one reason for every order the batch returns; the service owns its refusal.
+  returnReason: z.unknown().optional(),
 });
 
 /**
@@ -114,6 +116,8 @@ export const transitionOrderStatusSchema = z.object({
   // owned like `note` — `parseDeliveryFields` refuses with INVALID_DELIVERY_FIELD.
   courierName: z.unknown().optional(),
   trackingNumber: z.unknown().optional(),
+  // ق-365: required on «→ returned»; RETURN_REASON_REQUIRED / INVALID_RETURN_REASON (service).
+  returnReason: z.unknown().optional(),
 });
 
 /** q-246: a handover correction. Meaning (lengths, which statuses admit it) is the service's. */

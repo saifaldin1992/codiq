@@ -150,6 +150,7 @@ export async function bulkTransitionOrderStatus(
         toStatus,
         expectedVersion: expectedVersion ?? current.version,
         note,
+        returnReason: body.returnReason,
       });
       results.push({
         orderId,

@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 275,
+  "longLines": 274,
   "oversizeFiles": 88,
   "longFunctions": 420
  },
@@ -558,7 +558,7 @@
   },
   "phase1-backend/src/services/order-lifecycle.service.ts": {
    "longLines": 4,
-   "oversize": 273,
+   "oversize": 259,
    "longFunctions": 3
   },
   "phase1-backend/src/services/order-print.service.ts": {
@@ -1138,7 +1138,7 @@
   },
   "client/src/components/order-workspace/detail.tsx": {
    "longLines": 0,
-   "oversize": 366,
+   "oversize": 335,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/internal.tsx": {
@@ -1148,7 +1148,7 @@
   },
   "client/src/components/order-workspace/list.tsx": {
    "longLines": 1,
-   "oversize": 392,
+   "oversize": 380,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/market.tsx": {
@@ -1227,8 +1227,8 @@
    "longFunctions": 1
   },
   "client/src/config/navigation.ts": {
-   "longLines": 2,
-   "oversize": 116,
+   "longLines": 1,
+   "oversize": 110,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {

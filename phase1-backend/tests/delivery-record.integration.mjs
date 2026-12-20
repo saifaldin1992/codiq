@@ -92,7 +92,7 @@ try {
       const moved = await request(`${ordersPath(store)}/${orderId}/status`, {
         method: "POST",
         token: store.token,
-        body: { toStatus, expectedVersion: current.payload.order.version },
+        body: { toStatus, expectedVersion: current.payload.order.version, returnReason: "other" },
       });
       assert.equal(moved.status, 200, `${toStatus}: ${JSON.stringify(moved.payload)}`);
     }

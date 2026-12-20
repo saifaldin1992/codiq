@@ -100,7 +100,7 @@ try {
   const back = await request(`/merchant/stores/${store.slug}/orders/${partial.id}/status`, {
     method: "POST",
     token: store.token,
-    body: { toStatus: "returned", expectedVersion: partial.version + 1 },
+    body: { toStatus: "returned", expectedVersion: partial.version + 1, returnReason: "other" },
   });
   assert.equal(back.status, 200, JSON.stringify(back.payload));
   const reversal = await prisma.ledgerEntry.findFirstOrThrow({

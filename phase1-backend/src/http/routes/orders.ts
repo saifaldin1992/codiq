@@ -374,7 +374,7 @@ export function registerOrderRoutes(app: Express) {
       const { store } = await requireStoreActor(request, "orders.view");
       response.status(200).json({
         storeSlug: store.slug,
-        order: await orderWithRecord(store.id, request.params.orderId), // ج-12
+        order: await orderWithRecord(store.id, request.params.orderId, store.merchantId), // ج-12
       });
     })
   );

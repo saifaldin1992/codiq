@@ -25,6 +25,7 @@
  * ق-315: the shopper chooses a refund (all of the above) or an EXCHANGE, whose approval moves
  * no order and no money — it sends a new order at no price (`returns/exchange.ts`).
  */
+import { RETURN_REQUEST_REASON } from "../../../shared/orders/return-reasons.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
@@ -337,6 +338,7 @@ export async function decideReturnRequest(
               toStatus: "returned",
               expectedVersion: request.order.version,
               note: `إرجاع بموافقة على طلب الزبون (${request.id})`,
+              returnReason: RETURN_REQUEST_REASON, // ق-365: never against the customer
             },
             tx
           )

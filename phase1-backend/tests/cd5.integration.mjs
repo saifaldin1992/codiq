@@ -620,6 +620,7 @@ try {
     token,
     body: {
       toStatus: "returned",
+      returnReason: "changed_mind", // ق-365
       expectedVersion: (await prisma.storeOrder.findUniqueOrThrow({ where: { id: spentOrder.id } }))
         .version,
     },

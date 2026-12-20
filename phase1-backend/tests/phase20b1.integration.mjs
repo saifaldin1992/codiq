@@ -123,7 +123,7 @@ async function merchantStatus(token, slug, orderId, toStatus, expectedVersion) {
   return request(`/merchant/stores/${slug}/orders/${orderId}/status`, {
     method: "POST",
     token,
-    body: { toStatus, expectedVersion },
+    body: { toStatus, expectedVersion, returnReason: "other" },
   });
 }
 

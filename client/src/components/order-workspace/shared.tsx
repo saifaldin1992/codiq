@@ -7,6 +7,7 @@ import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-a
 import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
 import type { LineDiscount, OrderReceived } from "./money-extras";
 import type { DeliveryRecord } from "@/lib/delivery-record";
+import type { ReliabilityRecord } from "@/lib/customer-reliability";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 export { ApiError };
 import {
@@ -55,6 +56,7 @@ export type Order = OrderReceived & {
   trackingNumber: string | null;
   deliveryStage?: string | null; // ع-1: the stage beside the status (list rows)
   deliveryRecord?: DeliveryRecord | null; // ج-12: the phone's record at this store's door
+  reliability?: ReliabilityRecord | null; // ق-365: across the platform, top plan only
   handedOverAt: string | null;
   codCollectedAt: string | null;
   id: string;
@@ -184,8 +186,6 @@ export const statuses: Record<OrderStatus, { label: string; className: string }>
 // ق-364: the state machine is shared/orders/transitions.ts, the one the server enforces.
 export { ORDER_TRANSITIONS as transitions, TERMINAL_ORDER_STATUSES as TERMINAL_STATUSES };
 
-
-
 // Phase 20B-1: prescription review states on the merchant order detail.
 export const prescriptionBadges: Record<PrescriptionStatus, { label: string; className: string }> =
   {
@@ -268,9 +268,7 @@ export function Notice({
 }
 
 export function LoadingCard({ text = "جارٍ تحميل الطلبات…" }: { text?: string }) {
-  return (
-    <LoadingSkeleton label={text} boxed className="shadow-sm" />
-  );
+  return <LoadingSkeleton label={text} boxed className="shadow-sm" />;
 }
 
 export function errorMessage(error: unknown) {

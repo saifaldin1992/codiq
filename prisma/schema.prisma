@@ -445,6 +445,7 @@ model Store {
   pushBroadcasts    StorePushBroadcast[]
   webhooks          StoreWebhook[]
   domain            StoreDomain?
+  reliabilityLookups        CustomerReliabilityLookup[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -1130,6 +1131,8 @@ model OrderStatusEvent {
   actorKind  String     @map("actor_kind") @db.Text
   actorId    String?    @map("actor_id") @db.Uuid
   note       String?    @db.Text
+  /// ق-365: why it came back — set on «→ returned» only, a code from shared/orders/return-reasons.ts.
+  reasonCode String?    @map("reason_code") @db.Text
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   store      Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
   order      StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -4214,4 +4217,20 @@ model StoreDomain {
 
   @@index([lastCheckedAt], map: "store_domains_waiting_idx")
   @@map("store_domains")
+}
+
+/// ق-365 — every phone a merchant typed to see its platform-wide delivery record: the daily
+/// allowance is counted from these rows, and the owner can answer «who looked this number up».
+model CustomerReliabilityLookup {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId         String   @map("store_id") @db.Uuid
+  actorKind       String   @map("actor_kind") @db.Text
+  actorId         String?  @map("actor_id") @db.Uuid
+  phoneNormalized String   @map("phone_normalized") @db.Text
+  source          String   @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt(sort: Desc)], map: "customer_reliability_lookups_store_day_idx")
+  @@map("customer_reliability_lookups")
 }

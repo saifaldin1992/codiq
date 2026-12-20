@@ -30,6 +30,8 @@ import { recordOrderCompletion, recordOrderReturn } from "./finance.service.js";
 import { settleStorefrontReservations } from "./storefront.service.js";
 import { restockPosReturn } from "./pos-returns.service.js";
 import { announceOrderTransition } from "./order-transition-events.js";
+import { legacyOrderCursor } from "./orders/legacy-order-cursor.js";
+import { returnReasonFor } from "./orders/return-reason.js";
 export { announceOrderTransition };
 
 import {
@@ -69,28 +71,6 @@ function parseDate(value: unknown, field: string): Date | undefined {
   if (Number.isNaN(parsed.valueOf()))
     throw new HttpError(400, "INVALID_DATE_FILTER", `${fieldLabel(field)}: تاريخ غير صالح.`);
   return parsed;
-}
-
-/**
- * 20-2: the two order lists are the ONE pair that already carried an encoded
- * cursor before this branch — `base64url({id, createdAt})`, with no version and
- * no list kind. That payload is what a merchant's open browser tab is still
- * holding, so it is decoded here, once, and mapped onto the shared shape rather
- * than being refused. It is deliberately NOT in `list-page.ts`: this is the
- * only list that ever minted it, and the day it can no longer be in flight this
- * function and its two call sites are the whole of the deletion.
- */
-function legacyOrderCursor(raw: string): { value: Date; id: string } | undefined {
-  let decoded: { id?: unknown; createdAt?: unknown };
-  try {
-    decoded = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
-  } catch {
-    return undefined;
-  }
-  if (typeof decoded?.id !== "string" || typeof decoded?.createdAt !== "string") return undefined;
-  const createdAt = new Date(decoded.createdAt);
-  if (Number.isNaN(createdAt.valueOf())) return undefined;
-  return { value: createdAt, id: decoded.id };
 }
 
 /** The cursor's list kind. The merchant list and the platform list are NOT the
@@ -135,6 +115,7 @@ const orderInclude = {
       actorKind: true,
       actorId: true,
       note: true,
+      reasonCode: true, // ق-365
       createdAt: true,
     },
     orderBy: { createdAt: "asc" as const },
@@ -379,6 +360,8 @@ type OrderTransitionInput = {
   note?: unknown;
   courierName?: unknown;
   trackingNumber?: unknown;
+  /** ق-365: required on «→ returned», a code from shared/orders/return-reasons.ts. */
+  returnReason?: unknown;
 };
 
 /** `within`: a caller's transaction (the return decision), which announces after ITS commit. */
@@ -470,6 +453,7 @@ export async function transitionOrderStatus(
         "الزبون لم يُكمل الدفع الإلكترونيّ بعد — اقبل الطلب بعد وصول الدفع."
       );
     }
+    const reasonCode = returnReasonFor(toStatus, fromStatus, input.returnReason);
     const result = await tx.storeOrder.updateMany({
       where: { id: orderId, storeId, version: expectedVersion },
       data: {
@@ -501,6 +485,7 @@ export async function transitionOrderStatus(
         actorKind: actor.kind,
         actorId: actor.id,
         note,
+        reasonCode,
       },
     });
     await settleStorefrontReservations(tx, storeId, current, toStatus);

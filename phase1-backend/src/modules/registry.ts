@@ -33,6 +33,7 @@ import { merchantTeamModule } from "./merchant-team/index.js";
 import { storeCollectionsModule } from "./store-collections/index.js";
 import { productPreviewsModule } from "./product-previews/index.js";
 import { deliveryRatesModule } from "./delivery-rates/index.js";
+import { customerReliabilityModule } from "./customer-reliability/index.js";
 import { merchantSecurityModule } from "./merchant-security/index.js";
 import { productCostsModule } from "./product-costs/index.js";
 import { merchantIndicatorsModule } from "./merchant-indicators/index.js";
@@ -92,6 +93,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   storeCollectionsModule,
   productPreviewsModule,
   deliveryRatesModule,
+  customerReliabilityModule,
   merchantSecurityModule,
   productCostsModule,
   merchantIndicatorsModule,

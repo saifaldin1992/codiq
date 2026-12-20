@@ -40,7 +40,7 @@ async function status(token, storeSlug, orderId, toStatus, expectedVersion, note
   return request(`/merchant/stores/${storeSlug}/orders/${orderId}/status`, {
     token,
     method: "POST",
-    body: { toStatus, expectedVersion, ...(note ? { note } : {}) },
+    body: { toStatus, expectedVersion, returnReason: "other", ...(note ? { note } : {}) },
   });
 }
 

@@ -596,6 +596,9 @@ try {
     .getByRole("button", { name: "نقل إلى «مكتملة»" })
     .waitFor({ state: "detached" });
   await merchantPage.getByRole("button", { name: "نقل إلى «مرتجعة»" }).click();
+  // ق-365: a return asks for its reason from the list before it goes.
+  await merchantPage.getByTestId("return-reason-select").selectOption("defective");
+  await merchantPage.getByTestId("return-reason-confirm").click();
   await merchantPage.getByText("هذه حالة نهائية؛ لا توجد انتقالات إضافية.").waitFor();
   await merchantPage.goto(
     `${base}/merchant/stores/${storeA.slug}/dashboard/orders/${deliveryOrder.id}`

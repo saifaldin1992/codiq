@@ -6,6 +6,11 @@
 import { t } from "@/i18n";
 import { requireWhole } from "@/lib/whole-number";
 import { PLAN_SWITCHES } from "@/lib/plan-switches";
+import { OPT_IN_SWITCHES, type PlanSwitchCode } from "@shared/plans/switches";
+
+/** As the server reads it: open unless "0" — an opt-in switch (ق-365) only when "1". */
+const isOpen = (code: PlanSwitchCode, value: string | undefined) =>
+  OPT_IN_SWITCHES.includes(code) ? value === "1" : value !== "0";
 
 export const LIMIT_LABELS: Record<string, string> = {
   max_stores: t("planTerms.max_stores"),
@@ -44,7 +49,7 @@ export function PlanSwitchFields({
             <input
               type="checkbox"
               data-testid={`${testPrefix}-${code}`}
-              checked={limits[code] !== "0"}
+              checked={isOpen(code, limits[code])}
               onChange={(event) =>
                 onChange({ ...limits, [code]: event.target.checked ? "1" : "0" })
               }

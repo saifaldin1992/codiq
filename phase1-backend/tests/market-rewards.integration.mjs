@@ -330,6 +330,7 @@ try {
       await transitionOrderStatus(m.store.id, { kind: "merchant", id: m.merchantId }, orderId, {
         toStatus,
         expectedVersion: version,
+        returnReason: "other", // ق-365: ignored on every edge but «→ returned»
       });
     }
   };

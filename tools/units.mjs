@@ -46,6 +46,7 @@ export const UNITS = {
   "phase1-backend/src/services/landing": "قواعد قالب صفحة الإعلان (م-1)",
   "phase1-backend/src/services/bundles": "توزيع خصم الحزمة على أسطرها (م-4)",
   "phase1-backend/src/modules": "سجلّ الوحدات: كلّ ما تركّبه المنصّة فوق الأساس",
+  "phase1-backend/src/modules/customer-reliability": "موثوقيّة الزبون في المنصّة كلّها (ق-365)",
   "phase1-backend/src/modules/market-account": "السوق — حساب المتسوّق وعناوينه ودخوله",
   "phase1-backend/src/modules/market-campaigns": "السوق — الحملات والعروض بالساعة",
   "phase1-backend/src/modules/market-cart": "السوق — السلّة الموحّدة والدفع لكلّ متجر",

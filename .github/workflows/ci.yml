@@ -507,6 +507,10 @@ jobs:
         run: pnpm delivery-days:test
       - name: "Integration — the shopper's record at this store's door (ج-12)"
         run: pnpm delivery-record:test
+      - name: "Integration — an order comes back with a reason from the list (ق-365)"
+        run: pnpm return-reasons:test
+      - name: "Integration — a phone's delivery record across the platform, top plan only (ق-365)"
+        run: pnpm customer-reliability:test
       - name: "Integration — up to three photos with a review, under its rules (س-6)"
         run: pnpm review-photos:test
       - name: "Integration — the store's full copy, one ZIP, owner only (ح-6)"
@@ -1078,6 +1082,8 @@ jobs:
       # passwords, since only the server adds the breach list.
       - name: "Unit — the strength meter and the server agree on every password"
         run: pnpm password:unit
+      - name: "Unit — the return reasons and the database CHECK name the same codes (ق-365)"
+        run: pnpm return-reasons:unit
 
       # PG-6 (ق-74). The till filters its offline snapshot in the browser, so
       # one TypeScript copy of the Arabic normalizer is unavoidable — and its
@@ -1583,6 +1589,8 @@ jobs:
 
       - name: "Browser — «مفاتيح API»: make, use from outside, revoke"
         run: node --import tsx phase1-backend/tests/api-keys.browser-acceptance.mjs
+      - name: "Browser — «موثوقيّة الزبون» and the return reason (ق-365)"
+        run: node --import tsx phase1-backend/tests/customer-reliability.browser-acceptance.mjs
 
       - name: "Browser — «روابط Webhooks»: add, secret once, test, stop and start, delete"
         run: node --import tsx phase1-backend/tests/webhooks.browser-acceptance.mjs

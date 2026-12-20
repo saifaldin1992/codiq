@@ -186,6 +186,7 @@ try {
     await transitionOrderStatus(store.id, { kind: "merchant", id: merchantId }, id, {
       toStatus,
       expectedVersion: version,
+      returnReason: "other", // ق-365: ignored on every edge but «→ returned»
     });
     await settle();
   };

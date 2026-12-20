@@ -41,6 +41,9 @@ import { OrderDigitalPanel } from "./digital";
 import { OrderWhatsappPanel } from "./whatsapp";
 import { DeliveryRecordChip } from "./delivery-record";
 import { useCourierSuggestions } from "./courier-suggestions";
+import { DeliveryFields } from "./delivery-fields";
+import { ReturnButton } from "./return-reason";
+import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 
 export function OrderDetail({
@@ -128,7 +131,7 @@ export function OrderDetail({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the fields, not every new object
   }, [order?.id, order?.courierName, order?.trackingNumber]);
 
-  async function changeStatus(toStatus: OrderStatus) {
+  async function changeStatus(toStatus: OrderStatus, returnReason?: string) {
     if (scope.kind !== "merchant" || !order) return;
     setPendingStatus(toStatus);
     try {
@@ -139,6 +142,7 @@ export function OrderDetail({
           toStatus,
           expectedVersion: order.version,
           note: note.trim() || undefined,
+          returnReason,
           // ق-246: only the handover edge carries the courier; every other click sends nothing.
           ...(toStatus === "out_for_delivery"
             ? {
@@ -243,6 +247,11 @@ export function OrderDetail({
             <p className="mt-1 font-bold text-codiq-text">{formatAmount(order.totalIqd)}</p>
           </div>
         </div>
+        {order.reliability ? ( // ق-365: across the platform, for the top plan
+          <div className="mt-6">
+            <ReliabilityCard record={order.reliability} />
+          </div>
+        ) : null}
         {scope.kind === "merchant" ? (
           <div className="mt-6 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
             <div className="flex items-center gap-2">
@@ -259,62 +268,11 @@ export function OrderDetail({
                 (order.handedOverAt &&
                   order.status !== "cancelled" &&
                   order.status !== "rejected") ? (
-                  <div data-testid="delivery-fields" className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
-                        شركة التوصيل
-                      </span>
-                      <input
-                        list="courier-suggestions"
-                        value={courierName}
-                        onChange={(event) => setCourierName(event.target.value)}
-                        maxLength={120}
-                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
-                        placeholder="مثال: شركة الفهد"
-                      />
-                      <datalist id="courier-suggestions">
-                        {courierSuggestions.map((name) => (
-                          <option key={name} value={name} />
-                        ))}
-                      </datalist>
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
-                        رقم البوليصة
-                      </span>
-                      <input
-                        value={trackingNumber}
-                        onChange={(event) => setTrackingNumber(event.target.value)}
-                        maxLength={120}
-                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
-                        placeholder="اختياري"
-                      />
-                    </label>
-                    {order.handedOverAt ? (
-                      <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 text-xs text-codiq-text-muted">
-                        <span>
-                          سُلِّم للناقل {new Date(order.handedOverAt).toLocaleString("ar-IQ")}
-                          {order.codCollectedAt
-                            ? ` · استُلم نقده ${new Date(order.codCollectedAt).toLocaleString("ar-IQ")}`
-                            : ""}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={pendingDelivery}
-                          onClick={() => void saveDelivery()}
-                          className="rounded-xl"
-                          data-testid="delivery-save"
-                        >
-                          {pendingDelivery ? (
-                            <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                          ) : null}
-                          حفظ بيانات التوصيل
-                        </Button>
-                      </div>
-                    ) : null}
-                  </div>
+                  <DeliveryFields
+                    {...{ courierName, setCourierName, trackingNumber, setTrackingNumber }}
+                    {...{ courierSuggestions, order, pendingDelivery }}
+                    onSave={() => void saveDelivery()}
+                  />
                 ) : null}
                 <label className="mt-4 block">
                   <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
@@ -333,6 +291,17 @@ export function OrderDetail({
                   {allowedTransitions.map((target) => {
                     const blockedByPrescription =
                       target === "processing" && prescriptionGateBlocked;
+                    if (target === "returned")
+                      // ق-365: a reason from the list first
+                      return (
+                        <ReturnButton
+                          key={target}
+                          from={order.status}
+                          busy={pendingStatus !== null}
+                          label={statuses[target].label}
+                          onReturn={(reason) => void changeStatus(target, reason)}
+                        />
+                      );
                     return (
                       <Button
                         key={target}
@@ -344,7 +313,7 @@ export function OrderDetail({
                             : undefined
                         }
                         onClick={() => void changeStatus(target)}
-                        className={`rounded-xl ${target === "cancelled" || target === "rejected" || target === "returned" ? "bg-codiq-danger hover:bg-codiq-danger-hover" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
+                        className={`rounded-xl ${target === "cancelled" || target === "rejected" ? "bg-codiq-danger hover:bg-codiq-danger-hover" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
                       >
                         {pendingStatus === target ? (
                           <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

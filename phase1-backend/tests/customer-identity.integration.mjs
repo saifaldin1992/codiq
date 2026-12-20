@@ -144,14 +144,19 @@ try {
     assert.ok(!text.includes(idA) && !/identity/i.test(text), "no response names the identity");
   }
 
-  // 5. Named nowhere in the server source.
+  // 5. Named nowhere in the server source — but ONE reader, by the owner's decision (ق-365):
+  //    «موثوقيّة الزبون» counts a phone's delivery outcomes across stores through the identity. It
+  //    grants the customer nothing and returns counts only (its own test holds that), so it is
+  //    not the «grants something across stores» the identity's migration warned about.
   const sourceRoot = path.resolve(import.meta.dirname, "../src");
+  const SANCTIONED = new Set([path.join(sourceRoot, "services/orders/customer-reliability.ts")]);
   const readers = [];
   for (const file of await serverSourceFiles(sourceRoot)) {
     const text = await readFile(file, "utf8");
-    if (/identityId|identity_id|customerIdentit|customer_identities/.test(text)) readers.push(file);
+    if (/identityId|identity_id|customerIdentit|customer_identities/.test(text) && !SANCTIONED.has(file))
+      readers.push(file);
   }
-  assert.deepEqual(readers, [], "the identity is not read by any route");
+  assert.deepEqual(readers, [], "the identity is not read by any other route");
 
   console.log(JSON.stringify({ suite: "customer-identity", status: "passed" }));
 } finally {

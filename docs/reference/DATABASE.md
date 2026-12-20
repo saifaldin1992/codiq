@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**182 جدولاً**، منها **95** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**183 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -32,6 +32,7 @@
 | `customer_group_members` | `CustomerGroupMember` | 4 | ✓ | `Customer`، `CustomerGroup` | Ideas study ت-2 — one customer in one group; both keys carry the store. |
 | `customer_groups` | `CustomerGroup` | 4 | ✓ | `Store` | Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …). |
 | `customer_identities` | `CustomerIdentity` | 3 |  |  | Phase 32 (ق-277): one row per normalised phone across the platform — the seed of a shopper identity that spans stores. Grants nothing; see the migration. |
+| `customer_reliability_lookups` | `CustomerReliabilityLookup` | 7 | ✓ | `Store` | ق-365 — every phone a merchant typed to see its platform-wide delivery record: the daily allowance is counted from these rows, and the owner can answer «who … |
 | `customer_sessions` | `CustomerSession` | 8 |  | `Customer` |  |
 | `customers` | `Customer` | 17 | ✓ | `CustomerIdentity`، `Shopper`، `Store` |  |
 | `data_cells` | `DataCell` | 9 |  |  | ق-254 / ADR-007: an environment store data can live in. One `shared` cell (the platform's own database) today; a `dedicated` one names the environment variab… |
@@ -92,7 +93,7 @@
 | `order_notes` | `OrderNote` | 7 | ✓ | `Store`، `StoreOrder` |  |
 | `order_prescriptions` | `OrderPrescription` | 12 | ✓ | `Customer`، `Store`، `StoreOrder` |  |
 | `order_ratings` | `OrderRating` | 10 | ✓ | `Shopper`، `StoreOrder` | Marketplace M6: the shopper's rating of one delivered order. |
-| `order_status_events` | `OrderStatusEvent` | 9 | ✓ | `Store`، `StoreOrder` |  |
+| `order_status_events` | `OrderStatusEvent` | 10 | ✓ | `Store`، `StoreOrder` |  |
 | `order_tags` | `OrderTag` | 7 | ✓ | `Store`، `StoreOrder` |  |
 | `order_whatsapp_sends` | `OrderWhatsappSend` | 9 | ✓ | `Store`، `StoreOrder` |  |
 | `partner_handoff_nonces` | `PartnerHandoffNonce` | 3 |  |  |  |

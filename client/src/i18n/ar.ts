@@ -46,6 +46,7 @@ import { arBundles } from "./ar-bundles";
 import { arIdentity } from "./ar-identity";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlanGate } from "./ar-plan-gate";
+import { arReliability } from "./ar-reliability";
 import { arTestimonials } from "./ar-testimonials";
 import { arVitals } from "./ar-vitals";
 import { arPush } from "./ar-push";
@@ -100,6 +101,7 @@ export const ar = {
   ...arIdentity,
   ...arPlatformBrands,
   ...arPlanGate,
+  ...arReliability,
   ...arTestimonials,
   ...arVitals,
   ...arPush,

@@ -14,6 +14,7 @@ import {
   CreditCard,
   Layers3,
   PackageSearch,
+  ShieldCheck,
   ShoppingBag,
   Store,
   UserRound,
@@ -36,27 +37,7 @@ export type NavEntry = {
 };
 export type NavGroup = { id: string; label: string; icon: LucideIcon; entries: NavEntry[] };
 
-/** Mirrors PERMISSION_CODES in phase1-backend/src/auth/staff-permissions.ts (the server source of truth). */
-export type StorePermissionCode =
-  | "catalog.products.view"
-  | "catalog.products.create"
-  | "catalog.products.update"
-  | "catalog.products.delete"
-  | "catalog.categories.manage"
-  | "inventory.update"
-  | "orders.view"
-  | "orders.update"
-  | "customers.view"
-  | "customers.manage"
-  // PG-2. `catalog.trash.restore` also requires the permission governing what is restored
-  // (`team.manage` for a seat, `settings.manage` for a coupon) — TRASH_GOVERNING_PERMISSION.
-  | "catalog.trash.view"
-  | "catalog.trash.restore"
-  | "catalog.audit.view"
-  | "pos.sell"
-  | "messages.reply"
-  | "team.manage"
-  | "settings.manage";
+export type { StorePermissionCode } from "./store-permission-codes";
 
 /** «الجلسات والأجهزة», the same page in every shell's account group. */
 const sessionsEntry = (dashboard: string): NavEntry => ({
@@ -299,6 +280,19 @@ export const merchantNavGroups: NavGroup[] = [
       },
       { label: "رسائل Codiq", path: "/merchant/dashboard/orders/codiq", status: "implemented" },
       { label: "رسائل الفريق", path: "/merchant/dashboard/orders/team", status: "implemented" },
+    ],
+  },
+  // ق-365: «موثوقيّة الزبون» — its own menu (the owner's choice), opened by the top plan.
+  {
+    id: "reliability",
+    label: t("reliability.nav"),
+    icon: ShieldCheck,
+    entries: [
+      {
+        label: t("reliability.navCheck"),
+        path: "/merchant/dashboard/reliability",
+        status: "implemented",
+      },
     ],
   },
   {

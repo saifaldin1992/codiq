@@ -7,7 +7,8 @@
  *      into a locked feature is refused by name (PLAN_FEATURE_LOCKED); reading stays open.
  *   3. On a plan that opens them, the same writes go through.
  *   4. Terms that do not mention the switches — a version published before they existed —
- *      leave every feature open: a merchant keeps what he subscribed with until he renews.
+ *      leave every feature open: a merchant keeps what he subscribed with until he renews. The
+ *      one exception is opt-in (ق-365, «موثوقيّة الزبون»): only terms that say 1 open it.
  *
  * Run: pnpm plan-switches:test
  */
@@ -36,6 +37,7 @@ const SWITCHES = [
   "integrations",
   "api_keys",
   "webhooks",
+  "customer_reliability", // ق-365: opt-in
 ];
 const planCodes = [];
 
@@ -138,7 +140,13 @@ try {
 
   // ---------- 4. terms silent about the switches leave them open ----------
   await assign(silent);
-  assert.ok(Object.values(await switchesNow()).every(Boolean), "silent terms lock nothing");
+  //    — except an opt-in switch (ق-365), which only a «1» opens: it shows other stores' outcomes.
+  const silentView = await switchesNow();
+  assert.deepEqual(
+    Object.entries(silentView).filter(([, isOpen]) => !isOpen),
+    [["customer_reliability", false]],
+    "silent terms lock only the opt-in switch"
+  );
 
   console.log(JSON.stringify({ suite: "plan-switches", status: "passed" }));
 } finally {

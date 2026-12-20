@@ -444,7 +444,7 @@ try {
   const returned = await request(`/merchant/stores/${storeA.slug}/orders/${order.id}/status`, {
     method: "POST",
     token: tokenA,
-    body: { toStatus: "returned", expectedVersion: 1 },
+    body: { toStatus: "returned", expectedVersion: 1, returnReason: "other" },
   });
   assert.equal(
     returned.status,
@@ -768,7 +768,7 @@ try {
     {
       method: "POST",
       token: tokenA,
-      body: { toStatus: "returned", expectedVersion: 1 },
+      body: { toStatus: "returned", expectedVersion: 1, returnReason: "other" },
     }
   );
   assert.equal(lateReturn.status, 200, JSON.stringify(lateReturn.payload));
@@ -1399,7 +1399,7 @@ try {
     {
       method: "POST",
       token: tokenA,
-      body: { toStatus: "returned", expectedVersion: 1 },
+      body: { toStatus: "returned", expectedVersion: 1, returnReason: "other" },
     }
   );
   assert.equal(oversellReturned.status, 200, JSON.stringify(oversellReturned.payload));

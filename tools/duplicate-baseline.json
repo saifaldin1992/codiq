@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 5687,
+  "duplicatedLines": 5684,
   "blocks": 449,
-  "percent": 3.03
+  "percent": 3.01
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
@@ -119,7 +119,7 @@
   "phase1-backend/src/services/wishlist.service.ts": 8,
   "phase1-backend/tests/availability.integration.mjs": 24,
   "phase1-backend/tests/category-hierarchy.integration.mjs": 20,
-  "phase1-backend/tests/cd1.integration.mjs": 39,
+  "phase1-backend/tests/cd1.integration.mjs": 38,
   "phase1-backend/tests/cd2.integration.mjs": 26,
   "phase1-backend/tests/cd3.integration.mjs": 13,
   "phase1-backend/tests/cd5.integration.mjs": 12,
@@ -193,14 +193,14 @@
   "phase1-backend/tests/phase19b.owner-totp.integration.mjs": 17,
   "phase1-backend/tests/phase19c.password-change.integration.mjs": 25,
   "phase1-backend/tests/phase20a.browser-acceptance.mjs": 43,
-  "phase1-backend/tests/phase20a.variants.integration.mjs": 39,
+  "phase1-backend/tests/phase20a.variants.integration.mjs": 38,
   "phase1-backend/tests/phase20b.browser-acceptance.mjs": 43,
   "phase1-backend/tests/phase20b1.integration.mjs": 65,
   "phase1-backend/tests/phase20b2.integration.mjs": 65,
   "phase1-backend/tests/phase20b3.integration.mjs": 34,
   "phase1-backend/tests/phase6.manual-provisioning.integration.ts": 8,
   "phase1-backend/tests/phase8b.browser-acceptance.mjs": 9,
-  "phase1-backend/tests/phase9a.storefront.integration.mjs": 18,
+  "phase1-backend/tests/phase9a.storefront.integration.mjs": 17,
   "phase1-backend/tests/phase9b.browser-acceptance.mjs": 10,
   "phase1-backend/tests/phase9b.cookie-session.acceptance.mjs": 10,
   "phase1-backend/tests/plans-management.integration.mjs": 25,

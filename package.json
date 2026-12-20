@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.27.2",
+  "version": "1.28.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -325,6 +325,9 @@
     "free-delivery:test": "tsx phase1-backend/tests/free-delivery.integration.mjs",
     "delivery-days:test": "tsx phase1-backend/tests/delivery-days.integration.mjs",
     "delivery-record:test": "tsx phase1-backend/tests/delivery-record.integration.mjs",
+    "return-reasons:test": "tsx phase1-backend/tests/return-reasons.integration.mjs",
+    "customer-reliability:test": "tsx phase1-backend/tests/customer-reliability.integration.mjs",
+    "return-reasons:unit": "tsx phase1-backend/tests/return-reasons.unit.mjs",
     "review-photos:test": "tsx phase1-backend/tests/review-photos.integration.mjs",
     "store-export:test": "tsx phase1-backend/tests/store-export.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
@@ -377,6 +380,7 @@
     "push:browser": "pnpm build && node --import tsx phase1-backend/tests/push.browser-acceptance.mjs",
     "push:broadcast:browser": "pnpm build && node --import tsx phase1-backend/tests/push-broadcast.browser-acceptance.mjs",
     "api-keys:browser": "pnpm build && node --import tsx phase1-backend/tests/api-keys.browser-acceptance.mjs",
+    "customer-reliability:browser": "pnpm build && node --import tsx phase1-backend/tests/customer-reliability.browser-acceptance.mjs",
     "webhooks:browser": "pnpm build && node --import tsx phase1-backend/tests/webhooks.browser-acceptance.mjs",
     "status:browser": "pnpm build && node --import tsx phase1-backend/tests/platform-status.browser-acceptance.mjs",
     "domains:browser": "pnpm build && node --import tsx phase1-backend/tests/store-domains.browser-acceptance.mjs",

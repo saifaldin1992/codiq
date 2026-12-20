@@ -13,6 +13,7 @@
 import { Prisma } from "@prisma/client";
 import { dbForStore } from "../../db/tenant-router.js";
 import { orderForStore } from "../order-lifecycle.service.js";
+import { reliabilityForOrder } from "./customer-reliability.js";
 
 type DeliveryRecord = { orders: number; delivered: number; refused: number };
 
@@ -55,19 +56,24 @@ async function deliveryRecords(
   );
 }
 
-/**
- * The record for one order (its detail page), or null when the order has no customer phone.
- * Three counts on the same definitions as the page query above; the integration test holds the
- * two to the same answer.
- */
-async function deliveryRecordOf(storeId: string, orderId: string) {
+/** The phone an order was placed with, through its per-store customer row; null without one. */
+async function phoneOf(storeId: string, orderId: string) {
   const db = await dbForStore(storeId);
   const order = await db.storeOrder.findFirst({
     where: { id: orderId, storeId },
     select: { customer: { select: { phoneNormalized: true } } },
   });
-  const phone = order?.customer?.phoneNormalized;
+  return order?.customer?.phoneNormalized ?? null;
+}
+
+/**
+ * The record for one order (its detail page), or null when the order has no customer phone.
+ * Three counts on the same definitions as the page query above; the integration test holds the
+ * two to the same answer.
+ */
+async function deliveryRecordOf(storeId: string, phone: string | null) {
   if (!phone) return null;
+  const db = await dbForStore(storeId);
   const his = { storeId, customer: { is: { storeId, phoneNormalized: phone } } };
   const [orders, delivered, refused] = await Promise.all([
     db.storeOrder.count({ where: his }),
@@ -84,13 +90,27 @@ async function deliveryRecordOf(storeId: string, orderId: string) {
 
 /** ج-12 on the merchant's orders list: each row carries its phone's record (null without one). */
 export async function withRecords<T extends { orders: { id: string }[] }>(id: string, list: T) {
-  const records = await deliveryRecords(id, list.orders.map((order) => order.id));
+  const records = await deliveryRecords(
+    id,
+    list.orders.map((order) => order.id)
+  );
   const orders = list.orders.map((o) => ({ ...o, deliveryRecord: records.get(o.id) ?? null }));
   return { ...list, orders };
 }
 
-/** ج-12 on the order's own page. */
-export async function orderWithRecord(storeId: string, orderId: string) {
-  const order = await orderForStore(storeId, orderId);
-  return { ...order, deliveryRecord: await deliveryRecordOf(storeId, orderId) };
+/**
+ * ج-12 on the order's own page — and, ق-365, the phone's record across the whole platform when
+ * the store's plan opens it (null otherwise). Beside an order the store received it spends no
+ * lookup: the store did not choose the number.
+ */
+export async function orderWithRecord(storeId: string, orderId: string, merchantId: string) {
+  const [order, phone] = await Promise.all([
+    orderForStore(storeId, orderId),
+    phoneOf(storeId, orderId),
+  ]);
+  const [deliveryRecord, reliability] = await Promise.all([
+    deliveryRecordOf(storeId, phone),
+    reliabilityForOrder(merchantId, phone),
+  ]);
+  return { ...order, deliveryRecord, reliability };
 }

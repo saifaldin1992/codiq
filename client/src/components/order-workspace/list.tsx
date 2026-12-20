@@ -45,6 +45,7 @@ import {
   LoadingCard,
   basePath,
 } from "./shared";
+import { BulkStatusSelect } from "./bulk-status-select";
 
 export function OrderList({
   scope,
@@ -396,20 +397,7 @@ export function OrderList({
               >
                 {selectedVisible.length} محدد
               </span>
-              <select
-                aria-label="الحالة الهدف للإجراء الجماعي"
-                data-testid="orders-bulk-status"
-                value={bulkStatus}
-                onChange={(event) => setBulkStatus(event.target.value as OrderStatus | "")}
-                className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent"
-              >
-                <option value="">اختر الحالة الهدف</option>
-                {Object.entries(statuses).map(([value, status]) => (
-                  <option key={value} value={value}>
-                    {status.label}
-                  </option>
-                ))}
-              </select>
+              <BulkStatusSelect value={bulkStatus} onChange={setBulkStatus} />
               <Button
                 type="button"
                 size="sm"

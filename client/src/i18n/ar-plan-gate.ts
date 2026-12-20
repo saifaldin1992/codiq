@@ -8,6 +8,7 @@ export const arPlanGate = {
   "planGate.feature.integrations": "التكاملات",
   "planGate.feature.api_keys": "مفاتيح API",
   "planGate.feature.webhooks": "الويب هوك",
+  "planGate.feature.customer_reliability": "موثوقيّة الزبون",
   "planGate.open": "متاحة",
   "planGate.shut": "—",
   "planGate.editorTitle": "ميزات الباقة",

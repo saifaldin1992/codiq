@@ -529,7 +529,7 @@
     "why": "a document states a migration count that is no longer true",
     "edit": {
       "file": "docs/PROJECT_STATE.md",
-      "find": "**١٨٤ هجرة**",
+      "find": "**١٨٦ هجرة**",
       "replace": "**١٨٣ هجرة**"
     },
     "expect": "PROJECT_STATE"

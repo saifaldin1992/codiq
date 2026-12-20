@@ -13,6 +13,7 @@ import { detailPath } from "../order-workspace/shared";
 import { LinePicker, LinesEditor } from "./lines";
 import { bodyOf, emptyDraft, totalsOf, withVariant, type Draft } from "./model";
 import { CustomerSection, DeliverySection, PaymentSection, Summary } from "./sections";
+import { ManualOrderReliability } from "@/components/reliability/ManualOrderReliability";
 
 type Refusal = { variantId: string; reason: string; available?: number };
 
@@ -174,6 +175,7 @@ export function ManualOrderForm({
         <section className={CARD}>
           <h2 className="text-lg font-bold text-codiq-text">{t("manualOrder.customer")}</h2>
           <CustomerSection draft={draft} edit={edit} />
+          <ManualOrderReliability storeSlug={storeSlug} phone={draft.phone} />
         </section>
         <section className={CARD}>
           <h2 className="text-lg font-bold text-codiq-text">{t("manualOrder.lines")}</h2>

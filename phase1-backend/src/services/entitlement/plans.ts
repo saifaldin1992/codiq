@@ -26,7 +26,11 @@ export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
  * not mention it leave it open — so a merchant pinned to a version published before the switches
  * existed keeps everything he subscribed with until he renews.
  */
-import { PLAN_SWITCH_CODES, type PlanSwitchCode } from "../../../../shared/plans/switches.js";
+import {
+  OPT_IN_SWITCHES,
+  PLAN_SWITCH_CODES,
+  type PlanSwitchCode,
+} from "../../../../shared/plans/switches.js";
 export { PLAN_SWITCH_CODES, type PlanSwitchCode };
 
 export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
@@ -36,11 +40,14 @@ export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
   integrations: "التكاملات",
   api_keys: "مفاتيح API",
   webhooks: "الويب هوك",
+  customer_reliability: "موثوقيّة الزبون",
 };
 
-/** Open unless the terms say 0. */
+/** Open unless the terms say 0 — or, for an opt-in switch (ق-365), shut unless they say 1. */
 export function switchesFrom(stored: Record<string, unknown>): Record<PlanSwitchCode, boolean> {
-  return Object.fromEntries(PLAN_SWITCH_CODES.map((code) => [code, stored[code] !== 0])) as Record<
+  const open = (code: PlanSwitchCode) =>
+    OPT_IN_SWITCHES.includes(code) ? stored[code] === 1 : stored[code] !== 0;
+  return Object.fromEntries(PLAN_SWITCH_CODES.map((code) => [code, open(code)])) as Record<
     PlanSwitchCode,
     boolean
   >;
