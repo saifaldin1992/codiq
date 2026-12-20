@@ -6,6 +6,7 @@ import { prisma } from "../../../db/prisma.js";
 import { lender } from "../providers.js";
 import { event } from "./events.js";
 import { refundCard } from "./card.js";
+import { cancelAtLender } from "./lender-cancel.js";
 
 // ── after the order changes ─────────────────────────────────────────────────
 
@@ -57,13 +58,15 @@ export async function onOrderStatusChanged(payload: { orderId: string; to: strin
       data: { paymentStatus: "refunded" },
     });
   } else {
-    await provider.cancelPlan({ planRef: payment.providerRef });
     // `paidAt` goes with `approved`: market_payments_paid_dated refused «cancelled» with a date,
     // so the row stayed «approved» after the lender had cancelled (review batch 2, م-٧).
+    // ق-348: our row first, then the lender — a lender that cannot answer is retried by the
+    // sweep instead of leaving the order cancelled and its plan «approved».
     await prisma.marketPayment.update({
       where: { id: payment.id },
       data: { status: "cancelled", paidAt: null },
     });
     await event(payment.id, "plan_cancelled");
+    await cancelAtLender(payment);
   }
 }

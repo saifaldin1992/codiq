@@ -8,6 +8,7 @@ import { lender, type InstalmentLender } from "../providers.js";
 import { prisma } from "../../../db/prisma.js";
 import { type Shopper, event } from "./events.js";
 import { onlineOptions } from "./options.js";
+import { cancelAtLender } from "./lender-cancel.js";
 
 const PLAN_WINDOW_MS = 10 * 60 * 1000;
 
@@ -120,7 +121,7 @@ export async function confirmInstalmentPlan(
   });
   if (attempts.codeAttempts > MAX_CODE_ATTEMPTS) {
     await prisma.marketPayment.update({ where: { id: payment.id }, data: { status: "cancelled" } });
-    await provider.cancelPlan({ planRef: payment.providerRef });
+    await cancelAtLender(payment);
     throw new HttpError(429, "INSTALMENT_CODE_LOCKED", "محاولات كثيرة — اطلب رمزاً جديداً.");
   }
   if (
@@ -159,9 +160,7 @@ export async function abandonInstalmentPlan(paymentId: string) {
     where: { id: paymentId },
     data: { status: "cancelled", paidAt: null },
   });
-  if (payment.providerRef)
-    await lender(payment.provider)
-      ?.cancelPlan({ planRef: payment.providerRef })
-      .catch(() => undefined);
   await event(paymentId, "plan_abandoned");
+  // ق-348: a lender that cannot answer now is asked again by the sweep, not forgotten.
+  await cancelAtLender(payment);
 }

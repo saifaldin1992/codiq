@@ -67,7 +67,7 @@
 | `market_mall_stores` | `MarketMallStore` | 3 | ✓ | `MarketMall`، `Store` |  |
 | `market_malls` | `MarketMall` | 8 |  |  | Marketplace M3: a group of stores («مول»). |
 | `market_payment_events` | `MarketPaymentEvent` | 7 |  | `MarketPayment` |  |
-| `market_payments` | `MarketPayment` | 18 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M13a — one attempt to pay an order through a provider (card or instalments). |
+| `market_payments` | `MarketPayment` | 20 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M13a — one attempt to pay an order through a provider (card or instalments). |
 | `market_reel_likes` | `MarketReelLike` | 3 |  | `MarketReel`، `Shopper` |  |
 | `market_reel_views` | `MarketReelView` | 3 |  | `MarketReel` |  |
 | `market_reels` | `MarketReel` | 17 | ✓ | `Product`، `Store` | Marketplace M10: a store's short video. Shown once the owner approves it. |

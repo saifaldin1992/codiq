@@ -3374,6 +3374,11 @@ model MarketPayment {
   refundedIqd  Int                  @default(0) @map("refunded_iqd")
   codeAttempts Int                  @default(0) @map("code_attempts")
   expiresAt    DateTime             @map("expires_at") @db.Timestamptz(6)
+  /// ق-348: set while the lender still owes a cancellation it could not take; the sweep
+  /// retries. Its index is partial (WHERE NOT NULL) and lives only in migration
+  /// 20261231980000 — Prisma cannot express a partial index.
+  lenderCancelDueAt    DateTime? @map("lender_cancel_due_at") @db.Timestamptz(6)
+  lenderCancelAttempts Int       @default(0) @map("lender_cancel_attempts")
   paidAt       DateTime?            @map("paid_at") @db.Timestamptz(6)
   createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)

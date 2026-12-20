@@ -539,6 +539,61 @@ try {
     "cancelled",
     "a claimed plan whose order failed is let go"
   );
+  // ق-348: the lender is down when the plan is let go. It used to be swallowed and the plan
+  // stayed open at the lender for good; now it waits, marked, and the sweep cancels it later.
+  {
+    const { lender } = await import("../src/modules/market-payments/providers.ts");
+    const { lenderCancelSweep } =
+      await import("../src/modules/market-payments/payments/lender-cancel.ts");
+    const lenderA = lender("fake-instalments-a");
+    const realCancel = lenderA.cancelPlan;
+    const cancelled = [];
+    lenderA.cancelPlan = async () => {
+      throw new Error("lender unreachable");
+    };
+    await fill(shopper.api, [[phone, 1]]);
+    const down = await svc.startInstalmentPlan(me, store.id, 600_000, {
+      lender: "fake-instalments-a",
+      months: 6,
+    });
+    const downRef = (
+      await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } })
+    ).providerRef;
+    await svc.confirmInstalmentPlan(
+      me,
+      store.id,
+      down.paymentId,
+      fakeCodeForTests(downRef),
+      600_000
+    );
+    await svc.abandonInstalmentPlan(down.paymentId);
+    const waiting = await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } });
+    assert.equal(waiting.status, "cancelled", "cancelled here even while the lender is down");
+    assert.ok(waiting.lenderCancelDueAt, "the lender's cancellation is owed, not forgotten");
+    assert.equal(waiting.lenderCancelAttempts, 1);
+    const due = { lenderCancelDueAt: new Date(Date.now() - 1000) };
+    await prisma.marketPayment.update({ where: { id: down.paymentId }, data: due });
+    await lenderCancelSweep();
+    const again = await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } });
+    assert.equal(again.lenderCancelAttempts, 2, "the sweep tried again");
+    assert.ok(again.lenderCancelDueAt > new Date(), "and put the next try in the future");
+    lenderA.cancelPlan = async (input) => {
+      cancelled.push(input.planRef);
+    };
+    await prisma.marketPayment.update({ where: { id: down.paymentId }, data: due });
+    await lenderCancelSweep();
+    const done = await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } });
+    assert.equal(done.lenderCancelDueAt, null, "nothing is owed once the lender has cancelled");
+    assert.deepEqual(cancelled, [downRef], "the lender was asked to cancel exactly this plan");
+    const kinds = (
+      await prisma.marketPaymentEvent.findMany({
+        where: { paymentId: down.paymentId },
+        orderBy: { createdAt: "asc" },
+      })
+    ).map((row) => row.kind);
+    assert.ok(kinds.includes("lender_cancel_failed") && kinds.includes("lender_cancelled"));
+    lenderA.cancelPlan = realCancel;
+  }
   // م-٥: a cancellation and a late notice at the same moment refund the card ONCE.
   await fill(shopper.api, [[phone, 1]]);
   const card4 = (await place(shopper.api, { paymentMethodCode: "market_card" }, "card-4")).payload;
