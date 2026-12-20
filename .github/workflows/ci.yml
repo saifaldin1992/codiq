@@ -1134,6 +1134,8 @@ jobs:
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"
         run: pnpm domains:test
+      - name: "Integration — 23: sixty shoppers on the last ten units (no oversell, no busy, no 500)"
+        run: pnpm checkout:race
       - name: Integration — ق-324 OpenTelemetry spans (inert, pattern only, request id as span id)
         run: pnpm tracing:test
 

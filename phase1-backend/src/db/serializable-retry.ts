@@ -38,13 +38,21 @@ function backoffMs(attempt: number): number {
 /**
  * P2002 unique violation (two writers minted the same key), P2034 write
  * conflict / deadlock, P2028 transaction timeout, and P2010 raw-query failure
- * carrying Postgres 40001 (serialization_failure) — the four shapes a lost race
- * takes through Prisma.
+ * carrying Postgres 40001 (serialization_failure) or 40P01 (deadlock_detected) —
+ * the shapes a lost race takes through Prisma.
+ *
+ * 40P01 through a RAW query was missed until the load phase (23): sixty shoppers on the last
+ * ten units, a cart line's key-share lock on the variant crossing a checkout's FOR UPDATE, and
+ * PostgreSQL broke the cycle by aborting one — which reached the shopper as a 500. A deadlock
+ * victim's transaction is rolled back whole; running it again is exactly what PostgreSQL asks.
  */
+const RETRYABLE_SQLSTATES = new Set(["40001", "40P01"]);
+
 export function isRetryableTransactionError(error: unknown): boolean {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
   if (["P2002", "P2034", "P2028"].includes(error.code)) return true;
-  return error.code === "P2010" && (error as { meta?: { code?: string } }).meta?.code === "40001";
+  const sqlState = (error as { meta?: { code?: string } }).meta?.code;
+  return error.code === "P2010" && sqlState !== undefined && RETRYABLE_SQLSTATES.has(sqlState);
 }
 
 /**

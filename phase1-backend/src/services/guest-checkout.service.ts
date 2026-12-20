@@ -39,6 +39,7 @@ import {
 } from "./storefront.service.js";
 import { guestCheckoutAllowed } from "./storefront-config.service.js";
 import { hash } from "./storefront/shared.js";
+import { inStoreLine } from "./storefront/checkout-queue.js";
 
 interface GuestIdentityInput {
   fullName?: unknown;
@@ -175,7 +176,17 @@ interface GuestCheckoutInput {
  * `cartVersion` is the MERGED cart's: the version the client sent guarded a
  * cart the merge has just consumed, atomically, so the guard has been kept.
  */
-export async function guestCheckout(
+export function guestCheckout(
+  storeId: string,
+  customer: GuestCustomer,
+  guestToken: string | undefined,
+  input: GuestCheckoutInput
+) {
+  // Phase 23: the merge and the checkout take the store's turn together (checkout-queue.ts).
+  return inStoreLine(storeId, () => guestCheckoutNow(storeId, customer, guestToken, input));
+}
+
+async function guestCheckoutNow(
   storeId: string,
   customer: GuestCustomer,
   guestToken: string | undefined,

@@ -42,6 +42,11 @@ assert.equal(
   "raw 40001 serialization_failure is a lost race"
 );
 assert.equal(
+  isRetryableTransactionError(known("P2010", { code: "40P01" })),
+  true,
+  "phase 23: a raw 40P01 deadlock victim was rolled back whole — run it again, not a 500"
+);
+assert.equal(
   isRetryableTransactionError(known("P2010", { code: "42P01" })),
   false,
   "a raw query against a missing table is a BUG — retrying hides it"

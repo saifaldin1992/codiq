@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.25.1",
+  "version": "1.25.2",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -311,6 +311,7 @@
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",
     "storefront:config": "node --import tsx phase1-backend/tests/storefront-config.integration.mjs",
     "guest:checkout": "node --import tsx phase1-backend/tests/guest-checkout.integration.mjs",
+    "checkout:race": "node --import tsx phase1-backend/tests/checkout-race.integration.mjs",
     "backend:review": "node --import tsx phase1-backend/tests/backend-review.integration.mjs",
     "public:rails": "node --import tsx phase1-backend/tests/public-rails.integration.mjs",
     "payments:methods": "node --import tsx phase1-backend/tests/payment-methods.integration.mjs",

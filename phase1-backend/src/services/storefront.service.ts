@@ -30,7 +30,14 @@ export {
   publicDeliveryAreas,
   deliveryQuote,
 } from "./storefront/addresses.js";
-export { checkoutFingerprint, priorSucceededCheckout, checkout } from "./storefront/checkout.js";
+export { checkoutFingerprint, priorSucceededCheckout } from "./storefront/checkout.js";
+import { checkout as checkoutNow } from "./storefront/checkout.js";
+import { inStoreLine } from "./storefront/checkout-queue.js";
+
+/** Phase 23 (ق-335): one store's checkouts take turns in this process — checkout-queue.ts. */
+export function checkout(...args: Parameters<typeof checkoutNow>) {
+  return inStoreLine(args[0], () => checkoutNow(...args));
+}
 export {
   customerOrders,
   customerOrder,

@@ -97304,6 +97304,19 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
+          "503": {
+            "description": "`TRANSACTION_CONTENTION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "TRANSACTION_CONTENTION"
+            ]
+          },
           "default": {
             "$ref": "#/components/responses/Error"
           }
@@ -97384,7 +97397,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `CUSTOMER_DISABLED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `CUSTOMER_DISABLED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -97394,8 +97407,7 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "CUSTOMER_DISABLED",
-              "STORE_BOUNDARY_DENIED"
+              "CUSTOMER_DISABLED"
             ]
           },
           "404": {
@@ -97413,7 +97425,7 @@
             ]
           },
           "409": {
-            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `IDEMPOTENCY_KEY_REUSED` · `MERCHANT_INVITATION_PENDING` · `STORE_NOT_ACCEPTING_ORDERS`",
+            "description": "`CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `MERCHANT_INVITATION_PENDING`",
             "content": {
               "application/json": {
                 "schema": {
@@ -97422,13 +97434,9 @@
               }
             },
             "x-codiq-error-codes": [
-              "CART_ALREADY_CHECKED_OUT",
-              "CART_VERSION_CONFLICT",
               "CUSTOMER_ACCOUNT_EXISTS",
               "EMAIL_TAKEN",
-              "IDEMPOTENCY_KEY_REUSED",
-              "MERCHANT_INVITATION_PENDING",
-              "STORE_NOT_ACCEPTING_ORDERS"
+              "MERCHANT_INVITATION_PENDING"
             ]
           },
           "413": {
@@ -97445,7 +97453,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_CART_QUANTITY` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -97454,20 +97462,10 @@
               }
             },
             "x-codiq-error-codes": [
-              "ADDON_UNAVAILABLE",
               "CART_EMPTY",
-              "CART_PRICE_CHANGED",
               "GUEST_CHECKOUT_DISABLED",
-              "INSUFFICIENT_AVAILABLE_STOCK",
-              "INVALID_CART_QUANTITY",
-              "INVALID_FULFILMENT",
               "INVALID_FULL_NAME",
               "INVALID_INCIDENT",
-              "ORDER_LIMIT_EXCEEDED",
-              "ORDER_TOTAL_TOO_LARGE",
-              "PICKUP_NOT_AVAILABLE",
-              "PRODUCT_UNAVAILABLE",
-              "STORE_ON_VACATION",
               "VALIDATION_FAILED"
             ]
           },
@@ -97499,6 +97497,19 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "`TRANSACTION_CONTENTION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "TRANSACTION_CONTENTION"
+            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"

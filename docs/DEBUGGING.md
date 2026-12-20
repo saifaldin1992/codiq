@@ -649,7 +649,7 @@ pnpm market:cart                               # اختبار واحد
 | `TOTP_ALREADY_ENABLED` | 409 | العامل الثاني مفعّل بالفعل. | services/account-totp.ts، services/platform-staff-totp.service.ts |
 | `TOTP_NOT_ENABLED` | 409 | العامل الثاني غير مفعّل. | services/account-totp.ts |
 | `TOTP_NOT_STARTED` | 409 | ابدأ الربط أولاً. | services/account-totp.ts، services/platform-staff-totp.service.ts |
-| `TRANSACTION_CONTENTION` | 503 | الخدمة مزدحمة هذه اللحظة ولم تكتمل العملية. أعد المحاولة بعد ثوانٍ — لم يُخصم شيء ولم يُسجَّل طلب. | http/errors.ts |
+| `TRANSACTION_CONTENTION` | 503 | الخدمة مزدحمة هذه اللحظة ولم تكتمل العملية. أعد المحاولة بعد ثوانٍ — لم يُخصم شيء ولم يُسجَّل طلب. | http/errors.ts، services/storefront/checkout-queue.ts |
 | `UNKNOWN_GOVERNORATE` | 422 | المحافظة غير معروفة. | modules/market-account/account.service.ts، modules/market-catalog/products.service.ts، modules/market-stores/profile.service.ts و1 غيرها |
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
 | `UNKNOWN_PLAN` | 422 | الخطّة غير موجودة. | modules/messaging/broadcasts.ts |
