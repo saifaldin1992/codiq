@@ -8,7 +8,7 @@ import https from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-export async function startSelfSignedServer(answer) {
+function throwawayCertificate() {
   const dir = mkdtempSync(join(tmpdir(), "codiq-https-"));
   execFileSync(
     "openssl",
@@ -31,19 +31,28 @@ export async function startSelfSignedServer(answer) {
     ],
     { stdio: "ignore" }
   );
-  const server = https.createServer(
-    { key: readFileSync(join(dir, "key.pem")), cert: readFileSync(join(dir, "cert.pem")) },
-    (request, response) => {
-      const chunks = [];
-      request.on("data", (chunk) => chunks.push(chunk));
-      request.on("end", () => {
-        response.writeHead(answer(request, Buffer.concat(chunks))).end();
-      });
-    }
-  );
+  return { key: readFileSync(join(dir, "key.pem")), cert: readFileSync(join(dir, "cert.pem")) };
+}
+
+/** The same server, but `handle(request, response)` writes the answer itself (drip, stream…). */
+export async function startRawSelfSignedServer(handle) {
+  const server = https.createServer(throwawayCertificate(), handle);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   return {
     host: `127.0.0.1:${server.address().port}`,
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close: () => {
+      server.closeAllConnections();
+      return new Promise((resolve) => server.close(resolve));
+    },
   };
+}
+
+export async function startSelfSignedServer(answer) {
+  return startRawSelfSignedServer((request, response) => {
+    const chunks = [];
+    request.on("data", (chunk) => chunks.push(chunk));
+    request.on("end", () => {
+      response.writeHead(answer(request, Buffer.concat(chunks))).end();
+    });
+  });
 }

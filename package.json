@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.26.0",
+  "version": "1.26.1",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -178,6 +178,7 @@
     "push:broadcast:test": "tsx phase1-backend/tests/push-broadcast.integration.mjs",
     "api-keys:test": "tsx phase1-backend/tests/api-keys.integration.mjs",
     "webhooks:test": "tsx phase1-backend/tests/webhooks.integration.mjs",
+    "webhook-send:unit": "tsx phase1-backend/tests/webhook-send.unit.mjs",
     "status:test": "tsx phase1-backend/tests/platform-status.integration.mjs",
     "domains:test": "tsx phase1-backend/tests/store-domains.integration.mjs",
     "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",
@@ -487,7 +488,8 @@
       "baseline-browser-mapping": "^2.11.0",
       "@babel/core": "^7.29.6",
       "glob@13": "^14.0.2",
-      "minimatch@10": "^11.0.1"
+      "minimatch@10": "^11.0.1",
+      "semver@7": "^7.8.6"
     }
   },
   "packageManager": "pnpm@10.4.1+sha512.c753b6c3ad7afa13af388fa6d808035a008e30ea9993f58c6663e2bc5ff21679aa834db094987129aa4d488b86df57f7b634981b2f827cdcacc698cc0cfb88af"

@@ -583,15 +583,24 @@ try {
     suggest.payload.categories.some((category) => category.slug === "audio"),
     "«سماعة» suggests «سمّاعات وصوتيّات»"
   );
-  const term = `نادر${testId}`;
   // Earlier runs of this suite leave terms carrying their own run id ("m2…"), which
   // would crowd the top ten; only those are removed.
   await prisma.$executeRaw`DELETE FROM market_search_terms WHERE term ~ 'm2[0-9a-z]{6,}' AND term NOT LIKE ${`%${testId}%`}`;
+  // A search that finds nothing is never shown to everyone, however often it is
+  // typed — otherwise one person could put any words in «عمليات بحث شائعة».
+  const junk = `drop table stores ${testId}`;
+  for (let n = 1; n <= POPULAR_MIN_SEARCHES + 2; n += 1) await list(`q=${encodeURIComponent(junk)}`);
+  const afterJunk = (await api.request("/market/search/popular")).payload.terms;
+  assert.ok(
+    !afterJunk.some((shown) => shown.includes("drop") && shown.includes(testId)),
+    "a search with no results is not popular"
+  );
+  const term = `ساعة ذكية ${testId}`;
   for (let n = 1; n <= POPULAR_MIN_SEARCHES; n += 1) {
     await list(`q=${encodeURIComponent(term)}`);
     const popular = (await api.request("/market/search/popular")).payload.terms;
     assert.equal(
-      popular.includes(term),
+      popular.includes(`ساعه ذكيه ${testId}`), // stored in its normalized form
       n >= POPULAR_MIN_SEARCHES,
       `after ${n} search(es) the term is ${n >= POPULAR_MIN_SEARCHES ? "" : "not "}popular`
     );

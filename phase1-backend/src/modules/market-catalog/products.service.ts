@@ -261,8 +261,10 @@ export async function listMarketProducts(query: MarketProductQuery) {
     LIMIT ${limit + 1}`;
   // Counted once per search, on its first page — paging deeper is not a new search.
   // Awaited (one small upsert) so the count is never lost to a racing response;
-  // a failure to count never fails the search.
-  if (match && !cursor) await recordSearch(match.normalized).catch(() => undefined);
+  // a failure to count never fails the search. A search that found nothing is not
+  // counted, so typed junk never reaches «عمليات بحث شائعة».
+  if (match && !cursor && rows.length > 0)
+    await recordSearch(match.normalized).catch(() => undefined);
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(kind, last.sort_key, last.id)
   );

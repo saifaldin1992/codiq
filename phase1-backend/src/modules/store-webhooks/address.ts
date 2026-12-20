@@ -22,8 +22,14 @@ for (const [net, bits] of [
   ["224.0.0.0", 3],
 ] as const)
   INTERNAL.addSubnet(net, bits, "ipv4");
+// IPv4-mapped addresses (::ffff:a.b.c.d) are judged by the IPv4 rules above — BlockList does
+// that itself. The prefixes below EMBED an IPv4 address another way, and reach it through a
+// translator: IPv4-compatible (::/96, which also holds :: and ::1), NAT64 and 6to4.
 for (const [net, bits] of [
-  ["::", 127],
+  ["::", 96],
+  ["64:ff9b::", 96],
+  ["64:ff9b:1::", 48],
+  ["2002::", 16],
   ["fc00::", 7],
   ["fe80::", 10],
   ["ff00::", 8],

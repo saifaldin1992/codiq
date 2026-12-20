@@ -20,7 +20,7 @@
 
 ## الاختبارات
 
-`pnpm webhooks:test`
+`pnpm webhook-send:unit`، `pnpm webhooks:test`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

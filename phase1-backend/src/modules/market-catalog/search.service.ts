@@ -5,7 +5,8 @@
  * so «سماعة» suggests «سمّاعات»).
  *
  * A term appears in «عمليات بحث شائعة» only after several searches over the
- * week, so one person's unusual query (a name, a phone number) is never shown
+ * week, and only searches that found something are counted (the caller checks),
+ * so one person's unusual query (a name, a phone number, junk) is never shown
  * back to everyone.
  */
 import { prisma } from "../../db/prisma.js";

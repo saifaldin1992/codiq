@@ -1142,6 +1142,8 @@ jobs:
         run: pnpm api-keys:test
       - name: "Integration — ق-331 store webhooks (signed, retried 8 times, stopped, no inside addresses)"
         run: pnpm webhooks:test
+      - name: "Unit — ق-345 webhook sends: NAT64/6to4 refused, 15 s deadline, 2 KB answer cap"
+        run: pnpm webhook-send:unit
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"
