@@ -298,7 +298,7 @@ function MerchantSidebar({
         <button
           type="button"
           onClick={() => changePage(primaryEntry.path)}
-          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_#1E6FDB]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
+          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_var(--codiq-accent)]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
           aria-current={matchesPath(location, primaryEntry.path) ? "page" : undefined}
         >
           <LayoutDashboard className="h-[18px] w-[18px]" strokeWidth={1.9} />
@@ -763,7 +763,7 @@ export default function MerchantDashboard() {
                   <div className="mt-4 space-y-3">
                     <div className="rounded-2xl bg-codiq-surface px-3.5 py-3 shadow-sm">
                       <p className="text-[11px] font-semibold text-codiq-text-muted">السياق</p>
-                      <p className="mt-1 text-sm font-bold text-[#385074]">{currentPage.group}</p>
+                      <p className="mt-1 text-sm font-bold text-codiq-text">{currentPage.group}</p>
                     </div>
                     <div className="rounded-2xl bg-codiq-surface px-3.5 py-3 shadow-sm">
                       <p className="text-[11px] font-semibold text-codiq-text-muted">الوصول</p>

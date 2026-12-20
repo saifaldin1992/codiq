@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BrandMark } from "@/components/BrandMark";
+import { BrandLockup } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 
@@ -224,14 +224,7 @@ export default function PasswordResetConsume() {
             </Link>
           </p>
         </div>
-        {/* ق-138 lockup rules: mark before word (dir=ltr), wordmark «Codiq». */}
-        <div
-          dir="ltr"
-          className="mt-6 flex items-center justify-center gap-2 text-codiq-text-muted"
-        >
-          <BrandMark className="h-5 w-5" />
-          <span className="text-[13px] font-semibold">Codiq</span>
-        </div>
+        <BrandLockup />
       </div>
     </main>
   );

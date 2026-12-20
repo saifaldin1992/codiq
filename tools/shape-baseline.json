@@ -1433,7 +1433,7 @@
   },
   "client/src/pages/CustomerOrderDetailPage.tsx": {
    "longLines": 3,
-   "oversize": 39,
+   "oversize": 28,
    "longFunctions": 2
   },
   "client/src/pages/CustomerOrdersPage.tsx": {

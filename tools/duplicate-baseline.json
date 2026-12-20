@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6482,
-  "blocks": 462,
-  "percent": 3.47
+  "duplicatedLines": 6458,
+  "blocks": 460,
+  "percent": 3.46
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
@@ -76,8 +76,6 @@
   "client/src/pages/CustomerWishlistPage.tsx": 36,
   "client/src/pages/MerchantDashboard.tsx": 150,
   "client/src/pages/OwnerDashboard.tsx": 65,
-  "client/src/pages/PasswordResetConsume.tsx": 12,
-  "client/src/pages/PasswordResetRequest.tsx": 12,
   "client/src/pages/PlatformStaffDashboard.tsx": 65,
   "client/src/pages/StaffDashboard.tsx": 67,
   "client/src/pages/StorefrontCatalogPage.tsx": 28,

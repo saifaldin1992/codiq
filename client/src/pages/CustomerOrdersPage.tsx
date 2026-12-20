@@ -105,7 +105,9 @@ export default function CustomerOrdersPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-black text-codiq-accent-strong">{order.orderNumber}</p>
-                  <p className="mt-1 text-xs text-[#7A8BA3]">{orderDateTime(order.createdAt)}</p>
+                  <p className="mt-1 text-xs text-codiq-text-muted">
+                    {orderDateTime(order.createdAt)}
+                  </p>
                 </div>
                 <ChevronLeft className="h-5 w-5 text-codiq-text-muted" />
               </div>

@@ -23,9 +23,9 @@ export function EmptyState({
 }) {
   return (
     <section className="rounded-[26px] border border-dashed border-[var(--storefront-border,var(--codiq-border))] bg-[var(--storefront-surface,#fff)] p-9 text-center">
-      <PackageOpen className="mx-auto h-8 w-8 text-[var(--storefront-muted,#83A4CD)]" />
+      <PackageOpen className="mx-auto h-8 w-8 text-[var(--storefront-muted,var(--codiq-text-muted))]" />
       <h2 className="mt-4 font-black text-[var(--storefront-text,var(--codiq-text))]">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[var(--storefront-muted,#71819A)]">
+      <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[var(--storefront-muted,var(--codiq-text-muted))]">
         {detail}
       </p>
       {action ? (

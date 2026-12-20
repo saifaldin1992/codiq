@@ -60,7 +60,9 @@ function Trend({ current, previous }: { current: number; previous: number }) {
   if (previous === 0) {
     // No baseline is NOT «+100%». Saying so would be inventing a comparison.
     return (
-      <span className="text-[11px] font-semibold text-[#8A97AC]">لا توجد مدة سابقة للمقارنة</span>
+      <span className="text-[11px] font-semibold text-codiq-text-muted">
+        لا توجد مدة سابقة للمقارنة
+      </span>
     );
   }
   const delta = ((current - previous) / previous) * 100;
@@ -199,7 +201,9 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                   <span className="block text-sm font-bold text-codiq-text">
                     {meta.label} · {money.format(row.count)}
                   </span>
-                  <span className="mt-0.5 block text-[12px] text-[#6B7A93]">{meta.hint}</span>
+                  <span className="mt-0.5 block text-[12px] text-codiq-text-muted">
+                    {meta.hint}
+                  </span>
                 </span>
                 <ArrowLeft className="h-4 w-4 shrink-0 text-codiq-warning" />
               </button>

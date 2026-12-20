@@ -254,7 +254,7 @@ export function ProductShareCard({
     <div
       {...modal}
       data-testid="share-card"
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#0B1A2F]/50 p-4 outline-none"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-codiq-scrim/50 p-4 outline-none"
     >
       <div className="w-full max-w-sm space-y-3 rounded-3xl bg-codiq-surface p-4 shadow-xl">
         <div className="flex items-center justify-between">

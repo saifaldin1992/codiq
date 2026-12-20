@@ -15,6 +15,7 @@ import { GuestPasswordCard } from "@/components/GuestPasswordCard";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { CustomerOrder, errorMessage, formatIqd, storefrontApi } from "@/lib/storefront-api";
 import { useReorder } from "@/lib/use-reorder";
+import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { CustomerInvoiceButton } from "@/components/order-print/customer-invoice";
 import { PrescriptionSection } from "@/components/storefront/order/prescription-section";
@@ -276,19 +277,7 @@ export default function CustomerOrderDetailPage() {
             <Clock3 className="h-5 w-5 text-codiq-accent" />
             <h2 className="font-black text-codiq-text">مسار الطلب</h2>
           </div>
-          <ol className="mt-5 space-y-5 border-r-2 border-codiq-border-strong pr-4">
-            {order.statusEvents.map((event, index) => (
-              <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
-                <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-codiq-surface bg-codiq-accent" />
-                <p className="text-sm font-black text-codiq-text-secondary">
-                  {orderStatusLabel(event.toStatus)}
-                </p>
-                <p className="mt-1 text-xs text-codiq-text-muted">
-                  {orderDateTime(event.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <OrderStatusTimeline events={order.statusEvents} />
           <p className="mt-6 rounded-2xl bg-codiq-canvas p-3 text-xs leading-5 text-codiq-text-muted">
             يعرض هذا المسار حالة الطلب وتوقيتها فقط. لا يتضمن ملاحظات أو جهات تشغيل داخلية أو تفاصيل
             مخزون.

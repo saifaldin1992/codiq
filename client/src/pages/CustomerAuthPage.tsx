@@ -122,7 +122,10 @@ export default function CustomerAuthPage() {
           ) : null}
           {registerMode ? (
             <div className="space-y-2">
-              <label htmlFor="customer-full-name" className="text-sm font-bold text-[#345273]">
+              <label
+                htmlFor="customer-full-name"
+                className="text-sm font-bold text-codiq-text-secondary"
+              >
                 الاسم الكامل
               </label>
               <Input
@@ -155,7 +158,10 @@ export default function CustomerAuthPage() {
           </div>
           {registerMode ? (
             <div className="space-y-2">
-              <label htmlFor="customer-email" className="text-sm font-bold text-[#345273]">
+              <label
+                htmlFor="customer-email"
+                className="text-sm font-bold text-codiq-text-secondary"
+              >
                 البريد الإلكتروني <span className="font-normal text-[#8496AD]">(اختياري)</span>
               </label>
               <Input
@@ -169,7 +175,10 @@ export default function CustomerAuthPage() {
             </div>
           ) : null}
           <div className="space-y-2">
-            <label htmlFor="customer-password" className="text-sm font-bold text-[#345273]">
+            <label
+              htmlFor="customer-password"
+              className="text-sm font-bold text-codiq-text-secondary"
+            >
               كلمة المرور
             </label>
             <PasswordInput

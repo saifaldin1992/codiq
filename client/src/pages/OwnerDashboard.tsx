@@ -128,7 +128,7 @@ function SidebarContent({
         <button
           type="button"
           onClick={() => changePage(primaryEntry.path)}
-          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_#1E6FDB]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
+          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_var(--codiq-accent)]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
           aria-current={matchesPath(location, primaryEntry.path) ? "page" : undefined}
         >
           <LayoutDashboard className="h-[18px] w-[18px]" strokeWidth={1.9} />
@@ -357,7 +357,7 @@ export default function OwnerDashboard() {
         <section
           className="relative mx-5 overflow-hidden rounded-[28px] bg-codiq-surface px-6 py-7 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-9 lg:mx-10"
           style={{
-            backgroundImage: "linear-gradient(110deg, #FFFFFF 40%, #EEF4FF 78%, #DCE9FF 100%)",
+            backgroundImage: "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
           }}
         >
           <div className="relative z-10 max-w-xl">

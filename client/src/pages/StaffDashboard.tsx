@@ -103,7 +103,7 @@ function StaffSidebar({
                   navigate(path);
                   closeMobile();
                 }}
-                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${active ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_#1E6FDB]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
+                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${active ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_var(--codiq-accent)]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
                 aria-current={active ? "page" : undefined}
               >
                 <span className="flex items-center gap-3">

@@ -256,7 +256,9 @@ export function OrderInternalPanel({
               </article>
             ))}
             {!notes.length ? (
-              <p className="text-sm text-[#7A879A]">لا توجد ملاحظات داخلية على هذا الطلب بعد.</p>
+              <p className="text-sm text-codiq-text-muted">
+                لا توجد ملاحظات داخلية على هذا الطلب بعد.
+              </p>
             ) : null}
             <LoadMoreButton
               cursor={notesCursor}

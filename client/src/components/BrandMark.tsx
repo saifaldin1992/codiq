@@ -71,3 +71,13 @@ export function BrandMark({ className, title = "Codiq" }: { className?: string; 
     </svg>
   );
 }
+
+/** ق-138 lockup rules: mark before word (dir=ltr), wordmark «Codiq» — under every sign-in card. */
+export function BrandLockup() {
+  return (
+    <div dir="ltr" className="mt-6 flex items-center justify-center gap-2 text-codiq-text-muted">
+      <BrandMark className="h-5 w-5" />
+      <span className="text-[13px] font-semibold">Codiq</span>
+    </div>
+  );
+}

@@ -20,6 +20,7 @@ import {
   storefrontApi,
   TrackedOrder,
 } from "@/lib/storefront-api";
+import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 
 
@@ -102,7 +103,10 @@ export default function StorefrontTrackOrderPage() {
             </div>
           ) : null}
           <div className="space-y-2">
-            <label htmlFor="track-order-number" className="text-sm font-bold text-[#345273]">
+            <label
+              htmlFor="track-order-number"
+              className="text-sm font-bold text-codiq-text-secondary"
+            >
               رقم الطلب
             </label>
             <Input
@@ -187,17 +191,7 @@ export default function StorefrontTrackOrderPage() {
           <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
             <h3 className="font-black text-codiq-text">مسار الطلب</h3>
             {order.statusTimeline.length ? (
-              <ol className="mt-5 space-y-5 border-r-2 border-codiq-border-strong pr-4">
-                {order.statusTimeline.map((event, index) => (
-                  <li key={`${event.toStatus}-${event.createdAt}-${index}`} className="relative">
-                    <span className="absolute -right-[22px] top-1 h-3 w-3 rounded-full border-2 border-codiq-surface bg-codiq-accent" />
-                    <p className="text-sm font-black text-codiq-text-secondary">
-                      {orderStatusLabel(event.toStatus)}
-                    </p>
-                    <p className="mt-1 text-xs text-[#7A8BA2]">{orderDateTime(event.createdAt)}</p>
-                  </li>
-                ))}
-              </ol>
+              <OrderStatusTimeline events={order.statusTimeline} />
             ) : (
               <p className="mt-4 text-sm leading-6 text-codiq-text-muted">
                 لا توجد تحديثات على المسار بعد.

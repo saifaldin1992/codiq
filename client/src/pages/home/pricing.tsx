@@ -110,7 +110,9 @@ export function PricingSection({
             className="mx-auto max-w-md rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft px-6 py-7 text-center col-span-full"
           >
             <TriangleAlert className="mx-auto h-8 w-8 text-codiq-danger" />
-            <p className="mt-3 text-[15px] font-bold text-[#8E2333]">تعذّر تحميل خطط الأسعار</p>
+            <p className="mt-3 text-[15px] font-bold text-codiq-danger-hover">
+              تعذّر تحميل خطط الأسعار
+            </p>
             <p className="mt-2 text-[13px] leading-7 text-codiq-danger-on-soft">
               قد يكون الاتصال بالإنترنت منقطعاً أو الخادم مشغولاً. الأسعار تُقرأ مباشرة من المنصة،
               فلا نعرض لك أرقاماً مخزّنة قد تكون قديمة.
