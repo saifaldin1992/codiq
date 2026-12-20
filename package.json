@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.26.1",
+  "version": "1.26.2",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -179,6 +179,7 @@
     "api-keys:test": "tsx phase1-backend/tests/api-keys.integration.mjs",
     "webhooks:test": "tsx phase1-backend/tests/webhooks.integration.mjs",
     "webhook-send:unit": "tsx phase1-backend/tests/webhook-send.unit.mjs",
+    "store-slug:unit": "tsx phase1-backend/tests/store-slug.unit.mjs",
     "status:test": "tsx phase1-backend/tests/platform-status.integration.mjs",
     "domains:test": "tsx phase1-backend/tests/store-domains.integration.mjs",
     "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",

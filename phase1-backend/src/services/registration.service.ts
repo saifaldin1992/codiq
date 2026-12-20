@@ -30,8 +30,8 @@ import { assertStoreSlugNotReserved, isReservedStoreSlug } from "./reserved-slug
 import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { domainEvents } from "../events/domain-events.js";
 import { signupSurvey } from "./signup-survey.js";
+import { STORE_SLUG_MESSAGE, STORE_SLUG_PATTERN } from "./store-slug.js";
 
-const STORE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
 const SELF_REGISTRATION_MODE_KEY = "merchant_self_registration_mode";
 
 export async function selfRegistrationMode(): Promise<"auto" | "manual"> {
@@ -106,11 +106,7 @@ export async function registerMerchantWithStore(input: {
     );
   }
   if (typeof input.storeSlug !== "string" || !STORE_SLUG_PATTERN.test(input.storeSlug)) {
-    throw new HttpError(
-      422,
-      "INVALID_STORE_SLUG",
-      "يجب أن يكون رابط المتجر بأحرف إنجليزية صغيرة وأرقام وشرطات فقط."
-    );
+    throw new HttpError(422, "INVALID_STORE_SLUG", STORE_SLUG_MESSAGE);
   }
   // 19-د: this endpoint is unauthenticated and self-approving by default, so it
   // is the door the hostname squat came through. Refused BEFORE any write, so

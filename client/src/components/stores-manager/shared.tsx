@@ -7,15 +7,17 @@ export type StoreSummary = { id: string; name: string; slug: string; isActive: b
 
 type ApiErrorBody = { error?: { code?: string; message?: string } };
 
-export const slugPattern = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
+/** ق-346: 3 to 50 characters — mirrors phase1-backend/src/services/store-slug.ts. */
+export const slugPattern = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
+export const SLUG_HINT =
+  "رابط المتجر من 3 إلى 50 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطات في الوسط.";
 
 function messageForError(body: ApiErrorBody, fallback: string) {
   if (body.error?.code === "PLAN_LIMIT_EXCEEDED")
     return body.error.message ?? "وصلت إلى حد خطة الاشتراك.";
   if (body.error?.code === "DUPLICATE_STORE_SLUG")
     return "رابط المتجر مستخدم بالفعل. اختر رابطاً مختلفاً.";
-  if (body.error?.code === "INVALID_STORE_SLUG")
-    return "استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط في رابط المتجر.";
+  if (body.error?.code === "INVALID_STORE_SLUG") return SLUG_HINT;
   if (body.error?.code === "INVALID_STORE_NAME")
     return "اسم المتجر يجب أن يتكون من حرفين إلى 120 حرفاً.";
   return body.error?.message ?? fallback;

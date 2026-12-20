@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 6450,
-  "blocks": 462,
-  "percent": 3.44
+  "duplicatedLines": 6434,
+  "blocks": 460,
+  "percent": 3.43
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
@@ -19,7 +19,6 @@
   "client/src/components/MerchantFinancePanel.tsx": 33,
   "client/src/components/MerchantHome.tsx": 8,
   "client/src/components/MerchantMonthlyReport.tsx": 8,
-  "client/src/components/MerchantStoreSwitcher.tsx": 8,
   "client/src/components/MerchantsDirectory.tsx": 20,
   "client/src/components/OwnerAccountPanels.tsx": 18,
   "client/src/components/PlansManager.tsx": 13,
@@ -54,7 +53,7 @@
   "client/src/components/platform-maintenance/windows.tsx": 32,
   "client/src/components/platform-services/overrides.tsx": 28,
   "client/src/components/storefront-settings-types.ts": 8,
-  "client/src/components/stores-manager/list.tsx": 17,
+  "client/src/components/stores-manager/list.tsx": 9,
   "client/src/components/stores-manager/manage.tsx": 8,
   "client/src/lib/governorates.ts": 21,
   "client/src/lib/password-strength.ts": 207,

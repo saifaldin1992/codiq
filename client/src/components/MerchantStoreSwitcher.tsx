@@ -1,16 +1,14 @@
 import { ChevronDown, LoaderCircle, Plus, RotateCcw, StoreIcon } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { SLUG_HINT, slugPattern } from "./stores-manager/shared";
 
 type StoreSummary = { id: string; name: string; slug: string; isActive: boolean };
 type ApiError = { error?: { code?: string; message?: string } };
 
-const slugPattern = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
-
 function messageForError(error: ApiError, fallback: string) {
   if (error.error?.code === "DUPLICATE_STORE_SLUG")
     return "رابط المتجر مستخدم بالفعل. اختر رابطاً مختلفاً.";
-  if (error.error?.code === "INVALID_STORE_SLUG")
-    return "استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط في رابط المتجر.";
+  if (error.error?.code === "INVALID_STORE_SLUG") return SLUG_HINT;
   if (error.error?.code === "INVALID_STORE_NAME") return "أدخل اسماً صالحاً للمتجر.";
   return error.error?.message ?? fallback;
 }
@@ -105,8 +103,7 @@ export function MerchantStoreSwitcher({
     setFormError(null);
     const trimmedName = name.trim();
     if (trimmedName.length < 2) return setFormError("أدخل اسم متجر مكوناً من حرفين على الأقل.");
-    if (!slugPattern.test(slug))
-      return setFormError("استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط في رابط المتجر.");
+    if (!slugPattern.test(slug)) return setFormError(SLUG_HINT);
     setSubmitting(true);
     try {
       const payload = (await apiJson("/api/merchant/stores", {

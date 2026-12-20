@@ -5,7 +5,7 @@
 import { useState, useCallback, useEffect, useMemo, FormEvent } from "react";
 import { StoreIcon, RefreshCw, Plus, CircleAlert, LoaderCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type StoreSummary, apiJson, StatusPill, slugPattern } from "./shared";
+import { type StoreSummary, apiJson, StatusPill, SLUG_HINT, slugPattern } from "./shared";
 
 export function StoresList({
   activeStoreSlug,
@@ -152,8 +152,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
     setFormError(null);
     const trimmedName = name.trim();
     if (trimmedName.length < 2) return setFormError("أدخل اسم متجر مكوناً من حرفين على الأقل.");
-    if (!slugPattern.test(slug))
-      return setFormError("استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط في رابط المتجر.");
+    if (!slugPattern.test(slug)) return setFormError(SLUG_HINT);
     setSubmitting(true);
     try {
       const payload = await apiJson<{ redirectTo: string; store: StoreSummary }>(
@@ -173,9 +172,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
   }
 
   return (
-    <div
-      className="max-w-[640px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
-    >
+    <div className="max-w-[640px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         متجر جديد ضمن حدود خطتك
       </p>

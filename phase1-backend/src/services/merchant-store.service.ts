@@ -4,8 +4,7 @@ import { assertDemoWritable } from "../demo/demo-mode.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { assertStoreSlugNotReserved } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
-
-const STORE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
+import { STORE_SLUG_MESSAGE, STORE_SLUG_PATTERN } from "./store-slug.js";
 
 type MerchantStoreSummary = {
   id: string;
@@ -36,11 +35,7 @@ function normalizedStoreSlug(value: unknown): string {
     value !== value.toLowerCase() ||
     !STORE_SLUG_PATTERN.test(value)
   ) {
-    throw new HttpError(
-      422,
-      "INVALID_STORE_SLUG",
-      "يجب أن يكون رابط المتجر بأحرف إنجليزية صغيرة وأرقام وشرطات فقط."
-    );
+    throw new HttpError(422, "INVALID_STORE_SLUG", STORE_SLUG_MESSAGE);
   }
   // 19-د: shape first, then ownership. `createStoreFoundation` refuses this too;
   // the check is repeated here so the merchant gets the reserved-label sentence
