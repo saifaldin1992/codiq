@@ -581,5 +581,24 @@
       "replace": "\"storefrontFirstLoadGzipMax\": 1000"
     },
     "expect": "storefront budget FAILED"
+  },
+  {
+    "guard": "docs:fresh",
+    "why": "a CLAUDE.md names a command that does not exist",
+    "edit": {
+      "file": "prisma/CLAUDE.md",
+      "find": "(`pnpm rollback:guard`)",
+      "replace": "(`pnpm rollback:check`)"
+    },
+    "expect": "names pnpm rollback:check"
+  },
+  {
+    "guard": "docs:fresh",
+    "why": "a new CLAUDE.md the root note never mentions",
+    "plant": {
+      "file": "scripts/CLAUDE.md",
+      "text": "# Scripts\n"
+    },
+    "expect": "does not point at scripts/CLAUDE.md"
   }
 ]

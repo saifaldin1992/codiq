@@ -1,0 +1,14 @@
+# The client (`client/src`)
+
+React and wouter, built by Vite. Rules each held by a guard (`docs/GUARDS_AND_RATCHETS.md`):
+
+- Words come from the catalogue: `t()` and `client/src/i18n/`. No Arabic in code (`pnpm i18n:guard`).
+- Direction is set once on `<html>`; no `dir="rtl"` in components (`pnpm direction:guard`).
+- Colour comes from the design tokens (`docs/DESIGN_SYSTEM.md`, `pnpm theme:guard`).
+- Dates through `client/src/lib/baghdad-time.ts`, the locale through `client/src/lib/locale.ts`.
+- Dashboard calls go through `client/src/lib/dashboard-api.ts`; confirmations through
+  `askConfirm()`; toasts through `client/src/lib/notify.ts`.
+- Every control has an accessible name (`pnpm a11y-names:guard`).
+- A UI file stays under 300 non-blank lines, and a file already over cannot grow
+  (`pnpm shape:guard`). Split it; do not squeeze it.
+- A paged list follows `nextCursor` (`client/src/lib/paged-list.ts`).

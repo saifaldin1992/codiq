@@ -34,7 +34,7 @@
  * Run: pnpm docs:fresh
  */
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -189,6 +189,33 @@ if (unknownCommands.length) {
     `docs/GUARDS_AND_RATCHETS.md: names command(s) package.json does not have — ${unknownCommands.join(", ")}. A reader who copies one gets an error and stops trusting the page.`
   );
 }
+
+/**
+ * ق-362 — the CLAUDE.md files are short pointers, so a pointer that leads nowhere is their whole
+ * way of going stale. Every repository path and every `pnpm` command one names must exist, and
+ * the root one must name every other.
+ */
+const SKIP = new Set(["node_modules", ".git", "dist", ".cache", ".vite"]);
+const notes = [];
+(function walk(relative, depth) {
+  for (const entry of readdirSync(path.join(root, relative), { withFileTypes: true })) {
+    const at = relative ? `${relative}/${entry.name}` : entry.name;
+    if (entry.isDirectory() && !SKIP.has(entry.name) && depth < 4) walk(at, depth + 1);
+    else if (entry.name === "CLAUDE.md") notes.push(at);
+  }
+})("", 0);
+const PATH = /^[\w.-]+\/[\w./-]*[\w-]$|^[\w-]+\.(md|json|ts|tsx|mjs)$/;
+for (const note of notes) {
+  const text = read(note);
+  for (const [, token] of text.matchAll(/`([^`\s]+)`/g))
+    if (PATH.test(token) && !existsSync(path.join(root, token)))
+      failures.push(`${note}: points at ${token}, which does not exist`);
+  for (const [, command] of text.matchAll(/`pnpm ([a-z0-9:.-]+)`/g))
+    if (!(command in scripts)) failures.push(`${note}: names pnpm ${command}, not a script`);
+  if (note !== "CLAUDE.md" && !read("CLAUDE.md").includes(`\`${note}\``))
+    failures.push(`CLAUDE.md: does not point at ${note}`);
+}
+if (!notes.includes("CLAUDE.md")) failures.push("CLAUDE.md: the root note is gone");
 
 assert.deepEqual(
   failures,
