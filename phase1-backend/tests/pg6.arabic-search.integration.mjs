@@ -37,6 +37,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { Client } from "pg";
+import { jsonRequest } from "./helpers/json-request.mjs";
 
 const testId = `pg6-${Date.now()}`;
 process.env.SESSION_JWT_SECRET =
@@ -76,20 +77,11 @@ const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-async function request(path, { method = "GET", body, token, headers = {} } = {}) {
-  if (method !== "GET") await sql.query("DELETE FROM storefront_rate_limits");
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: {
-      ...(body ? { "content-type": "application/json" } : {}),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const payload = response.status === 204 ? null : await response.json().catch(() => null);
-  return { status: response.status, payload };
-}
+const request = jsonRequest(base, {
+  clear: () => sql.query("DELETE FROM storefront_rate_limits"),
+  origin: "never",
+  body: "truthy",
+});
 
 const summary = {};
 

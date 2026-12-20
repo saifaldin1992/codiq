@@ -188,6 +188,7 @@
     "error-boundary:unit": "tsx phase1-backend/tests/error-boundary.unit.mjs",
     "coupon-discount:unit": "tsx phase1-backend/tests/coupon-discount.unit.mjs",
     "test-db-safety:guard": "node phase1-backend/tests/test-db-safety.guard.mjs",
+    "json-request:unit": "node phase1-backend/tests/json-request.unit.mjs",
     "status:test": "tsx phase1-backend/tests/platform-status.integration.mjs",
     "domains:test": "tsx phase1-backend/tests/store-domains.integration.mjs",
     "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",

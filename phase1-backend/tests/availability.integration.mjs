@@ -23,6 +23,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { jsonRequest } from "./helpers/json-request.mjs";
 
 const testId = `avail-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -50,26 +51,7 @@ process.on("exit", () => {
   }
 });
 
-async function request(path, { method = "GET", body, token, headers = {} } = {}) {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: {
-      ...(body ? { "content-type": "application/json" } : {}),
-      origin: base,
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await response.text();
-  let payload = null;
-  try {
-    payload = text ? JSON.parse(text) : null;
-  } catch {
-    payload = text;
-  }
-  return { status: response.status, payload, headers: response.headers };
-}
+const request = jsonRequest(base, { parse: "text" });
 
 const summary = {};
 try {

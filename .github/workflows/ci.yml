@@ -1163,6 +1163,9 @@ jobs:
         run: pnpm coupon-discount:unit
       - name: "Guard — ق-350 every test that reaches a database proves it is a test one"
         run: pnpm test-db-safety:guard
+
+      - name: "Unit — ق-357 the shared JSON request sends what each suite's copy sent"
+        run: pnpm json-request:unit
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"

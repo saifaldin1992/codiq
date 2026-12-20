@@ -22,6 +22,7 @@ import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import crypto from "node:crypto";
 import { Client } from "pg";
+import { jsonRequest } from "./helpers/json-request.mjs";
 
 process.env.SESSION_JWT_SECRET =
   process.env.SESSION_JWT_SECRET ?? "ps1-test-secret-only-not-for-production";
@@ -69,20 +70,11 @@ const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-async function request(path, { method = "GET", body, token } = {}) {
-  if (method !== "GET") await sql.query("DELETE FROM storefront_rate_limits");
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: {
-      ...(body ? { "content-type": "application/json" } : {}),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...(method === "GET" ? {} : { origin: base }),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const payload = response.status === 204 ? null : await response.json().catch(() => null);
-  return { status: response.status, payload };
-}
+const request = jsonRequest(base, {
+  clear: () => sql.query("DELETE FROM storefront_rate_limits"),
+  origin: "writes",
+  body: "truthy",
+});
 
 /** The code the staff member's phone would be showing right now. */
 const codeFor = (secret, step = currentStep()) => totpForCounter(base32Decode(secret), step);

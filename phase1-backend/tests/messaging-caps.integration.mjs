@@ -10,6 +10,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { jsonRequest } from "./helpers/json-request.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 const testId = `caps-${Date.now()}`;
@@ -29,25 +30,7 @@ const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-async function request(path, { method = "GET", body, token } = {}) {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: {
-      "content-type": "application/json",
-      origin: base,
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await response.text();
-  let payload = null;
-  try {
-    payload = text ? JSON.parse(text) : null;
-  } catch {
-    payload = text;
-  }
-  return { status: response.status, payload };
-}
+const request = jsonRequest(base, { contentType: "always", parse: "text" });
 
 const summary = {};
 try {

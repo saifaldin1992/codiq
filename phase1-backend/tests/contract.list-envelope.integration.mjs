@@ -28,6 +28,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { Client } from "pg";
+import { jsonRequest } from "./helpers/json-request.mjs";
 
 const testId = `contract-${Date.now()}`;
 process.env.SESSION_JWT_SECRET =
@@ -48,20 +49,11 @@ const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-async function request(path, { method = "GET", body, token, headers = {} } = {}) {
-  if (method !== "GET") await sql.query("DELETE FROM storefront_rate_limits");
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: {
-      ...(body ? { "content-type": "application/json" } : {}),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const payload = response.status === 204 ? null : await response.json().catch(() => null);
-  return { status: response.status, payload };
-}
+const request = jsonRequest(base, {
+  clear: () => sql.query("DELETE FROM storefront_rate_limits"),
+  origin: "never",
+  body: "truthy",
+});
 
 /** A cursor forged for a DIFFERENT list, in the platform's own dialect. */
 function cursorOfKind(kind, id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301") {
