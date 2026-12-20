@@ -1,0 +1,76 @@
+name: mutation
+
+# ق-359 — once a week, plant one realistic mistake in each money, stock and isolation rule
+# (tools/mutants.json) and check that a test notices. Too slow for every push (each mutant runs
+# its suites); `pnpm mutation:anchors` in ci.yml keeps every mutant aimed in the meantime.
+on:
+  schedule:
+    - cron: "17 2 * * 1" # Monday 02:17 UTC, 05:17 Baghdad
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+
+env:
+  CI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+  CODIQ_PRODUCTION_DATABASE_URL: postgresql://ci:ci@production-forbidden.invalid:5432/codiq_production
+  SESSION_JWT_SECRET: codiq-ci-session-secret-only-not-for-production
+  CODIQ_ENCRYPTION_KEY: codiq-ci-encryption-root-for-tests-only-0123456789
+  CODIQ_ALLOW_OWNER_REGISTRATION: "true"
+  CODIQ_ALLOW_TEST_SWITCHES: "true"
+
+jobs:
+  mutation:
+    name: mutation / money, stock and isolation rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: codiq_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codiq_ci_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      CODIQ_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      CODIQ_POSTGRES_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      CODIQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm phase1:db:generate
+
+      - name: Apply Prisma migrations to temporary PostgreSQL
+        run: pnpm phase1:db:migrate
+
+      - name: "Mutation — every planted mistake is caught by a test (tools/mutants.json)"
+        run: pnpm mutation:check

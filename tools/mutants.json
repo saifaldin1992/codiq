@@ -1,0 +1,148 @@
+[
+  {
+    "id": "coupon-per-customer",
+    "why": "a customer uses a coupon one time more than its per-customer limit",
+    "file": "phase1-backend/src/services/coupon.service.ts",
+    "find": "if (used >= coupon.maxUsesPerCustomer)",
+    "replace": "if (used > coupon.maxUsesPerCustomer)",
+    "suites": [
+      "phase20b1:test",
+      "guest:checkout"
+    ]
+  },
+  {
+    "id": "coupon-total",
+    "why": "a coupon is used one time more than its total limit",
+    "file": "phase1-backend/src/services/coupon.service.ts",
+    "find": "if (total >= coupon.maxUsesTotal)",
+    "replace": "if (total > coupon.maxUsesTotal)",
+    "suites": [
+      "phase20b1:test",
+      "market:rewards"
+    ]
+  },
+  {
+    "id": "coupon-percent-round",
+    "why": "a percent discount rounds up: the merchant loses a fraction of a dinar",
+    "file": "phase1-backend/src/services/coupon.service.ts",
+    "find": "discountIqd: Math.floor((subtotalIqd",
+    "replace": "discountIqd: Math.ceil((subtotalIqd",
+    "suites": [
+      "coupon-discount:unit"
+    ]
+  },
+  {
+    "id": "coupon-min-subtotal",
+    "why": "a cart worth exactly the minimum is refused",
+    "file": "phase1-backend/src/services/coupon.service.ts",
+    "find": "if (subtotalIqd < coupon.minSubtotalIqd)",
+    "replace": "if (subtotalIqd <= coupon.minSubtotalIqd)",
+    "suites": [
+      "coupon-discount:unit"
+    ]
+  },
+  {
+    "id": "checkout-stock-guard",
+    "why": "checkout sells stock that is not there",
+    "file": "phase1-backend/src/services/storefront/orders.ts",
+    "find": "where: { id: reservation.variantId, storeId, stockQuantity: { gte: reservation.quantity } },",
+    "replace": "where: { id: reservation.variantId, storeId },",
+    "suites": [
+      "checkout:race",
+      "market:cart",
+      "phase20a:test",
+      "phase9a:test",
+      "ri1:test"
+    ]
+  },
+  {
+    "id": "pos-stock-guard",
+    "why": "the till sells units held for store orders",
+    "file": "phase1-backend/src/services/pos.service.ts",
+    "find": "where: { id: variantId, storeId, stockQuantity: { gte: quantity + reservedQty } },",
+    "replace": "where: { id: variantId, storeId, stockQuantity: { gte: quantity } },",
+    "suites": [
+      "pos:race",
+      "pos:test"
+    ]
+  },
+  {
+    "id": "deal-price-round",
+    "why": "the market card shows a price one dinar above what is paid",
+    "file": "phase1-backend/src/modules/market-catalog/card-sql.ts",
+    "find": "SELECT vl.list_min_price - COALESCE(ceil(vl.list_min_price",
+    "replace": "SELECT vl.list_min_price - COALESCE(floor(vl.list_min_price",
+    "suites": [
+      "market:price"
+    ]
+  },
+  {
+    "id": "delivery-disabled-governorate",
+    "why": "an order is taken to a governorate the merchant switched off",
+    "file": "phase1-backend/src/services/storefront/addresses.ts",
+    "find": "where: { storeId, governorate: key, isEnabled: true },",
+    "replace": "where: { storeId, governorate: key },",
+    "suites": [
+      "market:cart"
+    ]
+  },
+  {
+    "id": "password-change-revokes",
+    "why": "a password change leaves other sessions signed in",
+    "file": "phase1-backend/src/services/session.service.ts",
+    "find": "  const result = await model.updateMany({\n    where: { [owner]: claims.subjectId, revokedAt: null, id: { not: claims.sessionId } },\n    data: { revokedAt: now },",
+    "replace": "  const result = await model.updateMany({\n    where: { [owner]: claims.subjectId, revokedAt: null, id: { not: claims.sessionId } },\n    data: {},",
+    "suites": [
+      "phase19c:test"
+    ]
+  },
+  {
+    "id": "handover-tenant",
+    "why": "a store reads or uses another store's delivery handover",
+    "file": "phase1-backend/src/services/delivery/handover.ts",
+    "find": "    const current = await tx.storeOrder.findFirst({\n      where: { id: orderId, storeId },",
+    "replace": "    const current = await tx.storeOrder.findFirst({\n      where: { id: orderId },",
+    "suites": [
+      "delivery:test",
+      "delivery-record:test"
+    ]
+  },
+  {
+    "id": "after-sales-tenant",
+    "why": "a store reads and changes another store's market order",
+    "file": "phase1-backend/src/modules/market-orders/after-sales/store.ts",
+    "find": "  const order = await prisma.storeOrder.findFirst({\n    where: { id: orderId, storeId },",
+    "replace": "  const order = await prisma.storeOrder.findFirst({\n    where: { id: orderId },",
+    "suites": [
+      "availability:test",
+      "delivery:test",
+      "maintenance:test",
+      "market:orders",
+      "messaging:desk",
+      "order-stages:test",
+      "store-couriers:test"
+    ]
+  },
+  {
+    "id": "platform-login-limit",
+    "why": "the platform owner's door allows 30,000 guesses instead of 30",
+    "file": "phase1-backend/src/http/routes/auth.ts",
+    "find": "        rawKey: `platform:${clientIp(request)}`,\n        limit: 30,",
+    "replace": "        rawKey: `platform:${clientIp(request)}`,\n        limit: 30000,",
+    "suites": [
+      "ratelimit:key",
+      "apiv1:test",
+      "phase19b:test"
+    ]
+  },
+  {
+    "id": "prescription-tenant-both",
+    "why": "a store reads another store's prescription file",
+    "file": "phase1-backend/src/services/prescription.service.ts",
+    "find": "  const order = await prisma.storeOrder.findFirst({\n    where: { id: orderId, storeId },\n    select: { id: true },\n  });\n  if (!order) throw new HttpError(404, \"RESOURCE_NOT_FOUND\", \"الطلب غير موجود في هذا المتجر.\");\n  const row = await latestPrescriptionRow(storeId, orderId);",
+    "replace": "  const order = await prisma.storeOrder.findFirst({\n    where: { id: orderId },\n    select: { id: true, storeId: true },\n  });\n  if (!order) throw new HttpError(404, \"RESOURCE_NOT_FOUND\", \"الطلب غير موجود في هذا المتجر.\");\n  const row = await latestPrescriptionRow(order.storeId, orderId);",
+    "suites": [
+      "phase20b1:test"
+    ]
+  }
+]

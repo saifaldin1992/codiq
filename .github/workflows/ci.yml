@@ -1166,6 +1166,9 @@ jobs:
 
       - name: "Unit — ق-357 the shared JSON request sends what each suite's copy sent"
         run: pnpm json-request:unit
+
+      - name: "Guard — ق-359 every planted mutant still points at its line (the weekly run needs it)"
+        run: pnpm mutation:anchors
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"
