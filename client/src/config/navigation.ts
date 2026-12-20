@@ -15,7 +15,6 @@ import {
   Layers3,
   PackageSearch,
   ShieldCheck,
-  ShoppingBag,
   Store,
   UserRound,
   UsersRound,
@@ -24,6 +23,7 @@ import type { LucideIcon } from "lucide-react";
 import { t } from "@/i18n";
 import { merchantMarketingGroup } from "./merchant-marketing-nav";
 import { merchantSettingsGroup } from "./merchant-settings-nav";
+import { ownerCustomersGroup, ownerOrdersGroup } from "./owner-nav-groups";
 
 /** Mirrors the staff pattern: implemented now, or scheduled for a named phase. */
 export type NavEntryStatus = "implemented" | { phase: string };
@@ -105,24 +105,8 @@ export const ownerNavGroups: NavGroup[] = [
       },
     ],
   },
-  {
-    id: "orders",
-    label: "الطلبات",
-    icon: ShoppingBag,
-    entries: [
-      // Status sub-menus live as filter chips inside the orders page now (pass A).
-      { label: "جميع الطلبات", path: "/platform/dashboard/orders", status: "implemented" },
-      {
-        label: "بحاجة لإجراء",
-        path: "/platform/dashboard/orders/action-needed",
-        status: "implemented",
-      },
-      { label: "الإرجاع", path: "/platform/dashboard/orders/returns", status: "implemented" },
-      { label: "التسليم", path: "/platform/dashboard/orders/delivery", status: { phase: "25أ" } },
-      // 20B: MERCHANT analytics; platform-wide order reports come with operations.
-      { label: "التقارير", path: "/platform/dashboard/orders/reports", status: { phase: "24" } },
-    ],
-  },
+  ownerOrdersGroup,
+  ownerCustomersGroup,
   {
     id: "finance",
     label: "الاشتراكات والمالية",

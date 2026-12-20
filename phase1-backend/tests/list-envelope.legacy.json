@@ -801,5 +801,18 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/platform-customers/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/customers/export.csv",
+        "reason": "NOT A JSON LIST — a CSV export streamed to a file the owner downloads, read in keyset batches up to 50 000 rows (ق-366). The screen's own list pages by cursor."
+      },
+      {
+        "route": "GET /platform/customers/:internalId",
+        "reason": "BOUNDED — one customer: the stores one phone appeared in (a person, not a catalogue) and the last twenty lookups with their total (ق-366)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

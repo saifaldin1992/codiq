@@ -511,6 +511,8 @@ jobs:
         run: pnpm return-reasons:test
       - name: "Integration — a phone's delivery record across the platform, top plan only (ق-365)"
         run: pnpm customer-reliability:test
+      - name: "Integration — the owner's page of the platform's customers, by phone (ق-366)"
+        run: pnpm platform-customers:test
       - name: "Integration — up to three photos with a review, under its rules (س-6)"
         run: pnpm review-photos:test
       - name: "Integration — the store's full copy, one ZIP, owner only (ح-6)"
@@ -1591,6 +1593,8 @@ jobs:
         run: node --import tsx phase1-backend/tests/api-keys.browser-acceptance.mjs
       - name: "Browser — «موثوقيّة الزبون» and the return reason (ق-365)"
         run: node --import tsx phase1-backend/tests/customer-reliability.browser-acceptance.mjs
+      - name: "Browser — the owner's «زبائن المنصّة» (ق-366)"
+        run: node --import tsx phase1-backend/tests/platform-customers.browser-acceptance.mjs
 
       - name: "Browser — «روابط Webhooks»: add, secret once, test, stop and start, delete"
         run: node --import tsx phase1-backend/tests/webhooks.browser-acceptance.mjs

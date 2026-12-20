@@ -144,12 +144,16 @@ try {
     assert.ok(!text.includes(idA) && !/identity/i.test(text), "no response names the identity");
   }
 
-  // 5. Named nowhere in the server source — but ONE reader, by the owner's decision (ق-365):
-  //    «موثوقيّة الزبون» counts a phone's delivery outcomes across stores through the identity. It
-  //    grants the customer nothing and returns counts only (its own test holds that), so it is
-  //    not the «grants something across stores» the identity's migration warned about.
+  // 5. Named nowhere in the server source but two readers, each by the owner's decision.
+  //    ق-365 «موثوقيّة الزبون» counts a phone's delivery outcomes across stores and returns
+  //    counts only (its own test holds that). ق-366 is the owner's own customers page, reached
+  //    by the owner in person and nobody else. Neither grants the customer anything, so neither
+  //    is the «grants something across stores» the identity's migration warned about.
   const sourceRoot = path.resolve(import.meta.dirname, "../src");
-  const SANCTIONED = new Set([path.join(sourceRoot, "services/orders/customer-reliability.ts")]);
+  const SANCTIONED = new Set([
+    path.join(sourceRoot, "services/orders/customer-reliability.ts"),
+    path.join(sourceRoot, "modules/platform-customers/service.ts"),
+  ]);
   const readers = [];
   for (const file of await serverSourceFiles(sourceRoot)) {
     const text = await readFile(file, "utf8");
