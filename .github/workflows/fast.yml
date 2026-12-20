@@ -1,0 +1,78 @@
+name: fast
+
+# ق-361 — the fast set on every push to a working branch: the type check, the lint ratchet,
+# every unit test, every proven guard, and the suites that hold store isolation, permissions
+# and the guessing limits (tools/fast-set.mjs). Minutes, not the full hour; the full set
+# (ci.yml) still runs on main, release and every pull request.
+on:
+  push:
+    branches-ignore:
+      - main
+      - release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+  CODIQ_PRODUCTION_DATABASE_URL: postgresql://ci:ci@production-forbidden.invalid:5432/codiq_production
+  SESSION_JWT_SECRET: codiq-ci-session-secret-only-not-for-production
+  CODIQ_ENCRYPTION_KEY: codiq-ci-encryption-root-for-tests-only-0123456789
+  CODIQ_ALLOW_OWNER_REGISTRATION: "true"
+  CODIQ_ALLOW_TEST_SWITCHES: "true"
+
+jobs:
+  fast:
+    name: fast / types, units, guards, isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: codiq_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codiq_ci_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      CODIQ_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      CODIQ_POSTGRES_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      CODIQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm phase1:db:generate
+
+      - name: Apply Prisma migrations to temporary PostgreSQL
+        run: pnpm phase1:db:migrate
+
+      - name: "Fast set — types, units, guards, isolation, permissions, guessing limits"
+        run: pnpm test:fast

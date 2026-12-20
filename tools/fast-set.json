@@ -1,0 +1,17 @@
+{
+  "why": "ق-361 — what every push to a working branch must pass in minutes; the full set runs on main, release and pull requests (ci.yml). Every unit test (any script ending «:unit») and every guard proven in tools/guard-proofs.json join on their own; listed here are the rest.",
+  "checks": ["check", "lint:ratchet"],
+  "security": [
+    "phase14:test",
+    "ps1:test",
+    "fk:store",
+    "customer-identity:test",
+    "store-collections:test",
+    "delivery:test",
+    "ratelimit:key",
+    "phase19b:test",
+    "phase19c:test",
+    "phase9a:test"
+  ],
+  "guardsNeedingBuild": ["perf:guard", "sw:guard"]
+}

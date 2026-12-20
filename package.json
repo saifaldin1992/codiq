@@ -193,6 +193,7 @@
     "mutation:anchors": "node tools/mutation-check.mjs --anchors",
     "mutation:check": "node tools/mutation-check.mjs",
     "guard:proofs": "node tools/guard-proofs.mjs",
+    "test:fast": "node tools/fast-set.mjs",
     "status:test": "tsx phase1-backend/tests/platform-status.integration.mjs",
     "domains:test": "tsx phase1-backend/tests/store-domains.integration.mjs",
     "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",
