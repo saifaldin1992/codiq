@@ -27,13 +27,7 @@ const BY_HAND = new Map([
     "perf-index-evidence.mjs",
     "produces the plans `keyset-index.guard` reads; run when an index changes (pnpm perf:evidence)",
   ],
-  // These three reach real infrastructure with real secrets; CI holds neither, on purpose.
-  ["neon-connection.test.ts", "connects to the production Neon database with its secrets"],
-  [
-    "development-database-connection.test.ts",
-    "connects to the approved development database with its URL",
-  ],
-  ["product-image-storage.secret.test.ts", "authenticates to the real product image bucket"],
+  // The three probes of real infrastructure moved to scripts/production-probes (ق-358).
 ]);
 
 const PNPM = /pnpm (?:run |-s )?([\w:.-]+)/g;

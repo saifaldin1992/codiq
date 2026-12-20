@@ -1,6 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.js";
+import { assertSafeTestDatabaseUrl } from "../../phase1-backend/tests/helpers/test-database-guard.js";
 
 describe("development database connection guard", () => {
   it("accepts the approved development URL and only then executes a lightweight query", async () => {

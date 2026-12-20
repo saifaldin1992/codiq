@@ -21,11 +21,7 @@ const CHECKS = /assertSafeTestDatabaseUrl\(/;
 const PLACEHOLDER = /DATABASE_URL \?\?= "postgresql:\/\/unused@/;
 
 /** Files allowed to reach a database without the check, and why. */
-const EXEMPT = {
-  "neon-connection.test.ts": "a manual probe of the production secrets; no script or CI runs it",
-  "development-database-connection.test.ts": "a manual probe of the development database",
-  "product-image-storage.secret.test.ts": "a manual probe of the storage secrets",
-};
+const EXEMPT = {}; // the three probes of real infrastructure now live in scripts/production-probes
 
 /** The helpers that run the check, and every helper that imports one of them. */
 function guardedHelpers() {
