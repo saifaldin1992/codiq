@@ -152,4 +152,5 @@ Test files: ${counts.unit} unit, ${counts.integration} integration, ${counts.bro
 | Lines over 100 characters | ${shape.longLines} |
 `;
 writeFileSync(path.join(ROOT, "docs", "BASELINES.md"), page);
+run("npx", ["prettier", "--write", "docs/BASELINES.md"]);
 console.log(JSON.stringify({ suite: "baselines", commit, bundle, counts, fast, proofs, remote }));
