@@ -29,6 +29,7 @@ assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DAT
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
 const { recomputeProductStats } = await import("../src/modules/market-catalog/stats.service.ts");
+const { flushVisits } = await import("../src/services/store-traffic.service.ts");
 const { POPULAR_MIN_SEARCHES } = await import("../src/modules/market-catalog/search.service.ts");
 
 const testId = `m2${Date.now().toString(36)}`;
@@ -562,11 +563,16 @@ try {
     "an unlisted store's product page is a 404"
   );
   assert.equal((await api.request("/market/products/not-a-uuid")).status, 404);
-  const views = await prisma.productViewDaily.findMany({ where: { productId: iphone.id } });
-  assert.ok(
-    views.reduce((sum, row) => sum + row.views, 0) >= 1,
-    "the view is counted for the merchant"
-  );
+  // The view is counted AFTER the page is answered (fire-and-forget, then buffered —
+  // store-traffic.service.ts), so the read waits for it: CI on d178d7e read too early once.
+  let counted = 0;
+  for (let i = 0; i < 40 && counted < 1; i += 1) {
+    await flushVisits();
+    const views = await prisma.productViewDaily.findMany({ where: { productId: iphone.id } });
+    counted = views.reduce((sum, row) => sum + row.views, 0);
+    if (counted < 1) await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.ok(counted >= 1, "the view is counted for the merchant");
   summary.productPage = true;
 
   // ── 6. search helpers ───────────────────────────────────────────────────
