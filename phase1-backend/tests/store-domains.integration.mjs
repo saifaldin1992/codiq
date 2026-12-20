@@ -25,6 +25,7 @@ const TARGET = "stores.codiq-test.invalid";
 // ── a fake Cloudflare for SaaS: custom hostnames by id ──
 const hostnames = new Map();
 const calls = [];
+const cloudflareDown = { deletes: false };
 const cloudflare = http.createServer((request, response) => {
   let body = "";
   request.on("data", (chunk) => (body += chunk));
@@ -32,6 +33,11 @@ const cloudflare = http.createServer((request, response) => {
     calls.push({ method: request.method, path: request.url, auth: request.headers.authorization });
     const [, id] = request.url.match(/\/custom_hostnames\/?([^/]*)$/) ?? [];
     let result = null;
+    if (request.method === "DELETE" && cloudflareDown.deletes) {
+      response.writeHead(500, { "content-type": "application/json" });
+      response.end(JSON.stringify({ success: false, errors: [{ message: "internal error" }] }));
+      return;
+    }
     if (request.method === "POST") {
       result = { id: `cf-${hostnames.size + 1}`, ...JSON.parse(body), status: "pending" };
       result.ssl = { ...result.ssl, status: "pending_validation" };
@@ -161,6 +167,15 @@ try {
   assert.equal(found.matchedBy, "custom_domain");
 
   // ── 6. removal ──
+  // ق-347: Cloudflare refusing the delete keeps the domain — forgetting it here would leave its
+  // hostname in the zone, and nobody could connect that name again.
+  cloudflareDown.deletes = true;
+  const refused = await a("", { method: "DELETE" });
+  cloudflareDown.deletes = false;
+  assert.equal(refused.status, 502, JSON.stringify(refused.payload));
+  assert.equal(refused.payload.error.code, "DOMAIN_PROVIDER_UNAVAILABLE");
+  assert.equal(hostnames.size, 1, "the Cloudflare hostname is still there");
+  assert.equal((await storeForHost(hostA)).slug, A.slug, "…and so is the domain");
   const removed = await a("", { method: "DELETE" });
   assert.equal(removed.status, 200, JSON.stringify(removed.payload));
   assert.equal(removed.payload.domain, null);

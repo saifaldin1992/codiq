@@ -37,10 +37,14 @@ export function billingStateAt(paidThrough: Date | null, now: Date = new Date())
   return "suspended";
 }
 
-/** Calendar months, clamped: 31 January + 1 month is 28/29 February, not 3 March. */
-function addMonths(from: Date, months: number): Date {
+/**
+ * Calendar months, clamped: 31 January + 1 month is 28/29 February, not 3 March. `anchorDay` is the
+ * day the subscription is due on (ق-347): 28 February + 1 month is 31 March for a subscription due
+ * on the 31st, not 28 March — the clamp is one month's, not every month's after it.
+ */
+function addMonths(from: Date, months: number, anchorDay = from.getUTCDate()): Date {
   const result = new Date(from);
-  const day = result.getUTCDate();
+  const day = anchorDay;
   result.setUTCDate(1);
   result.setUTCMonth(result.getUTCMonth() + months);
   const lastDay = new Date(
@@ -94,7 +98,7 @@ export async function startBilling(
     const paidThrough = addMonths(now, 1);
     await tx.merchantSubscription.update({
       where: { id: subscription.id },
-      data: { paidThrough, billingState: "current" },
+      data: { paidThrough, billingState: "current", billingAnchorDay: now.getUTCDate() },
     });
     await tx.subscriptionPayment.create({
       data: {
@@ -111,7 +115,12 @@ export async function startBilling(
   }
   await tx.merchantSubscription.update({
     where: { id: subscription.id },
-    data: { paidThrough: now, billingState: "past_due", billingStateAt: now },
+    data: {
+      paidThrough: now,
+      billingState: "past_due",
+      billingStateAt: now,
+      billingAnchorDay: now.getUTCDate(),
+    },
   });
   await tx.subscriptionEvent.create({
     data: {
@@ -165,6 +174,7 @@ async function lockBilledSubscription(tx: Prisma.TransactionClient, merchantId: 
       endsAt: true,
       paidThrough: true,
       billingState: true,
+      billingAnchorDay: true,
       plan: { select: { code: true, monthlyPriceIqd: true, annualMonthsFree: true } },
       merchant: { select: { businessName: true, email: true } },
     },
@@ -186,12 +196,18 @@ async function markPaid(
   subscription: { id: string; billingState: string },
   merchantId: string,
   paidThrough: Date,
-  now: Date
+  now: Date,
+  anchorDay: number
 ) {
   const wasLate = subscription.billingState !== "current";
   await tx.merchantSubscription.update({
     where: { id: subscription.id },
-    data: { paidThrough, billingState: "current", ...(wasLate ? { billingStateAt: now } : {}) },
+    data: {
+      paidThrough,
+      billingState: "current",
+      billingAnchorDay: anchorDay,
+      ...(wasLate ? { billingStateAt: now } : {}),
+    },
   });
   if (wasLate)
     await tx.subscriptionEvent.create({
@@ -231,9 +247,14 @@ export async function recordSubscriptionPayment(
     const subscription = await lockBilledSubscription(tx, merchantId);
     const now = new Date();
     const before = subscription.paidThrough;
-    const after = addMonths(before && before > now ? before : now, input.months);
+    // Early: from the due date, on its day of the month. Late: from today, which becomes the day.
+    const early = before !== null && before > now;
+    const anchorDay = early
+      ? (subscription.billingAnchorDay ?? before.getUTCDate())
+      : now.getUTCDate();
+    const after = addMonths(early ? before : now, input.months, anchorDay);
     const amountIqd = input.amountIqd ?? priceForMonths(subscription.plan, input.months);
-    await markPaid(tx, subscription, merchantId, after, now);
+    await markPaid(tx, subscription, merchantId, after, now, anchorDay);
     const payment = await tx.subscriptionPayment.create({
       data: {
         subscriptionId: subscription.id,

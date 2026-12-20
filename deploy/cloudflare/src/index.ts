@@ -31,6 +31,8 @@ const PASSTHROUGH = [
   "PRODUCT_S3_ACCESS_KEY_ID",
   "PRODUCT_S3_SECRET_ACCESS_KEY",
   "PRODUCT_S3_FORCE_PATH_STYLE",
+  // ق-347: how long a storage call may wait for an answer (default 30 s).
+  "CODIQ_S3_REQUEST_TIMEOUT_MS",
   "CODIQ_MAIL_FROM",
   "CODIQ_SUPPORT_EMAIL",
   "CODIQ_RESEND_API_KEY",

@@ -69,6 +69,7 @@ import {
   S3Client,
   type _Object,
 } from "@aws-sdk/client-s3";
+import { sharedS3Client } from "../services/storage/s3-client.js";
 import { BACKUP_POLICY } from "./backup-policy.js";
 
 const CHECKSUM_METADATA_KEY = "codiq-ciphertext-sha256";
@@ -149,10 +150,10 @@ export function resolveBackupStorage(
     throw new Error(
       dedicated
         ? `[backup-storage] a DEDICATED backup destination is half-configured: ${missing.join(", ")} unset. ` +
-          `Refusing to fall back to the product-image bucket — believing the dumps are isolated when they are not is worse than knowing they share it. ` +
-          `Set all four, or unset every CODIQ_BACKUP_S3_* variable to use the product bucket deliberately.`
+            `Refusing to fall back to the product-image bucket — believing the dumps are isolated when they are not is worse than knowing they share it. ` +
+            `Set all four, or unset every CODIQ_BACKUP_S3_* variable to use the product bucket deliberately.`
         : `[backup-storage] object storage is not configured: ${missing.join(", ")} unset. ` +
-          `These are the same variables the platform already uses for product images.`
+            `These are the same variables the platform already uses for product images.`
     );
   }
   const read = (name: string) => environment[name] as string;
@@ -168,12 +169,7 @@ export function resolveBackupStorage(
 }
 
 export function backupClient(config: BackupStorageConfig): S3Client {
-  return new S3Client({
-    endpoint: config.endpoint,
-    region: config.region,
-    forcePathStyle: config.forcePathStyle,
-    credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
-  });
+  return sharedS3Client(config);
 }
 
 /**

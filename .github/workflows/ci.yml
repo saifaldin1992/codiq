@@ -1146,6 +1146,12 @@ jobs:
         run: pnpm webhook-send:unit
       - name: "Unit — ق-346 a store link is 3 to 50 characters (sign-up and add a store)"
         run: pnpm store-slug:unit
+      - name: "Unit — ق-347 campaign days are Baghdad days, not UTC days"
+        run: pnpm campaign-days:unit
+      - name: "Unit — ق-347 billing and trial emails print the Baghdad date"
+        run: pnpm email-dates:unit
+      - name: "Unit — ق-347 a silent storage server times out; one S3 client per configuration"
+        run: pnpm s3-timeout:unit
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"

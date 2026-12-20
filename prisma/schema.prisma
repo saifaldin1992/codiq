@@ -165,6 +165,8 @@ model MerchantSubscription {
   /// current | past_due | suspended — moved forward by the billing pass, back to current by a payment.
   billingState   String                @default("current") @map("billing_state") @db.Text
   billingStateAt DateTime?             @map("billing_state_at") @db.Timestamptz(3)
+  /// ق-347: the day of the month the subscription is due on (1–31), kept through short months.
+  billingAnchorDay Int?               @map("billing_anchor_day") @db.SmallInt
   createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   merchant       Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)

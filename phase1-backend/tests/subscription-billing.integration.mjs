@@ -300,6 +300,35 @@ try {
   assert.equal(year.status, 201, JSON.stringify(year.payload));
   assert.equal(year.payload.payment.amountIqd, 400000, "a year of growth = ten months (ق-288)");
 
+  // ق-347: a due date on the 31st stays on the 31st. Clamped to 28 February, it used to stay on
+  // the 28th from then on — every later month paid in full and delivered three days short.
+  const firstJan31 = (() => {
+    const year = new Date().getUTCFullYear() + 1;
+    return new Date(Date.UTC(year, 0, 31, 9, 0, 0));
+  })();
+  const subRow = await activeSub(late.merchantId);
+  await prisma.merchantSubscription.update({
+    where: { id: subRow.id },
+    data: { paidThrough: firstJan31, billingAnchorDay: 31 },
+  });
+  const payOneMonth = () =>
+    request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
+      method: "POST",
+      token: ownerToken,
+      body: { months: 1 },
+    });
+  await payOneMonth();
+  const february = (await activeSub(late.merchantId)).paidThrough;
+  assert.equal(february.getUTCMonth(), 1, "31 January + 1 month is in February");
+  assert.ok(february.getUTCDate() >= 28, "…on its last day");
+  await payOneMonth();
+  const march = (await activeSub(late.merchantId)).paidThrough;
+  assert.equal(
+    march.toISOString().slice(0, 10),
+    `${firstJan31.getUTCFullYear()}-03-31`,
+    "the next month returns to the 31st, not the 28th"
+  );
+
   // ── 6. free plan, bad input, append-only ───────────────────────────────────
   await request(`/platform/merchants/${paid.merchantId}/subscription`, {
     method: "PUT",

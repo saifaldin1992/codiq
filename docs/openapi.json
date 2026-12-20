@@ -462,6 +462,7 @@
                   "DOMAIN_EXISTS",
                   "DOMAIN_INVALID",
                   "DOMAIN_NOT_FOUND",
+                  "DOMAIN_PROVIDER_UNAVAILABLE",
                   "DOMAIN_TAKEN",
                   "DUPLICATE_CATEGORY",
                   "DUPLICATE_COUPON_CODE",
@@ -14133,6 +14134,19 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "description": "`DOMAIN_PROVIDER_UNAVAILABLE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "DOMAIN_PROVIDER_UNAVAILABLE"
+            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -104934,6 +104948,14 @@
       ],
       "messages": [
         "لا نطاق مربوطاً بمتجرك."
+      ]
+    },
+    "DOMAIN_PROVIDER_UNAVAILABLE": {
+      "statuses": [
+        502
+      ],
+      "messages": [
+        "تعذّر فكّ النطاق لدى مزوّد الشهادات الآن — بقي النطاق مربوطاً. جرّب بعد قليل."
       ]
     },
     "DOMAIN_TAKEN": {

@@ -36,7 +36,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Hostname | nu
   } | null;
   if (!response.ok || !body?.success) {
     const why = body?.errors?.map((error) => error.message).join("; ") || `HTTP ${response.status}`;
-    throw new Error(`Cloudflare: ${why}`);
+    throw Object.assign(new Error(`Cloudflare: ${why}`), { status: response.status });
   }
   return body.result ?? null;
 }
@@ -49,8 +49,14 @@ export const createHostname = (hostname: string) =>
 
 export const readHostname = (id: string) => call(`/custom_hostnames/${encodeURIComponent(id)}`);
 
-export const deleteHostname = (id: string) =>
-  call(`/custom_hostnames/${encodeURIComponent(id)}`, { method: "DELETE" });
+/** Deletes it; one Cloudflare no longer has (404) is already deleted. Any other failure throws. */
+export async function deleteHostname(id: string) {
+  try {
+    await call(`/custom_hostnames/${encodeURIComponent(id)}`, { method: "DELETE" });
+  } catch (error) {
+    if ((error as { status?: number }).status !== 404) throw error;
+  }
+}
 
 export const isLive = (hostname: Hostname | null) =>
   hostname?.status === "active" && hostname.ssl?.status === "active";

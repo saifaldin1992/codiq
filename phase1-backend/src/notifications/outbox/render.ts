@@ -11,6 +11,7 @@ import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { supportReplyTo, supportReplyToFromEnv } from "../notification-provider.js";
 import { storeSupportReplyTo } from "../../services/storefront-config.service.js";
 import { stockForecastFor } from "../../services/stock-forecast.service.js";
+import { baghdadDay } from "../../services/store-traffic.service.js";
 
 interface RenderedMessage {
   subject: string;
@@ -205,7 +206,7 @@ export function renderMessage(row: {
   if (row.eventType === "trial.ending") {
     const days = Number(payload.daysLeft ?? 3);
     const endsAt = payload.endsAt ? new Date(String(payload.endsAt)) : null;
-    const date = endsAt ? endsAt.toISOString().slice(0, 10) : null;
+    const date = endsAt ? baghdadDay(endsAt) : null; // Baghdad's day (ق-347)
     const remaining = days === 1 ? "غداً" : days === 2 ? "بعد يومين" : `بعد ${days} أيام`;
     // The closing invitation is conditional on ق-184's reply address actually
     // existing. Telling a merchant to «reply to this message» when the platform

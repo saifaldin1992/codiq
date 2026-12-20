@@ -4,6 +4,7 @@
  */
 import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
+import { baghdadDay } from "../../../services/store-traffic.service.js";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -145,8 +146,10 @@ export async function replaceCampaignDays(
   days: { day: string; title: string; note?: string | null }[]
 ) {
   const campaign = await campaignById(id);
-  const first = campaign.startsAt.toISOString().slice(0, 10);
-  const last = campaign.endsAt.toISOString().slice(0, 10);
+  // Baghdad days (ق-347). The end is exclusive: a campaign that ends at
+  // midnight has its last day on the day before.
+  const first = baghdadDay(campaign.startsAt);
+  const last = baghdadDay(new Date(campaign.endsAt.valueOf() - 1));
   const outside = days.find((day) => day.day < first || day.day > last);
   if (outside)
     throw new HttpError(422, "CAMPAIGN_DAY_OUTSIDE", `اليوم ${outside.day} خارج مدّة الحملة.`);

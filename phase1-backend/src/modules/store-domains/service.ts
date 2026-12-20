@@ -18,6 +18,7 @@ import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 import { createHostname, deleteHostname, isLive, readHostname, saasConfig } from "./cloudflare.js";
 import { dnsRecords, readDns } from "./dns.js";
 import { cleanHostname, domainTarget } from "./hostname.js";
+import { logger } from "../../logging/logger.js";
 
 const DNS_WAIT_MS = 7 * 24 * 60 * 60 * 1000;
 const VIEW = {
@@ -155,7 +156,17 @@ export async function removeDomain(store: { id: string; slug: string }) {
   const db = await dbForStoreWrite(store.id);
   const row = await db.storeDomain.findUnique({ where: { storeId: store.id } });
   if (!row) throw new HttpError(404, "DOMAIN_NOT_FOUND", "لا نطاق مربوطاً بمتجرك.");
-  if (row.cfHostnameId) await deleteHostname(row.cfHostnameId).catch(() => null);
+  // ق-347: kept when Cloudflare cannot delete its hostname — forgotten here, the name would stay
+  // in the zone and could not be connected again, by this store or any other.
+  if (row.cfHostnameId)
+    await deleteHostname(row.cfHostnameId).catch((error: Error) => {
+      logger.warn("domain.remove_failed", { storeId: store.id, reason: error.message });
+      throw new HttpError(
+        502,
+        "DOMAIN_PROVIDER_UNAVAILABLE",
+        "تعذّر فكّ النطاق لدى مزوّد الشهادات الآن — بقي النطاق مربوطاً. جرّب بعد قليل."
+      );
+    });
   await db.$transaction([
     db.store.updateMany({
       where: { id: store.id, customDomain: row.hostname },

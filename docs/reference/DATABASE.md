@@ -79,7 +79,7 @@
 | `merchant_recovery_codes` | `MerchantRecoveryCode` | 5 |  | `Merchant` | Phase 19: single-use ways past the second factor.  Mandatory, not a nicety: this platform has ONE owner and no support desk above him. A lost phone without t… |
 | `merchant_sessions` | `MerchantSession` | 9 | ✓ | `Merchant`، `Store` |  |
 | `merchant_settings` | `MerchantSetting` | 7 |  | `Merchant` | ق-251: the merchant level of the configuration hierarchy — registry codes only (CHECK merchant_settings_code). |
-| `merchant_subscriptions` | `MerchantSubscription` | 12 |  | `Merchant`، `Plan`، `PlanVersion` |  |
+| `merchant_subscriptions` | `MerchantSubscription` | 13 |  | `Merchant`، `Plan`، `PlanVersion` |  |
 | `merchant_team_events` | `MerchantTeamEvent` | 6 |  | `Merchant`، `MerchantMembership` |  |
 | `merchants` | `Merchant` | 17 |  |  |  |
 | `notification_complaints` | `NotificationComplaint` | 7 | ✓ | `NotificationOutbox`، `Store` |  |

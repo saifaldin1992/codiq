@@ -3,7 +3,8 @@
  * product-image-storage.service.ts (review batch 3, ت-٤);
  * product-image-storage.service.ts re-exports what it always exported.
  */
-import { S3Client, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { sharedS3Client } from "./s3-client.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { logger } from "../../logging/logger.js";
 import { fingerprint } from "../../logging/redact.js";
@@ -69,11 +70,9 @@ export function s3Config(): S3Config {
 }
 
 export function client(config: S3Config) {
-  return new S3Client({
-    endpoint: config.endpoint,
-    region: config.region,
+  return sharedS3Client({
+    ...config,
     forcePathStyle: process.env.PRODUCT_S3_FORCE_PATH_STYLE !== "false",
-    credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
   });
 }
 

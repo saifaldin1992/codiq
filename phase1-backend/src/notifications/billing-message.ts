@@ -3,11 +3,14 @@
  * see, what still works, and the one thing to do. Never alarming — he is late, not in trouble —
  * and never vague about the date, because the date is the whole message.
  */
+import { baghdadDay } from "../services/store-traffic.service.js";
+
 export const BILLING_NOTICE_EVENTS = ["subscription.past_due", "subscription.suspended"] as const;
 
+/** The day in Baghdad (ق-347) — the merchant's calendar, not the server's. */
 function day(value: unknown): string {
   const date = value ? new Date(String(value)) : null;
-  return date && !Number.isNaN(date.valueOf()) ? date.toISOString().slice(0, 10) : "";
+  return date && !Number.isNaN(date.valueOf()) ? baghdadDay(date) : "";
 }
 
 export function billingMessage(

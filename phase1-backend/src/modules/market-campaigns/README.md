@@ -29,7 +29,7 @@
 
 ## الاختبارات
 
-`pnpm market:campaigns`، `pnpm market:campaigns:browser`
+`pnpm campaign-days:unit`، `pnpm market:campaigns`، `pnpm market:campaigns:browser`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

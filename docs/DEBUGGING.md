@@ -65,7 +65,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/landing-orders` | `pnpm landing-orders:test` |
 | `modules/manual-orders` | `pnpm manual-orders:test` |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
-| `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
+| `modules/market-campaigns` | `pnpm campaign-days:unit`، `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password` |
 | `modules/market-catalog` | `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price` |
 | `modules/market-geo` | `pnpm market:foundation`، `pnpm market:map` |
@@ -109,7 +109,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -123,10 +123,10 @@ pnpm market:cart                               # اختبار واحد
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
-| `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support` |
+| `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (548)
+## ٥. فهرس رموز الأخطاء (549)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -243,6 +243,7 @@ pnpm market:cart                               # اختبار واحد
 | `DOMAIN_EXISTS` | 409 | لمتجرك نطاق — احذفه أوّلاً لتضع غيره. | modules/store-domains/service.ts |
 | `DOMAIN_INVALID` | 422 | — | modules/store-domains/service.ts |
 | `DOMAIN_NOT_FOUND` | 404 | لا نطاق مربوطاً بمتجرك. | modules/store-domains/service.ts |
+| `DOMAIN_PROVIDER_UNAVAILABLE` | 502 | تعذّر فكّ النطاق لدى مزوّد الشهادات الآن — بقي النطاق مربوطاً. جرّب بعد قليل. | modules/store-domains/service.ts |
 | `DOMAIN_TAKEN` | 409 | هذا النطاق مربوط بمتجر آخر. | modules/store-domains/service.ts |
 | `DOMAINS_NOT_CONFIGURED` | 503 | ربط النطاقات غير مفعّل على المنصّة بعد. | modules/store-domains/service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |

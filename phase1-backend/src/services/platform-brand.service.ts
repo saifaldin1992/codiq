@@ -23,7 +23,8 @@
  *    is the vector mark in the code, so «العودة إلى الافتراضي» can never fail
  *    for want of a stored file.
  */
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { sharedS3Client } from "./storage/s3-client.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
@@ -64,11 +65,9 @@ function s3Config() {
 }
 
 function client(config: ReturnType<typeof s3Config>) {
-  return new S3Client({
-    endpoint: config.endpoint,
-    region: config.region,
+  return sharedS3Client({
+    ...config,
     forcePathStyle: process.env.PRODUCT_S3_FORCE_PATH_STYLE !== "false",
-    credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
   });
 }
 
