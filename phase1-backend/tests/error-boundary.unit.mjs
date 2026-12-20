@@ -23,4 +23,39 @@ assert.ok(!/[A-Za-z]{3,} [A-Za-z]{3,}/.test(html.replace(/<[^>]*>/g, " ")), "no 
 assert.match(html, /[\u0600-\u06FF]{3,}/, "the screen speaks Arabic");
 assert.match(html, /href="\/"/, "there is a way home");
 assert.match(html, /role="alert"/, "a screen reader announces it");
+
+// ق-354 — a page that crashes takes only itself down: the shell around it stays.
+const { PageBoundaryCore } = await import("../../client/src/components/ErrorBoundary.tsx");
+const page = new PageBoundaryCore({ children: null, className: "page-slot", at: "/a" });
+page.state = { ...page.state, ...PageBoundaryCore.getDerivedStateFromError(boom) };
+const pageHtml = renderToStaticMarkup(page.render());
+assert.match(pageHtml, /^<section class="page-slot">/, "the fallback sits in the page's own slot");
+assert.ok(!pageHtml.includes("Checkout.tsx") && !pageHtml.includes("secret-detail"));
+assert.match(pageHtml, /role="alert"/);
+assert.match(pageHtml, /[\u0600-\u06FF]{3,}/);
+assert.ok(!/min-h-screen/.test(pageHtml), "it does not take over the screen");
+
+// Navigating away clears it, so the menu is a real way out; staying put does not.
+page.setState = (next) => Object.assign(page.state, next);
+page.componentDidUpdate({ at: "/a" });
+assert.equal(page.state.hasError, true, "same page: the error stays");
+page.props = { ...page.props, at: "/b" };
+page.componentDidUpdate({ at: "/a" });
+assert.equal(page.state.hasError, false, "another page: it renders afresh");
+
+// Every shell with a menu wraps its page in it.
+const { readFileSync } = await import("node:fs");
+for (const shell of [
+  "components/StorefrontShell.tsx",
+  "market/MarketShell.tsx",
+  "pages/MerchantDashboard.tsx",
+  "pages/OwnerDashboard.tsx",
+  "pages/StaffDashboard.tsx",
+  "pages/PlatformStaffDashboard.tsx",
+]) {
+  const source = readFileSync(new URL(`../../client/src/${shell}`, import.meta.url), "utf8");
+  assert.match(source, /<PageBoundary[\s>]/, `${shell} wraps its page in PageBoundary`);
+}
+
 console.log("error-boundary.unit: the crash screen is Arabic, hides the stack, links home");
+console.log("error-boundary.unit: a crashed page keeps its shell, and navigating clears it");

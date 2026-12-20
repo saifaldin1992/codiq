@@ -1078,7 +1078,7 @@
   },
   "client/src/components/StorefrontShell.tsx": {
    "longLines": 3,
-   "oversize": 324,
+   "oversize": 323,
    "longFunctions": 1
   },
   "client/src/components/SubscriptionPanel.tsx": {
@@ -1468,12 +1468,12 @@
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 2,
-   "oversize": 472,
+   "oversize": 471,
    "longFunctions": 3
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 142,
+   "oversize": 141,
    "longFunctions": 2
   },
   "client/src/pages/PasswordResetConsume.tsx": {
@@ -1488,12 +1488,12 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 227,
+   "oversize": 226,
    "longFunctions": 3
   },
   "client/src/pages/StaffDashboard.tsx": {
    "longLines": 1,
-   "oversize": 55,
+   "oversize": 54,
    "longFunctions": 2
   },
   "client/src/pages/StorefrontCartPage.tsx": {

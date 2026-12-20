@@ -6,6 +6,7 @@
 import { t } from "@/i18n";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { useLocation } from "wouter";
 
 interface Props {
   children: ReactNode;
@@ -58,3 +59,62 @@ class ErrorBoundary extends Component<Props, State> {
 }
 
 export default ErrorBoundary;
+
+interface PageProps {
+  children: ReactNode;
+  /** The section the content sits in; without it the content is rendered with no wrapper. */
+  className?: string;
+  /** Where the visitor is. Moving elsewhere clears the error, so the menu really is a way out. */
+  at: string;
+}
+
+/**
+ * ق-354 — one page crashing takes only that page down. The shell around it (menu, header,
+ * navigation) stays, the page's place says what happened, and the next navigation tries again.
+ * The app-wide boundary above stays as the last resort for a crash in the shell itself.
+ */
+export class PageBoundaryCore extends Component<PageProps, State> {
+  state: State = { hasError: false };
+
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(error, info.componentStack);
+  }
+
+  componentDidUpdate(previous: PageProps) {
+    if (this.state.hasError && previous.at !== this.props.at) this.setState({ hasError: false });
+  }
+
+  render() {
+    const body = this.state.hasError ? (
+      <div
+        role="alert"
+        className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-3xl bg-codiq-surface p-8 text-center"
+      >
+        <AlertTriangle size={36} className="text-codiq-danger" aria-hidden />
+        <h2 className="text-lg font-bold text-codiq-text">{t("crash.pageTitle")}</h2>
+        <p className="text-sm text-codiq-text-muted">{t("crash.pageBody")}</p>
+        <button
+          type="button"
+          onClick={() => this.setState({ hasError: false })}
+          className="flex items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2 text-codiq-surface"
+        >
+          <RotateCcw size={16} aria-hidden />
+          {t("crash.retry")}
+        </button>
+      </div>
+    ) : (
+      this.props.children
+    );
+    return this.props.className ? <section className={this.props.className}>{body}</section> : body;
+  }
+}
+
+/** The page boundary, told where the visitor is by the router. */
+export function PageBoundary(props: Omit<PageProps, "at">) {
+  const [at] = useLocation();
+  return <PageBoundaryCore at={at} {...props} />;
+}

@@ -31,6 +31,7 @@ import {
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { OwnerEmailCard, OwnerTotpCard } from "@/components/OwnerAccountPanels";
 import { MobileDrawer } from "@/components/MobileDrawer";
+import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
 import { ManualMerchantForm } from "@/components/ManualMerchantForm";
@@ -215,9 +216,7 @@ function NavLeaf({
         <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
           {badge}
         </span>
-      ) : active ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" />
-      ) : null}
+      ) : active ? <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" /> : null}
     </button>
   );
 }
@@ -380,7 +379,7 @@ export default function OwnerDashboard() {
           <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
         </section>
 
-        <section className="mx-5 py-7 sm:mx-8 lg:mx-10 lg:py-8">
+        <PageBoundary className="mx-5 py-7 sm:mx-8 lg:mx-10 lg:py-8">
           {/* P27-11 (ق-99) — the logo panel is gone, and the space it took goes to
               CONTENT rather than to emptiness, which is the acceptance criterion.
 
@@ -453,7 +452,7 @@ export default function OwnerDashboard() {
               </div>
             </div>
           )}
-        </section>
+        </PageBoundary>
       </main>
     </div>
   );

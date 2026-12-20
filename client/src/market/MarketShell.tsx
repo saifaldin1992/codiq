@@ -25,6 +25,7 @@ import { useMarketCart } from "./market-cart";
 import { PhotoPickerButton } from "./pages/MarketImageSearchPage";
 import { setPendingPhoto } from "./market-photo";
 import { LOCALE } from "@/lib/locale";
+import { PageBoundary } from "@/components/ErrorBoundary";
 import { useWebManifest } from "@/lib/web-manifest";
 
 const TABS = [
@@ -132,7 +133,9 @@ export function MarketShell({ children }: { children: ReactNode }) {
           </form>
         </header>
 
-        <main className="flex-1 px-4 pb-28 pt-4">{children}</main>
+        <main className="flex-1 px-4 pb-28 pt-4">
+          <PageBoundary>{children}</PageBoundary>
+        </main>
 
         <nav
           aria-label="التنقّل الرئيسيّ"

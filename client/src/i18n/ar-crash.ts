@@ -4,4 +4,9 @@ export const arCrash = {
   "crash.body": "حدث خطأ غير متوقّع في عرض الصفحة. بياناتك محفوظة ولم يُفقد شيء.",
   "crash.reload": "أعد تحميل الصفحة",
   "crash.home": "العودة إلى البداية",
+  // ق-354: one page failed; the menu around it still works.
+  "crash.pageTitle": "تعذّر عرض هذه الصفحة",
+  "crash.pageBody":
+    "حدث خطأ في هذه الصفحة وحدها، وبياناتك محفوظة. حاول مرّة أخرى أو انتقل من القائمة.",
+  "crash.retry": "حاول مرّة أخرى",
 };

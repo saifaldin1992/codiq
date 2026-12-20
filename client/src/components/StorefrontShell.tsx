@@ -48,6 +48,7 @@ import {
 import { useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { StorefrontTheme } from "@/components/StorefrontTheme";
+import { PageBoundary } from "@/components/ErrorBoundary";
 import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
 import { DrawerCampaigns, DrawerPolicies } from "@/components/storefront/drawer-links";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
@@ -246,9 +247,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                         alt=""
                         className="h-8 w-8 rounded-lg object-cover"
                       />
-                    ) : (
-                      <Store className="h-5 w-5 text-[var(--storefront-accent)]" />
-                    )}
+                    ) : <Store className="h-5 w-5 text-[var(--storefront-accent)]" />}
                     {name}
                   </SheetTitle>
                 </SheetHeader>
@@ -622,7 +621,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
             ) : null}
           </section>
         ) : (
-          children
+          <PageBoundary>{children}</PageBoundary>
         )}
       </main>
       <StorefrontFooter slug={slug} config={config} />

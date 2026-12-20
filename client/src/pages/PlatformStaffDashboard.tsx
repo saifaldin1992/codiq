@@ -19,6 +19,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { MobileDrawer } from "@/components/MobileDrawer";
+import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BrandMark } from "@/components/BrandMark";
@@ -327,9 +328,7 @@ export default function PlatformStaffDashboard() {
     setFailure(null);
   }, [navigate]);
 
-  useEffect(() => {
-    void loadSession();
-  }, [loadSession]);
+  useEffect(() => void loadSession(), [loadSession]);
 
   if (failure) {
     return (
@@ -535,7 +534,7 @@ export default function PlatformStaffDashboard() {
           </div>
           <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
         </section>
-        <section className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</section>
+        <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
       </main>
     </div>
   );

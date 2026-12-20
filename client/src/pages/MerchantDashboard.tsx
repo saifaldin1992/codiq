@@ -31,6 +31,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { MobileDrawer } from "@/components/MobileDrawer";
+import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { RoadmapPanel } from "@/components/RoadmapPanel";
 import {
@@ -430,9 +431,7 @@ function NavLeaf({
         >
           {availabilityBadge}
         </span>
-      ) : active ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" />
-      ) : null}
+      ) : active ? <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" /> : null}
     </button>
   );
 }
@@ -642,9 +641,9 @@ export default function MerchantDashboard() {
               </p>
             </div>
           </section>
-          <section className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
+          <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
             <ProductCatalogManager storeSlug={storeSlug} mode={productMode} />
-          </section>
+          </PageBoundary>
         </main>
       </div>
     );
@@ -716,7 +715,7 @@ export default function MerchantDashboard() {
         </section>
         {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
         <MerchantAvailabilityBanner storeSlug={storeSlug} />
-        <section className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
+        <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
           {orderMode ? (
             <OrderWorkspace
               key={resolvedLocation}
@@ -779,7 +778,7 @@ export default function MerchantDashboard() {
               </div>
             ))
           )}
-        </section>
+        </PageBoundary>
       </main>
     </div>
   );
