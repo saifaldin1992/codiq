@@ -73830,13 +73830,9 @@
                     "storeSlug": {
                       "type": "string",
                       "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
-                    },
-                    "name": {},
-                    "paymentMethods": {},
-                    "guestCheckout": {},
-                    "homeSections": {}
+                    }
                   },
-                  "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
+                  "description": "يحمل أيضاً مفاتيح من نشرٍ (`...…`، `...storefront`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
                 }
               }
             }
@@ -73862,7 +73858,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `UNKNOWN_SETTING`",
+            "description": "`INVALID_INCIDENT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -73871,8 +73867,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INCIDENT",
-              "UNKNOWN_SETTING"
+              "INVALID_INCIDENT"
             ]
           },
           "423": {

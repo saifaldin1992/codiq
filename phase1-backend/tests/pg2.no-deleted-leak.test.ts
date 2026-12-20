@@ -14,11 +14,15 @@ import {
   staleAllowlistKeys,
 } from "./helpers/deleted-leak-guard.js";
 
+// Each test parses every source file under phase1-backend/src; on CI's runner that passed
+// vitest's default 5 s on 2026-12-20 (5,072 ms) as the code grew. A scan, not a hang.
+const SCAN_TIMEOUT_MS = 60_000;
+
 describe("PG-2 soft-delete leak guard", () => {
   it("finds no unfiltered read of a trashed row in phase1-backend/src", () => {
     const violations = findDeletedLeaks();
     expect(violations.length, `\n${formatViolations(violations)}\n`).toBe(0);
-  });
+  }, SCAN_TIMEOUT_MS);
 
   it("requires a written reason on every allowlist entry", () => {
     for (const [key, reason] of Object.entries(ALLOWLIST)) {
@@ -35,5 +39,5 @@ describe("PG-2 soft-delete leak guard", () => {
       stale,
       `these allowlist entries silence nothing any more and must be deleted:\n  ${stale.join("\n  ")}`
     ).toEqual([]);
-  });
+  }, SCAN_TIMEOUT_MS);
 });

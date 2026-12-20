@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 279,
+  "longLines": 275,
   "oversizeFiles": 90,
   "longFunctions": 421
  },
@@ -217,7 +217,7 @@
    "longFunctions": 1
   },
   "phase1-backend/src/modules/market-catalog/products.service.ts": {
-   "longLines": 18,
+   "longLines": 14,
    "oversize": 0,
    "longFunctions": 2
   },

@@ -54,6 +54,8 @@ const reads = {
     const t = pick();
     return `/api/store/${t.slug}/products/${t.productId}`;
   },
+  // Never cached at the edge: every open is a view the merchant's «الأكثر زيارة» counts.
+  marketProduct: () => `/api/market/products/${pick().productId}`,
   home: () => "/api/market/home",
   search: () =>
     `/api/market/products?q=${encodeURIComponent(WORDS[addressSeq % WORDS.length])}&limit=24`,

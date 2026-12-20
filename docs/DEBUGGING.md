@@ -67,7 +67,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
 | `modules/market-campaigns` | `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:password` |
-| `modules/market-catalog` | `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home` |
+| `modules/market-catalog` | `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price` |
 | `modules/market-geo` | `pnpm market:foundation`، `pnpm market:map` |
 | `modules/market-help` | `pnpm market:help`، `pnpm market:help:browser` |
 | `modules/market-home` | `pnpm market:home`، `pnpm market:home:browser` |

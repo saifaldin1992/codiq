@@ -1138,6 +1138,10 @@ jobs:
         run: pnpm checkout:race
       - name: "Integration — ق-336 forty shoppers in forty stores at once (every order placed)"
         run: pnpm checkout:stores
+      - name: "Integration — ق-337 market card price without a per-row price function"
+        run: pnpm market:price
+      - name: "Integration — ق-337 public-config stays inside its query budget"
+        run: pnpm config:queries
       - name: Integration — ق-324 OpenTelemetry spans (inert, pattern only, request id as span id)
         run: pnpm tracing:test
 

@@ -1,0 +1,153 @@
+/**
+ * المرحلة 23 — the market's product cards: the right price, without paying for it per variant.
+ *
+ * Measured on the load database (1,000 stores, 20,000 products): a search for «عطر» matched
+ * 2,000 products and took ~590 ms, 490 of them in codiq_live_price() — called twice for every
+ * variant (min and max), each call two sub-queries for the live deal and the live sale. Fifty
+ * shoppers searching at once got 6 answers a second, the median after seven seconds.
+ *
+ * 1. The card's «from» and «to» prices are what codiq_live_price() says for the cheapest and
+ *    dearest variant — under a store sale, under an hourly deal, and under both (the larger
+ *    discount wins), for a product of three options at three prices.
+ * 2. The statement the market list runs calls no per-row price function: the discount is read
+ *    once per product from the deal it already joins and the product's own sale window.
+ *
+ * Run: pnpm market:price
+ */
+import assert from "node:assert/strict";
+import { Prisma } from "@prisma/client";
+import { registerMerchantDirect } from "./helpers/register-merchant.js";
+
+process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
+const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
+assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
+const { prisma } = await import("../src/db/prisma.ts");
+const { listMarketProducts } = await import("../src/modules/market-catalog/products.service.ts");
+
+const testId = `mlp${Date.now().toString(36)}`;
+const HOUR = 3_600_000;
+const now = Date.now();
+
+const merchant = await registerMerchantDirect({
+  ownerName: "تاجر",
+  businessName: "متجر الأسعار",
+  phone: `+9647${String(now).slice(-9)}`,
+  email: `${testId}@codiq.test`,
+  password: "MarketPrice!2026",
+});
+assert.equal(merchant.status, 201, JSON.stringify(merchant.payload));
+const store = await prisma.store.create({
+  data: {
+    merchantId: merchant.payload.account.id,
+    name: `متجر ${testId}`,
+    slug: testId,
+    defaultSubdomain: testId,
+    marketStatus: "listed",
+    marketStatusAt: new Date(),
+    marketListedAt: new Date(),
+  },
+});
+
+/** A product of three options: 10,000, 15,001 and 24,999 — odd prices, so rounding shows. */
+async function threeOptions(label, sale) {
+  const product = await prisma.product.create({
+    data: {
+      storeId: store.id,
+      sku: `${testId}-${label}`,
+      name: `قلادة ${testId} ${label}`,
+      priceIqd: 10000,
+      stockQuantity: 5,
+      ...(sale
+        ? {
+            salePercent: sale,
+            saleStartsAt: new Date(now - HOUR),
+            saleEndsAt: new Date(now + HOUR),
+          }
+        : {}),
+    },
+  });
+  for (const [position, priceIqd] of [
+    [1, 15001],
+    [2, 24999],
+  ])
+    await prisma.productVariant.create({
+      data: {
+        storeId: store.id,
+        productId: product.id,
+        sku: `${testId}-${label}-${position}`,
+        name: `خيار ${position}`,
+        priceIqd,
+        stockQuantity: 5,
+        position,
+      },
+    });
+  return product;
+}
+
+const plain = await threeOptions("plain", null);
+const onSale = await threeOptions("sale", 15);
+const onDeal = await threeOptions("deal", 10);
+const campaign = await prisma.marketCampaign.create({
+  data: {
+    slug: `${testId}-c`,
+    title: "أسبوع",
+    startsAt: new Date(now - 2 * HOUR),
+    endsAt: new Date(now + 2 * HOUR),
+    isPublished: true,
+  },
+});
+const slot = await prisma.marketDealSlot.create({
+  data: {
+    campaignId: campaign.id,
+    startsAt: new Date(now - HOUR),
+    endsAt: new Date(now + HOUR),
+  },
+});
+await prisma.marketDeal.create({
+  data: {
+    slotId: slot.id,
+    storeId: store.id,
+    productId: onDeal.id,
+    percentOff: 35,
+    status: "approved",
+  },
+});
+
+const ids = [plain.id, onSale.id, onDeal.id];
+const truth = await prisma.$queryRaw`
+  SELECT product_id::text AS id,
+         min(codiq_live_price(product_id, price_iqd, now()))::int AS min_price,
+         max(codiq_live_price(product_id, price_iqd, now()))::int AS max_price
+    FROM product_variants WHERE product_id = ANY(${ids}::uuid[]) GROUP BY product_id`;
+
+// The statement the list runs, caught on its way to the database.
+const statements = [];
+const queryRaw = prisma.$queryRaw.bind(prisma);
+prisma.$queryRaw = (strings, ...values) => {
+  statements.push(Array.isArray(strings) ? Prisma.sql(strings, ...values) : strings);
+  return queryRaw(strings, ...values);
+};
+const { products } = await listMarketProducts({ ids, limit: 24 });
+prisma.$queryRaw = queryRaw;
+
+try {
+  const shown = Object.fromEntries(products.map((p) => [p.id, [p.priceIqd, p.maxPriceIqd]]));
+  const expected = Object.fromEntries(truth.map((row) => [row.id, [row.min_price, row.max_price]]));
+  assert.deepEqual(shown, expected, "each card shows the live price of its cheapest and dearest");
+  assert.deepEqual(expected[plain.id], [10000, 24999], "no discount: the list prices");
+  assert.deepEqual(expected[onSale.id], [8500, 21249], "15% sale, rounded in the shopper's favour");
+  assert.deepEqual(expected[onDeal.id], [6500, 16249], "35% deal beats the 10% sale");
+
+  const list = statements.find((sql) => /FROM products p/.test(sql.text));
+  assert.ok(list, "the market list statement was caught");
+  const plan = await prisma.$queryRawUnsafe(
+    `EXPLAIN (VERBOSE, FORMAT TEXT) ${list.text}`,
+    ...list.values
+  );
+  const text = plan.map((row) => row["QUERY PLAN"]).join("\n");
+  assert.ok(!/codiq_live_(price|deal_percent|sale_percent)/.test(text), "no per-row price function");
+  console.log(JSON.stringify({ suite: "market-list-price", status: "passed" }));
+} finally {
+  await prisma.marketCampaign.delete({ where: { id: campaign.id } });
+  await prisma.$disconnect();
+}

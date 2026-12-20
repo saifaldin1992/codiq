@@ -26,7 +26,7 @@
 
 ## الاختبارات
 
-`pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`
+`pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

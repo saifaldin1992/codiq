@@ -57,7 +57,6 @@ import {
   publicStoreAvailability,
 } from "../../services/availability.service.js";
 import { livePlatformWideWindow } from "../../services/maintenance.service.js";
-import { resolveSetting } from "../../services/config.service.js";
 import { publicStorefrontConfig } from "../../services/storefront-config.service.js";
 import { currentCart } from "../../services/storefront.service.js";
 import {
@@ -344,8 +343,24 @@ export function registerMarketingRoutes(app: Express) {
       const store = await resolveStorefrontStore(request.params.storeSlug, {
         allowMaintenance: true,
       });
+      // Phase 23: the reads below are independent — asked together, not one after another.
       // ق-250: a platform-wide window shows as a strip in every shop's shell while it runs.
-      const platformWindow = await livePlatformWideWindow();
+      // MD-1: the `vacation` key is ABSENT unless the merchant switched vacation mode on —
+      // exactly the `pixels` gating pattern; only checkout is refused (422 STORE_ON_VACATION).
+      // MD-6: `verified` is ABSENT unless the owner granted it — a key present and false invites
+      // a UI that renders "not verified" at every shopper.
+      // ق-199: everything the merchant owns about his shop's face — name, logo, announcement,
+      // contact, social, policies, guest checkout, home sections — rides THIS payload, so the
+      // shell and the home page make one request. ق-251: its `guestCheckout` is the hierarchy's
+      // answer (guestCheckoutAllowed → resolveSetting), not the store column alone; the route
+      // used to ask the hierarchy a second time — eight queries of the 25 (phase 23).
+      const [platformWindow, pixels, vacation, verified, storefront] = await Promise.all([
+        livePlatformWideWindow(),
+        publicPixelsConfig(store.id),
+        storeVacationBanner(store.id),
+        publicStoreVerification(store.id),
+        publicStorefrontConfig(store.id),
+      ]);
       const availability = {
         store: publicStoreAvailability(store),
         ...(platformWindow
@@ -359,29 +374,6 @@ export function registerMarketingRoutes(app: Express) {
             }
           : {}),
       };
-      const pixels = await publicPixelsConfig(store.id);
-      // MD-1: the `vacation` key is ABSENT unless the merchant switched vacation
-      // mode on — exactly the `pixels` gating pattern. Browsing is unaffected;
-      // only checkout is refused (422 STORE_ON_VACATION).
-      const vacation = await storeVacationBanner(store.id);
-      // MD-6: `verified` is ABSENT unless the owner granted it -- same gating as
-      // `pixels` and `vacation`. A key present and false invites a UI that renders
-      // "not verified" at every shopper, which is not what the badge is for.
-      const verified = await publicStoreVerification(store.id);
-      // ق-199: everything the merchant owns about his shop's face — name, logo,
-      // announcement, contact, social, policies, guest checkout, home sections —
-      // rides THIS payload, so the shell and the home page make one request. Its
-      // optional keys follow the same absent-unless-set gating.
-      const storefront = await publicStorefrontConfig(store.id);
-      // ق-251: the shopper's «buy without an account» is the hierarchy's answer, not the store
-      // column alone.
-      const guestCheckout =
-        (
-          await resolveSetting("checkout.guest_allowed", {
-            merchantId: store.merchantId,
-            storeId: store.id,
-          })
-        ).value === true;
       // Maintenance and vacation ride this payload: a shorter edge window, and checkout re-checks
       // both.
       cachePublicStorefront(response, 30, 10);
@@ -392,7 +384,6 @@ export function registerMarketingRoutes(app: Express) {
         ...(vacation ? { vacation } : {}),
         ...(verified ? { verified } : {}),
         ...storefront,
-        guestCheckout,
       });
     })
   );

@@ -32,6 +32,7 @@ import { recordSearch } from "./search.service.js";
 import type { MarketProductQuery, MarketProductSort } from "./schema.js";
 import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
 import { preorderRoomOf } from "../../services/preorder-bookings.js";
+import { BASE_FROM } from "./card-sql.js";
 
 const LIMIT_MAX = 60;
 const SOLD_COLUMN: Record<string, Prisma.Sql> = {
@@ -145,36 +146,6 @@ function cardOf(row: Row) {
     createdAt: row.created_at,
   };
 }
-
-const BASE_FROM = Prisma.sql`
-  FROM products p
-  JOIN stores st ON st.id = p.store_id
-  JOIN merchants m_acc ON m_acc.id = st.merchant_id
-  LEFT JOIN product_categories pc ON pc.id = p.category_id AND pc.store_id = p.store_id
-  LEFT JOIN product_market_stats s ON s.product_id = p.id
-  JOIN LATERAL (
-    SELECT min(codiq_live_price(pv.product_id, pv.price_iqd, now())) AS min_price,
-           max(codiq_live_price(pv.product_id, pv.price_iqd, now())) AS max_price,
-           min(pv.price_iqd) AS list_min_price,
-           bool_or(pv.stock_quantity > 0) AS in_stock,
-           bool_or(pv.stock_quantity > 0 AND pv.stock_quantity <= GREATEST(pv.low_stock_threshold, 3)) AS low_stock,
-           count(*)::int AS variant_count
-      FROM product_variants pv
-     WHERE pv.product_id = p.id AND pv.store_id = p.store_id AND pv.is_active AND pv.deleted_at IS NULL
-  ) v ON v.min_price IS NOT NULL
-  LEFT JOIN LATERAL (
-    -- Marketplace M8a: the hourly deal running on this product now, if any.
-    SELECT d.percent_off AS deal_percent, ds.ends_at AS deal_ends_at
-      FROM market_deals d
-      JOIN market_deal_slots ds ON ds.id = d.slot_id
-      JOIN market_campaigns dc ON dc.id = ds.campaign_id
-     WHERE d.product_id = p.id AND d.status = 'approved' AND dc.is_published AND ds.starts_at <= now() AND ds.ends_at > now()
-     ORDER BY d.percent_off DESC, ds.ends_at ASC
-     LIMIT 1
-  ) dl ON true
-  LEFT JOIN LATERAL (
-    SELECT pi.id FROM product_images pi WHERE pi.product_id = p.id AND pi.store_id = p.store_id ORDER BY pi.sort_order, pi.id LIMIT 1
-  ) img ON true`;
 
 /** Visible in the market: listed store, active store and merchant, live product. */
 const VISIBLE = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE} AND p.is_active AND p.deleted_at IS NULL`;
