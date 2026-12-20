@@ -133,7 +133,7 @@ try {
     const result = await request(`/merchant/stores/${storeSlug}/orders/${orderId}/status`, {
       method: "POST",
       headers: bearer(tokenMerchant),
-      body: JSON.stringify({ toStatus, expectedVersion }),
+      body: JSON.stringify({ toStatus, expectedVersion, returnReason: "other" }), // ق-365
     });
     assert.equal(result.status, 200, `${toStatus}: ${JSON.stringify(result.body)}`);
     return result.body.order;
