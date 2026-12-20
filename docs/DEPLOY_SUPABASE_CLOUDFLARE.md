@@ -114,6 +114,8 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 - **المسار:** دفع إلى `main` ← CI ← نشر التجريبيّة · الموافقة: دمج `main` في `release` ← CI ← نشر الرئيسيّة (هجرات ← بناء الصورة ← نشر ← فحص `/api/ready`).
 - **قالب:** Settings → General → ✓ *Template repository*.
 
+> **لكلّ إصدار:** [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ما يُتحقَّق منه قبل النشر، وكيف يُتراجع عنه.
+
 ## ٥. أوّل تشغيل
 
 ```bash

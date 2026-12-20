@@ -234,6 +234,14 @@ jobs:
       - name: Migration rehearsal — unreleased migrations over production-shaped rows (ق-247)
         run: pnpm migrate:rehearsal
 
+      # ق-341: a failed release rolls the Worker back onto an already-migrated
+      # database. Every unreleased migration must leave the released code working
+      # (additive only), or carry a reviewed reason; the test proves the one we rely on.
+      - name: "Guard — unreleased migrations keep the released code working (ق-341)"
+        run: pnpm rollback:guard
+      - name: Integration — the rollback guard and the old INSERT it relies on (ق-341)
+        run: pnpm migrate:rollback
+
       - name: Typecheck frontend
         run: pnpm check
 

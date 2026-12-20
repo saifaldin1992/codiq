@@ -282,6 +282,8 @@
     "image:atomic": "tsx phase1-backend/tests/image-upload-atomic.integration.mjs",
     "delivery:test": "tsx phase1-backend/tests/delivery-cod.integration.mjs",
     "migrate:rehearsal": "tsx phase1-backend/tests/migration-rehearsal.integration.mjs",
+    "migrate:rollback": "node --import tsx phase1-backend/tests/migration-rollback.integration.mjs",
+    "rollback:guard": "node phase1-backend/tests/migration-rollback.guard.mjs",
     "availability:unit": "tsx phase1-backend/tests/availability.unit.mjs",
     "availability:test": "tsx phase1-backend/tests/availability.integration.mjs",
     "maintenance:test": "tsx phase1-backend/tests/maintenance.integration.mjs",

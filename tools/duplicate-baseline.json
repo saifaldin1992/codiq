@@ -3,7 +3,7 @@
  "counts": {
   "duplicatedLines": 6458,
   "blocks": 460,
-  "percent": 3.46
+  "percent": 3.45
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,

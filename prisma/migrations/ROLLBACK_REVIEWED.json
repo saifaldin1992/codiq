@@ -1,0 +1,4 @@
+{
+  "20261120140000_p30a_plan_versions": "plan_version_id is NOT NULL without a DEFAULT, but the BEFORE INSERT trigger merchant_subscriptions_pin_version fills it — publishing version 1 first for a plan that has none — so the released code's INSERT, which names neither, still succeeds (proved by pnpm migrate:rollback).",
+  "20261203130000_ledger_entries_cursor_precision": "timestamptz(6) -> timestamptz(3) only lowers precision: a value the released code writes is rounded to the millisecond, never refused, and Prisma reads both as DateTime."
+}
