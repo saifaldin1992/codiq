@@ -13,10 +13,16 @@ export function PlanGate({
   storeSlug,
   feature,
   children,
+  keepRemoval = false,
 }: {
   storeSlug: string | undefined;
   feature: PlanSwitch;
   children: ReactNode;
+  /**
+   * ق-342: a key or a webhook the merchant already has must stay revocable on a plan that no
+   * longer opens it — the screen keeps working under the line; the server refuses making new ones.
+   */
+  keepRemoval?: boolean;
 }) {
   const view = usePlanSwitches(storeSlug);
   if (!view || view.switches[feature]) return <>{children}</>;
@@ -38,13 +44,17 @@ export function PlanGate({
           {t("planGate.upgrade")}
         </Link>
       </div>
-      <fieldset
-        disabled
-        aria-disabled
-        className="pointer-events-none select-none opacity-50 grayscale"
-      >
-        {children}
-      </fieldset>
+      {keepRemoval ? (
+        children
+      ) : (
+        <fieldset
+          disabled
+          aria-disabled
+          className="pointer-events-none select-none opacity-50 grayscale"
+        >
+          {children}
+        </fieldset>
+      )}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 /**
  * Ideas study ل-13 — the features a plan opens.
  *
- *   1. The owner's plan carries four switches beside its limits (custom domain, custom roles,
- *      bundles, integrations), each 1 or 0 — any other number is refused.
+ *   1. The owner's plan carries six switches beside its limits (custom domain, custom roles,
+ *      bundles, integrations, and — ق-342 — API keys and webhooks), each 1 or 0.
  *   2. On a plan that locks them, the store's screens read what the plan opens, and every write
  *      into a locked feature is refused by name (PLAN_FEATURE_LOCKED); reading stays open.
  *   3. On a plan that opens them, the same writes go through.
@@ -29,7 +29,14 @@ const LIMITS = {
   max_monthly_orders: 100,
   max_image_storage_mb: 100,
 };
-const SWITCHES = ["custom_domain", "custom_roles", "bundles", "integrations"];
+const SWITCHES = [
+  "custom_domain",
+  "custom_roles",
+  "bundles",
+  "integrations",
+  "api_keys",
+  "webhooks",
+];
 const planCodes = [];
 
 try {
@@ -97,6 +104,13 @@ try {
         method: "POST",
         token: store.token,
         body: { hostname: `shop.${testId}.example` },
+      }),
+      // ق-342: making a key or a webhook needs a plan that opens it.
+      request(at("/api-keys"), { method: "POST", token: store.token, body: { name: "المخزن" } }),
+      request(at("/webhooks"), {
+        method: "POST",
+        token: store.token,
+        body: { url: "https://hooks.example.com/codiq", events: ["order.created"] },
       }),
     ]);
   const switchesNow = async () => {

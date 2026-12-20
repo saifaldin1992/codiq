@@ -45,6 +45,20 @@ try {
   assert.equal(await page.getByTestId("api-key-secret").count(), 0, "shown once only");
   assert.equal(await page.getByText(secret).count(), 0);
 
+  // ق-342: on a plan that does not open keys the screen says so — and a key the merchant has
+  // keeps working and stays revocable under the line.
+  const free = await prisma.plan.findUniqueOrThrow({ where: { code: "free" } });
+  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+  await prisma.merchantSubscription.updateMany({
+    where: { merchantId, status: "active" },
+    data: { planId: free.id },
+  });
+  await page.reload();
+  await page.getByTestId("plan-gate-api_keys").waitFor();
+  const stillWorks = await fetch(products, { headers: { authorization: `Bearer ${secret}` } });
+  assert.equal(stillWorks.status, 200, "a key made before the lock keeps working");
+  summary.lockedButRevocable = true;
+
   await page.getByRole("button", { name: "ألغِ" }).click();
   await page.getByTestId("confirm-accept").click(); // the app's own dialog
   await page.getByText("ملغى").waitFor();

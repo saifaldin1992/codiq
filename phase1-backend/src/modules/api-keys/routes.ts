@@ -8,6 +8,7 @@
 import type { Express } from "express";
 import { asyncRoute, requireMerchantStore, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
+import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 import { createKeySchema, keyParamsSchema } from "./schema.js";
 import { createKey, listKeys, revokeKey } from "./service.js";
 
@@ -24,6 +25,8 @@ export function registerApiKeyRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const store = await requireMerchantStore(request);
+      // ق-342: making a key needs a plan that opens it; listing and revoking never do.
+      await assertPlanSwitch(store.merchantId, "api_keys");
       const { name } = parseOrThrow(createKeySchema, request.body ?? {});
       response.status(201).json(await createKey(store.id, store.merchantId, name));
     })

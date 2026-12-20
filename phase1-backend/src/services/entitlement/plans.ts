@@ -31,6 +31,9 @@ export const PLAN_SWITCH_CODES = [
   "custom_roles",
   "bundles",
   "integrations",
+  // ق-342: the developer surface — opened by the plans that say so, like the four above.
+  "api_keys",
+  "webhooks",
 ] as const;
 export type PlanSwitchCode = (typeof PLAN_SWITCH_CODES)[number];
 
@@ -39,6 +42,8 @@ export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
   custom_roles: "أدوار مخصّصة للفريق",
   bundles: "الحزم",
   integrations: "التكاملات",
+  api_keys: "مفاتيح API",
+  webhooks: "الويب هوك",
 };
 
 /** Open unless the terms say 0. */

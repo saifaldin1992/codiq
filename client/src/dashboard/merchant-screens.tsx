@@ -226,10 +226,14 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <PushBroadcastPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/api-keys": ({ storeSlug }) => (
-    <ApiKeysPanel storeSlug={storeSlug} />
+    <PlanGate storeSlug={storeSlug} feature="api_keys" keepRemoval>
+      <ApiKeysPanel storeSlug={storeSlug} />
+    </PlanGate>
   ),
   "/merchant/dashboard/settings/webhooks": ({ storeSlug }) => (
-    <WebhooksPanel storeSlug={storeSlug} />
+    <PlanGate storeSlug={storeSlug} feature="webhooks" keepRemoval>
+      <WebhooksPanel storeSlug={storeSlug} />
+    </PlanGate>
   ),
   "/merchant/dashboard/settings/domain": ({ storeSlug }) => <DomainPanel storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,

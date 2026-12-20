@@ -6,6 +6,8 @@ export const arPlanGate = {
   "planGate.feature.custom_roles": "الأدوار المخصّصة للفريق",
   "planGate.feature.bundles": "الحزم",
   "planGate.feature.integrations": "التكاملات",
+  "planGate.feature.api_keys": "مفاتيح API",
+  "planGate.feature.webhooks": "الويب هوك",
   "planGate.open": "متاحة",
   "planGate.shut": "—",
   "planGate.editorTitle": "ميزات الباقة",
