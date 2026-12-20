@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.26.4",
+  "version": "1.26.5",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -183,6 +183,8 @@
     "campaign-days:unit": "tsx phase1-backend/tests/campaign-days.unit.mjs",
     "email-dates:unit": "tsx phase1-backend/tests/email-dates.unit.mjs",
     "s3-timeout:unit": "tsx phase1-backend/tests/s3-timeout.unit.mjs",
+    "a11y-names:guard": "node phase1-backend/tests/a11y-names.guard.mjs",
+    "error-boundary:unit": "tsx phase1-backend/tests/error-boundary.unit.mjs",
     "status:test": "tsx phase1-backend/tests/platform-status.integration.mjs",
     "domains:test": "tsx phase1-backend/tests/store-domains.integration.mjs",
     "tracing:test": "tsx phase1-backend/tests/tracing.integration.mjs",

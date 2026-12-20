@@ -1152,6 +1152,10 @@ jobs:
         run: pnpm email-dates:unit
       - name: "Unit — ق-347 a silent storage server times out; one S3 client per configuration"
         run: pnpm s3-timeout:unit
+      - name: "Guard — ق-349 every field and icon button has a name a screen reader speaks"
+        run: pnpm a11y-names:guard
+      - name: "Unit — ق-349 the crash screen is Arabic, hides the stack and links home"
+        run: pnpm error-boundary:unit
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
       - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"

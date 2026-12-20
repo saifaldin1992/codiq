@@ -2,6 +2,7 @@
  * codiq phase 16 — platform-owner subscription assignment; phase 30 adds what each merchant has
  * paid and the form that records a payment (manual collection until 25أ, ق-272).
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CreditCard, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -197,7 +198,7 @@ export function SubscriptionsManager() {
                   setPaidNow((current) => ({ ...current, [merchant.id]: value }))
                 }
               />
-              <select
+              <select aria-label={t("fieldName.merchantPlan", { name: merchant.email })}
                 data-testid="subscription-plan-select"
                 className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
                 value={merchant.plan?.code ?? ""}

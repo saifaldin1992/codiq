@@ -160,6 +160,7 @@
 | `night-palette` | `pnpm night:test` | ق-283: ألوان الليل مشتقّة بقاعدة واحدة (`tools/night-palette.mjs`)، لكلّ لون نهاري نظيره، وكلّ زوج نصّ/خلفية فوق حدّ التباين، و`theme-night.css` مطابق لما تعطيه القاعدة |
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
 | `page-direction` | `pnpm direction:guard` | اتجاه الصفحة على `<html>` وحده — لا `dir="rtl"` في المكوّنات (D-22) |
+| `a11y-names` | `pnpm a11y-names:guard` | كلّ حقل وكلّ زرّ أيقونة له اسم يقرؤه قارئ الشاشة (ق-349) |
 | `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً — سقّاطة لـ٢٤ ملفاً متضخّماً |
 | `i18n-literal` | `pnpm i18n:guard` | لا نصّ عربي جديد داخل الكود — الكتالوج `client/src/i18n` و`t()` (بوابة المرحلة 22 الأولى، سقّاطة) |
 | `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |

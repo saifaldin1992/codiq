@@ -2,6 +2,7 @@
  * «الحملات» — campaigns (page, dates, day schedule, «عرض الساعة» hours) and the
  * stores' deals to approve or reject. A started hour is fixed: no re-deciding.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CircleAlert, CircleCheck, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -221,9 +222,7 @@ export function PlatformMarketCampaignsPanel() {
                       data-testid={`campaign-row-${row.slug}`}
                     >
                       <span>
-                        <span className="block font-bold text-codiq-text">
-                          {row.title}
-                        </span>
+                        <span className="block font-bold text-codiq-text">{row.title}</span>
                         <span className="text-xs text-codiq-text-muted">
                           {when(row.startsAt)} — {when(row.endsAt)} · {row.slots} ساعة · {row.days}{" "}
                           يوم
@@ -436,14 +435,14 @@ function CampaignEditor({
             placeholder="العنوان (اختياريّ)"
             className={input}
           />
-          <input
+          <input aria-label={t("fieldName.slotStarts")}
             type="datetime-local"
             value={slot.startsAt}
             onChange={(event) => setSlot({ ...slot, startsAt: event.target.value })}
             className={input}
             data-testid="slot-starts"
           />
-          <input
+          <input aria-label={t("fieldName.slotEnds")}
             type="datetime-local"
             value={slot.endsAt}
             onChange={(event) => setSlot({ ...slot, endsAt: event.target.value })}
@@ -476,7 +475,7 @@ function CampaignEditor({
         <h3 className="font-bold text-codiq-text">جدول الأيام</h3>
         {days.map((day, index) => (
           <div key={index} className="grid gap-2 sm:grid-cols-[160px_1fr_1fr_auto]">
-            <input
+            <input aria-label={t("fieldName.campaignDay", { n: index + 1 })}
               type="date"
               value={day.day}
               onChange={(event) =>

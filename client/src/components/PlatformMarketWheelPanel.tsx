@@ -2,6 +2,7 @@
  * «عجلة الجوائز» — the owner's wheel: settings, prizes with weights and stock
  * (shown only here), prizes to send, and a shopper's log for support.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -247,7 +248,7 @@ export function PlatformMarketWheelPanel() {
                       <td className="py-2">{row.label}</td>
                       <td>{KIND[row.kind]}</td>
                       <td>
-                        <input
+                        <input aria-label={t("fieldName.prizeWeight", { name: row.label })}
                           type="number"
                           min={0}
                           defaultValue={row.weight}
@@ -304,16 +305,14 @@ export function PlatformMarketWheelPanel() {
                 className={input}
                 data-testid="prize-label"
               />
-              <select
+              <select aria-label={t("fieldName.prizeKind")}
                 value={prize.kind}
                 onChange={(event) => setPrize({ ...prize, kind: event.target.value })}
                 className={input}
                 data-testid="prize-kind"
               >
                 {Object.entries(KIND).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
+                  <option key={value} value={value}>{label}</option>
                 ))}
               </select>
               <input
@@ -349,7 +348,7 @@ export function PlatformMarketWheelPanel() {
                   data-testid="prize-points"
                 />
               ) : prize.kind === "coupon" ? (
-                <select
+                <select aria-label={t("fieldName.prizeCoupon")}
                   value={prize.couponId}
                   onChange={(event) => setPrize({ ...prize, couponId: event.target.value })}
                   className={input}
@@ -466,7 +465,7 @@ export function PlatformMarketWheelPanel() {
                 dir="ltr"
                 className={input}
               />
-              <Button
+              <Button aria-label={t("fieldName.search")}
                 variant="outline"
                 onClick={() =>
                   void call<NonNullable<typeof support>>(

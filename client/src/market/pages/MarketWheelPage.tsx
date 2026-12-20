@@ -3,6 +3,7 @@
  * server's), spins left and when the next free one comes, the result with a
  * picture to share, «الجوائز مالتك» with claiming, «ترتيب الفائزين», the log.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { CircleAlert, Gift, LoaderCircle, Medal, Share2, Sparkles, Trophy } from "lucide-react";
@@ -365,9 +366,7 @@ export function MarketWheelPage() {
               إضافيّة عن كلّ {page.wheel.iqdPerExtraSpin.toLocaleString("ar-IQ")} دينار في طلب يصلك.
             </p>
             <p>استلم جائزتك خلال {page.wheel.claimDays.toLocaleString("ar-IQ")} أيّام من ربحها.</p>
-            <Link href="/wheel/log" className="font-bold text-codiq-accent">
-              سجلّ لفّاتي
-            </Link>
+            <Link href="/wheel/log" className="font-bold text-codiq-accent">سجلّ لفّاتي</Link>
           </section>
         </>
       )}
@@ -454,7 +453,7 @@ function WheelPrizes() {
                 استلمها قبل {new Date(win.claimBy).toLocaleDateString("ar-IQ")}
               </p>
               {win.prize.kind === "physical" ? (
-                <select
+                <select aria-label={t("fieldName.prizeAddress")}
                   value={addressId}
                   onChange={(event) => setAddressId(event.target.value)}
                   className="w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"

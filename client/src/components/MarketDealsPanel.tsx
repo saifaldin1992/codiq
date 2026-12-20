@@ -3,6 +3,7 @@
  * campaign at a percentage off. The store funds it: for that hour the product
  * simply sells lower. Live once the market approves; fixed once the hour starts.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -198,7 +199,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                 ))}
                 {slot.open ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <select
+                    <select aria-label={t("fieldName.dealProduct")}
                       value={draft[slot.id]?.productId ?? ""}
                       onChange={(event) =>
                         setDraft({

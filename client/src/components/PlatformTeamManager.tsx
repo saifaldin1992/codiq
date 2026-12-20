@@ -3,6 +3,7 @@
  * the UI never computes authorization locally. Mirrors StoreTeamManager's
  * structure, not its classes: this file is born on var(--codiq-*) tokens.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CircleAlert,
@@ -282,9 +283,7 @@ export function PlatformTeamManager() {
             <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
               <UserPlus className="h-4 w-4" /> إنشاء عضو بكلمة مرور مؤقتة
             </p>
-            <h2 className="mb-5 text-xl font-bold text-codiq-text">
-              إضافة عضو إلى طاقم المنصة
-            </h2>
+            <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى طاقم المنصة</h2>
             <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                 <span>البريد الإلكتروني</span>
@@ -417,7 +416,7 @@ export function PlatformTeamManager() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <select
+                      <select aria-label={t("fieldName.memberRole", { name: member.displayName })}
                         data-testid="platform-team-role-select"
                         className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
                         value={member.roleCode}

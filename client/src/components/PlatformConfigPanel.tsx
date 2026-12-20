@@ -4,6 +4,7 @@
  * that may speak, and the platform's own value — a ceiling for caps, a lock for
  * permissions. No free key/value: what is not in the registry cannot be typed.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -118,7 +119,7 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                   </span>
                 </span>
                 {setting.type === "boolean" ? (
-                  <select
+                  <select aria-label={t("fieldName.platformValue", { name: setting.label })}
                     value={drafts[setting.code] ?? ""}
                     onChange={(event) =>
                       setDrafts({ ...drafts, [setting.code]: event.target.value })
@@ -131,7 +132,7 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                     <option value="false">غير مسموح</option>
                   </select>
                 ) : (
-                  <input
+                  <input aria-label={t("fieldName.platformValue", { name: setting.label })}
                     type="number"
                     min={setting.min}
                     max={setting.max}

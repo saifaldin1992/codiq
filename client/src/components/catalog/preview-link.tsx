@@ -3,6 +3,7 @@
  * sends it to whoever should look first; the page it opens shows the product in the store's
  * own frame, with no way to buy. The token is shown once — asking again mints a new link.
  */
+import { t } from "@/i18n";
 import { useState } from "react";
 import { Copy, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ function MintedLinkBox(props: {
         {until.format(new Date(expiresAt))}.
       </p>
       <div className="mt-2 flex items-center gap-2">
-        <input
+        <input aria-label={t("fieldName.previewUrl")}
           readOnly
           dir="ltr"
           value={url}

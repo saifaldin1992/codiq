@@ -768,7 +768,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 0,
-   "oversize": 159,
+   "oversize": 158,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {
@@ -928,17 +928,17 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 2,
-   "oversize": 252,
+   "oversize": 251,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketContentPanel.tsx": {
    "longLines": 1,
-   "oversize": 982,
+   "oversize": 981,
    "longFunctions": 8
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
    "longLines": 0,
-   "oversize": 2,
+   "oversize": 1,
    "longFunctions": 1
   },
   "client/src/components/PlatformMarketImageIndexPanel.tsx": {
@@ -963,12 +963,12 @@
   },
   "client/src/components/PlatformMarketSupportPanel.tsx": {
    "longLines": 1,
-   "oversize": 294,
+   "oversize": 293,
    "longFunctions": 4
   },
   "client/src/components/PlatformMarketWheelPanel.tsx": {
    "longLines": 0,
-   "oversize": 193,
+   "oversize": 192,
    "longFunctions": 1
   },
   "client/src/components/PlatformModulesPanel.tsx": {
@@ -993,7 +993,7 @@
   },
   "client/src/components/PlatformTeamManager.tsx": {
    "longLines": 1,
-   "oversize": 260,
+   "oversize": 259,
    "longFunctions": 3
   },
   "client/src/components/PosDevicesPanel.tsx": {
@@ -1398,7 +1398,7 @@
   },
   "client/src/market/pages/MarketWheelPage.tsx": {
    "longLines": 0,
-   "oversize": 276,
+   "oversize": 275,
    "longFunctions": 3
   },
   "client/src/market/pages/orders/detail.tsx": {

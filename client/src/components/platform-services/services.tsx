@@ -3,6 +3,7 @@
  * (review batch 7, ت-٣);
  * PlatformServicesPanel.tsx re-exports what it always exported.
  */
+import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import {
   type Service,
@@ -107,7 +108,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                   >
                     {SERVICE_STATE_LABELS[capability.state]}
                   </span>
-                  <select
+                  <select aria-label={t("fieldName.serviceState", { name: capability.name })}
                     value={capability.state}
                     disabled={busy === capability.code}
                     onChange={(event) =>

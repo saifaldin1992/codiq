@@ -7,6 +7,7 @@
  * screen. Where the registry gives him a say, he sets his account-wide value
  * here; the server refuses by name anything that would loosen what sits above.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -166,7 +167,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         : ""}
                     </span>
                     {setting.type === "boolean" ? (
-                      <select
+                      <select aria-label={t("fieldName.myValue", { name: setting.label })}
                         value={drafts[setting.code] ?? ""}
                         onChange={(event) =>
                           setDrafts({ ...drafts, [setting.code]: event.target.value })
@@ -179,7 +180,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         <option value="false">غير مسموح</option>
                       </select>
                     ) : (
-                      <input
+                      <input aria-label={t("fieldName.myValue", { name: setting.label })}
                         type="number"
                         min={setting.min}
                         max={setting.max}

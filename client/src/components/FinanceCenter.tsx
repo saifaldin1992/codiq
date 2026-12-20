@@ -2,6 +2,7 @@
  * codiq phase 17 — platform-owner finance center: period report per merchant,
  * settlement recording (append-only), and manual late-return adjustments.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Banknote, CircleAlert, LoaderCircle, RefreshCw, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -230,7 +231,7 @@ export function FinanceCenter() {
               dir="ltr"
             />
           </label>
-          <Button
+          <Button aria-label={t("fieldName.refresh")}
             variant="ghost"
             size="sm"
             onClick={() => void load()}
@@ -414,9 +415,7 @@ export function FinanceCenter() {
                         key={row.id}
                         className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-codiq-surface px-3 py-2 text-xs text-codiq-text-secondary shadow-sm"
                       >
-                        <span dir="ltr">
-                          {dateOnly(row.periodFrom)} → {dateOnly(row.periodTo)}
-                        </span>
+                        <span dir="ltr">{dateOnly(row.periodFrom)} → {dateOnly(row.periodTo)}</span>
                         <span>
                           <b className="text-codiq-text">
                             المحوَّل: {money.format(row.netPayoutIqd ?? 0)} د.ع

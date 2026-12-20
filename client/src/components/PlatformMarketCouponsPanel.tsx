@@ -2,6 +2,7 @@
  * «كوبونات المنصّة والنقاط» — the owner's market coupons (the platform pays
  * them: the store is still paid in full) and what the programme costs.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -177,11 +178,9 @@ export function PlatformMarketCouponsPanel() {
             className={input}
             data-testid="coupon-new-title"
           />
-          <select
+          <select aria-label={t("fieldName.couponKind")}
             value={draft.kind}
-            onChange={(event) =>
-              setDraft({ ...draft, kind: event.target.value as "percent" | "fixed" })
-            }
+            onChange={(e) => setDraft({ ...draft, kind: e.target.value as typeof draft.kind })}
             className={input}
           >
             <option value="percent">نسبة %</option>

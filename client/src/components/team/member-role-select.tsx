@@ -7,7 +7,12 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { assignRole, type StoreRole } from "@/lib/store-roles";
 
-type Member = { id: string; roleCode: string; customRole?: { id: string; name: string } | null };
+type Member = {
+  id: string;
+  roleCode: string;
+  staff: { displayName: string };
+  customRole?: { id: string; name: string } | null;
+};
 
 export function MemberRoleSelect({
   storeSlug,
@@ -39,7 +44,7 @@ export function MemberRoleSelect({
       );
   };
   return (
-    <select
+    <select aria-label={t("fieldName.memberRole", { name: member.staff.displayName })}
       data-testid="team-role-select"
       className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
       value={value}

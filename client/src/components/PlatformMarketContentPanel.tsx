@@ -3,6 +3,7 @@
  * scheduled banners (views and taps), collections and discount events, malls, the
  * category tree. Everything saves through /api/platform/market/* (brand.manage).
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowDown,
@@ -289,9 +290,7 @@ function HomeTab({ report }: { report: Report }) {
           aria-label="قائمة منتجات جاهزة"
         >
           {PRODUCT_PRESETS.map((row, index) => (
-            <option key={row.label} value={index}>
-              {row.label}
-            </option>
+            <option key={row.label} value={index}>{row.label}</option>
           ))}
         </select>
         <Button
@@ -470,7 +469,7 @@ function BannersTab({ report }: { report: Report }) {
             maxLength={140}
             className={input}
           />
-          <select
+          <select aria-label={t("fieldName.bannerPlacement")}
             value={draft.placement}
             onChange={(event) => setDraft({ ...draft, placement: event.target.value })}
             className={input}
@@ -482,7 +481,7 @@ function BannersTab({ report }: { report: Report }) {
             ))}
           </select>
           <div className="flex gap-2">
-            <select
+            <select aria-label={t("fieldName.bannerLinkKind")}
               value={draft.linkKind}
               onChange={(event) => setDraft({ ...draft, linkKind: event.target.value })}
               className={input}
@@ -667,7 +666,7 @@ function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
           className={input}
           data-testid="collection-product-search"
         />
-        <Button size="sm" variant="outline" onClick={search}>
+        <Button aria-label={t("fieldName.search")} size="sm" variant="outline" onClick={search}>
           <Search className="h-4 w-4" />
         </Button>
       </div>
@@ -771,7 +770,7 @@ function CollectionsTab({ report }: { report: Report }) {
             disabled={Boolean(draft.id)}
             data-testid="collection-slug"
           />
-          <select
+          <select aria-label={t("fieldName.collectionKind")}
             value={draft.kind}
             onChange={(event) => setDraft({ ...draft, kind: event.target.value })}
             className={input}
@@ -1039,7 +1038,7 @@ function MallsTab({ report }: { report: Report }) {
             placeholder="ابحث عن متجر في السوق لإضافته"
             className={input}
           />
-          <Button size="sm" variant="outline" onClick={search}>
+          <Button aria-label={t("fieldName.search")} size="sm" variant="outline" onClick={search}>
             <Search className="h-4 w-4" />
           </Button>
         </div>
@@ -1230,7 +1229,7 @@ function CategoriesTab({ report }: { report: Report }) {
             className={input}
             dir="ltr"
           />
-          <select
+          <select aria-label={t("fieldName.parentCategory")}
             value={draft.parentId}
             onChange={(event) => setDraft({ ...draft, parentId: event.target.value })}
             className={input}

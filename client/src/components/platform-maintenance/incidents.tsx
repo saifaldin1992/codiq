@@ -1,8 +1,8 @@
 /**
- * Platform maintenance and incidents — incidents. Split verbatim from
- * PlatformMaintenancePanel.tsx (review batch 7, ت-٣);
- * PlatformMaintenancePanel.tsx re-exports what it always exported.
+ * Platform maintenance and incidents — incidents. Split verbatim from PlatformMaintenancePanel.tsx
+ * (review batch 7, ت-٣); PlatformMaintenancePanel.tsx re-exports what it always exported.
  */
+import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -246,7 +246,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                   </ul>
                   {incident.status !== "resolved" ? (
                     <div className="mt-3 grid gap-2 sm:grid-cols-[160px_minmax(0,1fr)_auto]">
-                      <select
+                      <select aria-label={t("fieldName.incidentStatus", { name: incident.title })}
                         value={draft.status}
                         onChange={(e) =>
                           setUpdates({

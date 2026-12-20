@@ -136,7 +136,7 @@ export function MarketStoresPage() {
         >
           موثّقة
         </FilterChip>
-        <select
+        <select aria-label={t("fieldName.storeType")}
           value={type}
           onChange={(event) => setType(event.target.value)}
           className="shrink-0 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"

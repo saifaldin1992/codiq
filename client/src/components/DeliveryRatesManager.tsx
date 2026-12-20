@@ -246,6 +246,9 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                   </label>
                   <div className="flex shrink-0 items-center gap-2">
                     <input
+                      aria-label={t("fieldName.deliveryFee", {
+                        governorate: governorateLabel(rate.governorate),
+                      })}
                       data-testid={`delivery-amount-${rate.governorate}`}
                       type="number"
                       min={0}

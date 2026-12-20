@@ -20,6 +20,8 @@ import { arCustomers } from "./ar-customers";
 import { arHome } from "./ar-home";
 import { arInvoice } from "./ar-invoice";
 import { arVariants } from "./ar-variants";
+import { arCrash } from "./ar-crash";
+import { arFieldNames } from "./ar-field-names";
 import { arTeam } from "./ar-team";
 import { arBrands } from "./ar-brands";
 import { arStorefront } from "./ar-storefront";
@@ -85,6 +87,8 @@ export const ar = {
   ...arMerchantProfile,
   ...arInvoice,
   ...arVariants,
+  ...arCrash,
+  ...arFieldNames,
   ...arTeam,
   ...arBrands,
   ...arStorefront,

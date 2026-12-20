@@ -182,7 +182,7 @@ function TestimonialRow({ row, act }: { row: OwnerTestimonial; act: Act }) {
         <Pencil className="ml-1 h-3.5 w-3.5" />
         {t("testimonials.edit")}
       </Button>
-      <Button
+      <Button aria-label={t("fieldName.delete")}
         size="sm"
         variant="outline"
         className="rounded-xl text-codiq-danger"

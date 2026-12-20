@@ -7,6 +7,7 @@
  * snapshot name and SKU the row carries, so a movement stays legible after the
  * product it belonged to is gone.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { ArrowDownRight, ArrowUpRight, CircleAlert, History, LoaderCircle } from "lucide-react";
@@ -106,7 +107,7 @@ export function InventoryMovementsPanel({
           </p>
         </div>
         {products?.length ? (
-          <select
+          <select aria-label={t("fieldName.movementsProduct")}
             data-testid="inventory-movements-filter"
             value={productId}
             onChange={(event) => setProductId(event.target.value)}

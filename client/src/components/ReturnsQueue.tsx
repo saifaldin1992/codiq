@@ -124,7 +124,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <RotateCcw className="h-4 w-4" /> طلبات الإرجاع
         </p>
-        <Button
+        <Button aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"
           onClick={() => void load()}

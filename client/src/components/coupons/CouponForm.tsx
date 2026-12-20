@@ -84,22 +84,23 @@ export function CouponForm({
   );
 }
 
+type Numeric = NumberField | CapField;
+
 function CouponFields({ draft, setDraft }: DraftProps) {
   const set = (field: keyof Draft) => (event: { target: { value: string } }) =>
     setDraft({ ...draft, [field]: event.target.value });
-  const numberInput = (field: NumberField | CapField, min: string, required = false) => (
-    <input
-      required={required}
-      type="number"
-      min={min}
-      max={field === "percentOff" ? "100" : undefined}
-      value={draft[field]}
-      onChange={set(field)}
-      className={inputClass}
-    />
-  );
-  const dateInput = (field: "startsAt" | "endsAt") => (
-    <input type="date" value={draft[field]} onChange={set(field)} className={inputClass} />
+  const numberField = (label: string, field: Numeric, min: string, required = false) => (
+    <Field label={label}>
+      <input
+        required={required}
+        type="number"
+        min={min}
+        max={field === "percentOff" ? "100" : undefined}
+        value={draft[field]}
+        onChange={set(field)}
+        className={inputClass}
+      />
+    </Field>
   );
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,18 +129,19 @@ function CouponFields({ draft, setDraft }: DraftProps) {
         </select>
       </Field>
       {draft.kind === "percent" ? (
-        <Field label={t("coupon.form.percentOff")}>{numberInput("percentOff", "1", true)}</Field>
+        numberField(t("coupon.form.percentOff"), "percentOff", "1", true)
       ) : null}
       {draft.kind === "fixed" ? (
-        <Field label={t("coupon.form.amountOff")}>{numberInput("amountOffIqd", "1", true)}</Field>
+        numberField(t("coupon.form.amountOff"), "amountOffIqd", "1", true)
       ) : null}
-      <Field label={t("coupon.form.minSubtotal")}>{numberInput("minSubtotalIqd", "0")}</Field>
-      <Field label={t("coupon.form.maxUsesTotal")}>{numberInput("maxUsesTotal", "1")}</Field>
-      <Field label={t("coupon.form.maxUsesPerCustomer")}>
-        {numberInput("maxUsesPerCustomer", "1")}
-      </Field>
-      <Field label={t("coupon.form.startsAt")}>{dateInput("startsAt")}</Field>
-      <Field label={t("coupon.form.endsAt")}>{dateInput("endsAt")}</Field>
+      {numberField(t("coupon.form.minSubtotal"), "minSubtotalIqd", "0")}
+      {numberField(t("coupon.form.maxUsesTotal"), "maxUsesTotal", "1")}
+      {numberField(t("coupon.form.maxUsesPerCustomer"), "maxUsesPerCustomer", "1")}
+      {(["startsAt", "endsAt"] as const).map((field) => (
+        <Field key={field} label={t(`coupon.form.${field}`)}>
+          <input type="date" value={draft[field]} onChange={set(field)} className={inputClass} />
+        </Field>
+      ))}
     </div>
   );
 }

@@ -10,6 +10,7 @@
  * The reason field is required and it is not private: it goes into the store's
  * activity log, which the platform owner reads.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Eye, EyeOff, LoaderCircle, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -110,7 +111,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
         <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
           <Star className="h-4 w-4" /> مراجعات منتجاتك
         </p>
-        <Button
+        <Button aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"
           onClick={() => void load()}

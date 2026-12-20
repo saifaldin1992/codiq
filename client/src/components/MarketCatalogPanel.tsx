@@ -1,9 +1,9 @@
 /**
- * «بيانات السوق» — how this store's products appear in the shared market:
- * which market category each store category belongs to, and per product the
- * price before discount, condition, tags, specifications, pre-order dates,
- * the per-order cap and paid add-ons.
+ * «بيانات السوق» — how this store's products appear in the shared market: which market category
+ * each store category belongs to, and per product the price before discount, condition, tags,
+ * specifications, pre-order dates, the per-order cap and paid add-ons.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,7 @@ function CategorySelect({
   emptyLabel: string;
 }) {
   return (
-    <select
+    <select aria-label={t("fieldName.marketCategory")}
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
       className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"

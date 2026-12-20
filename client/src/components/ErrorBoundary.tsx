@@ -1,6 +1,11 @@
-import { cn } from "@/lib/utils";
+/**
+ * ق-349 — the screen a crashed page falls to. It speaks the product's language, says the data is
+ * safe, and offers a reload and a way home. The error's stack goes to the console only: it names
+ * our files and lines, which a shopper or a merchant must never be shown.
+ */
+import { t } from "@/i18n";
 import { AlertTriangle, RotateCcw } from "lucide-react";
-import { Component, ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
@@ -8,51 +13,47 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error: Error | null;
 }
 
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(error, info.componentStack);
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex items-center justify-center min-h-screen p-8 bg-background">
-          <div className="flex flex-col items-center w-full max-w-2xl p-8">
-            <AlertTriangle size={48} className="text-destructive mb-6 flex-shrink-0" />
-
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
-
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
-                {this.state.error?.stack}
-              </pre>
-            </div>
-
-            <button
-              onClick={() => window.location.reload()}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg",
-                "bg-primary text-primary-foreground",
-                "hover:opacity-90 cursor-pointer"
-              )}
-            >
-              <RotateCcw size={16} />
-              Reload Page
-            </button>
-          </div>
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div
+        role="alert"
+        className="flex min-h-screen items-center justify-center bg-codiq-canvas p-8"
+      >
+        <div className="flex w-full max-w-md flex-col items-center gap-4 text-center">
+          <AlertTriangle size={44} className="text-codiq-danger" aria-hidden />
+          <h1 className="text-xl font-bold text-codiq-text">{t("crash.title")}</h1>
+          <p className="text-sm text-codiq-text-muted">{t("crash.body")}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="flex items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2 text-codiq-surface"
+          >
+            <RotateCcw size={16} aria-hidden />
+            {t("crash.reload")}
+          </button>
+          <a href="/" className="text-sm font-semibold text-codiq-accent underline">
+            {t("crash.home")}
+          </a>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </div>
+    );
   }
 }
 

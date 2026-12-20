@@ -3,6 +3,7 @@
  * quick ones, drafts) and the support contacts; «تواصل معنا» messages with
  * «تمّت المعالجة»; and what shoppers think of the app.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle, Plus, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -202,10 +203,8 @@ function HelpTab({ report }: { report: Report }) {
 
       {draft ? (
         <section className={card} data-testid="market-support-article-form">
-          <h3 className="font-bold text-codiq-text">
-            {draft.id ? "تعديل سؤال" : "سؤال جديد"}
-          </h3>
-          <select
+          <h3 className="font-bold text-codiq-text">{draft.id ? "تعديل سؤال" : "سؤال جديد"}</h3>
+          <select aria-label={t("fieldName.faqSection")}
             value={draft.sectionId}
             onChange={(event) => setDraft({ ...draft, sectionId: event.target.value })}
             className={input}
