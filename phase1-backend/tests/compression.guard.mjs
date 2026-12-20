@@ -28,6 +28,16 @@ import zlib from "node:zlib";
 import { promisify } from "node:util";
 import express from "express";
 import compression from "compression";
+import { readFileSync } from "node:fs";
+
+// 0. The server that answers production mounts it. Everything below tests the library on an app
+//    of its own; without this line, deleting `app.use(compression())` from server/index.ts left
+//    the guard green (ق-360, found by tools/guard-proofs.mjs).
+const serverSource = readFileSync(new URL("../../server/index.ts", import.meta.url), "utf8");
+assert.ok(
+  serverSource.split("\n").some((line) => /^\s*app\.use\(compression\(\)\);/.test(line)),
+  "server/index.ts no longer mounts compression() — every Arabic answer would leave uncompressed"
+);
 
 const gunzip = promisify(zlib.gunzip);
 const brotliDecompress = promisify(zlib.brotliDecompress);

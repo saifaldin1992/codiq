@@ -67,7 +67,10 @@ for (const { field, schema, screen, why } of REGISTERED) {
     broken.push({ field, why, where: schema, note: "المخطط لم يعد يقبله — احذف السطر من السجل" });
     continue;
   }
-  if (!new RegExp(`\\b${field}\\b`).test(screenSource)) {
+  // Sent means written as a key of the body (`note: …`, or `{ note }`), not the bare word: the
+  // return card's test id `inventory-return-note-input` kept this passing after the card stopped
+  // sending the note (ق-360, found by tools/guard-proofs.mjs).
+  if (!new RegExp(`\\b${field}\\s*:|[{,]\\s*${field}\\s*[,}]`).test(screenSource)) {
     broken.push({ field, why, where: screen, note: "الشاشة لا تعرف الحقل" });
   }
 }

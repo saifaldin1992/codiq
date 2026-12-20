@@ -163,6 +163,7 @@
 | `a11y-names` | `pnpm a11y-names:guard` | كلّ حقل وكلّ زرّ أيقونة له اسم يقرؤه قارئ الشاشة (ق-349) |
 | `test-db-safety` | `pnpm test-db-safety:guard` | كلّ اختبار يصل قاعدة بيانات يثبت أوّلاً أنّها قاعدة اختبار لا الإنتاج (ق-350) |
 | `mutation-anchors` | `pnpm mutation:anchors` | كلّ خطأٍ مزروع في `tools/mutants.json` ما زال يشير إلى سطره مرّةً واحدة؛ والتشغيل الكامل (`pnpm mutation:check`) أسبوعيّ في `mutation.yml` ويفشل إن مرّ خطأٌ مزروع بلا اختبارٍ يلاحظه (ق-359) |
+| `guard-proofs` | `pnpm guard:proofs` | كلّ حارسٍ من الـ62 يُريه `tools/guard-proofs.json` المخالفة التي كُتب لها (ملفٌّ مزروع أو سطرٌ معدَّل، يُعاد دائماً) فيجب أن يفشل ويسمّيها؛ حارسٌ يمرّ والقاعدة مكسورة يُفشل التشغيل (ق-360) |
 | `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً — سقّاطة لـ٢٤ ملفاً متضخّماً |
 | `i18n-literal` | `pnpm i18n:guard` | لا نصّ عربي جديد داخل الكود — الكتالوج `client/src/i18n` و`t()` (بوابة المرحلة 22 الأولى، سقّاطة) |
 | `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |

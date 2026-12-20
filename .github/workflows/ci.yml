@@ -1084,6 +1084,12 @@ jobs:
       - name: "Guard — the Arabic normalizer and its offline mirror stay identical"
         run: pnpm search:mirror
 
+      # ق-360: a guard that passes proves nothing on its own. Each of the 62 guards is shown the
+      # violation it exists for (a planted file or one edited line, always put back) and must
+      # fail naming it. Needs the build above (perf, sw) and the database (search:mirror).
+      - name: "Guard — every guard still catches what it was written to catch"
+        run: pnpm guard:proofs
+
       # ق-220: the order board's transition table is a hand-copied mirror of the
       # server's, and its DERIVED terminal set decides whether a bulk move gets the
       # «هذه حالة نهائية» confirmation. Drift = forty COD orders cancelled with one

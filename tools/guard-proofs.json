@@ -1,0 +1,585 @@
+[
+  {
+    "guard": "dialogs:guard",
+    "why": "a screen asks with window.confirm",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const ask = () => window.confirm(\"x\");\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "direction:guard",
+    "why": "a component sets dir=\"rtl\" again",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <div dir=\"rtl\" />;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "notify:guard",
+    "why": "a screen shows an error toast",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const fail = (toast: any) => toast.error(\"x\");\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "locale:guard",
+    "why": "a new screen names the locale itself",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const at = (d: Date) => d.toLocaleDateString(\"ar-IQ\");\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "i18n:guard",
+    "why": "a new screen writes its Arabic in the code",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const title = \"مرحباً\";\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "dashboard-api:guard",
+    "why": "a screen defines its own API error",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export class ProofApiError extends Error {}\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "inline:components",
+    "why": "a component is defined inside another's render",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export function Outer() {\n  const Inner = () => <b />;\n  return <Inner />;\n}\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "a11y-names:guard",
+    "why": "a select has no accessible name",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = ({ f }: any) => <select onChange={f}><option /></select>;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "theme:guard",
+    "why": "a new screen paints a raw colour",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <div style={{ color: \"#ff0000\" }} />;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
+    "why": "a raw password field without the reveal toggle",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <input type=\"password\" />;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "deps:guard",
+    "why": "the client imports the server",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export { app } from \"../../phase1-backend/src/app\";\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "workertimers:guard",
+    "why": "a module keeps its own repeating timer",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "setInterval(() => undefined, 60_000);\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "tenant:routing",
+    "why": "store data read straight from the shared client",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const read = (prisma: any) => prisma.storeOrder.findMany();\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "messaging:door",
+    "why": "a module reads the messaging tables past their door",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const read = (prisma: any) => prisma.platformThread.findMany();\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "cloudflare:passthrough",
+    "why": "the server reads a setting the Worker never hands it",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const v = process.env.CODIQ_GUARD_PROOF_SETTING;\n"
+    },
+    "expect": "CODIQ_GUARD_PROOF_SETTING"
+  },
+  {
+    "guard": "csrf:guard",
+    "why": "a write route skips the origin check",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any) => {\n  app.post(\"/guard-proof\", async () => ({}));\n};\n"
+    },
+    "expect": "/guard-proof"
+  },
+  {
+    "guard": "readcache:guard",
+    "why": "a public read names no cache policy",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any) => {\n  app.get(\"/public/guard-proof\", async () => ({}));\n};\n"
+    },
+    "expect": "/public/guard-proof"
+  },
+  {
+    "guard": "login:counter:guard",
+    "why": "a suite truncates tables but leaves the login counter",
+    "plant": {
+      "file": "phase1-backend/tests/guard-proof.integration.mjs",
+      "text": "export const sql = \"TRUNCATE TABLE users CASCADE\";\n"
+    },
+    "expect": "guard-proof.integration.mjs"
+  },
+  {
+    "guard": "ci:wiring",
+    "why": "a test file that CI never runs",
+    "plant": {
+      "file": "phase1-backend/tests/guard-proof.integration.mjs",
+      "text": "export {};\n"
+    },
+    "expect": "guard-proof.integration.mjs"
+  },
+  {
+    "guard": "loyalty:mirror",
+    "why": "the loyalty screen's limit drifts from the server's",
+    "edit": {
+      "file": "client/src/components/LoyaltySettingsCard.tsx",
+      "find": "const EARN_MAX = 1000;",
+      "replace": "const EARN_MAX = 1001;"
+    },
+    "expect": "أقصى نقاط"
+  },
+  {
+    "guard": "transitions:mirror",
+    "why": "the orders screen offers a move the server refuses",
+    "edit": {
+      "file": "client/src/components/order-workspace/shared.tsx",
+      "find": "  completed: [\"returned\"],",
+      "replace": "  completed: [\"returned\", \"cancelled\"],"
+    },
+    "expect": "جدول انتقالات"
+  },
+  {
+    "guard": "password:mirror",
+    "why": "the strength meter's minimum drifts from the policy",
+    "edit": {
+      "file": "client/src/lib/password-strength.ts",
+      "find": "const PASSWORD_MIN_LENGTH = 8;",
+      "replace": "const PASSWORD_MIN_LENGTH = 6;"
+    },
+    "expect": "PASSWORD_MIN_LENGTH"
+  },
+  {
+    "guard": "baghdad:time",
+    "why": "a screen cuts a UTC day from an instant",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const day = (d: Date) => d.toISOString().slice(0, 10);\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "validation:guard",
+    "why": "a write route reads its body without a schema",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any) => {\n  app.post(\"/guard-proof\", async (request: any) => request.body);\n};\n"
+    },
+    "expect": "/guard-proof"
+  },
+  {
+    "guard": "clock:guard",
+    "why": "a test pins a literal date",
+    "plant": {
+      "file": "phase1-backend/tests/guard-proof.unit.mjs",
+      "text": "export const at = new Date(\"2026-01-01T00:00:00Z\");\n"
+    },
+    "expect": "guard-proof.unit.mjs"
+  },
+  {
+    "guard": "brand:guard",
+    "why": "the brand is shouted",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const brand = \"CODIQ\";\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "outcome:vocabulary",
+    "why": "the worker writes a reason the screen cannot say",
+    "plant": {
+      "file": "phase1-backend/src/notifications/guard-proof.ts",
+      "text": "export const row = { outcome: \"guard_proof_outcome\" };\n"
+    },
+    "expect": "guard_proof_outcome"
+  },
+  {
+    "guard": "rollback:guard",
+    "why": "a new migration drops a released table",
+    "plant": {
+      "file": "prisma/migrations/99991231000000_guard_proof/migration.sql",
+      "text": "DROP TABLE \"stores\";\n"
+    },
+    "expect": "drops table stores"
+  },
+  {
+    "guard": "ledger:sign",
+    "why": "a ledger entry type is added without review",
+    "plant": {
+      "file": "prisma/migrations/99991231000000_guard_proof/migration.sql",
+      "text": "ALTER TABLE x ADD CONSTRAINT y CHECK (entry_type IN ('order_completed', 'guard_proof'));\n"
+    },
+    "expect": "guard_proof"
+  },
+  {
+    "guard": "checkout:payload",
+    "why": "checkout declares loyalty points and stops sending them",
+    "edit": {
+      "file": "client/src/lib/storefront-api.ts",
+      "find": "        ...(body.loyaltyPoints ? { loyaltyPoints: body.loyaltyPoints } : {}),\n",
+      "replace": ""
+    },
+    "expect": "declares loyaltyPoints"
+  },
+  {
+    "guard": "storefront:guard",
+    "why": "the server accepts a storefront field nothing sends",
+    "edit": {
+      "file": "phase1-backend/src/http/schemas/storefront-config.schema.ts",
+      "find": "export const updateStorefrontSettingsSchema = z\n  .object({\n",
+      "replace": "export const updateStorefrontSettingsSchema = z\n  .object({\n    guardProof: z.string().optional(),\n"
+    },
+    "expect": "guardProof"
+  },
+  {
+    "guard": "owner:surface:guard",
+    "why": "an owner security route no screen calls",
+    "edit": {
+      "file": "phase1-backend/src/http/routes/owner-security.ts",
+      "find": "export function registerOwnerSecurityRoutes(app: Express) {\n",
+      "replace": "export function registerOwnerSecurityRoutes(app: Express) {\n  app.get(\"/platform/security/guard-proof\", () => undefined);\n"
+    },
+    "expect": "/platform/security/guard-proof"
+  },
+  {
+    "guard": "logout:guard",
+    "why": "the staff shell loses its sign-out button",
+    "edit": {
+      "file": "client/src/pages/StaffDashboard.tsx",
+      "find": "onClick={() => void logout()}",
+      "replace": "onClick={() => undefined}"
+    },
+    "expect": "StaffDashboard"
+  },
+  {
+    "guard": "error:codes",
+    "why": "one error code answered with a second status",
+    "edit": {
+      "file": "docs/openapi.json",
+      "find": "\"ACCOUNT_HAS_NO_PASSWORD\": {\n      \"statuses\": [\n        409\n",
+      "replace": "\"ACCOUNT_HAS_NO_PASSWORD\": {\n      \"statuses\": [\n        409,\n        422\n"
+    },
+    "expect": "ACCOUNT_HAS_NO_PASSWORD"
+  },
+  {
+    "guard": "schema:sent",
+    "why": "the return screen stops sending the damage note",
+    "edit": {
+      "file": "client/src/components/ReturnInspectionCard.tsx",
+      "find": "? { note: (reason[row.id] ?? \"\").trim().slice(0, 500) }",
+      "replace": "? { reason: (reason[row.id] ?? \"\").trim().slice(0, 500) }"
+    },
+    "expect": "ReturnInspectionCard"
+  },
+  {
+    "guard": "storefront:routes",
+    "why": "a store page the router never delivers",
+    "edit": {
+      "file": "client/src/App.tsx",
+      "find": "          <Route path={\"/store/:storeSlug/account/wishlist\"} component={StorefrontWrapper} />\n",
+      "replace": ""
+    },
+    "expect": "wishlist"
+  },
+  {
+    "guard": "platform:nav",
+    "why": "a staff permission loses its screen",
+    "edit": {
+      "file": "client/src/config/platform-staff-navigation.ts",
+      "find": "    permission: \"audit.view\",",
+      "replace": "    permission: \"overview.view\","
+    },
+    "expect": "audit"
+  },
+  {
+    "guard": "screens:guard",
+    "why": "a menu entry marked implemented has no screen",
+    "edit": {
+      "file": "client/src/dashboard/merchant-screens.tsx",
+      "find": "  \"/merchant/dashboard/customers/abandoned-carts\": ",
+      "replace": "  \"/merchant/dashboard/customers/carts-moved\": "
+    },
+    "expect": "customers/abandoned-carts"
+  },
+  {
+    "guard": "template:guard",
+    "why": "the template's debug collector comes back",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const collector = \"/__manus__/debug-collector.js\";\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "ci:workflow:guard",
+    "why": "a market suite CI never runs",
+    "plant": {
+      "file": "phase1-backend/tests/market-guard-proof.integration.mjs",
+      "text": "export {};\n"
+    },
+    "expect": "market-guard-proof.integration.mjs"
+  },
+  {
+    "guard": "deploy:gates",
+    "why": "a pull request may trigger the deploy",
+    "edit": {
+      "file": ".github/workflows/deploy.yml",
+      "find": "workflow_run.event == 'push'",
+      "replace": "workflow_run.event == 'pull_request'"
+    },
+    "expect": "only a push triggers the deploy"
+  },
+  {
+    "guard": "perf:guard",
+    "why": "the first load outgrows its budget",
+    "edit": {
+      "file": "phase1-backend/tests/perf-budget.json",
+      "find": "\"entryJsGzipMax\": 140000",
+      "replace": "\"entryJsGzipMax\": 1000"
+    },
+    "expect": "exceeds the landing budget"
+  },
+  {
+    "guard": "imagecache:guard",
+    "why": "a public picture route names no cache policy",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any) => {\n  app.get(\"/public/guard-proof/:id\", async (q: any, r: any) => r.send(await getProductImageBytes(q)));\n};\n"
+    },
+    "expect": "/public/guard-proof/:id"
+  },
+  {
+    "guard": "column:roundtrip",
+    "why": "the registration list stops reading the owner's name",
+    "edit": {
+      "file": "phase1-backend/src/services/registration.service.ts",
+      "find": "      email: true,\n      ownerName: true,\n      phoneNormalized: true,\n",
+      "replace": "      email: true,\n      phoneNormalized: true,\n"
+    },
+    "expect": "ownerName"
+  },
+  {
+    "guard": "order:money",
+    "why": "the order screen drops the loyalty discount",
+    "edit": {
+      "file": "phase1-backend/src/services/order-lifecycle.service.ts",
+      "find": "    loyaltyDiscountIqd: order.loyaltyDiscountIqd ?? 0,\n",
+      "replace": ""
+    },
+    "expect": "loyaltyDiscountIqd"
+  },
+  {
+    "guard": "capability:guard",
+    "why": "a team route forgets its availability check",
+    "edit": {
+      "file": "phase1-backend/src/http/routes/team.ts",
+      "find": "      await assertCapabilityAvailable(\"team.staff\", store);\n      const input = parseOrThrow(createStoreStaffSchema",
+      "replace": "      const input = parseOrThrow(createStoreStaffSchema"
+    },
+    "expect": "POST /merchant/stores/:storeSlug/team ("
+  },
+  {
+    "guard": "upload:limits",
+    "why": "an upload parser without the field limits",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "import multer from \"multer\";\nexport const upload = multer({ storage: multer.memoryStorage() });\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "keyset:guard",
+    "why": "a new keyset list with no index row",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const page = (keysetWhere: any) => keysetWhere(\"guardProofAt\", \"desc\", null);\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "tone:test",
+    "why": "a screen addresses the merchant in the feminine",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const prompt = \"أرفقي الصورة\";\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "surface:guard",
+    "why": "a route nobody can reach",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any) => {\n  app.get(\"/merchant/stores/:storeSlug/guard-proof/monthly-ledger\", async () => ({}));\n};\n"
+    },
+    "expect": "guard-proof/monthly-ledger"
+  },
+  {
+    "guard": "list:guard",
+    "why": "a store list with no second page",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any, prisma: any) => {\n  app.get(\"/merchant/stores/:storeSlug/guard-proofs\", async (q: any, r: any) => {\n    r.json({ items: await prisma.product.findMany() });\n  });\n};\n"
+    },
+    "expect": "guard-proofs"
+  },
+  {
+    "guard": "test-db-safety:guard",
+    "why": "a suite reaches the database without the safety check",
+    "plant": {
+      "file": "phase1-backend/tests/guard-proof.integration.mjs",
+      "text": "import { PrismaClient } from \"@prisma/client\";\nexport const db = new PrismaClient();\n"
+    },
+    "expect": "guard-proof.integration.mjs"
+  },
+  {
+    "guard": "sw:guard",
+    "why": "the till's precache list drifts from the build",
+    "edit": {
+      "file": "dist/public/sw.js",
+      "find": "self.__PRECACHE__ = [",
+      "replace": "self.__PRECACHE__ = [\"/assets/guard-proof.js\","
+    },
+    "expect": "guard-proof.js"
+  },
+  {
+    "guard": "compression:guard",
+    "why": "the production server stops compressing",
+    "edit": {
+      "file": "server/index.ts",
+      "find": "  app.use(compression());\n",
+      "replace": ""
+    },
+    "expect": "no longer mounts compression()"
+  },
+  {
+    "guard": "headers:guard",
+    "why": "the policy refuses the till's service worker",
+    "edit": {
+      "file": "phase1-backend/src/http/security-headers.ts",
+      "find": "    \"worker-src\": [\"'self'\"],",
+      "replace": "    \"worker-src\": [\"'none'\"],"
+    },
+    "expect": "worker-src"
+  },
+  {
+    "guard": "logging:guard",
+    "why": "the log stops hiding passwords",
+    "edit": {
+      "file": "phase1-backend/src/logging/redact.ts",
+      "find": "  /pass|secret|token|",
+      "replace": "  /secret|token|"
+    },
+    "expect": "pass"
+  },
+  {
+    "guard": "backup:guard",
+    "why": "the dumps are kept for less than the documented window",
+    "edit": {
+      "file": "phase1-backend/src/backup/backup-policy.ts",
+      "find": "  retentionDays: 30,",
+      "replace": "  retentionDays: 3,"
+    },
+    "expect": "retention"
+  },
+  {
+    "guard": "search:mirror",
+    "why": "the till's normalizer stops dropping the tatweel",
+    "edit": {
+      "file": "shared/search/arabic-normalize.ts",
+      "find": "    at(0x0640), // tatweel ـ\n",
+      "replace": ""
+    },
+    "expect": "ـ"
+  },
+  {
+    "guard": "docs:fresh",
+    "why": "a document states a migration count that is no longer true",
+    "edit": {
+      "file": "docs/PROJECT_STATE.md",
+      "find": "**١٨٤ هجرة**",
+      "replace": "**١٨٣ هجرة**"
+    },
+    "expect": "PROJECT_STATE"
+  },
+  {
+    "guard": "openapi:guard",
+    "why": "a route the API document does not describe",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "export const register = (app: any) => {\n  app.get(\"/merchant/stores/:storeSlug/guard-proof\", async () => ({}));\n};\n"
+    },
+    "expect": "guard-proof"
+  },
+  {
+    "guard": "paged:screens",
+    "why": "a screen reads a paged list and stops at page one",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const inbox = () => fetch(\"/api/market/inbox\").then((r) => r.json());\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "perf:guard",
+    "why": "the store page's first load outgrows its budget",
+    "edit": {
+      "file": "phase1-backend/tests/perf-budget.json",
+      "find": "\"storefrontFirstLoadGzipMax\": 90000",
+      "replace": "\"storefrontFirstLoadGzipMax\": 1000"
+    },
+    "expect": "storefront budget FAILED"
+  }
+]
