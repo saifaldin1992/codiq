@@ -13,7 +13,6 @@ import {
   Sparkles,
   Clapperboard,
   ChevronLeft,
-  CircleAlert,
   Copy,
   Crosshair,
   Heart,
@@ -44,22 +43,7 @@ import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { copyAndNotify } from "@/lib/notify";
 import type { Address } from "./market-account-types";
-
-const field =
-  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
-const primary =
-  "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
-
-function Problem({ text }: { text: string | null }) {
-  return text ? (
-    <p
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-      data-testid="market-account-error"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
-  ) : null;
-}
+import { Back, field, primary, Problem } from "./account-parts";
 
 // ── sign-in: phone + password (MarketSignInPages.tsx) ─────────────────────────
 
@@ -86,8 +70,12 @@ export function MarketAccountPage() {
     <div className="space-y-4" data-testid="market-account">
       <section className="flex items-center gap-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         {shopper.avatarUrl ? (
-          <img loading="eager" src={shopper.avatarUrl}
-            alt="" className="h-14 w-14 rounded-full object-cover" />
+          <img
+            loading="eager"
+            src={shopper.avatarUrl}
+            alt=""
+            className="h-14 w-14 rounded-full object-cover"
+          />
         ) : (
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
             <UserRound className="h-7 w-7" />
@@ -238,50 +226,38 @@ function MenuLink({
 
 const useSignedIn = useShopper;
 
-function Back({ href, label }: { href: string; label: string }) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
-    >
-      <ChevronLeft className="h-4 w-4 rotate-180" /> {label}
-    </Link>
-  );
-}
-
 // ── بياناتي ──────────────────────────────────────────────────────────────────
-
-type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
 
 export function MarketAccountInfoPage() {
   const { status, shopper } = useSignedIn();
-  const [draft, setDraft] = useState({
-    fullName: "",
-    email: "",
-    gender: "" as "" | "male" | "female",
-    interests: [] as number[],
-  });
+  if (status === "loading") return null;
+  if (!shopper) return <MarketSignIn />;
+  return <AccountInfoForm key={shopper.id} shopper={shopper} />;
+}
+
+type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
+
+/**
+ * The draft starts FROM the account, in the first render — never filled in afterwards by an
+ * effect: an edit made before such an effect ran spread an empty copy, so the save went out
+ * with no email and was refused (CI on 47aaf9d). Every edit also updates the latest draft.
+ */
+function AccountInfoForm({ shopper }: { shopper: Shopper }) {
+  const [draft, setDraft] = useState(() => ({
+    fullName: shopper.fullName ?? "",
+    email: shopper.email ?? "",
+    gender: (shopper.gender ?? "") as "" | "male" | "female",
+    interests: shopper.interests,
+  }));
   const [categories, setCategories] = useState<CategoryNode[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (shopper)
-      setDraft({
-        fullName: shopper.fullName ?? "",
-        email: shopper.email ?? "",
-        gender: shopper.gender ?? "",
-        interests: shopper.interests,
-      });
-  }, [shopper]);
-  useEffect(() => {
     marketGet<{ categories: CategoryNode[] }>("/api/market/categories")
       .then((body) => setCategories(body.categories))
       .catch(() => undefined);
   }, []);
-  if (status === "loading") return null;
-  if (!shopper) return <MarketSignIn />;
-
   const save = async () => {
     setBusy(true);
     setFailure(null);
@@ -336,12 +312,12 @@ export function MarketAccountInfoPage() {
     }
   };
   const toggle = (id: number) =>
-    setDraft({
-      ...draft,
-      interests: draft.interests.includes(id)
-        ? draft.interests.filter((other) => other !== id)
-        : [...draft.interests, id],
-    });
+    setDraft((now) => ({
+      ...now,
+      interests: now.interests.includes(id)
+        ? now.interests.filter((other) => other !== id)
+        : [...now.interests, id],
+    }));
 
   return (
     <div className="space-y-4" data-testid="market-account-info">
@@ -349,8 +325,12 @@ export function MarketAccountInfoPage() {
       <h1 className="text-xl font-black text-codiq-text">بياناتي</h1>
       <section className="flex items-center gap-4 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         {shopper.avatarUrl ? (
-          <img loading="lazy" src={shopper.avatarUrl}
-            alt="" className="h-16 w-16 rounded-full object-cover" />
+          <img
+            loading="lazy"
+            src={shopper.avatarUrl}
+            alt=""
+            className="h-16 w-16 rounded-full object-cover"
+          />
         ) : (
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
             <UserRound className="h-8 w-8" />
@@ -382,7 +362,7 @@ export function MarketAccountInfoPage() {
           الاسم
           <input
             value={draft.fullName}
-            onChange={(event) => setDraft({ ...draft, fullName: event.target.value })}
+            onChange={(event) => setDraft((now) => ({ ...now, fullName: event.target.value }))}
             maxLength={80}
             className={field}
             data-testid="market-info-name"
@@ -392,7 +372,7 @@ export function MarketAccountInfoPage() {
           البريد الإلكترونيّ (اختياريّ)
           <input
             value={draft.email}
-            onChange={(event) => setDraft({ ...draft, email: event.target.value })}
+            onChange={(event) => setDraft((now) => ({ ...now, email: event.target.value }))}
             type="email"
             dir="ltr"
             className={field}
@@ -411,7 +391,9 @@ export function MarketAccountInfoPage() {
                 key={value}
                 type="button"
                 aria-pressed={draft.gender === value}
-                onClick={() => setDraft({ ...draft, gender: draft.gender === value ? "" : value })}
+                onClick={() =>
+                  setDraft((now) => ({ ...now, gender: now.gender === value ? "" : value }))
+                }
                 className={`flex-1 rounded-full border py-2 text-sm ${draft.gender === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
               >
                 {label}
@@ -448,7 +430,7 @@ export function MarketAccountInfoPage() {
         {draft.interests.length ? (
           <button
             type="button"
-            onClick={() => setDraft({ ...draft, interests: [] })}
+            onClick={() => setDraft((now) => ({ ...now, interests: [] }))}
             className="text-xs font-bold text-codiq-accent"
           >
             مسح التفضيلات
@@ -648,7 +630,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
 
   const districts =
     geo?.governorates.find((row) => row.key === draft.governorateKey)?.districts ?? [];
-  const set = (patch: Partial<typeof draft>) => setDraft({ ...draft, ...patch });
+  const set = (patch: Partial<typeof draft>) => setDraft((now) => ({ ...now, ...patch }));
 
   const locate = () =>
     navigator.geolocation?.getCurrentPosition(
@@ -838,9 +820,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
               </button>
             </>
           ) : (
-            <span className="text-[11px] text-codiq-text-muted">
-              اختياريّ، يساعد المندوب.
-            </span>
+            <span className="text-[11px] text-codiq-text-muted">اختياريّ، يساعد المندوب.</span>
           )}
         </div>
         <label className="flex items-center gap-2 text-sm text-codiq-text">

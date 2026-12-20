@@ -1298,7 +1298,7 @@
   },
   "client/src/market/pages/MarketAccountPages.tsx": {
    "longLines": 1,
-   "oversize": 547,
+   "oversize": 530,
    "longFunctions": 4
   },
   "client/src/market/pages/MarketCampaignPage.tsx": {

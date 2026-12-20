@@ -134,6 +134,21 @@ try {
   await page.getByTestId("market-account-name").waitFor();
 
   // ── profile ─────────────────────────────────────────────────────────────────
+  // A quick hand: the name is typed the instant the form appears, before React's effects run.
+  // The draft once came from an effect, so an edit in that gap spread a copy with no email
+  // and the save was refused «البريد مطلوب» (CI on 47aaf9d). Typing from a MutationObserver,
+  // in the same task that inserted the form, makes that gap certain.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const input = document.querySelector('[data-testid="market-info-name"]');
+      if (!input) return;
+      observer.disconnect();
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      setValue.call(input, "زينب");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await page.getByTestId("market-account-info-link").click();
   await page.getByTestId("market-info-name").fill("زينب علي");
   await page
