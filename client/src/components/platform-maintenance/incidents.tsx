@@ -166,7 +166,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           size="sm"
           disabled={saving || form.title.trim().length < 3 || form.publicMessage.trim().length < 3}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
+          className="mt-3 rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
           data-testid="incident-submit"
         >
           {saving ? (

@@ -34,7 +34,7 @@ export function CouponForm({
       className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
     >
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <TicketPercent className="h-5 w-5" />
         </span>
         <div>

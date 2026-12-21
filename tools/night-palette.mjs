@@ -118,9 +118,19 @@ export function dayPalette(css) {
 export const PAIRS = [
   ["--codiq-text", ["--codiq-canvas", "--codiq-surface", "--codiq-surface-sunken"], 7],
   ["--codiq-text-secondary", ["--codiq-canvas", "--codiq-surface", "--codiq-surface-sunken"], 4.5],
-  ["--codiq-text-muted", ["--codiq-surface", "--codiq-surface-sunken"], 4.5],
+  [
+    "--codiq-text-muted",
+    ["--codiq-surface", "--codiq-surface-sunken", "--codiq-canvas", "--codiq-neutral-soft"],
+    4.5,
+  ],
   ["--codiq-accent", ["--codiq-surface", "--codiq-canvas"], 4.5],
   ["--codiq-accent-on-soft", ["--codiq-accent-soft"], 4.5],
+  // ق-370: words on a solid fill — white by day, turned dark at night by the rule.
+  [
+    "--codiq-on-fill",
+    ["--codiq-accent", "--codiq-accent-strong", "--codiq-success", "--codiq-danger"],
+    4.5,
+  ],
   ["--codiq-accent-strong", ["--codiq-surface"], 4.5],
   ["--codiq-success", ["--codiq-surface", "--codiq-success-soft"], 4.5],
   ["--codiq-danger", ["--codiq-surface", "--codiq-danger-soft"], 4.5],

@@ -53,7 +53,7 @@ export function ProfitCard({ storeSlug, range }: { storeSlug: string; range: str
     >
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-bold text-codiq-text">{t("cost.profit.title")}</p>
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Coins className="h-4.5 w-4.5" strokeWidth={1.9} />
         </div>
       </div>

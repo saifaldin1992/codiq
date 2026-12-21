@@ -155,7 +155,7 @@ export function SignupForm({
         ) : null}
         <Button
           onClick={() => navigate("/merchant/login")}
-          className="cq-cta mt-5 rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
+          className="cq-cta mt-5 rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
         >
           ادخل إلى لوحة التاجر <ArrowLeft className="mr-2 h-4 w-4" />
         </Button>
@@ -272,7 +272,7 @@ export function SignupForm({
         <Button
           data-testid="signup-submit"
           disabled={pending}
-          className="cq-cta w-full rounded-xl bg-codiq-accent py-6 text-base font-bold text-white hover:bg-codiq-accent-hover"
+          className="cq-cta w-full rounded-xl bg-codiq-accent py-6 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
         >
           {/* The default plan is the one `subscribeMerchantToDefaultPlan` really
               assigns (DEFAULT_PLAN_CODE), flagged `isDefault` by the plans API —

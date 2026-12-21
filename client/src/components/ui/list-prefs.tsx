@@ -100,7 +100,7 @@ export function AppliedFiltersChip({ count, onClear }: { count: number; onClear:
       data-testid="applied-filters"
       onClick={onClear}
       aria-label={`${t("list.applied", { count })} — ${t("list.clearApplied")}`}
-      className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent-hover hover:bg-codiq-accent hover:text-white"
+      className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent-hover hover:bg-codiq-accent hover:text-codiq-on-fill"
     >
       {t("list.applied", { count })}
       <X className="h-3.5 w-3.5" />

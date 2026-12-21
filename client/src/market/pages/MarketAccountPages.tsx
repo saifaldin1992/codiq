@@ -77,7 +77,7 @@ export function MarketAccountPage() {
             className="h-14 w-14 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
             <UserRound className="h-7 w-7" />
           </span>
         )}
@@ -332,7 +332,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
             className="h-16 w-16 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
             <UserRound className="h-8 w-8" />
           </span>
         )}
@@ -514,7 +514,7 @@ export function MarketAddressesPage() {
               <p className="flex items-center gap-2 text-sm font-black text-codiq-text">
                 {address.label}
                 {address.isDefault ? (
-                  <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent">
+                  <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-on-soft">
                     الافتراضي
                   </span>
                 ) : null}
@@ -697,7 +697,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
               type="button"
               aria-pressed={draft.label === label}
               onClick={() => set({ label })}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.label === label ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text-secondary"}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.label === label ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text-secondary"}`}
             >
               {label}
             </button>

@@ -198,7 +198,7 @@ function Kpi({
     >
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Icon className="h-4 w-4" strokeWidth={1.9} />
         </span>
       </div>

@@ -156,7 +156,7 @@ function Candidates(props: {
               className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-right text-sm hover:bg-codiq-surface-sunken aria-pressed:bg-codiq-accent-soft"
             >
               <span
-                className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${on ? "border-codiq-accent bg-codiq-accent text-white" : "border-codiq-border-strong"}`}
+                className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${on ? "border-codiq-accent bg-codiq-accent text-codiq-on-fill" : "border-codiq-border-strong"}`}
               >
                 {on ? <Check className="h-3 w-3" /> : null}
               </span>

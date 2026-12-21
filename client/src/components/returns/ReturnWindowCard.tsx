@@ -10,7 +10,7 @@ import { notifyDone } from "@/lib/notify";
 
 type Policy = { windowDays: number; maxWindowDays: number };
 const SAVE =
-  "rounded-xl bg-codiq-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-60";
+  "rounded-xl bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-on-fill disabled:opacity-60";
 
 function useReturnWindow(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/returns`;

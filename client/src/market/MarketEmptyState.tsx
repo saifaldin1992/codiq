@@ -23,7 +23,7 @@ export function MarketEmptyState({
       className="flex flex-col items-center gap-3 rounded-[28px] bg-codiq-surface px-6 py-12 text-center shadow-sm"
       data-testid={testId}
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
         <Icon className="h-7 w-7" />
       </span>
       <p className="text-base font-bold text-codiq-text">{title}</p>

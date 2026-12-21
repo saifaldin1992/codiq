@@ -8,7 +8,7 @@ import { formatDate, labelForActor, statuses, type OrderEvent } from "./shared";
 
 const DOT =
   "relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full " +
-  "bg-codiq-accent-soft text-codiq-accent";
+  "bg-codiq-accent-soft text-codiq-accent-on-soft";
 const LINE = "absolute right-[13px] top-7 h-[calc(100%-16px)] w-px bg-codiq-border-strong";
 
 const reasonWords = (code: string) =>

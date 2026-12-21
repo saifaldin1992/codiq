@@ -79,7 +79,7 @@ export default function StorefrontTrackOrderPage() {
 
       <div className="overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_rgba(35,63,104,.08)]">
         <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-white">
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
             <PackageSearch className="h-5 w-5" />
           </div>
           <p className="mt-5 text-sm font-bold text-codiq-accent">تتبّع الطلب</p>
@@ -150,7 +150,7 @@ export default function StorefrontTrackOrderPage() {
 
       {order ? (
         <div data-testid="track-result" className="space-y-4">
-          <div className="rounded-[28px] bg-codiq-accent-strong p-6 text-white shadow-lg sm:p-8">
+          <div className="rounded-[28px] bg-codiq-brand-deep p-6 text-white shadow-lg sm:p-8">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
               <div>
                 <p className="text-sm font-bold text-white/70">رقم الطلب</p>

@@ -74,7 +74,7 @@ export default function CustomerOrderDetailPage() {
         <ArrowRight className="h-4 w-4" />
         العودة إلى طلباتي
       </Link>
-      <div className="rounded-[28px] bg-codiq-accent-strong p-6 text-white shadow-lg sm:p-8">
+      <div className="rounded-[28px] bg-codiq-brand-deep p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
           <div>
             <p className="text-sm font-bold text-white/70">رقم الطلب</p>

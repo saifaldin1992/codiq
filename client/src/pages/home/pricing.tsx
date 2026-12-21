@@ -249,7 +249,7 @@ export function PricingSection({
                         data-testid={`plan-cta-${plan.code}`}
                         disabled={ctaBusy}
                         onClick={() => onUpgrade(plan)}
-                        className="cq-cta w-full rounded-xl bg-codiq-accent py-5 font-bold text-white hover:bg-codiq-accent-hover"
+                        className="cq-cta w-full rounded-xl bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
                       >
                         الترقية إلى هذه الخطة
                       </Button>
@@ -261,7 +261,7 @@ export function PricingSection({
                       variant={recommended ? "default" : "outline"}
                       className={
                         recommended
-                          ? "cq-cta w-full rounded-xl bg-codiq-accent py-5 font-bold text-white hover:bg-codiq-accent-hover"
+                          ? "cq-cta w-full rounded-xl bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
                           : "cq-cta--ghost w-full rounded-xl border-codiq-border-strong bg-codiq-surface py-5 font-bold text-codiq-accent hover:bg-codiq-surface-sunken"
                       }
                     >

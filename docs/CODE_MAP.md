@@ -13,7 +13,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 3 | 367 | components، components/ui، contexts، lib، pages | — |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 309 | 52035 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 309 | 52038 | components/ui، config، contexts، hooks، i18n، lib، market، messaging، pages، shared | client/src، dashboard، lib، market، pages |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 22 | 1880 | contexts، hooks، i18n، lib | client/src، components، lib، market، messaging، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 9 | 1105 | i18n، shared | components، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 51 | — | client/src، components، components/ui |
@@ -136,8 +136,8 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4911 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 390 | 101504 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، shared، tools | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 390 | 101538 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، shared، tools | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 187 | 13321 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 439 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: كلّ قاعدةٍ يطبّقانها معاً، مكتوبةٌ مرّةً واحدة | 17 | 988 | — | components، config، lib، market، pages، auth، http/schemas، modules/market-account، modules/market-cart، modules/market-stores، services، services/entitlement، services/orders، services/storefront، phase1-backend/tests |
-| `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 20 | 2612 | — | phase1-backend/tests |
+| `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 20 | 2622 | — | phase1-backend/tests |

@@ -273,7 +273,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             <Button
               data-testid="team-create-submit"
               disabled={busy}
-              className="rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
+              className="rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "إنشاء الموظف"}
             </Button>
@@ -394,7 +394,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     className={
                       membership.isActive
                         ? "rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                        : "rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
+                        : "rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                     }
                     onClick={() =>
                       void run(
@@ -466,7 +466,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   labels={PERMISSION_LABELS}
                   overrides={membership.overrides}
                   testIdPrefix=""
-                  saveClassName="mt-3 rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
+                  saveClassName="mt-3 rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
                   busy={busy}
                   onSave={(overrides) =>
                     run(async () => {

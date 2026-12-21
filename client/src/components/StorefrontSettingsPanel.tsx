@@ -396,7 +396,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
           </button>
         ))}
       </div>
-      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-white hover:bg-codiq-accent-hover">
+      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-codiq-on-fill hover:bg-codiq-accent-hover">
         <Upload className="h-4 w-4" />
         {busy ? "جارٍ الرفع…" : "رفع صور"}
         <input

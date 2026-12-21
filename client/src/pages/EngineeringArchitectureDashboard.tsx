@@ -280,7 +280,7 @@ export default function EngineeringArchitectureDashboard() {
       <header className="sticky top-0 z-40 border-b border-codiq-border bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent text-white shadow-[0_10px_20px_rgba(30,111,219,0.25)]">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill shadow-[0_10px_20px_rgba(30,111,219,0.25)]">
               <Layers3 className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -315,7 +315,7 @@ export default function EngineeringArchitectureDashboard() {
       </header>
 
       <main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
-        <section className="relative overflow-hidden rounded-[32px] border border-codiq-border-strong bg-codiq-accent-strong px-6 py-7 text-white shadow-[0_20px_50px_rgba(26,53,94,0.19)] sm:px-9 sm:py-9">
+        <section className="relative overflow-hidden rounded-[32px] border border-codiq-border-strong bg-codiq-brand-deep px-6 py-7 text-white shadow-[0_20px_50px_rgba(26,53,94,0.19)] sm:px-9 sm:py-9">
           <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-codiq-accent/30 blur-3xl" />
           <div className="absolute bottom-0 right-1/4 h-52 w-52 rounded-full bg-codiq-success/15 blur-3xl" />
           <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(390px,0.8fr)] xl:items-end">
@@ -380,7 +380,7 @@ export default function EngineeringArchitectureDashboard() {
                 <p className="text-xs font-bold text-codiq-text-muted">دليل التغيير</p>
                 <p className="mt-1 text-base font-bold text-codiq-text">PR محمي وCI تكامل حاجب</p>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
                 <GitPullRequest className="h-5 w-5" />
               </span>
             </div>
@@ -444,7 +444,7 @@ export default function EngineeringArchitectureDashboard() {
                 </li>
               ))}
             </ol>
-            <div className="mt-5 rounded-2xl bg-codiq-accent-strong p-4 text-white">
+            <div className="mt-5 rounded-2xl bg-codiq-brand-deep p-4 text-white">
               <p className="flex items-center gap-2 text-xs font-bold text-white/70">
                 <Terminal className="h-4 w-4" /> قاعدة توقف فورية
               </p>
@@ -519,7 +519,7 @@ export default function EngineeringArchitectureDashboard() {
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-codiq-accent px-2.5 py-1 text-[11px] font-bold text-white">
+                  <span className="rounded-full bg-codiq-accent px-2.5 py-1 text-[11px] font-bold text-codiq-on-fill">
                     المرحلة {activeStage.phase}
                   </span>
                   <span

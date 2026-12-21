@@ -121,7 +121,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             key={chip.value || "all"}
             type="button"
             onClick={() => setSegment(chip.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-codiq-accent text-white shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-codiq-accent text-codiq-on-fill shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
           >
             {chip.label}
           </button>

@@ -153,7 +153,7 @@ export function SupportTicketsWorkspace({
                         <ShieldAlert className="h-3 w-3" /> مصعَّدة
                       </span>
                     ) : null}
-                    <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent">
+                    <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft">
                       {ticket.statusLabel}
                     </span>
                   </span>

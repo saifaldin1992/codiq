@@ -91,7 +91,7 @@ function ReasonForm({ busy, onConfirm, onCancel }: FormProps) {
         disabled={busy}
         data-testid="customer-block-confirm"
         onClick={() => onConfirm(reason)}
-        className="h-8 rounded-lg bg-codiq-danger px-2.5 text-[11px] font-bold text-white hover:bg-codiq-danger"
+        className="h-8 rounded-lg bg-codiq-danger px-2.5 text-[11px] font-bold text-codiq-on-fill hover:bg-codiq-danger"
       >
         {t("customers.access.confirm")}
       </Button>

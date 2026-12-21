@@ -63,6 +63,8 @@
   --color-codiq-brand-coin: var(--codiq-brand-coin);
   --color-codiq-brand-ink: var(--codiq-brand-ink);
   --color-codiq-brand-spark: var(--codiq-brand-spark);
+  --color-codiq-brand-deep: var(--codiq-brand-deep);
+  --color-codiq-on-fill: var(--codiq-on-fill);
   --color-codiq-canvas: var(--codiq-canvas);
   --color-codiq-danger: var(--codiq-danger);
   --color-codiq-danger-border: var(--codiq-danger-border);
@@ -120,7 +122,7 @@
   /* text, darkest to lightest */
   --codiq-text: #1e2d45;
   --codiq-text-secondary: #53617a;
-  --codiq-text-muted: #718097;
+  --codiq-text-muted: #637084;
 
   /* lines */
   --codiq-border: #e7ecf4;
@@ -133,6 +135,7 @@
   --codiq-accent-soft: #eaf2ff; /* tinted background */
   --codiq-accent-on-soft: #155fc4; /* text on that background */
   --codiq-accent-tint: #c9d9f0; /* a placeholder bar in a drawn screen, between soft and border */
+  --codiq-on-fill: #ffffff; /* words on a solid fill: accent, accent-strong, success, danger */
 
   /* status — each a pair: a readable foreground and its tint */
   --codiq-success: #287453;

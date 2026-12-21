@@ -36,8 +36,8 @@ export const BADGE_ICONS: Record<BadgeCode, LucideIcon> = {
 export const TIER_CLASSES: Record<MarketTier, string> = {
   bronze: "bg-codiq-warning-soft text-codiq-warning",
   silver: "bg-codiq-neutral-soft text-codiq-text-secondary",
-  gold: "bg-codiq-warning-soft text-codiq-rating",
-  platinum: "bg-codiq-accent-soft text-codiq-accent",
+  gold: "bg-codiq-warning-soft text-codiq-warning ring-1 ring-codiq-rating",
+  platinum: "bg-codiq-accent-soft text-codiq-accent-on-soft",
 };
 
 export function TierChip({ tier, prefix = "متجر" }: { tier: MarketTier; prefix?: string }) {

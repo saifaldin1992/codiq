@@ -113,7 +113,7 @@ export default function CustomerOrdersPage() {
               </div>
             </Link>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-codiq-neutral-soft pt-4">
-              <span className="rounded-full bg-codiq-accent-soft px-3 py-1 text-xs font-black text-codiq-accent">
+              <span className="rounded-full bg-codiq-accent-soft px-3 py-1 text-xs font-black text-codiq-accent-on-soft">
                 {orderStatusLabel(order.status)}
               </span>
               <div className="flex items-center gap-3">

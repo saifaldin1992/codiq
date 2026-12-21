@@ -109,7 +109,7 @@ function ScheduledSection({
   return (
     <div className="rounded-[26px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-6">
       <div className="flex items-start gap-3.5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Icon className="h-4.5 w-4.5" />
         </div>
         <div className="min-w-0 flex-1">

@@ -183,7 +183,7 @@ export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }
       data-testid="market-sign-in"
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Phone className="h-6 w-6" />
         </span>
         <div>

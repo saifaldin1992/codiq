@@ -337,7 +337,7 @@ function FlagButton({
       onClick={onClick}
       aria-pressed={on}
       data-testid={testId}
-      className={`rounded-full border px-3 py-1.5 font-bold ${on ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text-secondary"}`}
+      className={`rounded-full border px-3 py-1.5 font-bold ${on ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text-secondary"}`}
     >
       {children}
     </button>

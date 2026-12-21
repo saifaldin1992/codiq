@@ -308,7 +308,7 @@ export default function CustomerAddressesPage() {
                         disabled={busy}
                         data-testid="address-delete-confirm"
                         onClick={() => void remove(address)}
-                        className="rounded-xl bg-codiq-danger text-xs font-bold text-white hover:bg-codiq-danger"
+                        className="rounded-xl bg-codiq-danger text-xs font-bold text-codiq-on-fill hover:bg-codiq-danger"
                       >
                         تأكيد الحذف
                       </Button>

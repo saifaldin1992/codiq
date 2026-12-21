@@ -108,7 +108,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-lg rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <KeyRound className="h-5 w-5" />
         </div>
         <h1 className="text-xl font-bold text-codiq-text">فعّل المصادقة الثنائية أولاً</h1>

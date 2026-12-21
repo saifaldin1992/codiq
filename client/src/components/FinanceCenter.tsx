@@ -315,7 +315,7 @@ export function FinanceCenter() {
                       data-testid={`finance-settle-${merchant.email}`}
                       size="sm"
                       disabled={busy}
-                      className="rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
+                      className="rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
                       onClick={() => void openSettle(merchant)}
                     >
                       تسوية الفترة
@@ -384,7 +384,7 @@ export function FinanceCenter() {
                         data-testid="finance-settle-confirm"
                         size="sm"
                         disabled={busy || !preview}
-                        className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
+                        className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                       >
                         تأكيد التسوية
                       </Button>
@@ -458,7 +458,7 @@ export function FinanceCenter() {
             size="sm"
             disabled={busy || !adjustOrderId.trim()}
             onClick={() => void adjust()}
-            className="rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
+            className="rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
           >
             تسجيل قيد الإرجاع
           </Button>

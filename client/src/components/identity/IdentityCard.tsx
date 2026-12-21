@@ -51,7 +51,7 @@ function standing(identity: StoreIdentity): { text: string; tone: "ok" | "warn" 
 const TONE = {
   ok: "bg-codiq-success-soft text-codiq-success",
   warn: "bg-codiq-danger-soft text-codiq-danger",
-  info: "bg-codiq-accent-soft text-codiq-accent",
+  info: "bg-codiq-accent-soft text-codiq-accent-on-soft",
 };
 
 type Draft = { kind: DocumentKind; number: string; image: File | null };

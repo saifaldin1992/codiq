@@ -600,7 +600,7 @@ export default function StorefrontCheckoutPage() {
                       <span className="flex items-center gap-2 font-black text-codiq-text">
                         {address.recipientName}
                         {address.isDefault ? (
-                          <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-codiq-accent">
+                          <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-codiq-accent-on-soft">
                             افتراضي
                           </span>
                         ) : null}
@@ -720,7 +720,7 @@ export default function StorefrontCheckoutPage() {
             </p>
           </section>
         </div>
-        <aside className="h-fit rounded-[26px] bg-codiq-accent-strong p-6 text-white shadow-lg">
+        <aside className="h-fit rounded-[26px] bg-codiq-brand-deep p-6 text-white shadow-lg">
           <div className="flex items-center gap-2">
             <PackageCheck className="h-5 w-5" />
             <h2 className="font-black">ملخص الطلب</h2>

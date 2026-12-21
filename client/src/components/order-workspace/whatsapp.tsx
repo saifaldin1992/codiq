@@ -157,7 +157,7 @@ export function OrderWhatsappPanel({
               target="_blank"
               rel="noreferrer"
               onClick={() => recordSend(selected.key)}
-              className="inline-flex items-center gap-2 rounded-xl bg-codiq-success px-5 py-2.5 text-sm font-bold text-white transition hover:bg-codiq-success"
+              className="inline-flex items-center gap-2 rounded-xl bg-codiq-success px-5 py-2.5 text-sm font-bold text-codiq-on-fill transition hover:bg-codiq-success"
             >
               <MessageSquareText className="h-4 w-4" /> أرسل عبر واتساب
             </a>

@@ -1,7 +1,7 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 5684,
+  "duplicatedLines": 5682,
   "blocks": 449,
   "percent": 3
  },
@@ -10,8 +10,8 @@
   "client/src/components/EmailComplaintsSection.tsx": 8,
   "client/src/components/FinanceCenter.tsx": 33,
   "client/src/components/InventoryMovementsPanel.tsx": 36,
-  "client/src/components/ManualCustomerForm.tsx": 9,
-  "client/src/components/ManualMerchantForm.tsx": 9,
+  "client/src/components/ManualCustomerForm.tsx": 8,
+  "client/src/components/ManualMerchantForm.tsx": 8,
   "client/src/components/MarketProfilePanel.tsx": 11,
   "client/src/components/MarketReelsPanel.tsx": 11,
   "client/src/components/MerchantAnalytics.tsx": 8,

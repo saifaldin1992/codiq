@@ -161,7 +161,7 @@ export function MarketCheckoutPage() {
               type="button"
               aria-pressed={fulfilment === value}
               onClick={() => setFulfilment(value)}
-              className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-bold ${fulfilment === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border bg-codiq-surface text-codiq-text"}`}
+              className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-bold ${fulfilment === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border bg-codiq-surface text-codiq-text"}`}
               data-testid={`market-checkout-${value}`}
             >
               <Icon className="h-4 w-4" /> {label}

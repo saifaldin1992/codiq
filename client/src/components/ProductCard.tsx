@@ -36,7 +36,10 @@ export function BeforePrice(props: {
       <span className="tabular-nums text-[var(--storefront-muted)] line-through">
         {formatIqd.format(discount.beforeIqd)}
       </span>
-      <span dir="ltr" className="rounded-full bg-codiq-danger px-2 py-0.5 text-xs text-white">
+      <span
+        dir="ltr"
+        className="rounded-full bg-codiq-danger px-2 py-0.5 text-xs text-codiq-on-fill"
+      >
         -{discount.percentOff}%
       </span>
     </span>
@@ -87,7 +90,7 @@ export function ProductCard({
             <span
               data-testid="product-discount-badge"
               dir="ltr"
-              className={`absolute left-2 rounded-full bg-codiq-danger px-2.5 py-1 text-[11px] font-bold text-white shadow ${product.requiresPrescription ? "top-9" : "top-2"}`}
+              className={`absolute left-2 rounded-full bg-codiq-danger px-2.5 py-1 text-[11px] font-bold text-codiq-on-fill shadow ${product.requiresPrescription ? "top-9" : "top-2"}`}
             >
               -{discount.percentOff}%
             </span>
@@ -98,7 +101,7 @@ export function ProductCard({
             </span>
           ) : null}
           {!product.isAvailable ? (
-            <span className="absolute inset-x-2 bottom-2 inline-flex items-center justify-center gap-1 rounded-full bg-codiq-accent-strong py-1 text-[11px] font-bold text-white">
+            <span className="absolute inset-x-2 bottom-2 inline-flex items-center justify-center gap-1 rounded-full bg-codiq-accent-strong py-1 text-[11px] font-bold text-codiq-on-fill">
               <PackageX className="h-3.5 w-3.5" />
               نفد المخزون
             </span>

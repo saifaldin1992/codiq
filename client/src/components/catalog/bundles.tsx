@@ -23,7 +23,7 @@ import { useStoreList } from "./use-store-list";
 function BundlesHeader({ onNew }: { onNew: (() => void) | null }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
         <Boxes className="h-5 w-5" />
       </span>
       <div className="flex-1">

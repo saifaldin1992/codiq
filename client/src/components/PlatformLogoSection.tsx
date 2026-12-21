@@ -57,7 +57,7 @@ export function PlatformLogoSection() {
       data-testid="platform-logo-section"
     >
       <div className="flex items-start gap-4">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <ImageUp className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">

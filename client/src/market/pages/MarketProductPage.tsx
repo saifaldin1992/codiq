@@ -325,7 +325,7 @@ export function MarketProductPage() {
                 onClick={() => setVariantId(row.id)}
                 aria-pressed={row.id === variant?.id}
                 disabled={!row.isAvailable && !product.isPreorder}
-                className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
+                className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text"}`}
               >
                 <VariantLabel variant={row} />
                 {!row.isAvailable ? " · نفد" : ""}

@@ -66,7 +66,7 @@ function CouponCard({
       className={`flex items-stretch overflow-hidden rounded-[22px] bg-codiq-surface shadow-sm ${faded ? "opacity-60" : ""}`}
       data-testid={`market-coupon-${coupon.code}`}
     >
-      <div className="flex w-24 shrink-0 flex-col items-center justify-center gap-1 bg-codiq-accent-soft p-2 text-center text-codiq-accent">
+      <div className="flex w-24 shrink-0 flex-col items-center justify-center gap-1 bg-codiq-accent-soft p-2 text-center text-codiq-accent-on-soft">
         <Ticket className="h-6 w-6" />
         <span className="text-xs font-black">
           {coupon.kind === "percent"

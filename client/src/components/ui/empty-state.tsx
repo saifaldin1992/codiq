@@ -21,7 +21,7 @@ export function EmptyState(props: {
       data-testid={props.testId ?? "empty-state"}
       className="rounded-[24px] bg-codiq-surface p-8 text-center shadow-sm"
     >
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
         <Icon className="h-6 w-6" strokeWidth={1.8} />
       </span>
       <p className="mt-3 font-bold text-codiq-text">{props.title}</p>

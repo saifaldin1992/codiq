@@ -19,7 +19,7 @@ function StoreLogo({ store, size }: { store: MarketStoreCard; size: "sm" | "md" 
     />
   ) : (
     <span
-      className={`${box} flex shrink-0 items-center justify-center rounded-2xl border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent shadow-sm`}
+      className={`${box} flex shrink-0 items-center justify-center rounded-2xl border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent-on-soft shadow-sm`}
     >
       <Store className="h-6 w-6" />
     </span>

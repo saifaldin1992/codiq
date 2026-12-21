@@ -429,7 +429,7 @@ function WheelPrizes() {
           <div className="flex items-center justify-between">
             <p className="text-sm font-black text-codiq-text">{win.prize.label}</p>
             <span
-              className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent"
+              className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft"
               data-testid={`market-wheel-win-status-${win.id}`}
             >
               {win.statusLabel}
@@ -501,7 +501,7 @@ function WheelBoard() {
     <div className="space-y-3" data-testid="market-wheel-board">
       {board.me ? (
         <p
-          className="rounded-[20px] bg-codiq-accent-soft p-3 text-center text-sm font-bold text-codiq-accent"
+          className="rounded-[20px] bg-codiq-accent-soft p-3 text-center text-sm font-bold text-codiq-accent-on-soft"
           data-testid="market-wheel-my-rank"
         >
           <Medal className="ml-1 inline h-4 w-4" />{" "}

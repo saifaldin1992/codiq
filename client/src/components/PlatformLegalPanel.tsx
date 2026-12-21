@@ -115,7 +115,7 @@ function LegalTabs({ kind, onPick }: { kind: LegalKind; onPick: (kind: LegalKind
           data-testid={`legal-tab-${page.slug}`}
           className={`rounded-full px-4 py-2 text-sm font-bold ${
             kind === page.kind
-              ? "bg-codiq-accent text-white"
+              ? "bg-codiq-accent text-codiq-on-fill"
               : "bg-codiq-surface text-codiq-text shadow-sm"
           }`}
         >

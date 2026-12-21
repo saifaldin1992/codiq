@@ -82,7 +82,7 @@ function FieldEditor(props: {
         type="submit"
         disabled={busy}
         data-testid={`profile-save-${name}`}
-        className="rounded-xl bg-codiq-accent px-3 text-xs font-bold text-white disabled:opacity-60"
+        className="rounded-xl bg-codiq-accent px-3 text-xs font-bold text-codiq-on-fill disabled:opacity-60"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : t("profile.save")}
       </button>

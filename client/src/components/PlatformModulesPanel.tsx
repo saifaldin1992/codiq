@@ -89,7 +89,7 @@ export function PlatformModulesPanel() {
                   </div>
                   {module.listensTo.length ? (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent"
+                      className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft"
                       dir="ltr"
                     >
                       <Radio className="h-3 w-3" /> {module.listensTo.join(" · ")}

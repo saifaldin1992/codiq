@@ -454,7 +454,7 @@ function BadgePill({ badge }: { badge: BadgeView }) {
   const Icon = BADGE_ICONS[badge.code];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
     >
       <Icon className="h-3.5 w-3.5" /> {badge.title}
     </span>
@@ -538,7 +538,7 @@ function BadgeSheet({
                 data-testid={`market-badge-${badge.code}`}
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent"}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>

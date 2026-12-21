@@ -90,7 +90,7 @@ export function MarketOrdersPage() {
                   <Store className="h-4 w-4 text-codiq-accent" /> {order.store.name}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[order.status] ?? "bg-codiq-accent-soft text-codiq-accent"}`}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[order.status] ?? "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
                 >
                   {order.statusLabel}
                 </span>

@@ -206,7 +206,7 @@ export function RegistrationCenter() {
                   size="sm"
                   disabled={busy}
                   onClick={() => void decide(request, "approve")}
-                  className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
+                  className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                 >
                   موافقة
                 </Button>

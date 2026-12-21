@@ -80,7 +80,7 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl bg-codiq-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+          className="rounded-xl bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-on-fill disabled:opacity-60"
         >
           {t("lateDays.save")}
         </button>

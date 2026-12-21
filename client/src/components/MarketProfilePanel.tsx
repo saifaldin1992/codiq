@@ -525,7 +525,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           {data.badges.map((badge) => (
             <span
               key={badge.code}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.earned ? "bg-codiq-accent-soft text-codiq-accent" : "bg-codiq-surface-sunken text-codiq-text-muted"}`}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.earned ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-surface-sunken text-codiq-text-muted"}`}
             >
               {badge.earned ? <BadgeCheck className="h-3.5 w-3.5" /> : null} {badge.title}
             </span>

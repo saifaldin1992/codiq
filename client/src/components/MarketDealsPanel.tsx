@@ -122,7 +122,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
     );
   return (
     <div className="max-w-[960px] space-y-4" data-testid="market-deals-panel">
-      <p className="rounded-2xl bg-codiq-accent-soft px-4 py-3 text-sm text-codiq-accent">
+      <p className="rounded-2xl bg-codiq-accent-soft px-4 py-3 text-sm text-codiq-accent-on-soft">
         خلال ساعة العرض يُباع المنتج بسعره بعد الخصم في السوق وفي متجرك. الخصم على حساب متجرك، ولا
         يتغيّر شيء بعد بدء الساعة.
       </p>

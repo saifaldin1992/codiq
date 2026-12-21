@@ -7,7 +7,7 @@
   --codiq-surface-sunken: #191a1c;
   --codiq-text: #c6daf9;
   --codiq-text-secondary: #8e9db9;
-  --codiq-text-muted: #76859c;
+  --codiq-text-muted: #818ea3;
   --codiq-border: #202329;
   --codiq-border-strong: #222932;
   --codiq-accent: #3886f4;
@@ -16,6 +16,7 @@
   --codiq-accent-soft: #1a1f29;
   --codiq-accent-on-soft: #5498fc;
   --codiq-accent-tint: #263244;
+  --codiq-on-fill: #161616;
   --codiq-success: #61ab87;
   --codiq-success-soft: #171f1b;
   --codiq-danger: #eb6069;

@@ -183,7 +183,7 @@ function BrandRow({ brand, act }: { brand: OwnerBrand; act: Act }) {
           className="h-12 w-12 rounded-xl border border-codiq-border object-contain"
         />
       ) : (
-        <span className="grid h-12 w-12 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-12 w-12 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Tags className="h-5 w-5" />
         </span>
       )}
@@ -209,7 +209,7 @@ export function PlatformBrandsPanel() {
       className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Tags className="h-5 w-5" />
         </span>
         <div>

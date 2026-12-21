@@ -103,7 +103,7 @@ export function ManualMerchantForm() {
       ) : null}
       <Button
         disabled={pending}
-        className="rounded-xl bg-codiq-accent px-5 text-white hover:bg-codiq-accent-hover"
+        className="rounded-xl bg-codiq-accent px-5 text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
         {pending ? "جارٍ إنشاء التاجر…" : "إنشاء تاجر ومتجر أول"}
       </Button>

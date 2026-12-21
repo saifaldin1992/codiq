@@ -255,7 +255,7 @@ export default function StaffDashboard() {
   } else if (section === "") {
     content = (
       <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <ShieldCheck className="h-5 w-5" />
         </div>
         <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>

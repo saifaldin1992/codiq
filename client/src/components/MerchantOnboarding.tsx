@@ -174,7 +174,7 @@ export function MerchantOnboarding({
               className={`flex flex-wrap items-center gap-3 rounded-2xl px-3.5 py-3 ${step.done ? "bg-codiq-success-soft" : "bg-codiq-surface"}`}
             >
               <span
-                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${step.done ? "bg-codiq-success text-white" : "border border-codiq-border-strong text-codiq-text-muted"}`}
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${step.done ? "bg-codiq-success text-codiq-on-fill" : "border border-codiq-border-strong text-codiq-text-muted"}`}
               >
                 {step.done ? (
                   <Check className="h-3.5 w-3.5" />

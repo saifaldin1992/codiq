@@ -12,7 +12,7 @@ export function FullExportCard({ storeSlug }: { storeSlug: string }) {
   return (
     <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-sm sm:p-9">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Archive className="h-5 w-5" aria-hidden />
         </span>
         <div>

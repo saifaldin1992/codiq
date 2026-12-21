@@ -479,7 +479,7 @@ export default function Home() {
                   delay={index * 80}
                   className="flex items-start gap-2.5 text-[13.5px] leading-7 text-codiq-text-secondary"
                 >
-                  <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-codiq-accent-soft text-codiq-accent">
+                  <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
                     <Check size={12} strokeWidth={3} />
                   </span>
                   {fact}
@@ -499,7 +499,7 @@ export default function Home() {
                   <p className="min-w-0 flex-1 text-[15px] font-bold text-codiq-success-hover">
                     الدفع عند الاستلام
                   </p>
-                  <span className="shrink-0 rounded-full bg-codiq-success px-3 py-1 text-[11px] font-bold text-white">
+                  <span className="shrink-0 rounded-full bg-codiq-success px-3 py-1 text-[11px] font-bold text-codiq-on-fill">
                     متاح الآن
                   </span>
                 </div>

@@ -115,7 +115,7 @@ export function MarketCategoryPage() {
                     className="h-14 w-14 rounded-2xl bg-codiq-surface object-cover shadow-sm"
                   />
                 ) : (
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
                     <Store className="h-6 w-6" />
                   </span>
                 )}

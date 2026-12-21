@@ -133,7 +133,7 @@ export function MerchantStoreSwitcher({
         aria-expanded={open}
         aria-controls="merchant-store-switcher-panel"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-8 w-8 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <StoreIcon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
@@ -258,7 +258,7 @@ export function MerchantStoreSwitcher({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-lg bg-codiq-accent px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+                className="w-full rounded-lg bg-codiq-accent px-3 py-2 text-xs font-bold text-codiq-on-fill disabled:opacity-60"
               >
                 {submitting ? "جارٍ إنشاء المتجر…" : "إنشاء المتجر"}
               </button>
