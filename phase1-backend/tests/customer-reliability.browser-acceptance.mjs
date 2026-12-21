@@ -6,6 +6,7 @@
  *   2. On the top plan the merchant types a phone (07…) and sees its percentage and level.
  *   3. The order's page carries the same card beside an order from that phone.
  *   4. «نقل إلى مرتجعة» asks for a reason from the list first; the order comes back with it.
+ *   5. The order's status history shows that reason, in words, on the return's line.
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
@@ -110,6 +111,14 @@ try {
   });
   assert.equal(event.reasonCode, "unreachable");
   summary.returnedWithReason = true;
+  // 5. The order's history says why it came back, in words, on the return's line.
+  const returnLine = page.getByTestId("status-event").filter({ hasText: "مرتجعة" });
+  await returnLine.getByTestId("status-event-reason").waitFor();
+  assert.match(
+    await returnLine.getByTestId("status-event-reason").innerText(),
+    /لم يردّ الزبون على الهاتف/
+  );
+  summary.reasonInHistory = true;
 
   assert.deepEqual(desk.errors, [], "no script errors");
   console.log(

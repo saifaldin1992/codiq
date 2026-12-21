@@ -24,13 +24,14 @@ export type Scope =
   | { kind: "merchant"; storeSlug: string; dashboardBase?: string }
   | { kind: "platform"; dashboardBase?: string };
 
-type OrderEvent = {
+export type OrderEvent = {
   id: string;
   fromStatus: OrderStatus | null;
   toStatus: OrderStatus;
   actorKind: string;
   actorId: string | null;
   note: string | null;
+  reasonCode?: string | null;
   createdAt: string;
 };
 

@@ -19,6 +19,9 @@ export const arOrderReturns = {
     "يُحسب على الزبون ما كان بفعله فقط (رفضٌ أو غيابٌ أو تراجع)، لا ما كان من المتجر أو التوصيل.",
   confirmReturn: "تأكيد الإرجاع",
   cancel: "تراجع",
+  historyTitle: "سجل الحالة",
+  historyEmpty: "لا توجد أحداث حالة مسجلة بعد.",
+  historyReason: "السبب: {reason}",
   reasons: {
     refused_at_door: "رفض الزبون الاستلام",
     unreachable: "لم يردّ الزبون على الهاتف",
@@ -36,5 +39,6 @@ export const arOrderReturns = {
     wrong_size: "المقاس أو اللون غير مناسب",
     wrong_item_sent: "أُرسل منتج خاطئ",
     other: "سبب آخر",
+    return_request: "طلب إرجاع قبله المتجر",
   },
 } as const;

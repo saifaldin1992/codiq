@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   ShieldAlert,
   XCircle,
-  ClipboardList,
 } from "lucide-react";
 import {
   type Scope,
@@ -30,7 +29,6 @@ import {
   formatDate,
   formatAmount,
   statuses,
-  labelForActor,
   PAYMENT_METHOD_LABEL,
 } from "./shared";
 import { OrderFact, OrderFactLabel } from "./fact";
@@ -43,6 +41,7 @@ import { DeliveryRecordChip } from "./delivery-record";
 import { useCourierSuggestions } from "./courier-suggestions";
 import { DeliveryFields } from "./delivery-fields";
 import { ReturnButton } from "./return-reason";
+import { StatusHistory } from "./status-history";
 import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 
@@ -501,38 +500,7 @@ export function OrderDetail({
               <ReceivedRows order={order} />
             </div>
           </section>
-          <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6">
-            <h3 className="text-base font-bold text-codiq-text">سجل الحالة</h3>
-            <div className="mt-5 space-y-0">
-              {order.statusEvents?.map((event, index) => (
-                <div key={event.id} className="relative flex gap-3 pb-5 last:pb-0">
-                  <div className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-codiq-accent-soft text-codiq-accent">
-                    <ClipboardList className="h-3.5 w-3.5" />
-                  </div>
-                  {index < (order.statusEvents?.length ?? 0) - 1 ? (
-                    <div className="absolute right-[13px] top-7 h-[calc(100%-16px)] w-px bg-codiq-border-strong" />
-                  ) : null}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-codiq-text-secondary">
-                        {event.fromStatus ? `${statuses[event.fromStatus].label} ← ` : ""}
-                        {statuses[event.toStatus].label}
-                      </span>
-                      <span className="text-[11px] text-codiq-text-muted">
-                        {labelForActor(event.actorKind)} · {formatDate(event.createdAt)}
-                      </span>
-                    </div>
-                    {event.note ? (
-                      <p className="mt-1 text-sm leading-6 text-codiq-text-muted">{event.note}</p>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-              {!order.statusEvents?.length ? (
-                <p className="text-sm text-codiq-text-muted">لا توجد أحداث حالة مسجلة بعد.</p>
-              ) : null}
-            </div>
-          </section>
+          <StatusHistory events={order.statusEvents ?? []} />
         </div>
         <aside className="space-y-5">
           <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">

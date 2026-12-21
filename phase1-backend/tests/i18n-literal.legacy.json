@@ -115,7 +115,7 @@
  "client/src/components/landing/OrderRail.tsx": 7,
  "client/src/components/legal/LegalLinks.tsx": 3,
  "client/src/components/order-print/documents.tsx": 25,
- "client/src/components/order-workspace/detail.tsx": 58,
+ "client/src/components/order-workspace/detail.tsx": 56,
  "client/src/components/order-workspace/internal.tsx": 16,
  "client/src/components/order-workspace/list.tsx": 45,
  "client/src/components/order-workspace/market.tsx": 13,
