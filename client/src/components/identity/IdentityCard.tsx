@@ -166,7 +166,7 @@ export function IdentityCard({ storeSlug }: { storeSlug: string }) {
       className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           {identity.identityVerifiedAt ? (
             <BadgeCheck className="h-5 w-5" />
           ) : (

@@ -454,7 +454,7 @@ export function MarketRoutePage() {
       </section>
       {picking ? (
         <p
-          className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent"
+          className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent-on-soft"
           data-testid="market-route-hint"
         >
           اضغط على الخريطة لتحديد {picking === "from" ? "نقطة الانطلاق (أ)" : "الوجهة (ب)"}

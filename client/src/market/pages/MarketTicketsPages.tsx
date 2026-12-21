@@ -150,7 +150,7 @@ export function MarketTicketsPage() {
                   #{ticket.number} — {ticket.typeLabel}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent"}`}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
                 >
                   {ticket.statusLabel}
                 </span>
@@ -429,7 +429,7 @@ export function MarketTicketPage() {
             #{ticket.number} — {ticket.typeLabel}
           </p>
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent"}`}
+            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
             data-testid="market-ticket-status"
           >
             {ticket.statusLabel}

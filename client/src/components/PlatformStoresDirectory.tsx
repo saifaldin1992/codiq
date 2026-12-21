@@ -241,7 +241,7 @@ export function PlatformStoresDirectory() {
                   data-testid={`platform-store-resume-${store.slug}`}
                   disabled={busySlug !== null}
                   onClick={() => void setStoreStatus(store, "active")}
-                  className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
+                  className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                 >
                   {busySlug === store.slug ? (
                     <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -290,7 +290,7 @@ export function PlatformStoresDirectory() {
                     data-testid={`platform-store-suspend-confirm-${store.slug}`}
                     disabled={busySlug !== null || suspendMessage.trim().length < 3}
                     onClick={() => void setStoreStatus(store, "suspended")}
-                    className="rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
+                    className="rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
                   >
                     {busySlug === store.slug ? (
                       <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />

@@ -93,7 +93,7 @@ const CARD =
   "shadow-[0_12px_32px_rgba(31,55,98,0.05)] sm:p-6";
 
 const SAVE =
-  "w-full rounded-xl bg-codiq-accent px-5 py-2.5 text-sm font-bold text-white " +
+  "w-full rounded-xl bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-on-fill " +
   "hover:bg-codiq-accent-hover disabled:opacity-50";
 
 const OVERRIDE =

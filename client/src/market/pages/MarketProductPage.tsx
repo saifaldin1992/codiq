@@ -461,7 +461,7 @@ function Chip({
   children: React.ReactNode;
 }) {
   const classes = {
-    accent: "bg-codiq-accent-soft text-codiq-accent",
+    accent: "bg-codiq-accent-soft text-codiq-accent-on-soft",
     warning: "bg-codiq-warning-soft text-codiq-warning",
     success: "bg-codiq-success-soft text-codiq-success",
     neutral: "bg-codiq-neutral-soft text-codiq-text-secondary",

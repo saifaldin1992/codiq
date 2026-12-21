@@ -227,7 +227,7 @@ function PlanCard({
         disabled={busy}
         onClick={() => void save()}
         size="sm"
-        className="mt-3 w-full rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
+        className="mt-3 w-full rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
         حفظ الخطة
       </Button>
@@ -434,7 +434,7 @@ function CreatePlanForm({
         disabled={busy}
         onClick={() => void create()}
         size="sm"
-        className="mt-4 w-full rounded-xl bg-codiq-accent text-white hover:bg-codiq-accent-hover"
+        className="mt-4 w-full rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
         <Plus className="ml-1 h-4 w-4" /> إنشاء الخطة
       </Button>

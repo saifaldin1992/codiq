@@ -516,7 +516,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
               {count ? (
                 <span
                   aria-live="polite"
-                  className="absolute -left-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--storefront-accent)] px-1 text-[10px] font-black text-white"
+                  className="absolute -left-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--storefront-accent)] px-1 text-[10px] font-black text-codiq-on-fill"
                 >
                   {count}
                 </span>

@@ -128,7 +128,7 @@ export function MerchantOnboarding({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-codiq-accent text-white">
+          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
             <Sparkles className="h-4 w-4" />
           </span>
           <div>

@@ -99,7 +99,7 @@ export default function StorefrontCartPage() {
             >
               <Link
                 href={`/store/${slug}/products/${item.productId}`}
-                className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[var(--storefront-accent-soft)] text-xs font-bold text-[var(--storefront-muted)]"
+                className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[var(--storefront-accent-soft)] text-xs font-bold text-codiq-accent-on-soft"
               >
                 {item.product?.image ? (
                   <img

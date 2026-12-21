@@ -79,7 +79,7 @@ function PriceBlock({ bundle }: { bundle: ShopperBundle }) {
       </span>
       <span
         data-testid="bundle-page-saving"
-        className="rounded-full bg-[var(--storefront-accent-soft)] px-3 py-1 text-xs font-black text-[var(--storefront-accent)]"
+        className="rounded-full bg-[var(--storefront-accent-soft)] px-3 py-1 text-xs font-black text-codiq-accent-on-soft"
       >
         {t("bundles.page.save", { saving: formatIqd.format(bundle.savingIqd) })}
       </span>
@@ -134,7 +134,7 @@ export default function StorefrontBundlePage() {
   return (
     <article className="mx-auto max-w-3xl space-y-6 rounded-[26px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-5 sm:p-8">
       <header className="space-y-3">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-3 py-1 text-xs font-black text-[var(--storefront-accent)]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-3 py-1 text-xs font-black text-codiq-accent-on-soft">
           <Boxes className="h-3.5 w-3.5" />
           {t("bundles.page.badge")}
         </span>

@@ -63,7 +63,7 @@ export function StorefrontBottomNav({
               <Icon className="h-5 w-5" aria-hidden="true" />
               {t(key)}
               {badge ? (
-                <span className="absolute right-1/2 top-1.5 grid h-4 min-w-4 translate-x-4 place-items-center rounded-full bg-[var(--storefront-accent)] px-1 text-[10px] font-black text-white">
+                <span className="absolute right-1/2 top-1.5 grid h-4 min-w-4 translate-x-4 place-items-center rounded-full bg-[var(--storefront-accent)] px-1 text-[10px] font-black text-codiq-on-fill">
                   {badge}
                 </span>
               ) : null}

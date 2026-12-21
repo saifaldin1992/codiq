@@ -30,7 +30,7 @@ export function ThemePreview({
         style={style}
         className="overflow-hidden rounded-[30px] border-[6px] border-codiq-text bg-codiq-canvas shadow-lg"
       >
-        <div className="bg-codiq-accent px-3 py-1.5 text-center text-[10px] font-bold text-white">
+        <div className="bg-codiq-accent px-3 py-1.5 text-center text-[10px] font-bold text-codiq-on-fill">
           {arStoreTheme["preview.offer"]}
         </div>
         <div className="flex items-center justify-between bg-codiq-surface px-3 py-2.5">
@@ -56,7 +56,7 @@ export function ThemePreview({
             <p className="mt-1 text-xs text-codiq-text-secondary">
               {arStoreTheme["preview.price"]}
             </p>
-            <span className="mt-2 block rounded-xl bg-codiq-accent py-2 text-center text-xs font-bold text-white">
+            <span className="mt-2 block rounded-xl bg-codiq-accent py-2 text-center text-xs font-bold text-codiq-on-fill">
               {arStoreTheme["preview.add"]}
             </span>
           </div>

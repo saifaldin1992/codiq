@@ -227,7 +227,7 @@ function StageCard({
       <span className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
           <span
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${selected ? "bg-codiq-border-strong text-codiq-accent" : "bg-codiq-canvas text-codiq-text-secondary"}`}
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${selected ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-canvas text-codiq-text-secondary"}`}
           >
             <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </span>

@@ -292,7 +292,7 @@ export default function Home() {
               data-shown={navCtaShown ? "true" : "false"}
               aria-hidden={navCtaShown ? undefined : "true"}
               tabIndex={navCtaShown ? undefined : -1}
-              className="cq-nav-cta cq-cta hidden h-9 shrink-0 rounded-xl bg-codiq-accent px-3 text-[12px] font-bold text-white hover:bg-codiq-accent-hover sm:inline-flex sm:h-10 sm:text-sm"
+              className="cq-nav-cta cq-cta hidden h-9 shrink-0 rounded-xl bg-codiq-accent px-3 text-[12px] font-bold text-codiq-on-fill hover:bg-codiq-accent-hover sm:inline-flex sm:h-10 sm:text-sm"
             >
               ابدأ مجاناً
             </Button>
@@ -329,7 +329,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button
                 onClick={() => scrollToSection("signup")}
-                className="cq-cta rounded-2xl bg-codiq-accent px-8 py-6 text-base font-bold text-white hover:bg-codiq-accent-hover"
+                className="cq-cta rounded-2xl bg-codiq-accent px-8 py-6 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
               >
                 ابدأ مجاناً <ArrowLeft className="mr-2 h-5 w-5" />
               </Button>

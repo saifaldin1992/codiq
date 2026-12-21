@@ -394,7 +394,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
                 onClick={() =>
                   setDraft((now) => ({ ...now, gender: now.gender === value ? "" : value }))
                 }
-                className={`flex-1 rounded-full border py-2 text-sm ${draft.gender === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text"}`}
+                className={`flex-1 rounded-full border py-2 text-sm ${draft.gender === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text"}`}
               >
                 {label}
               </button>

@@ -83,7 +83,7 @@ export function MerchantWalletCard() {
   const owed = pending.netPayoutIqd;
 
   return (
-    <section className="rounded-3xl bg-gradient-to-l from-codiq-accent-strong to-codiq-accent px-5 py-5 text-white shadow-sm sm:px-6 sm:py-6">
+    <section className="rounded-3xl bg-gradient-to-l from-codiq-brand-deep to-codiq-brand-coin px-5 py-5 text-white shadow-sm sm:px-6 sm:py-6">
       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-white/80">
         <Wallet className="h-4 w-4" /> محفظتي
       </p>

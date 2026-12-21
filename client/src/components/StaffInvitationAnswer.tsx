@@ -99,7 +99,7 @@ function AnswerButtons({
         disabled={pending}
         data-testid="login-invitation-accept"
         onClick={() => onAnswer("accept")}
-        className="h-10 flex-1 rounded-xl bg-codiq-accent text-white"
+        className="h-10 flex-1 rounded-xl bg-codiq-accent text-codiq-on-fill"
       >
         قبول الدعوة
       </Button>

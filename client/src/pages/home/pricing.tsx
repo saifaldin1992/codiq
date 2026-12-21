@@ -152,7 +152,7 @@ export function PricingSection({
                 {recommended ? (
                   <p
                     data-testid={`landing-plan-recommended-${plan.code}`}
-                    className="mb-3 inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-codiq-accent px-3 py-1 text-[11px] font-bold text-white"
+                    className="mb-3 inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-codiq-accent px-3 py-1 text-[11px] font-bold text-codiq-on-fill"
                   >
                     <BadgeCheck className="h-3.5 w-3.5" /> توصية المنصة
                   </p>
@@ -204,7 +204,7 @@ export function PricingSection({
                     return (
                       <li key={key} className="flex items-center gap-2.5">
                         <span
-                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${included ? "bg-codiq-accent-soft text-codiq-accent" : "bg-codiq-neutral-soft text-codiq-text-muted"}`}
+                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${included ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-neutral-soft text-codiq-text-muted"}`}
                         >
                           {included ? (
                             <Check size={12} strokeWidth={3} />

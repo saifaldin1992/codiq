@@ -198,7 +198,7 @@ export function MarketCampaignPage() {
             {page.days.map((day) => (
               <li
                 key={day.day}
-                className={`flex items-start justify-between gap-2 rounded-2xl px-3 py-2 text-xs ${day.isToday ? "bg-codiq-accent-soft font-bold text-codiq-accent" : day.isPast ? "text-codiq-text-muted" : "text-codiq-text"}`}
+                className={`flex items-start justify-between gap-2 rounded-2xl px-3 py-2 text-xs ${day.isToday ? "bg-codiq-accent-soft font-bold text-codiq-accent-on-soft" : day.isPast ? "text-codiq-text-muted" : "text-codiq-text"}`}
                 data-testid={day.isToday ? "market-campaign-today" : undefined}
               >
                 <span>

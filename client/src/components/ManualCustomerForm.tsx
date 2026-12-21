@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { ManualFormFooter, type FormNotice } from "@/components/manual-form-footer";
+import { t } from "@/i18n";
 
 export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [notice, setNotice] = useState<FormNotice>(null);
   if (!storeSlug)
     return (
       <p className="rounded-2xl bg-codiq-warning-soft p-4 text-sm leading-6 text-codiq-warning">
@@ -73,20 +74,12 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
       <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-codiq-text-secondary">
         يُضاف الزبون إلى المتجر المفتوح الآن، بحسابك أنت.
       </p>
-      {notice ? (
-        <p
-          role="status"
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
-        >
-          {notice.text}
-        </p>
-      ) : null}
-      <Button
-        disabled={pending}
-        className="rounded-xl bg-codiq-accent px-5 text-white hover:bg-codiq-accent-hover"
-      >
-        {pending ? "جارٍ إضافة العميل…" : "إضافة عميل للمتجر"}
-      </Button>
+      <ManualFormFooter
+        notice={notice}
+        pending={pending}
+        label={t("manualForms.addCustomer")}
+        busyLabel={t("manualForms.addingCustomer")}
+      />
     </form>
   );
 }

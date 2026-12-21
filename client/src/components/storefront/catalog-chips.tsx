@@ -13,7 +13,8 @@ const CHIP =
   "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors";
 const CHIP_IDLE =
   "border-[var(--storefront-border)] bg-[var(--storefront-surface)] text-[var(--storefront-text)] hover:border-[var(--storefront-accent)] hover:text-[var(--storefront-accent)]";
-const CHIP_ON = "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white";
+const CHIP_ON =
+  "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-codiq-on-fill";
 
 export function SubcategoryChips({
   storeSlug,

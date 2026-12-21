@@ -56,7 +56,7 @@ export default function DemoEntryPage() {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="mt-6 w-full rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-codiq-accent-hover"
+              className="mt-6 w-full rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-codiq-on-fill transition-colors hover:bg-codiq-accent-hover"
             >
               العودة إلى الصفحة الرئيسية
             </button>

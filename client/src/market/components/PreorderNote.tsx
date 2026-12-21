@@ -22,7 +22,7 @@ export function PreorderNote({
   const room = preorder.room;
   return (
     <div
-      className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs leading-6 text-codiq-accent"
+      className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs leading-6 text-codiq-accent-on-soft"
       data-testid="market-product-preorder"
     >
       {t("preorder.note")}

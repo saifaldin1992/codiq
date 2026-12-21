@@ -39,7 +39,7 @@ export function PlanGate({
         <Link
           href="/merchant/dashboard/settings/subscription"
           data-testid="plan-gate-upgrade"
-          className="rounded-xl bg-codiq-accent px-4 py-2 text-xs font-bold text-white hover:bg-codiq-accent-hover"
+          className="rounded-xl bg-codiq-accent px-4 py-2 text-xs font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
         >
           {t("planGate.upgrade")}
         </Link>

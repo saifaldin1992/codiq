@@ -94,7 +94,7 @@ function RequestCard({
               disabled={busy}
               onClick={() => void onDecide(request.id, "approve", paid)}
               size="sm"
-              className="rounded-xl bg-codiq-success text-white hover:bg-codiq-success-hover"
+              className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
             >
               <Check className="ml-1 h-4 w-4" /> اعتماد
             </Button>

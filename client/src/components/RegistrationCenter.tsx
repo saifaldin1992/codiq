@@ -117,7 +117,7 @@ export function RegistrationCenter() {
               data-testid="registration-mode-auto"
               disabled={busy}
               onClick={() => void switchMode("auto")}
-              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-codiq-accent text-white" : "bg-codiq-canvas text-codiq-text-secondary"}`}
+              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-codiq-accent text-codiq-on-fill" : "bg-codiq-canvas text-codiq-text-secondary"}`}
             >
               تفعيل تلقائي
             </button>
@@ -126,7 +126,7 @@ export function RegistrationCenter() {
               data-testid="registration-mode-manual"
               disabled={busy}
               onClick={() => void switchMode("manual")}
-              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-codiq-accent text-white" : "bg-codiq-canvas text-codiq-text-secondary"}`}
+              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-codiq-accent text-codiq-on-fill" : "bg-codiq-canvas text-codiq-text-secondary"}`}
             >
               بموافقتي أولاً
             </button>

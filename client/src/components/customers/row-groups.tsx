@@ -55,7 +55,7 @@ export function RowGroups({ storeSlug, customerId, tags, groups, onChanged, onEr
 
 function GroupBadge(props: { tag: GroupTag; busy: boolean; onRemove: () => void }) {
   return (
-    <span className="flex items-center gap-0.5 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent">
+    <span className="flex items-center gap-0.5 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-on-soft">
       {props.tag.name}
       <button
         type="button"

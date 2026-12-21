@@ -152,7 +152,7 @@ export function MarketStoresPage() {
           علامات تجاريّة
         </FilterChip>
         {location ? (
-          <span className="shrink-0 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent">
+          <span className="shrink-0 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent-on-soft">
             {[location.governorateName, location.districtName].filter(Boolean).join(" · ")}
           </span>
         ) : null}

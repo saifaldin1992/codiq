@@ -390,7 +390,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
             data-testid={`banner-placement-${target}`}
             aria-pressed={placement === target}
             onClick={() => setPlacement(target)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${placement === target ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent" : "border-codiq-border text-codiq-text-secondary hover:border-codiq-accent"}`}
+            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${placement === target ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text-secondary hover:border-codiq-accent"}`}
           >
             {PLACEMENT_LABEL[target]}
           </button>

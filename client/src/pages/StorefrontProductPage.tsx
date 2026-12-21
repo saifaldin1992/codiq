@@ -238,7 +238,7 @@ export default function StorefrontProductPage() {
                 </div>
               )}
               {isNewProduct(product) ? (
-                <span className="absolute right-3 top-3 rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-bold text-white shadow">
+                <span className="absolute right-3 top-3 rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-bold text-codiq-on-fill shadow">
                   جديد
                 </span>
               ) : null}

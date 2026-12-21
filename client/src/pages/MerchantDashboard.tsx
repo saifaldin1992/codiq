@@ -414,7 +414,7 @@ function NavLeaf({
       <span>{entry.label}</span>
       {count > 0 ? (
         <span
-          className="shrink-0 rounded-full bg-codiq-danger px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white"
+          className="shrink-0 rounded-full bg-codiq-danger px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-codiq-on-fill"
           data-testid={`nav-attention-${entry.path.split("/").pop()}`}
           aria-label={t("shell.attention.waiting", { count })}
         >
@@ -694,7 +694,7 @@ export default function MerchantDashboard() {
         <section className="relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6 py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_28%,rgba(30,111,219,0.12),transparent_27%),radial-gradient(circle_at_78%_90%,rgba(111,106,255,0.08),transparent_23%)]" />
           <div className="relative z-10 flex max-w-3xl items-start gap-4">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent shadow-[0_8px_18px_rgba(30,111,219,0.11)]">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft shadow-[0_8px_18px_rgba(30,111,219,0.11)]">
               <PageIcon className="h-5 w-5" />
             </div>
             <div>
@@ -732,7 +732,7 @@ export default function MerchantDashboard() {
               <div className="grid max-w-[1030px] gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
                 <div className="overflow-hidden rounded-[26px] border border-codiq-surface bg-codiq-surface shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
                   <div className="flex items-start gap-5 p-7 sm:p-9">
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[19px] bg-codiq-accent-soft text-codiq-accent">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[19px] bg-codiq-accent-soft text-codiq-accent-on-soft">
                       <PageIcon className="h-7 w-7" strokeWidth={1.5} />
                     </div>
                     <div>

@@ -23,7 +23,7 @@ function BrandHeader({ brand }: { brand: Brand }) {
           className="h-16 w-16 rounded-2xl border border-codiq-border bg-codiq-surface object-contain p-1"
         />
       ) : (
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <Tags className="h-7 w-7" />
         </span>
       )}

@@ -27,7 +27,7 @@ export function CouponStateTabs({
           onClick={() => onChange(value)}
           className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
             tab === value
-              ? "bg-codiq-accent text-white"
+              ? "bg-codiq-accent text-codiq-on-fill"
               : "bg-codiq-surface text-codiq-text-secondary hover:bg-codiq-accent-soft"
           }`}
         >

@@ -191,7 +191,7 @@ export function MarketSearchPage() {
                     key={term}
                     type="button"
                     onClick={() => go(term)}
-                    className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-semibold text-codiq-accent"
+                    className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-semibold text-codiq-accent-on-soft"
                   >
                     <TrendingUp className="h-3 w-3" /> {term}
                   </button>

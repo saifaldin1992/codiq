@@ -10,7 +10,7 @@ import { type Coupon, type CouponState, couponValueLabel, kindLabels, money } fr
 
 const STATE_TONE: Record<CouponState, string> = {
   active: "bg-codiq-success-soft text-codiq-success",
-  scheduled: "bg-codiq-accent-soft text-codiq-accent",
+  scheduled: "bg-codiq-accent-soft text-codiq-accent-on-soft",
   paused: "bg-codiq-danger-soft text-codiq-danger-on-soft",
   exhausted: "bg-codiq-canvas text-codiq-text-muted",
   expired: "bg-codiq-canvas text-codiq-text-muted",
@@ -77,7 +77,7 @@ export function CouponCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-black text-codiq-text">{coupon.code}</h3>
-            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent">
+            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft">
               {kindLabels[coupon.kind]}
             </span>
             <span

@@ -169,7 +169,7 @@ export function PlatformMarketPanel() {
                   <img loading="lazy" src={row.logoUrl}
                     alt="" className="h-12 w-12 rounded-xl object-cover" />
                 ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-codiq-accent-soft text-codiq-accent">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
                     <Store className="h-5 w-5" />
                   </span>
                 )}

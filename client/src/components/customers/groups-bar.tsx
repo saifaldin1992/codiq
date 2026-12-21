@@ -16,7 +16,7 @@ import {
 } from "@/lib/customer-groups";
 import { notifyDone } from "@/lib/notify";
 
-const CHIP_ON = "bg-codiq-accent text-white shadow-sm";
+const CHIP_ON = "bg-codiq-accent text-codiq-on-fill shadow-sm";
 const CHIP_OFF =
   "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover";
 const chip = (on: boolean) =>

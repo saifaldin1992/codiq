@@ -240,7 +240,7 @@ export default function DashboardLogin({
           ) : null}
           <Button
             disabled={pending}
-            className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-white hover:bg-codiq-accent-hover"
+            className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-on-fill hover:bg-codiq-accent-hover"
           >
             {pending ? "جارٍ التحقق…" : "تسجيل الدخول"}
           </Button>

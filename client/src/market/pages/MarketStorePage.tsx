@@ -153,7 +153,7 @@ export function MarketStorePage() {
               className="-mt-10 h-20 w-20 shrink-0 rounded-[22px] border-4 border-codiq-surface bg-codiq-surface object-cover shadow"
             />
           ) : (
-            <span className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-[22px] border-4 border-codiq-surface bg-codiq-accent-soft text-codiq-accent shadow">
+            <span className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-[22px] border-4 border-codiq-surface bg-codiq-accent-soft text-codiq-accent-on-soft shadow">
               <Store className="h-8 w-8" />
             </span>
           )}

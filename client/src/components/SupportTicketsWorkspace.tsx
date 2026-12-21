@@ -277,7 +277,7 @@ function TicketDetail({
             تذكرة #{ticket.number} — {ticket.typeLabel}
           </h3>
           <span
-            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-xs font-bold text-codiq-accent"
+            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-xs font-bold text-codiq-accent-on-soft"
             data-testid="support-ticket-status"
           >
             {ticket.statusLabel}

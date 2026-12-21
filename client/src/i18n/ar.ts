@@ -52,6 +52,7 @@ import { arOwnerNav } from "./ar-owner-nav";
 import { arHomePayments } from "./ar-home-payments";
 import { arCancelOrder } from "./ar-cancel-order";
 import { arCustomerAuth } from "./ar-customer-auth";
+import { arManualForms } from "./ar-manual-forms";
 import { arNotFound } from "./ar-not-found";
 import { arTestimonials } from "./ar-testimonials";
 import { arVitals } from "./ar-vitals";
@@ -113,6 +114,7 @@ export const ar = {
   ...arHomePayments,
   ...arCancelOrder,
   ...arCustomerAuth,
+  ...arManualForms,
   ...arNotFound,
   ...arTestimonials,
   ...arVitals,

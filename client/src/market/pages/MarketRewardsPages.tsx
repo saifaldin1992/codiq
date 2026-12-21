@@ -511,7 +511,7 @@ export function MarketPointsPage() {
           {points.tiers.map((tier) => (
             <li
               key={tier.code}
-              className={`rounded-2xl p-2 text-xs ${tier.code === points.tier.code ? "bg-codiq-accent-soft font-bold text-codiq-accent" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
+              className={`rounded-2xl p-2 text-xs ${tier.code === points.tier.code ? "bg-codiq-accent-soft font-bold text-codiq-accent-on-soft" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
             >
               {tier.label} — من {tier.minPoints.toLocaleString("ar-IQ")} نقطة
               {tier.multiplierPct > 100

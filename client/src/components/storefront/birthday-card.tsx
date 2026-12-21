@@ -11,7 +11,7 @@ import { errorMessage } from "@/lib/storefront-api";
 
 const BUTTON =
   "rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-50 " +
-  "bg-[var(--storefront-accent)] text-white hover:bg-[var(--storefront-accent-hover)]";
+  "bg-[var(--storefront-accent)] text-codiq-on-fill hover:bg-[var(--storefront-accent-hover)]";
 const FIELD =
   "h-10 rounded-xl border border-[var(--storefront-border)] bg-transparent px-3 text-sm " +
   "text-[var(--storefront-text)]";

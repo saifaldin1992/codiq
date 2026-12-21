@@ -149,7 +149,7 @@ export function MarketOrderPage() {
         <div className="flex items-center justify-between">
           <p className="text-sm font-black text-codiq-text">طلب #{order.orderNumber}</p>
           <span
-            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent"
+            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft"
             data-testid="market-order-status"
           >
             {order.statusLabel}
@@ -173,7 +173,7 @@ export function MarketOrderPage() {
         ) : null}
         {afterSales.deliveryStage ? (
           <p
-            className="flex items-center gap-1.5 rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent"
+            className="flex items-center gap-1.5 rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent-on-soft"
             data-testid="market-order-stage"
           >
             <Truck className="h-4 w-4" /> {afterSales.deliveryStage.label}

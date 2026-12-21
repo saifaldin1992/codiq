@@ -430,7 +430,7 @@ export function MerchantHome({
         className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
             {store.hasLogo ? (
               <img loading="eager"
                 src={`/api/store/${encodeURIComponent(store.slug)}/logo`}
@@ -481,7 +481,7 @@ export function MerchantHome({
               target="_blank"
               rel="noreferrer"
               data-testid="home-open-store"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-codiq-accent px-3 text-sm font-bold text-white hover:bg-codiq-accent-hover"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-codiq-accent px-3 text-sm font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
             >
               <ExternalLink className="h-4 w-4" />
               الانتقال إلى المتجر
@@ -552,7 +552,7 @@ export function MerchantHome({
             <button
               type="button"
               onClick={() => navigate(dashboard("/orders/action-needed"))}
-              className="inline-flex items-center gap-1.5 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-codiq-accent-on-soft hover:bg-codiq-accent hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-codiq-accent-on-soft hover:bg-codiq-accent hover:text-codiq-on-fill"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               {number.format(newToday)} طلب جديد اليوم

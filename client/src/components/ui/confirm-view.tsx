@@ -81,7 +81,7 @@ function ConfirmButtons({
         disabled={Boolean(request?.field) && !text.trim()}
         className={
           request?.destructive
-            ? "rounded-xl bg-codiq-danger text-white hover:bg-codiq-danger-hover"
+            ? "rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
             : "rounded-xl"
         }
       >

@@ -327,7 +327,7 @@ export function OrderList({
                 type="button"
                 onClick={() => selectStatusChip(chip.value)}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-codiq-accent text-white shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-codiq-accent text-codiq-on-fill shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
               >
                 {chip.label} {chipCount(board, chip.value, ACTION_NEEDED_STATUSES) ?? ""}
               </button>
@@ -345,7 +345,7 @@ export function OrderList({
             <button
               type="button"
               onClick={() => selectTagChip("")}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-codiq-accent-strong text-white" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft"}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-codiq-accent-strong text-codiq-on-fill" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft"}`}
             >
               بلا تصفية
             </button>
@@ -356,7 +356,7 @@ export function OrderList({
                 data-testid={`order-tag-filter-${tag}`}
                 aria-pressed={tagFilter === tag}
                 onClick={() => selectTagChip(tag)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-codiq-accent-strong text-white" : "bg-codiq-neutral-soft text-codiq-text-secondary hover:bg-codiq-border-strong"}`}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-codiq-accent-strong text-codiq-on-fill" : "bg-codiq-neutral-soft text-codiq-text-secondary hover:bg-codiq-border-strong"}`}
               >
                 {tag}
               </button>

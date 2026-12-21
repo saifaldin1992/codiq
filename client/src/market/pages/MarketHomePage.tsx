@@ -177,7 +177,7 @@ export function MarketHomePage() {
                       className="w-[220px] shrink-0 space-y-1 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
                       data-testid={`market-home-collection-${collection.slug}`}
                     >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
                         {collection.kind === "discount" ? (
                           <Percent className="h-4 w-4" />
                         ) : (
@@ -224,7 +224,7 @@ export function MarketHomePage() {
                           ) : (
                             <span
                               key={logo.slug}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent"
+                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent-on-soft"
                             >
                               <Store className="h-4 w-4" />
                             </span>

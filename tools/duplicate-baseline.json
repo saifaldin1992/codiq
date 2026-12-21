@@ -1,17 +1,15 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 5682,
-  "blocks": 449,
-  "percent": 3
+  "duplicatedLines": 5666,
+  "blocks": 447,
+  "percent": 2.99
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
   "client/src/components/EmailComplaintsSection.tsx": 8,
   "client/src/components/FinanceCenter.tsx": 33,
   "client/src/components/InventoryMovementsPanel.tsx": 36,
-  "client/src/components/ManualCustomerForm.tsx": 8,
-  "client/src/components/ManualMerchantForm.tsx": 8,
   "client/src/components/MarketProfilePanel.tsx": 11,
   "client/src/components/MarketReelsPanel.tsx": 11,
   "client/src/components/MerchantAnalytics.tsx": 8,

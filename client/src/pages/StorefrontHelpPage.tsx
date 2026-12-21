@@ -37,7 +37,7 @@ import { t } from "@/i18n";
 
 const icon =
   "grid h-9 w-9 shrink-0 place-items-center rounded-xl [&>svg]:h-4 [&>svg]:w-4 " +
-  "bg-[var(--storefront-accent-soft)] text-[var(--storefront-accent)]";
+  "bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft";
 
 function Tile(props: { icon: ReactNode; title: string; hint: string }) {
   return (

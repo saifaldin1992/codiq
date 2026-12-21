@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import ts from "typescript";
 import {
   KEEP,
   PAIRS,
@@ -74,23 +75,52 @@ const asRole = (token) =>
   token.replace(/^(text|bg)-\[var\(--storefront-([a-z-]+)\)\]$/, (whole, kind, alias) =>
     aliases.has(alias) ? `${kind}-codiq-${aliases.get(alias)}` : whole
   );
+/**
+ * Every string literal in a file, read by the TypeScript parser. A quote-matching regex lost
+ * its pairing at the first apostrophe in a comment («the store's») and skipped the rest of the
+ * file — ق-370 passed while dozens of white-on-accent buttons went unread (ق-373).
+ */
+const STRING_KINDS = new Set([
+  ts.SyntaxKind.StringLiteral,
+  ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+  ts.SyntaxKind.TemplateHead,
+  ts.SyntaxKind.TemplateMiddle,
+  ts.SyntaxKind.TemplateTail,
+]);
+function stringsOf(file) {
+  const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+  const out = [];
+  const visit = (node) => {
+    if (STRING_KINDS.has(node.kind)) out.push(node.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return out;
+}
+const roleOf = (token) => `--codiq-${token.replace(/^(?:bg|from|via|to)-codiq-/, "")}`;
 const screenPairs = new Map();
 const tsx = execSync("git ls-files 'client/src/*.tsx' 'client/src/**/*.tsx'")
   .toString()
   .split("\n");
 for (const file of tsx.filter(Boolean)) {
-  for (const [, classes] of readFileSync(file, "utf8").matchAll(/["'`]([^"'`]*)["'`]/g)) {
+  for (const classes of stringsOf(file)) {
     const plain = classes
       .split(/\s+/)
       .filter((token) => !token.includes(":"))
       .map(asRole);
     const fg = plain.find((token) => token === "text-white" || /^text-codiq-[a-z-]+$/.test(token));
-    const bg = plain.find((token) => /^bg-codiq-[a-z-]+$/.test(token));
-    if (!fg || !bg || !day.has(`--codiq-${bg.slice(9)}`)) continue;
+    // A gradient is read at both ends (ق-373): white on `from-accent-strong to-accent` is as
+    // unreadable at night as white on either alone.
+    const backgrounds = plain.filter(
+      (token) => /^(?:bg|from|via|to)-codiq-[a-z-]+$/.test(token) && day.has(roleOf(token))
+    );
+    if (!fg) continue;
     const role = fg === "text-white" ? null : fg.slice(11);
     if (role && !day.has(`--codiq-${role}`)) continue;
-    const key = `${fg} on ${bg}`;
-    screenPairs.set(key, [...(screenPairs.get(key) ?? []), file]);
+    for (const bg of backgrounds) {
+      const key = `${fg} on ${bg}`;
+      screenPairs.set(key, [...(screenPairs.get(key) ?? []), file]);
+    }
   }
 }
 const colourOf = (palette, name) => oklchToRgb((palette.get(name) ?? day.get(name)).lch);
@@ -103,7 +133,7 @@ for (const [key, where] of screenPairs) {
     ["night", night],
   ]) {
     const text = fg === "text-white" ? WHITE : colourOf(palette, `--codiq-${fg.slice(11)}`);
-    const ratio = contrast(text, colourOf(palette, `--codiq-${bg.slice(9)}`));
+    const ratio = contrast(text, colourOf(palette, roleOf(bg)));
     if (ratio < floor) weak.push(`${when}: ${key} ${ratio.toFixed(2)} < ${floor} (${where[0]})`);
   }
 }

@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
-import { Button } from "@/components/ui/button";
-
-type Notice = { tone: "success" | "error"; text: string } | null;
+import { ManualFormFooter, type FormNotice } from "@/components/manual-form-footer";
+import { t } from "@/i18n";
 
 export function ManualMerchantForm() {
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<Notice>(null);
+  const [notice, setNotice] = useState<FormNotice>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,20 +92,12 @@ export function ManualMerchantForm() {
       <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-codiq-text-secondary">
         سيستخدم النموذج جلسة مالك المنصة الحالية المحمية في المتصفح. لا تُدخل رموز وصول يدويًا.
       </p>
-      {notice ? (
-        <p
-          role="status"
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
-        >
-          {notice.text}
-        </p>
-      ) : null}
-      <Button
-        disabled={pending}
-        className="rounded-xl bg-codiq-accent px-5 text-codiq-on-fill hover:bg-codiq-accent-hover"
-      >
-        {pending ? "جارٍ إنشاء التاجر…" : "إنشاء تاجر ومتجر أول"}
-      </Button>
+      <ManualFormFooter
+        notice={notice}
+        pending={pending}
+        label={t("manualForms.addMerchant")}
+        busyLabel={t("manualForms.addingMerchant")}
+      />
     </form>
   );
 }
