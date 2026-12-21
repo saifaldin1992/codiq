@@ -59,20 +59,47 @@ export async function loadShopper(attempt = 0): Promise<void> {
   setShopper(null);
 }
 
+function readSessionOnce() {
+  if (requested) return;
+  requested = true;
+  void loadShopper();
+}
+
 export function useShopper(): State {
   const [current, setCurrent] = useState<State>(state);
   useEffect(() => {
     listeners.add(setCurrent);
-    if (!requested) {
-      requested = true;
-      void loadShopper();
-    }
+    readSessionOnce();
     setCurrent(state);
     return () => {
       listeners.delete(setCurrent);
     };
   }, []);
   return current;
+}
+
+/** The shopper once the session has been read; at once when it already was. */
+function settledShopper(): Promise<Shopper | null> {
+  if (state.status !== "loading") return Promise.resolve(state.shopper);
+  readSessionOnce();
+  return new Promise((resolve) => {
+    const listener = (next: State) => {
+      if (next.status === "loading") return;
+      listeners.delete(listener);
+      resolve(next.shopper);
+    };
+    listeners.add(listener);
+  });
+}
+
+/**
+ * For a tap that needs an account: true when he is signed in, otherwise he is taken to the door.
+ * A tap can come before the session is read; «not known yet» is not «signed out» (ق-375).
+ */
+export async function shopperOrSignIn(navigate: (path: string) => void): Promise<boolean> {
+  if (await settledShopper()) return true;
+  navigate("/account");
+  return false;
 }
 
 /**

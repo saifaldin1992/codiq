@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { Clapperboard, Eye, Heart, LoaderCircle, Share2, Volume2, VolumeX } from "lucide-react";
-import { accountCall, useShopper } from "../market-shopper";
+import { accountCall, shopperOrSignIn } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -30,7 +30,6 @@ function ReelSlide({
   muted: boolean;
   onToggleMute: () => void;
 }) {
-  const { shopper } = useShopper();
   const [, navigate] = useLocation();
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -71,12 +70,9 @@ function ReelSlide({
   }, [reel.id]);
 
   async function like() {
-    if (!shopper) {
-      navigate("/account");
-      return;
-    }
+    if (!(await shopperOrSignIn(navigate))) return;
     const next = !likes.liked;
-    setLikes((current) => ({ liked: next, count: current.count + (next ? 1 : -1) }));
+    setLikes({ liked: next, count: likes.count + (next ? 1 : -1) });
     try {
       const body = await accountCall<{ liked: boolean; likes: number }>(
         `/api/market/reels/${encodeURIComponent(reel.id)}/like`,

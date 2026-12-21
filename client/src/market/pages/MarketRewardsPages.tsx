@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { Copy, Crown, Gift, LoaderCircle, Ticket } from "lucide-react";
-import { accountCall, useShopper } from "../market-shopper";
+import { accountCall, shopperOrSignIn, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { iqd } from "../market-products";
 import type { MarketStoreCard } from "../market-types";
@@ -124,10 +124,7 @@ export function MarketCouponsPage() {
     "coupons"
   );
   async function claim(code: string) {
-    if (!shopper) {
-      navigate("/account");
-      return;
-    }
+    if (!(await shopperOrSignIn(navigate))) return;
     try {
       await accountCall(`/api/market/coupons/${encodeURIComponent(code)}/claim`, {
         method: "POST",
@@ -299,10 +296,7 @@ export function MarketCouponPage() {
     );
   const { coupon } = page;
   async function claim() {
-    if (!shopper) {
-      navigate("/account");
-      return;
-    }
+    if (!(await shopperOrSignIn(navigate))) return;
     try {
       await accountCall(`/api/market/coupons/${encodeURIComponent(coupon.code)}/claim`, {
         method: "POST",

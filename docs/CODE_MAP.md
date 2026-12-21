@@ -21,7 +21,7 @@
 | `client/src/hooks` | خطّافات React المشتركة | 5 | 253 | — | components، components/ui، market، pages |
 | `client/src/i18n` | كتالوج النصوص و`t()` — المرحلة 22 | 73 | 1903 | — | components، components/ui، config، lib، market، pages |
 | `client/src/lib` | أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير | 63 | 4477 | components، components/ui، i18n، shared | client/src، components، components/ui، market، messaging، pages، phase1-backend/tests |
-| `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 86 | 14132 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
+| `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 86 | 14137 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
 | `client/src/messaging` | محادثة الرسائل المشتركة بين السوق ولوحة المتجر: الصفحة والبطاقات | 10 | 1134 | components/ui، lib | components، market، pages |
 | `client/src/pages` | الصفحات: لوحة التاجر ولوحة المالك وصفحة المتجر والكاشير — كلّ مسار صفحة | 51 | 12110 | components، components/ui، config، dashboard، hooks، i18n، lib، messaging، shared | client/src، components |
 
@@ -136,7 +136,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 16 | 4911 | phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-visual، notifications، services | phase1-backend/tests |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 391 | 101674 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، shared، tools | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 392 | 101746 | lib، phase1-backend/scripts، phase1-backend/src، auth، db، http، notifications، services، services/bundles، services/entitlement، services/soft-delete، shared، tools | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 187 | 13321 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 439 | config، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: كلّ قاعدةٍ يطبّقانها معاً، مكتوبةٌ مرّةً واحدة | 17 | 988 | — | components، config، lib، market، pages، auth، http/schemas، modules/market-account، modules/market-cart، modules/market-stores، services، services/entitlement، services/orders، services/storefront، phase1-backend/tests |

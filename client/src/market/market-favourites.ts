@@ -4,7 +4,7 @@
  * (at most 48 ids per request), changed optimistically on tap.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { accountCall, useShopper } from "./market-shopper";
+import { accountCall, shopperNow, useShopper } from "./market-shopper";
 
 const products = new Map<string, boolean>();
 const stores = new Map<string, boolean>();
@@ -38,15 +38,18 @@ function flush() {
     `/api/market/favourites/flags?${search.toString()}`
   )
     .then((flags) => {
-      productIds.forEach((id) => products.set(id, flags.products.includes(id)));
-      storeSlugs.forEach((slug) => stores.set(slug, flags.stores.includes(slug)));
+      // Known by now means he tapped it since it was asked: his tap is the newer word.
+      for (const id of productIds)
+        if (!products.has(id)) products.set(id, flags.products.includes(id));
+      for (const slug of storeSlugs)
+        if (!stores.has(slug)) stores.set(slug, flags.stores.includes(slug));
       changed();
     })
     .catch(() => undefined);
   if (pending.products.size || pending.stores.size) flushTimer = setTimeout(flush, 0);
 }
 
-function want(kind: "products" | "stores", key: string) {
+export function askFor(kind: "products" | "stores", key: string) {
   const known = kind === "products" ? products : stores;
   if (known.has(key)) return;
   pending[kind].add(key);
@@ -55,27 +58,36 @@ function want(kind: "products" | "stores", key: string) {
 
 let owner: string | null = null;
 
+/** Another account (or none): the answers were his, not this one's. */
+function belongTo(id: string | null) {
+  if (id === owner) return;
+  owner = id;
+  products.clear();
+  stores.clear();
+  pending.products.clear();
+  pending.stores.clear();
+}
+
+/** The answer on screen now (the hook, and tests). */
+export function flagNow(kind: "products" | "stores", key: string): boolean {
+  return Boolean((kind === "products" ? products : stores).get(key));
+}
+
 function useFlag(kind: "products" | "stores", key: string): boolean {
   const { shopper } = useShopper();
-  // Another account (or none): the answers were his, not this one's.
-  if ((shopper?.id ?? null) !== owner) {
-    owner = shopper?.id ?? null;
-    products.clear();
-    stores.clear();
-    pending.products.clear();
-    pending.stores.clear();
-  }
+  belongTo(shopper?.id ?? null);
   useEffect(() => {
-    if (shopper) want(kind, key);
+    if (shopper) askFor(kind, key);
   }, [shopper, kind, key]);
   useSyncExternalStore(subscribe, () => version);
-  return Boolean(shopper) && Boolean((kind === "products" ? products : stores).get(key));
+  return Boolean(shopper) && flagNow(kind, key);
 }
 
 export const useIsFavourite = (productId: string) => useFlag("products", productId);
 export const useIsFollowing = (storeSlug: string) => useFlag("stores", storeSlug);
 
 export async function toggleFavourite(productId: string, on: boolean) {
+  belongTo(shopperNow().shopper?.id ?? null);
   products.set(productId, on);
   changed();
   try {
@@ -90,6 +102,7 @@ export async function toggleFavourite(productId: string, on: boolean) {
 }
 
 export async function toggleFollow(storeSlug: string, on: boolean): Promise<number | null> {
+  belongTo(shopperNow().shopper?.id ?? null);
   stores.set(storeSlug, on);
   changed();
   try {

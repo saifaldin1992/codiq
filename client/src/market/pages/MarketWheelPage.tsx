@@ -7,7 +7,7 @@ import { t } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { Gift, LoaderCircle, Medal, Share2, Sparkles, Trophy } from "lucide-react";
-import { accountCall, useShopper } from "../market-shopper";
+import { accountCall, shopperOrSignIn, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { useMarketList } from "../use-market-list";
 import { Countdown } from "../components/Countdown";
@@ -183,12 +183,9 @@ export function MarketWheelPage() {
   }, [load, shopper]);
 
   async function spin() {
-    if (!shopper) {
-      navigate("/account");
-      return;
-    }
     if (!page || spinning) return;
     setSpinning(true);
+    if (!(await shopperOrSignIn(navigate))) return setSpinning(false);
     setResult(null);
     setFailure(null);
     try {

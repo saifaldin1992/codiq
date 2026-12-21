@@ -6,7 +6,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { Clapperboard, Eye, LoaderCircle, Search, ShoppingBag, ShoppingCart } from "lucide-react";
-import { useShopper } from "../market-shopper";
+import { shopperOrSignIn } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { cartWrite } from "../market-cart";
 import { iqd, type MarketProductCard } from "../market-products";
@@ -29,7 +29,6 @@ export type MarketReel = {
  * him to the page where he chooses.
  */
 function useReelAdd(product: MarketProductCard) {
-  const { shopper } = useShopper();
   const [, navigate] = useLocation();
   const [state, setState] = useState<"idle" | "adding" | "added">("idle");
   const [failure, setFailure] = useState<string | null>(null);
@@ -40,11 +39,8 @@ function useReelAdd(product: MarketProductCard) {
       navigate(`/p/${product.id}`);
       return;
     }
-    if (!shopper) {
-      navigate("/account");
-      return;
-    }
     setState("adding");
+    if (!(await shopperOrSignIn(navigate))) return setState("idle");
     setFailure(null);
     try {
       await cartWrite("/api/market/cart/items", {

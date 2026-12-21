@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { LifeBuoy, MessagesSquare } from "lucide-react";
-import { accountCall, useShopper } from "../market-shopper";
+import { accountCall, shopperOrSignIn, useShopper } from "../market-shopper";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { MoreButton } from "../components/MoreButton";
@@ -158,13 +158,12 @@ export function MessageStoreButton({
   orderId?: string;
   compact?: boolean;
 }) {
-  const { shopper } = useShopper();
   const [, navigate] = useLocation();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const open = () => {
-    if (!shopper) return navigate("/account");
+  const open = async () => {
     setBusy(true);
+    if (!(await shopperOrSignIn(navigate))) return setBusy(false);
     void accountCall<ThreadPayload>("/api/market/messages", {
       method: "POST",
       body: JSON.stringify({ storeSlug, ...(orderId ? { orderId } : {}) }),

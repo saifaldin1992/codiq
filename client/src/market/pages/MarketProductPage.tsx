@@ -32,7 +32,7 @@ import {
 import { queryString } from "../use-market-list";
 import { ProductShelf } from "../components/ProductShelf";
 import { DeliveryToMe } from "../components/DeliveryToMe";
-import { useShopper } from "../market-shopper";
+import { shopperOrSignIn, useShopper } from "../market-shopper";
 import { cartWrite } from "../market-cart";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "../components/ModalOverlay";
@@ -142,12 +142,9 @@ export function MarketProductPage() {
     .reduce((sum, addon) => sum + addon.priceIqd, 0);
   const maxQuantity = Math.min(99, product.maxPerOrder ?? 99);
   const addToCart = async () => {
-    if (!shopper) {
-      navigate("/account");
-      return;
-    }
     if (!variant) return;
     setAdding(true);
+    if (!(await shopperOrSignIn(navigate))) return setAdding(false);
     setAddFailure(null);
     setAdded(null);
     try {

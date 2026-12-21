@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Heart, UserCheck, UserPlus } from "lucide-react";
-import { useShopper } from "../market-shopper";
+import { shopperOrSignIn } from "../market-shopper";
 import { MessageStoreButton } from "../pages/MarketMessagesPages";
 import {
   toggleFavourite,
@@ -20,7 +20,6 @@ export function FavouriteHeart({
   productId: string;
   className?: string;
 }) {
-  const { shopper } = useShopper();
   const [, navigate] = useLocation();
   const on = useIsFavourite(productId);
   return (
@@ -28,13 +27,10 @@ export function FavouriteHeart({
       type="button"
       aria-pressed={on}
       aria-label={on ? "إزالة من المفضّلة" : "إضافة إلى المفضّلة"}
-      onClick={(event) => {
+      onClick={async (event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (!shopper) {
-          navigate("/account");
-          return;
-        }
+        if (!(await shopperOrSignIn(navigate))) return;
         void toggleFavourite(productId, !on).catch(() => undefined);
       }}
       className={`flex h-8 w-8 items-center justify-center rounded-full bg-codiq-surface shadow-sm ${className}`}
@@ -48,7 +44,6 @@ export function FavouriteHeart({
 }
 
 function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
-  const { shopper } = useShopper();
   const [, navigate] = useLocation();
   const on = useIsFollowing(storeSlug);
   const [busy, setBusy] = useState(false);
@@ -57,15 +52,11 @@ function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
       type="button"
       aria-pressed={on}
       disabled={busy}
-      onClick={() => {
-        if (!shopper) {
-          navigate("/account");
-          return;
-        }
+      onClick={async () => {
         setBusy(true);
-        void toggleFollow(storeSlug, !on)
-          .catch(() => undefined)
-          .finally(() => setBusy(false));
+        if (await shopperOrSignIn(navigate))
+          await toggleFollow(storeSlug, !on).catch(() => undefined);
+        setBusy(false);
       }}
       className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-accent text-codiq-surface"}`}
       data-testid="market-store-follow"

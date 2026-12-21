@@ -1348,7 +1348,7 @@
   },
   "client/src/market/pages/MarketProductPage.tsx": {
    "longLines": 0,
-   "oversize": 156,
+   "oversize": 153,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketReelsPage.tsx": {
@@ -1358,7 +1358,7 @@
   },
   "client/src/market/pages/MarketRewardsPages.tsx": {
    "longLines": 1,
-   "oversize": 234,
+   "oversize": 228,
    "longFunctions": 3
   },
   "client/src/market/pages/MarketSearchPage.tsx": {
@@ -1393,7 +1393,7 @@
   },
   "client/src/market/pages/MarketWheelPage.tsx": {
    "longLines": 0,
-   "oversize": 269,
+   "oversize": 266,
    "longFunctions": 3
   },
   "client/src/market/pages/orders/detail.tsx": {
