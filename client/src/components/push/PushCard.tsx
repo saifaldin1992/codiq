@@ -30,7 +30,7 @@ const TONES = {
     title: "text-[var(--storefront-text)]",
     icon: "text-[var(--storefront-accent)]",
     muted: "text-[var(--storefront-muted)]",
-    button: "bg-[var(--storefront-accent)] text-white",
+    button: "bg-[var(--storefront-accent)] text-codiq-on-fill",
   },
 } as const;
 

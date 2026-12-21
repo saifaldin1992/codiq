@@ -207,7 +207,7 @@ export default function StorefrontHomePage() {
                       className="flex h-full items-center justify-between gap-3 rounded-[20px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] px-4 py-4 transition hover:border-[var(--storefront-accent)] hover:shadow-sm"
                     >
                       <span className="flex items-center gap-2.5">
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-[var(--storefront-accent)]">
+                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft">
                           <FolderTree className="h-4 w-4" />
                         </span>
                         <span>

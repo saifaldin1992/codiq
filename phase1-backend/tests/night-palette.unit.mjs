@@ -66,11 +66,27 @@ assert.equal(
 // only hold the palette to its own promises, this holds the code to them.
 const SHAPES = new Set(["rating", "favourite", "negative-icon"]);
 const WHITE = [1, 1, 1];
+// The storefront speaks the same roles under its own names (`--storefront-accent` is
+// `--codiq-accent`): read them through the one alias table, so its buttons are held too.
+const aliases = new Map(
+  [
+    ...readFileSync("client/src/lib/storefront-variables.ts", "utf8").matchAll(
+      /"--storefront-([a-z-]+)": "var\(--codiq-([a-z-]+)\)"/g
+    ),
+  ].map(([, alias, role]) => [alias, role])
+);
+const asRole = (token) =>
+  token.replace(/^(text|bg)-\[var\(--storefront-([a-z-]+)\)\]$/, (whole, kind, alias) =>
+    aliases.has(alias) ? `${kind}-codiq-${aliases.get(alias)}` : whole
+  );
 const screenPairs = new Map();
 const tsx = execSync("git ls-files 'client/src/*.tsx' 'client/src/**/*.tsx'").toString().split("\n");
 for (const file of tsx.filter(Boolean)) {
   for (const [, classes] of readFileSync(file, "utf8").matchAll(/["'`]([^"'`]*)["'`]/g)) {
-    const plain = classes.split(/\s+/).filter((token) => !token.includes(":"));
+    const plain = classes
+      .split(/\s+/)
+      .filter((token) => !token.includes(":"))
+      .map(asRole);
     const fg = plain.find((token) => token === "text-white" || /^text-codiq-[a-z-]+$/.test(token));
     const bg = plain.find((token) => /^bg-codiq-[a-z-]+$/.test(token));
     if (!fg || !bg || !day.has(`--codiq-${bg.slice(9)}`)) continue;

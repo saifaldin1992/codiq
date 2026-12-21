@@ -53,7 +53,7 @@ export default function StorefrontPolicyPage() {
         العودة إلى {config?.name ?? "المتجر"}
       </Link>
       <header className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--storefront-accent-soft)] text-[var(--storefront-accent)]">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft">
           <FileText className="h-5 w-5" />
         </span>
         <h1 className="text-2xl font-black text-[var(--storefront-text)] sm:text-3xl">

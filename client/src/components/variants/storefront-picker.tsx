@@ -9,7 +9,7 @@ import { VariantLabel } from "./label";
 
 const BUTTON = "rounded-xl border px-3.5 py-2 text-right text-sm font-bold transition";
 const CHOSEN =
-  "border-[var(--storefront-accent)] bg-[var(--storefront-accent-soft)] text-[var(--storefront-accent)]";
+  "border-[var(--storefront-accent)] bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft";
 const IDLE =
   "border-[var(--storefront-border)] bg-[var(--storefront-canvas)] text-[var(--storefront-text)]";
 

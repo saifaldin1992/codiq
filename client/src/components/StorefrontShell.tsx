@@ -61,7 +61,7 @@ function AnnouncementStrip({ text }: { text: string }) {
   return (
     <div
       data-testid="storefront-announcement"
-      className="bg-[var(--storefront-accent-strong)] text-white"
+      className="bg-[var(--storefront-accent-strong)] text-codiq-on-fill"
     >
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-1.5 text-[13px] font-semibold sm:px-6">
         <div className="cq-marquee min-w-0 flex-1" data-cq-playing={playing ? "true" : "false"}>
@@ -82,7 +82,7 @@ function AnnouncementStrip({ text }: { text: string }) {
           aria-pressed={!playing}
           aria-label={playing ? "إيقاف الحركة" : "تشغيل الحركة"}
           onClick={() => setPlaying((current) => !current)}
-          className="shrink-0 rounded-full p-1.5 text-white/85 hover:bg-white/15 hover:text-white"
+          className="shrink-0 rounded-full p-1.5 text-codiq-on-fill/85 hover:bg-codiq-on-fill/15 hover:text-codiq-on-fill"
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
@@ -359,7 +359,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                   className="h-9 w-9 shrink-0 rounded-xl object-cover"
                 />
               ) : (
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-[var(--storefront-accent)]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft">
                   <Store className="h-4 w-4" />
                 </span>
               )}
@@ -369,7 +369,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
               <span
                 data-testid="storefront-verified-badge"
                 title="متجر موثّق من Codiq"
-                className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--storefront-accent)] sm:flex"
+                className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft sm:flex"
               >
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>موثّق</span>

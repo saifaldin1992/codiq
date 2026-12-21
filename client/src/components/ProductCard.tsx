@@ -81,7 +81,7 @@ export function ProductCard({
           {fresh ? (
             <span
               data-testid="product-new-badge"
-              className="absolute right-2 top-2 rounded-full bg-[var(--storefront-accent)] px-2.5 py-1 text-[11px] font-bold text-white shadow"
+              className="absolute right-2 top-2 rounded-full bg-[var(--storefront-accent)] px-2.5 py-1 text-[11px] font-bold text-codiq-on-fill shadow"
             >
               جديد
             </span>
@@ -126,7 +126,7 @@ export function ProductCard({
         <Link
           href={`/store/${slug}/products/${product.id}`}
           data-testid="product-card-choose"
-          className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-xl bg-[var(--storefront-accent)] text-sm font-bold text-white hover:bg-[var(--storefront-accent-hover)]"
+          className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-xl bg-[var(--storefront-accent)] text-sm font-bold text-codiq-on-fill hover:bg-[var(--storefront-accent-hover)]"
         >
           اختر الخيارات
         </Link>

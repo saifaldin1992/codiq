@@ -259,7 +259,7 @@ export default function CustomerAddressesPage() {
                   <p className="flex items-center gap-2 font-black text-codiq-text">
                     {address.recipientName}
                     {address.isDefault ? (
-                      <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-[var(--storefront-accent)]">
+                      <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-codiq-accent-on-soft">
                         افتراضي
                       </span>
                     ) : null}

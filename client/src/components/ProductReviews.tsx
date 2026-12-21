@@ -202,7 +202,7 @@ export function ProductReviews({
                 {review.author}
               </span>
               {review.verifiedBuyer ? (
-                <span className="flex items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--storefront-accent)]">
+                <span className="flex items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft">
                   <ShieldCheck className="h-3 w-3" aria-hidden="true" /> مشترٍ موثّق
                 </span>
               ) : null}
