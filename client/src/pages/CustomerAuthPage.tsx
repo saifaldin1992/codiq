@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { useStorefront } from "@/components/StorefrontProvider";
+import { t } from "@/i18n";
 import { errorMessage, storefrontApi } from "@/lib/storefront-api";
 
 function safeReturnTo(value: string | null, slug: string) {
@@ -162,7 +163,10 @@ export default function CustomerAuthPage() {
                 htmlFor="customer-email"
                 className="text-sm font-bold text-codiq-text-secondary"
               >
-                البريد الإلكتروني <span className="font-normal text-[#8496AD]">(اختياري)</span>
+                {t("customerAuth.email")}{" "}
+                <span className="font-normal text-codiq-text-muted">
+                  {t("customerAuth.optional")}
+                </span>
               </label>
               <Input
                 id="customer-email"

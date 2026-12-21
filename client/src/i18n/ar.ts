@@ -49,6 +49,9 @@ import { arPlanGate } from "./ar-plan-gate";
 import { arReliability } from "./ar-reliability";
 import { arPlatformCustomers } from "./ar-platform-customers";
 import { arOwnerNav } from "./ar-owner-nav";
+import { arHomePayments } from "./ar-home-payments";
+import { arCancelOrder } from "./ar-cancel-order";
+import { arCustomerAuth } from "./ar-customer-auth";
 import { arTestimonials } from "./ar-testimonials";
 import { arVitals } from "./ar-vitals";
 import { arPush } from "./ar-push";
@@ -106,6 +109,9 @@ export const ar = {
   ...arReliability,
   ...arPlatformCustomers,
   ...arOwnerNav,
+  ...arHomePayments,
+  ...arCancelOrder,
+  ...arCustomerAuth,
   ...arTestimonials,
   ...arVitals,
   ...arPush,

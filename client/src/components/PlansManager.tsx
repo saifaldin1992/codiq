@@ -5,7 +5,14 @@
  * (the default plan is server-protected against archiving).
  */
 import { requireWhole } from "@/lib/whole-number";
-import { LIMIT_LABELS, PlanSwitchFields, limitsAsText, wholeLimits } from "./plans/plan-terms";
+import {
+  EMPTY_PLAN_DRAFT,
+  LIMIT_FIELD,
+  LIMIT_LABELS,
+  PlanSwitchFields,
+  limitsAsText,
+  wholeLimits,
+} from "./plans/plan-terms";
 import { useCallback, useEffect, useState } from "react";
 import {
   Archive,
@@ -184,7 +191,7 @@ function PlanCard({
       </label>
       <div className="grid grid-cols-2 gap-2">
         {Object.entries(LIMIT_LABELS).map(([key, label]) => (
-          <label key={key} className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
+          <label key={key} className={LIMIT_FIELD}>
             <span>{label}</span>
             <Input
               data-testid={`plan-limit-${plan.code}-${key}`}
@@ -287,15 +294,6 @@ function PlanCard({
   );
 }
 
-const EMPTY_DRAFT = {
-  code: "",
-  name: "",
-  price: "0",
-  commission: "0",
-  sortOrder: "10",
-  limits: limitsAsText(Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, 0]))),
-};
-
 function CreatePlanForm({
   onCreated,
   busy,
@@ -305,7 +303,7 @@ function CreatePlanForm({
   busy: boolean;
   setBusy: (value: boolean) => void;
 }) {
-  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [draft, setDraft] = useState(EMPTY_PLAN_DRAFT);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -326,7 +324,7 @@ function CreatePlanForm({
         }),
       });
       setNotice("أُنشئت الخطة الجديدة وظهرت فوراً في قائمة الأسعار.");
-      setDraft(EMPTY_DRAFT);
+      setDraft(EMPTY_PLAN_DRAFT);
       await onCreated();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -395,7 +393,7 @@ function CreatePlanForm({
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {Object.entries(LIMIT_LABELS).map(([key, label]) => (
-          <label key={key} className="block space-y-1 text-[11px] font-semibold text-[#44526A]">
+          <label key={key} className={LIMIT_FIELD}>
             <span>{label}</span>
             <Input
               data-testid={`plan-create-limit-${key}`}

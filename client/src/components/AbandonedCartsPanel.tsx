@@ -22,32 +22,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
-
-type Settings = {
-  masterEnabled: boolean;
-  enabled: boolean;
-  windowHours: number;
-  recoveryCouponId: string | null;
-  recoveryCouponCode: string | null;
-  recoveryCouponActive: boolean | null;
-};
-type CouponOption = { id: string; code: string; isActive: boolean };
-type CartRow = {
-  id: string;
-  ownerKind: string;
-  customerName: string | null;
-  hasEmail: boolean;
-  itemCount: number;
-  totalIqd: number;
-  lastActivityAt: string;
-  message: { status: string; createdAt: string } | null;
-};
-type PanelData = {
-  windowHours: number;
-  carts: CartRow[];
-  stats: { sent: number; recovered: number };
-};
-
+import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
@@ -331,7 +306,9 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
           <>
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-codiq-surface-sunken px-4 py-3.5">
-                <p className="text-[11px] font-semibold text-[#8994A8]">رسائل استرداد أُنشئت</p>
+                <p className="text-[11px] font-semibold text-codiq-text-muted">
+                  رسائل استرداد أُنشئت
+                </p>
                 <p
                   data-testid="abandoned-stat-sent"
                   className="mt-1 text-2xl font-bold text-codiq-text"

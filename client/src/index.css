@@ -186,6 +186,10 @@
   --codiq-brand-coin: #1e6fdb; /* the disc */
   --codiq-brand-ink: #ffffff; /* the letter on it */
   --codiq-brand-spark: #8fc2ff; /* the dot in the letter's mouth */
+  /* The product share card (an image that leaves the platform): its gradient runs from deep to
+   * coin, and the photo sits in a well. Fixed for the same reason as the mark. */
+  --codiq-brand-deep: #123a6b;
+  --codiq-brand-well: #0e2e56;
 
   --radius: 1.15rem;
   --background: oklch(0.973 0.008 251);

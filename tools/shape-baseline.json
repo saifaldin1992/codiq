@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 274,
-  "oversizeFiles": 88,
-  "longFunctions": 420
+  "oversizeFiles": 87,
+  "longFunctions": 419
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -708,7 +708,7 @@
   },
   "client/src/components/AbandonedCartsPanel.tsx": {
    "longLines": 0,
-   "oversize": 109,
+   "oversize": 88,
    "longFunctions": 1
   },
   "client/src/components/AccountSecurityPanel.tsx": {
@@ -888,7 +888,7 @@
   },
   "client/src/components/NotificationCenter.tsx": {
    "longLines": 2,
-   "oversize": 209,
+   "oversize": 183,
    "longFunctions": 2
   },
   "client/src/components/OrderPrintSheet.tsx": {
@@ -908,7 +908,7 @@
   },
   "client/src/components/PlansManager.tsx": {
    "longLines": 0,
-   "oversize": 185,
+   "oversize": 184,
    "longFunctions": 2
   },
   "client/src/components/PlatformConfigPanel.tsx": {
@@ -1103,7 +1103,7 @@
   },
   "client/src/components/VariantManager.tsx": {
    "longLines": 0,
-   "oversize": 323,
+   "oversize": 277,
    "longFunctions": 4
   },
   "client/src/components/catalog/categories.tsx": {
@@ -1428,8 +1428,8 @@
   },
   "client/src/pages/CustomerOrderDetailPage.tsx": {
    "longLines": 3,
-   "oversize": 28,
-   "longFunctions": 2
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/pages/CustomerOrdersPage.tsx": {
    "longLines": 1,
@@ -1528,7 +1528,7 @@
   },
   "client/src/pages/home/page.tsx": {
    "longLines": 0,
-   "oversize": 396,
+   "oversize": 359,
    "longFunctions": 1
   },
   "client/src/pages/home/pricing.tsx": {

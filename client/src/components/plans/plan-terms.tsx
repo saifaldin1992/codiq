@@ -26,6 +26,18 @@ const label = (key: string) =>
 export const limitsAsText = (limits: Record<string, number>): Record<string, string> =>
   Object.fromEntries(Object.entries(limits).map(([key, value]) => [key, String(value)]));
 
+/** A new plan's form before the owner types anything (moved from PlansManager.tsx, size). */
+export const EMPTY_PLAN_DRAFT = {
+  code: "",
+  name: "",
+  price: "0",
+  commission: "0",
+  sortOrder: "10",
+  limits: limitsAsText(Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, 0]))),
+};
+/** One limit's label and box, in both the edit and the create form. */
+export const LIMIT_FIELD = "block space-y-1 text-[11px] font-semibold text-codiq-text-secondary";
+
 export const wholeLimits = (limits: Record<string, string>) =>
   Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, requireWhole(v, label(k))]));
 

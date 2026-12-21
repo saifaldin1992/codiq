@@ -8,24 +8,7 @@ import { BellRing, CircleAlert, LoaderCircle, MailCheck, RefreshCw } from "lucid
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
-
-type Preferences = { orderCreated: boolean; orderStatusChanged: boolean; lowStock: boolean };
-type SettingsView = {
-  caps?: {
-    marketingDailyCap: number;
-    operationalDailyCap: number;
-    operationalRecipientDailyCap: number;
-  };
-  isEnabled: boolean;
-  preferences: Preferences;
-  courierDispatch?: { enabled: boolean };
-  dailyDigest?: { enabled: boolean; hour: number };
-  senderId: string | null;
-  emailProviderConfigured: boolean;
-  smsProviderConfigured: boolean;
-  whatsappTemplates?: Record<string, string>;
-  whatsappMode?: string;
-};
+import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
 
 /**
  * WA-1 (ق-131/ق-139): the three manual-WhatsApp occasions. The keys mirror the
@@ -49,19 +32,6 @@ const WHATSAPP_VARIABLES = [
   "{{المبلغ}}",
   "{{رابط_التتبع}}",
 ];
-type LogRow = {
-  id: string;
-  eventType: string;
-  recipientKind: string;
-  channel: string;
-  recipient: string | null;
-  status: string;
-  attemptCount: number;
-  lastOutcome: string | null;
-  sentAt: string | null;
-  createdAt: string;
-  summary: { orderNumber: string | null; productName: string | null; toStatus: string | null };
-};
 
 const EVENT_LABELS: Record<string, string> = {
   "order.created": "طلب جديد",
@@ -132,7 +102,10 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   pending: { label: "بالانتظار", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
   processing: { label: "قيد الإرسال", className: "bg-codiq-warning-soft text-codiq-warning" },
   sent: { label: "أُرسل", className: "bg-codiq-success-soft text-codiq-success" },
-  retry_scheduled: { label: "إعادة محاولة", className: "bg-codiq-accent-soft text-[#6955B7]" },
+  retry_scheduled: {
+    label: "إعادة محاولة",
+    className: "bg-codiq-accent-soft text-codiq-highlight",
+  },
   dead_letter: { label: "فشل نهائي", className: "bg-codiq-danger-soft text-codiq-danger" },
   skipped: { label: "تخطي", className: "bg-codiq-neutral-soft text-codiq-text-muted" },
 };

@@ -494,7 +494,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               className="mt-1 h-4 w-4 accent-codiq-highlight"
             />
             <span>
-              <span className="block text-sm font-bold text-[#4B3E7E]">منتج بوصفة طبية</span>
+              <strong className="block text-sm text-codiq-highlight-strong">منتج بوصفة طبية</strong>
               <span className="mt-1 block text-xs leading-6 text-codiq-text-muted">
                 يطلب المتجر من الزبون رفع صورة الوصفة بعد إنشاء الطلب، ولا يمكن نقل الطلب إلى «قيد
                 المعالجة» قبل اعتمادها.

@@ -27,6 +27,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 const WIDTH = 1080;
 const HEIGHT = 1350;
 const FONT = '"Inter", "Rubik", "Noto Sans Arabic", system-ui, sans-serif';
+/** The brand's fixed colours (index.css, never redefined per theme): a canvas takes no class. */
+const brand = (name: "deep" | "coin" | "well" | "ink") =>
+  getComputedStyle(document.documentElement).getPropertyValue(`--codiq-brand-${name}`).trim();
 
 /**
  * `imageUrl` is passed in rather than derived: the merchant dashboard and the
@@ -129,8 +132,8 @@ export function ProductShareCard({
 
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
       const background = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-      background.addColorStop(0, "#123A6B");
-      background.addColorStop(1, "#1E6FDB");
+      background.addColorStop(0, brand("deep"));
+      background.addColorStop(1, brand("coin"));
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -139,7 +142,7 @@ export function ProductShareCard({
       ctx.save();
       roundedRect(ctx, box.x, box.y, box.size, box.size, 48);
       ctx.clip();
-      ctx.fillStyle = "#0E2E56";
+      ctx.fillStyle = brand("well");
       ctx.fillRect(box.x, box.y, box.size, box.size);
       if (product.imageUrl) {
         // A missing photo must not lose the whole post, so EVERY way this can
@@ -173,7 +176,7 @@ export function ProductShareCard({
       // ---- name and price
       ctx.direction = "rtl";
       ctx.textAlign = "right";
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = brand("ink");
       ctx.font = `700 62px ${FONT}`;
       const right = WIDTH - 80;
       let cursor = box.y + box.size + 108;

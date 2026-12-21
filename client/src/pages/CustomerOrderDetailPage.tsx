@@ -3,7 +3,6 @@ import { Link, useLocation, useParams } from "wouter";
 import {
   ArrowRight,
   CheckCircle2,
-  CircleX,
   Clock3,
   PackageSearch,
   ReceiptText,
@@ -21,121 +20,7 @@ import { CustomerInvoiceButton } from "@/components/order-print/customer-invoice
 import { PrescriptionSection } from "@/components/storefront/order/prescription-section";
 import { StorefrontDigitalItems } from "@/components/digital/received-items";
 import { RequestReturnPanel } from "@/components/storefront/request-return-panel";
-
-/**
- * PG-1: calling off an order the store has not started yet.
- *
- * Two steps on purpose. Cancelling is irreversible and the customer is often on
- * a phone, so the first press only opens the reason box; the confirm button is a
- * separate, deliberate press.
- */
-function CancelOrderSection({
-  slug,
-  order,
-  onCancelled,
-}: {
-  slug: string;
-  order: CustomerOrder;
-  onCancelled: () => Promise<void>;
-}) {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // The store commits work the moment it leaves `new`; after that the customer
-  // has to talk to the merchant, and the server refuses regardless.
-  if (order.status !== "new") return null;
-  async function cancel() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await storefrontApi.cancelOrder(slug, order.id, reason.trim() || undefined);
-      setOpen(false);
-      setReason("");
-      await onCancelled();
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (!open) {
-    return (
-      <div className="flex justify-center">
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="cancel-order-open"
-          onClick={() => setOpen(true)}
-          className="rounded-xl border-codiq-danger-border font-bold text-codiq-danger-hover hover:bg-codiq-danger-soft"
-        >
-          <CircleX className="ml-2 h-4 w-4" />
-          إلغاء الطلب
-        </Button>
-      </div>
-    );
-  }
-  return (
-    <section
-      data-testid="cancel-order-panel"
-      className="rounded-[26px] border border-codiq-danger-border bg-codiq-surface p-5 sm:p-6"
-    >
-      <div className="flex items-center gap-2">
-        <CircleX className="h-5 w-5 text-codiq-danger-hover" />
-        <h2 className="font-black text-codiq-danger-hover">إلغاء الطلب</h2>
-      </div>
-      <p className="mt-2 text-sm leading-6 text-codiq-danger-on-soft">
-        سيُلغى الطلب نهائيًا ولا يمكن التراجع. إن غيّرت رأيك لاحقًا يمكنك إعادة طلبه بضغطة واحدة.
-      </p>
-      <label htmlFor="cancel-order-reason" className="mt-4 block text-xs font-bold text-[#8A5A5A]">
-        سبب الإلغاء (اختياري)
-      </label>
-      <textarea
-        id="cancel-order-reason"
-        data-testid="cancel-order-reason"
-        value={reason}
-        maxLength={500}
-        rows={2}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder="مثال: طلبت المقاس الخطأ"
-        className="mt-2 w-full rounded-2xl border border-codiq-danger-border bg-codiq-surface p-3 text-sm text-codiq-danger-on-soft outline-none focus:border-codiq-danger-border"
-      />
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Button
-          type="button"
-          disabled={busy}
-          data-testid="cancel-order-confirm"
-          onClick={() => void cancel()}
-          className="rounded-xl bg-codiq-danger-hover font-black hover:bg-codiq-danger-hover"
-        >
-          {busy ? "جارٍ الإلغاء…" : "تأكيد الإلغاء"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy}
-          onClick={() => {
-            setOpen(false);
-            setError(null);
-          }}
-          className="rounded-xl"
-        >
-          تراجع
-        </Button>
-      </div>
-      {error ? (
-        <p
-          role="alert"
-          data-testid="cancel-order-error"
-          className="mt-3 text-xs font-bold text-codiq-danger-hover"
-        >
-          {error}
-        </p>
-      ) : null}
-    </section>
-  );
-}
+import { CancelOrderSection } from "@/components/storefront/order/cancel-order-section";
 
 export default function CustomerOrderDetailPage() {
   const { storeSlug, orderId } = useParams<{ storeSlug: string; orderId: string }>();

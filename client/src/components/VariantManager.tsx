@@ -3,11 +3,17 @@ import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2 } from "
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
 import { QuantityNote, QuantityNoteField } from "@/components/variants/quantity-note";
 import { VariantField } from "@/components/variants/variant-field";
-import { type OptionRow, VariantOptionsEditor } from "@/components/variants/options-editor";
+import { VariantOptionsEditor } from "@/components/variants/options-editor";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
+import {
+  draftFromVariant,
+  emptyDraft,
+  type ProductVariantRecord,
+  type VariantDraft,
+} from "./variant-draft";
 
 /**
  * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
@@ -15,23 +21,6 @@ import { numberFormat as money } from "@/lib/locale";
  * variants, adjusts their stock through the inventory route, and states the server's
  * guards (protected default, order/cart references, duplicate SKU) in Arabic.
  */
-export type ProductVariantRecord = {
-  id: string;
-  productId: string;
-  sku: string;
-  name: string;
-  priceIqd: number;
-  stockQuantity: number;
-  lowStockThreshold: number;
-  isLowStock: boolean;
-  isDefault: boolean;
-  isActive: boolean;
-  position: number;
-  options: Record<string, unknown>;
-  swatch: string | null;
-  quantityNote: string | null;
-};
-
 
 const variantGuardMessages: Record<string, string> = {
   DEFAULT_VARIANT_PROTECTED: "لا يمكن حذف المتغير الافتراضي للمنتج.",
@@ -49,46 +38,6 @@ async function variantApi<T>(url: string, init?: RequestInit): Promise<T> {
     const guard = error instanceof DashboardApiError && variantGuardMessages[error.code];
     throw guard ? new Error(guard) : error;
   }
-}
-
-type VariantDraft = {
-  name: string;
-  sku: string;
-  priceIqd: string;
-  stockQuantity: string;
-  lowStockThreshold: string;
-  isActive: boolean;
-  options: OptionRow[];
-  swatch: string | null;
-  quantityNote: string;
-};
-const emptyDraft: VariantDraft = {
-  name: "",
-  sku: "",
-  priceIqd: "",
-  stockQuantity: "0",
-  lowStockThreshold: "0",
-  isActive: true,
-  options: [],
-  swatch: null,
-  quantityNote: "",
-};
-
-function draftFromVariant(variant: ProductVariantRecord): VariantDraft {
-  return {
-    name: variant.name,
-    sku: variant.sku,
-    priceIqd: String(variant.priceIqd),
-    stockQuantity: String(variant.stockQuantity),
-    lowStockThreshold: String(variant.lowStockThreshold),
-    isActive: variant.isActive,
-    options: Object.entries(variant.options ?? {}).map(([key, value]) => ({
-      key,
-      value: String(value),
-    })),
-    swatch: variant.swatch ?? null,
-    quantityNote: variant.quantityNote ?? "",
-  };
 }
 
 function optionsPayload(rows: VariantDraft["options"]) {
@@ -554,7 +503,9 @@ export function VariantManager({
             ) : null}
           </div>
         ))}
-        {!variants.length ? <p className="text-xs text-[#7A879A]">لا توجد متغيرات بعد.</p> : null}
+        {!variants.length ? (
+          <p className="text-xs text-codiq-text-muted">لا توجد متغيرات بعد.</p>
+        ) : null}
       </div>
     </div>
   );

@@ -23,8 +23,11 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 - **أخرى:** `highlight` للّون غير الحالّ (وصفة، إعادة محاولة)، و`rating` للنجمة، و`scrim` خلف النافذة بشفافيّة
   (`bg-codiq-scrim/45`).
 
-**الحارس:** `pnpm theme:guard` يرفض أيّ لون مكتوب بقيمته (`#RRGGBB`) في ملفّ جديد، ويحفظ عدد الباقي في الملفّات القديمة
-(`tests/theme-tokens.legacy.json`) فلا يزيد. السجلّ: ق-157 وق-340 وق-343.
+**الحارس:** `pnpm theme:guard` يرفض أيّ لون مكتوب بقيمته (`#RRGGBB`) في أيّ ملفّ — سجلّ الاستثناءات
+(`tests/theme-tokens.legacy.json`) فارغ منذ ق-368. السجلّ: ق-157 وق-340 وق-343 وق-368.
+
+**الشعار وصورة المشاركة:** `brand-coin` و`brand-ink` و`brand-spark` و`brand-deep` و`brand-well` لا يُعاد تعريفها لأيّ
+سمة؛ صورة المشاركة (canvas) تقرؤها بـ`getComputedStyle` لأنّها لا تأخذ صنفاً.
 
 **الأبيض والأسود:** `text-white` على خلفيّة ملوّنة (زرّ أساسيّ) مقصود ويبقى؛ و`bg-black/50` غطاءٌ معتم بقصد.
 أمّا `bg-white` لسطح فيُكتب `bg-codiq-surface` (`pnpm theme:literals` يطويها).

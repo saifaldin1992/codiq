@@ -1,11 +1,1 @@
-{
-  "components/AbandonedCartsPanel.tsx": 1,
-  "components/NotificationCenter.tsx": 1,
-  "components/PlansManager.tsx": 2,
-  "components/ProductShareCard.tsx": 4,
-  "components/VariantManager.tsx": 1,
-  "components/catalog/manager.tsx": 1,
-  "pages/CustomerAuthPage.tsx": 1,
-  "pages/CustomerOrderDetailPage.tsx": 1,
-  "pages/home/page.tsx": 1
-}
+{}

@@ -4,7 +4,7 @@
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
 import type { AttributeGroup } from "@/components/AttributesEditor";
-import { ProductVariantRecord } from "@/components/VariantManager";
+import type { ProductVariantRecord } from "@/components/variant-draft";
 import { LOCALE } from "@/lib/locale";
 
 export type Category = {
