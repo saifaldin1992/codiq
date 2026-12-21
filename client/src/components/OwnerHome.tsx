@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
+import { SectionLabel } from "@/components/ui/section-label";
 
 /**
  * P27-13 (ق-101) — the owner asked for «كل الإشعارات والإحصائيات» on his home
@@ -161,10 +162,10 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
 
       {/* 1 — what is waiting on HIM. First, because it is the only part he must act on. */}
       <section>
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Clock className="h-4 w-4" />
+        <SectionLabel icon={Clock}>
+          
           ما ينتظر قرارك
-        </p>
+        </SectionLabel>
         <div className="mt-3 space-y-2">
           {overview && waiting.length === 0 ? (
             <p
@@ -207,10 +208,10 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       {/* 2 — commercial pulse, over a window he chooses. */}
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-            <Activity className="h-4 w-4" />
+          <SectionLabel icon={Activity}>
+            
             نبض تجاري
-          </p>
+          </SectionLabel>
           <div className="flex gap-1.5">
             {PERIODS.map((option) => (
               <Button
@@ -274,10 +275,10 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       </section>
       {/* 3 — the parts with no honest data source yet, named rather than blank. */}
       <section>
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <ClipboardList className="h-4 w-4" />
+        <SectionLabel icon={ClipboardList}>
+          
           ما لم يُبنَ بعد
-        </p>
+        </SectionLabel>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <Scheduled
             icon={ServerCog}

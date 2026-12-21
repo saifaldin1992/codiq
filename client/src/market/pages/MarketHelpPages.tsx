@@ -35,6 +35,7 @@ import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 const tabClass = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
@@ -101,12 +102,7 @@ export function MarketFavouritesPage() {
             title="لا منتجات في المفضّلة"
             body="اضغط على القلب في أيّ منتج ليُحفظ هنا."
             action={
-              <Link
-                href="/"
-                className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-              >
-                تسوّق الآن
-              </Link>
+              <MarketButtonLink href="/">تسوّق الآن</MarketButtonLink>
             }
           />
         ) : (
@@ -115,12 +111,7 @@ export function MarketFavouritesPage() {
             title="لا تتابع أيّ متجر بعد"
             body="اضغط «متابعة» في صفحة أيّ متجر ليظهر هنا."
             action={
-              <Link
-                href="/stores"
-                className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-              >
-                تصفّح المتاجر
-              </Link>
+              <MarketButtonLink href="/stores">تصفّح المتاجر</MarketButtonLink>
             }
           />
         )
@@ -492,12 +483,7 @@ export function MarketContactPage() {
         title="وصلتنا رسالتك"
         body="سيتواصل معك فريق الدعم على رقمك في أقرب وقت."
         action={
-          <Link
-            href="/help"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            العودة للمساعدة
-          </Link>
+          <MarketButtonLink href="/help">العودة للمساعدة</MarketButtonLink>
         }
         testId="market-contact-sent"
       />
@@ -631,12 +617,7 @@ export function MarketFeedbackPage() {
         title="شكراً لتقييمك"
         body="رأيك يساعدنا على تحسين السوق."
         action={
-          <Link
-            href="/"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            الرئيسيّة
-          </Link>
+          <MarketButtonLink href="/">الرئيسيّة</MarketButtonLink>
         }
         testId="market-feedback-done"
       />

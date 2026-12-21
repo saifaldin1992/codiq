@@ -1,8 +1,6 @@
 /**
- * codiq phase 16 — platform-owner plan management. Limits and prices are
- * server-authoritative; this page edits them through the owner API only.
- * Approved addition (2026-08-26): plan creation and archive-instead-of-delete
- * (the default plan is server-protected against archiving).
+ * codiq phase 16 — platform-owner plan management. Limits and prices are the server's; this page
+ * edits them through the owner API. A plan is archived, never deleted (the default one cannot be).
  */
 import { requireWhole } from "@/lib/whole-number";
 import {
@@ -28,6 +26,7 @@ import { Notice } from "@/components/ui/notice";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type PlanRow = {
   id: string;
@@ -455,9 +454,9 @@ export function PlansManager() {
   return (
     <div className="max-w-[1030px] space-y-5">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Layers3 className="h-4 w-4" /> خطط الاشتراك — حدود تُفرض على الخادم عند كل عملية
-        </p>
+        <SectionLabel icon={Layers3}>
+          خطط الاشتراك — حدود تُفرض على الخادم عند كل عملية
+        </SectionLabel>
         <Button
           variant="ghost"
           size="sm"

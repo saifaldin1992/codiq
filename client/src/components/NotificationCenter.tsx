@@ -10,6 +10,8 @@ import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
 
 /**
@@ -194,18 +196,18 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug) {
     return (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Notice tone="danger" className="max-w-[760px]">
         افتح اللوحة عبر مسار متجر محدد قبل إدارة الإشعارات.
-      </div>
+      </Notice>
     );
   }
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <BellRing className="h-4 w-4" /> إشعارات المتجر (Outbox موثوق المعاملات)
-        </p>
+      <PanelCard>
+        <SectionLabel icon={BellRing} className="mb-2">
+          إشعارات المتجر (Outbox موثوق المعاملات)
+        </SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">ماذا يصلك من أحداث متجرك؟</h2>
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
           يُسجل كل حدث داخل معاملة العملية نفسها ثم يُرسل عبر عامل مستقل بإعادة محاولات تلقائية.
@@ -390,13 +392,11 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             </div>
           </div>
         ) : null}
-      </div>
+      </PanelCard>
 
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard>
         <div className="mb-5 flex items-center justify-between">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-            سجل آخر الإشعارات
-          </p>
+          <SectionLabel>سجل آخر الإشعارات</SectionLabel>
           <Button
             data-testid="notif-refresh"
             variant="ghost"
@@ -480,7 +480,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             );
           })}
         </div>
-      </div>
+      </PanelCard>
     </div>
   );
 }

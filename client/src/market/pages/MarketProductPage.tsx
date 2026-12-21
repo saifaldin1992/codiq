@@ -44,6 +44,7 @@ import { copyAndNotify } from "@/lib/notify";
 import { PreorderNote } from "@/market/components/PreorderNote";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 export function MarketProductPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -112,12 +113,7 @@ export function MarketProductPage() {
         title="المنتج غير متوفّر"
         body="يبدو أنّ المتجر أزال هذا المنتج أو أوقف بيعه مؤقتاً."
         action={
-          <Link
-            href="/"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            تصفّح منتجات أخرى
-          </Link>
+          <MarketButtonLink href="/">تصفّح منتجات أخرى</MarketButtonLink>
         }
       />
     );

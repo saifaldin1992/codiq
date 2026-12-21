@@ -14,6 +14,7 @@ import { StoreShelfCard } from "../components/StoreCards";
 import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 type Slot = {
   id: string;
@@ -73,12 +74,7 @@ export function MarketCampaignPage() {
         title="الحملة غير متاحة"
         body={failure}
         action={
-          <Link
-            href="/"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            الرئيسيّة
-          </Link>
+          <MarketButtonLink href="/">الرئيسيّة</MarketButtonLink>
         }
       />
     );

@@ -32,6 +32,8 @@ import {
   StoreRolesManager,
   type TeamMembership as Membership,
 } from "@/components/team";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 
 export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.view": "عرض المنتجات",
@@ -188,9 +190,9 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug) {
     return (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Notice tone="danger" className="max-w-[760px]">
         اختر متجرًا من «متاجري» قبل إدارة الفريق.
-      </div>
+      </Notice>
     );
   }
 
@@ -226,10 +228,10 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           }}
         />
       ) : null}
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <UserPlus className="h-4 w-4" /> إنشاء موظف بكلمة مرور مؤقتة (D14-05)
-        </p>
+      <PanelCard>
+        <SectionLabel icon={UserPlus} className="mb-2">
+          إنشاء موظف بكلمة مرور مؤقتة (D14-05)
+        </SectionLabel>
         <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى فريق المتجر الحالي</h2>
         <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
@@ -284,13 +286,11 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             onCancel={() => setLinkCandidate(null)}
           />
         ) : null}
-      </div>
+      </PanelCard>
 
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard>
         <div className="mb-5 flex items-center justify-between">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-            <UsersRound className="h-4 w-4" /> أعضاء الفريق
-          </p>
+          <SectionLabel icon={UsersRound}>أعضاء الفريق</SectionLabel>
           <Button
             variant="ghost"
             size="sm"
@@ -469,7 +469,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             </div>
           ))}
         </div>
-      </div>
+      </PanelCard>
     </div>
   );
 }

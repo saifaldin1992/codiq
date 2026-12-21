@@ -12,7 +12,6 @@ import {
   ClipboardList,
   PackageSearch,
   RefreshCw,
-  ShieldAlert,
   Store,
   TrendingUp,
   UserPlus,
@@ -28,6 +27,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type Summary = {
   period: { from: string; to: string };
@@ -309,22 +309,17 @@ export function MerchantAnalytics({
 
   if (!storeSlug) {
     return (
-      <div
-        className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-      >
-        <ShieldAlert className="mb-3 h-6 w-6" />
-        اختر متجراً عبر مبدّل المتاجر قبل عرض التقارير.
-      </div>
+      <Notice tone="danger">اختر متجراً عبر مبدّل المتاجر قبل عرض التقارير.</Notice>
     );
   }
 
   return (
     <div className="max-w-[1030px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <BarChart3 className="h-4 w-4" /> أرقام دقيقة من قاعدة البيانات مباشرة — الإيراد المحقق من
+        <SectionLabel icon={BarChart3}>
+          أرقام دقيقة من قاعدة البيانات مباشرة — الإيراد المحقق من
           الدفتر المالي (يخصم المرتجعات)
-        </p>
+        </SectionLabel>
         <div className="flex items-center gap-2">
           <div className="flex rounded-xl bg-codiq-neutral-soft p-1">
             {RANGE_PRESETS.map((preset) => (

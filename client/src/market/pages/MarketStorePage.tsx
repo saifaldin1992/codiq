@@ -40,6 +40,7 @@ import { ModalOverlay } from "../components/ModalOverlay";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 type Review = {
   id: string;
@@ -93,12 +94,7 @@ export function MarketStorePage() {
         title="المتجر غير موجود"
         body="ربما غادر المتجر السوق أو تغيّر رابطه."
         action={
-          <Link
-            href="/stores"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            تصفّح المتاجر
-          </Link>
+          <MarketButtonLink href="/stores">تصفّح المتاجر</MarketButtonLink>
         }
       />
     );

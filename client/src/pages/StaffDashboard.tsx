@@ -30,6 +30,7 @@ import {
   visibleStaffEntries,
 } from "@/config/staff-navigation";
 import { signOut } from "@/lib/sign-out";
+import { PanelCard } from "@/components/ui/panel-card";
 
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -137,7 +138,7 @@ export default function StaffDashboard() {
     content = screen.render(storeSlug, session.permissions);
   } else if (section === "") {
     content = (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard className="max-w-[760px]">
         <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <ShieldCheck className="h-5 w-5" />
         </div>
@@ -158,11 +159,11 @@ export default function StaffDashboard() {
             </span>
           ))}
         </div>
-      </div>
+      </PanelCard>
     );
   } else {
     content = (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard className="max-w-[760px]">
         <p className="text-lg font-bold text-codiq-text">
           مساحة {activeEntry?.label ?? section} غير متاحة بعد
         </p>
@@ -170,7 +171,7 @@ export default function StaffDashboard() {
           هذه الوجهة إما لم تُبنَ بعد في المرحلة الحالية أو خارج صلاحيات عضويتك. الخادم يرفض أي طلب
           غير مخول بغض النظر عن الواجهة.
         </p>
-      </div>
+      </PanelCard>
     );
   }
 

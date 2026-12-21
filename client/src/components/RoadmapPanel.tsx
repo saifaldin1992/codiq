@@ -1,5 +1,7 @@
 import { CalendarClock } from "lucide-react";
 import { comingSoonLabel, type NavEntry } from "@/config/navigation";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 
 /**
  * «قريباً» — everything scheduled, in one place instead of fifteen.
@@ -33,10 +35,8 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
 
   return (
     <div className="max-w-[760px]">
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <CalendarClock className="h-4 w-4" /> خارطة الطريق
-        </p>
+      <PanelCard>
+        <SectionLabel icon={CalendarClock} className="mb-2">خارطة الطريق</SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">ما الذي يُبنى بعد</h2>
         <p className="mb-7 text-sm leading-7 text-codiq-text-muted">
           هذه الوجهات مجدولة ولم تُبنَ بعد. كانت موزّعة داخل القوائم بشارة «قريباً» على واحدة من كل
@@ -72,7 +72,7 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
             </section>
           ))}
         </div>
-      </div>
+      </PanelCard>
     </div>
   );
 }

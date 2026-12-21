@@ -21,6 +21,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type MerchantRow = {
   id: string;
@@ -36,8 +37,7 @@ type RegistrationRequest = { id: string };
 
 export function MerchantsDirectory({ navigate }: { navigate: (path: string) => void }) {
   const [merchants, setMerchants] = useState<MerchantRow[] | null>(null);
-  // D-74: `listMerchantsWithPlans()` took no arguments and returned every
-  // merchant on the platform. It is a keyset page now, newest first.
+  // D-74: a keyset page, newest first, never every merchant on the platform.
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
@@ -172,10 +172,10 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <UsersRound className="h-4 w-4" /> دليل التجار — التفعيل والإيقاف وإدارة الاشتراك من مكان
+        <SectionLabel icon={UsersRound}>
+          دليل التجار — التفعيل والإيقاف وإدارة الاشتراك من مكان
           واحد
-        </p>
+        </SectionLabel>
         <Button
           variant="ghost"
           size="sm"

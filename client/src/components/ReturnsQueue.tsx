@@ -20,6 +20,7 @@ import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { t } from "@/i18n";
 import { ReturnWindowCard } from "@/components/returns/ReturnWindowCard";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type ReturnRequest = {
   id: string;
@@ -123,9 +124,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <RotateCcw className="h-4 w-4" /> طلبات الإرجاع
-        </p>
+        <SectionLabel icon={RotateCcw}>طلبات الإرجاع</SectionLabel>
         <Button aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"

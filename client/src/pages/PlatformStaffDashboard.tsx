@@ -43,6 +43,7 @@ import { readError } from "@/lib/read-error";
 import { copyAndNotify } from "@/lib/notify";
 import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelCard } from "@/components/ui/panel-card";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -106,7 +107,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
 
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-      <div className="w-full max-w-lg rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard className="w-full max-w-lg">
         <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <KeyRound className="h-5 w-5" />
         </div>
@@ -191,7 +192,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
             </form>
           </>
         ) : null}
-      </div>
+      </PanelCard>
     </main>
   );
 }
@@ -312,7 +313,7 @@ export default function PlatformStaffDashboard() {
     content = <AccountSecurityPanel view="sessions" />;
   } else if (section === "") {
     content = (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard className="max-w-[760px]">
         <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           <ShieldCheck className="h-5 w-5" />
         </div>
@@ -334,14 +335,11 @@ export default function PlatformStaffDashboard() {
             </span>
           ))}
         </div>
-      </div>
+      </PanelCard>
     );
   } else {
     content = (
-      <div
-        className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
-        data-testid="platform-staff-denied"
-      >
+      <PanelCard className="max-w-[760px]" testId="platform-staff-denied">
         <p className="text-lg font-bold text-codiq-text">
           مساحة {activeEntry?.label ?? section} غير متاحة
         </p>
@@ -349,7 +347,7 @@ export default function PlatformStaffDashboard() {
           هذه الوجهة خارج صلاحيات عضويتك في المرحلة الحالية. الخادم يرفض أي طلب غير مخول بغض النظر
           عن الواجهة.
         </p>
-      </div>
+      </PanelCard>
     );
   }
 

@@ -13,6 +13,7 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type RequestRow = {
   id: string;
@@ -185,9 +186,9 @@ export function UpgradeRequestsPanel() {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <ArrowUpCircle className="h-4 w-4" /> طلبات الترقية — اعتماد يدوي حتى مرحلة الفوترة
-        </p>
+        <SectionLabel icon={ArrowUpCircle}>
+          طلبات الترقية — اعتماد يدوي حتى مرحلة الفوترة
+        </SectionLabel>
         <Button
           variant="ghost"
           size="sm"

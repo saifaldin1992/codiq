@@ -24,6 +24,7 @@ import { Notice } from "@/components/ui/notice";
 import { baghdadMonthKey, dayForDisplay } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type Change = { value: number; previous: number; changePercent: number | null };
 type Report = {
@@ -131,9 +132,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[900px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Sparkles className="h-4 w-4" /> شهرك في Codiq
-        </p>
+        <SectionLabel icon={Sparkles}>شهرك في Codiq</SectionLabel>
         <div className="flex items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>الشهر</span>

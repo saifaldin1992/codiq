@@ -8,6 +8,7 @@ import { Boxes, Radio } from "lucide-react";
 import { DataCellsPanel } from "./DataCellsPanel";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type InstalledModule = {
   id: string;
@@ -55,10 +56,10 @@ export function PlatformModulesPanel() {
   const domains = Array.from(new Set(modules.map((module) => module.domain)));
   return (
     <div className="max-w-[1030px] space-y-5" data-testid="platform-modules">
-      <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <Boxes className="h-4 w-4" /> {modules.length} وحدة مركّبة بترتيب تركيبها — الإضافة من
+      <SectionLabel icon={Boxes}>
+        {modules.length} وحدة مركّبة بترتيب تركيبها — الإضافة من
         الشيفرة لا من هنا
-      </p>
+      </SectionLabel>
       {domains.map((domain) => (
         <section
           key={domain}

@@ -20,6 +20,7 @@ import { Notice } from "@/components/ui/notice";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
 
@@ -101,9 +102,9 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[860px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <UsersRound className="h-4 w-4" /> عملاء المتجر الحالي — شرائح وبحث داخل صفحة واحدة
-        </p>
+        <SectionLabel icon={UsersRound}>
+          عملاء المتجر الحالي — شرائح وبحث داخل صفحة واحدة
+        </SectionLabel>
         <div className="flex flex-wrap items-center gap-2">
           <AppliedFiltersChip count={filterCount} onClear={clearFilters} />
           <ListViewMenu prefs={view} columns={CUSTOMER_COLUMNS} />

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type Complaint = {
   id: string;
@@ -55,9 +56,7 @@ export function EmailComplaintsSection() {
       className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
       data-testid="email-complaints"
     >
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <MailWarning className="h-4 w-4" /> الشكاوى على البريد
-      </p>
+      <SectionLabel icon={MailWarning} className="mb-2">الشكاوى على البريد</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">
         من ضغط «هذا بريد مزعج»، وعلى أيّ متجر
       </h2>

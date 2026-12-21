@@ -7,6 +7,8 @@ import { StoreIcon, RefreshCw, Plus, LoaderCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
+import { PanelCard } from "@/components/ui/panel-card";
 import { type StoreSummary, apiJson, StatusPill, SLUG_HINT, slugPattern } from "./shared";
 
 export function StoresList({
@@ -50,9 +52,7 @@ export function StoresList({
   return (
     <div className="max-w-[860px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <StoreIcon className="h-4 w-4" /> متاجرك — حالة كل متجر وفلاتر داخل الصفحة
-        </p>
+        <SectionLabel icon={StoreIcon}>متاجرك — حالة كل متجر وفلاتر داخل الصفحة</SectionLabel>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -168,7 +168,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
   }
 
   return (
-    <div className="max-w-[640px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+    <PanelCard className="max-w-[640px]">
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         متجر جديد ضمن حدود خطتك
       </p>
@@ -223,6 +223,6 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
           إنشاء المتجر
         </Button>
       </form>
-    </div>
+    </PanelCard>
   );
 }

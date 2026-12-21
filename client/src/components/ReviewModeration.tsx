@@ -20,6 +20,7 @@ import { fetchPage, refetchPages } from "@/lib/paged-list";
 import { LOCALE } from "@/lib/locale";
 import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type Review = {
   id: string;
@@ -110,9 +111,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Star className="h-4 w-4" /> مراجعات منتجاتك
-        </p>
+        <SectionLabel icon={Star}>مراجعات منتجاتك</SectionLabel>
         <Button aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"

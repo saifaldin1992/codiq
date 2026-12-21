@@ -14,6 +14,7 @@ import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import type { Entry, Settlement, Totals } from "@/lib/merchant-finance-types";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
@@ -128,9 +129,9 @@ export function MerchantFinancePanel() {
     <div className="max-w-[1030px] space-y-5">
       <MerchantWalletCard />
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Banknote className="h-4 w-4" /> مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
-        </p>
+        <SectionLabel icon={Banknote}>
+          مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
+        </SectionLabel>
         <div className="flex flex-wrap items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>من</span>

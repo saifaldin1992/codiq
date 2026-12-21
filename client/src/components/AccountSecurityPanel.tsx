@@ -31,6 +31,8 @@ import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
 import { readError } from "@/lib/read-error";
 import { dateTimeFormat as when } from "@/lib/locale";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type SessionView = {
   id: string;
@@ -137,10 +139,8 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
   }
 
   return (
-    <div className="max-w-[680px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <ShieldCheck className="h-4 w-4" /> أمان الحساب
-      </p>
+    <PanelCard className="max-w-[680px]">
+      <SectionLabel icon={ShieldCheck} className="mb-2">أمان الحساب</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير كلمة المرور</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         عند التغيير تُنهى <strong>كل الجلسات الأخرى</strong> — أي جهاز آخر داخل على حسابك يخرج
@@ -238,7 +238,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تغيير كلمة المرور"}
         </Button>
       </form>
-    </div>
+    </PanelCard>
   );
 }
 
@@ -281,10 +281,8 @@ function SessionsCard() {
   const others = (sessions ?? []).filter((session) => !session.current).length;
 
   return (
-    <div className="max-w-[860px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <MonitorSmartphone className="h-4 w-4" /> الجلسات والأجهزة
-      </p>
+    <PanelCard className="max-w-[860px]">
+      <SectionLabel icon={MonitorSmartphone} className="mb-2">الجلسات والأجهزة</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">
         ما الذي يدخل إلى حسابك الآن
       </h2>
@@ -371,6 +369,6 @@ function SessionsCard() {
           )}
         </>
       )}
-    </div>
+    </PanelCard>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
+import { SectionLabel } from "@/components/ui/section-label";
 
 /**
  * PG-7 (ق-75) — business health.
@@ -139,10 +140,10 @@ export function PlatformPulse() {
   return (
     <div className="space-y-5" data-testid="platform-pulse">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Activity className="h-4 w-4" />
+        <SectionLabel icon={Activity}>
+          
           صحة المنصة
-        </p>
+        </SectionLabel>
         <div className="flex gap-1.5">
           {WINDOWS.map((option) => (
             <Button

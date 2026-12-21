@@ -170,6 +170,52 @@ function silentLine(node) {
   return null;
 }
 
+/** ق-379 — three looks that were pasted from file to file; each has one component now. */
+const LOOKS = [
+  {
+    use: "<SectionLabel>",
+    tag: "p",
+    look: "flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent",
+  },
+  {
+    use: "<PanelCard>",
+    tag: "div",
+    look: "rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 sm:p-9",
+  },
+  {
+    use: "<MarketButtonLink>",
+    tag: "Link",
+    look: "rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface",
+  },
+];
+
+export function findPastedLooks() {
+  const violations = [];
+  for (const file of sourceFiles(CLIENT)) {
+    if (!file.endsWith(".tsx")) continue;
+    const text = readFileSync(file, "utf8");
+    for (const { use, tag, look } of LOOKS) {
+      const pieces = text.split(`<${tag} `).slice(1);
+      const pasted = pieces.filter((piece) => {
+        const named = /^[^>]*?className="([^"]*)"/.exec(piece)?.[1].split(" ") ?? [];
+        return look.split(" ").every((word) => named.includes(word));
+      });
+      if (pasted.length)
+        violations.push({ file: relative(repoRoot, file), use, times: pasted.length });
+    }
+  }
+  return violations;
+}
+
+const pasted = findPastedLooks();
+if (pasted.length) {
+  console.error(
+    `ق-379: a look that has a component is pasted by hand:\n` +
+      pasted.map((v) => `  ${v.file} ×${v.times} — use ${v.use}`).join("\n")
+  );
+  process.exitCode = 1;
+}
+
 const silent = findSilentLines();
 if (silent.length) {
   console.error(
@@ -217,7 +263,7 @@ if (violations.length) {
       violations.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
   );
   process.exitCode = 1;
-} else if (!spinners.length && !undecided.length && !notices.length && !silent.length) {
+} else if (!spinners.length && !undecided.length && !notices.length && !silent.length && !pasted.length) {
   console.log(
     JSON.stringify(
       {
@@ -229,6 +275,7 @@ if (violations.length) {
           undecidedImages: 0,
           handWrittenNotices: 0,
           silentLines: 0,
+          pastedLooks: 0,
         },
       },
       null,

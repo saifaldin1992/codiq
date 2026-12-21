@@ -40,6 +40,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
 import { count, formatWhen, readError, ReviewedButton, useReviewQueue } from "./pos-review-queue";
 
@@ -87,9 +89,9 @@ export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
     // The same guard StoreTeamManager renders: this panel must never guess a
     // store, and an unscoped URL is a bug to surface, not to work around.
     return (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Notice tone="danger" className="max-w-[760px]">
         اختر متجرًا من «متاجري» قبل إدارة أجهزة الكاشير.
-      </div>
+      </Notice>
     );
   }
 
@@ -197,10 +199,8 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
   const live = (devices ?? []).filter((device) => !device.revokedAt).length;
 
   return (
-    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <MonitorSmartphone className="h-4 w-4" /> الكاشير
-      </p>
+    <PanelCard>
+      <SectionLabel icon={MonitorSmartphone} className="mb-2">الكاشير</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">أجهزة الكاشير</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         اربط كل جهاز باسم يعرفه موظفوك. لكل جهاز رمز من أربعة أحرف يظهر على كل فاتورة تصدر منه،
@@ -338,7 +338,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       >
         <ScanBarcode className="h-4 w-4" /> افتح شاشة الكاشير
       </Link>
-    </div>
+    </PanelCard>
   );
 }
 
@@ -347,10 +347,8 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
   const { rows: shortfalls, failure, busy, review } = queue;
 
   return (
-    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <PackageMinus className="h-4 w-4" /> الكاشير
-      </p>
+    <PanelCard>
+      <SectionLabel icon={PackageMinus} className="mb-2">الكاشير</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">فروقات المخزون</h2>
       {/* The one sentence that matters — what a shortfall IS and what to do
           about it. The sale itself was accepted on purpose: refusing a sale
@@ -419,6 +417,6 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
         </ul>
       )}
       <LoadMoreButton {...queue.more} testId="pos-shortfalls-more" />
-    </div>
+    </PanelCard>
   );
 }

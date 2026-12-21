@@ -44,6 +44,7 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 /**
  * A Latin value — an address, a phone — inside an Arabic sentence, isolated so
@@ -597,9 +598,7 @@ export function OwnerEmailCard() {
 
   return (
     <div className={CARD}>
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <AtSign className="h-4 w-4" /> بريد الدخول
-      </p>
+      <SectionLabel icon={AtSign} className="mb-2">بريد الدخول</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير بريدك الإلكتروني</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         هذا هو البريد الذي تدخل به إلى لوحة المالك. تغييره <strong>لا يغيّر كلمة مرورك</strong> ولا
@@ -721,9 +720,7 @@ export function PlatformContactCard() {
 
   return (
     <div className={CARD}>
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <Phone className="h-4 w-4" /> معلومات التواصل
-      </p>
+      <SectionLabel icon={Phone} className="mb-2">معلومات التواصل</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">ما تعرضه المنصة للعالم</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         هذه هي القنوات المنشورة في تذييل الصفحة التعريفية. ما تحفظه هنا يظهر للزوار مباشرة —{" "}

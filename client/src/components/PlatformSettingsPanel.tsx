@@ -11,6 +11,7 @@ import type { LucideIcon } from "lucide-react";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -48,9 +49,7 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
 
   return (
     <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <UserCheck className="h-4 w-4" /> سياسة التسجيل الذاتي للتجار
-      </p>
+      <SectionLabel icon={UserCheck} className="mb-2">سياسة التسجيل الذاتي للتجار</SectionLabel>
       {failure ? (
         <Notice tone="danger" className="mb-3">
           {failure}

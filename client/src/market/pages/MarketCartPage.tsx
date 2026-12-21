@@ -24,6 +24,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 export function MarketCartPage() {
   const { status, shopper } = useShopper();
@@ -55,12 +56,7 @@ export function MarketCartPage() {
         title="سلتك فارغة"
         body="ابدأ التسوّق واكتشف عروض اليوم."
         action={
-          <Link
-            href="/"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            تصفّح المنتجات
-          </Link>
+          <MarketButtonLink href="/">تصفّح المنتجات</MarketButtonLink>
         }
       />
     );

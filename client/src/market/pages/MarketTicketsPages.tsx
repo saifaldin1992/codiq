@@ -14,6 +14,7 @@ import type { TicketCard, TicketView, Options } from "../ticket-types";
 import { MoreButton } from "../components/MoreButton";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
 const input =
@@ -208,12 +209,7 @@ export function MarketNewTicketPage() {
         title="افتح التذكرة من طلبك"
         body="اختر الطلب من «طلباتي» ثمّ «افتح تذكرة دعم»."
         action={
-          <Link
-            href="/orders"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            طلباتي
-          </Link>
+          <MarketButtonLink href="/orders">طلباتي</MarketButtonLink>
         }
       />
     );
@@ -225,19 +221,11 @@ export function MarketNewTicketPage() {
         body={eligibility.reason ?? ""}
         action={
           eligibility.ticketId ? (
-            <Link
-              href={`/tickets/${eligibility.ticketId}`}
-              className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-            >
+            <MarketButtonLink href={`/tickets/${eligibility.ticketId}`}>
               عرض التذكرة
-            </Link>
+            </MarketButtonLink>
           ) : (
-            <Link
-              href="/help"
-              className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-            >
-              المساعدة
-            </Link>
+            <MarketButtonLink href="/help">المساعدة</MarketButtonLink>
           )
         }
         testId="market-ticket-not-allowed"

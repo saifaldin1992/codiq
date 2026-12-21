@@ -10,6 +10,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { type SurveyAnswers, SurveyAnswersLine } from "@/components/registration/survey-answers";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type RegistrationRequest = {
   id: string;
@@ -104,9 +105,7 @@ export function RegistrationCenter() {
   return (
     <div className="max-w-[860px] space-y-5">
       <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <UserCheck className="h-4 w-4" /> سياسة التسجيل الذاتي للتجار
-        </p>
+        <SectionLabel icon={UserCheck} className="mb-2">سياسة التسجيل الذاتي للتجار</SectionLabel>
         {mode === null && !failure ? (
           <LoadingLine />
         ) : null}

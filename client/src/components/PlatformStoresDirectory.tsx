@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type StoreRow = {
   id: string;
@@ -142,9 +143,7 @@ export function PlatformStoresDirectory() {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Store className="h-4 w-4" /> متاجر المنصة — قراءة إشرافية لكل المتاجر وتجارها
-        </p>
+        <SectionLabel icon={Store}>متاجر المنصة — قراءة إشرافية لكل المتاجر وتجارها</SectionLabel>
         <Button
           variant="ghost"
           size="sm"

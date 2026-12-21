@@ -31,6 +31,8 @@ import {
 } from "@/config/platform-permission-labels";
 import { dateTimeFormat as when } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type StaffMember = {
   id: string;
@@ -116,10 +118,8 @@ export function AuditTimeline() {
   }, [loadPage]);
 
   return (
-    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-        <ScrollText className="h-4 w-4" /> سجل التدقيق
-      </p>
+    <PanelCard>
+      <SectionLabel icon={ScrollText} className="mb-2">سجل التدقيق</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">من فعل ماذا، وعلى أي كيان</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         سجل إلحاقي لا يُعدَّل ولا يُحذف — كل إجراء لمالك المنصة أو لعضو من الطاقم يُقيَّد هنا لحظة
@@ -164,7 +164,7 @@ export function AuditTimeline() {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
         </Button>
       ) : null}
-    </div>
+    </PanelCard>
   );
 }
 
@@ -277,10 +277,8 @@ export function PlatformTeamManager() {
         <AuditTimeline />
       ) : (
         <>
-          <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-            <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-              <UserPlus className="h-4 w-4" /> إنشاء عضو بكلمة مرور مؤقتة
-            </p>
+          <PanelCard>
+            <SectionLabel icon={UserPlus} className="mb-2">إنشاء عضو بكلمة مرور مؤقتة</SectionLabel>
             <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى طاقم المنصة</h2>
             <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
@@ -337,13 +335,11 @@ export function PlatformTeamManager() {
                 </Button>
               </div>
             </form>
-          </div>
+          </PanelCard>
 
-          <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+          <PanelCard>
             <div className="mb-5 flex items-center justify-between">
-              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-                <UsersRound className="h-4 w-4" /> أعضاء الطاقم
-              </p>
+              <SectionLabel icon={UsersRound}>أعضاء الطاقم</SectionLabel>
               <Button
                 variant="ghost"
                 size="sm"
@@ -560,7 +556,7 @@ export function PlatformTeamManager() {
                 </div>
               ))}
             </div>
-          </div>
+          </PanelCard>
         </>
       )}
     </div>

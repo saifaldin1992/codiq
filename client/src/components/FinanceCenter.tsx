@@ -23,6 +23,7 @@ import type {
 } from "./finance-center-types";
 import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 const api = dashboardApi;
 
@@ -209,9 +210,7 @@ export function FinanceCenter() {
   return (
     <div className="max-w-[1030px] space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Banknote className="h-4 w-4" /> السجل المالي — قيود لا تُعدَّل ولا تُحذف
-        </p>
+        <SectionLabel icon={Banknote}>السجل المالي — قيود لا تُعدَّل ولا تُحذف</SectionLabel>
         <div className="flex flex-wrap items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>من</span>

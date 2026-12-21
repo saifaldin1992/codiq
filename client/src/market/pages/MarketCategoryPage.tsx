@@ -9,6 +9,7 @@ import { marketGet, MarketApiError } from "../market-api";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 type CategoryPage = {
   category: { id: number; slug: string; name: string };
@@ -42,12 +43,7 @@ export function MarketCategoryPage() {
         icon={Grid2x2}
         title="الفئة غير موجودة"
         action={
-          <Link
-            href="/categories"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            كل الفئات
-          </Link>
+          <MarketButtonLink href="/categories">كل الفئات</MarketButtonLink>
         }
       />
     );

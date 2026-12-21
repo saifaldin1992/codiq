@@ -1,7 +1,7 @@
 /** The market's own «page not found» — inside the market frame, with a way back. */
-import { Link } from "wouter";
 import { Search } from "lucide-react";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 
 export function MarketNotFoundPage() {
   return (
@@ -11,12 +11,7 @@ export function MarketNotFoundPage() {
       title="الصفحة غير موجودة"
       body="ربما تغيّر الرابط أو حُذفت الصفحة."
       action={
-        <Link
-          href="/"
-          className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-        >
-          عودة للرئيسية
-        </Link>
+        <MarketButtonLink href="/">عودة للرئيسية</MarketButtonLink>
       }
     />
   );

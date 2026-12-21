@@ -3,10 +3,11 @@
  * stores carry it, and the products of every listed store that linked its own brand to it.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "wouter";
+import { useParams } from "wouter";
 import { Tags } from "lucide-react";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { marketGet, MarketApiError } from "../market-api";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -56,12 +57,7 @@ export function MarketBrandPage() {
         icon={Tags}
         title={t("platformBrands.market.missing")}
         action={
-          <Link
-            href="/"
-            className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-          >
-            {t("platformBrands.market.home")}
-          </Link>
+          <MarketButtonLink href="/">{t("platformBrands.market.home")}</MarketButtonLink>
         }
       />
     );

@@ -22,6 +22,8 @@ import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
 
 const api = <T,>(url: string, init?: RequestInit) =>
@@ -134,11 +136,9 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug) {
     return (
-      <div
-        className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
-      >
+      <Notice tone="danger" className="max-w-[760px]">
         افتح اللوحة عبر مسار متجر محدد قبل إدارة السلات المتروكة.
-      </div>
+      </Notice>
     );
   }
 
@@ -151,10 +151,10 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         <Notice tone="success" testId="abandoned-notice">{notice}</Notice>
       ) : null}
 
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <MailCheck className="h-4 w-4" /> رسائل الاسترداد (تُرسل عبر صندوق الإشعارات الموثوق)
-        </p>
+      <PanelCard>
+        <SectionLabel icon={MailCheck} className="mb-2">
+          رسائل الاسترداد (تُرسل عبر صندوق الإشعارات الموثوق)
+        </SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">تفعيل رسائل السلات المتروكة</h2>
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
           رسالة تسويقية واحدة لكل سلة — للأبد — تصل الزبائن المسجلين بعناوين بريد فقط. الضيوف لا
@@ -262,15 +262,15 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
             </div>
           </div>
         ) : null}
-      </div>
+      </PanelCard>
 
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <PanelCard>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-              <ShoppingCart className="h-4 w-4" /> السلات المتروكة الآن{" "}
+            <SectionLabel icon={ShoppingCart}>
+              السلات المتروكة الآن{" "}
               {panel ? `(نافذة ${number.format(panel.windowHours)} ساعة)` : ""}
-            </p>
+            </SectionLabel>
             <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
               تشمل الزبائن والضيوف؛ الضيوف يُعدّون إحصائياً فقط ولا تُرسل لهم رسائل.
             </p>
@@ -378,7 +378,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         {panel === null && !panelDenied && !failure ? (
           <LoadingLine />
         ) : null}
-      </div>
+      </PanelCard>
     </div>
   );
 }

@@ -32,6 +32,7 @@ import {
   type NavEntryStatus,
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PanelCard } from "@/components/ui/panel-card";
 
 const pageIndex = new Map<string, { label: string; group: string; status: NavEntryStatus }>([
   [primaryEntry.path, { label: primaryEntry.label, group: "Codiq", status: primaryEntry.status }],
@@ -252,7 +253,7 @@ export default function OwnerDashboard() {
           ) : location === "/platform/dashboard/account/sessions-devices" ? (
             <AccountSecurityPanel view="sessions" />
           ) : isManualMerchantPage ? (
-            <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+            <PanelCard className="max-w-[760px]">
               <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
                 إضافة يدوية آمنة
               </p>
@@ -260,9 +261,9 @@ export default function OwnerDashboard() {
                 إنشاء تاجر نشط ومتجره الأول
               </h2>
               <ManualMerchantForm />
-            </div>
+            </PanelCard>
           ) : (
-            <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+            <PanelCard className="max-w-[760px]">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
                 <Sparkles className="h-5 w-5" />
               </div>
@@ -279,7 +280,7 @@ export default function OwnerDashboard() {
               <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted">
                 <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
               </div>
-            </div>
+            </PanelCard>
           )}
         </PageBoundary>
     </DashboardFrame>

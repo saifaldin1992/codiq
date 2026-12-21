@@ -18,6 +18,7 @@ import {
 } from "@/components/SubscriptionBilling";
 import { dayFormat } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type MerchantRow = {
   id: string;
@@ -131,9 +132,9 @@ export function SubscriptionsManager() {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <CreditCard className="h-4 w-4" /> اشتراكات التجار — إسناد يدوي حتى مرحلة الفوترة
-        </p>
+        <SectionLabel icon={CreditCard}>
+          اشتراكات التجار — إسناد يدوي حتى مرحلة الفوترة
+        </SectionLabel>
         <Button
           variant="ghost"
           size="sm"

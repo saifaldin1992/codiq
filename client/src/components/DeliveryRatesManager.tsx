@@ -15,6 +15,8 @@ import { t } from "@/i18n";
 import { arDeliveryDays as days } from "@/i18n/ar-delivery-days";
 import { DaysField } from "@/components/delivery-rates/days-field";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelCard } from "@/components/ui/panel-card";
+import { SectionLabel } from "@/components/ui/section-label";
 
 type Rate = {
   governorate: string;
@@ -141,9 +143,9 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
 
   if (!storeSlug) {
     return (
-      <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 text-sm font-semibold text-codiq-danger shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Notice tone="danger" className="max-w-[760px]">
         افتح اللوحة عبر مسار متجر محدد قبل إدارة التوصيل.
-      </div>
+      </Notice>
     );
   }
 
@@ -151,10 +153,8 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent">
-          <Truck className="h-4 w-4" /> أسعار التوصيل حسب المحافظة
-        </p>
+      <PanelCard>
+        <SectionLabel icon={Truck} className="mb-2">أسعار التوصيل حسب المحافظة</SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">أين يوصّل متجرك وبكم؟</h2>
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
           لا يقبل المتجر أي طلب شراء لمحافظة غير مفعّلة هنا. فعّل المحافظات التي تغطيها وحدّد سعر
@@ -289,7 +289,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
             </div>
           </div>
         ) : null}
-      </div>
+      </PanelCard>
     </div>
   );
 }

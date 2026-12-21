@@ -63,6 +63,7 @@ import { StoreBundlesManager } from "@/components/catalog/bundles";
 import { PlanGate } from "@/components/plans/PlanGate";
 import { CustomerReliabilityPanel } from "@/components/reliability/CustomerReliabilityPanel";
 import { Notice } from "@/components/ui/notice";
+import { PanelCard } from "@/components/ui/panel-card";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -255,13 +256,13 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   ),
   "/merchant/dashboard/account/sessions-devices": () => <AccountSecurityPanel view="sessions" />,
   "/merchant/dashboard/customers/add": ({ storeSlug }) => (
-    <div className="max-w-[760px] rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+    <PanelCard className="max-w-[760px]">
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         إضافة يدوية مقيدة بالمتجر
       </p>
       <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عميل إلى المتجر الحالي</h2>
       <ManualCustomerForm storeSlug={storeSlug} />
-    </div>
+    </PanelCard>
   ),
 };
 
