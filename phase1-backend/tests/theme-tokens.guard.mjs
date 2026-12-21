@@ -35,6 +35,13 @@ const LITERAL = /\b(?:bg|text|border|fill|ring|from|to|via)-(?:white|black)\b/g;
  * and push lines past the length limit, so the long one is refused.
  */
 const LONG_ROLE = /\b[a-z-]+-\[var\(--codiq-[a-z-]+\)\]/g;
+/**
+ * ق-372: Tailwind's own palette (`bg-violet-50`, `text-emerald-200`) is a raw colour under
+ * another name — the hex check cannot see it and no theme can move it. A wall from the start:
+ * name the role instead (`bg-codiq-highlight-soft`, `text-codiq-success`).
+ */
+const PALETTE =
+  /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration|placeholder|caret|accent|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)\b/g;
 
 /**
  * Files that predate the token layer, with the number of raw colours each still
@@ -72,6 +79,13 @@ for (const file of walk(CLIENT_SRC)) {
     failures.push(
       `${relative}: ${longRoles[0]} — write the role as a colour: ` +
         `${longRoles[0].replace(/-\[var\(--(codiq-[a-z-]+)\)\]$/, "-$1")}`
+    );
+
+  const palette = source.match(PALETTE) ?? [];
+  if (palette.length)
+    failures.push(
+      `${relative}: ${palette.length} Tailwind palette colour${palette.length === 1 ? "" : "s"} ` +
+        `(${palette[0]}…) — name a role from client/src/index.css instead`
     );
 
   if (count === 0) {

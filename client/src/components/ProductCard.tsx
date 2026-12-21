@@ -96,7 +96,7 @@ export function ProductCard({
             </span>
           ) : null}
           {product.requiresPrescription ? (
-            <span className="absolute left-2 top-2 rounded-full bg-violet-600/90 px-2.5 py-1 text-[11px] font-bold text-white">
+            <span className="absolute left-2 top-2 rounded-full bg-codiq-highlight px-2.5 py-1 text-[11px] font-bold text-codiq-on-fill">
               بوصفة طبية
             </span>
           ) : null}

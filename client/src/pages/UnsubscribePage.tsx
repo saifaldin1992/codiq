@@ -104,7 +104,7 @@ export default function UnsubscribePage() {
         ) : done ? (
           <>
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+              <CheckCircle2 className="h-7 w-7 text-codiq-success" />
               <h1 className="text-xl font-black text-codiq-text">تم إلغاء الاشتراك</h1>
             </div>
             <p className="mt-3 text-sm leading-6 text-codiq-text-secondary">

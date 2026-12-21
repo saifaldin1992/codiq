@@ -12,7 +12,10 @@ export function ProductBadges(props: { requiresPrescription?: boolean; freeDeliv
   return (
     <>
       {props.requiresPrescription ? (
-        <span data-testid="prescription-badge" className={`${PILL} bg-violet-50 text-violet-800`}>
+        <span
+          data-testid="prescription-badge"
+          className={`${PILL} bg-codiq-highlight-soft text-codiq-highlight-strong`}
+        >
           {t("storefront.prescription")}
         </span>
       ) : null}

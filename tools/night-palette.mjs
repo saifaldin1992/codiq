@@ -19,12 +19,15 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const CSS = "client/src/index.css";
 const OUT = "client/src/theme-night.css";
-const KEEP = new Set([
+/** Never re-coloured at night: the brand mark, the deep panel and its words, the scrim. */
+export const KEEP = new Set([
   "--codiq-brand-coin",
   "--codiq-brand-ink",
   "--codiq-brand-spark",
   "--codiq-brand-deep",
   "--codiq-brand-well",
+  "--codiq-deep-positive",
+  "--codiq-deep-caution",
   "--codiq-scrim",
 ]);
 const FLOOR = 0.2;
@@ -128,7 +131,13 @@ export const PAIRS = [
   // ق-370: words on a solid fill — white by day, turned dark at night by the rule.
   [
     "--codiq-on-fill",
-    ["--codiq-accent", "--codiq-accent-strong", "--codiq-success", "--codiq-danger"],
+    [
+      "--codiq-accent",
+      "--codiq-accent-strong",
+      "--codiq-success",
+      "--codiq-danger",
+      "--codiq-highlight",
+    ],
     4.5,
   ],
   ["--codiq-accent-strong", ["--codiq-surface"], 4.5],
@@ -137,7 +146,7 @@ export const PAIRS = [
   ["--codiq-danger-on-soft", ["--codiq-danger-soft"], 4.5],
   ["--codiq-warning", ["--codiq-surface", "--codiq-warning-soft"], 4.5],
   ["--codiq-highlight", ["--codiq-surface"], 4.5],
-  ["--codiq-highlight-strong", ["--codiq-surface"], 4.5],
+  ["--codiq-highlight-strong", ["--codiq-surface", "--codiq-highlight-soft"], 4.5],
   ["--codiq-negative", ["--codiq-surface"], 4.5],
   // Shapes, not words: WCAG 1.4.11 asks 3:1 of a meaningful graphic.
   ["--codiq-rating", ["--codiq-surface"], 3],

@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
+  KEEP,
   PAIRS,
   contrast,
   dayPalette,
@@ -25,16 +26,10 @@ const css = readFileSync("client/src/index.css", "utf8");
 const day = dayPalette(css);
 const night = nightPalette(day);
 
-const rootNames = [...(/:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "").matchAll(/(--codiq-[a-z-]+):\s*#/g)]
-  .map((match) => match[1]);
-const kept = [
-  "--codiq-brand-coin",
-  "--codiq-brand-ink",
-  "--codiq-brand-spark",
-  "--codiq-brand-deep",
-  "--codiq-brand-well",
-  "--codiq-scrim",
-];
+const rootNames = [
+  ...(/:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "").matchAll(/(--codiq-[a-z-]+):\s*#/g),
+].map((match) => match[1]);
+const kept = [...KEEP];
 for (const name of rootNames) {
   if (kept.includes(name)) assert.ok(!night.has(name), `${name} is never re-coloured at night`);
   else assert.ok(night.has(name), `${name} has a night colour`);
@@ -80,7 +75,9 @@ const asRole = (token) =>
     aliases.has(alias) ? `${kind}-codiq-${aliases.get(alias)}` : whole
   );
 const screenPairs = new Map();
-const tsx = execSync("git ls-files 'client/src/*.tsx' 'client/src/**/*.tsx'").toString().split("\n");
+const tsx = execSync("git ls-files 'client/src/*.tsx' 'client/src/**/*.tsx'")
+  .toString()
+  .split("\n");
 for (const file of tsx.filter(Boolean)) {
   for (const [, classes] of readFileSync(file, "utf8").matchAll(/["'`]([^"'`]*)["'`]/g)) {
     const plain = classes
@@ -101,7 +98,10 @@ const weak = [];
 for (const [key, where] of screenPairs) {
   const [fg, , bg] = key.split(" ");
   const floor = SHAPES.has(fg.slice(11)) ? 3 : 4.5;
-  for (const [when, palette] of [["day", day], ["night", night]]) {
+  for (const [when, palette] of [
+    ["day", day],
+    ["night", night],
+  ]) {
     const text = fg === "text-white" ? WHITE : colourOf(palette, `--codiq-${fg.slice(11)}`);
     const ratio = contrast(text, colourOf(palette, `--codiq-${bg.slice(9)}`));
     if (ratio < floor) weak.push(`${when}: ${key} ${ratio.toFixed(2)} < ${floor} (${where[0]})`);

@@ -55,6 +55,7 @@
   --color-codiq-danger-on-soft: var(--codiq-danger-on-soft);
   --color-codiq-highlight: var(--codiq-highlight);
   --color-codiq-highlight-strong: var(--codiq-highlight-strong);
+  --color-codiq-highlight-soft: var(--codiq-highlight-soft);
   --color-codiq-scrim: var(--codiq-scrim);
   --color-codiq-accent-soft: var(--codiq-accent-soft);
   --color-codiq-accent-strong: var(--codiq-accent-strong);
@@ -65,6 +66,8 @@
   --color-codiq-brand-spark: var(--codiq-brand-spark);
   --color-codiq-brand-deep: var(--codiq-brand-deep);
   --color-codiq-on-fill: var(--codiq-on-fill);
+  --color-codiq-deep-positive: var(--codiq-deep-positive);
+  --color-codiq-deep-caution: var(--codiq-deep-caution);
   --color-codiq-canvas: var(--codiq-canvas);
   --color-codiq-danger: var(--codiq-danger);
   --color-codiq-danger-border: var(--codiq-danger-border);
@@ -135,7 +138,7 @@
   --codiq-accent-soft: #eaf2ff; /* tinted background */
   --codiq-accent-on-soft: #155fc4; /* text on that background */
   --codiq-accent-tint: #c9d9f0; /* a placeholder bar in a drawn screen, between soft and border */
-  --codiq-on-fill: #ffffff; /* words on a solid fill: accent, accent-strong, success, danger */
+  --codiq-on-fill: #ffffff; /* words on a solid fill: accent, accent-strong, success, danger, highlight */
 
   /* status — each a pair: a readable foreground and its tint */
   --codiq-success: #287453;
@@ -172,6 +175,7 @@
   --codiq-danger-on-soft: #b44b40; /* text on danger-soft, as accent-on-soft is on accent-soft */
   --codiq-highlight: #6955b7; /* the non-status hue: prescription, retry */
   --codiq-highlight-strong: #4b3e7e; /* highlight as a heading or a label */
+  --codiq-highlight-soft: #f2effa; /* behind highlight-strong: the prescription note */
   --codiq-scrim: #0b1a2f; /* behind a dialog, always with an opacity: bg-codiq-scrim/45 */
 
   /* المرحلة 21 — THE BRAND MARK, and the one rule that separates it from
@@ -193,6 +197,9 @@
    * coin, and the photo sits in a well. Fixed for the same reason as the mark. */
   --codiq-brand-deep: #123a6b;
   --codiq-brand-well: #0e2e56;
+  /* Words on the deep panel (brand-deep): fixed like it, so they never re-theme (ق-372). */
+  --codiq-deep-positive: #a7f3d0; /* a saving */
+  --codiq-deep-caution: #fef3c7; /* a note to heed */
 
   --radius: 1.15rem;
   --background: oklch(0.973 0.008 251);

@@ -783,7 +783,7 @@ export default function StorefrontCheckoutPage() {
               </div>
             )}
             {couponError ? (
-              <p role="alert" className="mt-2 text-xs leading-5 text-amber-100">
+              <p role="alert" className="mt-2 text-xs leading-5 text-codiq-deep-caution">
                 {couponError}
               </p>
             ) : appliedCoupon ? (
@@ -807,13 +807,13 @@ export default function StorefrontCheckoutPage() {
             </div>
             <BundleSavingLines saving={bundleSaving} look="checkout" />
             {couponOff > 0 ? (
-              <div className="flex justify-between text-emerald-200">
+              <div className="flex justify-between text-codiq-deep-positive">
                 <span>الخصم ({appliedCoupon?.code})</span>
                 <strong className="tabular-nums">-{formatIqd.format(couponOff)} د.ع</strong>
               </div>
             ) : null}
             {loyaltyDiscount > 0 ? (
-              <div className="flex justify-between text-emerald-200">
+              <div className="flex justify-between text-codiq-deep-positive">
                 <span>خصم النقاط</span>
                 <strong className="tabular-nums">-{formatIqd.format(loyaltyDiscount)} د.ع</strong>
               </div>
@@ -840,7 +840,7 @@ export default function StorefrontCheckoutPage() {
           {deliveryError ? (
             <p
               role="alert"
-              className="mt-4 rounded-xl bg-amber-100/15 p-3 text-xs leading-5 text-amber-50"
+              className="mt-4 rounded-xl bg-codiq-deep-caution/15 p-3 text-xs leading-5 text-codiq-deep-caution"
             >
               {deliveryError}
             </p>

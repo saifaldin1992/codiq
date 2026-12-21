@@ -44,7 +44,7 @@ export function StorefrontVariantPicker({
                 {t("variants.price", { price: formatIqd.format(variant.priceIqd) })}
               </span>
               {!variant.isAvailable ? (
-                <span className="mr-2 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                <span className="mr-2 rounded-full bg-codiq-warning-soft px-1.5 py-0.5 text-[10px] font-bold text-codiq-warning">
                   {t("variants.soldOut")}
                 </span>
               ) : null}

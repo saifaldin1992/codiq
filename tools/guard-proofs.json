@@ -81,6 +81,15 @@
     "expect": "guard-proof.tsx"
   },
   {
+    "guard": "theme:guard",
+    "why": "a new screen paints with Tailwind's own palette instead of a role (ق-372)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <p className=\"bg-violet-50 text-violet-800\" />;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
     "guard": "ui:guard",
     "why": "a raw password field without the reveal toggle",
     "plant": {

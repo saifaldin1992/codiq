@@ -42,7 +42,7 @@ export function BundleSavingLines({
 }) {
   const Label = look === "cart" ? "dt" : "span";
   const Amount = look === "cart" ? "dd" : "strong";
-  const tone = look === "cart" ? "text-[var(--storefront-accent)]" : "text-emerald-200";
+  const tone = look === "cart" ? "text-[var(--storefront-accent)]" : "text-codiq-deep-positive";
   return (
     <>
       {saving.bundles.map((entry) => (

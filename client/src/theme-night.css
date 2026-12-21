@@ -37,6 +37,7 @@
   --codiq-danger-on-soft: #d2665a;
   --codiq-highlight: #9482e9;
   --codiq-highlight-strong: #b4aaf3;
+  --codiq-highlight-soft: #201e26;
   --background: oklch(0.226 0.008 251);
   --foreground: oklch(0.927 0.030 259);
   --card: oklch(0.200 0.000 0);

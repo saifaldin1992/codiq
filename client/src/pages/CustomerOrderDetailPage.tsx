@@ -118,7 +118,7 @@ export default function CustomerOrderDetailPage() {
               <span>{formatIqd.format(order.subtotalIqd)} د.ع</span>
             </div>
             {order.discountIqd > 0 ? (
-              <div className="flex justify-between text-emerald-700">
+              <div className="flex justify-between text-codiq-success">
                 <span>الخصم{order.couponCode ? ` (${order.couponCode})` : ""}</span>
                 <span>-{formatIqd.format(order.discountIqd)} د.ع</span>
               </div>

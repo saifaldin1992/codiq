@@ -5,6 +5,8 @@
  *      says why, offers «أعد المحاولة», and a retry that works clears the message (owner's call).
  *   2. Market stores: two quick taps on «عرض المزيد» showed the next page of stores twice (the
  *      stores list had its own copy of the paging hook, without the guard the others got).
+ *   3. ق-372: a lost link met «404 Page Not Found … Go Home» — the platform's one English page.
+ *      It now speaks Arabic from the catalogue, and its way home is a real link.
  *
  * The market's answers are faked at the network: the suite is about what the screen does with a
  * failed page, not about how a page is made.
@@ -130,6 +132,17 @@ try {
     1,
     "2: the next page of stores is there once"
   );
+
+  await page.goto(`${base}/no-such-page-${Date.now().toString(36)}`);
+  const lost = page.getByTestId("not-found");
+  await lost.waitFor({ timeout: 15_000 });
+  assert.equal(
+    await lost.locator("h1").innerText(),
+    "الصفحة غير موجودة",
+    "3: the 404 speaks Arabic"
+  );
+  assert.doesNotMatch(await lost.innerText(), /[A-Za-z]{3,}/, "3: and no English is left on it");
+  assert.equal(await lost.getByRole("link").getAttribute("href"), "/", "3: home is a real link");
 
   console.log(JSON.stringify({ suite: "client-review-3", status: "passed" }));
 } finally {

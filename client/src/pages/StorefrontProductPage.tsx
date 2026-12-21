@@ -297,7 +297,7 @@ export default function StorefrontProductPage() {
             <p
               role="status"
               data-testid="product-availability"
-              className={`mt-2 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${available ? "bg-codiq-success-soft text-codiq-success" : "bg-amber-50 text-amber-800"}`}
+              className={`mt-2 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${available ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
             >
               {available ? (
                 <>
@@ -312,7 +312,7 @@ export default function StorefrontProductPage() {
               )}
             </p>
             {product.requiresPrescription ? (
-              <p className="mt-3 rounded-2xl bg-violet-50 p-3 text-xs leading-6 text-violet-900">
+              <p className="mt-3 rounded-2xl bg-codiq-highlight-soft p-3 text-xs leading-6 text-codiq-highlight-strong">
                 هذا المنتج يتطلب وصفة طبية: بعد إنشاء الطلب سيُطلب منك رفع صورة الوصفة من صفحة
                 الطلب، ولن يبدأ المتجر بمعالجته قبل اعتمادها.
               </p>

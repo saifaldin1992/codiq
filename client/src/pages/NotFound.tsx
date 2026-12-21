@@ -1,47 +1,33 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle, Home } from "lucide-react";
-import { useLocation } from "wouter";
+/**
+ * The platform's «page not found». ق-372: it was in English on Tailwind's own palette, the one
+ * page a lost visitor meets first; now Arabic from the catalogue, on the theme's roles, in the
+ * same shape as the market's own (`market/pages/MarketNotFoundPage.tsx`).
+ */
+import { Link } from "wouter";
+import { Compass, Home } from "lucide-react";
+import { t } from "@/i18n";
 
 export default function NotFound() {
-  const [, setLocation] = useLocation();
-
-  const handleGoHome = () => {
-    setLocation("/");
-  };
-
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-        <CardContent className="pt-8 pb-8 text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-100 rounded-full animate-pulse" />
-              <AlertCircle className="relative h-16 w-16 text-red-500" />
-            </div>
-          </div>
-
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
-
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">Page Not Found</h2>
-
-          <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
-            <br />
-            It may have been moved or deleted.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button
-              onClick={handleGoHome}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
-            >
-              <Home className="w-4 h-4 mr-2" />
-              Go Home
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <main
+      data-testid="not-found"
+      className="grid min-h-screen place-items-center bg-codiq-canvas px-4 py-10"
+    >
+      <div className="w-full max-w-md rounded-[28px] border border-codiq-border bg-codiq-surface p-8 text-center shadow-sm">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
+          <Compass className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <p className="mt-5 text-4xl font-black tabular-nums text-codiq-text">404</p>
+        <h1 className="mt-2 text-xl font-bold text-codiq-text">{t("notFound.title")}</h1>
+        <p className="mt-3 text-sm leading-7 text-codiq-text-muted">{t("notFound.body")}</p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+        >
+          <Home className="h-4 w-4" aria-hidden="true" />
+          {t("notFound.home")}
+        </Link>
+      </div>
+    </main>
   );
 }
