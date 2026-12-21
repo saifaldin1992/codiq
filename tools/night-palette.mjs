@@ -23,6 +23,8 @@ const KEEP = new Set([
   "--codiq-brand-coin",
   "--codiq-brand-ink",
   "--codiq-brand-spark",
+  "--codiq-brand-deep",
+  "--codiq-brand-well",
   "--codiq-scrim",
 ]);
 const FLOOR = 0.2;

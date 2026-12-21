@@ -25,7 +25,14 @@ const night = nightPalette(day);
 
 const rootNames = [...(/:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "").matchAll(/(--codiq-[a-z-]+):\s*#/g)]
   .map((match) => match[1]);
-const kept = ["--codiq-brand-coin", "--codiq-brand-ink", "--codiq-brand-spark", "--codiq-scrim"];
+const kept = [
+  "--codiq-brand-coin",
+  "--codiq-brand-ink",
+  "--codiq-brand-spark",
+  "--codiq-brand-deep",
+  "--codiq-brand-well",
+  "--codiq-scrim",
+];
 for (const name of rootNames) {
   if (kept.includes(name)) assert.ok(!night.has(name), `${name} is never re-coloured at night`);
   else assert.ok(night.has(name), `${name} has a night colour`);
