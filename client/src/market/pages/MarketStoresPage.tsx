@@ -26,6 +26,8 @@ import { MoreButton } from "../components/MoreButton";
 import { FollowedStoresTile } from "../components/FollowedStoresTile";
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { t } from "@/i18n";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 const SORTS: { value: Exclude<MarketStoreSort, "nearest">; label: string }[] = [
   { value: "recommended", label: "المقترحة" },
@@ -254,12 +256,10 @@ export function MarketStoresPage() {
           </select>
         </div>
         {list.failure ? (
-          <p className="text-center text-sm text-codiq-danger">{list.failure}</p>
+          <Notice tone="danger" size="sm">{list.failure}</Notice>
         ) : null}
         {!list.stores && !list.failure ? (
-          <p className="py-8 text-center text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine className="py-8 text-center" />
         ) : null}
         {list.stores?.length === 0 ? (
           <MarketEmptyState

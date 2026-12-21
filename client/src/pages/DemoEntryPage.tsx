@@ -10,9 +10,10 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { LoaderCircle, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { useDemoMode } from "@/components/DemoBanner";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export default function DemoEntryPage() {
   const [, navigate] = useLocation();
@@ -62,10 +63,9 @@ export default function DemoEntryPage() {
             </button>
           </>
         ) : (
-          <p className="mt-3 flex items-center justify-center gap-2 text-sm leading-6 text-codiq-text-muted">
-            <LoaderCircle className="h-4 w-4 animate-spin" strokeWidth={2} />
+          <LoadingLine className="mt-3 text-center leading-6">
             جارٍ تجهيز متجرك التجريبي…
-          </p>
+          </LoadingLine>
         )}
       </div>
     </main>

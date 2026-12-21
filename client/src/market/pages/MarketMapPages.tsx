@@ -29,6 +29,7 @@ import { StoreMap, type MapBox, type MapConfig, type MapPin } from "../map/Store
 import { LOCALE } from "@/lib/locale";
 import type { RouteResult } from "./market-map-types";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 function useMapConfig() {
   const [config, setConfig] = useState<MapConfig | null>(null);
@@ -107,9 +108,7 @@ export function MarketMapPage() {
     );
   if (!config)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   return (
     <div className="space-y-3" data-testid="market-map-page">
@@ -340,9 +339,7 @@ export function MarketRoutePage() {
     );
   if (!config)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   const pins: MapPin[] = (result?.stores ?? [])
     .filter((row) => row.location)
@@ -477,9 +474,7 @@ export function MarketRoutePage() {
         <Notice tone="danger" testId="market-route-problem">{problem}</Notice>
       ) : null}
       {searching ? (
-        <p className="text-center text-xs text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> نبحث على طريقك…
-        </p>
+        <LoadingLine className="text-center text-xs">نبحث على طريقك…</LoadingLine>
       ) : null}
       {result ? (
         <section className="space-y-2" data-testid="market-route-results">

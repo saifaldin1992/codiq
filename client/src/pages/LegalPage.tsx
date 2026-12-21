@@ -6,6 +6,7 @@ import { LEGAL_PAGES, legalPath, type LegalDocument } from "@/lib/legal-pages";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { t } from "@/i18n";
+import { Notice } from "@/components/ui/notice";
 
 type LegalPageEntry = (typeof LEGAL_PAGES)[number];
 
@@ -61,7 +62,7 @@ export default function LegalPage() {
   return (
     <Shell>
       {error ? (
-        <p className="text-codiq-danger">{error}</p>
+        <Notice tone="danger">{error}</Notice>
       ) : !doc ? (
         <LoadingSkeleton label={t("loading.page")} shape="lines" />
       ) : (

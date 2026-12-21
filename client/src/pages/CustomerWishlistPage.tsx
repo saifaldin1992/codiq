@@ -12,12 +12,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Link } from "wouter";
-import { BellRing, Heart, LoaderCircle, Trash2 } from "lucide-react";
+import { BellRing, Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import { numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Item = {
   id: string;
@@ -88,9 +89,7 @@ export default function CustomerWishlistPage() {
 
   if (loading)
     return (
-      <p className="text-sm text-[var(--storefront-muted)]">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> لحظة…
-      </p>
+      <LoadingLine className="text-[var(--storefront-muted)]">لحظة…</LoadingLine>
     );
   if (!customer) {
     return (
@@ -118,9 +117,7 @@ export default function CustomerWishlistPage() {
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!items ? (
-        <p className="text-sm text-[var(--storefront-muted)]">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-[var(--storefront-muted)]" />
       ) : null}
       {items && items.length === 0 ? (
         <p className="rounded-2xl bg-[var(--storefront-surface)] px-4 py-6 text-center text-sm text-[var(--storefront-muted)]">

@@ -13,7 +13,6 @@ import {
   CalendarClock,
   ChevronLeft,
   Flame,
-  LoaderCircle,
   Package,
   Share2,
   ShieldCheck,
@@ -43,6 +42,8 @@ import { SellerBox } from "../components/SellerBox";
 import { ProductTitle } from "../components/ProductTitle";
 import { copyAndNotify } from "@/lib/notify";
 import { PreorderNote } from "@/market/components/PreorderNote";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 export function MarketProductPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -120,12 +121,10 @@ export function MarketProductPage() {
         }
       />
     );
-  if (failure) return <p className="py-10 text-center text-sm text-codiq-danger">{failure}</p>;
+  if (failure) return <Notice tone="danger" size="sm" className="my-10">{failure}</Notice>;
   if (!product)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
 
   const variant = product.variants.find((row) => row.id === variantId) ?? product.variants[0];

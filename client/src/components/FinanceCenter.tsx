@@ -4,7 +4,7 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, LoaderCircle, RefreshCw, Scale } from "lucide-react";
+import { Banknote, RefreshCw, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ import type {
   SettlementPreview,
 } from "./finance-center-types";
 import { numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const api = dashboardApi;
 
@@ -249,9 +250,7 @@ export function FinanceCenter() {
         <Notice tone="success" testId="finance-notice">{notice}</Notice>
       ) : null}
       {report === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {report ? (
         <>
@@ -363,10 +362,7 @@ export function FinanceCenter() {
                         ) : null}
                       </div>
                     ) : (
-                      <p className="text-xs text-codiq-text-muted">
-                        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ حساب
-                        المبلغ…
-                      </p>
+                      <LoadingLine className="text-xs">جارٍ حساب المبلغ…</LoadingLine>
                     )}
                     <div className="flex flex-wrap items-center gap-2">
                       <Input

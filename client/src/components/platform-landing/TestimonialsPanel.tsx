@@ -16,6 +16,7 @@ import {
   type OwnerTestimonial,
   type TestimonialInput,
 } from "@/lib/landing";
+import { Notice } from "@/components/ui/notice";
 
 const INPUT =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
@@ -213,9 +214,7 @@ export function TestimonialsPanel() {
         </div>
       </header>
       {failure ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {full ? (
         <p className="text-xs text-codiq-text-muted">{t("testimonials.full")}</p>

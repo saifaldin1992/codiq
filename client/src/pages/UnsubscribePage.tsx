@@ -3,6 +3,7 @@ import { useParams } from "wouter";
 import { BellOff, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * PG-3 — the unsubscribe page.
@@ -154,9 +155,7 @@ export default function UnsubscribePage() {
               {busy ? "جارٍ الإلغاء…" : "تأكيد إلغاء الاشتراك"}
             </Button>
             {error ? (
-              <p role="alert" className="mt-3 text-xs font-bold text-codiq-danger-hover">
-                {error}
-              </p>
+              <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
             ) : null}
           </>
         )}

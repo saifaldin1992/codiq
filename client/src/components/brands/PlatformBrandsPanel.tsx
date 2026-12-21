@@ -17,6 +17,7 @@ import {
   type BrandInput,
   type OwnerBrand,
 } from "@/lib/platform-brands";
+import { Notice } from "@/components/ui/notice";
 
 const INPUT =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
@@ -225,9 +226,7 @@ export function PlatformBrandsPanel() {
         onSubmit={(input) => act(() => addPlatformBrand(input), t("platformBrands.added"))}
       />
       {failure ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {rows && !rows.length ? (
         <p className="text-sm text-codiq-text-muted">{t("platformBrands.empty")}</p>

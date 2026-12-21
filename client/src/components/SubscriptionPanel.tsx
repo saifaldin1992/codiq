@@ -8,13 +8,13 @@ import {
   ArrowUpCircle,
   BadgeCheck,
   Gauge,
-  LoaderCircle,
   RefreshCw,
 } from "lucide-react";
 import { PlanComparison, type ComparedPlan } from "@/components/PlanComparison";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Entitlement = { feature: string; label: string; limit: number; used: number };
 type View = {
@@ -97,9 +97,7 @@ export function SubscriptionPanel() {
           <Notice tone="danger">{failure}</Notice>
         ) : null}
         {view === null && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
         {view ? (
           <>

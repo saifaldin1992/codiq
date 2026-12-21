@@ -3,6 +3,7 @@
  * a new session bound to the chosen store; the page then reloads inside it.
  */
 import { useEffect, useState } from "react";
+import { Notice } from "@/components/ui/notice";
 
 type StoreRow = { slug: string; name: string; isActive: boolean };
 
@@ -49,7 +50,7 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
           </option>
         ))}
       </select>
-      {error ? <p className="mt-1 text-[11px] text-codiq-danger">{error}</p> : null}
+      {error ? <Notice tone="danger" size="sm" className="mt-1">{error}</Notice> : null}
     </div>
   );
 }

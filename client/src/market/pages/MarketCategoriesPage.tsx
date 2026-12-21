@@ -1,8 +1,9 @@
 /** «الفئات» — the market's tree: every main category with its sub-categories. */
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ChevronLeft, LoaderCircle } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { marketGet } from "../market-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
 
@@ -22,9 +23,7 @@ export function MarketCategoriesPage() {
         <p className="text-sm text-codiq-danger">تعذّر تحميل الفئات — {failure}</p>
       ) : null}
       {!tree && !failure ? (
-        <p className="text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-center" />
       ) : null}
       <ul className="space-y-3">
         {tree?.map((root) => (

@@ -7,7 +7,6 @@
  * «استُردت» stat is labeled as correlation («تحوّلت بعد الرسالة»), not causation.
  */
 import {
-  LoaderCircle,
   MailCheck,
   RefreshCw,
   Save,
@@ -22,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
 
 const api = <T,>(url: string, init?: RequestInit) =>
@@ -168,9 +168,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
           </p>
         ) : null}
         {settings === null && !settingsDenied && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
         {settings ? (
           <div className="space-y-4">
@@ -378,9 +376,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
           </>
         ) : null}
         {panel === null && !panelDenied && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
       </div>
     </div>

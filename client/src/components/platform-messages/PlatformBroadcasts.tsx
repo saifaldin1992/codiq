@@ -10,6 +10,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { usePaged } from "@/messaging/usePaged";
 import { LOCALE } from "@/lib/locale";
+import { Notice } from "@/components/ui/notice";
 
 type Broadcast = {
   id: string;
@@ -127,7 +128,7 @@ function Composer({ onSent }: { onSent: () => void }) {
       <Button size="sm" disabled={!title.trim() || !body.trim()} onClick={send}>
         أرسل الإعلان
       </Button>
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
     </div>
   );
 }
@@ -137,7 +138,7 @@ export function PlatformBroadcasts() {
   return (
     <div className="space-y-4" data-testid="platform-broadcasts">
       <Composer onSent={() => void list.reload()} />
-      {list.failure ? <p className="text-sm text-codiq-danger">{list.failure}</p> : null}
+      {list.failure ? <Notice tone="danger">{list.failure}</Notice> : null}
       <ul className="space-y-2">
         {list.rows?.map((row) => (
           <li key={row.id} className="rounded-xl border border-codiq-border p-3">

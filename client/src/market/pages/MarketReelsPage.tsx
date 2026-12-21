@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import { Clapperboard, Eye, Heart, LoaderCircle, Share2, Volume2, VolumeX } from "lucide-react";
+import { Clapperboard, Eye, Heart, Share2, Volume2, VolumeX } from "lucide-react";
 import { accountCall, shopperOrSignIn } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { useMarketList } from "../use-market-list";
@@ -16,6 +16,7 @@ import { MoreOnScroll } from "../components/MoreButton";
 import { ReelProductCard, ReelsSearch, ReelsShelf, type MarketReel } from "../components/ReelBits";
 import { copyAndNotify } from "@/lib/notify";
 import { t } from "@/i18n";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { ReelFilters, reelFilterParams } from "../components/ReelFilters";
 
 const counted = new Set<string>();
@@ -214,9 +215,7 @@ function ReelsFeed({ first }: { first?: MarketReel | null }) {
     return <MarketEmptyState icon={Clapperboard} title="تعذّر تحميل الريلز" body={list.failure} />;
   if (!list.items)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   const reels = first ? [first, ...list.items.filter((reel) => reel.id !== first.id)] : list.items;
   if (!reels.length)
@@ -288,9 +287,7 @@ export function MarketReelPage() {
   }, [id]);
   if (reel === undefined)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   if (reel === null)
     return (

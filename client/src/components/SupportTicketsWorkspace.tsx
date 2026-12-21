@@ -4,8 +4,9 @@
  * also escalates and closes; the store answers, marks «قيد المعالجة» or «حُلّت».
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react";
+import { ArrowRight, ImagePlus, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { TicketEarlierNote } from "./TicketEarlierNote";
 import type { Card, View } from "./support-ticket-types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
@@ -251,15 +252,7 @@ function TicketDetail({
     }
   }
   if (!view)
-    return (
-      <p className="text-sm text-codiq-text-muted">
-        {failure ?? (
-          <>
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </>
-        )}
-      </p>
-    );
+    return failure ? <Notice tone="danger">{failure}</Notice> : <LoadingLine />;
   const { ticket, order } = view;
   return (
     <div className="max-w-[860px] space-y-4" data-testid="support-ticket-detail">
@@ -429,12 +422,7 @@ function TicketDetail({
           <p className="text-sm text-codiq-text-muted">التذكرة مغلقة.</p>
         )}
         {failure ? (
-          <p
-            className="text-sm font-semibold text-codiq-danger"
-            data-testid="support-ticket-error"
-          >
-            {failure}
-          </p>
+          <Notice tone="danger" testId="support-ticket-error">{failure}</Notice>
         ) : null}
       </section>
     </div>

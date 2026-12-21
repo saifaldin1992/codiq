@@ -8,6 +8,7 @@ import { MessagesSquare, UsersRound } from "lucide-react";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { Notice } from "@/components/ui/notice";
 
 type Member = { kind: string; id: string; name: string };
 type Line = { id: string; with: Member & { left: boolean }; unread: number };
@@ -40,7 +41,7 @@ function OpenLine({ url, line }: { url: string; line: Line | null }) {
   const { page, failure, send } = usePlainThread<ThreadPage>(url);
   return (
     <div className="space-y-2">
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {line?.with.left ? (
         <p className="text-xs text-codiq-text-muted" data-testid="team-left">
           لم يعد {line.with.name} في الفريق — المحادثة للقراءة فقط.
@@ -158,7 +159,7 @@ export function TeamMessages(props: TeamRoute) {
         <h2 className="flex items-center gap-2 text-lg font-black">
           <MessagesSquare className="h-5 w-5" /> رسائل الفريق
         </h2>
-        {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+        {failure ? <Notice tone="danger">{failure}</Notice> : null}
         {inbox && openId ? (
           <LineList
             inbox={inbox}

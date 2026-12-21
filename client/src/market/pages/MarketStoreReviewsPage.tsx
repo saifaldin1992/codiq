@@ -6,6 +6,8 @@ import { marketGet } from "../market-api";
 import { ReviewItem } from "./MarketStorePage";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { RatingSummary } from "../components/RatingSummary";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 type Review = Parameters<typeof ReviewItem>[0]["review"];
 
@@ -50,11 +52,9 @@ export function MarketStoreReviewsPage() {
       </Link>
       <h1 className="text-xl font-black text-codiq-text">تقييمات المتجر</h1>
       <RatingSummary slug={slug} />
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
       {!reviews && !failure ? (
-        <p className="text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-center" />
       ) : null}
       {reviews?.length === 0 ? <MarketEmptyState icon={Star} title="لا توجد تقييمات بعد" /> : null}
       {reviews?.length ? (

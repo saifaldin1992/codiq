@@ -18,6 +18,7 @@ import { DeliveryWindow } from "@/components/storefront/delivery-window";
 import { SummaryRow as Row } from "../components/SummaryRow";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -491,9 +492,7 @@ export function MarketCheckoutPage() {
           ) : null}
         </section>
       ) : (
-        <p className="text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-center" />
       )}
 
       {failure ? (

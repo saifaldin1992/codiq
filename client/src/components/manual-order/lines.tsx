@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { t } from "@/i18n";
 import { numberFormat as money } from "@/lib/locale";
+import { Notice } from "@/components/ui/notice";
 import { useProductSearch, type Product, type Variant } from "../order-workspace/product-filter";
 import type { Line } from "./model";
 
@@ -115,7 +116,7 @@ function LineRow({
             total: money.format(lineTotal - line.discountIqd),
           })}
         </p>
-        {refused ? <p className="text-xs font-bold text-codiq-danger">{refused}</p> : null}
+        {refused ? <Notice tone="danger" size="sm">{refused}</Notice> : null}
       </div>
       <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
         {t("manualOrder.quantity")}

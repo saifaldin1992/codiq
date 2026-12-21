@@ -13,10 +13,11 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, PackageSearch, RefreshCw } from "lucide-react";
+import { PackageSearch, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { numberFormat as number } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Forecast = {
   productId: string;
@@ -75,9 +76,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!forecasts && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ الحساب…
-        </p>
+        <LoadingLine>جارٍ الحساب…</LoadingLine>
       ) : null}
 
       {forecasts ? (

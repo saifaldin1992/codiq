@@ -20,7 +20,6 @@ import {
   ExternalLink,
   Eye,
   LayoutTemplate,
-  LoaderCircle,
   MapPin,
   Settings2,
   Share2,
@@ -43,6 +42,7 @@ import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { shareStoreLink } from "@/lib/store-share";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type DaySummary = {
   day: string;
@@ -369,10 +369,7 @@ export function MerchantHome({
     );
   if (!home)
     return (
-      <div className="flex items-center gap-2 text-sm text-codiq-text-muted">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-        جارٍ تحميل رئيسية المتجر…
-      </div>
+      <LoadingLine>جارٍ تحميل رئيسية المتجر…</LoadingLine>
     );
 
   const { store, today, yesterday } = home;

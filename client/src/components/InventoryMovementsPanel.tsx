@@ -14,6 +14,7 @@ import { ArrowDownRight, ArrowUpRight, CircleAlert, History, LoaderCircle } from
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as dateTime } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Movement = {
   id: string;
@@ -130,10 +131,7 @@ export function InventoryMovementsPanel({
         </p>
       ) : null}
       {rows === null && !failure ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-codiq-text-muted">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-          جارٍ التحميل…
-        </p>
+        <LoadingLine className="mt-4" />
       ) : null}
       {rows?.length === 0 ? (
         <p className="mt-4 text-sm text-codiq-text-muted">

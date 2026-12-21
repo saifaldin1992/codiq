@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type MerchantRow = {
   id: string;
@@ -201,9 +202,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
         <Notice tone="success">{notice}</Notice>
       ) : null}
       {merchants === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {merchants !== null && filtered.length === 0 ? (
         <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">

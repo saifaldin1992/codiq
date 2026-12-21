@@ -13,6 +13,7 @@ import { notifyDone } from "@/lib/notify";
 import { deleteRole, saveRole, type RoleDraft, type StoreRole } from "@/lib/store-roles";
 import { PermissionGroups } from "./permission-groups";
 import { PlanGate } from "@/components/plans/PlanGate";
+import { Notice } from "@/components/ui/notice";
 
 type Props = {
   /** Absent while the team screen has no store yet: the panel waits for one. */
@@ -175,9 +176,7 @@ export function StoreRolesManager({ storeSlug, roles, labels, onChanged }: Props
       <section data-testid="store-roles" className="rounded-2xl border border-codiq-border p-4">
         <RolesHeader busy={busy} onNew={() => setEditing("")} />
         {failure ? (
-          <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-            {failure}
-          </p>
+          <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
         ) : null}
         {editing !== null ? (
           <RoleForm

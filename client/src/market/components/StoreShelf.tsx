@@ -3,9 +3,9 @@
  * nothing.
  */
 import type { ReactNode } from "react";
-import { LoaderCircle } from "lucide-react";
 import { useMarketStores } from "../use-market-stores";
 import { StoreShelfCard } from "./StoreCards";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export function StoreShelf({
   title,
@@ -40,9 +40,7 @@ export function StoreShelf({
           ))}
         </div>
       ) : (
-        <p className="py-6 text-center text-xs text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="py-6 text-center text-xs" />
       )}
     </section>
   );

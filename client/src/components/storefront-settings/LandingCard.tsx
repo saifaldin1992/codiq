@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { Notice } from "@/components/ui/notice";
 import { Card, useSection, type LandingMode, type Settings } from "./kit";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
@@ -93,9 +94,7 @@ export function LandingCard({ settings, base, onSaved }: CardProps) {
       <ModePicker shown={pending ?? current} busy={busy} choose={choose} />
       {pending ? <GuestConsent busy={busy} onEnable={() => void enableWithGuest()} /> : null}
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-          {error}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
       ) : null}
     </Card>
   );

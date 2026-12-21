@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
 type Mapping = {
@@ -163,9 +164,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
           منتجاته فيها.
         </p>
         {!mapping ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : mapping.categories.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">
             لا توجد تصنيفات في متجرك بعد. يمكنك اختيار فئة السوق لكل منتج مباشرة أدناه.
@@ -191,9 +190,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
       <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
         <p className="text-base font-bold text-codiq-text">منتجاتك في السوق</p>
         {!rows ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
         <ul className="divide-y divide-codiq-border">
           {rows?.map((row) => (

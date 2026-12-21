@@ -3,7 +3,7 @@
  * MarketOrdersPages.tsx re-exports what it always exported.
  */
 import { useState, useMemo } from "react";
-import { LoaderCircle, Package, Store } from "lucide-react";
+import { Package, Store } from "lucide-react";
 import { Link } from "wouter";
 import { useShopper } from "../../market-shopper";
 import { useMarketList } from "../../use-market-list";
@@ -12,6 +12,7 @@ import { MarketEmptyState } from "../../MarketEmptyState";
 import { iqd } from "../../market-products";
 import { MoreButton } from "../../components/MoreButton";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type OrderCard = {
   id: string;
@@ -66,9 +67,7 @@ export function MarketOrdersPage() {
         ))}
       </div>
       {!list.items ? (
-        <p className="text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-center" />
       ) : null}
       {list.items?.length === 0 ? (
         <MarketEmptyState

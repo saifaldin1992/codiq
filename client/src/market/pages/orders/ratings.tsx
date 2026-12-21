@@ -3,7 +3,7 @@
  * MarketOrdersPages.tsx re-exports what it always exported.
  */
 import { useState } from "react";
-import { LoaderCircle, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { Link } from "wouter";
 import { useShopper } from "../../market-shopper";
 import { useMarketList } from "../../use-market-list";
@@ -12,6 +12,7 @@ import { MarketEmptyState } from "../../MarketEmptyState";
 import { Stars } from "../../components/OrderAfterSales";
 import { MoreButton } from "../../components/MoreButton";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 // ── تقييماتي ─────────────────────────────────────────────────────────────────
 
@@ -71,9 +72,7 @@ export function MarketRatingsPage() {
         ))}
       </div>
       {!list.items ? (
-        <p className="text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-center" />
       ) : null}
       {list.items?.length === 0 ? (
         <MarketEmptyState

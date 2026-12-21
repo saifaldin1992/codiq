@@ -7,6 +7,7 @@ import { Palmtree, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * ق-249 (المرحلة 29) — «حالة المتجر»: the MD-1 vacation switch grew into the
@@ -177,7 +178,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
         </>
       )}
       {failure ? (
-        <p className="mt-2 text-[11px] font-bold text-codiq-danger">{failure}</p>
+        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       ) : null}
       {notice && !failure ? (
         <p

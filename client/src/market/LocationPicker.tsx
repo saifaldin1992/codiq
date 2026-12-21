@@ -4,10 +4,12 @@
  * twenty-six rows are too many to scan on a phone.
  */
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, LoaderCircle, MapPin, Search, X } from "lucide-react";
+import { ChevronLeft, MapPin, Search, X } from "lucide-react";
 import { loadMarketGeography, type MarketGeography } from "./market-api";
 import type { MarketLocation } from "./market-location";
 import { normalizeArabicV1 as normalizeForSearch } from "@shared/search/arabic-normalize";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 type Props = {
   current: MarketLocation | null;
@@ -125,11 +127,9 @@ export function LocationPicker({ current, onPick, onClose }: Props) {
         </label>
         <div className="min-h-[200px] overflow-y-auto">
           {failure ? (
-            <p className="py-8 text-center text-sm text-codiq-danger">{failure}</p>
+            <Notice tone="danger" size="sm" className="my-8">{failure}</Notice>
           ) : !geography ? (
-            <p className="py-8 text-center text-sm text-codiq-text-muted">
-              <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-            </p>
+            <LoadingLine className="py-8 text-center" />
           ) : governorate ? (
             <ul className="divide-y divide-codiq-border">
               <li>

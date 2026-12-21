@@ -15,6 +15,7 @@ import {
   type CustomerGroup,
 } from "@/lib/customer-groups";
 import { notifyDone } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 
 const CHIP_ON = "bg-codiq-accent text-codiq-on-fill shadow-sm";
 const CHIP_OFF =
@@ -130,9 +131,7 @@ function GroupsManager({ storeSlug, groups, onChanged }: ManagerProps) {
         onCreate={(name) => run(() => createGroup(storeSlug, name), t("customers.groups.created"))}
       />
       {failure ? (
-        <p role="alert" className="text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
       {groups.length === 0 ? (
         <p className="text-xs text-codiq-text-muted">{t("customers.groups.empty")}</p>

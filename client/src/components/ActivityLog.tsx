@@ -20,6 +20,7 @@
 import { History, LoaderCircle, ShieldAlert, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
+import { Notice } from "@/components/ui/notice";
 import { ActivityEntry, type AuditEvent } from "@/components/activity/entry";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,7 @@ import {
   trashApi,
 } from "@/components/DeleteConfirmSheet";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const ENTITY_FILTERS: Array<{ value: string; label: string }> = [
   { value: "", label: "كل الأنواع" },
@@ -164,19 +166,15 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
       ) : null}
 
       {loading ? (
-        <p className="mt-6 flex items-center gap-2 text-sm text-codiq-text-secondary">
-          <LoaderCircle className="h-4 w-4 animate-spin text-codiq-accent" />
+        <LoadingLine className="mt-6 text-codiq-text-secondary">
           جارٍ تحميل سجل النشاط…
-        </p>
+        </LoadingLine>
       ) : null}
 
       {failure ? (
-        <p
-          data-testid="activity-error"
-          className="mt-6 rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft px-4 py-3 text-sm leading-7 text-codiq-danger-hover"
-        >
+        <Notice tone="danger" className="mt-6" testId="activity-error">
           {failure}
-        </p>
+        </Notice>
       ) : null}
 
       {!loading && !failure && !events.length ? (

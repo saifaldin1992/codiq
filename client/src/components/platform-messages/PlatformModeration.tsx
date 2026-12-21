@@ -11,6 +11,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { Notice } from "@/components/ui/notice";
 
 type Report = {
   id: string;
@@ -99,7 +100,7 @@ function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.conversation.store.name} ↔ {page.conversation.customerName}
         </p>
       ) : null}
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       <PlainThread messages={messages} onSend={send} testId="support-thread" />
     </div>
   );

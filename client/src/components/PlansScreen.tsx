@@ -11,6 +11,7 @@ import { AnnualMonthsCard } from "@/components/AnnualMonthsCard";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
+import { Notice } from "@/components/ui/notice";
 
 const URL = "/api/platform/market/commission";
 
@@ -67,9 +68,7 @@ function CommissionForm({
         </Button>
       </div>
       {failure ? (
-        <p role="alert" className="mt-2 text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       ) : null}
     </section>
   );

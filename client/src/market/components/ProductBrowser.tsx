@@ -5,7 +5,7 @@
  * condition, pre-order, in stock, delivers to my governorate).
  */
 import { useMemo, useState } from "react";
-import { LoaderCircle, PackageSearch, SlidersHorizontal, X } from "lucide-react";
+import { PackageSearch, SlidersHorizontal, X } from "lucide-react";
 import { useMarketLocation } from "../market-location";
 import { queryString, useMarketList } from "../use-market-list";
 import type { MarketProductCard } from "../market-products";
@@ -13,6 +13,8 @@ import { ProductCard } from "./ProductCard";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { ModalOverlay } from "./ModalOverlay";
 import { MoreButton } from "./MoreButton";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 type Sort =
   | "relevance"
@@ -134,12 +136,10 @@ export function ProductBrowser({
         </select>
       </div>
       {list.failure ? (
-        <p className="text-center text-sm text-codiq-danger">{list.failure}</p>
+        <Notice tone="danger" size="sm">{list.failure}</Notice>
       ) : null}
       {!list.items && !list.failure ? (
-        <p className="py-8 text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="py-8 text-center" />
       ) : null}
       {list.items?.length === 0 ? (
         <MarketEmptyState

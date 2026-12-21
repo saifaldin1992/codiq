@@ -126,6 +126,59 @@ export function findHandWrittenNotices() {
   return violations;
 }
 
+/**
+ * ق-377 — two more lines written by hand, both silent to a screen reader: the spinner beside
+ * «loading…» (<LoadingLine>), and a bare red `<p>{failure}</p>` (<Notice tone="danger">).
+ */
+const LOADING_LINE = "client/src/components/ui/loading-line.tsx";
+const REFUSALS = new Set(["failure", "error", "refused", "loadError"]);
+
+export function findSilentLines() {
+  const violations = [];
+  for (const file of sourceFiles(CLIENT)) {
+    const relativePath = relative(repoRoot, file).replace(/\\/g, "/");
+    if (relativePath === LOADING_LINE || !file.endsWith(".tsx")) continue;
+    const text = readFileSync(file, "utf8");
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+    const visit = (node) => {
+      if (ts.isJsxElement(node) && /^(?:p|div)$/.test(node.openingElement.tagName.getText())) {
+        const use = silentLine(node);
+        const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+        if (use) violations.push({ file: relativePath, line, text: `use ${use}` });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  return violations;
+}
+
+/** The component this element is a hand-written copy of, if it is one. */
+function silentLine(node) {
+  const [first, second, ...more] = node.children.filter(
+    (child) => !/^(?:\{" "\})?$/.test(child.getText().trim())
+  );
+  if (!first || more.length) return null;
+  const opening = node.openingElement.getText();
+  const spinner = ts.isJsxSelfClosingElement(first) && first.tagName.getText() === "LoaderCircle";
+  const words = second && (ts.isJsxText(second) || ts.isJsxExpression(second));
+  if (spinner && words) return "<LoadingLine>";
+  const bare = !second && ts.isJsxExpression(first) && !/\brole=/.test(opening);
+  const named = bare ? (first.expression?.getText() ?? "").split(".").pop() : "";
+  if (REFUSALS.has(named) && /text-codiq-danger/.test(opening))
+    return '<Notice tone="danger">';
+  return null;
+}
+
+const silent = findSilentLines();
+if (silent.length) {
+  console.error(
+    `ق-377: ${silent.length} line(s) a screen reader never hears:\n` +
+      silent.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
+  );
+  process.exitCode = 1;
+}
+
 const notices = findHandWrittenNotices();
 if (notices.length) {
   console.error(
@@ -164,7 +217,7 @@ if (violations.length) {
       violations.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
   );
   process.exitCode = 1;
-} else if (!spinners.length && !undecided.length && !notices.length) {
+} else if (!spinners.length && !undecided.length && !notices.length && !silent.length) {
   console.log(
     JSON.stringify(
       {
@@ -175,6 +228,7 @@ if (violations.length) {
           contentSpinners: 0,
           undecidedImages: 0,
           handWrittenNotices: 0,
+          silentLines: 0,
         },
       },
       null,

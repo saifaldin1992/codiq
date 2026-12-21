@@ -9,6 +9,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { t } from "@/i18n";
 import { errorMessage, formatIqd, storefrontApi, type DeliveryArea } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
+import { Notice } from "@/components/ui/notice";
 import { placeLandingOrder, type LandingForm } from "./api";
 import { DeliveryWindow } from "../delivery-window";
 
@@ -151,9 +152,7 @@ export function LandingOrderForm(props: Props) {
       <DeliveryWindow days={area?.days} />
       <p className="text-xs text-[var(--storefront-muted)]">{t("landing.form.alone")}</p>
       {error ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger">
-          {error}
-        </p>
+        <Notice tone="danger">{error}</Notice>
       ) : null}
       <Button
         type="submit"

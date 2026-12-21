@@ -5,12 +5,13 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, Plus, Star, Trash2 } from "lucide-react";
+import { Plus, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -136,9 +137,7 @@ function HelpTab({ report }: { report: Report }) {
   }
   if (!sections)
     return (
-      <p className="text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine />
     );
   return (
     <div className="space-y-4">
@@ -553,7 +552,7 @@ function FeedbackTab() {
       .then(setData)
       .catch((error: Error) => setFailure(error.message));
   }, []);
-  if (failure) return <p className="text-sm text-codiq-danger">{failure}</p>;
+  if (failure) return <Notice tone="danger">{failure}</Notice>;
   if (!data)
     return <LoadingSkeleton />;
   const top = Math.max(1, ...data.distribution.map((row) => row.count));

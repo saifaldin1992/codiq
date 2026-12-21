@@ -12,13 +12,14 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Eye, EyeOff, LoaderCircle, RefreshCw, Star } from "lucide-react";
+import { Eye, EyeOff, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
 import { LOCALE } from "@/lib/locale";
 import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Review = {
   id: string;
@@ -134,9 +135,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!reviews && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {reviews && reviews.length === 0 ? (
         <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">

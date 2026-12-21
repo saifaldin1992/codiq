@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 
 type Stage = { code: string; label: string; enabled: boolean };
 
@@ -76,9 +77,7 @@ export function DeliveryStagesCard({ storeSlug }: { storeSlug: string }) {
         ))}
       </div>
       {failure ? (
-        <p role="alert" className="mt-3 text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" className="mt-3">{failure}</Notice>
       ) : null}
     </section>
   );

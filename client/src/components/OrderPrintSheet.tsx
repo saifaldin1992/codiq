@@ -11,13 +11,14 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { LoaderCircle, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useModal } from "@/hooks/useFocusTrap";
 import { Label, PickingList, type Sheet } from "@/components/order-print/documents";
 import { Invoice } from "@/components/order-print/invoice";
 import { usePrintOnly } from "@/components/order-print/print-only";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export type PrintKind = "label" | "invoice" | "picking";
 const KIND_LABELS: Record<PrintKind, string> = {
@@ -102,9 +103,7 @@ export function OrderPrintSheet({
           <Notice tone="danger" className="print:hidden">{failure}</Notice>
         ) : null}
         {!sheet && !failure ? (
-          <p className="text-sm text-codiq-text-muted print:hidden">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التجهيز…
-          </p>
+          <LoadingLine className="print:hidden">جارٍ التجهيز…</LoadingLine>
         ) : null}
 
         {sheet ? (

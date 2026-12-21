@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import { Copy, Crown, Gift, LoaderCircle, Ticket } from "lucide-react";
+import { Copy, Crown, Gift, Ticket } from "lucide-react";
 import { accountCall, shopperOrSignIn, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { iqd } from "../market-products";
@@ -18,6 +18,7 @@ import { PendingPointsNote, type Points } from "../points-view";
 import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Coupon = {
   id: string;
@@ -162,9 +163,7 @@ export function MarketCouponsPage() {
       ) : null}
       {which === "offers" ? (
         !offers ? (
-          <p className="text-center text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine className="text-center" />
         ) : (
           <>
             {offers.free.length === 0 && offers.forPoints.length === 0 ? (
@@ -226,9 +225,7 @@ export function MarketCouponsPage() {
       ) : (
         <>
           {!held.items ? (
-            <p className="text-center text-sm text-codiq-text-muted">
-              <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-            </p>
+            <LoadingLine className="text-center" />
           ) : null}
           {held.items?.length === 0 ? (
             <MarketEmptyState
@@ -290,9 +287,7 @@ export function MarketCouponPage() {
     return <MarketEmptyState icon={Ticket} title="الكوبون غير متاح" body={failure} />;
   if (!page)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   const { coupon } = page;
   async function claim() {
@@ -351,7 +346,7 @@ export function MarketCouponPage() {
           احصل عليه
         </button>
       )}
-      {failure ? <p className="text-center text-xs text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
       <section className="space-y-2">
         <h2 className="text-base font-black text-codiq-text">
           {page.stores ? "يعمل في هذه المتاجر" : "يعمل في كلّ متاجر السوق"}
@@ -389,9 +384,7 @@ export function MarketPointsPage() {
   if (!shopper) return <MarketSignIn />;
   if (!points)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   async function redeem(coupon: Coupon) {
     try {

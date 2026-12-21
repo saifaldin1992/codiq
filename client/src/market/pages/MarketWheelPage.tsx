@@ -16,6 +16,7 @@ import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -227,9 +228,7 @@ export function MarketWheelPage() {
     return failure ? (
       <MarketEmptyState icon={Sparkles} title="تعذّر تحميل العجلة" body={failure} />
     ) : (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   if (!page.open || !page.wheel)
     return (

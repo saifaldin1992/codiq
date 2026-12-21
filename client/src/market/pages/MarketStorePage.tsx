@@ -15,7 +15,6 @@ import {
   CreditCard,
   ExternalLink,
   Eye,
-  LoaderCircle,
   MapPin,
   MessageCircle,
   Package,
@@ -39,6 +38,8 @@ import { ProductShelf } from "../components/ProductShelf";
 import { ReelsShelf } from "../components/ReelBits";
 import { ModalOverlay } from "../components/ModalOverlay";
 import { copyAndNotify } from "@/lib/notify";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 type Review = {
   id: string;
@@ -102,12 +103,10 @@ export function MarketStorePage() {
       />
     );
   if (failure)
-    return <p className="py-10 text-center text-sm text-codiq-danger">{failure}</p>;
+    return <Notice tone="danger" size="sm" className="my-10">{failure}</Notice>;
   if (!data)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
 
   const { store, reputation, hours } = data;
@@ -384,9 +383,7 @@ export function MarketStorePage() {
           ) : null}
         </div>
         {!reviews ? (
-          <p className="text-xs text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine className="text-xs" />
         ) : reviews.reviews.length === 0 ? (
           <p className="text-xs text-codiq-text-muted">لا توجد تقييمات بعد.</p>
         ) : (

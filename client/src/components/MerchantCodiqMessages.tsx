@@ -10,6 +10,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { Notice } from "@/components/ui/notice";
 
 type Notice = { id: string; title: string; body: string; read: boolean; createdAt: string };
 type ThreadPage = {
@@ -77,7 +78,7 @@ function StoreConversation({ storeSlug }: { storeSlug: string }) {
         <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق Codiq
       </h2>
       <p className="text-xs text-codiq-text-muted">{ABOUT}</p>
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {page ? (
         <PlainThread
           messages={page.messages}

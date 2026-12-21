@@ -7,12 +7,13 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
-import { CircleAlert, CircleCheck, CreditCard, LoaderCircle, TimerOff } from "lucide-react";
+import { CircleAlert, CircleCheck, CreditCard, TimerOff } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
 import { LOCALE } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Payment = {
   id: string;
@@ -74,9 +75,7 @@ export function MarketPayPage() {
     return failure ? (
       <Notice tone="danger">{failure}</Notice>
     ) : (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   const open = payment.status === "pending" || payment.status === "failed";
   return (

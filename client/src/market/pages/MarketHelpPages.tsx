@@ -34,6 +34,7 @@ import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const tabClass = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
@@ -43,9 +44,7 @@ const input =
 const primary =
   "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
 const loading = (
-  <p className="text-center text-sm text-codiq-text-muted">
-    <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-  </p>
+  <LoadingLine className="text-center" />
 );
 
 function Failure({ text }: { text: string | null }) {

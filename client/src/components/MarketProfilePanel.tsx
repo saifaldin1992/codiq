@@ -19,6 +19,7 @@ import {
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 import type { Profile, Day } from "./market-profile-types";
 
 type Geography = {
@@ -130,9 +131,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
     return failure ? (
       <Notice tone="danger">{failure}</Notice>
     ) : (
-      <p className="text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine />
     );
 
   const districts =

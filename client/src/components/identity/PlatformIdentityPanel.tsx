@@ -18,6 +18,7 @@ import {
   type IdentityStore,
   type PendingIdentity,
 } from "@/lib/store-identity";
+import { Notice } from "@/components/ui/notice";
 
 const FILTERS: IdentityFilter[] = ["pending", "unverified", "verified"];
 const day = (iso: string) => dayFormat.format(new Date(iso));
@@ -116,9 +117,7 @@ function RequestCard({ entry, onDecided }: { entry: PendingIdentity; onDecided: 
           className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm outline-none focus:border-codiq-accent"
         />
         {failure ? (
-          <p role="alert" className="text-sm font-bold text-codiq-danger">
-            {failure}
-          </p>
+          <Notice tone="danger">{failure}</Notice>
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button
@@ -214,9 +213,7 @@ export function PlatformIdentityPanel() {
       </div>
       <FilterTabs filter={filter} choose={setFilter} />
       {failure ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {empty && !failure ? (
         <p className="text-sm text-codiq-text-muted">{t("identity.owner.empty")}</p>

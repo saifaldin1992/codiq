@@ -11,6 +11,7 @@ import { BadgeCheck, Check, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Evidence = {
   code: string;
@@ -104,9 +105,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
     );
   if (!state)
     return (
-      <p className="text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine />
     );
 
   return (

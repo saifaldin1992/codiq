@@ -11,6 +11,7 @@ import { ClipboardCheck, CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type InspectedReturn = {
   id: string;
@@ -97,10 +98,7 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
         </p>
       ) : null}
       {rows === null && !failure ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-codiq-text-muted">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-          جارٍ التحميل…
-        </p>
+        <LoadingLine className="mt-4" />
       ) : null}
       {rows?.length === 0 ? (
         <p className="mt-4 text-sm text-codiq-text-muted">لم يُفحص مرتجع بعد.</p>

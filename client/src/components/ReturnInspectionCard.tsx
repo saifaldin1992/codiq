@@ -20,6 +20,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { readError } from "@/lib/read-error";
 import { dateTimeFormat as dateFormat } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type PendingReturn = {
   id: string;
@@ -184,9 +185,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
         <Notice tone="danger" className="mt-3" testId="inventory-returns-error">{failure}</Notice>
       ) : null}
       {rows === null && !failure ? (
-        <p className="mt-4 text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="mt-4" />
       ) : null}
       {rows !== null && rows.length === 0 ? (
         <p

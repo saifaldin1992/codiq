@@ -3,7 +3,7 @@
  * ledger, recent entries, and the settlements the platform recorded.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banknote, LoaderCircle, RefreshCw } from "lucide-react";
+import { Banknote, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -13,6 +13,7 @@ import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import type { Entry, Settlement, Totals } from "@/lib/merchant-finance-types";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
@@ -166,9 +167,7 @@ export function MerchantFinancePanel() {
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {report === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {report ? (
         <>

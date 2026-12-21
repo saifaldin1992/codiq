@@ -9,6 +9,7 @@ import { apiJson } from "./shared";
 import { STATUS_MESSAGE_MAX_LENGTH } from "./status";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
 import { fetchAllPages } from "@/lib/paged-list";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * ق-250: the merchant's own scheduled maintenance. He names an hour (Baghdad),
@@ -184,7 +185,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
         </ul>
       ) : null}
       {failure ? (
-        <p className="mt-2 text-[11px] font-bold text-codiq-danger">{failure}</p>
+        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       ) : null}
       {notice && !failure ? (
         <p

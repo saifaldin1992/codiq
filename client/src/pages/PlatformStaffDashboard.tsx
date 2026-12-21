@@ -42,6 +42,7 @@ import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { readError } from "@/lib/read-error";
 import { copyAndNotify } from "@/lib/notify";
 import { signOut } from "@/lib/sign-out";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -103,10 +104,6 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
     }
   }
 
-  function copyText(value: string, copied: string) {
-    void copyAndNotify(value, copied);
-  }
-
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-lg rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
@@ -124,9 +121,9 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
           </Notice>
         ) : null}
         {material === null && !failure ? (
-          <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
-            <LoaderCircle className="h-4 w-4 animate-spin" /> جارٍ توليد المفتاح…
-          </p>
+          <LoadingLine className="mt-5 font-semibold text-codiq-text-secondary">
+            جارٍ توليد المفتاح…
+          </LoadingLine>
         ) : null}
         {material ? (
           <>
@@ -148,7 +145,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
                     data-testid="platform-staff-totp-copy-secret"
                     className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
                     onClick={() =>
-                      copyText(material.secret, "نُسخ المفتاح — ألصقه في تطبيق المصادقة.")
+                      void copyAndNotify(material.secret, "نُسخ المفتاح — ألصقه في تطبيق المصادقة.")
                     }
                   >
                     نسخ
@@ -171,7 +168,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
                     data-testid="platform-staff-totp-copy-uri"
                     className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
                     onClick={() =>
-                      copyText(material.otpauthUri, "نُسخ الرابط — ألصقه في تطبيق المصادقة.")
+                      void copyAndNotify(material.otpauthUri, "نُسخ الرابط — ألصقه في تطبيق المصادقة.")
                     }
                   >
                     نسخ

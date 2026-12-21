@@ -10,6 +10,7 @@ import { shopperOrSignIn } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { cartWrite } from "../market-cart";
 import { iqd, type MarketProductCard } from "../market-products";
+import { Notice } from "@/components/ui/notice";
 
 export type MarketReel = {
   id: string;
@@ -109,9 +110,7 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
         </p>
       ) : null}
       {failure ? (
-        <p role="alert" className="text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
     </div>
   );

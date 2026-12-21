@@ -14,6 +14,7 @@ import { LinePicker, LinesEditor } from "./lines";
 import { bodyOf, emptyDraft, totalsOf, withVariant, type Draft } from "./model";
 import { CustomerSection, DeliverySection, PaymentSection, Summary } from "./sections";
 import { ManualOrderReliability } from "@/components/reliability/ManualOrderReliability";
+import { Notice } from "@/components/ui/notice";
 
 type Refusal = { variantId: string; reason: string; available?: number };
 
@@ -131,9 +132,7 @@ function SubmitPanel({
     <aside className={`${CARD} h-fit lg:sticky lg:top-5`}>
       <Summary totals={totals} />
       {failure ? (
-        <p role="alert" className="text-sm font-semibold leading-6 text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {onOverride ? <OverCap busy={busy} onOverride={onOverride} /> : null}
       <button

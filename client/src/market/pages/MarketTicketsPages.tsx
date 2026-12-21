@@ -13,6 +13,7 @@ import { TicketEarlierNote } from "../../components/TicketEarlierNote";
 import type { TicketCard, TicketView, Options } from "../ticket-types";
 import { MoreButton } from "../components/MoreButton";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
 const input =
@@ -122,9 +123,7 @@ export function MarketTicketsPage() {
         ))}
       </div>
       {!list.items ? (
-        <p className="text-center text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-center" />
       ) : null}
       {list.items?.length === 0 ? (
         <MarketEmptyState
@@ -381,9 +380,7 @@ export function MarketTicketPage() {
     return failure ? (
       <MarketEmptyState icon={LifeBuoy} title="التذكرة غير موجودة" body={failure} />
     ) : (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   async function act(target: string, body: unknown) {
     setBusy(true);

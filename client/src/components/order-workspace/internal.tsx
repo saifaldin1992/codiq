@@ -21,6 +21,7 @@ import {
 } from "./shared";
 import { addCreated, appendPage } from "@/lib/oldest-first-list";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 /**
  * MD-1 «ملاحظات ووسوم داخلية على الطلب» — merchant-side only.
@@ -229,10 +230,7 @@ export function OrderInternalPanel({
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" />
-            جارٍ تحميل الملاحظات…
-          </p>
+          <LoadingLine>جارٍ تحميل الملاحظات…</LoadingLine>
         ) : (
           <div className="space-y-2.5" data-testid="order-notes-thread">
             {notes.map((note) => (

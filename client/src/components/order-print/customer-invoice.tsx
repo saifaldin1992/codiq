@@ -8,11 +8,12 @@
  */
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FileText, LoaderCircle, Printer } from "lucide-react";
+import { FileText, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useModal } from "@/hooks/useFocusTrap";
 import { t } from "@/i18n";
+import { LoadingLine } from "@/components/ui/loading-line";
 import type { InvoiceSheet, PrintOrder } from "./documents";
 import { Invoice } from "./invoice";
 import { usePrintOnly } from "./print-only";
@@ -115,10 +116,7 @@ function CustomerInvoiceSheet({
         </div>
         {failure ? <Notice tone="danger">{failure}</Notice> : null}
         {!answer && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" />
-            {t("invoice.customer.loading")}
-          </p>
+          <LoadingLine>{t("invoice.customer.loading")}</LoadingLine>
         ) : null}
         {answer ? (
           <div className="text-codiq-text">

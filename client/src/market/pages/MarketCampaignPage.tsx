@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
-import { CalendarDays, Clock, LoaderCircle, Megaphone, Sparkles, Zap } from "lucide-react";
+import { CalendarDays, Clock, Megaphone, Sparkles, Zap } from "lucide-react";
 import { marketGet } from "../market-api";
 import type { MarketProductCard } from "../market-products";
 import type { MarketStoreCard } from "../market-types";
@@ -13,6 +13,7 @@ import { ProductCard } from "../components/ProductCard";
 import { StoreShelfCard } from "../components/StoreCards";
 import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Slot = {
   id: string;
@@ -83,9 +84,7 @@ export function MarketCampaignPage() {
     );
   if (!page)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   const { campaign } = page;
   return (

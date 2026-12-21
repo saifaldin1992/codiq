@@ -17,6 +17,7 @@ import {
   saleState,
   type ProductSale,
 } from "@/lib/product-sale";
+import { Notice } from "@/components/ui/notice";
 
 const FIELD =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm";
@@ -135,9 +136,7 @@ export function ProductSalePanel(props: Props) {
         </p>
       ) : null}
       {failure ? (
-        <p role="alert" className="text-xs font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
       <div className="flex gap-2">
         <Button

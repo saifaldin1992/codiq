@@ -13,6 +13,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { formatWhen } from "@/components/pos-review-queue";
+import { Notice } from "@/components/ui/notice";
 
 type Key = {
   id: string;
@@ -116,9 +117,7 @@ export function ApiKeysPanel({ storeSlug }: { storeSlug?: string }) {
       </p>
       <NewKeyForm create={create} />
       {failure ? (
-        <p role="alert" className="text-sm text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {keys && keys.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">{t("apiKeys.empty")}</p>

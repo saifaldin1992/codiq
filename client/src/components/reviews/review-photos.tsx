@@ -8,6 +8,7 @@ import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import { storefrontRequest } from "@/lib/storefront-api";
 import { numberFormat } from "@/lib/locale";
 import { arReviewPhotos as words } from "@/i18n/ar-review-photos";
+import { Notice } from "@/components/ui/notice";
 
 export type ReviewPhoto = { id: string };
 const MAX = 3;
@@ -120,7 +121,7 @@ export function ReviewPhotos(props: {
           {words.hint.replace("{max}", numberFormat.format(MAX))}
         </p>
       ) : null}
-      {failure ? <p className="text-[12px] font-semibold text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
     </div>
   );
 }

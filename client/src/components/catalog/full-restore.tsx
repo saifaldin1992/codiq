@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ArchiveRestore, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { arStoreExport as words } from "@/i18n/ar-store-export";
+import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
 
 type RowError = { row: number; column: string; message: string };
@@ -239,7 +240,7 @@ export function FullRestorePanel({ storeSlug }: { storeSlug: string }) {
       </div>
       {plan ? <PlanLine plan={plan} /> : null}
       {done ? <DoneLine done={done} /> : null}
-      {failure ? <p className="text-xs text-codiq-danger-hover">{failure}</p> : null}
+      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { LEGAL_PAGES, legalPath, type LegalDocument, type LegalKind } from "@/li
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Version = {
   id: string;
@@ -92,7 +93,7 @@ export function PlatformLegalPanel() {
           setKind(next);
         }}
       />
-      {error ? <p className="text-sm text-codiq-danger">{error}</p> : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
       {!docs ? (
         error ? null : (
           <LoadingSkeleton />
@@ -182,7 +183,9 @@ function LegalEditor(props: {
           data-testid="legal-title"
         />
         <BodyField body={body} preview={preview} onChange={setBody} />
-        <Notice notice={notice} />
+        {notice ? (
+          <Notice tone={notice.ok ? "success" : "danger"}>{notice.text}</Notice>
+        ) : null}
         <EditorActions
           busy={busy}
           canPublish={changed || (doc.current.isDefault && !published)}
@@ -303,10 +306,4 @@ function BodyField(props: { body: string; preview: boolean; onChange: (body: str
       </p>
     </>
   );
-}
-
-function Notice({ notice }: { notice: { ok: boolean; text: string } | null }) {
-  if (!notice) return null;
-  const tone = notice.ok ? "text-codiq-success" : "text-codiq-danger";
-  return <p className={`text-sm ${tone}`}>{notice.text}</p>;
 }

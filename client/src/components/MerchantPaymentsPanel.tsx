@@ -8,9 +8,11 @@
  * a switch that charges nobody would be a lie to the shopper.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, CreditCard, LoaderCircle, Wallet } from "lucide-react";
+import { Banknote, CreditCard, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 type Method = {
   code: string;
@@ -177,9 +179,7 @@ function MethodCard({
         </form>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-3 text-xs font-bold text-codiq-danger">
-          {error}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
       ) : null}
     </article>
   );
@@ -221,10 +221,7 @@ export function MerchantPaymentsPanel({ storeSlug }: { storeSlug?: string }) {
     );
   if (!methods)
     return (
-      <p className="flex items-center gap-2 text-sm text-codiq-text-muted">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-        جارٍ تحميل وسائل الدفع…
-      </p>
+      <LoadingLine>جارٍ تحميل وسائل الدفع…</LoadingLine>
     );
   const enabled = methods.filter((method) => method.enabled).length;
   return (

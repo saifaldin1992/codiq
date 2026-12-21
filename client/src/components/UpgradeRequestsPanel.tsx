@@ -5,13 +5,14 @@
  * (manual until phase 25A automates billing).
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpCircle, Check, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { ArrowUpCircle, Check, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type RequestRow = {
   id: string;
@@ -207,9 +208,7 @@ export function UpgradeRequestsPanel() {
         </Notice>
       ) : null}
       {requests === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {requests !== null && pendingCount === 0 ? (
         <p data-testid="upgrade-requests-empty" className="text-sm text-codiq-text-muted">

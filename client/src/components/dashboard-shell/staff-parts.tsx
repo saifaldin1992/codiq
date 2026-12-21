@@ -1,9 +1,10 @@
 /** What the two staff dashboards (a store's team, the platform's team) share beyond the frame. */
 import type { ReactNode } from "react";
-import { BadgeCheck, CircleUserRound, LoaderCircle, LogOut, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CircleUserRound, LogOut, type LucideIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { menuRowClass } from "./menu-row";
 
 type StaffMenuEntry = {
@@ -108,9 +109,7 @@ export function StaffActions(props: { badge: string; onLogout: () => void; testI
 
 export function SessionCheck({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
-      <LoaderCircle className="h-4 w-4 animate-spin" /> {children}
-    </p>
+    <LoadingLine className="font-semibold text-codiq-text-secondary">{children}</LoadingLine>
   );
 }
 

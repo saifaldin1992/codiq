@@ -15,6 +15,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { InvitationLine, InviteExisting, invite } from "./MerchantTeamInvitation";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export type Member = {
   id: string;
@@ -269,9 +270,7 @@ export function MerchantTeamPanel() {
       <AddMemberForm onAdded={() => changed()} />
       <ErrorLine text={error} />
       {members === null ? (
-        <p className="flex items-center gap-2 text-sm text-codiq-text-muted">
-          <LoaderCircle className="h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : members.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">{EMPTY_TEAM}</p>
       ) : (

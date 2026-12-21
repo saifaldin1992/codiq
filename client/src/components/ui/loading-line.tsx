@@ -1,0 +1,22 @@
+/**
+ * ق-377 — «جارٍ التحميل…» beside its small spinner. It was copied into 88 places, none of which
+ * told a screen reader that anything was happening. `className` places it or sets its colour
+ * (the storefront has its own muted). A whole panel or page loading is <LoadingSkeleton>.
+ */
+import type { ReactNode } from "react";
+import { LoaderCircle } from "lucide-react";
+import { t } from "@/i18n";
+import { cn } from "@/lib/utils";
+
+export function LoadingLine(props: { children?: ReactNode; className?: string; testId?: string }) {
+  return (
+    <p
+      role="status"
+      className={cn("text-sm text-codiq-text-muted", props.className)}
+      data-testid={props.testId}
+    >
+      <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" aria-hidden="true" />{" "}
+      {props.children ?? t("common.loading")}
+    </p>
+  );
+}

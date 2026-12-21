@@ -14,6 +14,7 @@ import { Notice } from "@/components/ui/notice";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Review = {
   id: string;
@@ -128,9 +129,7 @@ export function ProductReviews({
   if (failure) return <Notice tone="danger">{failure}</Notice>;
   if (!summary)
     return (
-      <p className="text-sm text-[var(--storefront-muted)]">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ تحميل المراجعات…
-      </p>
+      <LoadingLine className="text-[var(--storefront-muted)]">جارٍ تحميل المراجعات…</LoadingLine>
     );
 
   return (

@@ -7,6 +7,7 @@ import { Search, ShieldCheck, UserRound } from "lucide-react";
 import { TRUST_BADGES, type TrustBadge } from "@shared/storefront/trust-badges";
 import { Switch } from "@/components/ui/switch";
 import { t } from "@/i18n";
+import { Notice } from "@/components/ui/notice";
 import { Card, useSection, type Settings } from "./kit";
 import { LandingCard } from "./LandingCard";
 
@@ -14,9 +15,7 @@ type CardProps = { settings: Settings; base: string; onSaved: (settings: Setting
 
 function Failure({ error }: { error: string | null }) {
   return error ? (
-    <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-      {error}
-    </p>
+    <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
   ) : null;
 }
 

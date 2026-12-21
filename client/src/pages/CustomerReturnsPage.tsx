@@ -12,12 +12,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Link } from "wouter";
-import { Clock3, LoaderCircle, PackageX, RotateCcw } from "lucide-react";
+import { Clock3, PackageX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type ReturnRequest = {
   id: string;
@@ -101,9 +102,7 @@ export default function CustomerReturnsPage() {
 
   if (loading)
     return (
-      <p className="text-sm text-[var(--storefront-muted)]">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> لحظة…
-      </p>
+      <LoadingLine className="text-[var(--storefront-muted)]">لحظة…</LoadingLine>
     );
   if (!customer) {
     return (
@@ -129,9 +128,7 @@ export default function CustomerReturnsPage() {
       </h1>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {!requests ? (
-        <p className="text-sm text-[var(--storefront-muted)]">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-[var(--storefront-muted)]" />
       ) : null}
       {requests && requests.length === 0 ? (
         <p className="rounded-2xl bg-[var(--storefront-surface)] px-4 py-6 text-center text-sm text-[var(--storefront-muted)]">

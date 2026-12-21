@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 
 type Policy = { windowDays: number; maxWindowDays: number };
 const SAVE =
@@ -79,9 +80,7 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
         </button>
       </form>
       {failure ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       ) : null}
     </section>
   );

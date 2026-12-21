@@ -11,6 +11,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { formatWhen } from "@/components/pos-review-queue";
+import { Notice } from "@/components/ui/notice";
 
 type Sent = {
   id: string;
@@ -157,9 +158,7 @@ export function PushBroadcastPanel({ storeSlug }: { storeSlug?: string }) {
         </>
       ) : null}
       {failure ? (
-        <p role="alert" className="text-sm text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       <h3 className="text-sm font-bold text-codiq-text">{t("pushBroadcast.history")}</h3>
       {overview ? <History broadcasts={overview.broadcasts} /> : null}

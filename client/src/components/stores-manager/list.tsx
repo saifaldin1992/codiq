@@ -6,6 +6,7 @@ import { useState, useCallback, useEffect, useMemo, FormEvent } from "react";
 import { StoreIcon, RefreshCw, Plus, LoaderCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { type StoreSummary, apiJson, StatusPill, SLUG_HINT, slugPattern } from "./shared";
 
 export function StoresList({
@@ -84,9 +85,7 @@ export function StoresList({
       </div>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {stores === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {stores !== null && filtered.length === 0 ? (
         <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">

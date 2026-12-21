@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { Notice } from "@/components/ui/notice";
 
 type Side = { count: number; averageScore: number | null; resolvedRate: number | null };
 type Usage = {
@@ -67,7 +68,7 @@ export function AssistantTrial() {
       .then(setUsage)
       .catch((failure: Error) => setError(failure.message));
   }, []);
-  if (error) return <p className="text-sm text-codiq-danger">{error}</p>;
+  if (error) return <Notice tone="danger">{error}</Notice>;
   if (!usage) return <p className="text-sm">…</p>;
   return (
     <div className="space-y-3" data-testid="assistant-trial">

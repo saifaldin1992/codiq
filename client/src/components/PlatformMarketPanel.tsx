@@ -9,6 +9,7 @@ import { LoaderCircle, RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 import type { Row, Status } from "./platform-market-types";
 
 const TABS: { status: Status; label: string }[] = [
@@ -141,9 +142,7 @@ export function PlatformMarketPanel() {
         <Notice tone="success" testId="platform-market-notice">{notice}</Notice>
       ) : null}
       {!rows ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {rows?.length === 0 ? (
         <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-8 text-center text-sm text-codiq-text-muted">

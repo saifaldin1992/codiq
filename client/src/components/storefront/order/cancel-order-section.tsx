@@ -3,6 +3,7 @@ import { CircleX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { CustomerOrder, errorMessage, storefrontApi } from "@/lib/storefront-api";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * PG-1: calling off an order the store has not started yet.
@@ -136,13 +137,9 @@ function CancelPanel({
         </Button>
       </div>
       {error ? (
-        <p
-          role="alert"
-          data-testid="cancel-order-error"
-          className="mt-3 text-xs font-bold text-codiq-danger-hover"
-        >
+        <Notice tone="danger" size="sm" className="mt-3" testId="cancel-order-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
     </section>
   );

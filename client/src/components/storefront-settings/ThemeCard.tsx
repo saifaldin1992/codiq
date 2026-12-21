@@ -17,6 +17,7 @@ import {
 } from "@shared/storefront/theme";
 import { arStoreTheme } from "@/i18n/ar-store-theme";
 import { fontStack, loadStoreFont } from "@/lib/store-theme";
+import { Notice } from "@/components/ui/notice";
 import { Card, useSection, type Settings } from "./kit";
 import { ThemePreview } from "./ThemePreview";
 
@@ -146,9 +147,7 @@ export function ThemeCard({ settings, base, onSaved }: CardProps) {
             {arStoreTheme.save}
           </Button>
           {error ? (
-            <p role="alert" className="text-xs font-bold text-codiq-danger">
-              {error}
-            </p>
+            <Notice tone="danger" size="sm">{error}</Notice>
           ) : null}
         </div>
         <ThemePreview accent={accent} font={font} storeName={settings.name} />

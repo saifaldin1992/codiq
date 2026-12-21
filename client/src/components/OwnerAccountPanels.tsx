@@ -43,6 +43,7 @@ import { formatContactPhone } from "@/lib/platform-contact";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 /**
  * A Latin value — an address, a phone — inside an Arabic sentence, isolated so
@@ -343,9 +344,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
       </p>
 
       {status === null && !failure ? (
-        <p className={NOTE}>
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-xs leading-6" />
       ) : null}
 
       {status ? (
@@ -732,9 +731,7 @@ export function PlatformContactCard() {
       </p>
 
       {!loaded && !failure ? (
-        <p className={NOTE}>
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine className="text-xs leading-6" />
       ) : null}
 
       {loaded ? (

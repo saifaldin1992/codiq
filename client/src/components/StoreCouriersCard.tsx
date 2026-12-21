@@ -9,6 +9,7 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { notifyDone } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 
 type Courier = { id: string; name: string; phone: string | null; governorates: string[] };
 type Draft = { id: string | null; name: string; phone: string; governorates: string[] };
@@ -82,9 +83,7 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
       />
       <CourierForm draft={draft} setDraft={setDraft} onSubmit={submit} />
       {failure ? (
-        <p role="alert" className="mt-3 text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" className="mt-3">{failure}</Notice>
       ) : null}
     </section>
   );

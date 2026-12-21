@@ -17,6 +17,7 @@ import { notifyDone } from "@/lib/notify";
 import type { Sheet } from "./documents";
 import { Invoice } from "./invoice";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 const TEXTS = [
   { key: "headerNote", max: 200, hint: "invoice.settings.headerHint" },
@@ -173,9 +174,7 @@ function ChoiceForm({ choice, busy, failure, onChange, onSave }: FormProps) {
         ))}
       </fieldset>
       {failure ? (
-        <p role="alert" className="text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
       <Button type="submit" disabled={busy} className="w-full rounded-xl">
         {t("invoice.settings.save")}

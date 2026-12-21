@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { numberFormat } from "@/lib/locale";
 import { lookUpPhone, type ReliabilityLookup } from "@/lib/customer-reliability";
+import { Notice } from "@/components/ui/notice";
 import { ReliabilityCard } from "./ReliabilityCard";
 
 export function ReliabilityCheck({
@@ -52,9 +53,7 @@ export function ReliabilityCheck({
         {label}
       </Button>
       {failure ? (
-        <p role="alert" data-testid="reliability-error" className="text-xs text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm" testId="reliability-error">{failure}</Notice>
       ) : null}
       {answer ? (
         <>

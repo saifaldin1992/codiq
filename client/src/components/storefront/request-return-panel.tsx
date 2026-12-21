@@ -13,6 +13,7 @@ import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { ReturnKindPicker, type ReturnKind } from "@/components/returns/ReturnKindPicker";
 import { errorMessage, storefrontApi } from "@/lib/storefront-api";
+import { Notice } from "@/components/ui/notice";
 
 const SENT = "rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success";
 const REASON_BOX = [
@@ -88,13 +89,9 @@ function ReturnForm(props: {
         </Button>
       </div>
       {error ? (
-        <p
-          role="alert"
-          data-testid="request-return-error"
-          className="mt-3 text-xs font-bold text-codiq-danger-hover"
-        >
+        <Notice tone="danger" size="sm" className="mt-3" testId="request-return-error">
           {error}
-        </p>
+        </Notice>
       ) : null}
     </section>
   );

@@ -5,7 +5,6 @@
 import { useState } from "react";
 import { Reveal } from "@/components/landing/Reveal";
 import {
-  LoaderCircle,
   TriangleAlert,
   RotateCcw,
   BadgeCheck,
@@ -14,6 +13,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingLine } from "@/components/ui/loading-line";
 import {
   type PublicPlan,
   type LoadState,
@@ -93,12 +93,12 @@ export function PricingSection({
 
       <div className="mt-10 grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
         {plansState === "loading" ? (
-          <p
-            data-testid="plans-loading"
-            className="text-center text-sm text-codiq-text-secondary col-span-full"
+          <LoadingLine
+            className="col-span-full text-center text-codiq-text-secondary"
+            testId="plans-loading"
           >
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ تحميل الخطط…
-          </p>
+            جارٍ تحميل الخطط…
+          </LoadingLine>
         ) : null}
         {/* An explicit, recoverable failure. Swallowing the rejection used to leave
             «جارٍ تحميل الخطط…» spinning forever whenever /api/public/plans was

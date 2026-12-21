@@ -10,6 +10,7 @@ import { type StoreSummary, apiJson, StatusPill } from "./shared";
 import { StoreStatusPanel } from "./status";
 import { StoreMaintenanceWindows } from "./windows";
 import { copyAndNotify } from "@/lib/notify";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   const [store, setStore] = useState<StoreSummary | null>(null);
@@ -84,9 +85,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
         <Notice tone="success">{notice}</Notice>
       ) : null}
       {store === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {store ? (
         <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">

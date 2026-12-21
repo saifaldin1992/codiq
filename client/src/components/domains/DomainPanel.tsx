@@ -9,6 +9,7 @@ import { askDelete } from "@/components/ui/confirm-dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { useDashboardResource } from "@/lib/use-dashboard-resource";
+import { Notice } from "@/components/ui/notice";
 import {
   ConnectForm,
   DomainState,
@@ -78,9 +79,7 @@ export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("domains.intro")}</p>
       {hooks.failure ? (
-        <p role="alert" className="text-sm text-codiq-danger">
-          {hooks.failure}
-        </p>
+        <Notice tone="danger">{hooks.failure}</Notice>
       ) : null}
       {overview && !overview.configured && !overview.domain ? (
         <p className="text-sm text-codiq-text-muted">{t("domains.notConfigured")}</p>

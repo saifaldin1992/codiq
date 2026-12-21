@@ -15,6 +15,8 @@ import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
 import type { Shopper } from "../market-shopper";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 
 export type PartnerLink = {
   name: string;
@@ -62,9 +64,7 @@ export function MarketPartnerEnterPage() {
           <CircleAlert className="h-4 w-4" /> {failure}
         </p>
       ) : (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> ندخلك إلى السوق…
-        </p>
+        <LoadingLine>ندخلك إلى السوق…</LoadingLine>
       )}
     </div>
   );
@@ -253,7 +253,7 @@ export function PartnerPayButton({
         </p>
       ) : null}
       {failure ? (
-        <p className="text-xs font-semibold text-codiq-danger">{failure}</p>
+        <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
     </div>
   );

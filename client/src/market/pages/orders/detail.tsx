@@ -4,7 +4,7 @@
  */
 import { useParams, useSearch, Link } from "wouter";
 import { useState, useCallback, useEffect } from "react";
-import { LoaderCircle, CheckCircle2, Truck, Store, MessageCircle } from "lucide-react";
+import { CheckCircle2, Truck, Store, MessageCircle } from "lucide-react";
 import { useShopper, accountCall } from "../../market-shopper";
 import {
   type AfterSales,
@@ -22,6 +22,7 @@ import { OnlinePaymentCard, OrderTotals } from "./parts";
 import { OrderLoadFailed } from "./OrderLoadFailed";
 import { MarketDigitalItems } from "@/components/digital/received-items";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export type OrderDetail = {
   id: string;
@@ -120,9 +121,7 @@ export function MarketOrderPage() {
   if (failure) return <OrderLoadFailed {...failure} retry={() => void load()} />;
   if (!order || !afterSales)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   const rank = RANK[order.status] ?? -1;
   const whatsapp = order.store.supportWhatsapp

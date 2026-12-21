@@ -4,10 +4,11 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
-import { ChevronLeft, Grid2x2, LoaderCircle, Store } from "lucide-react";
+import { ChevronLeft, Grid2x2, Store } from "lucide-react";
 import { marketGet, MarketApiError } from "../market-api";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type CategoryPage = {
   category: { id: number; slug: string; name: string };
@@ -52,9 +53,7 @@ export function MarketCategoryPage() {
     );
   if (!page)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
 
   return (

@@ -6,10 +6,11 @@
 import { PlatformLogoSection } from "@/components/PlatformLogoSection";
 import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
 import { useCallback, useEffect, useState } from "react";
-import { Globe2, LoaderCircle, Plug2, ServerCog, UserCheck } from "lucide-react";
+import { Globe2, Plug2, ServerCog, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -56,9 +57,7 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
         </Notice>
       ) : null}
       {mode === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {mode !== null ? (
         <div className="flex flex-wrap items-center gap-3">

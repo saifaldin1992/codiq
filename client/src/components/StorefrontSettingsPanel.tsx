@@ -18,7 +18,6 @@ import {
   Eye,
   FileText,
   ImagePlus,
-  LoaderCircle,
   Megaphone,
   Palette,
   Phone,
@@ -34,6 +33,8 @@ import { Switch } from "@/components/ui/switch";
 
 import type { HomeSection } from "@/lib/storefront-api";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
 import { call, Card, useSection, type CustomPage, type Settings } from "./storefront-settings/kit";
 import { ReachCards } from "./storefront-settings/ReachCards";
 import { ThemeCard } from "./storefront-settings/ThemeCard";
@@ -82,9 +83,7 @@ function SaveRow({
         {busy ? "جارٍ الحفظ…" : labelText}
       </Button>
       {error ? (
-        <p role="alert" className="text-xs font-bold text-codiq-danger">
-          {error}
-        </p>
+        <Notice tone="danger" size="sm">{error}</Notice>
       ) : null}
     </div>
   );
@@ -419,15 +418,10 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
         {banners ? `${chosen.length} / ${MAX_PER_PLACEMENT}` : ""}
       </p>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-          {error}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
       ) : null}
       {banners === null ? (
-        <p className="mt-4 flex items-center gap-2 text-xs text-codiq-text-muted">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-          جارٍ التحميل…
-        </p>
+        <LoadingLine className="mt-4 text-xs" />
       ) : banners.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-codiq-surface-sunken p-4 text-xs leading-6 text-codiq-text-muted">
           لا صور بعد — تظهر رئيسية متجرك بلا سلايدر حتى ترفع أول صورة.
@@ -1200,10 +1194,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
     );
   if (!settings)
     return (
-      <p className="flex items-center gap-2 text-sm text-codiq-text-muted">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-        جارٍ تحميل واجهة المتجر…
-      </p>
+      <LoadingLine>جارٍ تحميل واجهة المتجر…</LoadingLine>
     );
   const storeUrl =
     typeof window !== "undefined"

@@ -12,13 +12,14 @@
  * adjust it by hand, and the merchant deserves to know that before it costs him.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Clock3, LoaderCircle, RefreshCw, RotateCcw } from "lucide-react";
+import { Clock3, RefreshCw, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { t } from "@/i18n";
 import { ReturnWindowCard } from "@/components/returns/ReturnWindowCard";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type ReturnRequest = {
   id: string;
@@ -149,9 +150,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!requests && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {requests && requests.length === 0 ? (
         <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">

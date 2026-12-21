@@ -127,6 +127,7 @@ export const ar = {
   ...arSettingsNav,
   ...arPushBroadcast,
   ...arMarketingNav,
+  "common.loading": "جارٍ التحميل…",
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",

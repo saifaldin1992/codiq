@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
 
@@ -165,9 +166,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
       </form>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {customers === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {customers !== null && customers.length === 0 ? (
         <CustomersEmpty filtered={filterCount > 0} onClear={clearFilters} />

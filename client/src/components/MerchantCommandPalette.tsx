@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { numberFormat as money } from "@/lib/locale";
+import { Notice } from "@/components/ui/notice";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
@@ -261,9 +262,7 @@ export function MerchantCommandPalette({
                 </div>
               ) : null}
               {failure ? (
-                <div className="px-4 py-6 text-center text-sm font-semibold text-codiq-danger">
-                  {failure}
-                </div>
+                <Notice tone="danger" className="my-6">{failure}</Notice>
               ) : null}
               {storeSlug &&
               !failure &&

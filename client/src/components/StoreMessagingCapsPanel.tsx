@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Gauge, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Caps = {
   marketingDailyCap: number;
@@ -108,10 +109,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
 
   if (!caps && !failure)
     return (
-      <p className="mt-3 flex items-center gap-2 text-xs text-codiq-text-muted">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-        جارٍ تحميل سقوف الرسائل…
-      </p>
+      <LoadingLine className="mt-3 text-xs">جارٍ تحميل سقوف الرسائل…</LoadingLine>
     );
 
   return (

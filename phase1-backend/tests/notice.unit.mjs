@@ -20,4 +20,12 @@ for (const tone of ["success", "warning"])
   assert.match(draw({ tone }), /role="status"/, `${tone} is announced politely`);
 assert.match(draw({ tone: "danger", size: "sm" }), /text-xs/);
 
+// ق-377: «loading» is heard too, and the caller's colour wins over the usual muted one.
+const { LoadingLine } = await import("../../client/src/components/ui/loading-line.tsx");
+const loading = renderToStaticMarkup(createElement(LoadingLine, { className: "text-xs" }));
+assert.match(loading, /role="status"/, "loading is announced politely");
+assert.match(loading, /جارٍ التحميل…/, "it says so when the caller gives no words");
+assert.match(loading, /text-xs/);
+assert.doesNotMatch(loading, /text-sm/, "the caller's size replaces the usual one");
+
 console.log(JSON.stringify({ suite: "notice-unit", status: "passed" }));

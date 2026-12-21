@@ -9,7 +9,6 @@ import {
   ArrowDown,
   ArrowUp,
   ImagePlus,
-  LoaderCircle,
   Plus,
   Search,
   Trash2,
@@ -17,7 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
-import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time"; // ت-١: Baghdad hours
+import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
+import { LoadingLine } from "@/components/ui/loading-line"; // ت-١: Baghdad hours
 
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
 import type { Banner } from "./platform-market-content-types";
@@ -189,9 +189,7 @@ function HomeTab({ report }: { report: Report }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!sections)
     return (
-      <p className="text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine />
     );
   const move = (at: number, by: number) => {
     const next = [...sections];

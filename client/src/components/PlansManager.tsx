@@ -18,7 +18,6 @@ import {
   Archive,
   ArchiveRestore,
   Layers3,
-  LoaderCircle,
   Plus,
   RefreshCw,
   Sparkles,
@@ -28,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type PlanRow = {
   id: string;
@@ -469,9 +469,7 @@ export function PlansManager() {
       </div>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {plans === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       <div className="grid gap-4 md:grid-cols-3">
         {plans?.map((plan) => (

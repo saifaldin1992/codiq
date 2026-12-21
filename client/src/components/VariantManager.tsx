@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 import {
   draftFromVariant,
   emptyDraft,
@@ -358,10 +359,9 @@ export function VariantManager({
 
   if (loading)
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken p-4 text-xs text-codiq-text-secondary">
-        <LoaderCircle className="h-4 w-4 animate-spin text-codiq-accent" />
+      <LoadingLine className="mt-4 rounded-2xl bg-codiq-surface-sunken p-4 text-xs">
         جارٍ تحميل متغيرات المنتج…
-      </div>
+      </LoadingLine>
     );
 
   return (

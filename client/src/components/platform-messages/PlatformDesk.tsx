@@ -11,6 +11,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { Notice } from "@/components/ui/notice";
 
 type DeskThread = {
   id: string;
@@ -55,7 +56,7 @@ function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.thread.store.name} · {STATUS[page.thread.status]}
         </p>
       ) : null}
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {page ? <PlainThread messages={page.messages} onSend={send} testId="desk-thread" /> : null}
     </div>
   );
@@ -96,7 +97,7 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
       <Button size="sm" disabled={!storeSlug.trim() || !body.trim()} onClick={start}>
         إرسال
       </Button>
-      {failure ? <p className="text-sm text-codiq-danger">{failure}</p> : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
     </details>
   );
 }
@@ -130,7 +131,7 @@ export function PlatformDesk() {
           </Button>
         ))}
       </div>
-      {list.failure ? <p className="text-sm text-codiq-danger">{list.failure}</p> : null}
+      {list.failure ? <Notice tone="danger">{list.failure}</Notice> : null}
       {list.rows?.length === 0 ? <p className="text-sm">لا محادثات هنا.</p> : null}
       <ul className="space-y-2">
         {list.rows?.map((thread) => (

@@ -43,6 +43,7 @@ import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { copyAndNotify } from "@/lib/notify";
+import { LoadingLine } from "@/components/ui/loading-line";
 import type { Address } from "./market-account-types";
 import { Back, field, primary, Problem } from "./account-parts";
 
@@ -56,9 +57,7 @@ export function MarketAccountPage() {
   const { status, shopper } = useShopper();
   if (status === "loading")
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   if (!shopper)
     return (

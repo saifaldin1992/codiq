@@ -91,6 +91,15 @@
   },
   {
     "guard": "ui:guard",
+    "why": "a bare red line shows a refusal no screen reader hears (ق-377)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = ({ failure }: { failure: string }) => (\n  <p className=\"text-codiq-danger\">{failure}</p>\n);\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
     "why": "an outcome line is written by hand again, silent to a screen reader (ق-374)",
     "plant": {
       "file": "client/src/guard-proof.tsx",

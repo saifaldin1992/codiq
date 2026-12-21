@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { errorMessage, storefrontApi } from "@/lib/storefront-api";
+import { Notice } from "@/components/ui/notice";
 
 export function GuestPasswordCard() {
   const { slug, customer, setCustomer, setNotice } = useStorefront();
@@ -79,9 +80,7 @@ export function GuestPasswordCard() {
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-bold text-codiq-danger">
-          {error}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
       ) : null}
     </form>
   );

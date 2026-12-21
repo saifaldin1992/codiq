@@ -16,6 +16,7 @@ import {
   storeApiBase,
   type StoreBrand,
 } from "@/lib/store-brands";
+import { Notice } from "@/components/ui/notice";
 import { useStoreList } from "./use-store-list";
 import { BrandMarketLink } from "./brand-market-link";
 
@@ -40,9 +41,7 @@ export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
       </div>
       <NewBrand onAdd={(name) => act(() => addBrand(storeBase, name), t("brands.added"))} />
       {failure ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {brands && !brands.length ? (
         <p className="text-sm text-codiq-text-muted">{t("brands.empty")}</p>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
 
 /**
@@ -216,9 +217,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
           <Notice tone="success" className="mb-4" testId="notif-notice">{notice}</Notice>
         ) : null}
         {settings === null && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
         {settings ? (
           <div className="space-y-4">

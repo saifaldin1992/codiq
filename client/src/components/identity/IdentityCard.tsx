@@ -18,6 +18,7 @@ import {
   type DocumentKind,
   type StoreIdentity,
 } from "@/lib/store-identity";
+import { Notice } from "@/components/ui/notice";
 
 const FIELD =
   "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
@@ -131,9 +132,7 @@ function IdentityForm({ storeSlug, onSent }: { storeSlug: string; onSent: () => 
         {t("identity.privacy")}
       </p>
       {failure ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger sm:col-span-2">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       <Button
         type="button"

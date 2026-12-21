@@ -12,10 +12,11 @@
  * every rule below since CD-5.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, Sparkles } from "lucide-react";
+import { CircleAlert, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 // ق-364: the server's own bounds, so the merchant is told the rule BEFORE he submits. The
 // server re-checks the pair that would result; these make its refusal rare, not unneeded.
 import {
@@ -100,10 +101,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
     return <p className="text-sm text-codiq-text-muted">اختر متجرًا أولًا.</p>;
   if (!settings && !failure)
     return (
-      <div className="flex items-center gap-2 text-sm text-codiq-text-muted">
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-        جارٍ التحميل…
-      </div>
+      <LoadingLine />
     );
 
   const dirty =

@@ -3,12 +3,13 @@
  * toggle and the pending merchant application queue (ADR-006).
  */
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, RefreshCw, UserCheck } from "lucide-react";
+import { RefreshCw, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { type SurveyAnswers, SurveyAnswersLine } from "@/components/registration/survey-answers";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type RegistrationRequest = {
   id: string;
@@ -107,9 +108,7 @@ export function RegistrationCenter() {
           <UserCheck className="h-4 w-4" /> سياسة التسجيل الذاتي للتجار
         </p>
         {mode === null && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
         {mode !== null ? (
           <div className="flex flex-wrap items-center gap-3">

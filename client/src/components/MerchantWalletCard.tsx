@@ -11,10 +11,11 @@
  * التحويل» would be a claim about money that nothing in the database backs (ق-10).
  */
 import { useEffect, useState } from "react";
-import { LoaderCircle, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { receivedYouRow } from "./finance-received";
 import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Wallet = {
   period: { from: string | null; to: string };
@@ -67,9 +68,7 @@ export function MerchantWalletCard() {
   if (failure) return <Notice tone="danger">{failure}</Notice>;
   if (!wallet)
     return (
-      <p className="text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ تحميل محفظتك…
-      </p>
+      <LoadingLine>جارٍ تحميل محفظتك…</LoadingLine>
     );
 
   const { pending, lastSettlement, lifetime } = wallet;

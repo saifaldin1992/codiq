@@ -6,7 +6,7 @@
 import { wholeNumber } from "@/lib/whole-number";
 import { useCallback, useEffect, useState } from "react";
 import { governorateLabel } from "@shared/geo/governorates";
-import { LoaderCircle, Truck } from "lucide-react";
+import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
@@ -14,6 +14,7 @@ import { numberFormat } from "@/lib/locale";
 import { t } from "@/i18n";
 import { arDeliveryDays as days } from "@/i18n/ar-delivery-days";
 import { DaysField } from "@/components/delivery-rates/days-field";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Rate = {
   governorate: string;
@@ -170,9 +171,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
           </Notice>
         ) : null}
         {rates === null && !failure ? (
-          <p className="text-sm text-codiq-text-muted">
-            <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-          </p>
+          <LoadingLine />
         ) : null}
         {rates ? (
           <div className="space-y-4">

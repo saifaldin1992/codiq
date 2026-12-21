@@ -4,7 +4,7 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CreditCard, LoaderCircle, RefreshCw } from "lucide-react";
+import { CreditCard, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -17,6 +17,7 @@ import {
   type BillingState,
 } from "@/components/SubscriptionBilling";
 import { dayFormat } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type MerchantRow = {
   id: string;
@@ -149,9 +150,7 @@ export function SubscriptionsManager() {
         <Notice tone="success" testId="subscription-notice">{notice}</Notice>
       ) : null}
       {merchants === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
       {merchants?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا يوجد تجار بعد.</p>

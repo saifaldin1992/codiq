@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
+import { Notice } from "@/components/ui/notice";
 
 type PlanRow = { id: string; name: string; annualMonthsFree: number; isActive: boolean };
 
@@ -79,9 +80,7 @@ export function AnnualMonthsCard() {
       </h3>
       <p className="mt-1 text-xs leading-6 text-codiq-text-secondary">{t("annualMonths.hint")}</p>
       {failure ? (
-        <p role="alert" className="mt-2 text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       ) : null}
       <ul className="mt-3 space-y-2">
         {(plans ?? []).map((plan) => (

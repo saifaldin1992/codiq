@@ -13,7 +13,6 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import {
-  LoaderCircle,
   Printer,
   Sparkles,
   TrendingDown,
@@ -24,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { baghdadMonthKey, dayForDisplay } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Change = { value: number; previous: number; changePercent: number | null };
 type Report = {
@@ -160,9 +160,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!report && !failure ? (
-        <p className="text-sm text-codiq-text-muted">
-          <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-        </p>
+        <LoadingLine />
       ) : null}
 
       {report ? (

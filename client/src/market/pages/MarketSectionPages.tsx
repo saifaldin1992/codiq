@@ -4,13 +4,14 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
-import { Building2, LoaderCircle, Percent, Sparkles, Store } from "lucide-react";
+import { Building2, Percent, Sparkles, Store } from "lucide-react";
 import { marketGet, MarketApiError } from "../market-api";
 import { SECTION_TITLES } from "../market-links";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Sort = Parameters<typeof ProductBrowser>[0]["defaultSort"];
 const SECTIONS: Record<string, { base: Record<string, string>; sort: Sort }> = {
@@ -95,9 +96,7 @@ export function MarketCollectionPage() {
     );
   if (!collection)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   return (
     <div className="space-y-4" data-testid="market-collection-page">
@@ -172,9 +171,7 @@ export function MarketMallPage() {
     );
   if (!data)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" />
     );
   return (
     <div className="space-y-5" data-testid="market-mall-page">

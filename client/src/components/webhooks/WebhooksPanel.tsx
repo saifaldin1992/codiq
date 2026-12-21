@@ -10,6 +10,7 @@ import { askDelete } from "@/components/ui/confirm-dialog";
 import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 import {
   DeliveryLog,
   NewWebhookForm,
@@ -99,9 +100,7 @@ export function WebhooksPanel({ storeSlug }: { storeSlug?: string }) {
       <NewWebhookForm events={overview?.events ?? []} add={add} />
       {secret ? <OneTimeSecret secret={secret} testId="webhook-secret" /> : null}
       {hooks.failure ? (
-        <p role="alert" className="text-sm text-codiq-danger">
-          {hooks.failure}
-        </p>
+        <Notice tone="danger">{hooks.failure}</Notice>
       ) : null}
       {overview && overview.webhooks.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">{t("webhooks.empty")}</p>

@@ -23,6 +23,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE } from "@/lib/locale";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export function MarketCartPage() {
   const { status, shopper } = useShopper();
@@ -44,12 +45,7 @@ export function MarketCartPage() {
   if (!cart && failed) return <CartLoadFailed />;
   if (!cart)
     return (
-      <p
-        className="py-10 text-center text-sm text-codiq-text-muted"
-        data-testid="market-cart"
-      >
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
-      </p>
+      <LoadingLine className="py-10 text-center" testId="market-cart" />
     );
   if (cart.stores.length === 0)
     return (

@@ -17,6 +17,7 @@ import {
 } from "@/lib/bundles";
 import { numberFormat as money } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 import { BundleEditor } from "./bundle-editor";
 import { useStoreList } from "./use-store-list";
 
@@ -61,9 +62,7 @@ export function StoreBundlesManager({ storeSlug }: { storeSlug: string }) {
     >
       <BundlesHeader onNew={editing === null ? () => setEditing("new") : null} />
       {failure ? (
-        <p role="alert" className="text-sm font-bold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {editing !== null ? (
         <BundleEditor

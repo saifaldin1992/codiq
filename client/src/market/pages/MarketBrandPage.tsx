@@ -4,8 +4,9 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
-import { LoaderCircle, Tags } from "lucide-react";
+import { Tags } from "lucide-react";
 import { t } from "@/i18n";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { marketGet, MarketApiError } from "../market-api";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -66,10 +67,9 @@ export function MarketBrandPage() {
     );
   if (!brand)
     return (
-      <p className="py-10 text-center text-sm text-codiq-text-muted">
-        <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" />{" "}
+      <LoadingLine className="py-10 text-center">
         {t("platformBrands.market.loading")}
-      </p>
+      </LoadingLine>
     );
   return (
     <div className="space-y-5" data-testid="market-brand-page">
