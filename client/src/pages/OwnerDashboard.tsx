@@ -22,7 +22,6 @@ import { OrderWorkspace } from "@/components/OrderWorkspace";
 import { MerchantsDirectory } from "@/components/MerchantsDirectory";
 import { OwnerHome } from "@/components/OwnerHome";
 import { PlatformSettingsPanel } from "@/components/PlatformSettingsPanel";
-import { OWNER_WIRED_PAGES } from "./owner-wired-pages";
 import { OWNER_SCREENS } from "./owner-screens";
 // Phase 14: the sidebar consumes the central navigation source only — no local nav tree.
 import {
@@ -156,7 +155,7 @@ export default function OwnerDashboard() {
             backPath: "/platform/dashboard/orders",
           }
       : null;
-  const wiredPage = location === dashboardPath || OWNER_WIRED_PAGES.has(location);
+  const wiredPage = pageIndex.has(location) && !comingSoon;
   const SimpleScreen = OWNER_SCREENS[location];
 
   if (gate === "checking") {

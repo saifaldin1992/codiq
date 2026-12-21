@@ -65,6 +65,28 @@ assert.ok(
   implemented.length > 20 && screenPaths.size > 20,
   "the detector found the menu and the screen table"
 );
+
+// The owner's menu, the same rule. A second, hand-kept list of «real» pages once sat beside it and
+// fell behind: «العمولات» showed live settlements under a line calling itself a mock-up (ق-378).
+const ownerShell = read("client/src/pages/OwnerDashboard.tsx");
+const ownerNav = navigation.slice(
+  navigation.indexOf("export const ownerNavGroups"),
+  navigation.indexOf("];", navigation.indexOf("export const ownerNavGroups"))
+);
+const ownerPages = [
+  ...ownerNav.matchAll(/path:\s*"([^"]+)",\s*status:\s*"implemented"/g),
+].map((m) => m[1]);
+const ownerScreens = read("client/src/pages/owner-screens.ts") + ownerShell;
+const ownerUnresolved = ownerPages.filter(
+  (path) => !ownerScreens.includes(`"${path}"`) && !path.startsWith("/platform/dashboard/orders")
+);
+assert.ok(ownerPages.length > 20, "the detector found the owner's menu");
+assert.deepEqual(ownerUnresolved, [], "every implemented owner entry has a screen");
+assert.match(
+  ownerShell,
+  /const wiredPage = pageIndex\.has\(location\) && !comingSoon;/,
+  "whether a page is real comes from the menu itself, not from a second list"
+);
 console.log(
   JSON.stringify({
     suite: "merchant-screens",
