@@ -363,12 +363,9 @@ export function MarketCheckoutPage() {
           </button>
         </div>
         {summary?.coupon && "error" in summary.coupon ? (
-          <p
-            className="text-xs text-codiq-danger"
-            data-testid="market-checkout-coupon-error"
-          >
+          <Notice tone="danger" size="sm" testId="market-checkout-coupon-error">
             {summary.coupon.error}
-          </p>
+          </Notice>
         ) : null}
         {summary?.coupon && "code" in summary.coupon ? (
           <p

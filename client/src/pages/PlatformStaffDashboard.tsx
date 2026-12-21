@@ -140,16 +140,11 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
                   >
                     {material.secret}
                   </code>
-                  <button
-                    type="button"
-                    data-testid="platform-staff-totp-copy-secret"
-                    className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
-                    onClick={() =>
-                      void copyAndNotify(material.secret, "نُسخ المفتاح — ألصقه في تطبيق المصادقة.")
-                    }
-                  >
-                    نسخ
-                  </button>
+                  <CopyButton
+                    value={material.secret}
+                    said="نُسخ المفتاح — ألصقه في تطبيق المصادقة."
+                    testId="platform-staff-totp-copy-secret"
+                  />
                 </div>
               </div>
               <div className="rounded-2xl bg-codiq-surface-sunken px-4 py-3">
@@ -163,16 +158,11 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
                   >
                     {material.otpauthUri}
                   </code>
-                  <button
-                    type="button"
-                    data-testid="platform-staff-totp-copy-uri"
-                    className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
-                    onClick={() =>
-                      void copyAndNotify(material.otpauthUri, "نُسخ الرابط — ألصقه في تطبيق المصادقة.")
-                    }
-                  >
-                    نسخ
-                  </button>
+                  <CopyButton
+                    value={material.otpauthUri}
+                    said="نُسخ الرابط — ألصقه في تطبيق المصادقة."
+                    testId="platform-staff-totp-copy-uri"
+                  />
                 </div>
               </div>
             </div>
@@ -203,6 +193,19 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
         ) : null}
       </div>
     </main>
+  );
+}
+
+function CopyButton(props: { value: string; said: string; testId: string }) {
+  return (
+    <button
+      type="button"
+      data-testid={props.testId}
+      className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
+      onClick={() => void copyAndNotify(props.value, props.said)}
+    >
+      نسخ
+    </button>
   );
 }
 

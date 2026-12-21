@@ -246,7 +246,7 @@
  "client/src/pages/OwnerDashboard.tsx": 32,
  "client/src/pages/PasswordResetConsume.tsx": 21,
  "client/src/pages/PasswordResetRequest.tsx": 21,
- "client/src/pages/PlatformStaffDashboard.tsx": 29,
+ "client/src/pages/PlatformStaffDashboard.tsx": 28,
  "client/src/pages/StaffDashboard.tsx": 16,
  "client/src/pages/StorefrontCartPage.tsx": 30,
  "client/src/pages/StorefrontCatalogPage.tsx": 20,
