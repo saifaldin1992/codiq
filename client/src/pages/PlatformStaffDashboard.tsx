@@ -9,20 +9,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import {
-  BadgeCheck,
-  CircleUserRound,
   KeyRound,
   LoaderCircle,
-  LogOut,
-  Menu,
   ShieldCheck,
 } from "lucide-react";
-import { MobileDrawer } from "@/components/MobileDrawer";
+import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
+import {
+  MenuContext,
+  MenuIdentity,
+  SessionCheck,
+  StaffActions,
+  StaffHero,
+  StaffMenu,
+} from "@/components/dashboard-shell/staff-parts";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
-import { BrandMark } from "@/components/BrandMark";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { MerchantsDirectory } from "@/components/MerchantsDirectory";
 import { OrderWorkspace } from "@/components/OrderWorkspace";
@@ -33,13 +36,12 @@ import {
   platformStaffEntryPath,
   platformStaffNavEntries,
   visiblePlatformStaffEntries,
-  type PlatformStaffNavEntry,
 } from "@/config/platform-staff-navigation";
 import { ROLE_LABELS } from "@/config/platform-permission-labels";
 import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { readError } from "@/lib/read-error";
 import { copyAndNotify } from "@/lib/notify";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { signOut } from "@/lib/sign-out";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -207,105 +209,8 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   );
 }
 
-function PlatformStaffSidebar({
-  entries,
-  location,
-  navigate,
-  closeMobile,
-  session,
-}: {
-  entries: PlatformStaffNavEntry[];
-  location: string;
-  navigate: (path: string) => void;
-  closeMobile: () => void;
-  session: PlatformStaffSession;
-}) {
-  const base = platformStaffDashboardBase;
-  return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-codiq-border px-5 pb-4 pt-5">
-        <div className="flex items-center gap-3">
-          {/* ق-138 lockup rules: mark BEFORE word — the row is dir=ltr so the
-              mark sits left even in this RTL shell; wordmark «Codiq». */}
-          <div dir="ltr" className="flex items-center gap-3">
-            <BrandMark className="h-11 w-11 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
-            <div>
-              <p className="text-[21px] font-bold tracking-[-0.04em] text-codiq-text">
-                Codiq
-              </p>
-              <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="auto">
-                لوحة طاقم المنصة
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 rounded-2xl bg-codiq-surface-sunken px-3.5 py-3">
-          <p className="truncate text-xs font-bold text-codiq-text">
-            {ROLE_LABELS[session.roleCode]}
-          </p>
-          <p className="mt-0.5 truncate text-[11px] text-codiq-text-muted">
-            الصلاحيات تُحسم على الخادم مع كل طلب
-          </p>
-        </div>
-      </div>
-      <nav
-        aria-label="تنقل لوحة طاقم المنصة"
-        className="codiq-scroll flex-1 overflow-y-auto px-3 py-4"
-      >
-        <div className="space-y-1">
-          {entries.map((entry) => {
-            const path = platformStaffEntryPath(entry);
-            const active =
-              path === base
-                ? location === base
-                : location === path || location.startsWith(`${path}/`);
-            const Icon = entry.icon;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                data-testid={`platform-staff-nav-${entry.id}`}
-                onClick={() => {
-                  navigate(path);
-                  closeMobile();
-                }}
-                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${active ? "bg-codiq-accent-soft text-codiq-accent-on-soft shadow-[inset_-3px_0_0_var(--codiq-accent)]" : "text-codiq-text-secondary hover:bg-codiq-surface-sunken"}`}
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                  {entry.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-      <div className="m-3 rounded-[20px] bg-codiq-surface-sunken p-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-surface text-codiq-accent shadow-sm">
-            <CircleUserRound className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p
-              data-testid="platform-staff-display-name"
-              className="truncate text-xs font-bold text-codiq-text"
-            >
-              {session.staff.displayName}
-            </p>
-            <p className="truncate text-[11px] text-codiq-text-muted">
-              {ROLE_LABELS[session.roleCode]}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function PlatformStaffDashboard() {
   const [location, navigate] = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [session, setSession] = useState<PlatformStaffSession | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const base = platformStaffDashboardBase;
@@ -329,18 +234,16 @@ export default function PlatformStaffDashboard() {
 
   if (failure) {
     return (
-      <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+      <DashboardGate>
         <Notice tone="danger">{failure}</Notice>
-      </main>
+      </DashboardGate>
     );
   }
   if (!session) {
     return (
-      <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-        <p className="flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
-          <LoaderCircle className="h-4 w-4 animate-spin" /> جارٍ التحقق من جلسة طاقم المنصة…
-        </p>
-      </main>
+      <DashboardGate>
+        <SessionCheck>جارٍ التحقق من جلسة طاقم المنصة…</SessionCheck>
+      </DashboardGate>
     );
   }
   if (!session.totpEnrolled) {
@@ -376,18 +279,7 @@ export default function PlatformStaffDashboard() {
   const screen = PLATFORM_STAFF_SCREENS[section];
 
   async function logout() {
-    // `codiq_session` is HttpOnly, so the client CANNOT drop it — the old expiry line left a
-    // live server session behind a login screen. /auth/logout (identity-generic, sessions.ts)
-    // revokes the row and clears the cookie. Navigate either way — a failure must not strand him.
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-      });
-    } catch {
-      /* offline or refused: the navigation below still gets him out */
-    }
+    await signOut();
     navigate("/platform/staff/login");
   }
 
@@ -464,73 +356,48 @@ export default function PlatformStaffDashboard() {
   return (
     // P27-7: the demo banner is mounted once in the Router (App.tsx) so it also
     // covers the routes that have no shell; it must not be repeated per shell.
-    <div
-      className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex"
+    <DashboardFrame
+      widthClass="w-[300px]"
+      menu={(close) => (
+        <div className="flex h-full flex-col">
+          <MenuHead caption="لوحة طاقم المنصة">
+            <MenuContext
+              title={ROLE_LABELS[session.roleCode]}
+              detail="الصلاحيات تُحسم على الخادم مع كل طلب"
+            />
+          </MenuHead>
+          <StaffMenu
+            label="تنقل لوحة طاقم المنصة"
+            entries={entries}
+            pathOf={platformStaffEntryPath}
+            base={base}
+            location={location}
+            onNavigate={(path) => {
+              navigate(path);
+              close();
+            }}
+            testId="platform-staff-nav"
+          />
+          <MenuIdentity
+            name={session.staff.displayName}
+            role={ROLE_LABELS[session.roleCode]}
+            testId="platform-staff-display-name"
+          />
+        </div>
+      )}
+      actions={
+        <StaffActions
+          badge="جلسة طاقم مقيدة بالصلاحيات"
+          onLogout={() => void logout()}
+          testId="platform-staff-logout"
+        />
+      }
     >
-      <aside className="sticky top-0 z-30 hidden h-screen w-[300px] shrink-0 border-l border-codiq-border bg-codiq-surface shadow-[-16px_0_38px_rgba(36,52,82,0.055)] lg:block">
-        <PlatformStaffSidebar
-          entries={entries}
-          location={location}
-          navigate={navigate}
-          closeMobile={() => undefined}
-          session={session}
-        />
-      </aside>
-      <MobileDrawer
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        widthClass="w-[300px]"
-      >
-        <PlatformStaffSidebar
-          entries={entries}
-          location={location}
-          navigate={navigate}
-          closeMobile={() => setMobileOpen(false)}
-          session={session}
-        />
-      </MobileDrawer>
-      <main className="min-h-screen min-w-0 flex-1">
-        <header className="flex items-center justify-between px-5 pb-4 pt-5 sm:px-8 lg:px-10">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-xl lg:hidden"
-            aria-label="فتح القائمة"
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <div className="mr-auto flex items-center gap-2">
-            <div className="flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm">
-              <BadgeCheck className="h-4 w-4 text-codiq-accent" /> جلسة طاقم مقيدة
-              بالصلاحيات
-            </div>
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => void logout()}
-              className="rounded-xl text-codiq-text-secondary"
-              data-testid="platform-staff-logout"
-            >
-              <LogOut className="ml-1 h-4 w-4" /> خروج
-            </Button>
-          </div>
-        </header>
-        <section className="relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6 py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10">
-          <div className="relative z-10">
-            <p className="text-xs font-bold text-codiq-accent">لوحة طاقم المنصة</p>
-            <h1 className="mt-2 text-3xl font-bold text-codiq-text">
-              {activeEntry?.label ?? "لوحة طاقم المنصة"}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-muted">
-              صلاحياتك محسوبة على الخادم من الدور والاستثناءات المعتمدة؛ الواجهة تعرض فقط ولا تقرر.
-            </p>
-          </div>
-          <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-        </section>
-        <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
-      </main>
-    </div>
+      <StaffHero
+        eyebrow="لوحة طاقم المنصة"
+        title={activeEntry?.label ?? "لوحة طاقم المنصة"}
+      />
+      <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
+    </DashboardFrame>
   );
 }

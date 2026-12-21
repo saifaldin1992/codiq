@@ -5,19 +5,18 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
+import { ShieldCheck } from "lucide-react";
+import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
 import {
-  BadgeCheck,
-  CircleUserRound,
-  LoaderCircle,
-  LogOut,
-  Menu,
-  ShieldCheck,
-} from "lucide-react";
-import { MobileDrawer } from "@/components/MobileDrawer";
+  MenuContext,
+  MenuIdentity,
+  SessionCheck,
+  StaffActions,
+  StaffHero,
+  StaffMenu,
+} from "@/components/dashboard-shell/staff-parts";
 import { PageBoundary } from "@/components/ErrorBoundary";
-import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { BrandMark } from "@/components/BrandMark";
 import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
 import { PERMISSION_LABELS } from "@/components/StoreTeamManager";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
@@ -29,9 +28,8 @@ import {
   staffEntryPath,
   STAFF_ROLE_LABELS,
   visibleStaffEntries,
-  type StaffNavEntry,
 } from "@/config/staff-navigation";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { signOut } from "@/lib/sign-out";
 
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -44,108 +42,8 @@ type StaffSession = {
 
 const ROLE_LABELS = STAFF_ROLE_LABELS;
 
-function StaffSidebar({
-  storeSlug,
-  entries,
-  location,
-  navigate,
-  closeMobile,
-  session,
-}: {
-  storeSlug: string;
-  entries: StaffNavEntry[];
-  location: string;
-  navigate: (path: string) => void;
-  closeMobile: () => void;
-  session: StaffSession;
-}) {
-  const base = staffDashboardBase(storeSlug);
-  return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-codiq-border px-5 pb-4 pt-5">
-        <div className="flex items-center gap-3">
-          {/* ق-138 lockup rules: mark BEFORE word — the row is dir=ltr so the
-              mark sits left even in this RTL shell; wordmark «Codiq». */}
-          <div dir="ltr" className="flex items-center gap-3">
-            <BrandMark className="h-11 w-11 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
-            <div>
-              <p className="text-[21px] font-bold tracking-[-0.04em] text-codiq-text">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="auto">
-                لوحة موظف المتجر
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 rounded-2xl bg-codiq-canvas px-3.5 py-3">
-          <p className="truncate text-xs font-bold text-codiq-text">{session.store.slug}</p>
-          <p className="mt-0.5 truncate text-[11px] text-codiq-text-muted">
-            سياق العضوية مقيد بهذا المتجر فقط
-          </p>
-          {session.membership.roleCode === "merchant_manager" ? (
-            <TeamStoreSwitcher current={storeSlug} />
-          ) : null}
-        </div>
-      </div>
-      <nav aria-label="تنقل لوحة الموظف" className="codiq-scroll flex-1 overflow-y-auto px-3 py-4">
-        <div className="space-y-1">
-          {entries.map((entry) => {
-            const path = staffEntryPath(storeSlug, entry);
-            const active =
-              path === base
-                ? location === base
-                : location === path || location.startsWith(`${path}/`);
-            const Icon = entry.icon;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                data-testid={`staff-nav-${entry.id}`}
-                onClick={() => {
-                  navigate(path);
-                  closeMobile();
-                }}
-                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${active ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_var(--codiq-accent)]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                  {entry.label}
-                </span>
-                {entry.status === "placeholder" ? (
-                  <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
-                    قريباً
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-      <div className="m-3 rounded-[20px] bg-codiq-canvas p-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-surface text-codiq-accent shadow-sm">
-            <CircleUserRound className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p
-              data-testid="staff-display-name"
-              className="truncate text-xs font-bold text-codiq-text"
-            >
-              {session.staff.displayName}
-            </p>
-            <p className="truncate text-[11px] text-codiq-text-muted">
-              {ROLE_LABELS[session.membership.roleCode]}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function StaffDashboard() {
   const [location, navigate] = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [session, setSession] = useState<StaffSession | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const storeSlug = useMemo(
@@ -182,18 +80,16 @@ export default function StaffDashboard() {
 
   if (failure) {
     return (
-      <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+      <DashboardGate>
         <Notice tone="danger">{failure}</Notice>
-      </main>
+      </DashboardGate>
     );
   }
   if (!session) {
     return (
-      <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-        <p className="flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
-          <LoaderCircle className="h-4 w-4 animate-spin" /> جارٍ التحقق من جلسة الموظف…
-        </p>
-      </main>
+      <DashboardGate>
+        <SessionCheck>جارٍ التحقق من جلسة الموظف…</SessionCheck>
+      </DashboardGate>
     );
   }
 
@@ -212,18 +108,7 @@ export default function StaffDashboard() {
   const activeEntry = entries.find((entry) => entry.segment === section) ?? entries[0];
 
   async function logout() {
-    // `codiq_session` is HttpOnly — the client CANNOT drop it, so the old cookie-expiry line left
-    // a LIVE server session behind a login screen. /auth/logout (identity-generic, sessions.ts)
-    // revokes the row and clears the cookie. Navigate either way — a failure must not strand him.
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-      });
-    } catch {
-      /* offline or refused: the navigation below still gets him out */
-    }
+    await signOut();
     navigate("/staff/login");
   }
 
@@ -291,74 +176,52 @@ export default function StaffDashboard() {
 
   return (
     // P27-7: the demo banner is mounted once, in the Router (App.tsx) — never per shell.
-    <div className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex">
-      <aside className="sticky top-0 z-30 hidden h-screen w-[300px] shrink-0 border-l border-codiq-border-strong bg-codiq-surface shadow-[-16px_0_38px_rgba(36,52,82,0.055)] lg:block">
-        <StaffSidebar
-          storeSlug={storeSlug}
-          entries={entries}
-          location={location}
-          navigate={navigate}
-          closeMobile={() => undefined}
-          session={session}
-        />
-      </aside>
-      <MobileDrawer
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        widthClass="w-[300px]"
-      >
-        <StaffSidebar
-          storeSlug={storeSlug}
-          entries={entries}
-          location={location}
-          navigate={navigate}
-          closeMobile={() => setMobileOpen(false)}
-          session={session}
-        />
-      </MobileDrawer>
-      <main className="min-h-screen min-w-0 flex-1">
-        <header className="flex items-center justify-between px-5 pb-4 pt-5 sm:px-8 lg:px-10">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-xl lg:hidden"
-            aria-label="فتح القائمة"
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <div className="mr-auto flex items-center gap-2">
-            <div className="flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm">
-              <BadgeCheck className="h-4 w-4 text-codiq-accent" /> جلسة موظف مقيدة بالعضوية
-            </div>
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => void logout()}
-              className="rounded-xl text-codiq-text-secondary"
-              data-testid="staff-logout"
+    <DashboardFrame
+      widthClass="w-[300px]"
+      menu={(close) => (
+        <div className="flex h-full flex-col">
+          <MenuHead caption="لوحة موظف المتجر">
+            <MenuContext
+              title={session.store.slug}
+              detail="سياق العضوية مقيد بهذا المتجر فقط"
             >
-              <LogOut className="ml-1 h-4 w-4" /> خروج
-            </Button>
-          </div>
-        </header>
-        <section className="relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6 py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10">
-          <div className="relative z-10">
-            <p className="text-xs font-bold text-codiq-accent">
-              لوحة الموظف ← {session.store.slug}
-            </p>
-            <h1 className="mt-2 text-3xl font-bold text-codiq-text">
-              {activeEntry?.label ?? "لوحة الموظف"}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-secondary">
-              صلاحياتك محسوبة على الخادم من الدور والاستثناءات المعتمدة؛ الواجهة تعرض فقط ولا تقرر.
-            </p>
-          </div>
-          <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-        </section>
-        <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
-      </main>
-    </div>
+              {session.membership.roleCode === "merchant_manager" ? (
+                <TeamStoreSwitcher current={storeSlug} />
+              ) : null}
+            </MenuContext>
+          </MenuHead>
+          <StaffMenu
+            label="تنقل لوحة الموظف"
+            entries={entries}
+            pathOf={(entry) => staffEntryPath(storeSlug, entry)}
+            base={base}
+            location={location}
+            onNavigate={(path) => {
+              navigate(path);
+              close();
+            }}
+            testId="staff-nav"
+          />
+          <MenuIdentity
+            name={session.staff.displayName}
+            role={ROLE_LABELS[session.membership.roleCode]}
+            testId="staff-display-name"
+          />
+        </div>
+      )}
+      actions={
+        <StaffActions
+          badge="جلسة موظف مقيدة بالعضوية"
+          onLogout={() => void logout()}
+          testId="staff-logout"
+        />
+      }
+    >
+      <StaffHero
+        eyebrow={`لوحة الموظف ← ${session.store.slug}`}
+        title={activeEntry?.label ?? "لوحة الموظف"}
+      />
+      <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
+    </DashboardFrame>
   );
 }

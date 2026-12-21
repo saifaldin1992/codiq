@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 274,
-  "oversizeFiles": 86,
-  "longFunctions": 418
+  "oversizeFiles": 84,
+  "longFunctions": 414
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -1463,13 +1463,13 @@
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 2,
-   "oversize": 471,
-   "longFunctions": 3
+   "oversize": 194,
+   "longFunctions": 2
   },
   "client/src/pages/OwnerDashboard.tsx": {
    "longLines": 0,
-   "oversize": 141,
-   "longFunctions": 2
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/pages/PasswordResetConsume.tsx": {
    "longLines": 0,
@@ -1483,13 +1483,13 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 221,
-   "longFunctions": 3
+   "oversize": 89,
+   "longFunctions": 2
   },
   "client/src/pages/StaffDashboard.tsx": {
    "longLines": 1,
-   "oversize": 52,
-   "longFunctions": 2
+   "oversize": 0,
+   "longFunctions": 1
   },
   "client/src/pages/StorefrontCartPage.tsx": {
    "longLines": 1,

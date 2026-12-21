@@ -29,7 +29,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { PlatformPermissionCode } from "@/config/platform-permission-labels";
 
-export type PlatformStaffNavEntry = {
+type PlatformStaffNavEntry = {
   id: string;
   label: string;
   icon: LucideIcon;

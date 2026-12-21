@@ -4,36 +4,19 @@
  */
 import {
   BadgeCheck,
-  Building2,
   ChevronLeft,
-  CircleUserRound,
-  CreditCard,
   FileText,
-  Globe2,
-  LayoutDashboard,
-  Layers3,
-  Menu,
-  ReceiptText,
-  Settings2,
-  ShoppingBag,
   Sparkles,
-  Store,
-  UserRound,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { OwnerEmailCard, OwnerTotpCard } from "@/components/OwnerAccountPanels";
-import { MobileDrawer } from "@/components/MobileDrawer";
+import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
+import { NavGroups } from "@/components/dashboard-shell/nav-groups";
+import { MenuIdentity } from "@/components/dashboard-shell/staff-parts";
 import { PageBoundary } from "@/components/ErrorBoundary";
-import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/BrandMark";
+import { signOut } from "@/lib/sign-out";
 import { ManualMerchantForm } from "@/components/ManualMerchantForm";
 import { OrderWorkspace } from "@/components/OrderWorkspace";
 import { MerchantsDirectory } from "@/components/MerchantsDirectory";
@@ -47,7 +30,6 @@ import {
   ownerDashboardPath as dashboardPath,
   ownerNavGroups as navGroups,
   ownerPrimaryEntry as primaryEntry,
-  type NavEntry,
   type NavEntryStatus,
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -62,168 +44,36 @@ const pageIndex = new Map<string, { label: string; group: string; status: NavEnt
   ),
 ]);
 
-function matchesPath(location: string, path: string) {
-  return location === path || (path !== dashboardPath && location.startsWith(`${path}/`));
-}
+const SIGN_OUT = "/platform/dashboard/account/sign-out";
 
-function initialAccordionSection(location: string): string {
-  const requestedSection =
-    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("open") : null;
-  if (requestedSection && navGroups.some((group) => group.id === requestedSection))
-    return requestedSection;
-  return (
-    navGroups.find((group) => group.entries.some((entry) => matchesPath(location, entry.path)))
-      ?.id ?? ""
-  );
-}
-
-function SidebarContent({
-  location,
-  navigate,
-  closeMobile,
-}: {
+function OwnerMenu(props: {
   location: string;
   navigate: (path: string) => void;
-  closeMobile: () => void;
+  close: () => void;
 }) {
-  const [openSection, setOpenSection] = useState<string>(() => initialAccordionSection(location));
-  const changePage = (path: string) => {
-    // «تسجيل الخروج» is an ACT, not a page — it had a path and no destination, so the owner
-    // had no way out. /auth/logout (identity-generic, sessions.ts) revokes the session row and
-    // clears the HttpOnly cookie. He leaves either way — a failed call must not lock him in.
-    if (path === "/platform/dashboard/account/sign-out") {
-      closeMobile();
-      void fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-      })
-        .catch(() => undefined)
-        .then(() => navigate("/platform/login"));
-      return;
-    }
-    navigate(path);
-    closeMobile();
+  // «تسجيل الخروج» is an act, not a page: the entry has a path and no destination.
+  const go = (path: string) => {
+    if (path === SIGN_OUT) void signOut().then(() => props.navigate("/platform/login"));
+    else props.navigate(path);
+    props.close();
   };
-
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-codiq-border px-5 pb-5 pt-6">
-        <div className="flex items-center gap-3">
-          {/* ق-138 lockup rules: mark BEFORE word — the row is dir=ltr so the
-              mark sits left even in this RTL shell; wordmark «Codiq». */}
-          <div dir="ltr" className="flex items-center gap-3">
-            <BrandMark className="h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
-            <div>
-              <p className="text-[22px] font-bold tracking-[-0.04em] text-codiq-text">Codiq</p>
-              <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="auto">
-                لوحة مالك المنصة
-              </p>
-            </div>
-          </div>
-          <ThemeToggle className="mr-auto" />
-        </div>
-      </div>
-
-      <nav aria-label="التنقل الرئيسي" className="codiq-scroll flex-1 overflow-y-auto px-3 py-4">
-        <button
-          type="button"
-          onClick={() => changePage(primaryEntry.path)}
-          className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-right text-sm font-semibold transition-all duration-200 ${matchesPath(location, primaryEntry.path) ? "bg-codiq-accent-soft text-codiq-accent-hover shadow-[inset_-3px_0_0_var(--codiq-accent)]" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
-          aria-current={matchesPath(location, primaryEntry.path) ? "page" : undefined}
-        >
-          <LayoutDashboard className="h-[18px] w-[18px]" strokeWidth={1.9} />
-          <span>{primaryEntry.label}</span>
-        </button>
-
-        <Accordion
-          type="single"
-          collapsible
-          value={openSection}
-          onValueChange={setOpenSection}
-          className="space-y-2"
-        >
-          {navGroups.map((group) => {
-            const Icon = group.icon;
-            const groupHasActivePage = group.entries.some((entry) =>
-              matchesPath(location, entry.path)
-            );
-            return (
-              <AccordionItem key={group.id} value={group.id} className="border-0">
-                <AccordionTrigger
-                  className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${groupHasActivePage ? "bg-codiq-neutral-soft text-codiq-accent-hover" : "text-codiq-text-secondary hover:bg-codiq-canvas"}`}
-                >
-                  <span className="flex items-center gap-3 text-sm font-semibold">
-                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                    {group.label}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="pb-1 pt-1">
-                  <div className="mr-5 border-r border-codiq-border py-1 pr-3">
-                    <div className="space-y-0.5">
-                      {group.entries.map((entry) => (
-                        <NavLeaf
-                          key={entry.path}
-                          entry={entry}
-                          location={location}
-                          onNavigate={changePage}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
-      </nav>
-
-      <div className="m-3 rounded-[20px] bg-codiq-canvas p-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-surface text-codiq-accent shadow-sm">
-            <CircleUserRound className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-codiq-text">مالك المنصة</p>
-            <p className="truncate text-[11px] text-codiq-text-muted">وصول كامل للمنصة</p>
-          </div>
-        </div>
-      </div>
+      <MenuHead caption="لوحة مالك المنصة" aside={<ThemeToggle className="mr-auto" />} />
+      <NavGroups
+        label="التنقل الرئيسي"
+        home={primaryEntry}
+        groups={navGroups}
+        location={props.location}
+        onNavigate={go}
+      />
+      <MenuIdentity name="مالك المنصة" role="وصول كامل للمنصة" />
     </div>
-  );
-}
-
-function NavLeaf({
-  entry,
-  location,
-  onNavigate,
-}: {
-  entry: NavEntry;
-  location: string;
-  onNavigate: (path: string) => void;
-}) {
-  const active = location === entry.path;
-  const badge = comingSoonLabel(entry.status);
-  return (
-    <button
-      type="button"
-      onClick={() => onNavigate(entry.path)}
-      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-[13px] transition-colors ${active ? "bg-codiq-surface font-bold text-codiq-accent shadow-sm" : "font-medium text-codiq-text-muted hover:bg-codiq-surface hover:text-codiq-text"}`}
-      aria-current={active ? "page" : undefined}
-    >
-      <span>{entry.label}</span>
-      {badge ? (
-        <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
-          {badge}
-        </span>
-      ) : active ? <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" /> : null}
-    </button>
   );
 }
 
 export default function OwnerDashboard() {
   const [location, navigate] = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
   // ق-171: this shell drew itself for ANYONE who typed the URL. Every screen's
   // own request was refused by the server, so nothing leaked — but a staff
   // member landed on the owner's chrome, and a signed-out visitor on an empty
@@ -311,44 +161,24 @@ export default function OwnerDashboard() {
 
   if (gate === "checking") {
     return (
-      <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
+      <DashboardGate>
         <p className="text-sm font-semibold text-codiq-text-secondary">
           جارٍ التحقق من الجلسة…
         </p>
-      </main>
+      </DashboardGate>
     );
   }
 
   return (
-    <div className="min-h-screen bg-codiq-canvas text-codiq-text lg:flex">
-      <aside className="sticky top-0 z-30 hidden h-screen w-[310px] shrink-0 border-l border-codiq-border bg-codiq-surface shadow-[-14px_0_34px_rgba(36,52,82,0.035)] lg:block">
-        <SidebarContent location={location} navigate={navigate} closeMobile={() => undefined} />
-      </aside>
-
-      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} widthClass="w-[310px]">
-        <SidebarContent
-          location={location}
-          navigate={navigate}
-          closeMobile={() => setMobileOpen(false)}
-        />
-      </MobileDrawer>
-
-      <main className="min-h-screen min-w-0 flex-1">
-        <header className="flex items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-xl lg:hidden"
-            aria-label="فتح القائمة"
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <div className="mr-auto flex items-center gap-2 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-muted shadow-sm">
-            <BadgeCheck className="h-4 w-4 text-codiq-accent" /> منصة Codiq
-          </div>
-        </header>
-
+    <DashboardFrame
+      widthClass="w-[310px]"
+      menu={(close) => <OwnerMenu location={location} navigate={navigate} close={close} />}
+      actions={
+        <div className="flex items-center gap-2 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-muted shadow-sm">
+          <BadgeCheck className="h-4 w-4 text-codiq-accent" /> منصة Codiq
+        </div>
+      }
+    >
         <section
           className="relative mx-5 overflow-hidden rounded-[28px] bg-codiq-surface px-6 py-7 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-9 lg:mx-10"
           style={{
@@ -453,7 +283,6 @@ export default function OwnerDashboard() {
             </div>
           )}
         </PageBoundary>
-      </main>
-    </div>
+    </DashboardFrame>
   );
 }

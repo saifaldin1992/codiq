@@ -13,5 +13,11 @@ export const arShell = {
   "shell.attention.messages": "رسائل زبائن غير مقروءة",
   "shell.attention.clear": "لا شيء ينتظرك الآن.",
   "shell.attention.waiting": "{count} بانتظارك",
+  "shell.signOut": "خروج",
+  "shell.signOut.full": "تسجيل الخروج",
+  "shell.merchant.caption": "لوحة التاجر",
+  "shell.merchant.menu": "تنقل لوحة التاجر",
+  "shell.staff.permissionsHint":
+    "صلاحياتك محسوبة على الخادم من الدور والاستثناءات المعتمدة؛ الواجهة تعرض فقط ولا تقرر.",
   "shell.settingsTabs": "أقسام الإعدادات",
 } as const;

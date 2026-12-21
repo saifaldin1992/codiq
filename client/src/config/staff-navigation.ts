@@ -21,7 +21,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { StorePermissionCode } from "./navigation";
 
-export type StaffNavEntry = {
+type StaffNavEntry = {
   id: string;
   label: string;
   icon: LucideIcon;

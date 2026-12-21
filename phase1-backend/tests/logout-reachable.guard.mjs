@@ -42,22 +42,29 @@ import { fileURLToPath } from "node:url";
 const SHELLS = [
   { who: "مالك المنصة", file: "client/src/pages/OwnerDashboard.tsx" },
   { who: "طاقم المنصة", file: "client/src/pages/PlatformStaffDashboard.tsx" },
-  { who: "التاجر", file: "client/src/pages/MerchantDashboard.tsx" },
+  { who: "التاجر", file: "client/src/components/merchant-shell/menu.tsx" },
   { who: "موظف المتجر", file: "client/src/pages/StaffDashboard.tsx" },
   { who: "الزبون", file: "client/src/components/StorefrontShell.tsx" },
 ];
 
 const repoRoot = new URL("../../", import.meta.url);
+const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf8");
+// ق-376: the four dashboards leave through one helper, so it must itself reach the endpoint.
+assert.match(
+  read("client/src/lib/sign-out.ts"),
+  /fetch\("\/api\/auth\/logout", \{\s*method: "POST"/,
+  "signOut() calls POST /api/auth/logout"
+);
 const missing = [];
 const checked = [];
 
 for (const { who, file } of SHELLS) {
-  const source = readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf8");
+  const source = read(file);
 
   // A logout endpoint must be called. The customer's runs through the
   // storefront's own scoped route rather than /auth/logout, and that is
   // correct — his session belongs to one store.
-  const calls = /auth\/logout/.test(source) || /\.logout\(/.test(source);
+  const calls = /\bsignOut\(\)/.test(source) || /\.logout\(/.test(source);
 
   // …and a person must be able to cause it. The five shells express that in
   // three legitimately different ways — a handler on a button, a menu item, or
@@ -66,9 +73,10 @@ for (const { who, file } of SHELLS) {
   // catch is a shell with NO way out at all, and a narrow regex that fails on
   // a shell which merely writes it differently is a guard nobody trusts.
   const clickable =
-    /on(?:Click|Select)=\{[^}]*logout/.test(source) ||
-    /sign-out/.test(source) ||
-    source.includes("تسجيل الخروج");
+    /on(?:Click|Select|Logout)=\{[^}]*logout/.test(source) ||
+    // the owner's menu entry; the helper's own import path must not count as a button
+    // (nor the words «تسجيل الخروج», which a comment can carry)
+    /account\/sign-out/.test(source);
 
   if (!calls || !clickable) missing.push({ who, file, calls, clickable });
   else checked.push(who);

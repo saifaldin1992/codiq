@@ -296,8 +296,8 @@
     "why": "the staff shell loses its sign-out button",
     "edit": {
       "file": "client/src/pages/StaffDashboard.tsx",
-      "find": "onClick={() => void logout()}",
-      "replace": "onClick={() => undefined}"
+      "find": "onLogout={() => void logout()}",
+      "replace": "onLogout={() => undefined}"
     },
     "expect": "StaffDashboard"
   },
