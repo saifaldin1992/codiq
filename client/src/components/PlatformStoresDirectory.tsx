@@ -4,7 +4,6 @@ import { StoreMessagingCapsPanel } from "@/components/StoreMessagingCapsPanel";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck,
-  CircleAlert,
   LoaderCircle,
   RefreshCw,
   Search,
@@ -13,6 +12,7 @@ import {
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 
 type StoreRow = {
@@ -164,17 +164,10 @@ export function PlatformStoresDirectory() {
         />
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid="platform-store-status-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
-          {notice}
-        </p>
+        <Notice tone="success" testId="platform-store-status-notice">{notice}</Notice>
       ) : null}
       {stores === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">

@@ -10,6 +10,7 @@ import { ConfigTab } from "@/components/PlatformConfigPanel";
 import { ServicesTab } from "./services";
 import { OverridesTab } from "./overrides";
 import { FlagsTab } from "./flags";
+import { Notice } from "@/components/ui/notice";
 
 export function PlatformServicesPanel() {
   const [tab, setTab] = useState<
@@ -53,13 +54,13 @@ export function PlatformServicesPanel() {
           ))}
         </div>
         {notice ? (
-          <p
-            role="status"
-            className={`mt-4 rounded-xl px-3 py-2 text-sm font-semibold ${notice.failed ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
-            data-testid="services-notice"
+          <Notice
+            tone={notice.failed ? "danger" : "success"}
+            className="mt-4"
+            testId="services-notice"
           >
             {notice.message}
-          </p>
+          </Notice>
         ) : null}
       </div>
       <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">

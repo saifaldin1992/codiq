@@ -41,6 +41,7 @@ import { loadMarketGeography, marketGet, type MarketGeography } from "../market-
 import { writeMarketLocation } from "../market-location";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import { askDelete } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 import { copyAndNotify } from "@/lib/notify";
 import type { Address } from "./market-account-types";
 import { Back, field, primary, Problem } from "./account-parts";
@@ -439,12 +440,9 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
       </section>
       <Problem text={failure} />
       {saved ? (
-        <p
-          className="rounded-2xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
-          data-testid="market-info-saved"
-        >
+        <Notice tone="success" size="sm" testId="market-info-saved">
           حُفظت بياناتك.
-        </p>
+        </Notice>
       ) : null}
       <button
         type="button"

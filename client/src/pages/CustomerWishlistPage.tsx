@@ -12,8 +12,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Link } from "wouter";
-import { BellRing, CircleAlert, Heart, LoaderCircle, Trash2 } from "lucide-react";
+import { BellRing, Heart, LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import { numberFormat as money } from "@/lib/locale";
@@ -114,9 +115,7 @@ export default function CustomerWishlistPage() {
         <Heart className="h-5 w-5" /> قائمة رغباتي
       </h1>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!items ? (
         <p className="text-sm text-[var(--storefront-muted)]">

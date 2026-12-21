@@ -10,7 +10,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import {
   BadgeCheck,
-  CircleAlert,
   CircleUserRound,
   KeyRound,
   LoaderCircle,
@@ -22,6 +21,7 @@ import { MobileDrawer } from "@/components/MobileDrawer";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { BrandMark } from "@/components/BrandMark";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { MerchantsDirectory } from "@/components/MerchantsDirectory";
@@ -117,12 +117,9 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
           على هاتفك، ثم أدخل الرمز الظاهر فيه لتأكيد التفعيل — لن تصل إلى أي شاشة قبل ذلك.
         </p>
         {failure ? (
-          <p
-            data-testid="platform-staff-totp-error"
-            className="mt-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          >
-            <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-          </p>
+          <Notice tone="danger" className="mt-4" testId="platform-staff-totp-error">
+            {failure}
+          </Notice>
         ) : null}
         {material === null && !failure ? (
           <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
@@ -333,9 +330,7 @@ export default function PlatformStaffDashboard() {
   if (failure) {
     return (
       <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-5 py-4 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       </main>
     );
   }

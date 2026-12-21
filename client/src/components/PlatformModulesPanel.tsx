@@ -4,8 +4,9 @@
  * is added in code (`phase1-backend/src/modules/registry.ts`), not from here.
  */
 import { useEffect, useState } from "react";
-import { Boxes, CircleAlert, LoaderCircle, Radio } from "lucide-react";
+import { Boxes, LoaderCircle, Radio } from "lucide-react";
 import { DataCellsPanel } from "./DataCellsPanel";
+import { Notice } from "@/components/ui/notice";
 
 type InstalledModule = {
   id: string;
@@ -44,12 +45,7 @@ export function PlatformModulesPanel() {
     })();
   }, []);
 
-  if (failure)
-    return (
-      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-        <CircleAlert className="h-4 w-4" /> {failure}
-      </p>
-    );
+  if (failure) return <Notice tone="danger">{failure}</Notice>;
   if (!modules)
     return (
       <p className="text-sm text-codiq-text-muted">

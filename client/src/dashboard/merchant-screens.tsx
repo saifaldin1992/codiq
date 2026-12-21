@@ -10,7 +10,7 @@
  * to the same screen.
  */
 import type { ReactNode } from "react";
-import { CircleAlert, ClipboardList, MessagesSquare } from "lucide-react";
+import { ClipboardList, MessagesSquare } from "lucide-react";
 import { AbandonedCartsPanel } from "@/components/AbandonedCartsPanel";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { MerchantTotpCard } from "@/components/MerchantTotpCard";
@@ -62,6 +62,7 @@ import { StoreBrandsManager } from "@/components/catalog/brands";
 import { StoreBundlesManager } from "@/components/catalog/bundles";
 import { PlanGate } from "@/components/plans/PlanGate";
 import { CustomerReliabilityPanel } from "@/components/reliability/CustomerReliabilityPanel";
+import { Notice } from "@/components/ui/notice";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;
@@ -79,10 +80,9 @@ const inStore =
     context.storeSlug ? (
       screen(context)
     ) : (
-      <p className="flex max-w-[760px] items-center gap-2 rounded-2xl bg-codiq-danger-soft p-4 text-sm font-semibold text-codiq-danger">
-        <CircleAlert className="h-4 w-4 shrink-0" />
+      <Notice tone="danger" className="max-w-[760px]">
         اختر متجراً من «متاجري» لفتح هذه الشاشة؛ فهي تقرأ بيانات متجر واحد.
-      </p>
+      </Notice>
     );
 
 /** The screens under /orders/ — any other segment there is an order id (screens:guard). */

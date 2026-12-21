@@ -3,8 +3,9 @@
  * that this list can fill at all.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, MailWarning } from "lucide-react";
+import { LoaderCircle, MailWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 
@@ -86,9 +87,7 @@ export function EmailComplaintsSection() {
         .
       </p>
       {failure ? (
-        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-4">{failure}</Notice>
       ) : null}
       {rows === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>

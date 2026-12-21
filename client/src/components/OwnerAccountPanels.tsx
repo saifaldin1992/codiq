@@ -29,7 +29,6 @@ import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import {
   AtSign,
-  CircleAlert,
   KeyRound,
   LoaderCircle,
   Phone,
@@ -39,6 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Notice } from "@/components/ui/notice";
 import { formatContactPhone } from "@/lib/platform-contact";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
@@ -68,23 +68,13 @@ const digits = new Intl.NumberFormat(LOCALE);
 
 function Failure({ message, testId }: { message: string; testId: string }) {
   return (
-    <p
-      data-testid={testId}
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {message}
-    </p>
+    <Notice tone="danger" testId={testId}>{message}</Notice>
   );
 }
 
 function Done({ message, testId }: { message: string; testId: string }) {
   return (
-    <p
-      data-testid={testId}
-      className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-    >
-      <ShieldCheck className="h-4 w-4 shrink-0" /> {message}
-    </p>
+    <Notice tone="success" testId={testId}>{message}</Notice>
   );
 }
 

@@ -12,12 +12,12 @@ import {
   ArrowLeft,
   Clock4,
   FlaskConical,
-  CircleAlert,
   LoaderCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import { Notice } from "@/components/ui/notice";
 import type { PublicPlan } from "./content";
 import { SignupSurvey, surveyAnswers } from "./signup-survey";
 import { STORE_SLUG_PATTERN } from "@shared/stores/slug";
@@ -261,12 +261,7 @@ export function SignupForm({
         />
       </div>
       {failure ? (
-        <p
-          data-testid="signup-error"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger sm:col-span-2"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" className="sm:col-span-2" testId="signup-error">{failure}</Notice>
       ) : null}
       <div className="sm:col-span-2">
         <Button

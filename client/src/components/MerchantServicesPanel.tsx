@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LayoutGrid, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 
 type Capability = {
   code: string;
@@ -104,9 +105,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
           </Button>
         </div>
         {failure ? (
-          <p className="mt-4 rounded-xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger">
-            {failure}
-          </p>
+          <Notice tone="danger" className="mt-4">{failure}</Notice>
         ) : null}
       </div>
       {services ? (

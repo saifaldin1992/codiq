@@ -5,8 +5,9 @@
  * (manual until phase 25A automates billing).
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpCircle, Check, CircleAlert, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { ArrowUpCircle, Check, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
@@ -196,20 +197,14 @@ export function UpgradeRequestsPanel() {
         </Button>
       </div>
       {failure ? (
-        <p
-          data-testid="upgrade-requests-error"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="upgrade-requests-error">
+          {failure}
+        </Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid="upgrade-requests-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
+        <Notice tone="success" testId="upgrade-requests-notice">
           {notice}
-        </p>
+        </Notice>
       ) : null}
       {requests === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">

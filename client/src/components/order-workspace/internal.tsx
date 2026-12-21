@@ -5,6 +5,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { MessageSquareText, Tag, X, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import {
   type Scope,
@@ -159,17 +160,12 @@ export function OrderInternalPanel({
         </span>
       </div>
       {failure ? (
-        <p className="mt-3 rounded-2xl bg-codiq-danger-soft px-3.5 py-2.5 text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm" className="mt-3">{failure}</Notice>
       ) : null}
       {notice && !failure ? (
-        <p
-          data-testid="order-internal-notice"
-          className="mt-3 rounded-2xl bg-codiq-success-soft px-3.5 py-2.5 text-xs font-semibold text-codiq-success"
-        >
+        <Notice tone="success" size="sm" className="mt-3" testId="order-internal-notice">
           {notice}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">

@@ -4,11 +4,12 @@
  * catches a store listed later, a changed main picture, or a new model.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, ScanSearch } from "lucide-react";
+import { LoaderCircle, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Status = { model: string; indexed: number; pending: number };
 type Run = Status & { indexedNow: number; failed: number };
@@ -51,17 +52,10 @@ export function PlatformMarketImageIndexPanel() {
   return (
     <div className="max-w-[760px] space-y-4" data-testid="platform-market-image-index">
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="image-index-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="image-index-notice">{notice}</Notice>
       ) : null}
       <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
         <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">

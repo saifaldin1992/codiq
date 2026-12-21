@@ -8,8 +8,9 @@
  * break that promise where nobody could see it.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, ShieldCheck, Star } from "lucide-react";
+import { LoaderCircle, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
@@ -124,12 +125,7 @@ export function ProductReviews({
     }
   }
 
-  if (failure)
-    return (
-      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-        <CircleAlert className="h-4 w-4" /> {failure}
-      </p>
-    );
+  if (failure) return <Notice tone="danger">{failure}</Notice>;
   if (!summary)
     return (
       <p className="text-sm text-[var(--storefront-muted)]">

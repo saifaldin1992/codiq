@@ -5,8 +5,9 @@
  * Verification («موثّق») stays on the stores screen, where it always was.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, RefreshCw, Store } from "lucide-react";
+import { LoaderCircle, RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import type { Row, Status } from "./platform-market-types";
 
@@ -134,17 +135,10 @@ export function PlatformMarketPanel() {
         </Button>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="platform-market-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="platform-market-notice">{notice}</Notice>
       ) : null}
       {!rows ? (
         <p className="text-sm text-codiq-text-muted">

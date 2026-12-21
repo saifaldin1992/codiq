@@ -11,8 +11,9 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { CircleAlert, LoaderCircle, Printer } from "lucide-react";
+import { LoaderCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { useModal } from "@/hooks/useFocusTrap";
 import { Label, PickingList, type Sheet } from "@/components/order-print/documents";
 import { Invoice } from "@/components/order-print/invoice";
@@ -98,9 +99,7 @@ export function OrderPrintSheet({
         </div>
 
         {failure ? (
-          <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger print:hidden">
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
+          <Notice tone="danger" className="print:hidden">{failure}</Notice>
         ) : null}
         {!sheet && !failure ? (
           <p className="text-sm text-codiq-text-muted print:hidden">

@@ -6,7 +6,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import {
-  CircleAlert,
   LoaderCircle,
   Minus,
   Package,
@@ -22,6 +21,7 @@ import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 import { LOCALE } from "@/lib/locale";
 
 export function MarketCartPage() {
@@ -104,12 +104,7 @@ export function MarketCartPage() {
         </button>
       </div>
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-          data-testid="market-cart-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" size="sm" testId="market-cart-error">{failure}</Notice>
       ) : null}
       {anyPriceMoved ? (
         <div className="flex items-center justify-between gap-2 rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">

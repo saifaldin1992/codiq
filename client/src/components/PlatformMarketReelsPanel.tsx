@@ -3,13 +3,13 @@
  * market and approves it, or rejects it with a reason the store sees.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type QueueReel = {
   id: string;
@@ -75,20 +75,10 @@ export function PlatformMarketReelsPanel() {
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-reels">
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          data-testid="platform-reels-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="platform-reels-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="platform-reels-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="platform-reels-notice">{notice}</Notice>
       ) : null}
       <div className="flex flex-wrap gap-2">
         {TABS.map(([value, label]) => (

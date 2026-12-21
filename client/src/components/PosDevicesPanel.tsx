@@ -30,7 +30,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
-  CircleAlert,
   LoaderCircle,
   MonitorSmartphone,
   PackageMinus,
@@ -39,6 +38,7 @@ import {
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
 import { count, formatWhen, readError, ReviewedButton, useReviewQueue } from "./pos-review-queue";
@@ -208,12 +208,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       </p>
 
       {failure && (
-        <p
-          data-testid="pos-devices-error"
-          className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-5" testId="pos-devices-error">{failure}</Notice>
       )}
 
       {paired && (
@@ -366,12 +361,7 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
       </p>
 
       {failure && (
-        <p
-          data-testid="pos-shortfalls-error"
-          className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-5" testId="pos-shortfalls-error">{failure}</Notice>
       )}
 
       {shortfalls === null ? (

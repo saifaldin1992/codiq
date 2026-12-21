@@ -7,8 +7,9 @@
  * auto-grants: meeting every criterion enables an argument, not an action.
  */
 import { useCallback, useEffect, useState } from "react";
-import { BadgeCheck, Check, CircleAlert, LoaderCircle, X } from "lucide-react";
+import { BadgeCheck, Check, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 
 type Evidence = {
@@ -99,9 +100,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
 
   if (failure && !state)
     return (
-      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-        <CircleAlert className="h-4 w-4" /> {failure}
-      </p>
+      <Notice tone="danger">{failure}</Notice>
     );
   if (!state)
     return (
@@ -198,9 +197,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
       </label>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-xl bg-codiq-danger-soft px-3 py-2 text-[13px] font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
 
       <div className="flex flex-wrap gap-2">

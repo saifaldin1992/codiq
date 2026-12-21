@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import {
   Activity,
   ArrowLeft,
-  CircleAlert,
   Info,
   TrendingUp,
   UserMinus,
@@ -161,13 +161,7 @@ export function PlatformPulse() {
       </div>
 
       {failure ? (
-        <p
-          role="alert"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4" />
-          {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

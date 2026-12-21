@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle, PackageCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { readError } from "@/lib/read-error";
 import { dateTimeFormat as dateFormat } from "@/lib/locale";
@@ -180,12 +181,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
         تشمل القائمة مرتجعات المتجر الإلكتروني؛ مرتجعات الكاشير تُعدَّل يدوياً من شاشة المخزون.
       </p>
       {failure ? (
-        <p
-          data-testid="inventory-returns-error"
-          className="mt-3 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          {failure}
-        </p>
+        <Notice tone="danger" className="mt-3" testId="inventory-returns-error">{failure}</Notice>
       ) : null}
       {rows === null && !failure ? (
         <p className="mt-4 text-sm text-codiq-text-muted">

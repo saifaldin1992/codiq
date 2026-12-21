@@ -3,7 +3,7 @@
  * Segments: الجدد = سجّلوا خلال ٣٠ يوماً؛ شرائح النشاط في customers/activity.tsx (ت-2).
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, RefreshCw, Search, UsersRound } from "lucide-react";
+import { LoaderCircle, RefreshCw, Search, UsersRound } from "lucide-react";
 import { CustomersEmpty } from "@/components/customers/empty";
 import { SEGMENT_CHIPS, type Segment } from "@/components/customers/activity";
 import {
@@ -16,6 +16,7 @@ import { AppliedFiltersChip, ListViewMenu } from "@/components/ui/list-prefs";
 import { useListPrefs } from "@/lib/list-prefs";
 import { GroupsBar, useCustomerGroups } from "@/components/customers/groups-bar";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { dashboardApi } from "@/lib/dashboard-api";
 
@@ -162,11 +163,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           بحث
         </Button>
       </form>
-      {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {customers === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…

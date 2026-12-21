@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { CircleAlert, LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
+import { LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
@@ -17,6 +17,7 @@ import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
 import { SummaryRow as Row } from "../components/SummaryRow";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
+import { Notice } from "@/components/ui/notice";
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -496,12 +497,7 @@ export function MarketCheckoutPage() {
       )}
 
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-          data-testid="market-checkout-error"
-        >
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" size="sm" testId="market-checkout-error">{failure}</Notice>
       ) : null}
       <button
         type="button"

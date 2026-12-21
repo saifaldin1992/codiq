@@ -3,6 +3,7 @@
  * outcome line, then the submit button. ق-373 found it copied line for line; one copy now.
  */
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 
 export type FormNotice = { tone: "success" | "error"; text: string } | null;
 
@@ -16,12 +17,7 @@ export function ManualFormFooter(props: {
   return (
     <>
       {notice ? (
-        <p
-          role="status"
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${notice.tone === "success" ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
-        >
-          {notice.text}
-        </p>
+        <Notice tone={notice.tone === "success" ? "success" : "danger"}>{notice.text}</Notice>
       ) : null}
       <Button
         disabled={pending}

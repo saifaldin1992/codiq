@@ -3,14 +3,7 @@
  * the UI never computes authorization locally.
  */
 import { useCallback, useEffect, useState } from "react";
-import {
-  CircleAlert,
-  LoaderCircle,
-  RefreshCw,
-  UserMinus,
-  UserPlus,
-  UsersRound,
-} from "lucide-react";
+import { LoaderCircle, RefreshCw, UserMinus, UserPlus, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   PermissionOverridesEditor,
@@ -30,6 +23,7 @@ import {
   type SoftDeleteResponse,
 } from "@/components/DeleteConfirmSheet";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import { Notice } from "@/components/ui/notice";
 import type { StorePermissionCode } from "@/config/navigation";
 import { copyAndNotify } from "@/lib/notify";
 import { useStoreRoles } from "@/lib/store-roles";
@@ -307,12 +301,9 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           </Button>
         </div>
         {failure ? (
-          <p
-            data-testid="team-error"
-            className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          >
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
+          <Notice tone="danger" className="mb-4" testId="team-error">
+            {failure}
+          </Notice>
         ) : null}
         {/* الموظف يصل بدعوة لا من الصفحة التعريفية (قرار المالك — رابط
             /staff/login حُذف منها)، فهذه هي الدعوة: التاجر ينسخها ويرسلها
@@ -338,12 +329,9 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           </button>
         </div>
         {notice ? (
-          <p
-            data-testid="team-notice"
-            className="mb-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          >
+          <Notice tone="success" className="mb-4" testId="team-notice">
             {notice}
-          </p>
+          </Notice>
         ) : null}
         <StoreRolesManager
           storeSlug={storeSlug}

@@ -4,6 +4,7 @@ import { BrandLockup } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Notice } from "@/components/ui/notice";
 import {
   StaffInvitationAnswer,
   storeFromLink,
@@ -230,13 +231,9 @@ export default function DashboardLogin({
             <StaffInvitationAnswer invitation={invitation} onSignedIn={navigate} />
           ) : null}
           {error ? (
-            <p
-              role="alert"
-              data-testid="login-error"
-              className="mt-4 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
-            >
+            <Notice tone="danger" className="mt-4 leading-6" testId="login-error">
               {error}
-            </p>
+            </Notice>
           ) : null}
           <Button
             disabled={pending}

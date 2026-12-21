@@ -171,6 +171,9 @@ jobs:
       - name: "Unit — the store's colour stays readable by day and night (م-2)"
         run: pnpm store-theme:unit
 
+      - name: "Unit — the outcome line is announced to a screen reader (ق-374)"
+        run: pnpm notice:unit
+
       - name: "Unit — a market coupon without a market account has its own code (review batch 14)"
         run: pnpm coupon:lock
 

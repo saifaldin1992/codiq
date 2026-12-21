@@ -27,6 +27,7 @@ import { CouponUsageReport, type CouponUsageAnswer } from "@/components/coupons/
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Summary = {
   period: { from: string; to: string };
@@ -352,9 +353,7 @@ export function MerchantAnalytics({
       </div>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <ShieldAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {loading && !summary ? (
         <LoadingSkeleton label="جارٍ تجميع أرقام المتجر…" boxed />

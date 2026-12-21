@@ -2,7 +2,8 @@
 import { useId, useState, type ReactNode } from "react";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { Notice } from "@/components/ui/notice";
+import { LoaderCircle } from "lucide-react";
 
 const field =
   "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
@@ -12,12 +13,9 @@ export const quiet = "w-full text-xs font-bold text-codiq-accent";
 
 export function Problem({ text }: { text: string | null }) {
   return text ? (
-    <p
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-      data-testid="market-account-error"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
+    <Notice tone="danger" size="sm" testId="market-account-error">
+      {text}
+    </Notice>
   ) : null;
 }
 

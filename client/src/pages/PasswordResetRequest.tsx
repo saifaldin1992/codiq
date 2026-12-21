@@ -3,6 +3,7 @@ import { Link, useParams } from "wouter";
 import { BrandLockup } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * PR-1 — «نسيت كلمة السر». One screen for five identities.
@@ -129,13 +130,9 @@ export default function PasswordResetRequest() {
                 </label>
               </div>
               {error ? (
-                <p
-                  role="alert"
-                  data-testid="reset-request-error"
-                  className="mt-4 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
-                >
+                <Notice tone="danger" className="mt-4 leading-6" testId="reset-request-error">
                   {error}
-                </p>
+                </Notice>
               ) : null}
               <Button
                 disabled={pending}
@@ -150,9 +147,9 @@ export default function PasswordResetRequest() {
                carried in two words: the same sentence is true for an address we
                know and one we have never seen. */
             <div data-testid="reset-request-queued" role="status" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-success">
+              <Notice tone="success" className="leading-6">
                 إن كان هذا البريد مسجّلاً لدينا، فسيصلك رابط لاختيار كلمة سر جديدة خلال دقائق.
-              </p>
+              </Notice>
               <p className="text-sm leading-6 text-codiq-text-muted">
                 الرابط صالح لمدة 45 دقيقة ولمرة واحدة فقط، وعند استخدامه تُنهى كل الجلسات المفتوحة
                 على حسابك.

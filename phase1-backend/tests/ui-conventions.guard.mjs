@@ -2,7 +2,7 @@
  * Mechanical guards for interface decisions that are cheap to break by accident
  * and expensive to notice: a rule nobody checks is a promise, not a rule.
  *
- * Today it holds three:
+ * Today it holds four:
  *
  * **ق-98 / P27-10** — no raw `type="password"` anywhere in `client/src`. Every
  * password field goes through `components/ui/password-input`, so the reveal
@@ -24,10 +24,15 @@
  * picture the page is about (the first banner, the product's main photo, the header logo, a
  * receipt about to print) says `eager`. The rule is that the choice is written, not left to the
  * browser's default, which is eager for everything.
+ *
+ * **ق-374** — the line that says how an action went is `<Notice>` (`components/ui/notice.tsx`).
+ * Copied by hand it was silent to a screen reader in 96 of 105 refusals. A `<p>` on danger-soft
+ * or success-soft in bold is that line; one with its own border is a banner, and stays its own.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CLIENT = join(repoRoot, "client", "src");
@@ -93,6 +98,44 @@ export function findUndecidedImages() {
   return violations;
 }
 
+const OWNER_OF_THE_NOTICE = "client/src/components/ui/notice.tsx";
+
+export function findHandWrittenNotices() {
+  const violations = [];
+  for (const file of sourceFiles(CLIENT)) {
+    const relativePath = relative(repoRoot, file).replace(/\\/g, "/");
+    if (relativePath === OWNER_OF_THE_NOTICE || !file.endsWith(".tsx")) continue;
+    const text = readFileSync(file, "utf8");
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+    const visit = (node) => {
+      if (ts.isJsxOpeningElement(node) && node.tagName.getText() === "p") {
+        const look = /className=[\s\S]*/.exec(node.getText())?.[0] ?? "";
+        if (
+          /bg-codiq-(?:danger|success)-soft/.test(look) &&
+          /font-semibold/.test(look) &&
+          !/\bborder\b|\bborder-|rounded-full/.test(look)
+        ) {
+          const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+          violations.push({ file: relativePath, line, text: look.split("\n")[0].slice(0, 100) });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  return violations;
+}
+
+const notices = findHandWrittenNotices();
+if (notices.length) {
+  console.error(
+    `ق-374: ${notices.length} outcome line(s) written by hand. Use <Notice tone="danger"> ` +
+      `(or "success") so it is announced and looks the same everywhere:\n` +
+      notices.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
+  );
+  process.exitCode = 1;
+}
+
 const undecided = findUndecidedImages();
 if (undecided.length) {
   console.error(
@@ -121,13 +164,18 @@ if (violations.length) {
       violations.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
   );
   process.exitCode = 1;
-} else if (!spinners.length && !undecided.length) {
+} else if (!spinners.length && !undecided.length && !notices.length) {
   console.log(
     JSON.stringify(
       {
         suite: "ui-conventions",
         status: "passed",
-        summary: { rawPasswordFields: 0, contentSpinners: 0, undecidedImages: 0 },
+        summary: {
+          rawPasswordFields: 0,
+          contentSpinners: 0,
+          undecidedImages: 0,
+          handWrittenNotices: 0,
+        },
       },
       null,
       2

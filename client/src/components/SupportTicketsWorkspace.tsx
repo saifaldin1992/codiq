@@ -4,11 +4,12 @@
  * also escalates and closes; the store answers, marks «قيد المعالجة» or «حُلّت».
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react";
+import { ArrowRight, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TicketEarlierNote } from "./TicketEarlierNote";
 import type { Card, View } from "./support-ticket-types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -119,9 +120,7 @@ export function SupportTicketsWorkspace({
         ) : null}
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       <section className={card}>
         {!tickets ? <LoadingSkeleton /> : tickets.length === 0 ? (

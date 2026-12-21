@@ -4,8 +4,9 @@
  * never returns provider secrets; this component only displays and toggles.
  */
 import { useCallback, useEffect, useState } from "react";
-import { BellRing, CircleAlert, LoaderCircle, MailCheck, RefreshCw } from "lucide-react";
+import { BellRing, LoaderCircle, MailCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
@@ -209,20 +210,10 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
           يُسجل كل حدث داخل معاملة العملية نفسها ثم يُرسل عبر عامل مستقل بإعادة محاولات تلقائية.
         </p>
         {failure ? (
-          <p
-            data-testid="notif-error"
-            className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          >
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
+          <Notice tone="danger" className="mb-4" testId="notif-error">{failure}</Notice>
         ) : null}
         {notice ? (
-          <p
-            data-testid="notif-notice"
-            className="mb-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          >
-            {notice}
-          </p>
+          <Notice tone="success" className="mb-4" testId="notif-notice">{notice}</Notice>
         ) : null}
         {settings === null && !failure ? (
           <p className="text-sm text-codiq-text-muted">

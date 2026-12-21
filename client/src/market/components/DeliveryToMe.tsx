@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Truck } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { LOCALE } from "@/lib/locale";
+import { Notice } from "@/components/ui/notice";
 
 type Quote = { available: boolean; amountIqd: number | null; governorate: { name: string } };
 
@@ -40,14 +41,15 @@ export function DeliveryToMe({ storeSlug }: { storeSlug: string }) {
   }, [shopper, storeSlug]);
   if (!quote) return null;
   return (
-    <p
-      className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold ${quote.available ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
-      data-testid="market-delivery-to-me"
+    <Notice
+      tone={quote.available ? "success" : "warning"}
+      size="sm"
+      icon={Truck}
+      testId="market-delivery-to-me"
     >
-      <Truck className="h-4 w-4 shrink-0" />
       {quote.available
         ? `التوصيل إلى ${quote.label} (${quote.governorate.name}): ${quote.amountIqd === 0 ? "مجاناً" : `${(quote.amountIqd ?? 0).toLocaleString(LOCALE)} د.ع`}`
         : `هذا المتجر لا يوصّل إلى ${quote.governorate.name} حالياً`}
-    </p>
+    </Notice>
   );
 }

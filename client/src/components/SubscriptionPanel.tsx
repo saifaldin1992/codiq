@@ -7,13 +7,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpCircle,
   BadgeCheck,
-  CircleAlert,
   Gauge,
   LoaderCircle,
   RefreshCw,
 } from "lucide-react";
 import { PlanComparison, type ComparedPlan } from "@/components/PlanComparison";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 
 type Entitlement = { feature: string; label: string; limit: number; used: number };
@@ -94,9 +94,7 @@ export function SubscriptionPanel() {
           </Button>
         </div>
         {failure ? (
-          <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
+          <Notice tone="danger">{failure}</Notice>
         ) : null}
         {view === null && !failure ? (
           <p className="text-sm text-codiq-text-muted">
@@ -179,20 +177,14 @@ export function SubscriptionPanel() {
                     ))}
                 </div>
                 {requestNotice ? (
-                  <p
-                    data-testid="upgrade-request-notice"
-                    className="mt-3 rounded-xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
-                  >
+                  <Notice tone="success" size="sm" className="mt-3" testId="upgrade-request-notice">
                     {requestNotice}
-                  </p>
+                  </Notice>
                 ) : null}
                 {requestFailure ? (
-                  <p
-                    data-testid="upgrade-request-error"
-                    className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-                  >
+                  <Notice tone="danger" size="sm" className="mt-3" testId="upgrade-request-error">
                     {requestFailure}
-                  </p>
+                  </Notice>
                 ) : null}
               </div>
             ) : null}

@@ -1,10 +1,10 @@
 import { PlatformPulse } from "@/components/PlatformPulse";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import {
   Activity,
   ArrowLeft,
   ClipboardList,
-  CircleAlert,
   Clock,
   ServerCog,
   Store,
@@ -157,15 +157,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
 
   return (
     <div className="space-y-5" data-testid="owner-home">
-      {failure ? (
-        <p
-          role="alert"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4" />
-          {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
 
       {/* 1 — what is waiting on HIM. First, because it is the only part he must act on. */}
       <section>

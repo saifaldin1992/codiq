@@ -5,8 +5,9 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 
@@ -149,20 +150,10 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[960px] space-y-5" data-testid="market-catalog-panel">
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          data-testid="market-catalog-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="market-catalog-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="market-catalog-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="market-catalog-notice">{notice}</Notice>
       ) : null}
 
       <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">

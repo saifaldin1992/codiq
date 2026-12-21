@@ -6,8 +6,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
-  CircleAlert,
-  CircleCheck,
   Clapperboard,
   LoaderCircle,
   Trash2,
@@ -17,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Reel = {
   id: string;
@@ -133,20 +132,10 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="merchant-market-reels">
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          data-testid="merchant-reels-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="merchant-reels-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="merchant-reels-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="merchant-reels-notice">{notice}</Notice>
       ) : null}
       <form
         ref={form}

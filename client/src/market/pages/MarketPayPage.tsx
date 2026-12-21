@@ -12,6 +12,7 @@ import { accountCall, useShopper } from "../market-shopper";
 import { iqd } from "../market-products";
 import { MarketSignIn } from "./MarketAccountPages";
 import { LOCALE } from "@/lib/locale";
+import { Notice } from "@/components/ui/notice";
 
 type Payment = {
   id: string;
@@ -71,9 +72,7 @@ export function MarketPayPage() {
   }
   if (!payment)
     return failure ? (
-      <p className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger">
-        {failure}
-      </p>
+      <Notice tone="danger">{failure}</Notice>
     ) : (
       <p className="py-10 text-center text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
@@ -149,9 +148,9 @@ export function MarketPayPage() {
         </section>
       ) : null}
       {failure ? (
-        <p className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
+        <Notice tone="danger" size="sm">
           {failure}
-        </p>
+        </Notice>
       ) : null}
       {payment.order ? (
         <Link

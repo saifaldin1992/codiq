@@ -28,6 +28,7 @@ import { StoreListRow } from "../components/StoreCards";
 import { StoreMap, type MapBox, type MapConfig, type MapPin } from "../map/StoreMap";
 import { LOCALE } from "@/lib/locale";
 import type { RouteResult } from "./market-map-types";
+import { Notice } from "@/components/ui/notice";
 
 function useMapConfig() {
   const [config, setConfig] = useState<MapConfig | null>(null);
@@ -102,9 +103,7 @@ export function MarketMapPage() {
 
   if (failure)
     return (
-      <p className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-        {failure}
-      </p>
+      <Notice tone="danger">{failure}</Notice>
     );
   if (!config)
     return (
@@ -337,9 +336,7 @@ export function MarketRoutePage() {
 
   if (failure)
     return (
-      <p className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-        {failure}
-      </p>
+      <Notice tone="danger">{failure}</Notice>
     );
   if (!config)
     return (
@@ -477,12 +474,7 @@ export function MarketRoutePage() {
         className="h-[45vh] min-h-[280px] w-full overflow-hidden rounded-[24px] bg-codiq-surface-sunken"
       />
       {problem ? (
-        <p
-          className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger"
-          data-testid="market-route-problem"
-        >
-          {problem}
-        </p>
+        <Notice tone="danger" testId="market-route-problem">{problem}</Notice>
       ) : null}
       {searching ? (
         <p className="text-center text-xs text-codiq-text-muted">

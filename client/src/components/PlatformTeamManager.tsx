@@ -6,7 +6,6 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  CircleAlert,
   KeyRound,
   LoaderCircle,
   RefreshCw,
@@ -24,6 +23,7 @@ import {
 } from "@/components/TeamShared";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import { Notice } from "@/components/ui/notice";
 import {
   PERMISSION_LABELS,
   ROLE_LABELS,
@@ -126,9 +126,7 @@ export function AuditTimeline() {
         وقوعه.
       </p>
       {failure ? (
-        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-4">{failure}</Notice>
       ) : null}
       {events === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
@@ -356,12 +354,7 @@ export function PlatformTeamManager() {
               </Button>
             </div>
             {failure ? (
-              <p
-                data-testid="platform-team-error"
-                className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-              >
-                <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-              </p>
+              <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>
             ) : null}
             <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-accent-soft px-4 py-3 text-xs font-semibold text-codiq-accent-on-soft">
               <span>رابط دخول الطاقم:</span>
@@ -384,12 +377,9 @@ export function PlatformTeamManager() {
               </button>
             </div>
             {notice ? (
-              <p
-                data-testid="platform-team-notice"
-                className="mb-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-              >
+              <Notice tone="success" className="mb-4" testId="platform-team-notice">
                 {notice}
-              </p>
+              </Notice>
             ) : null}
             {team === null && !failure ? (
               <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>

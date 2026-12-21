@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import { CircleAlert, Copy, Crown, Gift, LoaderCircle, Ticket } from "lucide-react";
+import { Copy, Crown, Gift, LoaderCircle, Ticket } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { iqd } from "../market-products";
@@ -17,6 +17,7 @@ import { MarketSignIn } from "./MarketAccountPages";
 import { PendingPointsNote, type Points } from "../points-view";
 import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 
 type Coupon = {
   id: string;
@@ -160,12 +161,7 @@ export function MarketCouponsPage() {
         ))}
       </div>
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-          data-testid="market-coupons-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" size="sm" testId="market-coupons-error">{failure}</Notice>
       ) : null}
       {which === "offers" ? (
         !offers ? (
@@ -468,20 +464,10 @@ export function MarketPointsPage() {
         للمنتجات، عند استلام الطلب، ومضاعفة حسب مستواك.
       </p>
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-          data-testid="market-points-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" size="sm" testId="market-points-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="rounded-2xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
-          data-testid="market-points-notice"
-        >
-          {notice}
-        </p>
+        <Notice tone="success" size="sm" testId="market-points-notice">{notice}</Notice>
       ) : null}
       {shop.length ? (
         <section className="space-y-2">

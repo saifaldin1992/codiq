@@ -1,7 +1,8 @@
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { invalidatePlatformBrand, usePlatformBrand } from "@/hooks/usePlatformBrand";
-import { CircleAlert, ImageUp, Info, RotateCcw } from "lucide-react";
+import { ImageUp, Info, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 
 /**
@@ -120,22 +121,14 @@ export function PlatformLogoSection() {
           </div>
 
           {failure ? (
-            <p
-              role="alert"
-              data-testid="platform-logo-error"
-              className="mt-4 flex items-start gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
-            >
-              <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <Notice tone="danger" className="mt-4 leading-6" testId="platform-logo-error">
               {failure}
-            </p>
+            </Notice>
           ) : null}
           {done ? (
-            <p
-              data-testid="platform-logo-done"
-              className="mt-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-            >
+            <Notice tone="success" className="mt-4" testId="platform-logo-done">
               {done}
-            </p>
+            </Notice>
           ) : null}
 
           {/* Said before the upload, not discovered after it. */}

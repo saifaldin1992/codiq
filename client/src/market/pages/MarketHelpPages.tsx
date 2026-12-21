@@ -7,7 +7,6 @@ import {
   Bell,
   CheckCheck,
   ChevronDown,
-  CircleAlert,
   Copy,
   Heart,
   LifeBuoy,
@@ -34,6 +33,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
+import { Notice } from "@/components/ui/notice";
 
 const tabClass = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
@@ -50,12 +50,7 @@ const loading = (
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
-    <p
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-      data-testid="market-help-error"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
+    <Notice tone="danger" size="sm" testId="market-help-error">{text}</Notice>
   ) : null;
 }
 

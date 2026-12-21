@@ -56,8 +56,9 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 
 ## المكوّنات
 
-- **الأساس:** `client/src/components/ui/` — `button` و`input` و`dialog` و`sheet` و`tabs` و`switch` و`card`
-  و`confirm-dialog` و`empty-state` و`skeleton` و`toast-host` وغيرها. استعملها قبل أن تكتب عنصراً جديداً.
+- **الأساس:** `client/src/components/ui/` — `button` و`input` و`dialog` و`sheet` و`tabs` و`switch`
+  و`notice` و`confirm-dialog` و`empty-state` و`skeleton` و`toast-host` وغيرها. استعملها قبل أن تكتب عنصراً جديداً.
+- **نتيجة الفعل:** `<Notice tone="danger">` أو `"success"` أو `"warning"` — لا تكتب السطر باليد (`ui:guard`، ق-374).
 - **Astryx** (نظام Meta، تجريبيّ): بابٌ واحد `components/astryx/AstryxScope.tsx`، ويُحمَّل كسولاً فقط. متى يجوز
   استعماله وكيف: [`adr/ADR-008-astryx-design-system.md`](adr/ADR-008-astryx-design-system.md).
 - **العلامة:** `components/BrandMark.tsx` (`BrandMark` و`BrandLockup`)، ومواصفاتها في [`brand/`](brand/).

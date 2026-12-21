@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { ShieldAlert, FileUp, LoaderCircle, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
 import { FullExportCard } from "./full-export";
 
@@ -85,21 +86,13 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[1030px] space-y-5">
       {failure ? (
-        <p
-          data-testid="csv-error"
-          className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          {failure}
-        </p>
+        <Notice tone="danger" testId="csv-error">{failure}</Notice>
       ) : null}
       {result ? (
-        <p
-          data-testid="csv-import-success"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
+        <Notice tone="success" testId="csv-import-success">
           تم الاستيراد بالكامل: {result.createdProducts} منتج جديد و{result.createdVariants} متغير
           إضافي داخل المتجر الحالي.
-        </p>
+        </Notice>
       ) : null}
       <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="flex items-center gap-3">

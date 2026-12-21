@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { ReturnKindPicker, type ReturnKind } from "@/components/returns/ReturnKindPicker";
-import { CircleAlert, LoaderCircle, RotateCcw, Star, XCircle } from "lucide-react";
+import { LoaderCircle, RotateCcw, Star, XCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 import type { AfterSalesOptions, Reason } from "./order-after-sales-types";
 
 export type AfterSales = {
@@ -53,12 +54,7 @@ const secondary =
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
-    <p
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-      data-testid="market-after-sales-error"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
+    <Notice tone="danger" size="sm" testId="market-after-sales-error">{text}</Notice>
   ) : null;
 }
 

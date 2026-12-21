@@ -12,8 +12,9 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, Eye, EyeOff, LoaderCircle, RefreshCw, Star } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
 import { LOCALE } from "@/lib/locale";
@@ -130,9 +131,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
       </p>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!reviews && !failure ? (
         <p className="text-sm text-codiq-text-muted">

@@ -4,10 +4,10 @@
  * when the TEST providers are on, and when online payment is off.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Payment = {
   id: string;
@@ -68,9 +68,7 @@ export function PlatformMarketPaymentsPanel() {
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-payments">
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {page?.mode === "fake" ? (
         <p

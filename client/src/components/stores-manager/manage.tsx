@@ -3,8 +3,9 @@
  * StoresManager.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect, FormEvent } from "react";
-import { CircleAlert, LoaderCircle, StoreIcon, Pencil, Copy, ExternalLink } from "lucide-react";
+import { LoaderCircle, StoreIcon, Pencil, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { type StoreSummary, apiJson, StatusPill } from "./shared";
 import { StoreStatusPanel } from "./status";
 import { StoreMaintenanceWindows } from "./windows";
@@ -77,14 +78,10 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[640px] space-y-4">
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success">
-          {notice}
-        </p>
+        <Notice tone="success">{notice}</Notice>
       ) : null}
       {store === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">

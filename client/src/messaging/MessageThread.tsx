@@ -4,7 +4,7 @@
  * what this side wrote, and block. Every request goes through the `api` the screen hands in.
  */
 import { useState } from "react";
-import { CircleAlert, LoaderCircle, Send, Trash2 } from "lucide-react";
+import { LoaderCircle, Send, Trash2 } from "lucide-react";
 import { MessageCardView } from "./MessageCards";
 import { ClosedNote, DeskBar, RatingForm } from "./ThreadDesk";
 import { EscalationLine, ReportButton } from "./ThreadSafety";
@@ -19,6 +19,7 @@ import {
   type ThreadSide,
 } from "./types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 function Bubble({
   message,
@@ -285,11 +286,8 @@ export function MessageThread({
 
 export function Failure({ text }: { text: string | null }) {
   return text ? (
-    <p
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-      data-testid="message-error"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
+    <Notice tone="danger" size="sm" testId="message-error">
+      {text}
+    </Notice>
   ) : null;
 }

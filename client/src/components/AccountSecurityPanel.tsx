@@ -23,10 +23,11 @@
  * signs you out while you are using it is a control people press once.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { LoaderCircle, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
+import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
 import { readError } from "@/lib/read-error";
 import { dateTimeFormat as when } from "@/lib/locale";
@@ -216,25 +217,16 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
         </div>
 
         {failure && (
-          <p
-            data-testid="password-change-error"
-            className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          >
-            <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-          </p>
+          <Notice tone="danger" testId="password-change-error">{failure}</Notice>
         )}
         {done !== null && (
-          <p
-            data-testid="password-change-done"
-            className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          >
-            <ShieldCheck className="h-4 w-4 shrink-0" />
+          <Notice tone="success" testId="password-change-done">
             {/* The count is stated because it is EVIDENCE. «تم التغيير» is a
-                promise; «وأُنهيت 3 جلسات أخرى» is a fact he can check against
-                the list on the next screen. */}
+            promise; «وأُنهيت 3 جلسات أخرى» is a fact he can check against
+            the list on the next screen. */}
             تم تغيير كلمة المرور.
             {done > 0 ? ` وأُنهيت ${endedSessionsPhrase(done)}.` : " لم تكن هناك جلسات أخرى."}
-          </p>
+          </Notice>
         )}
 
         <Button
@@ -302,9 +294,7 @@ function SessionsCard() {
       </p>
 
       {failure && (
-        <p className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-5">{failure}</Notice>
       )}
 
       {sessions === null ? (

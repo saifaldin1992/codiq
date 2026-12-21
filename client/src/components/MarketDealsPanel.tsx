@@ -5,8 +5,9 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, Zap } from "lucide-react";
+import { LoaderCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
@@ -127,20 +128,10 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
         يتغيّر شيء بعد بدء الساعة.
       </p>
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          data-testid="market-deals-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="market-deals-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="market-deals-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="market-deals-notice">{notice}</Notice>
       ) : null}
       {campaigns.length === 0 ? (
         <p className="rounded-[24px] bg-codiq-surface p-6 text-sm text-codiq-text-muted">

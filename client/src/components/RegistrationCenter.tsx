@@ -3,8 +3,9 @@
  * toggle and the pending merchant application queue (ADR-006).
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, RefreshCw, UserCheck } from "lucide-react";
+import { LoaderCircle, RefreshCw, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { type SurveyAnswers, SurveyAnswersLine } from "@/components/registration/survey-answers";
@@ -154,17 +155,10 @@ export function RegistrationCenter() {
           </Button>
         </div>
         {failure ? (
-          <p className="mb-3 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
+          <Notice tone="danger" className="mb-3">{failure}</Notice>
         ) : null}
         {notice ? (
-          <p
-            data-testid="registration-notice"
-            className="mb-3 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          >
-            {notice}
-          </p>
+          <Notice tone="success" className="mb-3" testId="registration-notice">{notice}</Notice>
         ) : null}
         {requests?.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا توجد طلبات معلقة حالياً.</p>

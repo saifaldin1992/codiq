@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import {
   BadgeCheck,
-  CircleAlert,
   CircleUserRound,
   LoaderCircle,
   LogOut,
@@ -17,6 +16,7 @@ import {
 import { MobileDrawer } from "@/components/MobileDrawer";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { BrandMark } from "@/components/BrandMark";
 import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
 import { PERMISSION_LABELS } from "@/components/StoreTeamManager";
@@ -183,9 +183,7 @@ export default function StaffDashboard() {
   if (failure) {
     return (
       <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-5 py-4 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       </main>
     );
   }

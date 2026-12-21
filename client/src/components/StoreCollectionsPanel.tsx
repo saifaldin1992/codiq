@@ -4,10 +4,11 @@
  * «مجموعاتي» block in «واجهة المتجر». The server checks every product is his.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CircleAlert, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 import { ProductPickerDialog } from "@/components/catalog/product-picker";
 import { t } from "@/i18n";
 
@@ -39,11 +40,7 @@ const request: Call = async (url, init = {}) => {
 };
 
 function ErrorLine({ text }: { text: string | null }) {
-  return text ? (
-    <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
-  ) : null;
+  return text ? <Notice tone="danger">{text}</Notice> : null;
 }
 
 /** ك-9: the one product picker, opened on this collection's products in their order. */

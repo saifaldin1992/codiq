@@ -13,8 +13,9 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, PackageSearch, RefreshCw } from "lucide-react";
+import { LoaderCircle, PackageSearch, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { numberFormat as number } from "@/lib/locale";
 
 type Forecast = {
@@ -71,9 +72,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
       </div>
 
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {!forecasts && !failure ? (
         <p className="text-sm text-codiq-text-muted">

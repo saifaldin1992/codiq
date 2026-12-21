@@ -8,8 +8,9 @@
  */
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { CircleAlert, FileText, LoaderCircle, Printer } from "lucide-react";
+import { FileText, LoaderCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { useModal } from "@/hooks/useFocusTrap";
 import { t } from "@/i18n";
 import type { InvoiceSheet, PrintOrder } from "./documents";
@@ -112,14 +113,7 @@ function CustomerInvoiceSheet({
             </Button>
           </div>
         </div>
-        {failure ? (
-          <p
-            role="alert"
-            className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          >
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
-        ) : null}
+        {failure ? <Notice tone="danger">{failure}</Notice> : null}
         {!answer && !failure ? (
           <p className="text-sm text-codiq-text-muted">
             <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" />

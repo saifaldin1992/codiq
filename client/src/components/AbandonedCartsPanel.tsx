@@ -7,7 +7,6 @@
  * «استُردت» stat is labeled as correlation («تحوّلت بعد الرسالة»), not causation.
  */
 import {
-  CircleAlert,
   LoaderCircle,
   MailCheck,
   RefreshCw,
@@ -20,6 +19,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
 import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
@@ -145,20 +145,10 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[1030px] space-y-5">
       {failure ? (
-        <p
-          data-testid="abandoned-error"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="abandoned-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid="abandoned-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
-          {notice}
-        </p>
+        <Notice tone="success" testId="abandoned-notice">{notice}</Notice>
       ) : null}
 
       <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">

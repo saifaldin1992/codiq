@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, FileDown, LoaderCircle, RefreshCw, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
@@ -199,17 +200,10 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           </label>
         </div>
         {failure ? (
-          <p className="mt-4 rounded-xl bg-codiq-danger-soft px-3 py-2 text-sm font-semibold text-codiq-danger">
-            {failure}
-          </p>
+          <Notice tone="danger" className="mt-4">{failure}</Notice>
         ) : null}
         {message ? (
-          <p
-            className="mt-4 rounded-xl bg-codiq-success-soft px-3 py-2 text-sm font-semibold text-codiq-success"
-            data-testid="delivery-notice"
-          >
-            {message}
-          </p>
+          <Notice tone="success" className="mt-4" testId="delivery-notice">{message}</Notice>
         ) : null}
       </div>
 

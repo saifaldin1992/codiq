@@ -6,9 +6,10 @@
 import { PlatformLogoSection } from "@/components/PlatformLogoSection";
 import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, Globe2, LoaderCircle, Plug2, ServerCog, UserCheck } from "lucide-react";
+import { Globe2, LoaderCircle, Plug2, ServerCog, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { Notice } from "@/components/ui/notice";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -50,9 +51,9 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
         <UserCheck className="h-4 w-4" /> سياسة التسجيل الذاتي للتجار
       </p>
       {failure ? (
-        <p className="mb-3 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-3">
+          {failure}
+        </Notice>
       ) : null}
       {mode === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">

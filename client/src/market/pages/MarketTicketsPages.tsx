@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import { CircleAlert, ImagePlus, LifeBuoy, LoaderCircle, Send } from "lucide-react";
+import { ImagePlus, LifeBuoy, LoaderCircle, Send } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -12,6 +12,7 @@ import { MarketSignIn } from "./MarketAccountPages";
 import { TicketEarlierNote } from "../../components/TicketEarlierNote";
 import type { TicketCard, TicketView, Options } from "../ticket-types";
 import { MoreButton } from "../components/MoreButton";
+import { Notice } from "@/components/ui/notice";
 
 const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
 const input =
@@ -28,12 +29,7 @@ const TONE: Record<string, string> = {
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
-    <p
-      className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-      data-testid="market-ticket-error"
-    >
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
+    <Notice tone="danger" size="sm" testId="market-ticket-error">{text}</Notice>
   ) : null;
 }
 

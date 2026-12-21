@@ -6,7 +6,7 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { CircleAlert, Gift, LoaderCircle, Medal, Share2, Sparkles, Trophy } from "lucide-react";
+import { Gift, LoaderCircle, Medal, Share2, Sparkles, Trophy } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { useMarketList } from "../use-market-list";
@@ -15,6 +15,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { MarketSignIn } from "./MarketAccountPages";
 import { MoreButton } from "../components/MoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -312,12 +313,7 @@ export function MarketWheelPage() {
             {shopper ? "لفّ العجلة" : "سجّل الدخول لتلعب"}
           </button>
           {failure ? (
-            <p
-              className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-              data-testid="market-wheel-error"
-            >
-              <CircleAlert className="h-4 w-4" /> {failure}
-            </p>
+            <Notice tone="danger" size="sm" testId="market-wheel-error">{failure}</Notice>
           ) : null}
           {result ? (
             <section
@@ -413,9 +409,7 @@ function WheelPrizes() {
   return (
     <div className="space-y-3" data-testid="market-wheel-prizes">
       {failure ? (
-        <p className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
-          {failure}
-        </p>
+        <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
       {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
         <MarketEmptyState icon={Gift} title="ما ربحت جوائز بعد" body="لفّ العجلة، جائزتك قريبة." />

@@ -6,8 +6,9 @@
 import { wholeNumber } from "@/lib/whole-number";
 import { useCallback, useEffect, useState } from "react";
 import { governorateLabel } from "@shared/geo/governorates";
-import { CircleAlert, LoaderCircle, Truck } from "lucide-react";
+import { LoaderCircle, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
 import { t } from "@/i18n";
@@ -159,20 +160,14 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
           التوصيل بالدينار العراقي.
         </p>
         {failure ? (
-          <p
-            data-testid="delivery-error"
-            className="mb-4 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          >
-            <CircleAlert className="h-4 w-4" /> {failure}
-          </p>
+          <Notice tone="danger" className="mb-4" testId="delivery-error">
+            {failure}
+          </Notice>
         ) : null}
         {notice ? (
-          <p
-            data-testid="delivery-notice"
-            className="mb-4 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          >
+          <Notice tone="success" className="mb-4" testId="delivery-notice">
             {notice}
-          </p>
+          </Notice>
         ) : null}
         {rates === null && !failure ? (
           <p className="text-sm text-codiq-text-muted">

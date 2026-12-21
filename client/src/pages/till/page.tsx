@@ -64,6 +64,7 @@ import {
   TillDialog,
 } from "./shared";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 export default function TillPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -1226,12 +1227,7 @@ export default function TillPage() {
           </div>
 
           {payError && (
-            <p
-              data-testid="till-pay-error"
-              className="mt-3 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-            >
-              <CircleAlert className="h-4 w-4 shrink-0" /> {payError}
-            </p>
+            <Notice tone="danger" className="mt-3" testId="till-pay-error">{payError}</Notice>
           )}
 
           {/* A failed ENQUEUE write is money that dies with a reload — a hard

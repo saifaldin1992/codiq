@@ -12,8 +12,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Link } from "wouter";
-import { CircleAlert, Clock3, LoaderCircle, PackageX, RotateCcw } from "lucide-react";
+import { Clock3, LoaderCircle, PackageX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
@@ -126,11 +127,7 @@ export default function CustomerReturnsPage() {
       <h1 className="flex items-center gap-2 text-lg font-black text-[var(--storefront-text)]">
         <RotateCcw className="h-5 w-5" /> إرجاعاتي
       </h1>
-      {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {!requests ? (
         <p className="text-sm text-[var(--storefront-muted)]">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…

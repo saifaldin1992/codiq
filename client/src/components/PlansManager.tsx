@@ -17,7 +17,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Archive,
   ArchiveRestore,
-  CircleAlert,
   Layers3,
   LoaderCircle,
   Plus,
@@ -26,6 +25,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
 
@@ -210,17 +210,14 @@ function PlanCard({
         testPrefix={`plan-switch-${plan.code}`}
       />
       {failure ? (
-        <p className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger">
+        <Notice tone="danger" size="sm" className="mt-3">
           {failure}
-        </p>
+        </Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid={`plan-saved-${plan.code}`}
-          className="mt-3 rounded-xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
-        >
+        <Notice tone="success" size="sm" className="mt-3" testId={`plan-saved-${plan.code}`}>
           {notice}
-        </p>
+        </Notice>
       ) : null}
       <Button
         data-testid={`plan-save-${plan.code}`}
@@ -414,20 +411,14 @@ function CreatePlanForm({
         testPrefix="plan-create-switch"
       />
       {failure ? (
-        <p
-          data-testid="plan-create-error"
-          className="mt-3 rounded-xl bg-codiq-danger-soft px-3 py-2 text-xs font-semibold text-codiq-danger"
-        >
+        <Notice tone="danger" size="sm" className="mt-3" testId="plan-create-error">
           {failure}
-        </p>
+        </Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid="plan-create-success"
-          className="mt-3 rounded-xl bg-codiq-success-soft px-3 py-2 text-xs font-semibold text-codiq-success"
-        >
+        <Notice tone="success" size="sm" className="mt-3" testId="plan-create-success">
           {notice}
-        </p>
+        </Notice>
       ) : null}
       <Button
         data-testid="plan-create-submit"
@@ -476,11 +467,7 @@ export function PlansManager() {
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
       </div>
-      {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {plans === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">
           <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…

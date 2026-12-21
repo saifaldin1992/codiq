@@ -8,12 +8,13 @@
  * his own password within seven days. Only he can switch that membership on.
  */
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, UserPlus } from "lucide-react";
+import { LoaderCircle, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { InvitationLine, InviteExisting, invite } from "./MerchantTeamInvitation";
 import { askDelete } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 
 export type Member = {
   id: string;
@@ -53,9 +54,9 @@ function RoleSelect(props: {
 
 function ErrorLine({ text }: { text: string | null }) {
   return text ? (
-    <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger sm:col-span-2">
-      <CircleAlert className="h-4 w-4 shrink-0" /> {text}
-    </p>
+    <Notice tone="danger" className="sm:col-span-2">
+      {text}
+    </Notice>
   ) : null;
 }
 

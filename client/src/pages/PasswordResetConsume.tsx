@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { BrandLockup } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import { Notice } from "@/components/ui/notice";
 
 /**
  * PR-1 — «اختر كلمة سر جديدة»: the page a reset link opens.
@@ -118,10 +119,10 @@ export default function PasswordResetConsume() {
 
           {state === "dead" ? (
             <div data-testid="reset-consume-dead" role="alert" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger">
+              <Notice tone="danger" className="leading-6">
                 هذا الرابط لم يعد صالحاً — فقد يكون استُعمل من قبل، أو انتهت مدته، أو طلبت رابطاً
                 أحدث منه.
-              </p>
+              </Notice>
               <p className="text-sm leading-6 text-codiq-text-muted">
                 اطلب رابطاً جديداً من صفحة الاستعادة، وسيصلك خلال دقائق.
               </p>
@@ -169,13 +170,9 @@ export default function PasswordResetConsume() {
                 </div>
               </div>
               {error ? (
-                <p
-                  role="alert"
-                  data-testid="reset-consume-error"
-                  className="mt-4 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-danger"
-                >
+                <Notice tone="danger" className="mt-4 leading-6" testId="reset-consume-error">
                   {error}
-                </p>
+                </Notice>
               ) : null}
               <Button
                 disabled={pending}
@@ -189,9 +186,9 @@ export default function PasswordResetConsume() {
 
           {state === "done" ? (
             <div data-testid="reset-consume-done" role="status" className="mt-4 space-y-3">
-              <p className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold leading-6 text-codiq-success">
+              <Notice tone="success" className="leading-6">
                 تم تعيين كلمة السر الجديدة.
-              </p>
+              </Notice>
               {/* The count is EVIDENCE, said only when there is something to say.
                   A line reading «أُنهيت 0 جلسات» every time is how a person learns
                   to skim past the time it says 3. */}

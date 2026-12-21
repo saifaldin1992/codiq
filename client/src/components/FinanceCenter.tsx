@@ -4,10 +4,11 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, CircleAlert, LoaderCircle, RefreshCw, Scale } from "lucide-react";
+import { Banknote, LoaderCircle, RefreshCw, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
@@ -242,17 +243,10 @@ export function FinanceCenter() {
         </div>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid="finance-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
-          {notice}
-        </p>
+        <Notice tone="success" testId="finance-notice">{notice}</Notice>
       ) : null}
       {report === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import type { Profile, Day } from "./market-profile-types";
 
 type Geography = {
@@ -127,9 +128,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
   if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   if (!data || !draft)
     return failure ? (
-      <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-        <CircleAlert className="h-4 w-4" /> {failure}
-      </p>
+      <Notice tone="danger">{failure}</Notice>
     ) : (
       <p className="text-sm text-codiq-text-muted">
         <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> جارٍ التحميل…
@@ -195,20 +194,10 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[860px] space-y-5" data-testid="market-profile-panel">
       {failure ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-          data-testid="market-profile-error"
-        >
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="market-profile-error">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          className="flex items-center gap-2 rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-          data-testid="market-profile-notice"
-        >
-          <CircleCheck className="h-4 w-4" /> {notice}
-        </p>
+        <Notice tone="success" testId="market-profile-notice">{notice}</Notice>
       ) : null}
 
       <section className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">

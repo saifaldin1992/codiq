@@ -3,9 +3,10 @@
  * ticket discounts (`settings.manage`). A cashier whose session cannot read it
  * does not see the card at all — it is not an error he caused.
  */
-import { CircleAlert, ReceiptText } from "lucide-react";
+import { ReceiptText } from "lucide-react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { count, formatWhen, ReviewedButton, useReviewQueue } from "./pos-review-queue";
+import { Notice } from "@/components/ui/notice";
 
 type PriceDeviation = {
   id: string;
@@ -61,12 +62,9 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
       </p>
 
       {failure && (
-        <p
-          data-testid="pos-price-deviations-error"
-          className="mb-5 flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <CircleAlert className="h-4 w-4 shrink-0" /> {failure}
-        </p>
+        <Notice tone="danger" className="mb-5" testId="pos-price-deviations-error">
+          {failure}
+        </Notice>
       )}
 
       {deviations === null ? (

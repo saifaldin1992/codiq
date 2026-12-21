@@ -4,8 +4,9 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, CreditCard, LoaderCircle, RefreshCw } from "lucide-react";
+import { CreditCard, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
@@ -142,17 +143,10 @@ export function SubscriptionsManager() {
         </Button>
       </div>
       {failure ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger">
-          <CircleAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger">{failure}</Notice>
       ) : null}
       {notice ? (
-        <p
-          data-testid="subscription-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
-          {notice}
-        </p>
+        <Notice tone="success" testId="subscription-notice">{notice}</Notice>
       ) : null}
       {merchants === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">

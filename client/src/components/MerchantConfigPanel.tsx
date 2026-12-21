@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { Notice } from "@/components/ui/notice";
 
 type Level = "platform" | "plan" | "merchant" | "store" | "customer";
 type Setting = {
@@ -105,13 +106,13 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
           ولا تتّسع، والسماح يُغلق ولا يُفتح — فلا تكسر إعداداتك ما فوقها.
         </p>
         {notice ? (
-          <p
-            role="status"
-            className={`mt-4 rounded-xl px-3 py-2 text-sm font-semibold ${notice.failed ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
-            data-testid="config-notice"
+          <Notice
+            tone={notice.failed ? "danger" : "success"}
+            className="mt-4"
+            testId="config-notice"
           >
             {notice.message}
-          </p>
+          </Notice>
         ) : null}
       </div>
       <div className="rounded-[26px] bg-codiq-surface p-2 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-4">

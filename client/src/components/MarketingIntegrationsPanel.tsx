@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardFetch } from "@/lib/dashboard-api";
 import { arIntegrations } from "@/i18n/ar-integrations";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 type Settings = {
   metaPixelId: string | null;
@@ -126,20 +127,10 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
   return (
     <div className="max-w-[860px] space-y-5">
       {failure ? (
-        <p
-          data-testid="integrations-error"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-danger-soft px-4 py-3 text-sm font-semibold text-codiq-danger"
-        >
-          <ShieldAlert className="h-4 w-4" /> {failure}
-        </p>
+        <Notice tone="danger" testId="integrations-error">{failure}</Notice>
       ) : null}
       {message ? (
-        <p
-          data-testid="integrations-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
-          {message}
-        </p>
+        <Notice tone="success" testId="integrations-notice">{message}</Notice>
       ) : null}
       <form
         onSubmit={save}

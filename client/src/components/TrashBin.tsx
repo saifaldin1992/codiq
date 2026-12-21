@@ -43,6 +43,7 @@ import {
 } from "@/components/DeleteConfirmSheet";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
 
 const TAB_ORDER: TrashEntityType[] = ["product", "product_category", "coupon", "staff_membership"];
 
@@ -330,12 +331,7 @@ export function TrashBin({
       </div>
 
       {notice ? (
-        <p
-          data-testid="trash-notice"
-          className="rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success"
-        >
-          {notice}
-        </p>
+        <Notice tone="success" testId="trash-notice">{notice}</Notice>
       ) : null}
 
       <div
