@@ -155,7 +155,7 @@ export function PlatformPulse() {
               variant={days === option ? "default" : "outline"}
               data-testid={`pulse-window-${option}`}
               onClick={() => setDays(option)}
-              className={`h-8 rounded-xl px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
+              className={`h-8 px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
             >
               {option} يوماً
             </Button>
@@ -255,7 +255,7 @@ export function PlatformPulse() {
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 rounded-xl text-codiq-text-muted"
+              className="h-8 text-codiq-text-muted"
               onClick={() => setCohort(null)}
             >
               إغلاق

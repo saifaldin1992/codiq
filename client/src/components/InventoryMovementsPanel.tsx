@@ -191,7 +191,7 @@ export function InventoryMovementsPanel({
           size="sm"
           disabled={busy}
           data-testid="inventory-movements-more"
-          className="mt-4 rounded-xl"
+          className="mt-4"
           onClick={() => void loadPage(cursor, productId)}
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}

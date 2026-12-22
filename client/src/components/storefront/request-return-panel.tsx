@@ -80,11 +80,11 @@ function ReturnForm(props: {
           disabled={busy || !reason.trim()}
           data-testid="request-return-confirm"
           onClick={props.onSend}
-          className="rounded-xl bg-codiq-warning hover:opacity-90"
+          className="bg-codiq-warning hover:opacity-90"
         >
           {t("returns.send")}
         </Button>
-        <Button type="button" variant="ghost" onClick={props.onClose} className="rounded-xl">
+        <Button type="button" variant="ghost" onClick={props.onClose}>
           {t("returns.cancel")}
         </Button>
       </div>
@@ -126,7 +126,6 @@ export function RequestReturnPanel({
         variant="outline"
         data-testid="request-return-open"
         onClick={() => setOpen(true)}
-        className="rounded-xl"
       >
         <RotateCcw className="ml-1 h-4 w-4" /> {t("returns.open")}
       </Button>

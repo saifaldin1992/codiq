@@ -99,7 +99,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         <Button
           type="button"
           size="sm"
-          className="self-end rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+          className="self-end bg-codiq-accent hover:bg-codiq-accent-hover"
           disabled={!code.trim()}
           onClick={() => void createFlag()}
           data-testid="flag-create"
@@ -181,7 +181,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         <Button
           type="button"
           size="sm"
-          className="self-end rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+          className="self-end bg-codiq-accent hover:bg-codiq-accent-hover"
           disabled={!rule.flag}
           onClick={() => void addRule()}
           data-testid="rule-add"

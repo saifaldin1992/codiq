@@ -102,7 +102,7 @@ function MenuFoot(props: { onSecurity: () => void; onLogout: () => void }) {
           size="xs"
           type="button"
           onClick={props.onLogout}
-          className="flex-1 rounded-xl"
+          className="flex-1"
         >
           <LogOut className="h-4 w-4" />
           {t("shell.signOut.full")}

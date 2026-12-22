@@ -197,7 +197,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             disabled={busy}
             type="submit"
             data-testid="pixels-save"
-            className="rounded-xl bg-codiq-accent px-5"
+            className="bg-codiq-accent px-5"
           >
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -210,7 +210,6 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl"
             onClick={() => void refresh()}
           >
             <RefreshCw className="ml-1 h-3.5 w-3.5" />

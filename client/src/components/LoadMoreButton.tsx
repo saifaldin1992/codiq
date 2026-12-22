@@ -46,7 +46,7 @@ export function LoadMoreButton({
         disabled={busy}
         data-testid={testId}
         onClick={() => onLoad(cursor)}
-        className={`rounded-xl ${TONE[tone]}`}
+        className={`${TONE[tone]}`}
       >
         {busy ? (
           <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

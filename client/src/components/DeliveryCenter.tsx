@@ -141,7 +141,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           <div className="flex flex-wrap gap-2">
             <a
               href={manifestHref}
-              className={buttonLook({ variant: "outline", size: "sm", className: "rounded-xl" })}
+              className={buttonLook({ variant: "outline", size: "sm" })}
               data-testid="manifest-download"
             >
               <FileDown className="h-4 w-4" />
@@ -153,7 +153,6 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
               size="sm"
               onClick={() => void load()}
               disabled={loading}
-              className="rounded-xl"
             >
               <RefreshCw className={`ml-1 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               تحديث
@@ -274,7 +273,6 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
                   disabled={!allOutstanding.length}
                   onClick={() =>
                     setSelected(
@@ -291,7 +289,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                 <Button
                   type="button"
                   size="sm"
-                  className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                  className="bg-codiq-accent hover:bg-codiq-accent-hover"
                   disabled={marking || selected.size === 0}
                   onClick={() => void markReceived()}
                   data-testid="mark-received"

@@ -270,7 +270,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             <Button
               data-testid="team-create-submit"
               disabled={busy}
-              className="rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
+              className="bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "إنشاء الموظف"}
             </Button>
@@ -296,7 +296,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
@@ -365,8 +365,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     data-testid="team-active-toggle"
                     className={
                       membership.isActive
-                        ? "rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                        : "rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+                        ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                        : "bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                     }
                     onClick={() =>
                       void run(
@@ -389,7 +389,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     variant="outline"
                     disabled={busy}
                     data-testid="team-remove"
-                    className="rounded-xl border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
+                    className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                     onClick={() => {
                       setNotice(null);
                       setUndo(null);
@@ -407,7 +407,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="rounded-xl text-codiq-text-secondary"
+                    className="text-codiq-text-secondary"
                     onClick={() => setExpanded(expanded === membership.id ? null : membership.id)}
                   >
                     {expanded === membership.id ? "إخفاء الصلاحيات" : "الصلاحيات"}

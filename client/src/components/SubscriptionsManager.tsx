@@ -142,7 +142,7 @@ export function SubscriptionsManager() {
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>

@@ -169,7 +169,7 @@ function MethodCard({
               type="submit"
               size="sm"
               disabled={busy}
-              className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+              className="bg-codiq-accent hover:bg-codiq-accent-hover"
             >
               {busy ? "جارٍ الحفظ…" : "حفظ بيانات المحفظة"}
             </Button>

@@ -157,7 +157,7 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
           variant="outline"
           size="sm"
           disabled={busy}
-          className="mt-4 rounded-xl"
+          className="mt-4"
           onClick={() => void loadPage(cursor)}
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}

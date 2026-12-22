@@ -493,7 +493,7 @@ export function DeleteConfirmSheet({
             type="button"
             variant="ghost"
             size="icon"
-            className="shrink-0 rounded-xl"
+            className="shrink-0"
             aria-label="إغلاق"
             onClick={onClose}
           >
@@ -553,7 +553,7 @@ export function DeleteConfirmSheet({
                   size="sm"
                   disabled={busy !== null}
                   data-testid="delete-sheet-deactivate"
-                  className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                  className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
                   onClick={() => void deactivate()}
                 >
                   {busy === "deactivate" ? (
@@ -572,7 +572,7 @@ export function DeleteConfirmSheet({
           <Button
             type="button"
             variant="outline"
-            className="rounded-xl sm:min-w-[120px]"
+            className="sm:min-w-[120px]"
             disabled={busy !== null}
             onClick={onClose}
           >
@@ -582,7 +582,7 @@ export function DeleteConfirmSheet({
             type="button"
             data-testid="delete-sheet-confirm"
             disabled={busy !== null || denied !== null}
-            className="rounded-xl bg-codiq-danger-hover hover:bg-codiq-danger-hover sm:flex-1"
+            className="bg-codiq-danger-hover hover:bg-codiq-danger-hover sm:flex-1"
             onClick={() => void remove()}
           >
             {busy === "remove" ? (
@@ -669,7 +669,6 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
           type="button"
           size="sm"
           variant="outline"
-          className="rounded-xl"
           disabled={busy}
           data-testid="trash-undo"
           onClick={() => void undo()}
@@ -685,7 +684,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
           type="button"
           size="sm"
           variant="ghost"
-          className="rounded-xl text-codiq-text-muted"
+          className="text-codiq-text-muted"
           onClick={onDismiss}
         >
           إخفاء

@@ -185,7 +185,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
                 type="submit"
                 disabled={busy || code.trim().length === 0}
                 data-testid="platform-staff-totp-confirm"
-                className="h-11 w-full rounded-xl text-base"
+                className="h-11 w-full text-base"
               >
                 {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تأكيد التفعيل"}
               </Button>
@@ -204,7 +204,6 @@ function CopyButton(props: { value: string; said: string; testId: string }) {
       size="xs"
       type="button"
       data-testid={props.testId}
-      className="rounded-lg"
       onClick={() => void copyAndNotify(props.value, props.said)}
     >
       نسخ

@@ -134,7 +134,7 @@ function IdentityForm({ storeSlug, onSent }: { storeSlug: string; onSent: () => 
         data-testid="identity-send"
         disabled={!draft.image || busy}
         onClick={() => void send(draft)}
-        className="w-fit rounded-xl"
+        className="w-fit"
       >
         {busy ? t("identity.sending") : t("identity.send")}
       </Button>

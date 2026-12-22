@@ -315,7 +315,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           <Button
             disabled={busy}
             type="submit"
-            className="mt-4 rounded-xl bg-codiq-accent"
+            className="mt-4 bg-codiq-accent"
           >
             إضافة التصنيف
           </Button>
@@ -366,7 +366,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           <Button
             disabled={busy || !selectedId}
             type="submit"
-            className="mt-4 rounded-xl bg-codiq-accent"
+            className="mt-4 bg-codiq-accent"
           >
             حفظ التعديلات
           </Button>

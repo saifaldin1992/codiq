@@ -21,7 +21,7 @@ export function ManualFormFooter(props: {
       ) : null}
       <Button
         disabled={pending}
-        className="rounded-xl bg-codiq-accent px-5 text-codiq-on-fill hover:bg-codiq-accent-hover"
+        className="bg-codiq-accent px-5 text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
         {pending ? props.busyLabel : props.label}
       </Button>

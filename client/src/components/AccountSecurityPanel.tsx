@@ -234,7 +234,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
           type="submit"
           disabled={busy || !ready}
           data-testid="password-change-submit"
-          className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
+          className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تغيير كلمة المرور"}
         </Button>
@@ -332,7 +332,7 @@ function SessionsCard() {
                         })
                       )
                     }
-                    className="shrink-0 rounded-xl"
+                    className="shrink-0"
                   >
                     {busy === session.id ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -358,7 +358,7 @@ function SessionsCard() {
                   })
                 )
               }
-              className="mt-6 gap-2 rounded-xl"
+              className="mt-6 gap-2"
             >
               <LogOut className="h-4 w-4" />
               {/* Named, not «كل الجلسات»: a control that might sign you out

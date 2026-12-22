@@ -227,7 +227,7 @@ export function MaintenanceTab({
           size="sm"
           disabled={saving || !canSubmit}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+          className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
           data-testid="window-submit"
         >
           {saving ? (
@@ -289,7 +289,6 @@ export function MaintenanceTab({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-xl"
                     onClick={() => void cancel(row.id)}
                     data-testid="window-cancel"
                   >
@@ -305,7 +304,7 @@ export function MaintenanceTab({
             type="button"
             variant="outline"
             size="sm"
-            className="mt-3 rounded-xl"
+            className="mt-3"
             onClick={() => void load(nextCursor)}
           >
             تحميل المزيد

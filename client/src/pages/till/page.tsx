@@ -716,7 +716,6 @@ export default function TillPage() {
                 type="button"
                 data-testid="till-queue-counters"
                 onClick={() => setQueueOpen(true)}
-                className="rounded-xl"
               >
                 <span>
                   مؤكدة <span className="tabular-nums">{money.format(queueState.confirmed)}</span>
@@ -766,7 +765,6 @@ export default function TillPage() {
                   window.location.assign(`/merchant/stores/${encodeURIComponent(slug)}/dashboard`);
               }}
               data-testid="till-exit"
-              className="rounded-xl"
             >
               <LayoutDashboard className="h-3.5 w-3.5" /> خروج إلى اللوحة
             </Button>
@@ -820,7 +818,7 @@ export default function TillPage() {
               variant="outline"
               size="sm"
               data-testid="till-devices-retry"
-              className="mt-4 gap-2 rounded-xl"
+              className="mt-4 gap-2"
               onClick={() => void loadDevices()}
             >
               <RefreshCw className="h-4 w-4" /> إعادة المحاولة
@@ -837,7 +835,7 @@ export default function TillPage() {
               اربط جهازاً أولاً من <strong>الإعدادات ← نقطة البيع</strong> في لوحة التاجر، ثم عُد
               إلى هذه الشاشة.
             </p>
-            <Button asChild className="rounded-xl font-bold">
+            <Button asChild className="font-bold">
               <Link
                 href={`/merchant/stores/${encodeURIComponent(slug)}/dashboard/settings/pos`}
                 data-testid="till-goto-settings"
@@ -881,7 +879,7 @@ export default function TillPage() {
                   variant="outline"
                   size="sm"
                   data-testid="till-catalog-retry"
-                  className="mt-4 gap-2 rounded-xl"
+                  className="mt-4 gap-2"
                   onClick={() => setCatalogReload((n) => n + 1)}
                 >
                   <RefreshCw className="h-4 w-4" /> إعادة المحاولة
@@ -1030,7 +1028,6 @@ export default function TillPage() {
                             size="icon-sm"
                             data-testid={`till-line-dec-${line.variantId}`}
                             aria-label="إنقاص الكمية"
-                            className="rounded-lg"
                             onClick={() => stepLine(line.variantId, -1)}
                           >
                             <Minus className="h-3.5 w-3.5" />
@@ -1043,7 +1040,6 @@ export default function TillPage() {
                             size="icon-sm"
                             data-testid={`till-line-inc-${line.variantId}`}
                             aria-label="زيادة الكمية"
-                            className="rounded-lg"
                             onClick={() => stepLine(line.variantId, 1)}
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -1095,7 +1091,7 @@ export default function TillPage() {
                 data-testid="till-collect"
                 disabled={cart.length === 0}
                 onClick={openPayment}
-                className="mt-4 w-full gap-2 rounded-2xl py-6 text-lg font-bold"
+                className="mt-4 w-full gap-2 py-6 text-lg font-bold"
               >
                 <Banknote className="h-5 w-5" /> حصّل
                 <span
@@ -1182,7 +1178,7 @@ export default function TillPage() {
               variant="outline"
               size="sm"
               data-testid="till-quick-exact"
-              className="rounded-xl font-bold"
+              className="font-bold"
               onClick={() => setPayment({ received: String(total) })}
             >
               مبلغ مضبوط
@@ -1193,7 +1189,7 @@ export default function TillPage() {
                 variant="outline"
                 size="sm"
                 data-testid={`till-quick-${note}`}
-                className="rounded-xl font-bold tabular-nums"
+                className="font-bold tabular-nums"
                 onClick={() =>
                   setPayment((prev) => ({
                     received: String(parseIqd(prev?.received ?? "") + note),
@@ -1232,7 +1228,7 @@ export default function TillPage() {
             data-testid="till-confirm"
             disabled={submitting || received < total}
             onClick={() => void confirmSale()}
-            className="mt-4 w-full rounded-2xl py-6 text-base font-bold"
+            className="mt-4 w-full py-6 text-base font-bold"
           >
             {submitting ? (
               <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -1246,7 +1242,7 @@ export default function TillPage() {
             variant="ghost"
             data-testid="till-close-payment"
             disabled={submitting}
-            className="mt-2 w-full rounded-xl text-xs font-bold text-codiq-text-muted"
+            className="mt-2 w-full text-xs font-bold text-codiq-text-muted"
             onClick={closePayment}
           >
             إغلاق (Esc)
@@ -1274,7 +1270,7 @@ export default function TillPage() {
           </p>
           <Button
             data-testid="till-revoked-reload"
-            className="w-full rounded-xl font-bold"
+            className="w-full font-bold"
             onClick={reloadAfterRevoke}
           >
             <RefreshCw className="h-4 w-4" /> تحديث الأجهزة
@@ -1345,7 +1341,7 @@ export default function TillPage() {
           <Button
             data-testid="till-new-sale"
             autoFocus
-            className="w-full rounded-2xl py-6 text-base font-bold"
+            className="w-full py-6 text-base font-bold"
             onClick={newSale}
           >
             بيعة جديدة
@@ -1415,7 +1411,7 @@ export default function TillPage() {
                           variant="outline"
                           size="sm"
                           data-testid={`till-queue-retry-${record.ticketId}`}
-                          className="gap-1.5 rounded-xl text-xs font-bold"
+                          className="gap-1.5 text-xs font-bold"
                           onClick={() => void queue.retryTicket(record.ticketId)}
                         >
                           <RefreshCw className="h-3.5 w-3.5" /> إعادة المحاولة

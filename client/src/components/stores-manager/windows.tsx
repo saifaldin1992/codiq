@@ -143,7 +143,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
         disabled={saving || !canSchedule}
         data-testid="store-window-submit"
         onClick={() => void schedule()}
-        className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+        className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
       >
         سجّل النافذة
       </Button>
@@ -177,7 +177,6 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
                   data-testid="store-window-cancel"
                   onClick={() => void cancel(row.id)}
                 >

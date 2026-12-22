@@ -208,7 +208,7 @@ export default function CustomerAuthPage() {
           <Button
             type="submit"
             disabled={pending}
-            className="h-12 w-full rounded-xl bg-codiq-accent text-base font-black hover:bg-codiq-accent-hover"
+            className="h-12 w-full bg-codiq-accent text-base font-black hover:bg-codiq-accent-hover"
           >
             <LockKeyhole className="ml-2 h-4 w-4" />
             {pending ? "جارٍ التحقق…" : registerMode ? "إنشاء الحساب" : "تسجيل الدخول"}

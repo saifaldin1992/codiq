@@ -186,7 +186,7 @@ export default function CustomerOrderDetailPage() {
           type="button"
           data-testid="reorder-button"
           disabled={pendingOrderId === order.id}
-          className="rounded-xl bg-codiq-accent font-black hover:bg-codiq-accent-hover"
+          className="bg-codiq-accent font-black hover:bg-codiq-accent-hover"
           onClick={() => void reorder(order.id)}
         >
           <RotateCcw className="ml-2 h-4 w-4" />
@@ -197,7 +197,7 @@ export default function CustomerOrderDetailPage() {
         {/* CD-1a: the public tracking page, shareable with whoever will receive the order. */}
         <Link
           href={`/store/${storeSlug}/track`}
-          className={buttonLook({ variant: "outline-accent", size: "sm", className: "rounded-xl" })}
+          className={buttonLook({ variant: "outline-accent", size: "sm" })}
         >
           <PackageSearch className="h-4 w-4" />
           أين طلبي؟ تتبّع بدون تسجيل دخول
@@ -205,7 +205,6 @@ export default function CustomerOrderDetailPage() {
         <Button
           type="button"
           variant="outline"
-          className="rounded-xl"
           onClick={() => navigate(`/store/${storeSlug}`)}
         >
           متابعة التسوق

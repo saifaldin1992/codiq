@@ -287,7 +287,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
                 "نُسخت الرموز العشرة — الصقها في مكانها الآمن قبل أن تنسخ أي شيء آخر."
               )
             }
-            className="rounded-xl py-6 text-base font-bold"
+            className="py-6 text-base font-bold"
           >
             نسخ الرموز العشرة
           </Button>
@@ -302,7 +302,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
               );
               void load();
             }}
-            className="rounded-xl py-6 text-base font-bold sm:px-10"
+            className="py-6 text-base font-bold sm:px-10"
           >
             حفظتُها في مكان آمن
           </Button>
@@ -356,7 +356,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
           onClick={() => void begin()}
           disabled={busy}
           data-testid={`${id}-begin`}
-          className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
+          className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "ابدأ التفعيل"}
         </Button>
@@ -396,7 +396,6 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
                   size="xs"
                   type="button"
                   data-testid={`${id}-copy-secret`}
-                  className="rounded-lg"
                   onClick={() => copy(material.secret, "نُسخ المفتاح — الصقه في تطبيق المصادقة.")}
                 >
                   نسخ
@@ -419,7 +418,6 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
                   size="xs"
                   type="button"
                   data-testid={`${id}-copy-uri`}
-                  className="rounded-lg"
                   onClick={() => copy(material.uri, "نُسخ الرابط — الصقه في تطبيق المصادقة.")}
                 >
                   نسخ
@@ -455,7 +453,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
               type="submit"
               disabled={busy || code.trim().length === 0}
               data-testid={`${id}-confirm`}
-              className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
+              className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تأكيد التفعيل"}
             </Button>
@@ -507,7 +505,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
               variant="destructive"
               disabled={busy || password.length === 0}
               data-testid={`${id}-disable`}
-              className="rounded-xl py-6 text-base font-bold sm:px-10"
+              className="py-6 text-base font-bold sm:px-10"
             >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تعطيل المصادقة"}
             </Button>
@@ -518,7 +516,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
                 setDisarming(false);
                 setPassword("");
               }}
-              className="rounded-xl py-6 text-base font-bold"
+              className="py-6 text-base font-bold"
             >
               تراجع
             </Button>
@@ -626,7 +624,7 @@ export function OwnerEmailCard() {
           type="submit"
           disabled={busy || email.trim().length === 0 || password.length === 0}
           data-testid="owner-email-submit"
-          className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
+          className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تغيير البريد"}
         </Button>
@@ -758,7 +756,7 @@ export function PlatformContactCard() {
             type="submit"
             disabled={busy || email.trim().length === 0 || phone.trim().length === 0}
             data-testid="contact-submit"
-            className="w-full rounded-xl py-6 text-base font-bold sm:w-auto sm:px-10"
+            className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
           >
             {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "حفظ معلومات التواصل"}
           </Button>

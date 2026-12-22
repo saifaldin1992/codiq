@@ -23,7 +23,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={() => choose(NEXT[choice])}
       aria-label={t("theme.toggle", { current: t(`theme.${choice}`) })}
       title={t(`theme.${choice}`)}
-      className={cn("rounded-xl text-codiq-text-secondary", className)}
+      className={cn("text-codiq-text-secondary", className)}
     >
       <Icon className="h-4 w-4" />
     </Button>

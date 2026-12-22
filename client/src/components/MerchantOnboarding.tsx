@@ -150,7 +150,7 @@ export function MerchantOnboarding({
           size="sm"
           data-testid="onboarding-dismiss"
           onClick={() => void post("dismiss")}
-          className="h-8 rounded-xl text-[12px] text-codiq-text-muted"
+          className="h-8 text-[12px] text-codiq-text-muted"
         >
           <X className="ml-1 h-3.5 w-3.5" />
           إخفاء
@@ -211,7 +211,7 @@ export function MerchantOnboarding({
                       void shareStoreLink(storeSlug, storeName ?? storeSlug);
                     } else if (step.href) navigate(step.href);
                   }}
-                  className="h-8 shrink-0 rounded-xl text-[12px]"
+                  className="h-8 shrink-0 text-[12px]"
                 >
                   {label.cta}
                   <ArrowLeft className="mr-1 h-3 w-3" />

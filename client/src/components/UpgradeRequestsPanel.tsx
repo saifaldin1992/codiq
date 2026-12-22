@@ -98,7 +98,7 @@ function RequestCard({
               disabled={busy}
               onClick={() => void onDecide(request.id, "approve", paid)}
               size="sm"
-              className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+              className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
             >
               <Check className="ml-1 h-4 w-4" /> اعتماد
             </Button>
@@ -108,7 +108,7 @@ function RequestCard({
               onClick={() => void onDecide(request.id, "reject", false)}
               size="sm"
               variant="outline"
-              className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+              className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
             >
               <X className="ml-1 h-4 w-4" /> رفض
             </Button>
@@ -194,7 +194,7 @@ export function UpgradeRequestsPanel() {
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>

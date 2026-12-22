@@ -97,7 +97,7 @@ export function PlatformLogoSection() {
               data-testid="platform-logo-upload"
               disabled={busy !== null}
               onClick={() => fileInput.current?.click()}
-              className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+              className="bg-codiq-accent hover:bg-codiq-accent-hover"
             >
               <ImageUp className="ml-1 h-4 w-4" />
               {busy === "upload" ? "جارٍ الرفع…" : logo ? "استبدال الشعار" : "رفع شعار"}
@@ -109,7 +109,6 @@ export function PlatformLogoSection() {
                 data-testid="platform-logo-revert"
                 disabled={busy !== null}
                 onClick={() => void send("DELETE")}
-                className="rounded-xl"
               >
                 <RotateCcw className="ml-1 h-4 w-4" />
                 {busy === "revert" ? "جارٍ…" : "العودة إلى الافتراضي"}

@@ -121,7 +121,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -179,7 +179,6 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                   variant="outline"
                   disabled={busyId === review.id}
                   onClick={() => void setHidden(review, false)}
-                  className="rounded-xl"
                 >
                   <Eye className="ml-1 h-3.5 w-3.5" />
                   إظهار النص
@@ -193,7 +192,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     setReasonFor(review.id);
                     setReason("");
                   }}
-                  className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                  className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                 >
                   <EyeOff className="ml-1 h-3.5 w-3.5" />
                   إخفاء النص
@@ -247,7 +246,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     type="submit"
                     size="sm"
                     disabled={busyId === review.id || !reason.trim()}
-                    className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                    className="bg-codiq-accent hover:bg-codiq-accent-hover"
                   >
                     تأكيد الإخفاء
                   </Button>
@@ -256,7 +255,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                     size="sm"
                     variant="ghost"
                     onClick={() => setReasonFor(null)}
-                    className="rounded-xl text-codiq-text-secondary"
+                    className="text-codiq-text-secondary"
                   >
                     إلغاء
                   </Button>

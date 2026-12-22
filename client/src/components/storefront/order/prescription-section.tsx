@@ -36,7 +36,6 @@ function UploadControls(props: {
         disabled={!props.file || props.busy}
         data-testid="prescription-upload-button"
         onClick={props.onUpload}
-        className="rounded-xl"
       >
         <UploadCloud className="ml-2 h-4 w-4" />
         {props.busy ? t("prescription.uploading") : t("prescription.upload")}

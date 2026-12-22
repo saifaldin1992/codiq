@@ -5,7 +5,7 @@
  */
 import { Link } from "wouter";
 import { PackageX, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonLook } from "@/components/ui/button";
 import { StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
 import { priceLabel, discountOf, formatIqd } from "@/lib/price-label";
 
@@ -126,7 +126,10 @@ export function ProductCard({
         <Link
           href={`/store/${slug}/products/${product.id}`}
           data-testid="product-card-choose"
-          className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-xl bg-[var(--storefront-accent)] text-sm font-bold text-codiq-on-fill hover:bg-[var(--storefront-accent-hover)]"
+          className={buttonLook({
+            className:
+              "mt-3 w-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]",
+          })}
         >
           اختر الخيارات
         </Link>
@@ -135,7 +138,7 @@ export function ProductCard({
           type="button"
           disabled={adding || !product.isAvailable}
           onClick={() => onAdd(product.id)}
-          className="mt-3 w-full rounded-xl bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
+          className="mt-3 w-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
         >
           <Plus className="ml-1.5 h-4 w-4" />
           {!product.isAvailable ? "نفد المخزون" : adding ? "جارٍ الإضافة…" : "أضف إلى السلة"}

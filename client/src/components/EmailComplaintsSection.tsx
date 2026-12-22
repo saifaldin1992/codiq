@@ -114,7 +114,7 @@ export function EmailComplaintsSection() {
           variant="outline"
           size="sm"
           disabled={busy}
-          className="mt-5 rounded-xl"
+          className="mt-5"
           onClick={() => void loadPage(cursor)}
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}

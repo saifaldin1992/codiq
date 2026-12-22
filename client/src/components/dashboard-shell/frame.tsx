@@ -37,7 +37,7 @@ export function DashboardFrame(props: {
             variant="ghost"
             size="icon"
             onClick={() => setOpen(true)}
-            className="rounded-xl lg:hidden"
+            className="lg:hidden"
             aria-label={t("menu.open")}
           >
             <Menu className="h-5 w-5" />

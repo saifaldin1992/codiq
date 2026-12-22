@@ -168,7 +168,7 @@ export default function CustomerAddressesPage() {
               setConfirmDelete(null);
               setEditing({ id: "new", draft: emptyAddress, isDefault: false });
             }}
-            className="h-11 rounded-xl font-bold"
+            className="h-11 font-bold"
           >
             <Plus className="ml-1 h-4 w-4" />
             عنوان جديد
@@ -215,7 +215,7 @@ export default function CustomerAddressesPage() {
               type="submit"
               data-testid="address-save"
               disabled={busy || loadingAreas || areas.length === 0}
-              className="h-11 rounded-xl px-6 font-bold"
+              className="h-11 px-6 font-bold"
             >
               {busy ? (
                 <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -229,7 +229,7 @@ export default function CustomerAddressesPage() {
               type="button"
               variant="outline"
               onClick={() => setEditing(null)}
-              className="h-11 rounded-xl"
+              className="h-11"
             >
               إلغاء
             </Button>
@@ -280,7 +280,7 @@ export default function CustomerAddressesPage() {
                       size="sm"
                       disabled={busy}
                       onClick={() => void makeDefault(address)}
-                      className="rounded-xl text-xs font-bold"
+                      className="text-xs font-bold"
                     >
                       <Star className="ml-1 h-3.5 w-3.5" />
                       اجعله الافتراضي
@@ -293,7 +293,7 @@ export default function CustomerAddressesPage() {
                     disabled={busy}
                     data-testid="address-edit"
                     onClick={() => startEdit(address)}
-                    className="rounded-xl text-xs font-bold"
+                    className="text-xs font-bold"
                   >
                     <Pencil className="ml-1 h-3.5 w-3.5" />
                     تعديل
@@ -306,7 +306,7 @@ export default function CustomerAddressesPage() {
                         disabled={busy}
                         data-testid="address-delete-confirm"
                         onClick={() => void remove(address)}
-                        className="rounded-xl bg-codiq-danger text-xs font-bold text-codiq-on-fill hover:bg-codiq-danger"
+                        className="bg-codiq-danger text-xs font-bold text-codiq-on-fill hover:bg-codiq-danger"
                       >
                         تأكيد الحذف
                       </Button>
@@ -315,7 +315,7 @@ export default function CustomerAddressesPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => setConfirmDelete(null)}
-                        className="rounded-xl text-xs"
+                        className="text-xs"
                       >
                         إلغاء
                       </Button>
@@ -331,7 +331,7 @@ export default function CustomerAddressesPage() {
                         setEditing(null);
                         setConfirmDelete(address.id);
                       }}
-                      className="rounded-xl text-xs font-bold text-codiq-danger"
+                      className="text-xs font-bold text-codiq-danger"
                     >
                       <Trash2 className="ml-1 h-3.5 w-3.5" />
                       حذف

@@ -73,7 +73,7 @@ export default function StorefrontCampaignPage() {
       )}
       {more ? (
         <div className="flex justify-center">
-          <Button type="button" variant="outline" className="rounded-xl" onClick={more}>
+          <Button type="button" variant="outline" onClick={more}>
             {t("campaign.more")}
           </Button>
         </div>

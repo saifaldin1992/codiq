@@ -131,7 +131,7 @@ export default function PasswordResetConsume() {
                 type="button"
                 data-testid="reset-consume-restart"
                 onClick={() => navigate("/forgot-password")}
-                className="h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
+                className="h-11 w-full bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 اطلب رابطاً جديداً
               </Button>
@@ -178,7 +178,7 @@ export default function PasswordResetConsume() {
               <Button
                 disabled={pending}
                 data-testid="reset-consume-submit"
-                className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
+                className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 {pending ? "جارٍ الحفظ…" : "احفظ كلمة السر الجديدة"}
               </Button>
@@ -209,7 +209,7 @@ export default function PasswordResetConsume() {
                 type="button"
                 data-testid="reset-consume-login"
                 onClick={() => navigate(redirectTo)}
-                className="h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
+                className="h-11 w-full bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 إلى تسجيل الدخول
               </Button>

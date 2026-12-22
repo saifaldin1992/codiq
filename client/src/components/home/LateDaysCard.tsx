@@ -78,7 +78,7 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
             />
           </label>
         ))}
-        <Button size="sm" type="submit" disabled={busy} className="rounded-xl">
+        <Button size="sm" type="submit" disabled={busy}>
           {t("lateDays.save")}
         </Button>
       </form>

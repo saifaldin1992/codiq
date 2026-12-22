@@ -31,7 +31,6 @@ export function ListViewMenu<Column extends string>({
         aria-controls={panelId}
         data-testid="list-view"
         onClick={() => setOpen((value) => !value)}
-        className="rounded-xl"
       >
         <SlidersHorizontal className="ml-1 h-3.5 w-3.5" />
         {t("list.view")}

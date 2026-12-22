@@ -708,7 +708,7 @@
   },
   "client/src/components/AbandonedCartsPanel.tsx": {
    "longLines": 0,
-   "oversize": 59,
+   "oversize": 57,
    "longFunctions": 1
   },
   "client/src/components/AccountSecurityPanel.tsx": {
@@ -743,12 +743,12 @@
   },
   "client/src/components/DeleteConfirmSheet.tsx": {
    "longLines": 0,
-   "oversize": 355,
+   "oversize": 354,
    "longFunctions": 3
   },
   "client/src/components/DeliveryCenter.tsx": {
    "longLines": 0,
-   "oversize": 41,
+   "oversize": 39,
    "longFunctions": 1
   },
   "client/src/components/DeliveryRatesManager.tsx": {
@@ -763,7 +763,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 0,
-   "oversize": 140,
+   "oversize": 139,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {
@@ -823,7 +823,7 @@
   },
   "client/src/components/MerchantAnalytics.tsx": {
    "longLines": 2,
-   "oversize": 200,
+   "oversize": 199,
    "longFunctions": 2
   },
   "client/src/components/MerchantAvailabilityBanner.tsx": {
@@ -848,7 +848,7 @@
   },
   "client/src/components/MerchantHome.tsx": {
    "longLines": 0,
-   "oversize": 666,
+   "oversize": 665,
    "longFunctions": 1
   },
   "client/src/components/MerchantMonthlyReport.tsx": {
@@ -898,7 +898,7 @@
   },
   "client/src/components/OwnerAccountPanels.tsx": {
    "longLines": 0,
-   "oversize": 432,
+   "oversize": 430,
    "longFunctions": 3
   },
   "client/src/components/OwnerHome.tsx": {
@@ -983,12 +983,12 @@
   },
   "client/src/components/PlatformStoresDirectory.tsx": {
    "longLines": 0,
-   "oversize": 15,
+   "oversize": 13,
    "longFunctions": 2
   },
   "client/src/components/PlatformTeamManager.tsx": {
    "longLines": 1,
-   "oversize": 223,
+   "oversize": 220,
    "longFunctions": 3
   },
   "client/src/components/PosDevicesPanel.tsx": {
@@ -1073,7 +1073,7 @@
   },
   "client/src/components/StorefrontShell.tsx": {
    "longLines": 3,
-   "oversize": 316,
+   "oversize": 315,
    "longFunctions": 1
   },
   "client/src/components/SubscriptionPanel.tsx": {
@@ -1093,7 +1093,7 @@
   },
   "client/src/components/TrashBin.tsx": {
    "longLines": 0,
-   "oversize": 360,
+   "oversize": 359,
    "longFunctions": 3
   },
   "client/src/components/UpgradeRequestsPanel.tsx": {
@@ -1138,7 +1138,7 @@
   },
   "client/src/components/order-workspace/detail.tsx": {
    "longLines": 0,
-   "oversize": 296,
+   "oversize": 295,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/internal.tsx": {
@@ -1148,7 +1148,7 @@
   },
   "client/src/components/order-workspace/list.tsx": {
    "longLines": 1,
-   "oversize": 363,
+   "oversize": 361,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/market.tsx": {
@@ -1173,7 +1173,7 @@
   },
   "client/src/components/platform-maintenance/windows.tsx": {
    "longLines": 1,
-   "oversize": 12,
+   "oversize": 11,
    "longFunctions": 1
   },
   "client/src/components/platform-services/flags.tsx": {
@@ -1458,7 +1458,7 @@
   },
   "client/src/pages/EngineeringArchitectureDashboard.tsx": {
    "longLines": 2,
-   "oversize": 262,
+   "oversize": 260,
    "longFunctions": 2
   },
   "client/src/pages/MerchantDashboard.tsx": {
@@ -1483,7 +1483,7 @@
   },
   "client/src/pages/PlatformStaffDashboard.tsx": {
    "longLines": 0,
-   "oversize": 78,
+   "oversize": 77,
    "longFunctions": 2
   },
   "client/src/pages/StaffDashboard.tsx": {
@@ -1543,7 +1543,7 @@
   },
   "client/src/pages/till/page.tsx": {
    "longLines": 1,
-   "oversize": 1068,
+   "oversize": 1064,
    "longFunctions": 3
   },
   "shared/search/arabic-normalize.ts": {

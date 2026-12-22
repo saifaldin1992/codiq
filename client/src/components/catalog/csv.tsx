@@ -126,7 +126,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             disabled={!file || busy}
             data-testid="csv-dryrun"
             onClick={() => void post(true)}
-            className="rounded-xl bg-codiq-accent"
+            className="bg-codiq-accent"
           >
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -140,7 +140,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             disabled={!file || busy || !preview || preview.errors.length > 0}
             data-testid="csv-commit"
             onClick={() => void post(false)}
-            className="rounded-xl bg-codiq-success hover:bg-codiq-success-hover"
+            className="bg-codiq-success hover:bg-codiq-success-hover"
           >
             تأكيد الاستيراد
           </Button>
@@ -210,7 +210,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           data-testid="csv-export-products"
           href={`${base}/export/products.csv`}
           download
-          className={buttonLook({ variant: "outline-accent", className: "mt-5 rounded-xl" })}
+          className={buttonLook({ variant: "outline-accent", className: "mt-5" })}
         >
           <FileDown className="h-4 w-4" />
           تنزيل products.csv

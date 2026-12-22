@@ -47,7 +47,6 @@ export function ReliabilityCheck({
         data-testid="reliability-check"
         disabled={busy || phone.trim().length < 6}
         onClick={() => void check()}
-        className="rounded-xl"
       >
         {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" aria-hidden /> : null}
         {label}

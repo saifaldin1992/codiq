@@ -62,7 +62,6 @@ function CommissionForm({
           data-testid="market-commission-save"
           disabled={busy}
           onClick={onSave}
-          className="rounded-xl"
         >
           {t("marketCommission.save")}
         </Button>

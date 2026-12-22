@@ -88,7 +88,7 @@ export function SubscriptionPanel() {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
@@ -166,7 +166,7 @@ export function SubscriptionPanel() {
                         onClick={() => void requestPlanChange(plan.code)}
                         size="sm"
                         variant="outline"
-                        className="rounded-xl border-codiq-border-strong text-codiq-accent hover:bg-codiq-accent-soft"
+                        className="border-codiq-border-strong text-codiq-accent hover:bg-codiq-accent-soft"
                       >
                         {plan.monthlyPriceIqd > view.plan.monthlyPriceIqd
                           ? `طلب ترقية إلى «${plan.name}»`

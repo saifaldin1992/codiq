@@ -203,7 +203,6 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                     disabled={busy}
                     data-testid="abandoned-window-save"
                     variant="outline"
-                    className="rounded-xl"
                     onClick={() => void save({ windowHours: Number(windowDraft) })}
                   >
                     <Save className="ml-1 h-3.5 w-3.5" />
@@ -232,7 +231,6 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                     disabled={busy}
                     data-testid="abandoned-coupon-save"
                     variant="outline"
-                    className="rounded-xl"
                     onClick={() => void save({ recoveryCouponId: couponDraft || null })}
                   >
                     <Save className="ml-1 h-3.5 w-3.5" />
@@ -269,7 +267,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>

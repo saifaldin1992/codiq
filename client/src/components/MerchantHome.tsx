@@ -409,7 +409,7 @@ export function MerchantHome({
           </p>
           <Button
             type="button"
-            className="mt-4 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+            className="mt-4 bg-codiq-accent hover:bg-codiq-accent-hover"
             onClick={() => navigate(dashboard("/settings/storefront"))}
           >
             <LayoutTemplate className="ml-2 h-4 w-4" />
@@ -463,7 +463,6 @@ export function MerchantHome({
               type="button"
               variant="outline"
               size="sm"
-              className="rounded-xl"
               onClick={() => void share()}
               data-testid="home-share"
             >
@@ -475,7 +474,7 @@ export function MerchantHome({
               target="_blank"
               rel="noreferrer"
               data-testid="home-open-store"
-              className={buttonLook({ size: "sm", className: "rounded-xl" })}
+              className={buttonLook({ size: "sm" })}
             >
               <ExternalLink className="h-4 w-4" />
               الانتقال إلى المتجر
@@ -910,7 +909,7 @@ export function MerchantHome({
                       : ""}
                   </p>
                   <Button type="button" variant="outline" size="sm"
-                    className="mt-3 w-full rounded-xl"
+                    className="mt-3 w-full"
                     onClick={() => navigate(dashboard("/orders/settlements"))}
                   >
                     مراجعة التسويات

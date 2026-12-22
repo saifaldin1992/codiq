@@ -154,7 +154,7 @@ export default function CustomerWishlistPage() {
                   variant="ghost"
                   disabled={busyId === item.variantId}
                   onClick={() => void remove(item)}
-                  className="rounded-xl text-codiq-text-secondary"
+                  className="text-codiq-text-secondary"
                   aria-label={`احذف ${item.productName} من قائمتي`}
                 >
                   <Trash2 className="h-4 w-4" />

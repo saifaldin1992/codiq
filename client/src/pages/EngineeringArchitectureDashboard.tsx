@@ -300,7 +300,6 @@ export default function EngineeringArchitectureDashboard() {
             size="xs"
             type="button"
             onClick={() => navigate("/")}
-            className="rounded-xl"
           >
             <ArrowLeft className="h-4 w-4" />{" "}
             <span className="hidden sm:inline">الصفحة الرئيسية</span>
@@ -516,7 +515,6 @@ export default function EngineeringArchitectureDashboard() {
                 size="sm"
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl"
               >
                 <CircleAlert className="h-4 w-4" /> قراءة القرار والضوابط{" "}
                 <ChevronLeft className="h-4 w-4" />

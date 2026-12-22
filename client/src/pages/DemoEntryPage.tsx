@@ -56,7 +56,7 @@ export default function DemoEntryPage() {
               <TriangleAlert className="h-4 w-4 shrink-0" strokeWidth={1.9} />
               {notDemo ? "هذه ليست بيئة النسخة التجريبية." : error}
             </p>
-            <Button type="button" onClick={() => navigate("/")} className="mt-6 w-full rounded-xl">
+            <Button type="button" onClick={() => navigate("/")} className="mt-6 w-full">
               العودة إلى الصفحة الرئيسية
             </Button>
           </>

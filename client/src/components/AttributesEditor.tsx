@@ -32,7 +32,7 @@ export function AttributesEditor({
           type="button"
           size="sm"
           variant="outline"
-          className="h-8 rounded-lg text-xs"
+          className="h-8 text-xs"
           disabled={value.length >= 10}
           onClick={() => onChange([...value, { group: "", rows: [{ key: "", value: "" }] }])}
         >
@@ -63,7 +63,7 @@ export function AttributesEditor({
               size="sm"
               variant="ghost"
               aria-label="حذف المجموعة"
-              className="h-8 shrink-0 rounded-lg text-codiq-danger"
+              className="h-8 shrink-0 text-codiq-danger"
               onClick={() => onChange(value.filter((_, i) => i !== gi))}
             >
               <Trash2 className="h-4 w-4" />
@@ -106,7 +106,7 @@ export function AttributesEditor({
                   variant="ghost"
                   aria-label="حذف الصف"
                   disabled={group.rows.length <= 1}
-                  className="h-8 shrink-0 rounded-lg text-codiq-text-muted"
+                  className="h-8 shrink-0 text-codiq-text-muted"
                   onClick={() => update(gi, { rows: group.rows.filter((_, i) => i !== ri) })}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export function AttributesEditor({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 rounded-lg text-xs text-codiq-accent"
+              className="h-8 text-xs text-codiq-accent"
               disabled={group.rows.length >= 20}
               onClick={() => update(gi, { rows: [...group.rows, { key: "", value: "" }] })}
             >

@@ -127,14 +127,14 @@ function BrandActions({ brand, act, edit }: { brand: OwnerBrand; act: Act; edit:
           }}
         />
       </label>
-      <Button size="sm" variant="outline" className="rounded-xl" onClick={edit}>
+      <Button size="sm" variant="outline" onClick={edit}>
         <Pencil className="ml-1 h-3.5 w-3.5" />
         {t("platformBrands.edit")}
       </Button>
       <Button
         size="sm"
         variant="outline"
-        className="rounded-xl text-codiq-danger"
+        className="text-codiq-danger"
         onClick={() =>
           confirming
             ? void act(() => deletePlatformBrand(brand.id), t("platformBrands.deleted"))
@@ -227,7 +227,7 @@ export function PlatformBrandsPanel() {
         ))}
       </ul>
       {next ? (
-        <Button variant="outline" className="rounded-xl" onClick={() => void load(next)}>
+        <Button variant="outline" onClick={() => void load(next)}>
           {t("platformBrands.more")}
         </Button>
       ) : null}

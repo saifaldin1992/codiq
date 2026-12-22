@@ -259,7 +259,7 @@ export function MerchantStoreSwitcher({
                   {formError}
                 </p>
               ) : null}
-              <Button size="xs" type="submit" disabled={submitting} className="w-full rounded-lg">
+              <Button size="xs" type="submit" disabled={submitting} className="w-full">
                 {submitting ? "جارٍ إنشاء المتجر…" : "إنشاء المتجر"}
               </Button>
             </form>

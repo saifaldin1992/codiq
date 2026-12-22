@@ -99,7 +99,7 @@ export default function UnsubscribePage() {
             <p role="alert" className="mt-3 text-sm leading-6 text-codiq-text-secondary">
               {error}
             </p>
-            <Button type="button" onClick={() => void load()} className="mt-6 rounded-xl">
+            <Button type="button" onClick={() => void load()} className="mt-6">
               أعد المحاولة
             </Button>
           </>
@@ -151,7 +151,7 @@ export default function UnsubscribePage() {
               disabled={busy}
               onClick={() => void confirm()}
               data-testid="unsubscribe-confirm"
-              className="mt-6 rounded-xl bg-codiq-accent font-black hover:bg-codiq-accent-hover"
+              className="mt-6 bg-codiq-accent font-black hover:bg-codiq-accent-hover"
             >
               {busy ? "جارٍ الإلغاء…" : "تأكيد إلغاء الاشتراك"}
             </Button>

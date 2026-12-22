@@ -1,7 +1,7 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 5128,
+  "duplicatedLines": 5126,
   "blocks": 403,
   "percent": 2.72
  },
@@ -54,14 +54,14 @@
   "client/src/market/pages/MarketTicketsPages.tsx": 8,
   "client/src/pages/CustomerAddressesPage.tsx": 9,
   "client/src/pages/CustomerOrderDetailPage.tsx": 8,
-  "client/src/pages/CustomerOrdersPage.tsx": 19,
+  "client/src/pages/CustomerOrdersPage.tsx": 18,
   "client/src/pages/CustomerReturnsPage.tsx": 26,
   "client/src/pages/CustomerWishlistPage.tsx": 27,
   "client/src/pages/MerchantDashboard.tsx": 11,
   "client/src/pages/OwnerDashboard.tsx": 11,
   "client/src/pages/PlatformStaffDashboard.tsx": 8,
   "client/src/pages/StaffDashboard.tsx": 8,
-  "client/src/pages/StorefrontCatalogPage.tsx": 28,
+  "client/src/pages/StorefrontCatalogPage.tsx": 27,
   "client/src/pages/StorefrontCheckoutPage.tsx": 9,
   "client/src/pages/StorefrontProductPage.tsx": 17,
   "phase1-backend/scripts/generate-openapi.mjs": 52,

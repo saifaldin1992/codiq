@@ -131,7 +131,7 @@ export default function StorefrontTrackOrderPage() {
             type="submit"
             disabled={pending}
             data-testid="track-submit"
-            className="h-12 w-full rounded-xl bg-codiq-accent text-base font-black hover:bg-codiq-accent-hover"
+            className="h-12 w-full bg-codiq-accent text-base font-black hover:bg-codiq-accent-hover"
           >
             <Search className="ml-2 h-4 w-4" />
             {pending ? "جارٍ البحث…" : "تتبّع الطلب"}

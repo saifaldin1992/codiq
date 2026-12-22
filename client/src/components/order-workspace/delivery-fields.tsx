@@ -75,7 +75,6 @@ export function DeliveryFields({
             size="sm"
             disabled={pendingDelivery}
             onClick={onSave}
-            className="rounded-xl"
             data-testid="delivery-save"
           >
             {pendingDelivery ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}

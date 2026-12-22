@@ -212,7 +212,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
           size="sm"
           disabled={saving || !form.subjectCode || form.reason.trim().length < 3}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+          className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
           data-testid="override-submit"
         >
           {saving ? (
@@ -263,7 +263,6 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
                   onClick={() => void revoke(row.id)}
                   data-testid="override-revoke"
                 >
@@ -278,7 +277,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
             type="button"
             variant="outline"
             size="sm"
-            className="mt-3 rounded-xl"
+            className="mt-3"
             onClick={() => void load(nextCursor)}
           >
             حمّل المزيد

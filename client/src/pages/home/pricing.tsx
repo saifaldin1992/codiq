@@ -125,7 +125,7 @@ export function PricingSection({
               data-testid="plans-retry"
               onClick={onRetryPlans}
               variant="outline"
-              className="cq-cta--ghost mt-5 rounded-xl border-codiq-danger-border bg-codiq-surface font-bold text-codiq-danger hover:bg-codiq-danger-soft"
+              className="cq-cta--ghost mt-5 border-codiq-danger-border bg-codiq-surface font-bold text-codiq-danger hover:bg-codiq-danger-soft"
             >
               <RotateCcw className="ml-2 h-4 w-4" /> إعادة المحاولة
             </Button>
@@ -245,7 +245,7 @@ export function PricingSection({
                         data-testid={`plan-cta-${plan.code}`}
                         disabled
                         variant="outline"
-                        className="w-full rounded-xl border-codiq-border-strong text-codiq-text-muted disabled:opacity-100"
+                        className="w-full border-codiq-border-strong text-codiq-text-muted disabled:opacity-100"
                       >
                         خطتك الحالية
                       </Button>
@@ -254,7 +254,7 @@ export function PricingSection({
                         data-testid={`plan-cta-${plan.code}`}
                         disabled={ctaBusy}
                         onClick={() => onUpgrade(plan)}
-                        className="cq-cta w-full rounded-xl bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+                        className="cq-cta w-full bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
                       >
                         الترقية إلى هذه الخطة
                       </Button>
@@ -266,8 +266,8 @@ export function PricingSection({
                       variant={recommended ? "default" : "outline"}
                       className={
                         recommended
-                          ? "cq-cta w-full rounded-xl bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
-                          : "cq-cta--ghost w-full rounded-xl border-codiq-border-strong bg-codiq-surface py-5 font-bold text-codiq-accent hover:bg-codiq-surface-sunken"
+                          ? "cq-cta w-full bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+                          : "cq-cta--ghost w-full border-codiq-border-strong bg-codiq-surface py-5 font-bold text-codiq-accent hover:bg-codiq-surface-sunken"
                       }
                     >
                       ابدأ بهذه الخطة <ArrowLeft className="mr-2 h-4 w-4" />

@@ -170,7 +170,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
             disabled={!loaded || saving}
             data-testid="store-status-save"
             onClick={() => void save(status as Exclude<StoreStatus, "suspended">)}
-            className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+            className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             {saving ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}حفظ الحالة
           </Button>

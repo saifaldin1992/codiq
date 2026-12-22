@@ -86,7 +86,7 @@ function NewBrand({ onAdd }: { onAdd: (name: string) => Promise<boolean> }) {
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <Button type="submit" disabled={busy} data-testid="brand-add" className="shrink-0 rounded-xl">
+      <Button type="submit" disabled={busy} data-testid="brand-add" className="shrink-0">
         <Plus className="ml-1 h-4 w-4" />
         {t("brands.add")}
       </Button>
@@ -116,13 +116,12 @@ function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
         />
         <Button
           size="sm"
-          className="rounded-xl"
           disabled={!draft.trim()}
           onClick={async () => (await onRename(draft.trim())) && setDraft(null)}
         >
           {t("brands.save")}
         </Button>
-        <Button size="sm" variant="ghost" className="rounded-xl" onClick={() => setDraft(null)}>
+        <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
           {t("brands.cancel")}
         </Button>
       </li>
@@ -139,7 +138,6 @@ function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
       <Button
         size="sm"
         variant="outline"
-        className="rounded-xl"
         aria-label={t("brands.rename")}
         onClick={() => setDraft(brand.name)}
       >
@@ -149,7 +147,7 @@ function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
         size="sm"
         variant="outline"
         data-testid="brand-delete"
-        className="rounded-xl text-codiq-danger"
+        className="text-codiq-danger"
         onClick={async () => (confirming ? void (await onDelete()) : setConfirming(true))}
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />

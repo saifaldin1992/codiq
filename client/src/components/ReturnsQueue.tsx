@@ -134,7 +134,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -189,7 +189,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       size="sm"
                       disabled={busyId === item.id}
                       onClick={() => void decide(item, true)}
-                      className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                      className="bg-codiq-accent hover:bg-codiq-accent-hover"
                     >
                       {item.kind === "exchange" ? t("returns.approveExchange") : "وافق وأرجِع"}
                     </Button>
@@ -201,7 +201,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                         setRejectFor(item.id);
                         setNote("");
                       }}
-                      className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                      className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                     >
                       ارفض
                     </Button>
@@ -262,7 +262,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       type="submit"
                       size="sm"
                       disabled={busyId === item.id || !note.trim()}
-                      className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                      className="bg-codiq-accent hover:bg-codiq-accent-hover"
                     >
                       تأكيد الرفض
                     </Button>
@@ -271,7 +271,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       size="sm"
                       variant="ghost"
                       onClick={() => setRejectFor(null)}
-                      className="rounded-xl text-codiq-text-secondary"
+                      className="text-codiq-text-secondary"
                     >
                       إلغاء
                     </Button>

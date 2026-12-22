@@ -768,7 +768,7 @@ export default function StorefrontCheckoutPage() {
                   size="sm"
                   disabled={applyingCoupon || !couponDraft.trim()}
                   onClick={() => void applyCoupon()}
-                  className="h-10 rounded-xl bg-white/25 px-3 font-bold text-white hover:bg-white/35"
+                  className="h-10 bg-white/25 px-3 font-bold text-white hover:bg-white/35"
                 >
                   {applyingCoupon ? "جارٍ التحقق…" : "تطبيق"}
                 </Button>
@@ -850,7 +850,7 @@ export default function StorefrontCheckoutPage() {
             type="submit"
             data-testid="checkout-submit"
             disabled={submitting || loadingAddresses || loadingQuote || !canSubmit}
-            className="mt-5 h-12 w-full rounded-xl bg-codiq-surface font-black text-codiq-accent-strong hover:bg-codiq-accent-soft"
+            className="mt-5 h-12 w-full bg-codiq-surface font-black text-codiq-accent-strong hover:bg-codiq-accent-soft"
           >
             <CheckCircle2 className="ml-2 h-4 w-4" />
             {submitting

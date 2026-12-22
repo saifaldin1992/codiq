@@ -213,7 +213,7 @@ export default function StorefrontCatalogPage() {
           <Button
             type="button"
             variant="outline"
-            className="h-11 rounded-xl"
+            className="h-11"
             onClick={() => {
               setQueryDraft("");
               navigate(`/store/${storeSlug}/products`);
@@ -243,7 +243,6 @@ export default function StorefrontCatalogPage() {
                 type="button"
                 variant="outline"
                 disabled={moreLoading}
-                className="rounded-xl"
                 onClick={() => void load(cursor, true)}
               >
                 {moreLoading ? "جارٍ التحميل…" : "تحميل المزيد"}

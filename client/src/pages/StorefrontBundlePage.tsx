@@ -157,7 +157,7 @@ export default function StorefrontBundlePage() {
         data-testid="bundle-page-add"
         disabled={!ready || busy}
         onClick={() => void addAll(bundle)}
-        className="h-12 w-full rounded-xl bg-[var(--storefront-accent)] font-black hover:bg-[var(--storefront-accent-hover)]"
+        className="h-12 w-full bg-[var(--storefront-accent)] font-black hover:bg-[var(--storefront-accent-hover)]"
       >
         <ShoppingBag className="ml-2 h-4 w-4" />
         {busy ? t("bundles.page.adding") : t("bundles.page.add")}

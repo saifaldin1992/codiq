@@ -74,7 +74,7 @@ export function GuestPasswordCard() {
         <Button
           type="submit"
           disabled={busy || password.length < 8}
-          className="h-11 rounded-xl bg-codiq-accent font-bold hover:bg-codiq-accent-hover"
+          className="h-11 bg-codiq-accent font-bold hover:bg-codiq-accent-hover"
         >
           {busy ? "جارٍ الحفظ…" : "إنشاء كلمة مرور"}
         </Button>

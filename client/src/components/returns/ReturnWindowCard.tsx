@@ -78,7 +78,6 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
           type="submit"
           disabled={busy}
           data-testid="return-window-save"
-          className="rounded-xl"
         >
           {t("returns.window.save")}
         </Button>

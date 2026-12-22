@@ -26,7 +26,7 @@ export function FullExportCard({ storeSlug }: { storeSlug: string }) {
         data-testid="store-full-export"
         href={href}
         download
-        className={buttonLook({ variant: "outline-accent", className: "mt-5 rounded-xl" })}
+        className={buttonLook({ variant: "outline-accent", className: "mt-5" })}
       >
         <FileDown className="h-4 w-4" aria-hidden />
         {words.download}

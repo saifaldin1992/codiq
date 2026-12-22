@@ -32,12 +32,15 @@
  * **ق-381** — a badge, an icon tile and an outlined field are `<Badge>`, `<IconTile>` and
  * `<TextField>` / `<SelectField>` / `<TextAreaField>`; since **ق-382** a card is `<Card>`, a button
  * `<Button>` and a choice in a row `<Chip>`. `helpers/hand-made-shapes.mjs` finds copies.
+ *
+ * **ق-385** — a button does not choose its own corners (`helpers/own-corners.mjs`).
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { handMadeShapes } from "./helpers/hand-made-shapes.mjs";
+import { ownCorners } from "./helpers/own-corners.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CLIENT = join(repoRoot, "client", "src");
@@ -230,6 +233,19 @@ if (handMade.length) {
   process.exitCode = 1;
 }
 
+const corners = sourceFiles(CLIENT)
+  .filter((file) => file.endsWith(".tsx"))
+  .flatMap((file) =>
+    ownCorners(file, CLIENT).map((v) => `${relative(repoRoot, file)}:${v.line} — ${v.corners}`)
+  );
+if (corners.length) {
+  console.error(
+    `ق-385: ${corners.length} button(s) with corners of their own. Drop the class: the shape is ` +
+      `--codiq-button-radius, one value for all:\n  ${corners.join("\n  ")}`
+  );
+  process.exitCode = 1;
+}
+
 const silent = findSilentLines();
 if (silent.length) {
   console.error(
@@ -277,7 +293,7 @@ if (violations.length) {
       violations.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
   );
   process.exitCode = 1;
-} else if (!spinners.length && !undecided.length && !notices.length && !silent.length && !pasted.length && !handMade.length) {
+} else if (!process.exitCode) {
   console.log(
     JSON.stringify(
       {
@@ -291,6 +307,7 @@ if (violations.length) {
           silentLines: 0,
           pastedLooks: 0,
           handMadeShapes: 0,
+          ownCorners: 0,
         },
       },
       null,

@@ -55,7 +55,7 @@ function BrandSearch({ storeBase, link }: { storeBase: string; link: Link }) {
             size="sm"
             variant="outline"
             data-testid={`platform-brand-pick-${brand.slug}`}
-            className="gap-1.5 rounded-xl"
+            className="gap-1.5"
             onClick={() => void link(brand.id, t("platformBrands.link.done"))}
           >
             <BrandLogo brand={brand} />
@@ -103,7 +103,7 @@ export function BrandMarketLink({
         <Button
           size="sm"
           data-testid="brand-market-accept"
-          className="h-7 rounded-lg px-2 text-xs"
+          className="h-7 px-2 text-xs"
           onClick={() => void link(brand.suggestion!.id, t("platformBrands.link.done"))}
         >
           {t("platformBrands.link.accept")}

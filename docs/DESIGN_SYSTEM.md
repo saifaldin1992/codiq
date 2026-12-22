@@ -61,7 +61,8 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 - **إطار اللوحة:** `components/dashboard-shell/` (القائمة والشريط العلويّ وقائمة الهاتف) لكلّ لوحة (ق-376).
 - **عنوان القسم ورابط الماركت:** `<SectionLabel icon={…}>` و`<MarketButtonLink>` (ق-379).
 - **البطاقة:** `<Card look="lg">`، والحافّة تُسمّى إن خالفت المقاس: `look="sm line"` (ق-382).
-- **الزرّ:** `<Button>`، و`variant="text"` لكلمة في سطر، و`className={buttonLook({…})}` لرابط يشبه الزرّ، و`<IconButton label>` و`<DeleteButton label>` لزرّ من أيقونة (ق-382).
+- **الزرّ:** `<Button>`، و`variant="text"` لكلمة في سطر، و`className={buttonLook({…})}` لرابط يشبه الزرّ، و`<IconButton label>` و`<DeleteButton label>` لزرّ من أيقونة (ق-382). **الاستدارة** قيمة واحدة لكلّ الأزرار، `--codiq-button-radius` في `index.css`؛
+  لا تكتب `rounded-…` على زرّ (`ui:guard`، ق-385).
 - **اختيار من قلّة:** `<Chip on={…}>`، ومع `role="tab"` أو `"radio"` يقول الحالة باسمها الصحيح، و`<ChipTabs>` لصفّ تبويبات (ق-382).
 - **الشارة ومربّع الأيقونة:** `<Badge tone="success">` و`<IconTile icon={…}>` (ق-381).
 - **الحقل المحدَّد بإطار:** `<TextField>` و`<SelectField>` و`<TextAreaField>`، و`fieldSize="sm"` داخل الصفوف (ق-381).

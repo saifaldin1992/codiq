@@ -99,7 +99,7 @@ export function ReviewedButton(props: { busy: boolean; testId: string; onClick: 
       size="sm"
       disabled={props.busy}
       data-testid={props.testId}
-      className="shrink-0 rounded-xl"
+      className="shrink-0"
       onClick={props.onClick}
     >
       {props.busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "علّمه مُراجَعاً"}

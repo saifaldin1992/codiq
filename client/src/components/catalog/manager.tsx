@@ -515,7 +515,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             </span>
           </label>
           <ChosenImages files={files} onChange={setFiles} />
-          <Button disabled={busy} type="submit" className="rounded-xl bg-codiq-accent px-5">
+          <Button disabled={busy} type="submit" className="bg-codiq-accent px-5">
             {busy ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
             ) : (

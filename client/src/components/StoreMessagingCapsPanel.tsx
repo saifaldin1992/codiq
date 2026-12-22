@@ -166,7 +166,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
         data-testid="caps-save"
         disabled={busy || !valid || !dirty}
         onClick={() => void save()}
-        className="mt-3 h-9 rounded-xl px-4 text-xs font-bold"
+        className="mt-3 h-9 px-4 text-xs font-bold"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "حفظ السقوف"}
       </Button>

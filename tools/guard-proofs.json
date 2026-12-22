@@ -127,6 +127,15 @@
   },
   {
     "guard": "ui:guard",
+    "why": "a button takes corners of its own again (ق-385)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "import { Button } from \"@/components/ui/button\";\nexport const A = () => <Button className=\"rounded-xl\">x</Button>;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
     "why": "a badge is written by hand again (ق-381)",
     "plant": {
       "file": "client/src/guard-proof.tsx",

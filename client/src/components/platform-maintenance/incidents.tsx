@@ -156,7 +156,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           size="sm"
           disabled={saving || form.title.trim().length < 3 || form.publicMessage.trim().length < 3}
           onClick={() => void submit()}
-          className="mt-3 rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
+          className="mt-3 bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
           data-testid="incident-submit"
         >
           {saving ? (
@@ -269,7 +269,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                         size="sm"
                         disabled={draft.message.trim().length < 3}
                         onClick={() => void post(incident)}
-                        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                        className="bg-codiq-accent hover:bg-codiq-accent-hover"
                         data-testid="incident-update-submit"
                       >
                         {draft.status === "resolved" ? "حُلّ" : "سجّل"}
@@ -286,7 +286,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
             type="button"
             variant="outline"
             size="sm"
-            className="mt-3 rounded-xl"
+            className="mt-3"
             onClick={() => void load(nextCursor)}
           >
             تحميل المزيد

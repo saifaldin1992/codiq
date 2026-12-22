@@ -147,7 +147,7 @@ export function RegistrationCenter() {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
@@ -199,7 +199,7 @@ export function RegistrationCenter() {
                   size="sm"
                   disabled={busy}
                   onClick={() => void decide(request, "approve")}
-                  className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+                  className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                 >
                   موافقة
                 </Button>
@@ -209,7 +209,7 @@ export function RegistrationCenter() {
                   disabled={busy}
                   variant="outline"
                   onClick={() => void decide(request, "reject")}
-                  className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                  className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                 >
                   رفض
                 </Button>

@@ -229,7 +229,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
           data-testid="loyalty-save"
           disabled={saving || !dirty || !bothValid || overCap}
           onClick={() => void save()}
-          className="mt-5 h-11 rounded-xl px-6 font-bold"
+          className="mt-5 h-11 px-6 font-bold"
         >
           {saving ? "جارٍ الحفظ…" : "حفظ"}
         </Button>

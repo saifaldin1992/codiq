@@ -160,7 +160,7 @@ export function MerchantFinancePanel() {
             size="sm"
             onClick={() => void load()}
             aria-label="تحديث"
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="h-4 w-4" />
           </Button>

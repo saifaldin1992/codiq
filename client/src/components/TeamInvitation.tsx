@@ -50,7 +50,7 @@ export function TeamInvitePrompt({
           data-testid="team-link-confirm"
           disabled={busy}
           onClick={onConfirm}
-          className="rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
+          className="bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "نعم، أرسل له دعوة"}
         </Button>
@@ -59,7 +59,7 @@ export function TeamInvitePrompt({
           variant="ghost"
           disabled={busy}
           onClick={onCancel}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           إلغاء
         </Button>

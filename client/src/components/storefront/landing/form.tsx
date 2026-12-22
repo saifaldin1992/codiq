@@ -158,7 +158,7 @@ export function LandingOrderForm(props: Props) {
         type="submit"
         data-testid="landing-submit"
         disabled={busy || !complete || fee === null}
-        className="h-12 w-full rounded-xl bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
+        className="h-12 w-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
       >
         {busy ? t("landing.form.sending") : t("landing.form.submit")}
       </Button>

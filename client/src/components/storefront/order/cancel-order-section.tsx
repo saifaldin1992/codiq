@@ -53,7 +53,7 @@ export function CancelOrderSection({
           variant="outline"
           data-testid="cancel-order-open"
           onClick={() => setOpen(true)}
-          className="rounded-xl border-codiq-danger-border font-bold text-codiq-danger-hover hover:bg-codiq-danger-soft"
+          className="border-codiq-danger-border font-bold text-codiq-danger-hover hover:bg-codiq-danger-soft"
         >
           <CircleX className="ml-2 h-4 w-4" />
           {t("cancelOrder.title")}
@@ -126,7 +126,7 @@ function CancelPanel({
           disabled={busy}
           data-testid="cancel-order-confirm"
           onClick={onConfirm}
-          className="rounded-xl bg-codiq-danger-hover font-black hover:bg-codiq-danger-hover"
+          className="bg-codiq-danger-hover font-black hover:bg-codiq-danger-hover"
         >
           {busy ? t("cancelOrder.busy") : t("cancelOrder.confirm")}
         </Button>
@@ -135,7 +135,6 @@ function CancelPanel({
           variant="outline"
           disabled={busy}
           onClick={onBack}
-          className="rounded-xl"
         >
           {t("cancelOrder.back")}
         </Button>

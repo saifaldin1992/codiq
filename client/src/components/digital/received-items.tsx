@@ -35,7 +35,6 @@ function CopyButton({ value }: { value: string }) {
       variant="outline"
       size="xs"
       type="button"
-      className="rounded-lg"
       onClick={() => void copyAndNotify(value, t("digital.copied"))}
     >
       {t("digital.copy")}

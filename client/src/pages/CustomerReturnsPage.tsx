@@ -179,7 +179,7 @@ export default function CustomerReturnsPage() {
                   variant="ghost"
                   disabled={busyId === item.id}
                   onClick={() => void withdraw(item)}
-                  className="mt-2 rounded-xl text-[var(--storefront-muted)]"
+                  className="mt-2 text-[var(--storefront-muted)]"
                 >
                   <PackageX className="ml-1 h-3.5 w-3.5" /> اسحب الطلب
                 </Button>

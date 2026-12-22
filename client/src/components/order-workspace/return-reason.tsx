@@ -22,7 +22,7 @@ export function ReturnButton({
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReturnReason | "">("");
-  const danger = "rounded-xl bg-codiq-danger hover:bg-codiq-danger-hover";
+  const danger = "bg-codiq-danger hover:bg-codiq-danger-hover";
   if (!open)
     return (
       <Button type="button" disabled={busy} onClick={() => setOpen(true)} className={danger}>
@@ -66,7 +66,6 @@ export function ReturnButton({
           type="button"
           variant="outline"
           onClick={() => setOpen(false)}
-          className="rounded-xl"
         >
           {words.cancel}
         </Button>

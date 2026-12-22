@@ -83,7 +83,6 @@ function FieldEditor(props: {
         type="submit"
         disabled={busy}
         data-testid={`profile-save-${name}`}
-        className="rounded-xl"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : t("profile.save")}
       </Button>
@@ -92,7 +91,6 @@ function FieldEditor(props: {
         size="xs"
         type="button"
         onClick={() => onDraft(null)}
-        className="rounded-xl"
       >
         {t("profile.cancel")}
       </Button>

@@ -174,7 +174,6 @@ function FilterTabs({
           data-testid={`identity-filter-${code}`}
           variant={filter === code ? "default" : "outline"}
           size="sm"
-          className="rounded-xl"
           onClick={() => choose(code)}
         >
           {t(`identity.filter.${code}`)}
@@ -223,7 +222,7 @@ export function PlatformIdentityPanel() {
           : stores.map((store) => <StoreRow key={store.id} store={store} />)}
       </ul>
       {next ? (
-        <Button variant="outline" className="rounded-xl" onClick={() => void load(next)}>
+        <Button variant="outline" onClick={() => void load(next)}>
           {t("identity.owner.more")}
         </Button>
       ) : null}

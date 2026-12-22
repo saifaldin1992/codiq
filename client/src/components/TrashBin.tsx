@@ -288,7 +288,7 @@ export function TrashBin({
               </p>
             </div>
           </div>
-          <Button type="button" variant="outline" size="sm" className="rounded-xl" onClick={reload}>
+          <Button type="button" variant="outline" size="sm" onClick={reload}>
             تحديث
           </Button>
         </div>
@@ -381,7 +381,6 @@ export function TrashBin({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-xl"
                 disabled={loadingMore}
                 data-testid="trash-load-more"
                 onClick={() => void load(cursor)}
@@ -560,7 +559,7 @@ function TrashRowCard({
             type="button"
             size="sm"
             variant="outline"
-            className="shrink-0 rounded-xl border-codiq-border-strong text-codiq-accent hover:bg-codiq-canvas"
+            className="shrink-0 border-codiq-border-strong text-codiq-accent hover:bg-codiq-canvas"
             disabled={busy}
             data-testid="trash-restore"
             onClick={() => void restore({})}
@@ -678,7 +677,7 @@ function TrashRowCard({
               size="sm"
               disabled={busy}
               data-testid="trash-conflict-submit"
-              className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+              className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
               onClick={submitOverrides}
             >
               {busy ? (

@@ -175,7 +175,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
@@ -241,7 +241,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       size="sm"
                       disabled={busyId !== null}
                       onClick={() => void decide(merchant, "approve")}
-                      className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+                      className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                     >
                       {busyId === merchant.id ? (
                         <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -253,7 +253,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       disabled={busyId !== null}
                       variant="outline"
                       onClick={() => void decide(merchant, "reject")}
-                      className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                      className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                     >
                       إيقاف
                     </Button>
@@ -268,7 +268,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                       setSuspendingId(suspendingId === merchant.id ? null : merchant.id);
                       setSuspendReason("");
                     }}
-                    className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                    className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                   >
                     <ShieldOff className="ml-1 h-3.5 w-3.5" /> إيقاف التاجر
                   </Button>
@@ -278,7 +278,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     data-testid={`merchant-resume-${merchant.id}`}
                     disabled={busyId !== null}
                     onClick={() => void setSuspension(merchant, false)}
-                    className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+                    className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                   >
                     {busyId === merchant.id ? (
                       <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -292,7 +292,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                   size="sm"
                   variant="outline"
                   onClick={() => navigate("/platform/dashboard/subscriptions")}
-                  className="rounded-xl border-codiq-border-strong text-codiq-accent"
+                  className="border-codiq-border-strong text-codiq-accent"
                 >
                   <CreditCard className="ml-1 h-3.5 w-3.5" /> إدارة الاشتراك
                 </Button>
@@ -318,7 +318,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     data-testid={`merchant-suspend-confirm-${merchant.id}`}
                     disabled={busyId !== null || suspendReason.trim().length < 3}
                     onClick={() => void setSuspension(merchant, true)}
-                    className="rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
+                    className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
                   >
                     {busyId === merchant.id ? (
                       <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -330,7 +330,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     variant="ghost"
                     disabled={busyId !== null}
                     onClick={() => setSuspendingId(null)}
-                    className="rounded-xl text-codiq-text-secondary"
+                    className="text-codiq-text-secondary"
                   >
                     إلغاء
                   </Button>

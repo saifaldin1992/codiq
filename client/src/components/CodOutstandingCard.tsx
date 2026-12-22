@@ -49,7 +49,7 @@ export function CodOutstandingCard({ storeSlug, href }: { storeSlug?: string; hr
         type="button"
         variant="outline"
         size="sm"
-        className="mt-3 w-full rounded-xl"
+        className="mt-3 w-full"
         onClick={() => navigate(href)}
       >
         {t("codOutstanding.open")}

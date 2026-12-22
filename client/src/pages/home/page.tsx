@@ -273,7 +273,7 @@ export default function Home() {
             <Button
               variant="ghost"
               onClick={() => navigate("/merchant/login")}
-              className="h-9 shrink-0 rounded-xl px-1.5 text-[12px] text-codiq-text-secondary sm:h-10 sm:px-3 sm:text-sm"
+              className="h-9 shrink-0 px-1.5 text-[12px] text-codiq-text-secondary sm:h-10 sm:px-3 sm:text-sm"
             >
               دخول التاجر
             </Button>
@@ -283,7 +283,7 @@ export default function Home() {
             <Button
               onClick={() => navigate("/platform/login")}
               variant="outline"
-              className="cq-cta--ghost h-9 shrink-0 rounded-xl border-codiq-border-strong bg-codiq-surface px-1.5 text-[12px] text-codiq-accent sm:h-10 sm:px-3 sm:text-sm"
+              className="cq-cta--ghost h-9 shrink-0 border-codiq-border-strong bg-codiq-surface px-1.5 text-[12px] text-codiq-accent sm:h-10 sm:px-3 sm:text-sm"
             >
               لوحة المنصة
             </Button>
@@ -295,7 +295,7 @@ export default function Home() {
               data-shown={navCtaShown ? "true" : "false"}
               aria-hidden={navCtaShown ? undefined : "true"}
               tabIndex={navCtaShown ? undefined : -1}
-              className="cq-nav-cta cq-cta hidden h-9 shrink-0 rounded-xl bg-codiq-accent px-3 text-[12px] font-bold text-codiq-on-fill hover:bg-codiq-accent-hover sm:inline-flex sm:h-10 sm:text-sm"
+              className="cq-nav-cta cq-cta hidden h-9 shrink-0 bg-codiq-accent px-3 text-[12px] font-bold text-codiq-on-fill hover:bg-codiq-accent-hover sm:inline-flex sm:h-10 sm:text-sm"
             >
               ابدأ مجاناً
             </Button>
@@ -332,14 +332,14 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button
                 onClick={() => scrollToSection("signup")}
-                className="cq-cta rounded-2xl bg-codiq-accent px-8 py-6 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+                className="cq-cta bg-codiq-accent px-8 py-6 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
               >
                 ابدأ مجاناً <ArrowLeft className="mr-2 h-5 w-5" />
               </Button>
               <Button
                 variant="outline"
                 onClick={() => scrollToSection("pricing")}
-                className="cq-cta--ghost rounded-2xl border-codiq-border-strong bg-codiq-surface px-8 py-6 text-base font-bold text-codiq-text"
+                className="cq-cta--ghost border-codiq-border-strong bg-codiq-surface px-8 py-6 text-base font-bold text-codiq-text"
               >
                 شاهد الأسعار
               </Button>

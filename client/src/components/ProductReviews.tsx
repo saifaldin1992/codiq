@@ -218,7 +218,7 @@ export function ProductReviews({
                       variant="outline"
                       disabled={busy}
                       data-testid="review-withdraw-confirm"
-                      className="h-8 rounded-lg text-[12px] font-bold text-codiq-danger"
+                      className="h-8 text-[12px] font-bold text-codiq-danger"
                       onClick={() => void withdraw(review.id)}
                     >
                       تأكيد السحب
@@ -227,7 +227,7 @@ export function ProductReviews({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-8 rounded-lg text-[12px]"
+                      className="h-8 text-[12px]"
                       onClick={() => setWithdrawing(null)}
                     >
                       إبقاؤها
@@ -240,7 +240,7 @@ export function ProductReviews({
                     variant="ghost"
                     disabled={busy}
                     data-testid="review-withdraw"
-                    className="h-8 rounded-lg text-[12px] font-bold text-[var(--storefront-muted)]"
+                    className="h-8 text-[12px] font-bold text-[var(--storefront-muted)]"
                     onClick={() => setWithdrawing(review.id)}
                   >
                     سحب مراجعتي
@@ -302,7 +302,7 @@ export function ProductReviews({
           <Button
             type="submit"
             disabled={busy}
-            className="rounded-xl bg-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-hover)]"
+            className="bg-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-hover)]"
           >
             {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}إرسال
           </Button>

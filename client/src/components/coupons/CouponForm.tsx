@@ -62,7 +62,7 @@ export function CouponForm({
           disabled={busy}
           type="submit"
           data-testid="coupon-submit"
-          className="rounded-xl bg-codiq-accent px-5"
+          className="bg-codiq-accent px-5"
         >
           {busy ? (
             <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -72,7 +72,7 @@ export function CouponForm({
           {t(editing ? "coupon.form.save" : "coupon.form.create")}
         </Button>
         {editing ? (
-          <Button type="button" variant="outline" className="rounded-xl" onClick={onCancelEdit}>
+          <Button type="button" variant="outline" onClick={onCancelEdit}>
             {t("coupon.form.cancelEdit")}
           </Button>
         ) : null}

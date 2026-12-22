@@ -139,7 +139,6 @@ export function ProductSalePanel(props: Props) {
         <Button
           type="button"
           size="sm"
-          className="rounded-xl"
           disabled={busy || !valid}
           data-testid="product-sale-save"
           onClick={() => void save()}
@@ -151,7 +150,6 @@ export function ProductSalePanel(props: Props) {
             type="button"
             size="sm"
             variant="outline"
-            className="rounded-xl"
             disabled={busy}
             data-testid="product-sale-clear"
             onClick={() => void clear()}

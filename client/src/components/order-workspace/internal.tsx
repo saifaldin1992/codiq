@@ -218,7 +218,7 @@ export function OrderInternalPanel({
             disabled={busy || !draftTag.trim() || tags.length >= ORDER_TAGS_MAX_COUNT}
             data-testid="order-tag-add"
             onClick={addTag}
-            className="rounded-xl bg-codiq-accent-strong hover:bg-codiq-accent-strong"
+            className="bg-codiq-accent-strong hover:bg-codiq-accent-strong"
           >
             إضافة وسم
           </Button>
@@ -279,7 +279,7 @@ export function OrderInternalPanel({
               disabled={busy || !draftNote.trim()}
               data-testid="order-note-add"
               onClick={() => void addNote()}
-              className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+              className="bg-codiq-accent hover:bg-codiq-accent-hover"
             >
               {busy ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}إضافة ملاحظة
             </Button>

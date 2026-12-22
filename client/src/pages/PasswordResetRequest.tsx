@@ -138,7 +138,7 @@ export default function PasswordResetRequest() {
               <Button
                 disabled={pending}
                 data-testid="reset-request-submit"
-                className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
+                className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
               >
                 {pending ? "جارٍ الإرسال…" : "أرسل رابط الاستعادة"}
               </Button>

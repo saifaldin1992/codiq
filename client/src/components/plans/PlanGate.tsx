@@ -40,7 +40,7 @@ export function PlanGate({
         <Link
           href="/merchant/dashboard/settings/subscription"
           data-testid="plan-gate-upgrade"
-          className={buttonLook({ size: "xs", className: "rounded-xl" })}
+          className={buttonLook({ size: "xs" })}
         >
           {t("planGate.upgrade")}
         </Link>

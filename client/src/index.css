@@ -202,6 +202,8 @@
   --codiq-deep-caution: #fef3c7; /* a note to heed */
 
   --radius: 1.15rem;
+  /* ق-385: the corners of every button; full pill. Read by components/ui/button.tsx only. */
+  --codiq-button-radius: 9999px;
   --background: oklch(0.973 0.008 251);
   --foreground: oklch(0.25 0.03 259);
   --card: oklch(1 0 0);

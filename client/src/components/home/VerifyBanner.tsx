@@ -17,7 +17,7 @@ export function VerifyBanner({ onComplete }: { onComplete: () => void }) {
       <Button
         type="button"
         size="sm"
-        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+        className="bg-codiq-accent hover:bg-codiq-accent-hover"
         onClick={onComplete}
       >
         {t("home.verify.action")}

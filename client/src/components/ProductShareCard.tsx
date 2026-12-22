@@ -267,7 +267,7 @@ export function ProductShareCard({
             size="sm"
             variant="ghost"
             onClick={onClose}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             إغلاق
           </Button>
@@ -294,7 +294,7 @@ export function ProductShareCard({
             type="button"
             disabled={!blob}
             onClick={() => void share()}
-            className="flex-1 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+            className="flex-1 bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             <Share2 className="ml-1 h-4 w-4" /> مشاركة
           </Button>
@@ -303,7 +303,6 @@ export function ProductShareCard({
             variant="outline"
             disabled={!blob}
             onClick={download}
-            className="rounded-xl"
           >
             <Download className="ml-1 h-4 w-4" /> تنزيل
           </Button>

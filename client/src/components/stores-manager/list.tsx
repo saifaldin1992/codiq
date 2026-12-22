@@ -62,14 +62,14 @@ export function StoresList({
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
           <Button
             size="sm"
             onClick={() => navigate("/merchant/dashboard/stores/create")}
-            className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+            className="bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             <Plus className="ml-1 h-4 w-4" /> إنشاء متجر
           </Button>
@@ -121,7 +121,7 @@ export function StoresList({
                     `/merchant/stores/${encodeURIComponent(store.slug)}/dashboard/stores/manage`
                   )
                 }
-                className="rounded-xl border-codiq-border-strong text-codiq-accent"
+                className="border-codiq-border-strong text-codiq-accent"
               >
                 <Pencil className="ml-1 h-3.5 w-3.5" /> إدارة المتجر
               </Button>
@@ -213,7 +213,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
         <Button
           type="submit"
           disabled={submitting}
-          className="rounded-xl bg-codiq-accent px-5 hover:bg-codiq-accent-hover"
+          className="bg-codiq-accent px-5 hover:bg-codiq-accent-hover"
         >
           {submitting ? (
             <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

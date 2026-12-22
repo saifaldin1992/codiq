@@ -123,7 +123,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
             <Button
               type="submit"
               disabled={saving || name.trim() === store.name}
-              className="mt-3 rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+              className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
             >
               {saving ? (
                 <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -150,7 +150,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
                 size="sm"
                 variant="outline"
                 onClick={() => void copyLink()}
-                className="rounded-xl border-codiq-border-strong text-codiq-accent"
+                className="border-codiq-border-strong text-codiq-accent"
               >
                 <Copy className="ml-1 h-3.5 w-3.5" />
                 نسخ الرابط

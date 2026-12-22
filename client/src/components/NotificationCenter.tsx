@@ -386,7 +386,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                   size="sm"
                   disabled={busy || !waDrafts}
                   onClick={() => void saveWhatsappDrafts()}
-                  className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                  className="bg-codiq-accent hover:bg-codiq-accent-hover"
                 >
                   {busy ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}حفظ
                   القوالب
@@ -405,7 +405,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>

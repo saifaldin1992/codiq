@@ -149,7 +149,6 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
             size="sm"
             onClick={() => window.print()}
             disabled={!report}
-            className="rounded-xl"
           >
             <Printer className="ml-1 h-4 w-4" /> طباعة
           </Button>

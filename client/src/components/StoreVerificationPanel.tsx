@@ -206,7 +206,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             variant="outline"
             disabled={busy}
             onClick={() => void decide(false)}
-            className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+            className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
           >
             {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}سحب التوثيق
           </Button>
@@ -215,7 +215,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             type="button"
             disabled={busy}
             onClick={() => void decide(true)}
-            className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+            className="bg-codiq-accent hover:bg-codiq-accent-hover"
           >
             {busy ? (
               <LoaderCircle className="ml-1 h-4 w-4 animate-spin" />
@@ -231,7 +231,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
             variant="ghost"
             disabled={busy}
             onClick={() => void decide(true)}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             تحديث الملاحظة
           </Button>

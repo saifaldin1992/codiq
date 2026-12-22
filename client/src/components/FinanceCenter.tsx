@@ -235,7 +235,7 @@ export function FinanceCenter() {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="h-4 w-4" />
           </Button>
@@ -291,7 +291,7 @@ export function FinanceCenter() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="rounded-xl border-codiq-border-strong"
+                      className="border-codiq-border-strong"
                       onClick={() => void openHistory(merchant)}
                     >
                       التسويات
@@ -300,7 +300,7 @@ export function FinanceCenter() {
                       data-testid={`finance-settle-${merchant.email}`}
                       size="sm"
                       disabled={busy}
-                      className="rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
+                      className="bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
                       onClick={() => void openSettle(merchant)}
                     >
                       تسوية الفترة
@@ -366,7 +366,7 @@ export function FinanceCenter() {
                         data-testid="finance-settle-confirm"
                         size="sm"
                         disabled={busy || !preview}
-                        className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+                        className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                       >
                         تأكيد التسوية
                       </Button>
@@ -374,7 +374,6 @@ export function FinanceCenter() {
                         size="sm"
                         type="button"
                         variant="ghost"
-                        className="rounded-xl"
                         onClick={() => {
                           setSettleFor(null);
                           setPreview(null);
@@ -440,7 +439,7 @@ export function FinanceCenter() {
             size="sm"
             disabled={busy || !adjustOrderId.trim()}
             onClick={() => void adjust()}
-            className="rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
+            className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
           >
             تسجيل قيد الإرجاع
           </Button>

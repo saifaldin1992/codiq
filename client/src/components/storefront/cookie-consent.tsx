@@ -31,7 +31,7 @@ export function CookieConsent({ onAnswer }: { onAnswer: (answer: PixelConsent) =
             type="button"
             data-testid="cookie-consent-accept"
             onClick={() => onAnswer("granted")}
-            className="flex-1 rounded-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
+            className="flex-1 bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
           >
             {t.accept}
           </Button>
@@ -40,7 +40,7 @@ export function CookieConsent({ onAnswer }: { onAnswer: (answer: PixelConsent) =
             variant="outline"
             data-testid="cookie-consent-decline"
             onClick={() => onAnswer("denied")}
-            className="flex-1 rounded-full font-bold"
+            className="flex-1 font-bold"
           >
             {t.decline}
           </Button>

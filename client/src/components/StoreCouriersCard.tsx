@@ -171,7 +171,7 @@ function CourierForm({
         onChange={(governorates) => setDraft({ ...draft, governorates })}
       />
       <div className="flex gap-2">
-        <Button type="submit" data-testid="courier-save" className="rounded-xl">
+        <Button type="submit" data-testid="courier-save">
           {t(draft.id ? "couriers.update" : "couriers.add")}
         </Button>
         {draft.id ? (

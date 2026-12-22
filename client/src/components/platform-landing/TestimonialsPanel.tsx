@@ -175,7 +175,7 @@ function TestimonialRow({ row, act }: { row: OwnerTestimonial; act: Act }) {
           {row.isPublished ? t("testimonials.isPublished") : t("testimonials.isDraft")}
         </p>
       </div>
-      <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setEditing(true)}>
+      <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
         <Pencil className="ml-1 h-3.5 w-3.5" />
         {t("testimonials.edit")}
       </Button>
@@ -183,7 +183,7 @@ function TestimonialRow({ row, act }: { row: OwnerTestimonial; act: Act }) {
         aria-label={t("fieldName.delete")}
         size="sm"
         variant="outline"
-        className="rounded-xl text-codiq-danger"
+        className="text-codiq-danger"
         onClick={async () => {
           if (await askDelete(t("testimonials.confirmDelete")))
             void act(() => deleteTestimonial(row.id), t("testimonials.deleted"));

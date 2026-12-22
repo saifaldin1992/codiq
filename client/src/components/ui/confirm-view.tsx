@@ -81,8 +81,8 @@ function ConfirmButtons({
         disabled={Boolean(request?.field) && !text.trim()}
         className={
           request?.destructive
-            ? "rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
-            : "rounded-xl"
+            ? "bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
+            : ""
         }
       >
         {request?.confirmLabel ?? t("common.confirm")}
@@ -91,7 +91,6 @@ function ConfirmButtons({
         type="button"
         variant="outline"
         data-testid="confirm-cancel"
-        className="rounded-xl"
         onClick={onCancel}
       >
         {t("common.cancel")}

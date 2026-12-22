@@ -74,7 +74,6 @@ export function WishlistButton({
       onClick={() => void toggle()}
       aria-pressed={saved}
       aria-label={saved ? "احذف من قائمة رغباتي" : "احفظ في قائمة رغباتي"}
-      className="rounded-xl"
       title={inStock ? undefined : "احفظه الآن، ويمكنك طلب تنبيه عند التوفر من قائمة رغباتك"}
     >
       {busy ? (

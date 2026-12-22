@@ -84,7 +84,7 @@ export function OrderPrintSheet({
               size="sm"
               variant="ghost"
               onClick={onClose}
-              className="rounded-xl text-codiq-text-secondary"
+              className="text-codiq-text-secondary"
             >
               إغلاق
             </Button>
@@ -92,7 +92,6 @@ export function OrderPrintSheet({
               size="sm"
               onClick={() => window.print()}
               disabled={!sheet}
-              className="rounded-xl"
             >
               <Printer className="ml-1 h-4 w-4" /> طباعة
             </Button>

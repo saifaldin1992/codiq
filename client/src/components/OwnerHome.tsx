@@ -222,7 +222,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 variant={days === option ? "default" : "outline"}
                 data-testid={`owner-home-period-${option}`}
                 onClick={() => setDays(option)}
-                className={`h-8 rounded-xl px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
+                className={`h-8 px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
               >
                 {option} يوماً
               </Button>

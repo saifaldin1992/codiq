@@ -36,7 +36,7 @@ function PlainButtons({ available, busy, onAdd, onBuyNow, landing }: ButtonsProp
         type="button"
         disabled={busy !== null || !available}
         onClick={onAdd}
-        className="h-12 rounded-xl bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
+        className="h-12 bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
       >
         <ShoppingCart className="ml-2 h-4 w-4" />
         {!available
@@ -51,7 +51,7 @@ function PlainButtons({ available, busy, onAdd, onBuyNow, landing }: ButtonsProp
         data-testid="buy-now"
         disabled={busy !== null || !available}
         onClick={onBuyNow}
-        className="h-12 rounded-xl border-[var(--storefront-accent)] font-bold text-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-soft)]"
+        className="h-12 border-[var(--storefront-accent)] font-bold text-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-soft)]"
       >
         <Zap className="ml-2 h-4 w-4" />
         {busy === "buy"
@@ -74,7 +74,7 @@ function FloatingOrderButton({ label, onClick, disabled }: FloatingProps) {
         data-testid="landing-floating"
         disabled={disabled}
         onClick={onClick}
-        className="mx-auto flex h-12 w-full max-w-md rounded-full bg-[var(--storefront-accent)] font-black shadow-lg hover:bg-[var(--storefront-accent-hover)]"
+        className="mx-auto flex h-12 w-full max-w-md bg-[var(--storefront-accent)] font-black shadow-lg hover:bg-[var(--storefront-accent-hover)]"
       >
         <Zap className="ml-2 h-4 w-4" />
         {label}

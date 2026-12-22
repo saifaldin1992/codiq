@@ -32,7 +32,7 @@ function BundlesHeader({ onNew }: { onNew: (() => void) | null }) {
         <p className="mt-1 text-xs leading-5 text-codiq-text-muted">{t("bundles.intro")}</p>
       </div>
       {onNew ? (
-        <Button data-testid="bundle-new" className="rounded-xl" onClick={onNew}>
+        <Button data-testid="bundle-new" onClick={onNew}>
           <Plus className="ml-1 h-4 w-4" />
           {t("bundles.new")}
         </Button>
@@ -127,7 +127,6 @@ function BundleLine({ storeSlug, bundle, onEdit, onDelete }: LineProps) {
       <Button
         size="sm"
         variant="outline"
-        className="rounded-xl"
         data-testid="bundle-copy-link"
         onClick={() => void copyAndNotify(link)}
       >
@@ -137,7 +136,6 @@ function BundleLine({ storeSlug, bundle, onEdit, onDelete }: LineProps) {
       <Button
         size="sm"
         variant="outline"
-        className="rounded-xl"
         aria-label={t("bundles.edit")}
         onClick={onEdit}
       >
@@ -147,7 +145,7 @@ function BundleLine({ storeSlug, bundle, onEdit, onDelete }: LineProps) {
         size="sm"
         variant="outline"
         data-testid="bundle-delete"
-        className="rounded-xl text-codiq-danger"
+        className="text-codiq-danger"
         onClick={async () => (confirming ? void (await onDelete()) : setConfirming(true))}
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />

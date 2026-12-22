@@ -147,14 +147,14 @@ function SearchBar(props: {
         onChange={(event) => setDraft(event.target.value)}
         className="max-w-sm"
       />
-      <Button variant="outline" size="sm" type="submit" className="rounded-xl">
+      <Button variant="outline" size="sm" type="submit">
         <Search className="h-4 w-4" aria-hidden="true" />
         {t("platformCustomers.searchButton")}
       </Button>
       <a
         data-testid="customers-export"
         href={platformCustomersExportHref(query)}
-        className={buttonLook({ variant: "outline", size: "sm", className: "rounded-xl" })}
+        className={buttonLook({ variant: "outline", size: "sm" })}
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         {t("platformCustomers.export")}

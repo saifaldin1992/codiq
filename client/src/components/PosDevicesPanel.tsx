@@ -253,7 +253,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
           type="submit"
           disabled={busy === "pair" || label.trim().length < 2}
           data-testid="pos-pair-submit"
-          className="rounded-xl font-bold sm:shrink-0"
+          className="font-bold sm:shrink-0"
         >
           {busy === "pair" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "ربط جهاز"}
         </Button>
@@ -307,8 +307,8 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
                       data-testid={`pos-revoke-${device.deviceShort}`}
                       className={
                         armed === device.id
-                          ? "shrink-0 rounded-xl font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                          : "shrink-0 rounded-xl text-codiq-text-muted"
+                          ? "shrink-0 font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                          : "shrink-0 text-codiq-text-muted"
                       }
                       onClick={() =>
                         armed === device.id ? void revoke(device.id) : armRevoke(device.id)

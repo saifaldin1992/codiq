@@ -73,7 +73,7 @@ export function GroupsBar({ storeSlug, groups, selected, onSelect, onChanged }: 
           size="sm"
           variant="ghost"
           onClick={() => setManaging((open) => !open)}
-          className="h-8 rounded-full px-3 text-xs font-bold text-codiq-accent"
+          className="h-8 px-3 text-xs font-bold text-codiq-accent"
         >
           {t("customers.groups.manage")}
         </Button>
@@ -223,7 +223,7 @@ function NewGroupForm(props: { busy: boolean; onCreate: (name: string) => Promis
         type="submit"
         size="sm"
         disabled={props.busy || !name.trim()}
-        className="h-8 rounded-lg"
+        className="h-8"
       >
         <Plus className="ml-1 h-3.5 w-3.5" /> {t("customers.groups.add")}
       </Button>

@@ -122,7 +122,7 @@ export default function CustomerOrdersPage() {
                   variant="outline"
                   data-testid={`reorder-button-${order.orderNumber}`}
                   disabled={pendingOrderId === order.id}
-                  className="rounded-xl border-codiq-border-strong font-bold text-codiq-accent hover:bg-codiq-neutral-soft"
+                  className="border-codiq-border-strong font-bold text-codiq-accent hover:bg-codiq-neutral-soft"
                   onClick={() => void reorder(order.id)}
                 >
                   <RotateCcw className="ml-1.5 h-4 w-4" />
@@ -142,7 +142,6 @@ export default function CustomerOrdersPage() {
             type="button"
             variant="outline"
             disabled={moreLoading}
-            className="rounded-xl"
             onClick={() => void load(cursor, true)}
           >
             {moreLoading ? "جارٍ التحميل…" : "تحميل المزيد"}

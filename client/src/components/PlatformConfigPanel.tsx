@@ -150,7 +150,7 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                     size="sm"
                     disabled={busy !== null || !(drafts[setting.code] ?? "")}
                     onClick={() => void save(setting, drafts[setting.code] ?? "")}
-                    className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                    className="bg-codiq-accent hover:bg-codiq-accent-hover"
                     data-testid={`platform-config-save-${setting.code}`}
                   >
                     {busy === setting.code ? (
@@ -165,7 +165,6 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                       variant="outline"
                       disabled={busy !== null}
                       onClick={() => void save(setting, null)}
-                      className="rounded-xl"
                       data-testid={`platform-config-clear-${setting.code}`}
                     >
                       إزالة

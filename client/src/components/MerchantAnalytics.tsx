@@ -336,7 +336,6 @@ export function MerchantAnalytics({
             variant="outline"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl"
           >
             <RefreshCw className="ml-1 h-3.5 w-3.5" />
             تحديث

@@ -104,7 +104,7 @@ function OverCap({ busy, onOverride }: { busy: boolean; onOverride: () => void }
         type="button"
         disabled={busy}
         onClick={onOverride}
-        className="w-full text-codiq-danger border-codiq-danger rounded-xl"
+        className="w-full text-codiq-danger border-codiq-danger"
       >
         {t("manualOrder.overCap.action")}
       </Button>
@@ -136,7 +136,7 @@ function SubmitPanel({
         type="submit"
         data-testid="manual-order-submit"
         disabled={busy || empty}
-        className="w-full rounded-xl"
+        className="w-full"
       >
         {busy ? t("manualOrder.saving") : t("manualOrder.save")}
       </Button>

@@ -37,7 +37,6 @@ export function CustomerInvoiceButton({
         type="button"
         variant="outline"
         data-testid="customer-invoice-open"
-        className="rounded-xl"
         onClick={() => setOpen(true)}
       >
         <FileText className="ml-2 h-4 w-4" />
@@ -100,7 +99,7 @@ function CustomerInvoiceSheet({
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
           <p className="text-sm font-bold text-codiq-accent-strong">{t("invoice")}</p>
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" onClick={onClose} className="rounded-xl">
+            <Button size="sm" variant="ghost" onClick={onClose}>
               {t("invoice.customer.close")}
             </Button>
             <Button
@@ -108,7 +107,6 @@ function CustomerInvoiceSheet({
               data-testid="customer-invoice-print"
               onClick={() => window.print()}
               disabled={!answer}
-              className="rounded-xl"
             >
               <Printer className="ml-1 h-4 w-4" /> {t("invoice.customer.print")}
             </Button>

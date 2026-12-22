@@ -203,7 +203,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
           type="button"
           variant="outline"
           size="sm"
-          className="mt-2 rounded-xl"
+          className="mt-2"
           disabled={loadingMore}
           data-testid="activity-load-more"
           onClick={() => {

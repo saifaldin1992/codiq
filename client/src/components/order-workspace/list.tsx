@@ -393,7 +393,7 @@ export function OrderList({
                 data-testid="orders-bulk-run"
                 disabled={bulkBusy || !bulkStatus || !selectedVisible.length || overBulkLimit}
                 onClick={requestBulkTransition}
-                className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                className="bg-codiq-accent hover:bg-codiq-accent-hover"
               >
                 {bulkBusy ? (
                   <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -416,7 +416,6 @@ export function OrderList({
                       data-testid={`orders-print-${sheet.kind}`}
                       disabled={!selectedVisible.length || overBulkLimit}
                       onClick={() => setPrintKind(sheet.kind)}
-                      className="rounded-xl"
                     >
                       <Printer className="ml-1 h-3.5 w-3.5" />
                       {sheet.label}
@@ -429,7 +428,7 @@ export function OrderList({
                   size="sm"
                   variant="ghost"
                   onClick={() => setSelected([])}
-                  className="rounded-xl text-codiq-text-muted"
+                  className="text-codiq-text-muted"
                 >
                   إلغاء التحديد
                 </Button>
@@ -469,7 +468,6 @@ export function OrderList({
                       variant="outline"
                       data-testid="orders-bulk-confirm-cancel"
                       onClick={() => setConfirmTerminal(null)}
-                      className="rounded-xl"
                     >
                       تراجع
                     </Button>
@@ -479,7 +477,7 @@ export function OrderList({
                       data-testid="orders-bulk-confirm-run"
                       disabled={bulkBusy}
                       onClick={() => void runBulkTransition()}
-                      className="rounded-xl bg-codiq-danger-hover hover:bg-codiq-danger-hover"
+                      className="bg-codiq-danger-hover hover:bg-codiq-danger-hover"
                     >
                       تأكيد النقل النهائي
                     </Button>
@@ -595,11 +593,11 @@ export function OrderList({
           <div className="flex items-end gap-2">
             <Button
               type="submit"
-              className="rounded-xl bg-codiq-accent px-4 hover:bg-codiq-accent-hover"
+              className="bg-codiq-accent px-4 hover:bg-codiq-accent-hover"
             >
               تطبيق
             </Button>
-            <Button type="button" variant="outline" onClick={clearFilters} className="rounded-xl">
+            <Button type="button" variant="outline" onClick={clearFilters}>
               مسح
             </Button>
           </div>
@@ -654,7 +652,7 @@ export function OrderList({
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(cursors, true)}
-            className="rounded-xl border-codiq-border-strong"
+            className="border-codiq-border-strong"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

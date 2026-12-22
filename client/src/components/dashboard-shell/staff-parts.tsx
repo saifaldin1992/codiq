@@ -98,7 +98,7 @@ export function StaffActions(props: { badge: string; onLogout: () => void; testI
         variant="ghost"
         size="sm"
         onClick={props.onLogout}
-        className="rounded-xl text-codiq-text-secondary"
+        className="text-codiq-text-secondary"
         data-testid={props.testId}
       >
         <LogOut className="ml-1 h-4 w-4" /> {t("shell.signOut")}

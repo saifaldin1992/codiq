@@ -276,7 +276,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         : undefined
                     }
                     onClick={() => void resolve(row)}
-                    className={`rounded-xl ${armed === row.id ? "bg-codiq-danger hover:bg-codiq-danger" : writeOffQty > 0 ? "bg-codiq-warning hover:bg-codiq-warning" : "bg-codiq-success hover:bg-codiq-success"}`}
+                    className={`${armed === row.id ? "bg-codiq-danger hover:bg-codiq-danger" : writeOffQty > 0 ? "bg-codiq-warning hover:bg-codiq-warning" : "bg-codiq-success hover:bg-codiq-success"}`}
                   >
                     {busy === row.id ? (
                       <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

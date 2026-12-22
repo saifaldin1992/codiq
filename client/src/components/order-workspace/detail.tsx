@@ -179,7 +179,6 @@ export function OrderDetail({
           type="button"
           variant="outline"
           onClick={() => navigate(mode.backPath)}
-          className="rounded-xl"
         >
           <ArrowRight className="ml-2 h-4 w-4" />
           العودة إلى الطلبات
@@ -314,7 +313,7 @@ export function OrderDetail({
                             : undefined
                         }
                         onClick={() => void changeStatus(target)}
-                        className={`rounded-xl ${target === "cancelled" || target === "rejected" ? "bg-codiq-danger hover:bg-codiq-danger-hover" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
+                        className={`${target === "cancelled" || target === "rejected" ? "bg-codiq-danger hover:bg-codiq-danger-hover" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
                       >
                         {pendingStatus === target ? (
                           <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
@@ -376,7 +375,7 @@ export function OrderDetail({
                   disabled={pendingReview !== null}
                   data-testid="prescription-approve"
                   onClick={() => void reviewPrescription("approved")}
-                  className="rounded-xl bg-codiq-success hover:bg-codiq-success-hover"
+                  className="bg-codiq-success hover:bg-codiq-success-hover"
                 >
                   {pendingReview === "approved" ? (
                     <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -391,7 +390,7 @@ export function OrderDetail({
                   disabled={pendingReview !== null}
                   data-testid="prescription-reject"
                   onClick={() => void reviewPrescription("rejected")}
-                  className="rounded-xl bg-codiq-danger-hover hover:bg-codiq-danger-hover"
+                  className="bg-codiq-danger-hover hover:bg-codiq-danger-hover"
                 >
                   {pendingReview === "rejected" ? (
                     <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />

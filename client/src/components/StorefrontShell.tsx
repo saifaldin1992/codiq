@@ -228,7 +228,6 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                   size="icon"
                   aria-label="القائمة"
                   data-testid="storefront-menu"
-                  className="rounded-xl"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
@@ -386,7 +385,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
               size="icon"
               aria-label="بحث"
               aria-expanded={searchOpen}
-              className="rounded-xl md:hidden"
+              className="md:hidden"
               onClick={() => setSearchOpen((open) => !open)}
             >
               {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
@@ -400,7 +399,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                     variant="ghost"
                     data-testid="storefront-account-menu"
                     aria-label="حسابي"
-                    className="gap-1.5 rounded-xl px-2.5 py-2 text-sm font-bold text-[var(--storefront-text)] hover:bg-[var(--storefront-accent-soft)] sm:px-3"
+                    className="gap-1.5 px-2.5 py-2 text-sm font-bold text-[var(--storefront-text)] hover:bg-[var(--storefront-accent-soft)] sm:px-3"
                   >
                     <UserRound className="h-4 w-4" />
                     <span className="hidden sm:inline">{customer.isGuest ? "ضيف" : "حسابي"}</span>

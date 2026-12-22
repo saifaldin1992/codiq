@@ -82,7 +82,7 @@ function SaveRow({
         type="submit"
         size="sm"
         disabled={busy}
-        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+        className="bg-codiq-accent hover:bg-codiq-accent-hover"
       >
         {busy ? "جارٍ الحفظ…" : labelText}
       </Button>
@@ -539,7 +539,7 @@ function BannerRow({
             size="sm"
             variant="outline"
             disabled={busy}
-            className="h-8 rounded-lg text-xs"
+            className="h-8 text-xs"
           >
             حفظ
           </Button>
@@ -549,7 +549,7 @@ function BannerRow({
             variant="ghost"
             disabled={busy || index === 0}
             aria-label="تحريك لأعلى"
-            className="h-8 rounded-lg"
+            className="h-8"
             onClick={() => onMove(-1)}
           >
             <ArrowUp className="h-4 w-4" />
@@ -560,7 +560,7 @@ function BannerRow({
             variant="ghost"
             disabled={busy || index === count - 1}
             aria-label="تحريك لأسفل"
-            className="h-8 rounded-lg"
+            className="h-8"
             onClick={() => onMove(1)}
           >
             <ArrowDown className="h-4 w-4" />
@@ -570,7 +570,7 @@ function BannerRow({
             size="sm"
             variant="ghost"
             disabled={busy}
-            className="h-8 rounded-lg text-xs"
+            className="h-8 text-xs"
             onClick={onToggle}
           >
             {banner.isActive ? (
@@ -591,7 +591,7 @@ function BannerRow({
             size="sm"
             variant="ghost"
             disabled={busy}
-            className="h-8 rounded-lg text-xs"
+            className="h-8 text-xs"
             onClick={onPlacement}
           >
             <ArrowLeftRight className="ml-1 h-4 w-4" />
@@ -602,7 +602,7 @@ function BannerRow({
             size="sm"
             variant="ghost"
             disabled={busy}
-            className="h-8 rounded-lg text-xs text-codiq-danger"
+            className="h-8 text-xs text-codiq-danger"
             onClick={onDelete}
           >
             <Trash2 className="ml-1 h-4 w-4" />
@@ -703,7 +703,7 @@ function SectionsCard({
                   variant="ghost"
                   disabled={index === 0}
                   aria-label="تحريك لأعلى"
-                  className="h-8 rounded-lg"
+                  className="h-8"
                   onClick={() => move(index, -1)}
                 >
                   <ArrowUp className="h-4 w-4" />
@@ -714,7 +714,7 @@ function SectionsCard({
                   variant="ghost"
                   disabled={index === sections.length - 1}
                   aria-label="تحريك لأسفل"
-                  className="h-8 rounded-lg"
+                  className="h-8"
                   onClick={() => move(index, 1)}
                 >
                   <ArrowDown className="h-4 w-4" />
@@ -1097,7 +1097,7 @@ function PagesCard({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-9 rounded-lg text-xs text-codiq-danger"
+                    className="h-9 text-xs text-codiq-danger"
                     onClick={() => setPages((current) => current.filter((_, at) => at !== index))}
                   >
                     <Trash2 className="ml-1 h-4 w-4" />
@@ -1125,7 +1125,7 @@ function PagesCard({
             variant="outline"
             data-testid="add-custom-page"
             disabled={pages.length >= 6}
-            className="h-9 rounded-lg text-xs"
+            className="h-9 text-xs"
             onClick={() => setPages((current) => [...current, { slug: "", title: "", body: "" }])}
           >
             <Plus className="ml-1 h-4 w-4" />

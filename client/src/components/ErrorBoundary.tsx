@@ -49,7 +49,6 @@ class ErrorBoundary extends Component<Props, State> {
             size="sm"
             type="button"
             onClick={() => window.location.reload()}
-            className="rounded-xl"
           >
             <RotateCcw size={16} aria-hidden />
             {t("crash.reload")}
@@ -108,7 +107,6 @@ export class PageBoundaryCore extends Component<PageProps, State> {
           size="sm"
           type="button"
           onClick={() => this.setState({ hasError: false })}
-          className="rounded-xl"
         >
           <RotateCcw size={16} aria-hidden />
           {t("crash.retry")}

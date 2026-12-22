@@ -219,7 +219,7 @@ function PlanCard({
         disabled={busy}
         onClick={() => void save()}
         size="sm"
-        className="mt-3 w-full rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
+        className="mt-3 w-full bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
         حفظ الخطة
       </Button>
@@ -258,7 +258,7 @@ function PlanCard({
         onClick={() => void toggleArchive()}
         size="sm"
         variant="outline"
-        className={`mt-2 w-full rounded-xl ${plan.isActive ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft" : "border-codiq-border text-codiq-success hover:bg-codiq-success-soft"}`}
+        className={`mt-2 w-full ${plan.isActive ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft" : "border-codiq-border text-codiq-success hover:bg-codiq-success-soft"}`}
       >
         {plan.isActive ? (
           <>
@@ -420,7 +420,7 @@ function CreatePlanForm({
         disabled={busy}
         onClick={() => void create()}
         size="sm"
-        className="mt-4 w-full rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
+        className="mt-4 w-full bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
         <Plus className="ml-1 h-4 w-4" /> إنشاء الخطة
       </Button>
@@ -457,7 +457,7 @@ export function PlansManager() {
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>

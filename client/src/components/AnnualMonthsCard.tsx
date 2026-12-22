@@ -49,7 +49,7 @@ function MonthsRow({ plan }: { plan: PlanRow }) {
         inputMode="numeric"
         className="w-20"
       />
-      <Button disabled={busy} onClick={() => void save()} className="rounded-xl" size="sm">
+      <Button disabled={busy} onClick={() => void save()} size="sm">
         {t("annualMonths.save")}
       </Button>
       {failure ? (

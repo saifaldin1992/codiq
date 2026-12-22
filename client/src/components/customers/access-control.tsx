@@ -93,7 +93,7 @@ function ReasonForm({ busy, onConfirm, onCancel }: FormProps) {
         disabled={busy}
         data-testid="customer-block-confirm"
         onClick={() => onConfirm(reason)}
-        className="h-8 rounded-lg bg-codiq-danger px-2.5 text-[11px] font-bold text-codiq-on-fill hover:bg-codiq-danger"
+        className="h-8 bg-codiq-danger px-2.5 text-[11px] font-bold text-codiq-on-fill hover:bg-codiq-danger"
       >
         {t("customers.access.confirm")}
       </Button>
@@ -102,7 +102,7 @@ function ReasonForm({ busy, onConfirm, onCancel }: FormProps) {
         size="sm"
         variant="ghost"
         onClick={onCancel}
-        className="h-8 rounded-lg px-2 text-[11px]"
+        className="h-8 px-2 text-[11px]"
       >
         {t("customers.access.cancel")}
       </Button>
@@ -127,7 +127,7 @@ function AccessButton({ testId, tone, busy, onClick, children }: ButtonProps) {
       disabled={busy}
       data-testid={testId}
       onClick={onClick}
-      className={`h-8 rounded-lg px-2.5 text-[11px] font-bold ${tone}`}
+      className={`h-8 px-2.5 text-[11px] font-bold ${tone}`}
     >
       {children}
     </Button>

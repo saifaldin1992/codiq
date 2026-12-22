@@ -226,7 +226,7 @@ export default function StorefrontCartPage() {
             type="button"
             data-testid="cart-checkout"
             onClick={proceed}
-            className="mt-5 h-12 w-full rounded-xl bg-[var(--storefront-accent)] font-black hover:bg-[var(--storefront-accent-hover)]"
+            className="mt-5 h-12 w-full bg-[var(--storefront-accent)] font-black hover:bg-[var(--storefront-accent-hover)]"
           >
             {canProceed ? "إتمام الطلب" : "سجّل الدخول لإتمام الطلب"}
           </Button>

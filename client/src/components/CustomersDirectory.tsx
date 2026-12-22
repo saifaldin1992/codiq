@@ -114,7 +114,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             variant="ghost"
             size="sm"
             onClick={() => void load()}
-            className="rounded-xl text-codiq-text-secondary"
+            className="text-codiq-text-secondary"
           >
             <RefreshCw className="ml-1 h-4 w-4" /> تحديث
           </Button>
@@ -161,7 +161,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         <Button
           type="submit"
           size="sm"
-          className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+          className="bg-codiq-accent hover:bg-codiq-accent-hover"
         >
           بحث
         </Button>
@@ -194,7 +194,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(nextCursor)}
-            className="rounded-xl border-codiq-border-strong"
+            className="border-codiq-border-strong"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />

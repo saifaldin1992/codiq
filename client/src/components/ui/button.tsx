@@ -10,11 +10,13 @@ import { cn } from "@/lib/utils";
  * label, a soft accent-tinted focus ring, a press scale on the pointer, and
  * tinted SOFT variants for every semantic colour — executed entirely in
  * CODIQ tokens with zero new dependencies (ق-137 stands). Call sites that
- * pass their own radius/padding keep winning through tailwind-merge, so the
- * skin lands screen by screen without breaking any bespoke composition.
+ * pass their own padding keep winning through tailwind-merge.
+ *
+ * ق-385: the corners are one value, `--codiq-button-radius` (index.css), for every button; none
+ * takes its own (ui:guard), so changing the shape everywhere is changing that value.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-codiq-accent-soft focus-visible:border-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--codiq-button-radius)] text-sm font-semibold transition-all duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-codiq-accent-soft focus-visible:border-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {

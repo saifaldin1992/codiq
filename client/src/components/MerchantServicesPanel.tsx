@@ -100,7 +100,6 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl"
             disabled={loading}
             onClick={() => void load()}
           >

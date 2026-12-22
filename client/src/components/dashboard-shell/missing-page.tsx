@@ -6,7 +6,7 @@ import { t } from "@/i18n";
 export function MissingPage({ goHome }: { goHome: () => void }) {
   return (
     <Card look="xl" className="max-w-[760px]" data-testid="dashboard-missing-page">
-      <Button type="button" className="rounded-full" onClick={goHome}>
+      <Button type="button" onClick={goHome}>
         {t("notFound.home")}
       </Button>
     </Card>

@@ -204,7 +204,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         size="sm"
                         disabled={busy !== null || !(drafts[setting.code] ?? "")}
                         onClick={() => void save(setting, drafts[setting.code] ?? "")}
-                        className="rounded-xl bg-codiq-accent hover:bg-codiq-accent-hover"
+                        className="bg-codiq-accent hover:bg-codiq-accent-hover"
                         data-testid={`config-save-${setting.code}`}
                       >
                         {busy === setting.code ? (
@@ -219,7 +219,6 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                           variant="outline"
                           disabled={busy !== null}
                           onClick={() => void save(setting, null)}
-                          className="rounded-xl"
                           data-testid={`config-clear-${setting.code}`}
                         >
                           إزالة رأيي

@@ -158,7 +158,7 @@ export function AuditTimeline() {
           size="sm"
           disabled={busy}
           data-testid="platform-audit-more"
-          className="mt-5 rounded-xl"
+          className="mt-5"
           onClick={() => void loadPage(cursor)}
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
@@ -257,7 +257,6 @@ export function PlatformTeamManager() {
         <Button
           variant={tab === "team" ? "default" : "outline"}
           size="sm"
-          className="rounded-xl"
           onClick={() => setTab("team")}
         >
           الطاقم
@@ -266,7 +265,6 @@ export function PlatformTeamManager() {
           variant={tab === "audit" ? "default" : "outline"}
           size="sm"
           data-testid="platform-audit-tab"
-          className="rounded-xl"
           onClick={() => setTab("audit")}
         >
           سجل التدقيق
@@ -328,7 +326,6 @@ export function PlatformTeamManager() {
                 <Button
                   data-testid="platform-team-create-submit"
                   disabled={busy}
-                  className="rounded-xl"
                 >
                   {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "إنشاء العضو"}
                 </Button>
@@ -343,7 +340,7 @@ export function PlatformTeamManager() {
                 variant="ghost"
                 size="sm"
                 onClick={() => void load()}
-                className="rounded-xl text-codiq-text-secondary"
+                className="text-codiq-text-secondary"
               >
                 <RefreshCw className="ml-1 h-4 w-4" /> تحديث
               </Button>
@@ -417,8 +414,8 @@ export function PlatformTeamManager() {
                         data-testid="platform-team-active-toggle"
                         className={
                           member.isActive
-                            ? "rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                            : "rounded-xl border-codiq-border text-codiq-success hover:bg-codiq-success-soft"
+                            ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                            : "border-codiq-border text-codiq-success hover:bg-codiq-success-soft"
                         }
                         onClick={() =>
                           void run(
@@ -443,8 +440,8 @@ export function PlatformTeamManager() {
                         data-testid="platform-team-totp-reset"
                         className={
                           armed === `totp:${member.id}`
-                            ? "rounded-xl font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                            : "rounded-xl text-codiq-text-secondary"
+                            ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                            : "text-codiq-text-secondary"
                         }
                         onClick={() =>
                           armed === `totp:${member.id}`
@@ -472,8 +469,8 @@ export function PlatformTeamManager() {
                         data-testid="platform-team-remove"
                         className={
                           armed === `remove:${member.id}`
-                            ? "rounded-xl font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                            : "rounded-xl text-codiq-text-secondary"
+                            ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                            : "text-codiq-text-secondary"
                         }
                         onClick={() =>
                           armed === `remove:${member.id}`
@@ -493,7 +490,7 @@ export function PlatformTeamManager() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="rounded-xl text-codiq-text-secondary"
+                        className="text-codiq-text-secondary"
                         onClick={() => setExpanded(expanded === member.id ? null : member.id)}
                       >
                         {expanded === member.id ? "إخفاء الصلاحيات" : "الصلاحيات"}

@@ -34,7 +34,7 @@ export function EmptyState({
         <Button
           type="button"
           variant="outline"
-          className="mt-5 rounded-xl"
+          className="mt-5"
           onClick={action.onClick}
         >
           <RefreshCw className="ml-2 h-4 w-4" />

@@ -118,7 +118,7 @@ export function RecordPaymentForm({
         disabled={busy}
         onChange={(event) => setNote(event.target.value)}
       />
-      <Button type="submit" size="sm" disabled={busy} className="rounded-xl text-xs">
+      <Button type="submit" size="sm" disabled={busy} className="text-xs">
         تسجيل دفعة
       </Button>
     </form>

@@ -235,7 +235,7 @@ export default function DashboardLogin({
           ) : null}
           <Button
             disabled={pending}
-            className="mt-6 h-11 w-full rounded-xl bg-codiq-accent text-base text-codiq-on-fill hover:bg-codiq-accent-hover"
+            className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-on-fill hover:bg-codiq-accent-hover"
           >
             {pending ? "جارٍ التحقق…" : "تسجيل الدخول"}
           </Button>
@@ -271,7 +271,7 @@ export default function DashboardLogin({
                 variant="outline"
                 data-testid="login-signup"
                 onClick={() => navigate(copy.signUp!.href)}
-                className="mt-4 h-11 w-full rounded-xl border-codiq-border-strong text-base text-codiq-accent hover:bg-codiq-neutral-soft"
+                className="mt-4 h-11 w-full border-codiq-border-strong text-base text-codiq-accent hover:bg-codiq-neutral-soft"
               >
                 {copy.signUp.label}
               </Button>

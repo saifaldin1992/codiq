@@ -143,7 +143,7 @@ export function PlatformStoresDirectory() {
           variant="ghost"
           size="sm"
           onClick={() => void load()}
-          className="rounded-xl text-codiq-text-secondary"
+          className="text-codiq-text-secondary"
         >
           <RefreshCw className="ml-1 h-4 w-4" /> تحديث
         </Button>
@@ -205,7 +205,6 @@ export function PlatformStoresDirectory() {
                 onClick={() =>
                   setOpenSlug((current) => (current === store.slug ? null : store.slug))
                 }
-                className="rounded-xl"
               >
                 <BadgeCheck className="ml-1 h-3.5 w-3.5" />
                 {openSlug === store.slug ? "إخفاء التوثيق" : "التوثيق"}
@@ -217,7 +216,7 @@ export function PlatformStoresDirectory() {
                   data-testid={`platform-store-resume-${store.slug}`}
                   disabled={busySlug !== null}
                   onClick={() => void setStoreStatus(store, "active")}
-                  className="rounded-xl bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
+                  className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
                 >
                   {busySlug === store.slug ? (
                     <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -237,7 +236,7 @@ export function PlatformStoresDirectory() {
                     setSuspendingSlug(suspendingSlug === store.slug ? null : store.slug);
                     setSuspendMessage("");
                   }}
-                  className="rounded-xl border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                  className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
                 >
                   <ShieldOff className="ml-1 h-3.5 w-3.5" /> إيقاف المتجر
                 </Button>
@@ -267,7 +266,7 @@ export function PlatformStoresDirectory() {
                     data-testid={`platform-store-suspend-confirm-${store.slug}`}
                     disabled={busySlug !== null || suspendMessage.trim().length < 3}
                     onClick={() => void setStoreStatus(store, "suspended")}
-                    className="rounded-xl bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
+                    className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
                   >
                     {busySlug === store.slug ? (
                       <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
@@ -279,7 +278,6 @@ export function PlatformStoresDirectory() {
                     variant="ghost"
                     size="sm"
                     onClick={() => setSuspendingSlug(null)}
-                    className="rounded-xl"
                   >
                     إلغاء
                   </Button>
@@ -307,7 +305,7 @@ export function PlatformStoresDirectory() {
             variant="outline"
             disabled={loadingMore}
             onClick={() => void load(nextCursor)}
-            className="rounded-xl border-codiq-border-strong"
+            className="border-codiq-border-strong"
           >
             {loadingMore ? (
               <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
