@@ -17,6 +17,7 @@ import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { PrismaClient } from "@prisma/client";
 import { killTree } from "./helpers/child-process.mjs";
 import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.js";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const databaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 const port = Number(process.env.P27_BRAND_PORT ?? 3212);
@@ -119,15 +120,10 @@ async function main() {
   );
   await prisma.$executeRawUnsafe("TRUNCATE TABLE platform_owner_sessions, platform_owners CASCADE");
 
-  server = spawn("node", ["dist/index.js"], {
-    shell: true,
-    stdio: "ignore",
+  ({ web: server } = startWebServer({
+    port,
+    dbUrl: databaseUrl,
     env: {
-      ...process.env,
-      PORT: String(port),
-      DATABASE_URL: databaseUrl,
-      CODIQ_POSTGRES_URL: databaseUrl,
-      CODIQ_POSTGRES_URL_UNPOOLED: databaseUrl,
       CODIQ_ALLOW_OWNER_REGISTRATION: "true",
       PRODUCT_S3_ENDPOINT: s3Endpoint,
       PRODUCT_S3_BUCKET: bucket,
@@ -135,7 +131,7 @@ async function main() {
       PRODUCT_S3_SECRET_ACCESS_KEY: "test",
       PRODUCT_S3_REGION: "us-east-1",
     },
-  });
+  }));
   for (let attempt = 0; attempt < 60; attempt += 1) {
     try {
       const health = await fetch(`${base}/api/health`);

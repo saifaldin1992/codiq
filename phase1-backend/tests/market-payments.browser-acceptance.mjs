@@ -10,10 +10,10 @@
  */
 import { signInThroughUi } from "./helpers/market-shopper.mjs";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const port = 3295;
 const base = `http://127.0.0.1:${port}`;
@@ -27,21 +27,15 @@ process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 
 const lenderCodes = [];
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
+  stdio: ["ignore", "pipe", "inherit"],
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
-    CODIQ_POSTGRES_URL: dbUrl,
-    CODIQ_PUBLIC_BASE_URL: base,
-    CODIQ_NOTIFICATIONS_WORKER: "off",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
     CODIQ_PAYMENTS_PROVIDER: "fake",
     CODIQ_PAYMENTS_WEBHOOK_SECRET: "browser-test-webhook-secret-of-32-chars-or-more",
   },
-  stdio: ["ignore", "pipe", "inherit"],
 });
 web.stdout.on("data", (chunk) => {
   for (const line of String(chunk).split("\n")) {

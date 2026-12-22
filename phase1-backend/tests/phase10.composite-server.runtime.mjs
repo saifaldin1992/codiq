@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import net from "node:net";
+import { serverDatabaseEnv } from "./helpers/web-server.mjs";
 
 async function freePort() {
   const probe = net.createServer();
@@ -18,7 +19,12 @@ async function freePort() {
 function launch(port) {
   const child = spawn(process.execPath, ["dist/index.js"], {
     cwd: process.cwd(),
-    env: { ...process.env, NODE_ENV: "production", PORT: String(port) },
+    env: {
+      ...process.env,
+      ...serverDatabaseEnv(process.env.CODIQ_POSTGRES_URL ?? process.env.DATABASE_URL),
+      NODE_ENV: "production",
+      PORT: String(port),
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";

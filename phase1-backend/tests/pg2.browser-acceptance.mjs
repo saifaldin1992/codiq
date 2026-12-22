@@ -17,9 +17,9 @@
  */
 import assert from "node:assert/strict";
 import { ownProvisionedPassword } from "./helpers/own-provisioned-password.ts";
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const runId = `pg2ui-${Date.now().toString(36)}`;
 const port = 3182;
@@ -34,17 +34,12 @@ const { prisma } = await import("../src/db/prisma.ts");
 const { purgeExpiredSoftDeletes } = await import("../src/services/soft-delete/purge-job.ts");
 const { TRASH_RETENTION_DAYS } = await import("../src/services/soft-delete/constants.ts");
 
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
     SESSION_JWT_SECRET: "pg2-ui-visual-secret-not-for-production",
-    CODIQ_NOTIFICATIONS_WORKER: "off",
   },
-  stdio: "ignore",
 });
 
 const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu/webdev-static-assets";

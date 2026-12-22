@@ -1,9 +1,9 @@
 -- ق-401 — a record of what happened is written once.
 --
--- The money ledger, the audit logs and the order's history already refuse UPDATE and DELETE. Six
--- younger records were only never edited by habit; they follow the same rule now, through one
--- function. A column named as an argument is a LINK, not a fact: the foreign key may empty it when
--- its parent is purged (the movement keeps the product's name and SKU), and nothing else may.
+-- The money ledger, the audit logs and the order's history refuse UPDATE and DELETE; the six
+-- records below follow the same rule, through one function. A column named as an argument may be
+-- emptied and nothing else: a LINK the foreign key empties when its parent is purged (the movement
+-- keeps the product's name and SKU).
 CREATE FUNCTION codiq_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   link text;
@@ -42,8 +42,7 @@ CREATE TRIGGER customer_reliability_lookups_append_only
 CREATE TRIGGER order_whatsapp_sends_append_only BEFORE UPDATE OR DELETE ON "order_whatsapp_sends"
   FOR EACH ROW EXECUTE FUNCTION codiq_append_only();
 
--- The foreign keys said CASCADE — «delete the parent and these go with it» — while the trigger on
--- the same rows refused the delete. One answer now: a parent with a record is not deleted.
+-- The foreign keys give the trigger's answer: a parent with a record is not deleted.
 -- (store_audit_events keeps its own exemption, written into its trigger on purpose.)
 ALTER TABLE "inventory_movements" DROP CONSTRAINT "inventory_movements_store_id_fkey",
   ADD CONSTRAINT "inventory_movements_store_id_fkey" FOREIGN KEY ("store_id")

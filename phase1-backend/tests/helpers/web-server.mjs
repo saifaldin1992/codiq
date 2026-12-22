@@ -12,18 +12,28 @@ const answers = (url) =>
   );
 
 /**
- * ق-402: with CODIQ_APP_DB_PASSWORD set (CI's browser job) the server signs in as `codiq_app`, as a
- * deployed one does; the suite's own fixtures stay on the owner's address.
+ * The database a test's server signs in to: on the role `codiq_app` when CODIQ_APP_DB_PASSWORD is
+ * set (CI's browser job), as a deployed one does; the suite's own fixtures stay on the owner's
+ * address. Every suite that opens the built server takes it from here (`pnpm server-role:guard`).
  */
-export function startWebServer({ port, dbUrl, env = {} }) {
-  const base = `http://127.0.0.1:${port}`;
+export function serverDatabaseEnv(dbUrl) {
   const url = appRoleUrl(dbUrl, process.env.CODIQ_APP_DB_PASSWORD) ?? dbUrl;
-  const own = { PORT: String(port), DATABASE_URL: url, CODIQ_POSTGRES_URL: url };
+  // `undefined` leaves the variable out: a deployed server is not given the owner's address.
+  return {
+    DATABASE_URL: url,
+    CODIQ_POSTGRES_URL: url,
+    CODIQ_POSTGRES_URL_UNPOOLED: undefined,
+  };
+}
+
+export function startWebServer({ port, dbUrl, env = {}, stdio = ["ignore", "ignore", "inherit"] }) {
+  const base = `http://127.0.0.1:${port}`;
+  const own = { PORT: String(port), ...serverDatabaseEnv(dbUrl), CODIQ_PUBLIC_BASE_URL: base };
   const quiet = { NODE_ENV: "production", CODIQ_NOTIFICATIONS_WORKER: "off" };
   const web = spawn("node", ["dist/index.js"], {
     cwd: process.cwd(),
-    env: { ...process.env, ...quiet, ...own, CODIQ_PUBLIC_BASE_URL: base, ...env },
-    stdio: ["ignore", "ignore", "inherit"],
+    env: { ...process.env, ...quiet, ...own, ...env },
+    stdio,
   });
   return { web, base };
 }

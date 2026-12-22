@@ -1,6 +1,6 @@
 /**
  * PG-6 (ق-74) — the TypeScript MIRROR of `codiq_ar_normalize_v2(text)`: version 1
- * (migration `20260904090000_pg6_arabic_search`) and the Kurdish keyboard's heh
+ * (migration `20260904090000_pg6_arabic_search`) and the Kurdish keyboard's heh and yeh
  * (ق-404, migration `20261231992800_q404_search_kurdish_keyboard`).
  *
  * THE SERVER DOES NOT USE THIS FILE, and that is the whole design. There is
@@ -70,9 +70,9 @@ const DELETE_PATTERN = new RegExp(
  * `translate` whose TO is shorter DELETES the surplus FROM characters instead
  * of erroring — which would silently erase letters from every indexed row.
  *
- * DELIBERATELY NOT FOLDED: ڕ ڵ ۆ ێ گ چ پ ژ (U+0695, U+06B5, U+06C6, U+06CE,
- * U+06AF, U+0686, U+067E, U+0698). Those are Kurdish letters with no Arabic
- * look-alike anyone substitutes; folding them would destroy Kurdish
+ * DELIBERATELY NOT FOLDED: ڕ ڵ ۆ گ چ پ ژ (U+0695, U+06B5, U+06C6, U+06AF,
+ * U+0686, U+067E, U+0698); ێ (U+06CE) is folded by version 2, below. Those are
+ * Kurdish letters with no Arabic look-alike anyone substitutes; folding them would destroy Kurdish
  * distinctions before phase 22 (ق-29, D-23) begins. Only the three look-alikes
  * an Arabic keyboard actually produces are folded — ک ی ە (owner decision 10).
  */
@@ -189,13 +189,15 @@ function normalizeArabicV1(value: string): string {
 
 /** ھ ۀ ہ — the heh as a Kurdish, a Persian and an Urdu keyboard write it. One letter: ه. */
 const HEH_FORMS = /[\u06be\u06c0\u06c1]/g;
+/** ێ — the Kurdish yeh with a small v. The same letter as ی, which version 1 folds: ي. */
+const KURDISH_YEH = /\u06ce/g;
 
 /**
  * ق-404 — the mirror of `codiq_ar_normalize_v2`, the version every search uses: a word typed on a
  * Kurdish keyboard is the word typed on an Arabic one.
  */
 export function normalizeArabicV2(value: string): string {
-  return normalizeArabicV1(value).replace(HEH_FORMS, at(0x0647));
+  return normalizeArabicV1(value).replace(HEH_FORMS, at(0x0647)).replace(KURDISH_YEH, at(0x064a));
 }
 
 /**

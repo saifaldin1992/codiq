@@ -555,6 +555,15 @@
     "expect": "guard-proof.integration.mjs"
   },
   {
+    "guard": "server-role:guard",
+    "why": "a suite opens the server on the owner's address",
+    "plant": {
+      "file": "phase1-backend/tests/guard-proof.browser-acceptance.mjs",
+      "text": "import { spawn } from \"node:child_process\";\nspawn(\"node\", [\"dist/index.js\"], { env: process.env });\n"
+    },
+    "expect": "guard-proof.browser-acceptance.mjs"
+  },
+  {
     "guard": "sw:guard",
     "why": "the till's precache list drifts from the build",
     "edit": {
@@ -619,7 +628,7 @@
     "why": "a document states a migration count that is no longer true",
     "edit": {
       "file": "docs/PROJECT_STATE.md",
-      "find": "**١٩٥ هجرة**",
+      "find": "**١٩٧ هجرة**",
       "replace": "**١٨٣ هجرة**"
     },
     "expect": "PROJECT_STATE"

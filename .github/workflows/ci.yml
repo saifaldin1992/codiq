@@ -55,6 +55,8 @@ jobs:
       CODIQ_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
       CODIQ_POSTGRES_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
       CODIQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
+      # ق-402: the migration step makes the role, and the servers the suites open sign in as it.
+      CODIQ_APP_DB_PASSWORD: ci-only-not-a-secret
       # Test coverage: every Node process in this job (suites, the servers they
       # spawn, the worker) writes V8 coverage here; the last step merges it,
       # maps it to the TypeScript source and enforces the floors.
@@ -1194,6 +1196,8 @@ jobs:
         run: pnpm coupon-discount:unit
       - name: "Guard — ق-350 every test that reaches a database proves it is a test one"
         run: pnpm test-db-safety:guard
+      - name: "Guard — ق-402 every server a test opens signs in as codiq_app"
+        run: pnpm server-role:guard
 
       - name: "Unit — ق-357 the shared JSON request sends what each suite's copy sent"
         run: pnpm json-request:unit

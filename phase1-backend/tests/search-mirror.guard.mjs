@@ -173,7 +173,7 @@ const CORPUS = [
   ["kurdish: ڕ must not fold", "ڕەنگ"],
   ["kurdish: ڵ must not fold", "ماڵ"],
   ["kurdish: ۆ must not fold", "کۆمەڵ"],
-  ["kurdish: ێ must not fold", "دێ"],
+  ["kurdish: ێ folds with ی", "دێ"],
   ["kurdish: گ must not fold", "گەورە"],
   ["kurdish: چ must not fold", "چاک"],
   ["kurdish: پ must not fold", "پیاو"],
@@ -328,7 +328,6 @@ try {
     ["ڕ", "ڕ"],
     ["ڵ", "ڵ"],
     ["ۆ", "ۆ"],
-    ["ێ", "ێ"],
     ["گ", "گ"],
     ["چ", "چ"],
     ["پ", "پ"],
@@ -341,6 +340,8 @@ try {
       `${label} (U+${letter.codePointAt(0).toString(16)}) is being folded — Kurdish distinctions phase 22 depends on would be destroyed`
     );
   }
+
+  assert.equal(outputs.get("kurdish: ێ folds with ی"), "دي", "ق-404: ێ is the same letter as ی");
 
   const threshold = (await sql.query("SHOW pg_trgm.word_similarity_threshold")).rows[0][
     "pg_trgm.word_similarity_threshold"

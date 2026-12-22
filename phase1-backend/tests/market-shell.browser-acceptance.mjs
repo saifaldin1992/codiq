@@ -12,28 +12,16 @@
  * Needs `pnpm build` first (the script does it) and a migrated test database.
  */
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const port = 3271;
 const base = `http://127.0.0.1:${port}`;
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const dbUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
-  env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
-    CODIQ_POSTGRES_URL: dbUrl,
-    CODIQ_PUBLIC_BASE_URL: base,
-    CODIQ_NOTIFICATIONS_WORKER: "off",
-  },
-  stdio: ["ignore", "inherit", "inherit"],
-});
+const { web } = startWebServer({ port, dbUrl });
 
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
@@ -125,6 +113,24 @@ try {
     /اختر محافظتك/,
     "«كل المحافظات» clears it"
   );
+
+  // An answer kept from before ق-403 has no Kurdish names: the Arabic ones still find.
+  const kept = await context.newPage();
+  await kept.route("**/api/market/geo", async (route) => {
+    const response = await route.fetch();
+    const { governorates } = await response.json();
+    await route.fulfill({
+      response,
+      json: { governorates: governorates.map(({ nameKu: _nameKu, ...row }) => row) },
+    });
+  });
+  await kept.goto(`${base}/market`);
+  await kept.getByTestId("market-location-button").click();
+  await kept.getByTestId("market-governorate-Basra").waitFor();
+  await kept.getByTestId("market-location-search").fill("بغد");
+  await kept.getByTestId("market-governorate-Basra").waitFor({ state: "detached" });
+  await kept.getByTestId("market-governorate-Baghdad").waitFor({ timeout: 5_000 });
+  await kept.close();
 
   // search
   await page.getByTestId("market-search-input").fill("ايفون");

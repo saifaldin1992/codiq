@@ -44,9 +44,8 @@ process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { expireLapsedTrials, remindEndingTrials } = await import(
-  "../src/notifications/trial-expiry-scanner.ts"
-);
+const { expireLapsedTrials, remindEndingTrials } =
+  await import("../src/notifications/trial-expiry-scanner.ts");
 const {
   activePlanForMerchant,
   assignMerchantSubscription,
@@ -70,6 +69,11 @@ const request = jsonRequest(base, {
 });
 
 const summary = {};
+/** A trial that ran its thirty days and ended a minute ago. */
+const lapsedTrial = () => ({
+  startedAt: new Date(Date.now() - TRIAL_DAYS * 86_400_000 - 60_000),
+  endsAt: new Date(Date.now() - 60_000),
+});
 
 try {
   await sql.query("DELETE FROM storefront_rate_limits");
@@ -204,10 +208,11 @@ try {
   // ============================================================
   // 3 & 4. The day after. THIS is the pair that matters.
   // ============================================================
-  // Backdated rather than waited for: thirty days is not a test.
+  // Backdated rather than waited for: thirty days is not a test. The whole trial moves back: a
+  // subscription ends after it starts (ق-405).
   await prisma.merchantSubscription.update({
     where: { id: granted.id },
-    data: { endsAt: new Date(Date.now() - 60_000) },
+    data: lapsedTrial(),
   });
 
   // ق-239 CHANGED WHAT THIS PAIR PROVES, AND THE CHANGE IS THE POINT.
@@ -311,7 +316,7 @@ try {
   });
   await prisma.merchantSubscription.update({
     where: { id: trialRow.id },
-    data: { endsAt: new Date(Date.now() - 60_000) },
+    data: lapsedTrial(),
   });
   // The owner assigns a paid plan by hand through the REAL service, the way he
   // would for a merchant who paid — not by inserting a row. `UNIQUE(merchant_id)

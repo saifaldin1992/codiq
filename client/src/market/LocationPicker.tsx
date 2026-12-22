@@ -49,7 +49,7 @@ export function LocationPicker({ current, onPick, onClose }: Props) {
       (geography?.governorates ?? []).filter(
         (row) =>
           !needle ||
-          [row.name, row.nameKu].some((name) => normalizeForSearch(name).includes(needle))
+          [row.name, row.nameKu ?? ""].some((name) => normalizeForSearch(name).includes(needle))
       ),
     [geography, needle]
   );

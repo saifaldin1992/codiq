@@ -26,6 +26,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { killTree } from "./helpers/child-process.mjs";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const runId = `phase20b-ui-${Date.now().toString(36)}`;
 const port = 3202;
@@ -71,18 +72,13 @@ const s3 = new S3Client({
 await s3.send(new CreateBucketCommand({ Bucket: bucket }));
 
 const { prisma } = await import("../src/db/prisma.ts");
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
     SESSION_JWT_SECRET: "phase20b-browser-seed-secret-not-for-production",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
-    CODIQ_NOTIFICATIONS_WORKER: "off",
   },
-  stdio: "ignore",
 });
 
 const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu/webdev-static-assets";

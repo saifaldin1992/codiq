@@ -24,9 +24,9 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const runId = `pr1-ui-${Date.now().toString(36)}`;
 const port = 3241;
@@ -48,13 +48,10 @@ const { prisma } = await import("../src/db/prisma.ts");
 const { processOutboxBatch } = await import("../src/notifications/outbox-worker.ts");
 const { FakeNotificationProvider } = await import("./helpers/fake-notification-provider.ts");
 
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
     SESSION_JWT_SECRET: "pr1-browser-seed-secret-not-for-production",
     // A host and a from address are all `smtpSettingsFromEnv` needs to report
     // the channel as configured. Nothing is ever handed to a real SMTP server:
@@ -62,10 +59,7 @@ const web = spawn("node", ["dist/index.js"], {
     // fake provider.
     CODIQ_SMTP_HOST: "smtp.invalid.test",
     CODIQ_SMTP_FROM: "codiq.iraq@example.test",
-    CODIQ_PUBLIC_BASE_URL: base,
-    CODIQ_NOTIFICATIONS_WORKER: "off",
   },
-  stdio: "ignore",
 });
 
 const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu/webdev-static-assets";

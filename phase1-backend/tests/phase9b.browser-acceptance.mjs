@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
-import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const databaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
@@ -13,17 +13,12 @@ const { prisma } = await import("../src/db/prisma.ts");
 const runId = `phase9b-ui-${Date.now()}`;
 const port = 3138;
 const base = `http://127.0.0.1:${port}`;
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl: databaseUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: databaseUrl,
-    CODIQ_POSTGRES_URL: databaseUrl,
     SESSION_JWT_SECRET: process.env.SESSION_JWT_SECRET,
   },
-  stdio: "ignore",
 });
 
 async function waitFor(url) {

@@ -1,25 +1,29 @@
 -- ق-404 — a word typed on a Kurdish keyboard is the word typed on an Arabic one.
 --
--- Version 1 folds the Kurdish kaf, yeh and ae. The fourth letter a Kurdish keyboard writes with
--- its own codepoint is the heh: ھ (U+06BE), and beside it the two Persian and Urdu forms ۀ and ہ
--- (U+06C0, U+06C1). They are the same letter, drawn the same way, and version 2 folds them to ه.
--- ڕ ڵ ۆ ێ stay distinct letters until a Kurdish reader answers (ق-144).
+-- Version 1 folds the Kurdish kaf, yeh and ae. Version 2 adds the two letters left: the heh ھ
+-- (U+06BE), and beside it the two Persian and Urdu forms ۀ and ہ (U+06C0, U+06C1), are ه; and ێ
+-- (U+06CE), the yeh with a small v, is ي, as ی already is. ڕ ڵ ۆ stay distinct letters until a
+-- Kurdish reader answers (ق-144).
 --
 -- A stored generated column is not recomputed when its function changes, so the rule is a new
 -- function and the columns are generated again from it, under the same names, with their indexes.
 --
 -- rollback: the columns return under the same names in this same migration; the released code
--- reads them as before, and only misses a word typed with ھ.
+-- reads them as before, and only misses a word typed with ھ or ێ.
 --
 -- Version 1 is named with its schema: a restored backup fills these columns with an empty
 -- search_path (`pnpm backup:drill`).
 CREATE FUNCTION codiq_ar_normalize_v2(text) RETURNS text
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $fn$
-  SELECT translate(public.codiq_ar_normalize_v1($1), U&'\06BE\06C0\06C1', U&'\0647\0647\0647');
+  SELECT translate(
+    public.codiq_ar_normalize_v1($1),
+    U&'\06BE\06C0\06C1\06CE',
+    U&'\0647\0647\0647\064A'
+  );
 $fn$;
 
 COMMENT ON FUNCTION codiq_ar_normalize_v2(text) IS
-  'ق-404: version 1 and the heh of the Kurdish keyboard. Never edited in place — see version 1.';
+  'ق-404: version 1 and the Kurdish keyboard''s heh and yeh. Never edited in place — see version 1.';
 
 ALTER TABLE products
   DROP COLUMN search_name, DROP COLUMN search_sku, DROP COLUMN search_description;

@@ -1921,8 +1921,9 @@ model OrderWhatsappSend {
   storeId        String     @map("store_id") @db.Uuid
   orderId        String     @map("order_id") @db.Uuid
   templateKey    String     @map("template_key") @db.Text
-  recipientPhone String     @map("recipient_phone") @db.Text
-  messageBody    String     @map("message_body") @db.Text
+  /// This and the words are emptied when the customer is forgotten; the act stays (ق-405).
+  recipientPhone String?    @map("recipient_phone") @db.Text
+  messageBody    String?    @map("message_body") @db.Text
   actorKind      String     @map("actor_kind") @db.Text
   actorId        String     @map("actor_id") @db.Uuid
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -4264,7 +4265,8 @@ model CustomerReliabilityLookup {
   storeId         String   @map("store_id") @db.Uuid
   actorKind       String   @map("actor_kind") @db.Text
   actorId         String?  @map("actor_id") @db.Uuid
-  phoneNormalized String   @map("phone_normalized") @db.Text
+  /// Emptied when its owner is forgotten; the lookup stays counted (ق-405).
+  phoneNormalized String?  @map("phone_normalized") @db.Text
   source          String   @db.Text
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   store           Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)

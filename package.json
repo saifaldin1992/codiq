@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.39.0",
+  "version": "1.39.1",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -195,6 +195,7 @@
     "notice:unit": "tsx phase1-backend/tests/notice.unit.mjs",
     "coupon-discount:unit": "tsx phase1-backend/tests/coupon-discount.unit.mjs",
     "test-db-safety:guard": "node phase1-backend/tests/test-db-safety.guard.mjs",
+    "server-role:guard": "node phase1-backend/tests/server-role.guard.mjs",
     "json-request:unit": "node phase1-backend/tests/json-request.unit.mjs",
     "mutation:anchors": "node tools/mutation-check.mjs --anchors",
     "mutation:check": "node tools/mutation-check.mjs",

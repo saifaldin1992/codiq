@@ -21,3 +21,10 @@ export const RECORDS = [
   "subscription_events",
   "subscription_payments",
 ];
+
+/** ق-405: the columns that name a customer in a record — emptied when he is forgotten. */
+export const FORGOTTEN = [
+  "customer_reliability_lookups.phone_normalized",
+  "order_whatsapp_sends.message_body",
+  "order_whatsapp_sends.recipient_phone",
+];

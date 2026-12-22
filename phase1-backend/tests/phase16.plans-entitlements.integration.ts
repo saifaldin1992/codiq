@@ -157,7 +157,6 @@ try {
   assert.deepEqual(
     plansList.body.plans.map((plan: any) => plan.code),
     ["free", "starter", "growth", "pro"] // ق-300 added «الأساسية» at 20,000
-
   );
   const growth = plansList.body.plans.find((plan: any) => plan.code === "growth");
   const priceUpdate = await request(`/platform/plans/${growth.id}`, {
@@ -532,12 +531,12 @@ try {
   // so the answer stopped depending on the sweeper instead.
   //
   // Simulated the way it actually happens: the row is still `active`, its
-  // `endsAt` is in the past, and no job has run.
+  // `endsAt` is in the past, and no job has run. (It started a month before: ق-405.)
   await assignPlan("growth");
   const lapsedAt = new Date(Date.now() - 60_000);
   const { count: lapsedRows } = await prisma.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },
-    data: { endsAt: lapsedAt },
+    data: { startedAt: new Date(lapsedAt.valueOf() - 30 * 86_400_000), endsAt: lapsedAt },
   });
   assert.ok(lapsedRows > 0, "the fixture must actually have lapsed a row");
 

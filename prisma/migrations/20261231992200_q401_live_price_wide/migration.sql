@@ -1,5 +1,5 @@
--- ق-401 — the discount is worked out in bigint. price × percent passes an int4 from about
--- 21 million dinars, and one such product stopped every list that compares live prices.
+-- ق-401 — the discount is worked out in bigint, so a live price is right for any price the column
+-- holds, and the lists that compare live prices order every product.
 CREATE OR REPLACE FUNCTION codiq_live_price(p_product uuid, p_base integer, p_at timestamptz)
 RETURNS integer
 LANGUAGE sql

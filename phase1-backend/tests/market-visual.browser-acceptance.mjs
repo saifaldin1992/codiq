@@ -16,6 +16,7 @@ import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const port = 3294;
 const s3Port = 4599;
@@ -76,21 +77,14 @@ await new S3Client({
   forcePathStyle: true,
   credentials: { accessKeyId: "S3RVER", secretAccessKey: "S3RVER" },
 }).send(new CreateBucketCommand({ Bucket: bucket }));
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
     ...s3Env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
-    CODIQ_POSTGRES_URL: dbUrl,
-    CODIQ_PUBLIC_BASE_URL: base,
-    CODIQ_NOTIFICATIONS_WORKER: "off",
     CODIQ_OTP_PROVIDER: "insecure-log",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
   },
-  stdio: ["ignore", "ignore", "inherit"],
 });
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {

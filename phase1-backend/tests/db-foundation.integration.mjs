@@ -7,6 +7,7 @@
  *      `…_entries`, `…_movements`) joins the list, or says beside `NOT_RECORDS` why it is not one.
  *   2. AN ID THAT NAMES A ROW IS A FOREIGN KEY. A uuid column without one says why, below.
  *   3. AN INDEX EARNS ITS KEEP: none is the opening columns of another on the same table.
+ *   4. A PERIOD ENDS AFTER IT STARTS: every table with a start and an end checks it.
  *
  * Run: pnpm db:foundation
  */
@@ -83,24 +84,26 @@ const ATTEMPTS = {
   customer_reliability_lookups: [
     `(store_id, actor_kind, phone_normalized, source)
      VALUES ('${id}', 'merchant', '+9647700000000', 'lookup')`,
-    "source = 'manual_order'",
+    "phone_normalized = '+9647700000001'",
+    "phone_normalized = NULL",
   ],
   order_whatsapp_sends: [
     `(store_id, order_id, template_key, recipient_phone, message_body, actor_kind, actor_id)
      VALUES ('${id}', '${id}', 'order_created', '+9647700000000', 'probe', 'merchant', '${id}')`,
     "message_body = 'other'",
+    "recipient_phone = NULL, message_body = NULL",
   ],
 };
 
 class Undo extends Error {}
-/** The SQLSTATE a statement is refused with on a freshly written row, or null when it is taken. */
-async function attempt(table, insert, statement) {
+/** What a freshly written row answers to the statements, in order: null when it takes them all. */
+async function attempt(table, insert, ...statements) {
   try {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
       await tx.$executeRawUnsafe(`ALTER TABLE ${table} ENABLE ALWAYS TRIGGER ${table}_append_only`);
       await tx.$executeRawUnsafe(`INSERT INTO ${table} ${insert}`);
-      await tx.$executeRawUnsafe(statement);
+      for (const statement of statements) await tx.$executeRawUnsafe(statement);
       throw new Undo();
     });
   } catch (error) {
@@ -123,10 +126,13 @@ for (const [table, [insert, change, unlink]] of Object.entries(ATTEMPTS)) {
   const gone = await attempt(table, insert, `DELETE FROM ${table}`);
   assert.equal(gone, "append-only", `${table}: a deleted record is refused`);
   if (!unlink) continue;
-  const emptied = await attempt(table, insert, `UPDATE ${table} SET ${unlink}`);
-  assert.equal(emptied, null, `${table}: a purged parent may empty its link`);
-  const both = await attempt(table, insert, `UPDATE ${table} SET ${unlink}, ${change}`);
+  const empty = `UPDATE ${table} SET ${unlink}`;
+  assert.equal(await attempt(table, insert, empty), null, `${table}: a link or a name is emptied`);
+  const also = `UPDATE ${table} SET ${unlink}, created_at = now() - interval '1 day'`;
+  const both = await attempt(table, insert, also);
   assert.equal(both, "append-only", `${table}: …and nothing else with it`);
+  const refilled = await attempt(table, insert, empty, `UPDATE ${table} SET ${change}`);
+  assert.equal(refilled, "append-only", `${table}: …and an emptied one is not filled again`);
 }
 
 // ── 2. ids ────────────────────────────────────────────────────────────────────────────────────
@@ -214,6 +220,26 @@ assert.deepEqual(
   covered.map((row) => row.pair),
   [],
   "an index another one already covers costs every write and serves no read"
+);
+
+// ── 4. periods ────────────────────────────────────────────────────────────────────────────────
+const unchecked = await prisma.$queryRaw`
+  SELECT s.table_name || '.' || e.column_name AS name
+    FROM information_schema.columns s
+    JOIN information_schema.columns e
+      ON e.table_schema = s.table_schema AND e.table_name = s.table_name
+     AND (s.column_name, e.column_name) IN (('starts_at', 'ends_at'), ('started_at', 'ends_at'),
+           ('sale_starts_at', 'sale_ends_at'), ('period_from', 'period_to'))
+   WHERE s.table_schema = 'public'
+     AND NOT EXISTS (SELECT 1 FROM pg_constraint k
+                      WHERE k.contype = 'c' AND k.conrelid = format('%I', s.table_name)::regclass
+                        AND pg_get_constraintdef(k.oid) ~ format('%s >=? %s', e.column_name,
+                                                                 s.column_name))
+   ORDER BY 1`;
+assert.deepEqual(
+  unchecked.map((row) => row.name),
+  [],
+  "a period's end is checked against its start"
 );
 
 await prisma.$disconnect();

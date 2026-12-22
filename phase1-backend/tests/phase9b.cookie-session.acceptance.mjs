@@ -3,10 +3,10 @@
 // file living among the integration tests is what made that easy to get wrong.
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
-import { spawn } from "node:child_process";
 import { PrismaClient } from "@prisma/client";
 import { chromium } from "playwright";
 import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.ts";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const databaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 process.env.DATABASE_URL = databaseUrl;
@@ -17,16 +17,12 @@ const port = 3131;
 const base = `http://127.0.0.1:${port}`;
 const secret = "phase9b-cookie-path-test-secret";
 const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl: databaseUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: databaseUrl,
     SESSION_JWT_SECRET: secret,
   },
-  stdio: "ignore",
 });
 
 async function waitFor(url) {

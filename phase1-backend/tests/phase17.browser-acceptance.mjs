@@ -4,9 +4,9 @@
  * merchant sees their dues, and a store host lands in its storefront.
  */
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const runId = `phase17-ui-${Date.now().toString(36)}`;
 const port = 3172;
@@ -19,17 +19,12 @@ process.env.SESSION_JWT_SECRET = "phase17-browser-seed-secret-not-for-production
 
 const { prisma } = await import("../src/db/prisma.ts");
 const { createTypedSession } = await import("../src/auth/identity.ts");
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
     SESSION_JWT_SECRET: "phase17-browser-seed-secret-not-for-production",
-    CODIQ_NOTIFICATIONS_WORKER: "off",
   },
-  stdio: "ignore",
 });
 
 const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu/webdev-static-assets";

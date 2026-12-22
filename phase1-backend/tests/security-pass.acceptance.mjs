@@ -23,6 +23,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { serverDatabaseEnv, startWebServer } from "./helpers/web-server.mjs";
 
 const port = 3291;
 const base = `http://127.0.0.1:${port}`;
@@ -41,24 +42,15 @@ await prisma.storefrontRateLimit.deleteMany({
   },
 });
 
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
-    CODIQ_POSTGRES_URL: dbUrl,
-    CODIQ_PUBLIC_BASE_URL: base,
-    CODIQ_NOTIFICATIONS_WORKER: "off",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
     // This server IS a test, and says so: without it the switches above refuse the boot.
     CODIQ_ALLOW_TEST_SWITCHES: "true",
   },
-  stdio: ["ignore", "pipe", "inherit"],
 });
-// Read and dropped: a pipe nobody drains fills, and the server would stall on its own logging.
-web.stdout.resume();
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     try {
@@ -568,8 +560,7 @@ try {
         ...process.env,
         NODE_ENV: "production",
         PORT: String(port + 1),
-        DATABASE_URL: dbUrl,
-        CODIQ_POSTGRES_URL: dbUrl,
+        ...serverDatabaseEnv(dbUrl),
         CODIQ_NOTIFICATIONS_WORKER: "off",
         CODIQ_ALLOW_OWNER_REGISTRATION: "true",
         CODIQ_ALLOW_TEST_SWITCHES: "",

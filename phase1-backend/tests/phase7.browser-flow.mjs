@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { killTree } from "./helpers/child-process.mjs";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const runId = `phase7-ui-${Date.now()}`;
 // Unique like the emails below, and for the same reason: a merchant's phone is
@@ -22,12 +23,10 @@ const png = Buffer.from(
 );
 
 const moto = spawn("moto_server", ["-H", "127.0.0.1", "-p", String(s3Port)], { stdio: "ignore" });
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port: webPort,
+  dbUrl,
   env: {
-    ...process.env,
-    PORT: String(webPort),
-    DATABASE_URL: dbUrl,
     SESSION_JWT_SECRET: "phase7-browser-session-secret-not-for-production",
     PRODUCT_S3_ENDPOINT: s3Endpoint,
     PRODUCT_S3_BUCKET: bucket,
@@ -36,7 +35,6 @@ const web = spawn("node", ["dist/index.js"], {
     PRODUCT_S3_REGION: "us-east-1",
     PRODUCT_S3_FORCE_PATH_STYLE: "true",
   },
-  stdio: "ignore",
 });
 const base = `http://127.0.0.1:${webPort}`;
 

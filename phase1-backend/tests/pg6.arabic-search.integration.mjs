@@ -283,13 +283,14 @@ try {
 
   // ══════════════════════════════════════════════════════════════════════════
   // 1b. ق-404 — THE SAME WORD, TWO KEYBOARDS. A Kurdish keyboard writes ک ی ە
-  //     and ھ (U+06BE) with codepoints of its own; the shopper sees one word.
+  //     ھ (U+06BE) and ێ (U+06CE) with codepoints of its own; the shopper sees one word.
   //     The words are short on purpose: on a long one the typo tolerance finds
   //     the product anyway and hides a letter that does not fold.
   // ══════════════════════════════════════════════════════════════════════════
   const honey = await product(storeA.id, "PG6-HONEY", "شهد جبلي", "طبيعي");
   // The merchant's own keyboard is Kurdish here, and the shopper's is either.
   const cake = await product(storeA.id, "PG6-CAKE", `کیکی ش${at(0x06be)}ی`, null);
+  const milk = await product(storeA.id, "PG6-MILK", `ش${at(0x06ce)}ر`, null);
   const surfaces = {
     palette: async (q) => (await searchA(q)).payload.products,
     catalog: async (q) => (await catalogSearch(q)).payload.products,
@@ -300,6 +301,7 @@ try {
     [honey, "شهد", `ش${at(0x06be)}د`],
     [cake, "شهي", `ش${at(0x06be)}ی`],
     [cake, "كيكي", "کیکی"],
+    [milk, "شير", `ش${at(0x06ce)}ر`],
   ])
     for (const [surface, find] of Object.entries(surfaces)) {
       const [byArabic, byKurdish] = [await find(arabic), await find(kurdish)].map((rows) =>

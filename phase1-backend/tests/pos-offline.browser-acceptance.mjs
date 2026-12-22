@@ -37,10 +37,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { ownProvisionedPassword } from "./helpers/own-provisioned-password.ts";
-import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const runId = `pos-off-${Date.now().toString(36)}`;
 const port = 3233;
@@ -56,18 +56,13 @@ const { prisma } = await import("../src/db/prisma.ts");
 // The server is a FUNCTION here, not a constant: screen 3 kills it and brings
 // it back on the same port — that respawn IS the test.
 function startServer() {
-  return spawn("node", ["dist/index.js"], {
-    cwd: process.cwd(),
+  return startWebServer({
+    port,
+    dbUrl,
     env: {
-      ...process.env,
-      NODE_ENV: "production",
-      PORT: String(port),
-      DATABASE_URL: dbUrl,
       SESSION_JWT_SECRET: "pos-offline-seed-secret-not-for-production",
-      CODIQ_NOTIFICATIONS_WORKER: "off",
     },
-    stdio: "ignore",
-  });
+  }).web;
 }
 let web = startServer();
 

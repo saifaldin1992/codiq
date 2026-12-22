@@ -52,7 +52,8 @@ export type MarketGeography = {
   governorates: {
     key: string;
     name: string;
-    nameKu: string;
+    /** Missing from an answer the browser kept from before ق-403. */
+    nameKu?: string;
     districts: { id: number; name: string }[];
   }[];
 };

@@ -6,8 +6,8 @@
  *
  *   1. it reads and writes rows, adds to every record, and deleting a product still empties the
  *      link in its stock movements (the database does that as the table's owner);
- *   2. it cannot change or erase a record, change the schema, empty a table or rewrite the
- *      migrations' history;
+ *   2. it cannot change or erase a record — but for emptying what names a customer (ق-405) —
+ *      change the schema, empty a table or rewrite the migrations' history;
  *   3. a table created by a later migration is covered: every record of `db-foundation` is locked;
  *   4. a statement past its limit is stopped, and the shopper is told to try again (503), not that
  *      the server broke;
@@ -27,9 +27,10 @@ const { prisma: owner } = await import("../src/db/prisma.ts");
 const { appRoleUrl, reportAppRole } = await import("../src/db/app-role.ts");
 const { applyAppRole } = await import("../scripts/apply-app-role.ts");
 const { classifyError } = await import("../src/http/errors.ts");
-const { RECORDS } = await import("./helpers/records.mjs");
+const { FORGOTTEN, RECORDS } = await import("./helpers/records.mjs");
 
-const password = randomBytes(24).toString("base64url");
+// CI's other suites sign in with the job's password: this one leaves it as it is.
+const password = process.env.CODIQ_APP_DB_PASSWORD ?? randomBytes(24).toString("base64url");
 assert.equal(await applyAppRole(ownerUrl, password), "applied");
 assert.equal(
   await applyAppRole(ownerUrl, undefined),
@@ -73,6 +74,19 @@ try {
       const movement = await tx.inventoryMovement.create({
         data: { storeId: store.id, productId: product.id, delta: 5, reason: "probe" },
       });
+      const lookup = await tx.customerReliabilityLookup.create({
+        data: {
+          storeId: store.id,
+          actorKind: "merchant",
+          phoneNormalized: "+9647700000000",
+          source: "lookup",
+        },
+      });
+      const forgotten = await tx.customerReliabilityLookup.update({
+        where: { id: lookup.id },
+        data: { phoneNormalized: null },
+      });
+      assert.equal(forgotten.phoneNormalized, null, "a customer's number leaves the record");
       await tx.product.update({ where: { id: product.id }, data: { priceIqd: 2000 } });
       await tx.productVariant.deleteMany({ where: { productId: product.id } });
       await tx.product.delete({ where: { id: product.id } });
@@ -99,6 +113,15 @@ try {
       SELECT has_table_privilege(${table}, 'INSERT') AS adds`;
     assert.equal(adds, true, `${table}: a line is added`);
   }
+  const changeable = await server.$queryRaw`
+    SELECT table_name || '.' || column_name AS name FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = ANY(${RECORDS})
+       AND has_column_privilege(table_name::text, column_name::text, 'UPDATE') ORDER BY 1`;
+  assert.deepEqual(
+    changeable.map((row) => row.name),
+    FORGOTTEN,
+    "ق-405: of a record the role reaches only what names a customer"
+  );
   for (const sql of [
     "CREATE TABLE role_probe (id int)",
     "ALTER TABLE stores ADD COLUMN probe int",

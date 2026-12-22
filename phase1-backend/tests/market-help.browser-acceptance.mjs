@@ -11,10 +11,10 @@
  */
 import { signInThroughUi } from "./helpers/market-shopper.mjs";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { startWebServer } from "./helpers/web-server.mjs";
 
 const port = 3283;
 const base = `http://127.0.0.1:${port}`;
@@ -28,22 +28,13 @@ process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 const { transitionOrderStatus } = await import("../src/services/order-lifecycle.service.ts");
 
-const web = spawn("node", ["dist/index.js"], {
-  cwd: process.cwd(),
+const { web } = startWebServer({
+  port,
+  dbUrl,
   env: {
-    ...process.env,
-    NODE_ENV: "production",
-    PORT: String(port),
-    DATABASE_URL: dbUrl,
-    CODIQ_POSTGRES_URL: dbUrl,
-    CODIQ_PUBLIC_BASE_URL: base,
-    CODIQ_NOTIFICATIONS_WORKER: "off",
     CODIQ_ALLOW_OWNER_REGISTRATION: "true",
   },
-  stdio: ["ignore", "pipe", "inherit"],
 });
-// Read and dropped: a pipe nobody drains fills, and the server would stall on its own logging.
-web.stdout.resume();
 async function waitFor(url) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     try {
@@ -184,7 +175,9 @@ try {
   await page.goto(`${base}/market/favourites`);
   await page.getByTestId(`market-product-card-${perfume.id}`).waitFor();
   // The heart is filled in the list too, once the buyer's favourites have arrived.
-  await page.locator(`[data-testid="market-favourite-${perfume.id}"][aria-pressed="true"]`).waitFor();
+  await page
+    .locator(`[data-testid="market-favourite-${perfume.id}"][aria-pressed="true"]`)
+    .waitFor();
   await page.getByTestId("market-favourites-tab-stores").click();
   await page.getByText(store.name).first().waitFor();
   await page.goto(`${base}/market`);
