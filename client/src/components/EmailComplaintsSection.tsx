@@ -2,9 +2,9 @@
  * ق-182 — who complained about which store's mail, and what to configure so
  * that this list can fill at all.
  */
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, MailWarning } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MailWarning } from "lucide-react";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
@@ -109,17 +109,11 @@ export function EmailComplaintsSection() {
           </li>
         ))}
       </ul>
-      {cursor ? (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={busy}
-          className="mt-5"
-          onClick={() => void loadPage(cursor)}
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
-        </Button>
-      ) : null}
+      <LoadMoreButton
+        cursor={cursor}
+        busy={busy}
+        onLoad={(after) => void loadPage(after)}
+      />
     </Card>
   );
 }

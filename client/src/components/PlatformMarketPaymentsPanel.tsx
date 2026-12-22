@@ -4,6 +4,7 @@
  * when the TEST providers are on, and when online payment is off.
  */
 import { useCallback, useEffect, useState } from "react";
+import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
@@ -34,13 +35,6 @@ const FILTERS = [
   ["expired", "منتهية"],
 ] as const;
 const money = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
-
-async function call<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin" });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function PlatformMarketPaymentsPanel() {
   const [status, setStatus] = useState("");

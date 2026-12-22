@@ -11,6 +11,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -35,20 +36,6 @@ const STATUS: Record<string, string> = {
   approved: "منشور",
   rejected: "مرفوض",
 };
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers:
-      init?.body instanceof FormData
-        ? init.headers
-        : { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
   const slug = encodeURIComponent(storeSlug ?? "");

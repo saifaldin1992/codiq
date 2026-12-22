@@ -12,7 +12,8 @@
  * adjust it by hand, and the merchant deserves to know that before it costs him.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Clock3, RefreshCw, RotateCcw } from "lucide-react";
+import { Clock3, RotateCcw } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -129,15 +130,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={RotateCcw}>طلبات الإرجاع</SectionLabel>
-        <Button
-          aria-label={t("fieldName.refresh")}
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="h-4 w-4" />
-        </Button>
+        <RefreshButton iconOnly onClick={() => void load()} />
       </div>
 
       <ReturnWindowCard storeSlug={storeSlug} />

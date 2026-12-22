@@ -17,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
+import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -52,20 +53,6 @@ const STATUS: Record<Profile["listing"]["status"], { label: string; tone: string
     tone: "bg-codiq-danger-soft text-codiq-danger",
   },
 };
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers:
-      init?.body instanceof FormData
-        ? init.headers
-        : { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 type Draft = {
   businessType: string;

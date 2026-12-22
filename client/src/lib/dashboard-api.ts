@@ -46,6 +46,10 @@ export function dashboardApi<T>(url: string, init?: RequestInit, fallback?: stri
   return onceInFlight(url, init, () => send<T>(url, init, true, fallback));
 }
 
+/** ق-386 — one of the two by what is sent: a FormData upload as given, the rest as JSON. */
+export const dashboardCall = <T>(url: string, init?: RequestInit): Promise<T> =>
+  init?.body instanceof FormData ? dashboardFetch<T>(url, init) : dashboardApi<T>(url, init);
+
 /** The server's Arabic message from an error body, or a plain fallback. */
 export function apiErrorText(payload: unknown) {
   if (typeof payload === "object" && payload && "error" in payload) {

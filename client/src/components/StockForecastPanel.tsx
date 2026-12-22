@@ -11,10 +11,9 @@
  * came from can tell how much to trust it, which is the only honest way to show
  * a forecast at all.
  */
-import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { PackageSearch, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { PackageSearch } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Notice } from "@/components/ui/notice";
 import { numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -64,15 +63,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
     <section className="max-w-[1030px] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={PackageSearch}>متى ينفد مخزونك</SectionLabel>
-        <Button
-          aria-label={t("fieldName.refresh")}
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="h-4 w-4" />
-        </Button>
+        <RefreshButton iconOnly onClick={() => void load()} />
       </div>
 
       {failure ? (

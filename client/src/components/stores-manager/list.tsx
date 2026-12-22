@@ -3,7 +3,8 @@
  * StoresManager.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect, useMemo, FormEvent } from "react";
-import { StoreIcon, RefreshCw, Plus, LoaderCircle, Pencil } from "lucide-react";
+import { StoreIcon, Plus, LoaderCircle, Pencil } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -58,14 +59,7 @@ export function StoresList({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={StoreIcon}>متاجرك — حالة كل متجر وفلاتر داخل الصفحة</SectionLabel>
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} />
           <Button
             size="sm"
             onClick={() => navigate("/merchant/dashboard/stores/create")}

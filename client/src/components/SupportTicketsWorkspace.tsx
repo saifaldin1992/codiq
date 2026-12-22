@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, ImagePlus, ShieldAlert } from "lucide-react";
+import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { TicketEarlierNote } from "./TicketEarlierNote";
@@ -16,19 +17,6 @@ import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers:
-      init?.body instanceof FormData
-        ? init.headers
-        : { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 const FILTERS = [
   { value: "active", label: "تحتاج ردّاً" },
   { value: "awaiting_customer", label: "بانتظار الزبون" },

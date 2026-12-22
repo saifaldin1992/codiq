@@ -6,17 +6,10 @@
  * Guests are NEVER messaged (no contact channel) and the copy says so; the
  * «استُردت» stat is labeled as correlation («تحوّلت بعد الرسالة»), not causation.
  */
-import {
-  MailCheck,
-  RefreshCw,
-  Save,
-  ShoppingCart,
-  TicketPercent,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
+import { MailCheck, Save, ShoppingCart, TicketPercent, UserRound, UsersRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
@@ -262,15 +255,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
               تشمل الزبائن والضيوف؛ الضيوف يُعدّون إحصائياً فقط ولا تُرسل لهم رسائل.
             </p>
           </div>
-          <Button
-            data-testid="abandoned-refresh"
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} testId="abandoned-refresh" />
         </div>
         {panelDenied ? (
           <p className="rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-sm font-semibold text-codiq-text-muted">

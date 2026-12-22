@@ -9,12 +9,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
-import {
-  type DeleteTarget,
-  type SoftDeleteResponse,
-  UndoBar,
-  DeleteConfirmSheet,
-} from "@/components/DeleteConfirmSheet";
+import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { type Category, api, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -175,8 +170,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   const [editedParentId, setEditedParentId] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
-  const [undo, setUndo] = useState<{ result: SoftDeleteResponse; label: string } | null>(null);
+  const deletion = useDeletion();
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog/categories`
     : null;
@@ -245,9 +239,8 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
     }
   }
   function askRemove(category: Category) {
-    setUndo(null);
     setMessage(null);
-    setDeleteTarget({ entityType: "product_category", id: category.id, label: category.name });
+    deletion.ask({ entityType: "product_category", id: category.id, label: category.name });
   }
   if (!storeSlug)
     return (
@@ -257,40 +250,20 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
     );
   return (
     <div className="space-y-5">
-      {message ? (
-        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
-          {message}
-        </div>
-      ) : null}
-      {undo ? (
-        <UndoBar
-          result={undo.result}
-          label={undo.label}
-          storeSlug={storeSlug}
-          onUndone={() => {
-            setUndo(null);
-            void refresh();
-            setMessage("أُعيد التصنيف إلى متجرك.");
-          }}
-          onDismiss={() => setUndo(null)}
-        />
-      ) : null}
-      {deleteTarget ? (
-        <DeleteConfirmSheet
-          storeSlug={storeSlug}
-          target={deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          onDeleted={(result) => {
-            if (selectedId === deleteTarget.id) {
-              setSelectedId("");
-              setRenamed("");
-              setEditedParentId("");
-            }
-            setUndo({ result, label: deleteTarget.label });
-            void refresh();
-          }}
-        />
-      ) : null}
+      <SaidLine>{message}</SaidLine>
+      <DeletionFlow
+        storeSlug={storeSlug}
+        deletion={deletion}
+        reload={refresh}
+        say={setMessage}
+        restored="أُعيد التصنيف إلى متجرك."
+        onDeleted={(id) => {
+          if (selectedId !== id) return;
+          setSelectedId("");
+          setRenamed("");
+          setEditedParentId("");
+        }}
+      />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card as="form" look="xl" onSubmit={create}>
           <h2 className="font-bold text-codiq-text">تصنيف جديد</h2>

@@ -12,14 +12,8 @@ import {
   wholeLimits,
 } from "./plans/plan-terms";
 import { useCallback, useEffect, useState } from "react";
-import {
-  Archive,
-  ArchiveRestore,
-  Layers3,
-  Plus,
-  RefreshCw,
-  Sparkles,
-} from "lucide-react";
+import { Archive, ArchiveRestore, Layers3, Plus, Sparkles } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -453,14 +447,7 @@ export function PlansManager() {
         <SectionLabel icon={Layers3}>
           خطط الاشتراك — حدود تُفرض على الخادم عند كل عملية
         </SectionLabel>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-        </Button>
+        <RefreshButton onClick={() => void load()} />
       </div>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {plans === null && !failure ? (

@@ -9,13 +9,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CreditCard,
   LoaderCircle,
-  RefreshCw,
   Search,
   ShieldCheck,
   ShieldOff,
   Store,
   UsersRound,
 } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -171,14 +171,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
           دليل التجار — التفعيل والإيقاف وإدارة الاشتراك من مكان
           واحد
         </SectionLabel>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-        </Button>
+        <RefreshButton onClick={() => void load()} />
       </div>
       <div className="relative max-w-md">
         <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />

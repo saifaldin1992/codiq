@@ -2,10 +2,10 @@
  * codiq phase 17 — merchant finance view: period totals from the append-only
  * ledger, recent entries, and the settlements the platform recorded.
  */
+import { FinancePeriod } from "@/components/FinancePeriod";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Banknote, RefreshCw } from "lucide-react";
+import { Banknote } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { MerchantWalletCard } from "@/components/MerchantWalletCard";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -34,7 +34,8 @@ const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
 export function MerchantFinancePanel() {
   // Review batch 7, ت-١: Baghdad's month and days — a UTC boundary dropped the first three
   // hours of every Baghdad day from the report.
-  const { from, setFrom, to, setTo } = useMonthToDate();
+  const period = useMonthToDate();
+  const { from, to } = period;
   const [report, setReport] = useState<{
     totals: Totals;
     entries: Entry[];
@@ -130,42 +131,15 @@ export function MerchantFinancePanel() {
   return (
     <div className="max-w-[1030px] space-y-5">
       <MerchantWalletCard />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <SectionLabel icon={Banknote}>
-          مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
-        </SectionLabel>
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
-            <span>من</span>
-            <Input
-              type="date"
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-              className="h-9"
-              dir="ltr"
-            />
-          </label>
-          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
-            <span>إلى</span>
-            <Input
-              type="date"
-              value={to}
-              onChange={(event) => setTo(event.target.value)}
-              className="h-9"
-              dir="ltr"
-            />
-          </label>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            aria-label="تحديث"
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      <FinancePeriod
+        period={period}
+        onRefresh={() => void load()}
+        title={
+          <SectionLabel icon={Banknote}>
+            مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
+          </SectionLabel>
+        }
+      />
       {failure ? (
         <Notice tone="danger">{failure}</Notice>
       ) : null}

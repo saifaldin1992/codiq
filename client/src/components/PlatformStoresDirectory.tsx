@@ -1,16 +1,10 @@
 /** The owner's platform-wide stores list («المتاجر»), over GET /platform/stores. */
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { StoreVerificationPanel } from "@/components/StoreVerificationPanel";
 import { StoreMessagingCapsPanel } from "@/components/StoreMessagingCapsPanel";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  BadgeCheck,
-  LoaderCircle,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  ShieldOff,
-  Store,
-} from "lucide-react";
+import { BadgeCheck, LoaderCircle, Search, ShieldCheck, ShieldOff, Store } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { dashboardApi as api } from "@/lib/dashboard-api";
@@ -139,14 +133,7 @@ export function PlatformStoresDirectory() {
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={Store}>متاجر المنصة — قراءة إشرافية لكل المتاجر وتجارها</SectionLabel>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-        </Button>
+        <RefreshButton onClick={() => void load()} />
       </div>
       <div className="relative max-w-md">
         <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
@@ -298,24 +285,11 @@ export function PlatformStoresDirectory() {
           </Card>
         ))}
       </div>
-      {nextCursor ? (
-        <div className="flex justify-center">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loadingMore}
-            onClick={() => void load(nextCursor)}
-            className="border-codiq-border-strong"
-          >
-            {loadingMore ? (
-              <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="ml-2 h-4 w-4" />
-            )}
-            تحميل المزيد
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreButton
+        cursor={nextCursor}
+        busy={loadingMore}
+        onLoad={(after) => void load(after)}
+      />
     </div>
   );
 }

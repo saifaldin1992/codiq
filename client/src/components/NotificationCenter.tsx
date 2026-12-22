@@ -4,7 +4,8 @@
  * never returns provider secrets; this component only displays and toggles.
  */
 import { useCallback, useEffect, useState } from "react";
-import { BellRing, LoaderCircle, MailCheck, RefreshCw } from "lucide-react";
+import { BellRing, LoaderCircle, MailCheck } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
@@ -400,15 +401,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
       <Card look="xl">
         <div className="mb-5 flex items-center justify-between">
           <SectionLabel>سجل آخر الإشعارات</SectionLabel>
-          <Button
-            data-testid="notif-refresh"
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} testId="notif-refresh" />
         </div>
         {log === null && !failure ? (
           <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>

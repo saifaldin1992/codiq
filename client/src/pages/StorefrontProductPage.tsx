@@ -2,12 +2,13 @@
  * ق-203 — the product page: breadcrumb, gallery, name, stars, price (and ك-4's countdown), stock,
  * variants, quantity, add/buy now, details, bought-together, «قد تعجبك» and the reviews.
  */
+import { Crumbs } from "@/components/storefront/crumbs";
 import { BoughtTogether } from "@/components/BoughtTogether";
 import { WishlistButton } from "@/components/WishlistButton";
 import { ProductReviews, Stars } from "@/components/ProductReviews";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { ChevronLeft, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { ProductActions } from "@/components/storefront/landing/actions";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
@@ -196,34 +197,7 @@ export default function StorefrontProductPage() {
   return (
     <>
       <section className="space-y-5">
-        <nav
-          aria-label="مسار التصفح"
-          className="flex flex-wrap items-center gap-1 text-xs text-[var(--storefront-muted)]"
-        >
-          <Link href={`/store/${storeSlug}`} className="hover:text-[var(--storefront-accent)]">
-            الرئيسية
-          </Link>
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <Link
-            href={`/store/${storeSlug}/products`}
-            className="hover:text-[var(--storefront-accent)]"
-          >
-            المنتجات
-          </Link>
-          {crumbs.map((crumb) => (
-            <span key={crumb.id} className="flex items-center gap-1">
-              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <Link
-                href={`/store/${storeSlug}/categories/${crumb.id}`}
-                className="hover:text-[var(--storefront-accent)]"
-              >
-                {crumb.name}
-              </Link>
-            </span>
-          ))}
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="font-bold text-[var(--storefront-text)]">{product.name}</span>
-        </nav>
+        <Crumbs storeSlug={storeSlug} categories={crumbs} here={product.name} />
         <div className="grid gap-7 rounded-[30px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-4 shadow-[0_16px_40px_rgba(30,45,69,.06)] md:grid-cols-2 md:p-7">
           <div className="space-y-3">
             <div className="relative aspect-square overflow-hidden rounded-[22px] bg-[var(--storefront-accent-soft)]">

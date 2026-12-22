@@ -2,8 +2,10 @@
  * codiq phase 17 — owner registration center: the auto/manual approval policy
  * toggle and the pending merchant application queue (ADR-006).
  */
+import { RegistrationPolicy } from "@/components/RegistrationPolicy";
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, UserCheck } from "lucide-react";
+import { UserCheck } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -12,7 +14,6 @@ import { type SurveyAnswers, SurveyAnswersLine } from "@/components/registration
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
-import { Chip } from "@/components/ui/chip";
 
 type RegistrationRequest = {
   id: string;
@@ -111,30 +112,8 @@ export function RegistrationCenter() {
         {mode === null && !failure ? (
           <LoadingLine />
         ) : null}
-        {mode !== null ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <Chip
-              on={mode === "auto"}
-              data-testid="registration-mode-auto"
-              disabled={busy}
-              onClick={() => void switchMode("auto")}
-            >
-              تفعيل تلقائي
-            </Chip>
-            <Chip
-              on={mode === "manual"}
-              data-testid="registration-mode-manual"
-              disabled={busy}
-              onClick={() => void switchMode("manual")}
-            >
-              بموافقتي أولاً
-            </Chip>
-            <p className="text-xs leading-6 text-codiq-text-muted">
-              {mode === "auto"
-                ? "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية."
-                : "التسجيلات الجديدة تنتظر موافقتك؛ لا دخول ولا متجر فعال قبلها."}
-            </p>
-          </div>
+        {mode ? (
+          <RegistrationPolicy mode={mode} busy={busy} onPick={(next) => void switchMode(next)} />
         ) : null}
       </Card>
 
@@ -143,14 +122,7 @@ export function RegistrationCenter() {
           <p className="text-xs font-bold tracking-wide text-codiq-accent">
             طلبات التسجيل المعلقة
           </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} />
         </div>
         {failure ? (
           <Notice tone="danger" className="mb-3">{failure}</Notice>

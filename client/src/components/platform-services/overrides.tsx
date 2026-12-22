@@ -3,6 +3,8 @@
  * (review batch 7, ت-٣);
  * PlatformServicesPanel.tsx re-exports what it always exported.
  */
+import { TargetField } from "@/components/platform-maintenance/target-fields";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
@@ -123,28 +125,12 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
               <option value="platform">المنصّة كلّها</option>
             </SelectField>
           </label>
-          {form.scope === "store" ? (
-            <label className="block">
-              <span className={label}>رابط المتجر (slug)</span>
-              <TextField
-                value={form.storeSlug}
-                onChange={(e) => setForm({ ...form, storeSlug: e.target.value })}
-                dir="ltr"
-                data-testid="override-store"
-              />
-            </label>
-          ) : null}
-          {form.scope === "merchant" ? (
-            <label className="block">
-              <span className={label}>بريد التاجر</span>
-              <TextField
-                value={form.merchantEmail}
-                onChange={(e) => setForm({ ...form, merchantEmail: e.target.value })}
-                dir="ltr"
-                data-testid="override-merchant"
-              />
-            </label>
-          ) : null}
+          <TargetField
+            form={form}
+            onChange={(change) => setForm({ ...form, ...change })}
+            labelClass={label}
+            testPrefix="override"
+          />
           <label className="block">
             <span className={label}>الموضوع</span>
             <SelectField
@@ -272,17 +258,11 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
             ))}
           </ul>
         )}
-        {nextCursor ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => void load(nextCursor)}
-          >
-            حمّل المزيد
-          </Button>
-        ) : null}
+        <LoadMoreButton
+          cursor={nextCursor}
+          busy={false}
+          onLoad={(after) => void load(after)}
+        />
       </div>
     </div>
   );

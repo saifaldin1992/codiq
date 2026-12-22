@@ -3,7 +3,8 @@
  * the UI never computes authorization locally.
  */
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, RefreshCw, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { LoaderCircle, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import {
   PermissionOverridesEditor,
@@ -16,12 +17,7 @@ import { TeamInvitePrompt } from "@/components/TeamInvitation";
 import { Input } from "@/components/ui/input";
 // PG-2 (plan §1.و exc. 6): «إيقاف» keeps the member in the roster; «إزالة من الفريق»
 // moves the membership to the trash bin and kills its sessions — the UI names them apart.
-import {
-  DeleteConfirmSheet,
-  UndoBar,
-  type DeleteTarget,
-  type SoftDeleteResponse,
-} from "@/components/DeleteConfirmSheet";
+import { DeletionFlow, useDeletion } from "@/components/DeletionFlow";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { Notice } from "@/components/ui/notice";
 import type { StorePermissionCode } from "@/config/navigation";
@@ -76,8 +72,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
-  const [undo, setUndo] = useState<{ result: SoftDeleteResponse; label: string } | null>(null);
+  const deletion = useDeletion();
   // ق-228: the address belongs to a staff identity already — the merchant is
   // asked whether he means the same person before anyone is attached.
   const [linkCandidate, setLinkCandidate] = useState<{
@@ -200,36 +195,14 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      {undo ? (
-        <UndoBar
-          result={undo.result}
-          label={undo.label}
-          storeSlug={storeSlug}
-          onUndone={() => {
-            setUndo(null);
-            void load();
-            setNotice(
-              "أُعيدت العضوية إلى الفريق. صلاحياته الخاصة عادت معه، وعليه تسجيل الدخول من جديد."
-            );
-          }}
-          onDismiss={() => setUndo(null)}
-        />
-      ) : null}
-      {deleteTarget ? (
-        <DeleteConfirmSheet
-          storeSlug={storeSlug}
-          target={deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          onDeleted={(result) => {
-            setUndo({ result, label: deleteTarget.label });
-            void load();
-          }}
-          onDeactivated={() => {
-            void load();
-            setNotice("أُوقفت العضوية بدل إزالتها — الموظف يبقى في القائمة.");
-          }}
-        />
-      ) : null}
+      <DeletionFlow
+        storeSlug={storeSlug}
+        deletion={deletion}
+        reload={load}
+        say={setNotice}
+        restored="أُعيدت العضوية إلى الفريق. صلاحياته الخاصة عادت معه، وعليه تسجيل الدخول من جديد."
+        deactivated="أُوقفت العضوية بدل إزالتها — الموظف يبقى في القائمة."
+      />
       <Card look="xl">
         <SectionLabel icon={UserPlus} className="mb-2">
           إنشاء موظف بكلمة مرور مؤقتة (D14-05)
@@ -292,14 +265,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
       <Card look="xl">
         <div className="mb-5 flex items-center justify-between">
           <SectionLabel icon={UsersRound}>أعضاء الفريق</SectionLabel>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} />
         </div>
         {failure ? (
           <Notice tone="danger" className="mb-4" testId="team-error">{failure}</Notice>
@@ -392,8 +358,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                     onClick={() => {
                       setNotice(null);
-                      setUndo(null);
-                      setDeleteTarget({
+                      deletion.ask({
                         entityType: "staff_membership",
                         id: membership.id,
                         label: membership.staff.displayName,

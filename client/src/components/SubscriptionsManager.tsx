@@ -4,8 +4,8 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { CreditCard, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CreditCard } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi } from "@/lib/dashboard-api";
@@ -138,14 +138,7 @@ export function SubscriptionsManager() {
         <SectionLabel icon={CreditCard}>
           اشتراكات التجار — إسناد يدوي حتى مرحلة الفوترة
         </SectionLabel>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-        </Button>
+        <RefreshButton onClick={() => void load()} />
       </div>
       {failure ? (
         <Notice tone="danger">{failure}</Notice>

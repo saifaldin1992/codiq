@@ -2,6 +2,7 @@
  * Design reminder — codiq phase 2: calm Samsung One UI surfaces, RTL-first hierarchy,
  * one open primary accordion section, and placeholder-only content with no real data.
  */
+import type { OrderListPreset } from "@/lib/order-list-preset";
 import {
   BadgeCheck,
   ChevronLeft,
@@ -115,21 +116,7 @@ export default function OwnerDashboard() {
   const orderSegment = orderRoute?.[1];
   // The removed status sub-menus keep their deep links: every old URL still
   // opens the orders workspace with its preset (the chips carry it in-page).
-  const orderFilters: Record<
-    string,
-    {
-      title: string;
-      status?:
-        | "new"
-        | "processing"
-        | "preparation"
-        | "out_for_delivery"
-        | "completed"
-        | "cancelled"
-        | "returned";
-      preset?: "action-needed";
-    }
-  > = {
+  const orderFilters: Record<string, OrderListPreset> = {
     "": { title: "جميع الطلبات" },
     "action-needed": { title: "طلبات بحاجة لإجراء", preset: "action-needed" },
     processing: { title: "طلبات قيد المعالجة", status: "processing" },

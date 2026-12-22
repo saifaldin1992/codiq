@@ -13,12 +13,7 @@ import {
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
-import {
-  type DeleteTarget,
-  type SoftDeleteResponse,
-  UndoBar,
-  DeleteConfirmSheet,
-} from "@/components/DeleteConfirmSheet";
+import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert, LoaderCircle, ImagePlus, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useListPrefs } from "@/lib/list-prefs";
@@ -54,6 +49,18 @@ import { Card } from "@/components/ui/card";
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
 
+const NEW_PRODUCT = {
+  sku: "",
+  name: "",
+  description: "",
+  priceIqd: "",
+  stockQuantity: "0",
+  lowStockThreshold: "0",
+  categoryId: "",
+  requiresPrescription: false,
+  attributes: [] as AttributeGroup[],
+};
+
 export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string; mode: Mode }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -71,17 +78,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   // PG-2 cleanup: `mode.startsWith("categories")` returns <CategoryManager/> below, so this
   // component's OWN category form and list were unreachable long before this branch. They are
   // gone rather than converted — porting the delete sheet into dead code adds dead code.
-  const [newProduct, setNewProduct] = useState({
-    sku: "",
-    name: "",
-    description: "",
-    priceIqd: "",
-    stockQuantity: "0",
-    lowStockThreshold: "0",
-    categoryId: "",
-    requiresPrescription: false,
-    attributes: [] as AttributeGroup[],
-  });
+  const [newProduct, setNewProduct] = useState(NEW_PRODUCT);
   const [files, setFiles] = useState<File[]>([]);
   // MD-1: the unified search links here with `?q=<sku>`, so a product hit lands
   // on that product instead of on the top of an unfiltered catalog. Seeded once
@@ -101,8 +98,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   const prefs = useListPrefs<ProductField>("products", 100);
   // PG-2: the sheet is opened by setting a target; the undo bar survives until
   // the merchant dismisses it or acts again.
-  const [deleteTarget, setDeleteTarget] = useState<(DeleteTarget & { label: string }) | null>(null);
-  const [undo, setUndo] = useState<{ result: SoftDeleteResponse; label: string } | null>(null);
+  const deletion = useDeletion();
 
   const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog` : null;
   // PG-6: the search box belongs to the LIST screen. «الجرد» and the returns
@@ -244,17 +240,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         files.forEach((file) => form.append("images", file));
         await api(`${base}/products/${created.product.id}/images`, { method: "POST", body: form });
       }
-      setNewProduct({
-        sku: "",
-        name: "",
-        description: "",
-        priceIqd: "",
-        stockQuantity: "0",
-        lowStockThreshold: "0",
-        categoryId: "",
-        requiresPrescription: false,
-        attributes: [] as AttributeGroup[],
-      });
+      setNewProduct(NEW_PRODUCT);
       setFiles([]);
       await refresh();
       setMessage("حُفظ المنتج مسودّةً — اضغط «نشر» على بطاقته ليظهر للزبائن.");
@@ -308,9 +294,8 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   }
 
   function askRemoveProduct(product: Product) {
-    setUndo(null);
     setMessage(null);
-    setDeleteTarget({
+    deletion.ask({
       entityType: "product",
       id: product.id,
       label: product.name,
@@ -369,39 +354,15 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           onClose={() => setSharing(null)}
         />
       ) : null}
-      {message ? (
-        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
-          {message}
-        </div>
-      ) : null}
-      {undo ? (
-        <UndoBar
-          result={undo.result}
-          label={undo.label}
-          storeSlug={storeSlug}
-          onUndone={() => {
-            setUndo(null);
-            void refresh();
-            setMessage("أُعيد العنصر إلى متجرك.");
-          }}
-          onDismiss={() => setUndo(null)}
-        />
-      ) : null}
-      {deleteTarget ? (
-        <DeleteConfirmSheet
-          storeSlug={storeSlug}
-          target={deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          onDeleted={(result) => {
-            setUndo({ result, label: deleteTarget.label });
-            void refresh();
-          }}
-          onDeactivated={() => {
-            void refresh();
-            setMessage("أُخفي المنتج عن الزبائن وبقي في لوحتك.");
-          }}
-        />
-      ) : null}
+      <SaidLine>{message}</SaidLine>
+      <DeletionFlow
+        storeSlug={storeSlug}
+        deletion={deletion}
+        reload={refresh}
+        say={setMessage}
+        restored="أُعيد العنصر إلى متجرك."
+        deactivated="أُخفي المنتج عن الزبائن وبقي في لوحتك."
+      />
       {mode === "add" ? (
         <Card as="form" look="xl" onSubmit={createProduct} className="space-y-5">
           <div className="flex items-center gap-3">

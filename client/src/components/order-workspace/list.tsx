@@ -2,6 +2,7 @@
  * The orders workspace — list. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
+import { FailedWithRetry } from "./failed-with-retry";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { type PrintKind, OrderPrintSheet } from "@/components/OrderPrintSheet";
 import {
@@ -41,7 +42,6 @@ import {
   statuses,
   bulkFailureLabels,
   FilterField,
-  Notice,
   LoadingCard,
   basePath,
 } from "./shared";
@@ -603,22 +603,7 @@ export function OrderList({
           </div>
         </form>
       </Card>
-      {failure ? (
-        <Notice kind="error">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>{failure}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void load()}
-              className="border-codiq-danger-border text-codiq-danger-hover"
-            >
-              إعادة المحاولة
-            </Button>
-          </div>
-        </Notice>
-      ) : null}
+      <FailedWithRetry words={failure} label="إعادة المحاولة" onRetry={() => void load()} />
       {loading ? (
         <LoadingCard />
       ) : visibleOrders.length ? (

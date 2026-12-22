@@ -2,9 +2,10 @@
  * The pages a home block or a banner opens: a named section, a collection or discount event, and a
  * mall.
  */
+import { StoreStrip } from "../components/StoreStrip";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "wouter";
-import { Building2, Percent, Sparkles, Store } from "lucide-react";
+import { useParams } from "wouter";
+import { Building2, Percent, Sparkles } from "lucide-react";
 import { marketGet, MarketApiError } from "../market-api";
 import { SECTION_TITLES } from "../market-links";
 import { ProductBrowser } from "../components/ProductBrowser";
@@ -13,7 +14,6 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
-import { IconTile } from "@/components/ui/icon-tile";
 
 type Sort = Parameters<typeof ProductBrowser>[0]["defaultSort"];
 const SECTIONS: Record<string, { base: Record<string, string>; sort: Sort }> = {
@@ -178,32 +178,7 @@ export function MarketMallPage() {
         />
       ) : (
         <>
-          <section className="space-y-2" data-testid="market-mall-stores">
-            <h2 className="text-sm font-black text-codiq-text">متاجر المول</h2>
-            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
-              {data.stores.map((store) => (
-                <Link
-                  key={store.slug}
-                  href={`/s/${encodeURIComponent(store.slug)}`}
-                  className="flex w-20 shrink-0 flex-col items-center gap-1 text-center"
-                >
-                  {store.logoUrl ? (
-                    <img
-                      src={store.logoUrl}
-                      alt=""
-                      loading="lazy"
-                      className="h-14 w-14 rounded-2xl object-cover shadow-sm"
-                    />
-                  ) : (
-                    <IconTile icon={Store} size="lg" />
-                  )}
-                  <span className="line-clamp-2 text-[10px] font-semibold text-codiq-text-secondary">
-                    {store.name}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+          <StoreStrip title="متاجر المول" stores={data.stores} testId="market-mall-stores" />
           <ProductBrowser base={base} defaultSort="recommended" testId="market-mall-products" />
         </>
       )}

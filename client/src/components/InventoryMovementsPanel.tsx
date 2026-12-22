@@ -7,11 +7,13 @@
  * snapshot name and SKU the row carries, so a movement stays legible after the
  * product it belonged to is gone.
  */
+import { Notice } from "@/components/ui/notice";
+import { StockRecordName } from "@/components/StockRecordName";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
-import { ArrowDownRight, ArrowUpRight, CircleAlert, History, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowDownRight, ArrowUpRight, History } from "lucide-react";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -125,12 +127,7 @@ export function InventoryMovementsPanel({
         ) : null}
       </div>
 
-      {failure ? (
-        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-codiq-danger">
-          <CircleAlert className="h-4 w-4 shrink-0" />
-          {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="danger" className="mt-4">{failure}</Notice> : null}
       {rows === null && !failure ? (
         <LoadingLine className="mt-4" />
       ) : null}
@@ -152,18 +149,11 @@ export function InventoryMovementsPanel({
               data-testid="inventory-movement"
             >
               <div className="min-w-0">
-                <p className="text-sm font-bold text-codiq-text">
-                  {row.productName}
-                  {row.variantName ? (
-                    <span className="text-codiq-text-muted"> · {row.variantName}</span>
-                  ) : null}
-                  <span
-                    className="mr-2 font-mono text-[11px] text-codiq-text-muted"
-                    dir="ltr"
-                  >
-                    {row.variantSku ?? row.productSku}
-                  </span>
-                </p>
+                <StockRecordName
+                  name={row.productName}
+                  variant={row.variantName}
+                  sku={row.variantSku ?? row.productSku}
+                />
                 <p className="mt-0.5 text-xs leading-5 text-codiq-text-secondary">
                   {Object.hasOwn(REASON_TEXT, row.reason) ? REASON_TEXT[row.reason] : row.reason}
                 </p>
@@ -184,19 +174,12 @@ export function InventoryMovementsPanel({
         </ul>
       ) : null}
 
-      {cursor ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={busy}
-          data-testid="inventory-movements-more"
-          className="mt-4"
-          onClick={() => void loadPage(cursor, productId)}
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
-        </Button>
-      ) : null}
+      <LoadMoreButton
+        cursor={cursor}
+        busy={busy}
+        onLoad={(after) => void loadPage(after, productId)}
+        testId="inventory-movements-more"
+      />
     </Card>
   );
 }

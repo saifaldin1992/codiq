@@ -5,9 +5,11 @@
  * somewhere to send the shopper, a category can be linked and shared, and
  * the browser's Back does what he expects.
  */
+import { Crumbs } from "@/components/storefront/crumbs";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import { ArrowRight, ChevronLeft, Search, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { useStorefront } from "@/components/StorefrontProvider";
@@ -140,36 +142,7 @@ export default function StorefrontCatalogPage() {
 
   return (
     <section className="space-y-6">
-      <nav
-        aria-label="مسار التصفح"
-        className="flex flex-wrap items-center gap-1 text-xs text-[var(--storefront-muted)]"
-      >
-        <Link href={`/store/${storeSlug}`} className="hover:text-[var(--storefront-accent)]">
-          الرئيسية
-        </Link>
-        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <Link
-          href={`/store/${storeSlug}/products`}
-          className="hover:text-[var(--storefront-accent)]"
-        >
-          المنتجات
-        </Link>
-        {crumbs.map((crumb) => (
-          <span key={crumb.id} className="flex items-center gap-1">
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <Link
-              href={`/store/${storeSlug}/categories/${crumb.id}`}
-              className={
-                crumb.id === current?.id
-                  ? "font-bold text-[var(--storefront-text)]"
-                  : "hover:text-[var(--storefront-accent)]"
-              }
-            >
-              {crumb.name}
-            </Link>
-          </span>
-        ))}
-      </nav>
+      <Crumbs storeSlug={storeSlug} categories={crumbs} currentId={current?.id} />
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <h1 className="text-2xl font-black tracking-tight text-[var(--storefront-text)] sm:text-3xl">
           {title}
@@ -237,18 +210,12 @@ export default function StorefrontCatalogPage() {
       ) : (
         <>
           <ProductGrid slug={storeSlug} products={products} />
-          {cursor ? (
-            <div className="flex justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={moreLoading}
-                onClick={() => void load(cursor, true)}
-              >
-                {moreLoading ? "جارٍ التحميل…" : "تحميل المزيد"}
-              </Button>
-            </div>
-          ) : null}
+          <LoadMoreButton
+            cursor={cursor}
+            busy={moreLoading}
+            onLoad={(after) => void load(after, true)}
+            tone="storefront"
+          />
         </>
       )}
       <Link

@@ -3,17 +3,11 @@
  * the UI never computes authorization locally. Mirrors StoreTeamManager's
  * structure, not its classes: this file is born on var(--codiq-*) tokens.
  */
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  KeyRound,
-  LoaderCircle,
-  RefreshCw,
-  ScrollText,
-  UserMinus,
-  UserPlus,
-  UsersRound,
-} from "lucide-react";
+import { KeyRound, LoaderCircle, ScrollText, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import {
   PermissionOverridesEditor,
@@ -152,18 +146,12 @@ export function AuditTimeline() {
           </li>
         ))}
       </ul>
-      {cursor ? (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={busy}
-          data-testid="platform-audit-more"
-          className="mt-5"
-          onClick={() => void loadPage(cursor)}
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
-        </Button>
-      ) : null}
+      <LoadMoreButton
+        cursor={cursor}
+        busy={busy}
+        onLoad={(after) => void loadPage(after)}
+        testId="platform-audit-more"
+      />
     </Card>
   );
 }
@@ -336,14 +324,7 @@ export function PlatformTeamManager() {
           <Card look="xl">
             <div className="mb-5 flex items-center justify-between">
               <SectionLabel icon={UsersRound}>أعضاء الطاقم</SectionLabel>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void load()}
-                className="text-codiq-text-secondary"
-              >
-                <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-              </Button>
+              <RefreshButton onClick={() => void load()} />
             </div>
             {failure ? (
               <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>

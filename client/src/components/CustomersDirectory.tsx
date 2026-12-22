@@ -2,8 +2,9 @@
  * codiq menus pass A — store customers (merchant and staff; the server enforces customers.view).
  * Segments: الجدد = سجّلوا خلال ٣٠ يوماً؛ شرائح النشاط في customers/activity.tsx (ت-2).
  */
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, RefreshCw, Search, UsersRound } from "lucide-react";
+import { Search, UsersRound } from "lucide-react";
 import { CustomersEmpty } from "@/components/customers/empty";
 import { SEGMENT_CHIPS, type Segment } from "@/components/customers/activity";
 import {
@@ -15,6 +16,7 @@ import {
 import { AppliedFiltersChip, ListViewMenu } from "@/components/ui/list-prefs";
 import { useListPrefs } from "@/lib/list-prefs";
 import { GroupsBar, useCustomerGroups } from "@/components/customers/groups-bar";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
@@ -110,14 +112,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <AppliedFiltersChip count={filterCount} onClear={clearFilters} />
           <ListViewMenu prefs={view} columns={CUSTOMER_COLUMNS} />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} />
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="شرائح العملاء">
@@ -187,24 +182,11 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           />
         ))}
       </div>
-      {nextCursor ? (
-        <div className="flex justify-center">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loadingMore}
-            onClick={() => void load(nextCursor)}
-            className="border-codiq-border-strong"
-          >
-            {loadingMore ? (
-              <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="ml-2 h-4 w-4" />
-            )}
-            تحميل المزيد
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreButton
+        cursor={nextCursor}
+        busy={loadingMore}
+        onLoad={(after) => void load(after)}
+      />
     </div>
   );
 }

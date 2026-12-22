@@ -3,12 +3,7 @@
  * CouponsManager.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect } from "react";
-import {
-  type DeleteTarget,
-  type SoftDeleteResponse,
-  UndoBar,
-  DeleteConfirmSheet,
-} from "@/components/DeleteConfirmSheet";
+import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert, RefreshCw, TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,8 +33,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
-  const [undo, setUndo] = useState<{ result: SoftDeleteResponse; label: string } | null>(null);
+  const deletion = useDeletion();
   const [tab, setTab] = useState<CouponTab>("all");
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/marketing/coupons`
@@ -141,41 +135,15 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="space-y-5">
-      {message ? (
-        <div className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary">
-          {message}
-        </div>
-      ) : null}
-      {undo ? (
-        <UndoBar
-          result={undo.result}
-          label={undo.label}
-          storeSlug={storeSlug}
-          onUndone={() => {
-            setUndo(null);
-            void refresh();
-            setMessage(
-              "أُعيد الكوبون. إن كانت مدته قد انتهت فهو يعود منتهياً — الاستعادة لا تمدّد نافذته."
-            );
-          }}
-          onDismiss={() => setUndo(null)}
-        />
-      ) : null}
-      {deleteTarget ? (
-        <DeleteConfirmSheet
-          storeSlug={storeSlug}
-          target={deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          onDeleted={(result) => {
-            setUndo({ result, label: deleteTarget.label });
-            void refresh();
-          }}
-          onDeactivated={() => {
-            void refresh();
-            setMessage("أُوقف الكوبون بدل إزالته — يبقى في هذه القائمة.");
-          }}
-        />
-      ) : null}
+      <SaidLine>{message}</SaidLine>
+      <DeletionFlow
+        storeSlug={storeSlug}
+        deletion={deletion}
+        reload={refresh}
+        say={setMessage}
+        restored="أُعيد الكوبون. إن كانت مدته قد انتهت فهو يعود منتهياً — الاستعادة لا تمدّد نافذته."
+        deactivated="أُوقف الكوبون بدل إزالته — يبقى في هذه القائمة."
+      />
       <CouponForm
         storeSlug={storeSlug}
         draft={draft}
@@ -208,8 +176,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
             onToggle={() => void toggleActive(coupon)}
             onRemove={() => {
               setMessage(null);
-              setUndo(null);
-              setDeleteTarget({ entityType: "coupon", id: coupon.id, label: coupon.code });
+              deletion.ask({ entityType: "coupon", id: coupon.id, label: coupon.code });
             }}
           />
         ))}

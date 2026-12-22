@@ -8,6 +8,7 @@
  * of it could be fixed, and the list only ever grew. The sibling act — pulling
  * back a return request — had its button; this one did not.
  */
+import { useDeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { CircleAlert, LoaderCircle, MapPin, Pencil, Plus, Star, Trash2, X } from "lucide-react";
@@ -16,7 +17,7 @@ import { AddressForm, emptyAddress, type AddressDraft } from "@/components/Addre
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { governorateLabel } from "@shared/geo/governorates";
-import { Address, DeliveryArea, errorMessage, storefrontApi } from "@/lib/storefront-api";
+import { Address, errorMessage, storefrontApi } from "@/lib/storefront-api";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -26,8 +27,7 @@ export default function CustomerAddressesPage() {
   const { slug, customer, loading, setNotice } = useStorefront();
   const [, navigate] = useLocation();
   const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const [areas, setAreas] = useState<DeliveryArea[]>([]);
-  const [loadingAreas, setLoadingAreas] = useState(true);
+  const { areas, loadingAreas } = useDeliveryAreas(slug, Boolean(customer));
   const [editing, setEditing] = useState<Editing>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,21 +46,7 @@ export default function CustomerAddressesPage() {
   useEffect(() => {
     if (!customer) return;
     void load();
-    let cancelled = false;
-    void (async () => {
-      try {
-        const result = await storefrontApi.deliveryAreas(slug);
-        if (!cancelled) setAreas(result.areas);
-      } catch {
-        if (!cancelled) setAreas([]);
-      } finally {
-        if (!cancelled) setLoadingAreas(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [customer, load, slug]);
+  }, [customer, load]);
 
   function startEdit(address: Address) {
     setConfirmDelete(null);

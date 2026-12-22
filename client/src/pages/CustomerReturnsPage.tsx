@@ -9,7 +9,9 @@
  * read is a rejection he will phone about, and the merchant was required to
  * write one precisely so this line could exist.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useOwnList } from "@/components/storefront/use-own-list";
+import { SignInFirst } from "@/components/storefront/sign-in-first";
+import { useCallback } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Link } from "wouter";
 import { Clock3, PackageX, RotateCcw } from "lucide-react";
@@ -17,20 +19,10 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
+import type { ReturnRequest } from "@/lib/storefront-rows";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
-
-type ReturnRequest = {
-  id: string;
-  status: "requested" | "approved" | "rejected" | "withdrawn";
-  reason: string;
-  decisionNote: string | null;
-  decidedAt: string | null;
-  reversalDeadline: string;
-  createdAt: string;
-  order: { id: string; orderNumber: string; totalIqd: number };
-};
 
 const day = (value: string) =>
   new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
@@ -63,64 +55,30 @@ const STATE: Record<ReturnRequest["status"], { label: string; meaning: string; t
 
 export default function CustomerReturnsPage() {
   const { slug, customer, loading } = useStorefront();
-  const [requests, setRequests] = useState<ReturnRequest[] | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-
-  const load = useCallback(
+  const read = useCallback(
     async (cursor?: string) => {
-      if (cursor) setLoadingMore(true);
-      try {
-        const data = await storefrontApi.returns(slug, cursor);
-        setRequests((current) => (cursor ? [...(current ?? []), ...data.requests] : data.requests));
-        setNextCursor(data.nextCursor);
-        setFailure(null);
-      } catch (error) {
-        setFailure(error instanceof Error ? error.message : "تعذر تحميل طلبات الإرجاع.");
-      } finally {
-        setLoadingMore(false);
-      }
+      const { requests: rows, nextCursor } = await storefrontApi.returns(slug, cursor);
+      return { rows, nextCursor };
     },
     [slug]
   );
-  useEffect(() => {
-    if (customer) void load();
-  }, [customer, load]);
-
-  async function withdraw(item: ReturnRequest) {
-    setBusyId(item.id);
-    try {
-      await storefrontApi.withdrawReturn(slug, item.id);
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر السحب.");
-    } finally {
-      setBusyId(null);
-    }
-  }
+  const list = useOwnList(read, Boolean(customer), "تعذر تحميل طلبات الإرجاع.");
+  const { rows: requests, nextCursor, loadingMore, failure, busyId, load, act } = list;
+  const withdraw = (item: ReturnRequest) =>
+    act(item.id, () => storefrontApi.withdrawReturn(slug, item.id), "تعذر السحب.");
 
   if (loading)
     return (
       <LoadingLine className="text-[var(--storefront-muted)]">لحظة…</LoadingLine>
     );
-  if (!customer) {
+  if (!customer)
     return (
-      <section className="space-y-3">
-        <h1 className="text-lg font-black text-[var(--storefront-text)]">إرجاعاتي</h1>
-        <p className="rounded-2xl bg-[var(--storefront-surface)] px-4 py-5 text-sm text-[var(--storefront-muted)]">
-          سجّل الدخول لترى طلبات الإرجاع.{" "}
-          <Link
-            href={`/store/${slug}/account/login`}
-            className="font-bold text-[var(--storefront-accent)] hover:underline"
-          >
-            تسجيل الدخول
-          </Link>
-        </p>
-      </section>
+      <SignInFirst
+        storeSlug={slug}
+        title="إرجاعاتي"
+        why="سجّل الدخول لترى طلبات الإرجاع."
+      />
     );
-  }
 
   return (
     <section className="space-y-4">

@@ -4,13 +4,9 @@
  * upgrade/downgrade requests filed from here into the owner's review queue.
  */
 import { useCallback, useEffect, useState } from "react";
-import {
-  ArrowUpCircle,
-  BadgeCheck,
-  Gauge,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowUpCircle, BadgeCheck, Gauge } from "lucide-react";
 import { PlanComparison, type ComparedPlan } from "@/components/PlanComparison";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
@@ -84,14 +80,7 @@ export function SubscriptionPanel() {
       <Card look="xl">
         <div className="mb-5 flex items-center justify-between">
           <SectionLabel icon={Gauge}>اشتراكك واستهلاكك الفعلي</SectionLabel>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-          </Button>
+          <RefreshButton onClick={() => void load()} />
         </div>
         {failure ? (
           <Notice tone="danger">{failure}</Notice>

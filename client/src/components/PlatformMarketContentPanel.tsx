@@ -3,9 +3,17 @@
  * scheduled banners (views and taps), collections and discount events, malls, the
  * category tree. Everything saves through /api/platform/market/* (brand.manage).
  */
+import {
+  FinderField,
+  FoundList,
+  PickedList,
+  SavedRow,
+  SaveRow,
+} from "@/components/platform-market-content-parts";
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, Plus, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Plus } from "lucide-react";
+import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
@@ -25,20 +33,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "malls", label: "المولات" },
   { id: "categories", label: "الفئات" },
 ];
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers:
-      init?.body instanceof FormData
-        ? init.headers
-        : { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
 
 const removeRow = (path: string, done: string, report: Report, load: () => unknown) =>
   call(`/api/platform/market/${path}`, { method: "DELETE" })
@@ -489,18 +483,14 @@ function BannersTab({ report }: { report: Report }) {
             إعلان مدفوع (تظهر عليه كلمة «إعلان»)
           </label>
         </div>
-        <div className="flex gap-2">
-          <Button
-            onClick={() => void save()}
-            disabled={!draft.title.trim()}
-            data-testid="banner-save"
-          >
-            {draft.id ? "حفظ" : "إضافة"}
-          </Button>
-          {draft.id ? (
-            <Button variant="outline" onClick={() => setDraft(EMPTY_BANNER)}>إلغاء</Button>
-          ) : null}
-        </div>
+        <SaveRow
+          editing={Boolean(draft.id)}
+          disabled={!draft.title.trim()}
+          onSave={() => void save()}
+          onCancel={() => setDraft(EMPTY_BANNER)}
+          label={draft.id ? "حفظ" : "إضافة"}
+          testId="banner-save"
+        />
       </Card>
       <ul className="space-y-2">
         {rows?.map((row) => (
@@ -600,39 +590,20 @@ function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
   };
   return (
     <div className="space-y-2">
-      <div className="flex gap-2">
-        <TextField
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              search();
-            }
-          }}
-          placeholder="ابحث عن منتج في السوق لإضافته"
-          data-testid="collection-product-search"
-        />
-        <Button aria-label={t("fieldName.search")} size="sm" variant="outline" onClick={search}>
-          <Search className="h-4 w-4" />
-        </Button>
-      </div>
-      {found.length ? (
-        <ul className="space-y-1">
-          {found.map((product) => (
-            <li key={product.id}>
-              <button
-                type="button"
-                onClick={() => onPick(product)}
-                className="w-full rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-right text-xs"
-                data-testid={`collection-pick-${product.id}`}
-              >
-                + {product.name} · {product.store.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <FinderField
+        value={query}
+        onChange={setQuery}
+        onSearch={search}
+        placeholder="ابحث عن منتج في السوق لإضافته"
+        testId="collection-product-search"
+      />
+      <FoundList
+        found={found}
+        keyOf={(product) => product.id}
+        nameOf={(product) => `${product.name} · ${product.store.name}`}
+        onPick={onPick}
+        testPrefix="collection-pick"
+      />
     </div>
   );
 }
@@ -762,65 +733,43 @@ function CollectionsTab({ report }: { report: Report }) {
             )
           }
         />
-        <ul className="space-y-1" data-testid="collection-items">
-          {items.map((item) => (
-            <li
-              key={item.productId}
-              className="flex justify-between rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-xs"
-            >
-              {item.name}
-              <DeleteButton
-                label="إزالة"
-                onClick={() =>
-                  setItems(items.filter((other) => other.productId !== item.productId))
-                }
-              />
-            </li>
-          ))}
-        </ul>
-        <div className="flex gap-2">
-          <Button
-            onClick={() => void save()}
-            disabled={!draft.title.trim() || !draft.slug.trim()}
-            data-testid="collection-save"
-          >
-            حفظ
-          </Button>
-          {draft.id ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDraft(EMPTY_COLLECTION);
-                setItems([]);
-              }}
-            >
-              إلغاء
-            </Button>
-          ) : null}
-        </div>
+        <PickedList
+          picked={items}
+          keyOf={(item) => item.productId}
+          onChange={setItems}
+          testId="collection-items"
+        />
+        <SaveRow
+          editing={Boolean(draft.id)}
+          disabled={!draft.title.trim() || !draft.slug.trim()}
+          onSave={() => void save()}
+          onCancel={() => {
+            setDraft(EMPTY_COLLECTION);
+            setItems([]);
+          }}
+          testId="collection-save"
+        />
       </Card>
       <ul className="space-y-2">
         {rows?.map((row) => (
-          <Card
-            as="li"
-            look="sm line"
+          <SavedRow
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2"
-          >
-            <div>
-              <p className="text-sm font-bold text-codiq-text">
+            title={
+              <>
                 {row.title}{" "}
                 <span className="text-xs font-normal text-codiq-text-muted" dir="ltr">
                   /{row.slug}
                 </span>
-              </p>
-              <p className="text-xs text-codiq-text-muted">
+              </>
+            }
+            detail={
+              <>
                 {row.kind === "discount" ? "خصومات" : "مجموعة"} · {row.items.length} منتج
                 {row.endsAt ? ` · حتى ${new Date(row.endsAt).toLocaleString("ar-IQ")}` : ""}
                 {row.isActive ? "" : " · مطفأة"}
-              </p>
-            </div>
-            <div className="flex gap-2">
+              </>
+            }
+            link={
               <a
                 href={`/market/collection/${row.slug}`}
                 target="_blank"
@@ -829,37 +778,26 @@ function CollectionsTab({ report }: { report: Report }) {
               >
                 عرض
               </a>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setDraft({
-                    id: row.id,
-                    slug: row.slug,
-                    kind: row.kind,
-                    title: row.title,
-                    subtitle: row.subtitle ?? "",
-                    headline: row.headlineDiscountPercent?.toString() ?? "",
-                    startsAt: toBaghdadInput(row.startsAt),
-                    endsAt: toBaghdadInput(row.endsAt),
-                    isActive: row.isActive,
-                  });
-                  setItems(
-                    row.items.map((item) => ({ productId: item.productId, name: item.name }))
-                  );
-                }}
-              >
-                تعديل
-              </Button>
-              <DeleteButton
-                label="حذف"
-                onClick={async () => {
-                  if (await askDelete("حذف المجموعة؟"))
-                    void removeRow(`collections/${row.id}`, "حُذفت.", report, load);
-                }}
-              />
-            </div>
-          </Card>
+            }
+            onEdit={() => {
+              setDraft({
+                id: row.id,
+                slug: row.slug,
+                kind: row.kind,
+                title: row.title,
+                subtitle: row.subtitle ?? "",
+                headline: row.headlineDiscountPercent?.toString() ?? "",
+                startsAt: toBaghdadInput(row.startsAt),
+                endsAt: toBaghdadInput(row.endsAt),
+                isActive: row.isActive,
+              });
+              setItems(row.items.map(({ productId, name }) => ({ productId, name })));
+            }}
+            onDelete={async () => {
+              if (await askDelete("حذف المجموعة؟"))
+                void removeRow(`collections/${row.id}`, "حُذفت.", report, load);
+            }}
+          />
         ))}
       </ul>
     </div>
@@ -956,117 +894,61 @@ function MallsTab({ report }: { report: Report }) {
             className="sm:col-span-2"
           />
         </div>
-        <div className="flex gap-2">
-          <TextField
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                search();
-              }
-            }}
-            placeholder="ابحث عن متجر في السوق لإضافته"
-          />
-          <Button aria-label={t("fieldName.search")} size="sm" variant="outline" onClick={search}>
-            <Search className="h-4 w-4" />
-          </Button>
-        </div>
-        {found.length ? (
-          <ul className="space-y-1">
-            {found.map((store) => (
-              <li key={store.slug}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setStores(
-                      stores.some((other) => other.slug === store.slug)
-                        ? stores
-                        : [...stores, store]
-                    )
-                  }
-                  className="w-full rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-right text-xs"
-                >
-                  + {store.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <ul className="space-y-1">
-          {stores.map((store) => (
-            <li
-              key={store.slug}
-              className="flex justify-between rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-xs"
-            >
-              {store.name}
-              <DeleteButton
-                label="إزالة"
-                onClick={() => setStores(stores.filter((other) => other.slug !== store.slug))}
-              />
-            </li>
-          ))}
-        </ul>
-        <div className="flex gap-2">
-          <Button onClick={() => void save()} disabled={!draft.name.trim() || !draft.slug.trim()}>
-            حفظ
-          </Button>
-          {draft.id ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDraft(EMPTY_MALL);
-                setStores([]);
-              }}
-            >
-              إلغاء
-            </Button>
-          ) : null}
-        </div>
+        <FinderField
+          value={query}
+          onChange={setQuery}
+          onSearch={search}
+          placeholder="ابحث عن متجر في السوق لإضافته"
+        />
+        <FoundList
+          found={found}
+          keyOf={(store) => store.slug}
+          nameOf={(store) => store.name}
+          onPick={(store) =>
+            setStores(
+              stores.some((other) => other.slug === store.slug) ? stores : [...stores, store]
+            )
+          }
+        />
+        <PickedList picked={stores} keyOf={(store) => store.slug} onChange={setStores} />
+        <SaveRow
+          editing={Boolean(draft.id)}
+          disabled={!draft.name.trim() || !draft.slug.trim()}
+          onSave={() => void save()}
+          onCancel={() => {
+            setDraft(EMPTY_MALL);
+            setStores([]);
+          }}
+        />
       </Card>
       <ul className="space-y-2">
         {rows?.map((row) => (
-          <Card
-            as="li"
-            look="sm line"
+          <SavedRow
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2"
-          >
-            <div>
-              <p className="text-sm font-bold text-codiq-text">{row.name}</p>
-              <p className="text-xs text-codiq-text-muted">
+            title={row.name}
+            detail={
+              <>
                 {row.stores.length} متجر
                 {row.stores.some((store) => !store.listed)
                   ? ` · ${row.stores.filter((store) => !store.listed).length} خارج السوق لا تظهر`
                   : ""}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setDraft({
-                    id: row.id,
-                    slug: row.slug,
-                    name: row.name,
-                    description: row.description ?? "",
-                    isActive: row.isActive,
-                  });
-                  setStores(row.stores.map(({ slug, name }) => ({ slug, name })));
-                }}
-              >
-                تعديل
-              </Button>
-              <DeleteButton
-                label="حذف"
-                onClick={async () => {
-                  if (await askDelete("حذف المول؟"))
-                    void removeRow(`malls/${row.id}`, "حُذف.", report, load);
-                }}
-              />
-            </div>
-          </Card>
+              </>
+            }
+            onEdit={() => {
+              setDraft({
+                id: row.id,
+                slug: row.slug,
+                name: row.name,
+                description: row.description ?? "",
+                isActive: row.isActive,
+              });
+              setStores(row.stores.map(({ slug, name }) => ({ slug, name })));
+            }}
+            onDelete={async () => {
+              if (await askDelete("حذف المول؟"))
+                void removeRow(`malls/${row.id}`, "حُذف.", report, load);
+            }}
+          />
         ))}
       </ul>
     </div>

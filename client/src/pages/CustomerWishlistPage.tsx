@@ -9,7 +9,9 @@
  * And the alert is honest about being one-shot: once it is sent the request is
  * spent, and the row says so rather than letting him assume a standing watch.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useOwnList } from "@/components/storefront/use-own-list";
+import { SignInFirst } from "@/components/storefront/sign-in-first";
+import { useCallback } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Link } from "wouter";
 import { BellRing, Heart, Trash2 } from "lucide-react";
@@ -17,96 +19,47 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
+import type { WishlistItem } from "@/lib/storefront-rows";
 import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 
-type Item = {
-  id: string;
-  productId: string;
-  productName: string;
-  variantId: string;
-  variantName: string | null;
-  sku: string;
-  priceIqd: number;
-  inStock: boolean;
-  notifyOnRestock: boolean;
-};
-
-
 export default function CustomerWishlistPage() {
   const { slug, customer, loading } = useStorefront();
-  const [items, setItems] = useState<Item[] | null>(null);
-  // 20-2: the list is a keyset page now — a shopper who has been saving things
-  // for months could not reach the ones he saved first.
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-
-  const load = useCallback(
+  // 20-2: a keyset page — what was saved months ago was out of reach before.
+  const read = useCallback(
     async (cursor?: string) => {
-      if (cursor) setLoadingMore(true);
-      try {
-        const data = await storefrontApi.wishlist(slug, cursor);
-        setItems((current) => (cursor ? [...(current ?? []), ...data.items] : data.items));
-        setNextCursor(data.nextCursor);
-        setFailure(null);
-      } catch (error) {
-        setFailure(error instanceof Error ? error.message : "تعذر تحميل قائمتك.");
-      } finally {
-        setLoadingMore(false);
-      }
+      const { items: rows, nextCursor } = await storefrontApi.wishlist(slug, cursor);
+      return { rows, nextCursor };
     },
     [slug]
   );
-  useEffect(() => {
-    if (customer) void load();
-  }, [customer, load]);
-
-  async function remove(item: Item) {
-    setBusyId(item.variantId);
-    try {
-      await storefrontApi.removeFromWishlist(slug, item.variantId);
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر الحذف.");
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  async function setNotify(item: Item, notifyOnRestock: boolean) {
-    setBusyId(item.variantId);
-    try {
-      await storefrontApi.addToWishlist(slug, { variantId: item.variantId, notifyOnRestock });
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر الحفظ.");
-    } finally {
-      setBusyId(null);
-    }
-  }
+  const list = useOwnList(read, Boolean(customer), "تعذر تحميل قائمتك.");
+  const { rows: items, nextCursor, loadingMore, failure, busyId, load, act } = list;
+  const remove = (item: WishlistItem) =>
+    act(
+      item.variantId,
+      () => storefrontApi.removeFromWishlist(slug, item.variantId),
+      "تعذر الحذف."
+    );
+  const setNotify = (item: WishlistItem, notifyOnRestock: boolean) =>
+    act(
+      item.variantId,
+      () => storefrontApi.addToWishlist(slug, { variantId: item.variantId, notifyOnRestock }),
+      "تعذر الحفظ."
+    );
 
   if (loading)
     return (
       <LoadingLine className="text-[var(--storefront-muted)]">لحظة…</LoadingLine>
     );
-  if (!customer) {
+  if (!customer)
     return (
-      <section className="space-y-3">
-        <h1 className="text-lg font-black text-[var(--storefront-text)]">قائمة رغباتي</h1>
-        <p className="rounded-2xl bg-[var(--storefront-surface)] px-4 py-5 text-sm text-[var(--storefront-muted)]">
-          سجّل الدخول لترى ما حفظته.{" "}
-          <Link
-            href={`/store/${slug}/account/login`}
-            className="font-bold text-[var(--storefront-accent)] hover:underline"
-          >
-            تسجيل الدخول
-          </Link>
-        </p>
-      </section>
+      <SignInFirst
+        storeSlug={slug}
+        title="قائمة رغباتي"
+        why="سجّل الدخول لترى ما حفظته."
+      />
     );
-  }
 
   return (
     <section className="space-y-4">

@@ -2,6 +2,7 @@
  * The orders workspace — detail. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
+import { FailedWithRetry } from "./failed-with-retry";
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -197,22 +198,7 @@ export function OrderDetail({
     order.prescriptionStatus === "rejected";
   return (
     <section className="space-y-5">
-      {failure ? (
-        <Notice kind="error">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>{failure}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void load()}
-              className="border-codiq-danger-border text-codiq-danger-hover"
-            >
-              تحديث الحالة
-            </Button>
-          </div>
-        </Notice>
-      ) : null}
+      <FailedWithRetry words={failure} label="تحديث الحالة" onRetry={() => void load()} />
       <Card look="xl">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

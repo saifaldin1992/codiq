@@ -6,9 +6,11 @@
  * every screen the moment it was taken. A write-off reason is money explained;
  * this is where it can be read back, newest first, with the split each row got.
  */
+import { Notice } from "@/components/ui/notice";
+import { StockRecordName } from "@/components/StockRecordName";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardCheck, CircleAlert, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ClipboardCheck } from "lucide-react";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -90,12 +92,7 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
         ما قرّرته أنت أو موظفوك في المرتجعات: كم أُعيد، وكم شُطب، ولماذا.
       </p>
 
-      {failure ? (
-        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-codiq-danger">
-          <CircleAlert className="h-4 w-4 shrink-0" />
-          {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="danger" className="mt-4">{failure}</Notice> : null}
       {rows === null && !failure ? (
         <LoadingLine className="mt-4" />
       ) : null}
@@ -114,18 +111,11 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
               <li key={row.id} className="py-3" data-testid="return-inspection-decision">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-codiq-text">
-                      {row.productName}
-                      {row.variantName ? (
-                        <span className="text-codiq-text-muted"> · {row.variantName}</span>
-                      ) : null}
-                      <span
-                        className="mr-2 font-mono text-[11px] text-codiq-text-muted"
-                        dir="ltr"
-                      >
-                        {row.sku}
-                      </span>
-                    </p>
+                    <StockRecordName
+                      name={row.productName}
+                      variant={row.variantName}
+                      sku={row.sku}
+                    />
                     <p className="mt-0.5 text-xs text-codiq-text-secondary">
                       طلب <span dir="ltr">{row.orderNumber}</span> · {row.quantity} قطعة: أُعيد{" "}
                       {row.restockedQuantity}، شُطب {row.writtenOffQuantity}
@@ -151,18 +141,11 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
         </ul>
       ) : null}
 
-      {cursor ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={busy}
-          className="mt-4"
-          onClick={() => void loadPage(cursor)}
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
-        </Button>
-      ) : null}
+      <LoadMoreButton
+        cursor={cursor}
+        busy={busy}
+        onLoad={(after) => void loadPage(after)}
+      />
     </Card>
   );
 }

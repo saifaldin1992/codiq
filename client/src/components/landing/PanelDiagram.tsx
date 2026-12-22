@@ -11,14 +11,15 @@
  * diagram (tiles visible, toggles already switched).
  */
 
+import type { ReactNode } from "react";
 import { delayStyle } from "@/lib/landing-motion";
 
 const BLUE = "var(--codiq-accent)";
 const EDGE = "var(--codiq-accent-soft)";
 const TILE = "var(--codiq-accent-soft)";
 
-/** The customer's view: catalogue tiles under a store header, COD marked. */
-export function StorefrontPanel({ active }: { active: boolean }) {
+/** The window both panels are drawn in. */
+function PanelFrame({ active, children }: { active: boolean; children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 520 330"
@@ -38,6 +39,15 @@ export function StorefrontPanel({ active }: { active: boolean }) {
         stroke="var(--codiq-border-strong)"
         strokeWidth="1.5"
       />
+      {children}
+    </svg>
+  );
+}
+
+/** The customer's view: catalogue tiles under a store header, COD marked. */
+export function StorefrontPanel({ active }: { active: boolean }) {
+  return (
+    <PanelFrame active={active}>
       {/* Window chrome — dots on the right, the store's own address pill beside them. */}
       <path d="M1 45h518" stroke="var(--codiq-neutral-soft)" strokeWidth="1.5" />
       {[496, 478, 460].map((cx) => (
@@ -83,7 +93,7 @@ export function StorefrontPanel({ active }: { active: boolean }) {
         <circle cx="182" cy="300" r="3" fill={BLUE} />
         <rect x="48" y="296" width="118" height="8" rx="4" fill="var(--codiq-accent-tint)" />
       </g>
-    </svg>
+    </PanelFrame>
   );
 }
 
@@ -91,24 +101,7 @@ export function StorefrontPanel({ active }: { active: boolean }) {
 export function PermissionsPanel({ active }: { active: boolean }) {
   const rows = [true, true, false, true, false, true];
   return (
-    <svg
-      viewBox="0 0 520 330"
-      data-active={active ? "true" : "false"}
-      className="cq-panel h-auto w-full"
-      aria-hidden="true"
-      focusable="false"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect
-        x="1"
-        y="1"
-        width="518"
-        height="328"
-        rx="22"
-        fill="var(--codiq-surface)"
-        stroke="var(--codiq-border-strong)"
-        strokeWidth="1.5"
-      />
+    <PanelFrame active={active}>
       <rect x="24" y="24" width="130" height="12" rx="6" fill="var(--codiq-accent-tint)" />
       <rect x="382" y="20" width="60" height="20" rx="10" fill="var(--codiq-accent-soft)" />
       <rect x="450" y="20" width="46" height="20" rx="10" fill="var(--codiq-canvas)" />
@@ -161,6 +154,6 @@ export function PermissionsPanel({ active }: { active: boolean }) {
       })}
 
       <rect x="24" y="300" width="180" height="8" rx="4" fill="var(--codiq-border)" />
-    </svg>
+    </PanelFrame>
   );
 }

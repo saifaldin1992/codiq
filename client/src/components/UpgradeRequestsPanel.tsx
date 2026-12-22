@@ -5,7 +5,8 @@
  * (manual until phase 25A automates billing).
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpCircle, Check, RefreshCw, X } from "lucide-react";
+import { ArrowUpCircle, Check, X } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -190,14 +191,7 @@ export function UpgradeRequestsPanel() {
         <SectionLabel icon={ArrowUpCircle}>
           طلبات الترقية — اعتماد يدوي حتى مرحلة الفوترة
         </SectionLabel>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void load()}
-          className="text-codiq-text-secondary"
-        >
-          <RefreshCw className="ml-1 h-4 w-4" /> تحديث
-        </Button>
+        <RefreshButton onClick={() => void load()} />
       </div>
       {failure ? (
         <Notice tone="danger" testId="upgrade-requests-error">

@@ -2,15 +2,15 @@
  * One category: where it sits, its sub-categories, the stores and brands selling in it, and its
  * products.
  */
+import { StoreStrip } from "../components/StoreStrip";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
-import { ChevronLeft, Grid2x2, Store } from "lucide-react";
+import { ChevronLeft, Grid2x2 } from "lucide-react";
 import { marketGet, MarketApiError } from "../market-api";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
-import { IconTile } from "@/components/ui/icon-tile";
 import { buttonLook } from "@/components/ui/button";
 
 type CategoryPage = {
@@ -92,32 +92,7 @@ export function MarketCategoryPage() {
         </div>
       ) : null}
       {page.stores.length ? (
-        <section className="space-y-2">
-          <h2 className="text-sm font-black text-codiq-text">متاجر هذا القسم</h2>
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
-            {page.stores.map((store) => (
-              <Link
-                key={store.slug}
-                href={`/s/${encodeURIComponent(store.slug)}`}
-                className="flex w-20 shrink-0 flex-col items-center gap-1 text-center"
-              >
-                {store.logoUrl ? (
-                  <img
-                    src={store.logoUrl}
-                    alt=""
-                    loading="lazy"
-                    className="h-14 w-14 rounded-2xl bg-codiq-surface object-cover shadow-sm"
-                  />
-                ) : (
-                  <IconTile icon={Store} size="lg" />
-                )}
-                <span className="line-clamp-2 text-[10px] font-semibold text-codiq-text-secondary">
-                  {store.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <StoreStrip title="متاجر هذا القسم" stores={page.stores} />
       ) : null}
       <ProductBrowser
         base={base}

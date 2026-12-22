@@ -1,3 +1,5 @@
+import { ReorderNotice } from "@/components/storefront/reorder-notice";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ClipboardList, ChevronLeft, RotateCcw } from "lucide-react";
@@ -85,16 +87,7 @@ export default function CustomerOrdersPage() {
         </div>
         <ClipboardList className="h-8 w-8 text-codiq-text-muted" />
       </div>
-      {inlineNotice ? (
-        <p
-          role="status"
-          aria-live="polite"
-          data-testid="reorder-notice"
-          className="rounded-[24px] border border-codiq-warning-border bg-codiq-warning-soft px-5 py-4 text-sm leading-6 text-codiq-warning"
-        >
-          {inlineNotice}
-        </p>
-      ) : null}
+      <ReorderNotice>{inlineNotice}</ReorderNotice>
       <div className="space-y-3">
         {orders.map((order) => (
           <Card as="article" key={order.id} className="transition hover:border-codiq-border-strong">
@@ -136,18 +129,12 @@ export default function CustomerOrdersPage() {
           </Card>
         ))}
       </div>
-      {cursor ? (
-        <div className="flex justify-center">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={moreLoading}
-            onClick={() => void load(cursor, true)}
-          >
-            {moreLoading ? "جارٍ التحميل…" : "تحميل المزيد"}
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreButton
+        cursor={cursor}
+        busy={moreLoading}
+        onLoad={(after) => void load(after, true)}
+        tone="storefront"
+      />
     </section>
   );
 }

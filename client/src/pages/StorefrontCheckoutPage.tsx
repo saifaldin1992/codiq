@@ -6,6 +6,7 @@
  * the payment methods (ق-209), the delivery note, the coupon, the points (accounts only), the
  * bundles (م-4), and the summary whose total is the one the server will compute.
  */
+import { useDeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { LoyaltyRedeem } from "@/components/LoyaltyRedeem";
 import { AddressForm, emptyAddress, type AddressDraft } from "@/components/AddressForm";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -31,7 +32,6 @@ import { EmptyState, ErrorState, LoadingState, StoreFaceWait } from "@/component
 import {
   Address,
   CouponPreview,
-  DeliveryArea,
   DeliveryQuote,
   errorMessage,
   formatIqd,
@@ -82,8 +82,7 @@ export default function StorefrontCheckoutPage() {
   const [draft, setDraft] = useState<AddressDraft>(emptyAddress);
   // ق-162: the governorates this store delivers to, loaded once and publicly BEFORE he types:
   // a field that makes him guess a value the server matches exactly refuses him at the end.
-  const [areas, setAreas] = useState<DeliveryArea[]>([]);
-  const [loadingAreas, setLoadingAreas] = useState(true);
+  const { areas, loadingAreas } = useDeliveryAreas(slug);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [loadingAddresses, setLoadingAddresses] = useState(true);
   const [loadingQuote, setLoadingQuote] = useState(false);
@@ -191,24 +190,6 @@ export default function StorefrontCheckoutPage() {
   useEffect(() => {
     void loadAddresses();
   }, [loadAddresses]);
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const result = await storefrontApi.deliveryAreas(slug);
-        if (!cancelled) setAreas(result.areas);
-      } catch {
-        // A failure here must not block the page: he still has his saved addresses, and
-        // checkout answers honestly if the store cannot reach him.
-        if (!cancelled) setAreas([]);
-      } finally {
-        if (!cancelled) setLoadingAreas(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
   useEffect(() => {
     void loadDelivery(selectedAddressId);
   }, [loadDelivery, selectedAddressId]);

@@ -2,9 +2,9 @@
  * codiq phase 17 — platform-owner finance center: period report per merchant,
  * settlement recording (append-only), and manual late-return adjustments.
  */
-import { t } from "@/i18n";
+import { FinancePeriod } from "@/components/FinancePeriod";
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, RefreshCw, Scale } from "lucide-react";
+import { Banknote, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,8 @@ function TotalsCards({ totals }: { totals: Totals }) {
 
 export function FinanceCenter() {
   // Review batch 7, ت-١: Baghdad's days — a UTC boundary dropped each one's first 3 hours.
-  const { from, setFrom, to, setTo } = useMonthToDate();
+  const period = useMonthToDate();
+  const { from, to } = period;
   const [report, setReport] = useState<Report | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -208,39 +209,15 @@ export function FinanceCenter() {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <SectionLabel icon={Banknote}>السجل المالي — قيود لا تُعدَّل ولا تُحذف</SectionLabel>
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
-            <span>من</span>
-            <Input
-              type="date"
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-              className="h-9"
-              dir="ltr"
-            />
-          </label>
-          <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
-            <span>إلى</span>
-            <Input
-              type="date"
-              value={to}
-              onChange={(event) => setTo(event.target.value)}
-              className="h-9"
-              dir="ltr"
-            />
-          </label>
-          <Button aria-label={t("fieldName.refresh")}
-            variant="ghost"
-            size="sm"
-            onClick={() => void load()}
-            className="text-codiq-text-secondary"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      <FinancePeriod
+        period={period}
+        onRefresh={() => void load()}
+        title={
+          <SectionLabel icon={Banknote}>
+            السجل المالي — قيود لا تُعدَّل ولا تُحذف
+          </SectionLabel>
+        }
+      />
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {notice ? <Notice tone="success" testId="finance-notice">{notice}</Notice> : null}
       {report === null && !failure ? <LoadingLine /> : null}

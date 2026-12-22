@@ -3,6 +3,8 @@
  * (review batch 7, ت-٣);
  * PlatformMaintenancePanel.tsx re-exports what it always exported.
  */
+import { TargetField } from "@/components/platform-maintenance/target-fields";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useState, useCallback, useEffect } from "react";
 import { CalendarClock, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -150,28 +152,12 @@ export function MaintenanceTab({
               />
             </label>
           ) : null}
-          {form.scope === "merchant" ? (
-            <label className="block">
-              <span className={label}>بريد التاجر</span>
-              <TextField
-                value={form.merchantEmail}
-                onChange={(e) => setForm({ ...form, merchantEmail: e.target.value })}
-                dir="ltr"
-                data-testid="window-merchant"
-              />
-            </label>
-          ) : null}
-          {form.scope === "store" ? (
-            <label className="block">
-              <span className={label}>رابط المتجر (slug)</span>
-              <TextField
-                value={form.storeSlug}
-                onChange={(e) => setForm({ ...form, storeSlug: e.target.value })}
-                dir="ltr"
-                data-testid="window-store"
-              />
-            </label>
-          ) : null}
+          <TargetField
+            form={form}
+            onChange={(change) => setForm({ ...form, ...change })}
+            labelClass={label}
+            testPrefix="window"
+          />
           <label className="block">
             <span className={label}>من</span>
             <TextField
@@ -299,17 +285,11 @@ export function MaintenanceTab({
             ))}
           </ul>
         )}
-        {nextCursor ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => void load(nextCursor)}
-          >
-            تحميل المزيد
-          </Button>
-        ) : null}
+        <LoadMoreButton
+          cursor={nextCursor}
+          busy={false}
+          onLoad={(after) => void load(after)}
+        />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
  * today (the merchant self-registration policy over the live endpoints) plus
  * honestly phase-badged sections for what is scheduled.
  */
+import { RegistrationPolicy } from "@/components/RegistrationPolicy";
 import { PlatformLogoSection } from "@/components/PlatformLogoSection";
 import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +17,6 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -63,20 +63,8 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
       {mode === null && !failure ? (
         <LoadingLine />
       ) : null}
-      {mode !== null ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Chip on={mode === "auto"} disabled={busy} onClick={() => void switchMode("auto")}>
-            تفعيل تلقائي
-          </Chip>
-          <Chip on={mode === "manual"} disabled={busy} onClick={() => void switchMode("manual")}>
-            بموافقتي أولاً
-          </Chip>
-          <p className="text-xs leading-6 text-codiq-text-muted">
-            {mode === "auto"
-              ? "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية."
-              : "التسجيلات الجديدة تنتظر موافقتك؛ لا دخول ولا متجر فعال قبلها."}
-          </p>
-        </div>
+      {mode ? (
+        <RegistrationPolicy mode={mode} busy={busy} onPick={(next) => void switchMode(next)} />
       ) : null}
       <Button
         variant="text"

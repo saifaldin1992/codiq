@@ -2,6 +2,7 @@
  * Platform maintenance and incidents — incidents. Split verbatim from PlatformMaintenancePanel.tsx
  * (review batch 7, ت-٣); PlatformMaintenancePanel.tsx re-exports what it always exported.
  */
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
@@ -281,17 +282,11 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
             })}
           </ul>
         )}
-        {nextCursor ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => void load(nextCursor)}
-          >
-            تحميل المزيد
-          </Button>
-        ) : null}
+        <LoadMoreButton
+          cursor={nextCursor}
+          busy={false}
+          onLoad={(after) => void load(after)}
+        />
       </div>
     </div>
   );

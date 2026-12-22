@@ -1,3 +1,4 @@
+import { ReorderNotice } from "@/components/storefront/reorder-notice";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import {
@@ -170,16 +171,7 @@ export default function CustomerOrderDetailPage() {
           </p>
         </Card>
       </div>
-      {inlineNotice ? (
-        <p
-          role="status"
-          aria-live="polite"
-          data-testid="reorder-notice"
-          className="rounded-[24px] border border-codiq-warning-border bg-codiq-warning-soft px-5 py-4 text-sm leading-6 text-codiq-warning"
-        >
-          {inlineNotice}
-        </p>
-      ) : null}
+      <ReorderNotice>{inlineNotice}</ReorderNotice>
       <div className="flex flex-wrap items-center justify-center gap-3">
         {/* CD-1c: rebuild this order into the cart in one click — best effort, with an honest skipped list. */}
         <Button
