@@ -17,6 +17,8 @@ import { DaysField } from "@/components/delivery-rates/days-field";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
+import { TextField } from "@/components/ui/field";
 
 type Rate = {
   governorate: string;
@@ -175,13 +177,10 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
         ) : null}
         {rates ? (
           <div className="space-y-4">
-            <p
-              data-testid="delivery-enabled-count"
-              className="inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted"
-            >
+            <Badge data-testid="delivery-enabled-count" tone="neutral" size="lg">
               المحافظات المفعّلة: {numberFormat.format(enabledCount)} من{" "}
               {numberFormat.format(rates.length)}
-            </p>
+            </Badge>
             <form
               data-testid="delivery-apply-all"
               className="flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-4 py-3"
@@ -193,14 +192,14 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
               <label htmlFor="delivery-all-amount" className="text-sm font-bold text-codiq-text">
                 {t("delivery.applyAll.label")}
               </label>
-              <input
+              <TextField
                 id="delivery-all-amount"
                 data-testid="delivery-all-amount"
                 type="number"
                 min={0}
                 step={250}
                 inputMode="numeric"
-                className="w-28 rounded-xl border border-codiq-border-strong bg-codiq-surface px-2.5 py-1.5 text-left text-sm font-semibold text-codiq-text outline-none focus:border-codiq-accent"
+                className="w-28 text-left font-semibold"
                 value={allDraft}
                 onChange={(event) => setAllDraft(event.target.value)}
               />
@@ -239,7 +238,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                     </span>
                   </label>
                   <div className="flex shrink-0 items-center gap-2">
-                    <input
+                    <TextField
                       aria-label={t("fieldName.deliveryFee", {
                         governorate: governorateLabel(rate.governorate),
                       })}
@@ -248,7 +247,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
                       min={0}
                       step={250}
                       inputMode="numeric"
-                      className="w-24 rounded-xl border border-codiq-border-strong bg-codiq-surface px-2.5 py-1.5 text-left text-sm font-semibold text-codiq-text outline-none focus:border-codiq-accent"
+                      className="w-24 text-left font-semibold"
                       value={drafts[rate.governorate] ?? String(rate.amountIqd)}
                       disabled={busyGovernorate === rate.governorate}
                       onChange={(event) =>

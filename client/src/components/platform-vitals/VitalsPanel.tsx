@@ -8,6 +8,8 @@ import { t } from "@/i18n";
 import type { MessageKey } from "@/i18n/ar";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
+import { SelectField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type Rating = "good" | "needs-improvement" | "poor";
 type VitalRow = {
@@ -73,11 +75,9 @@ function VitalsTable({ rows }: { rows: VitalRow[] }) {
               <td className="px-2 py-2 font-bold">{shown(row)}</td>
               <td className="px-2 py-2">{numberFormat.format(row.samples)}</td>
               <td className="px-2 py-2">
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${RATING_STYLE[row.rating]}`}
-                >
+                <Badge size="sm" className={RATING_STYLE[row.rating]}>
                   {label(`vitals.rating.${row.rating}`)}
-                </span>
+                </Badge>
               </td>
             </tr>
           ))}
@@ -101,19 +101,20 @@ export function VitalsPanel() {
           <h2 className="text-lg font-bold text-codiq-text">{t("vitals.title")}</h2>
           <p className="text-sm text-codiq-text-secondary">{t("vitals.intro")}</p>
         </div>
-        <select
+        <SelectField
+          className="w-auto"
           aria-label={t("vitals.days")}
           data-testid="vitals-days"
           value={days}
           onChange={(event) => setDays(Number(event.target.value))}
-          className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-2 py-1 text-sm text-codiq-text"
+          fieldSize="sm"
         >
           {DAY_CHOICES.map((choice) => (
             <option key={choice} value={choice}>
               {t("vitals.daysOption", { days: numberFormat.format(choice) })}
             </option>
           ))}
-        </select>
+        </SelectField>
       </header>
       {failed ? (
         <p role="alert" className="text-sm font-bold text-codiq-danger">

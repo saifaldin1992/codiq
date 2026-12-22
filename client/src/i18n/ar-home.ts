@@ -33,4 +33,7 @@ export const arHome = {
   "lateDays.save": "حفظ المدّتين",
   "lateDays.saved": "حُفظت مدّتا التأخّر",
   "lateDays.failed": "تعذّر حفظ المدّتين.",
+  "dateRange.label": "نطاق التاريخ",
+  "dateRange.from": "من",
+  "dateRange.to": "إلى",
 } as const;

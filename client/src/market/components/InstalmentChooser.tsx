@@ -9,6 +9,7 @@ import { CircleAlert, LoaderCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
 import { iqd } from "../market-products";
 import { LOCALE } from "@/lib/locale";
+import { TextField } from "@/components/ui/field";
 
 export type InstalmentOffer = {
   goodsIqd: number;
@@ -171,14 +172,14 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
             {plan.months.toLocaleString(LOCALE)} أشهر × {iqd(plan.monthlyIqd)} — أرسلنا الرمز إلى{" "}
             <span dir="ltr">{plan.sentTo}</span>
           </p>
-          <input
+          <TextField
             value={code}
             onChange={(event) => onCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
             inputMode="numeric"
             autoComplete="one-time-code"
             placeholder="رمز من ٦ أرقام"
             dir="ltr"
-            className="w-full rounded-2xl border border-codiq-border px-3 py-2 text-center text-lg tracking-[0.4em]"
+            className="text-center text-lg tracking-[0.4em]"
             data-testid="market-instalments-code"
           />
         </div>

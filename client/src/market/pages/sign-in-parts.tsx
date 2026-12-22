@@ -2,11 +2,10 @@
 import { useId, useState, type ReactNode } from "react";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import { fieldLook, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { LoaderCircle } from "lucide-react";
 
-const field =
-  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 export const primary =
   "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
 export const quiet = "w-full text-xs font-bold text-codiq-accent";
@@ -43,13 +42,13 @@ const KINDS = {
  * A labelled input; `kind` sets the keyboard, autofill and direction. Passwords use the platform's
  * own field (reveal toggle; the strength bar where one is chosen), bound to the label by id.
  */
-export function TextField({ label, value, onChange, testId, kind = "name" }: FieldProps) {
+export function SignInField({ label, value, onChange, testId, kind = "name" }: FieldProps) {
   const id = useId();
   const shared = {
     id,
     value,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
-    className: field,
+    className: fieldLook(),
     "data-testid": testId,
   };
   return (
@@ -62,7 +61,7 @@ export function TextField({ label, value, onChange, testId, kind = "name" }: Fie
       ) : kind === "new-password" ? (
         <PasswordInputWithMeter {...shared} autoComplete="new-password" dir="ltr" />
       ) : (
-        <input {...shared} {...KINDS[kind]} />
+        <TextField {...shared} {...KINDS[kind]} />
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
 import { FullExportCard } from "./full-export";
+import { IconTile } from "@/components/ui/icon-tile";
 
 // ---------- Phase 20B-3 (D-25): CSV import/export ----------
 
@@ -96,9 +97,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-            <FileUp className="h-5 w-5" />
-          </span>
+          <IconTile icon={FileUp} />
           <div>
             <h2 className="font-bold text-codiq-text">استيراد منتجات من CSV</h2>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
@@ -197,9 +196,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
       </section>
       <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-            <FileDown className="h-5 w-5" />
-          </span>
+          <IconTile icon={FileDown} />
           <div>
             <h2 className="font-bold text-codiq-text">تصدير المنتجات</h2>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">

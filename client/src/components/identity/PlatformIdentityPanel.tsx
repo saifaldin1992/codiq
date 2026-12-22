@@ -19,6 +19,8 @@ import {
   type PendingIdentity,
 } from "@/lib/store-identity";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
+import { IconTile } from "@/components/ui/icon-tile";
 
 const FILTERS: IdentityFilter[] = ["pending", "unverified", "verified"];
 const day = (iso: string) => dayFormat.format(new Date(iso));
@@ -107,14 +109,13 @@ function RequestCard({ entry, onDecided }: { entry: PendingIdentity; onDecided: 
       </a>
       <div className="space-y-2 text-sm">
         <RequestFacts entry={entry} />
-        <input
+        <TextField
           data-testid="identity-note"
           aria-label={t("identity.owner.note")}
           placeholder={t("identity.owner.note")}
           maxLength={500}
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm outline-none focus:border-codiq-accent"
         />
         {failure ? (
           <Notice tone="danger">{failure}</Notice>
@@ -201,9 +202,7 @@ export function PlatformIdentityPanel() {
       className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <ShieldCheck className="h-5 w-5" />
-        </span>
+        <IconTile icon={ShieldCheck} />
         <div>
           <h2 className="font-black text-codiq-text">{t("identity.owner.title")}</h2>
           <p className="mt-1 text-xs leading-5 text-codiq-text-muted">

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type Setting = {
   code: string;
@@ -33,8 +34,6 @@ const valueText = (setting: Pick<Setting, "type">, value: number | boolean | nul
         ? "مسموح"
         : "غير مسموح"
       : String(value);
-const input =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent";
 
 export function ConfigTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [settings, setSettings] = useState<Setting[] | null>(null);
@@ -119,20 +118,21 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                   </span>
                 </span>
                 {setting.type === "boolean" ? (
-                  <select aria-label={t("fieldName.platformValue", { name: setting.label })}
+                  <SelectField
+                    aria-label={t("fieldName.platformValue", { name: setting.label })}
                     value={drafts[setting.code] ?? ""}
                     onChange={(event) =>
                       setDrafts({ ...drafts, [setting.code]: event.target.value })
                     }
-                    className={input}
                     data-testid={`platform-config-input-${setting.code}`}
                   >
                     <option value="">— اختر —</option>
                     <option value="true">مسموح</option>
                     <option value="false">غير مسموح</option>
-                  </select>
+                  </SelectField>
                 ) : (
-                  <input aria-label={t("fieldName.platformValue", { name: setting.label })}
+                  <TextField
+                    aria-label={t("fieldName.platformValue", { name: setting.label })}
                     type="number"
                     min={setting.min}
                     max={setting.max}
@@ -140,7 +140,6 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                     onChange={(event) =>
                       setDrafts({ ...drafts, [setting.code]: event.target.value })
                     }
-                    className={input}
                     dir="ltr"
                     data-testid={`platform-config-input-${setting.code}`}
                   />

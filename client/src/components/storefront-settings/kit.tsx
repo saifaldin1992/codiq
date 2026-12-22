@@ -10,6 +10,7 @@ import { t } from "@/i18n";
 import type { HomeSection } from "@/lib/storefront-api";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
 export type LandingMode = "off" | "all" | "selected";
@@ -75,9 +76,7 @@ export function Card({
   return (
     <section data-testid={testId} className={card}>
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Icon className="h-5 w-5" />
-        </span>
+        <IconTile icon={Icon} />
         <div>
           <h2 className="text-base font-black text-codiq-text">{title}</h2>
           <p className="mt-0.5 text-xs leading-6 text-codiq-text-muted">{hint}</p>

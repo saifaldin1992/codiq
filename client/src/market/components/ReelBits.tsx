@@ -11,6 +11,7 @@ import { marketGet } from "../market-api";
 import { cartWrite } from "../market-cart";
 import { iqd, type MarketProductCard } from "../market-products";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 export type MarketReel = {
   id: string;
@@ -225,14 +226,14 @@ export function ReelsSearch() {
   return (
     <form onSubmit={submit} className="relative" role="search">
       <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-codiq-text-muted" />
-      <input
+      <TextField
         type="search"
         value={words}
         onChange={(event) => setWords(event.target.value)}
         placeholder="ابحث في الريلز: منتج، متجر…"
         aria-label="ابحث في الريلز"
         maxLength={80}
-        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface py-2.5 pl-3 pr-9 text-sm"
+        className="pl-3 pr-9"
         data-testid="market-reels-search"
       />
     </form>

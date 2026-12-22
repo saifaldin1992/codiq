@@ -6,17 +6,10 @@
 import { useState, useCallback, useEffect } from "react";
 import { CalendarClock, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  type WindowView,
-  api,
-  toIso,
-  parseCodes,
-  label,
-  input,
-  SCOPE_LABELS,
-  phaseTone,
-  PHASE_LABELS,
-} from "./shared";
+import { type WindowView, api, label, parseCodes, toIso } from "./shared";
+import { PHASE_LABELS, SCOPE_LABELS, phaseTone } from "./shared";
+import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 export function MaintenanceTab({
   notify,
@@ -121,10 +114,9 @@ export function MaintenanceTab({
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block">
             <span className={label}>النطاق</span>
-            <select
+            <SelectField
               value={form.scope}
               onChange={(e) => setForm({ ...form, scope: e.target.value })}
-              className={input}
               data-testid="window-scope"
             >
               {(Object.keys(SCOPE_LABELS) as (keyof typeof SCOPE_LABELS)[]).map((scope) => (
@@ -132,16 +124,15 @@ export function MaintenanceTab({
                   {SCOPE_LABELS[scope]}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           {form.scope === "service" ? (
             <label className="block">
               <span className={label}>رمز الخدمة</span>
-              <input
+              <TextField
                 value={form.serviceCode}
                 onChange={(e) => setForm({ ...form, serviceCode: e.target.value })}
                 placeholder="delivery"
-                className={input}
                 dir="ltr"
                 data-testid="window-service"
               />
@@ -150,11 +141,10 @@ export function MaintenanceTab({
           {form.scope === "capability" ? (
             <label className="block">
               <span className={label}>رمز القدرة</span>
-              <input
+              <TextField
                 value={form.capabilityCode}
                 onChange={(e) => setForm({ ...form, capabilityCode: e.target.value })}
                 placeholder="delivery.manifest"
-                className={input}
                 dir="ltr"
                 data-testid="window-capability"
               />
@@ -163,10 +153,9 @@ export function MaintenanceTab({
           {form.scope === "merchant" ? (
             <label className="block">
               <span className={label}>بريد التاجر</span>
-              <input
+              <TextField
                 value={form.merchantEmail}
                 onChange={(e) => setForm({ ...form, merchantEmail: e.target.value })}
-                className={input}
                 dir="ltr"
                 data-testid="window-merchant"
               />
@@ -175,10 +164,9 @@ export function MaintenanceTab({
           {form.scope === "store" ? (
             <label className="block">
               <span className={label}>رابط المتجر (slug)</span>
-              <input
+              <TextField
                 value={form.storeSlug}
                 onChange={(e) => setForm({ ...form, storeSlug: e.target.value })}
-                className={input}
                 dir="ltr"
                 data-testid="window-store"
               />
@@ -186,53 +174,48 @@ export function MaintenanceTab({
           ) : null}
           <label className="block">
             <span className={label}>من</span>
-            <input
+            <TextField
               type="datetime-local"
               value={form.startsAt}
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
-              className={input}
               data-testid="window-starts"
             />
           </label>
           <label className="block">
             <span className={label}>إلى</span>
-            <input
+            <TextField
               type="datetime-local"
               value={form.endsAt}
               onChange={(e) => setForm({ ...form, endsAt: e.target.value })}
-              className={input}
               data-testid="window-ends"
             />
           </label>
           <label className="block sm:col-span-3">
             <span className={label}>الرسالة العربيّة (يقرؤها الزبون والتاجر)</span>
-            <input
+            <TextField
               value={form.messageAr}
               onChange={(e) => setForm({ ...form, messageAr: e.target.value })}
               maxLength={500}
               placeholder="مثال: نرقّي خوادم التوصيل — بيان الشحنات يعود في الموعد المذكور"
-              className={input}
               data-testid="window-message"
             />
           </label>
           <label className="block sm:col-span-2">
             <span className={label}>الرسالة الإنكليزيّة (اختياريّ)</span>
-            <input
+            <TextField
               value={form.messageEn}
               onChange={(e) => setForm({ ...form, messageEn: e.target.value })}
               maxLength={500}
-              className={input}
               dir="ltr"
             />
           </label>
           {form.scope === "platform" || form.scope === "merchant" || form.scope === "store" ? (
             <label className="block">
               <span className={label}>يقتصر على (رموز، اختياريّ)</span>
-              <input
+              <TextField
                 value={form.affects}
                 onChange={(e) => setForm({ ...form, affects: e.target.value })}
                 placeholder="delivery.manifest, pos"
-                className={input}
                 dir="ltr"
                 data-testid="window-affects"
               />
@@ -286,11 +269,9 @@ export function MaintenanceTab({
                 <div className="min-w-0">
                   <p className="font-semibold text-codiq-text">
                     {row.subject}{" "}
-                    <span
-                      className={`mr-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${phaseTone(row.phase)}`}
-                    >
+                    <Badge size="sm" className={`mr-1 ${phaseTone(row.phase)}`}>
                       {PHASE_LABELS[row.phase]}
-                    </span>{" "}
+                    </Badge>{" "}
                     <span className="text-xs text-codiq-text-muted">
                       {SCOPE_LABELS[row.scope]}
                     </span>

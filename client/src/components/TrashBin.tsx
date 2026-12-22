@@ -44,6 +44,9 @@ import {
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
+import { SelectField, TextField } from "@/components/ui/field";
 
 const TAB_ORDER: TrashEntityType[] = ["product", "product_category", "coupon", "staff_membership"];
 
@@ -274,9 +277,7 @@ export function TrashBin({
       <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-neutral-soft text-codiq-text-secondary">
-              <Archive className="h-5 w-5" strokeWidth={1.8} />
-            </span>
+            <IconTile icon={Archive} tone="neutral" />
             <div>
               <h2 className="font-bold text-codiq-text">سلة المحذوفات</h2>
               <p className="mt-1 max-w-xl text-xs leading-6 text-codiq-text-muted">
@@ -527,21 +528,13 @@ function TrashRowCard({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-bold text-codiq-text">{row.label}</h3>
             {row.secondary ? (
-              <span
-                className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-muted"
-                dir="ltr"
-              >
-                {row.secondary}
-              </span>
+              <Badge tone="neutral" dir="ltr">{row.secondary}</Badge>
             ) : null}
             {kept ? (
-              <span
-                data-testid="trash-kept-badge"
-                className="inline-flex items-center gap-1.5 rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning"
-              >
+              <Badge data-testid="trash-kept-badge" tone="warning">
                 <ShieldCheck className="h-3 w-3" />
                 محفوظ لسجلاتك
-              </span>
+              </Badge>
             ) : null}
           </div>
           {/* The mandatory discriminator — two trashed rows may share a SKU. */}
@@ -613,14 +606,14 @@ function TrashRowCard({
                       {conflict.scope === "variant" ? "رمز المتغيّر" : "رمز المنتج"} «{conflict.sku}
                       » يحمله الآن: {conflict.liveName}
                     </span>
-                    <input
+                    <TextField
                       data-testid={`trash-conflict-input-${key}`}
                       value={overrides[key] ?? ""}
                       dir="ltr"
                       onChange={(event) =>
                         setOverrides({ ...overrides, [key]: event.target.value })
                       }
-                      className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-warning-border"
+                      className="border-codiq-warning-border focus:border-codiq-warning-border"
                     />
                   </label>
                 );
@@ -633,12 +626,12 @@ function TrashRowCard({
               <span className="mb-1.5 block text-xs font-bold text-codiq-warning">
                 رمز بديل للكوبون المستعاد
               </span>
-              <input
+              <TextField
                 data-testid="trash-conflict-input-code"
                 value={overrides.code ?? ""}
                 dir="ltr"
                 onChange={(event) => setOverrides({ ...overrides, code: event.target.value })}
-                className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-warning-border"
+                className="border-codiq-warning-border focus:border-codiq-warning-border"
               />
             </label>
           ) : null}
@@ -648,11 +641,11 @@ function TrashRowCard({
               <span className="mb-1.5 block text-xs font-bold text-codiq-warning">
                 تصنيف بديل للمنتج المستعاد
               </span>
-              <select
+              <SelectField
                 data-testid="trash-conflict-category"
                 value={categoryChoice}
                 onChange={(event) => setCategoryChoice(event.target.value)}
-                className="w-full rounded-xl border border-codiq-warning-border bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text"
+                className="border-codiq-warning-border"
               >
                 <option value="">أعِده بلا تصنيف</option>
                 {(liveCategories ?? []).map((category) => (
@@ -660,7 +653,7 @@ function TrashRowCard({
                     {category.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           ) : null}
 

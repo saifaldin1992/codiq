@@ -33,6 +33,7 @@ import { readError } from "@/lib/read-error";
 import { dateTimeFormat as when } from "@/lib/locale";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type SessionView = {
   id: string;
@@ -311,9 +312,7 @@ function SessionsCard() {
                       {deviceLabel(session.device)}
                     </span>
                     {session.current && (
-                      <span className="shrink-0 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft">
-                        هذه الجلسة
-                      </span>
+                      <Badge tone="accent" size="sm">هذه الجلسة</Badge>
                     )}
                   </p>
                   <p className="mt-1 text-xs text-codiq-text-muted">

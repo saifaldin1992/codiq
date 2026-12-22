@@ -12,6 +12,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -20,9 +21,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "messages", label: "رسائل تواصل معنا" },
   { id: "feedback", label: "تقييم التطبيق" },
 ];
-
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 type Report = { ok: (message: string) => void; fail: (message: string) => void };
@@ -144,33 +142,29 @@ function HelpTab({ report }: { report: Report }) {
       <section className={card} data-testid="market-support-contacts">
         <h3 className="font-bold text-codiq-text">بيانات التواصل مع الدعم</h3>
         <div className="grid gap-2 sm:grid-cols-2">
-          <input
+          <TextField
             value={contacts.whatsapp ?? ""}
             onChange={(event) => setContacts({ ...contacts, whatsapp: event.target.value || null })}
             placeholder="واتساب 07XXXXXXXXX"
             dir="ltr"
-            className={input}
             data-testid="market-support-whatsapp"
           />
-          <input
+          <TextField
             value={contacts.phone ?? ""}
             onChange={(event) => setContacts({ ...contacts, phone: event.target.value || null })}
             placeholder="هاتف 07XXXXXXXXX"
             dir="ltr"
-            className={input}
           />
-          <input
+          <TextField
             value={contacts.email ?? ""}
             onChange={(event) => setContacts({ ...contacts, email: event.target.value || null })}
             placeholder="البريد"
             dir="ltr"
-            className={input}
           />
-          <input
+          <TextField
             value={contacts.hours ?? ""}
             onChange={(event) => setContacts({ ...contacts, hours: event.target.value || null })}
             placeholder="أوقات العمل"
-            className={input}
             data-testid="market-support-hours"
           />
         </div>
@@ -194,32 +188,30 @@ function HelpTab({ report }: { report: Report }) {
       {draft ? (
         <section className={card} data-testid="market-support-article-form">
           <h3 className="font-bold text-codiq-text">{draft.id ? "تعديل سؤال" : "سؤال جديد"}</h3>
-          <select aria-label={t("fieldName.faqSection")}
+          <SelectField
+            aria-label={t("fieldName.faqSection")}
             value={draft.sectionId}
             onChange={(event) => setDraft({ ...draft, sectionId: event.target.value })}
-            className={input}
           >
             {sections.map((section) => (
               <option key={section.id} value={section.id}>
                 {section.title}
               </option>
             ))}
-          </select>
-          <input
+          </SelectField>
+          <TextField
             value={draft.question}
             onChange={(event) => setDraft({ ...draft, question: event.target.value })}
             placeholder="السؤال"
             maxLength={200}
-            className={input}
             data-testid="market-support-question"
           />
-          <textarea
+          <TextAreaField
             value={draft.answer}
             onChange={(event) => setDraft({ ...draft, answer: event.target.value })}
             placeholder="الجواب"
             rows={4}
             maxLength={4000}
-            className={input}
             data-testid="market-support-answer"
           />
           <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -242,7 +234,7 @@ function HelpTab({ report }: { report: Report }) {
             </label>
             <label className="flex items-center gap-2">
               الترتيب{" "}
-              <input
+              <TextField
                 type="number"
                 min={0}
                 max={1000}
@@ -250,7 +242,8 @@ function HelpTab({ report }: { report: Report }) {
                 onChange={(event) =>
                   setDraft({ ...draft, position: Number(event.target.value) || 0 })
                 }
-                className="w-20 rounded-lg border border-codiq-border px-2 py-1"
+                fieldSize="sm"
+                className="w-20"
               />
             </label>
           </div>
@@ -375,18 +368,16 @@ function HelpTab({ report }: { report: Report }) {
       <section className={card}>
         <h3 className="font-bold text-codiq-text">قسم جديد</h3>
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <input
+          <TextField
             value={newSection.title}
             onChange={(event) => setNewSection({ ...newSection, title: event.target.value })}
             placeholder="العنوان"
-            className={input}
           />
-          <input
+          <TextField
             value={newSection.slug}
             onChange={(event) => setNewSection({ ...newSection, slug: event.target.value })}
             placeholder="المعرّف (delivery)"
             dir="ltr"
-            className={input}
           />
           <Button
             disabled={!newSection.title.trim() || !newSection.slug.trim()}

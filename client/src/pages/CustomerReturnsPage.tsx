@@ -19,6 +19,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
 
 type ReturnRequest = {
   id: string;
@@ -149,9 +150,7 @@ export default function CustomerReturnsPage() {
                   الطلب <span dir="ltr">{item.order.orderNumber}</span> ·{" "}
                   {money.format(item.order.totalIqd)} د.ع
                 </Link>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${state.tint}`}>
-                  {state.label}
-                </span>
+                <Badge className={state.tint}>{state.label}</Badge>
               </div>
               <p className="mt-1 text-[13px] text-[var(--storefront-muted)]">{state.meaning}</p>
               <p className="mt-1.5 text-[13px] leading-6 text-[var(--storefront-text)]">

@@ -45,7 +45,10 @@ import { Notice } from "@/components/ui/notice";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Address } from "./market-account-types";
-import { Back, field, primary, Problem } from "./account-parts";
+import { Back, primary, Problem } from "./account-parts";
+import { IconTile } from "@/components/ui/icon-tile";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 // ── sign-in: phone + password (MarketSignInPages.tsx) ─────────────────────────
 
@@ -77,9 +80,7 @@ export function MarketAccountPage() {
             className="h-14 w-14 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
-            <UserRound className="h-7 w-7" />
-          </span>
+          <IconTile icon={UserRound} size="lg" className="rounded-full" />
         )}
         <div className="min-w-0 flex-1">
           <p
@@ -332,9 +333,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
             className="h-16 w-16 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
-            <UserRound className="h-8 w-8" />
-          </span>
+          <IconTile icon={UserRound} size="lg" className="rounded-full" />
         )}
         <div className="flex flex-wrap gap-2">
           <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text">
@@ -360,22 +359,20 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
       <section className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           الاسم
-          <input
+          <TextField
             value={draft.fullName}
             onChange={(event) => setDraft((now) => ({ ...now, fullName: event.target.value }))}
             maxLength={80}
-            className={field}
             data-testid="market-info-name"
           />
         </label>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           البريد الإلكترونيّ (اختياريّ)
-          <input
+          <TextField
             value={draft.email}
             onChange={(event) => setDraft((now) => ({ ...now, email: event.target.value }))}
             type="email"
             dir="ltr"
-            className={field}
           />
         </label>
         <div className="space-y-1 text-xs font-bold text-codiq-text-secondary">
@@ -511,9 +508,7 @@ export function MarketAddressesPage() {
               <p className="flex items-center gap-2 text-sm font-black text-codiq-text">
                 {address.label}
                 {address.isDefault ? (
-                  <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-on-soft">
-                    الافتراضي
-                  </span>
+                  <Badge tone="accent" size="sm">الافتراضي</Badge>
                 ) : null}
               </p>
               <div className="flex items-center gap-3">
@@ -702,52 +697,47 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
         </div>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           اسم العنوان
-          <input
+          <TextField
             value={draft.label}
             onChange={(event) => set({ label: event.target.value })}
             maxLength={40}
-            className={field}
           />
         </label>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           اسم المستلم
-          <input
+          <TextField
             value={draft.recipientName}
             onChange={(event) => set({ recipientName: event.target.value })}
             maxLength={80}
-            className={field}
             data-testid="market-address-recipient"
           />
         </label>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رقم الهاتف
-          <input
+          <TextField
             value={draft.phone}
             onChange={(event) => set({ phone: event.target.value })}
             inputMode="tel"
             dir="ltr"
-            className={field}
             data-testid="market-address-phone"
           />
         </label>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رقم هاتف بديل (اختياريّ)
-          <input
+          <TextField
             value={draft.altPhone}
             onChange={(event) => set({ altPhone: event.target.value })}
             inputMode="tel"
             dir="ltr"
-            className={field}
             placeholder="يتصل به المندوب إذا تعذّر الوصول إلى رقمك"
           />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="space-y-1 text-xs font-bold text-codiq-text-secondary">
             المحافظة
-            <select
+            <SelectField
               value={draft.governorateKey}
               onChange={(event) => set({ governorateKey: event.target.value, districtId: "" })}
-              className={field}
               data-testid="market-address-governorate"
             >
               <option value="">اختر المحافظة</option>
@@ -756,15 +746,14 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
                   {row.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="space-y-1 text-xs font-bold text-codiq-text-secondary">
             القضاء / المنطقة
-            <select
+            <SelectField
               value={draft.districtId}
               onChange={(event) => set({ districtId: event.target.value })}
               disabled={!draft.governorateKey}
-              className={field}
               data-testid="market-address-district"
             >
               <option value="">
@@ -775,18 +764,17 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
                   {row.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         </div>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           العنوان التفصيليّ
-          <textarea
+          <TextAreaField
             value={draft.addressLine}
             onChange={(event) => set({ addressLine: event.target.value })}
             rows={2}
             maxLength={300}
             placeholder="شارع · بناية · أقرب نقطة دالّة"
-            className={field}
             data-testid="market-address-line"
           />
         </label>

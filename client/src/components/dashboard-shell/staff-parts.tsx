@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { menuRowClass } from "./menu-row";
+import { Badge } from "@/components/ui/badge";
 
 type StaffMenuEntry = {
   id: string;
@@ -48,9 +49,7 @@ export function StaffMenu<Entry extends StaffMenuEntry>(props: {
               {entry.label}
             </span>
             {entry.status === "placeholder" ? (
-              <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
-                {t("shell.roadmap")}
-              </span>
+              <Badge tone="neutral" size="sm">{t("shell.roadmap")}</Badge>
             ) : null}
           </button>
         );

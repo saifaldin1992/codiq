@@ -16,6 +16,7 @@ import {
   DeleteConfirmSheet,
 } from "@/components/DeleteConfirmSheet";
 import { type Category, api, Input } from "./shared";
+import { SelectField } from "@/components/ui/field";
 
 // ---------- Nested category tree helpers (approved 2026-08-26) ----------
 const CATEGORY_MAX_DEPTH = 3;
@@ -108,11 +109,7 @@ function ParentCategorySelect({
       <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
         {label}
       </span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text"
-      >
+      <SelectField value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">تصنيف رئيسي (بلا أب)</option>
         {options.map(({ category, depth }) => (
           <option
@@ -120,7 +117,7 @@ function ParentCategorySelect({
             value={category.id}
           >{`${" ".repeat(depth - 1)}${depth > 1 ? "└ " : ""}${category.name}`}</option>
         ))}
-      </select>
+      </SelectField>
     </label>
   );
 }
@@ -332,7 +329,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
               <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
                 التصنيف
               </span>
-              <select
+              <SelectField
                 data-testid="category-edit-select"
                 value={selectedId}
                 onChange={(event) => {
@@ -342,7 +339,6 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
                   setRenamed(picked?.name ?? "");
                   setEditedParentId(picked?.parentCategoryId ?? "");
                 }}
-                className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
               >
                 <option value="">اختر تصنيفًا</option>
                 {tree.map(({ category, depth }) => (
@@ -351,7 +347,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
                     value={category.id}
                   >{`${" ".repeat(depth - 1)}${depth > 1 ? "└ " : ""}${category.name}`}</option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <Input
               required

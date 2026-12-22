@@ -33,6 +33,8 @@ import { dateTimeFormat as when } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
+import { SelectField } from "@/components/ui/field";
 
 type StaffMember = {
   id: string;
@@ -139,9 +141,7 @@ export function AuditTimeline() {
           <li key={event.id} className="rounded-2xl border border-codiq-border px-4 py-3">
             <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
               <span>{ACTION_LABELS[event.action] ?? event.action}</span>
-              <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-semibold text-codiq-text-secondary">
-                {event.entityLabel || event.entityType}
-              </span>
+              <Badge tone="neutral" size="sm">{event.entityLabel || event.entityType}</Badge>
             </p>
             <p className="mt-1 text-xs text-codiq-text-muted">
               بواسطة {event.actorLabel || ACTOR_LABELS[event.actorKind] || event.actorKind}
@@ -313,17 +313,16 @@ export function PlatformTeamManager() {
               </div>
               <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
                 <span>الدور</span>
-                <select
+                <SelectField
                   data-testid="platform-team-create-role"
                   name="roleCode"
                   required
                   defaultValue="registrations_admin"
-                  className="h-9 w-full rounded-md border border-codiq-border bg-codiq-surface px-3 text-sm"
                 >
                   <option value="registrations_admin">{ROLE_LABELS.registrations_admin}</option>
                   <option value="accountant">{ROLE_LABELS.accountant}</option>
                   <option value="supervisor">{ROLE_LABELS.supervisor}</option>
-                </select>
+                </SelectField>
               </label>
               <div className="sm:col-span-2">
                 <Button
@@ -402,9 +401,11 @@ export function PlatformTeamManager() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <select aria-label={t("fieldName.memberRole", { name: member.displayName })}
+                      <SelectField
+                        aria-label={t("fieldName.memberRole", { name: member.displayName })}
                         data-testid="platform-team-role-select"
-                        className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
+                        fieldSize="sm"
+                        className="w-auto font-semibold"
                         value={member.roleCode}
                         disabled={busy}
                         onChange={(event) =>
@@ -421,7 +422,7 @@ export function PlatformTeamManager() {
                         </option>
                         <option value="accountant">{ROLE_LABELS.accountant}</option>
                         <option value="supervisor">{ROLE_LABELS.supervisor}</option>
-                      </select>
+                      </SelectField>
                       <Button
                         size="sm"
                         variant="outline"
@@ -513,26 +514,17 @@ export function PlatformTeamManager() {
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft">
-                      {ROLE_LABELS[member.roleCode]}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${member.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
-                    >
+                    <Badge tone="accent">{ROLE_LABELS[member.roleCode]}</Badge>
+                    <Badge tone={member.isActive ? "success" : "danger"}>
                       {member.isActive ? "نشطة" : "موقوفة"}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${member.totpEnrolled ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
-                    >
+                    </Badge>
+                    <Badge tone={member.totpEnrolled ? "success" : "warning"}>
                       {member.totpEnrolled ? "مفعّل" : "بانتظار التفعيل"}
-                    </span>
+                    </Badge>
                     {member.permissions.map((permission) => (
-                      <span
-                        key={permission}
-                        className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-secondary"
-                      >
+                      <Badge key={permission} tone="neutral">
                         {PERMISSION_LABELS[permission as PlatformPermissionCode] ?? permission}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                   {expanded === member.id ? (

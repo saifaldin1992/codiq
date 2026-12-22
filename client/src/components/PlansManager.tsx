@@ -27,6 +27,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type PlanRow = {
   id: string;
@@ -153,19 +154,16 @@ function PlanCard({
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {plan.isRecommended ? (
-            <span
-              data-testid={`plan-recommended-badge-${plan.code}`}
-              className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover"
-            >
+            <Badge data-testid={`plan-recommended-badge-${plan.code}`} tone="accent">
               توصية المنصة
-            </span>
+            </Badge>
           ) : null}
-          <span
+          <Badge
             data-testid={`plan-status-${plan.code}`}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${plan.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
+            tone={plan.isActive ? "success" : "danger"}
           >
             {plan.isActive ? "نشطة" : "مؤرشفة"}
-          </span>
+          </Badge>
         </div>
       </div>
       <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">

@@ -1,9 +1,7 @@
-/** The pieces the account screens share: field and button styles, the error line, the way back. */
+/** The pieces the account screens share: the button style, the error line, the way back. */
 import { ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
 
-export const field =
-  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 export const primary =
   "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
 

@@ -19,6 +19,7 @@ import { SummaryRow as Row } from "../components/SummaryRow";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -345,12 +346,11 @@ export function MarketCheckoutPage() {
       <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
         <p className="text-sm font-black text-codiq-text">كوبون الخصم</p>
         <div className="flex gap-2">
-          <input
+          <TextField
             value={couponDraft}
             onChange={(event) => setCouponDraft(event.target.value)}
             placeholder="أدخل رمز الكوبون"
             dir="ltr"
-            className="w-full rounded-2xl border border-codiq-border px-3 py-2 text-sm"
             data-testid="market-checkout-coupon"
           />
           <button
@@ -388,13 +388,12 @@ export function MarketCheckoutPage() {
             </button>
           </p>
         ) : null}
-        <textarea
+        <TextAreaField
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={470}
           rows={2}
           placeholder="ملاحظات للمتجر (اختياريّ)"
-          className="w-full rounded-2xl border border-codiq-border px-3 py-2 text-sm"
         />
       </section>
       {summary?.platformCoupons.length ? (

@@ -9,10 +9,8 @@ import { numberFormat as money } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { useProductSearch, type Product, type Variant } from "../order-workspace/product-filter";
 import type { Line } from "./model";
+import { TextField } from "@/components/ui/field";
 
-export const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
-  "text-codiq-text outline-none focus:border-codiq-accent";
 
 const PICK =
   "flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm " +
@@ -42,9 +40,8 @@ export function LinePicker({
   if (forbidden) return <p className="text-sm text-codiq-danger">{t("manualOrder.noCatalog")}</p>;
   return (
     <div className="space-y-2">
-      <input
+      <TextField
         data-testid={`${testIdPrefix}-search`}
-        className={FIELD}
         value={needle}
         placeholder={t("manualOrder.search")}
         onChange={(event) => setNeedle(event.target.value)}
@@ -120,12 +117,12 @@ function LineRow({
       </div>
       <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
         {t("manualOrder.quantity")}
-        <input
+        <TextField
           type="number"
           min={1}
           max={999}
           data-testid="manual-order-quantity"
-          className={`${FIELD} w-24`}
+          className="w-24"
           value={line.quantity}
           onChange={(event) =>
             onChange({ ...line, quantity: Math.max(1, whole(event.target.value, 999)) })
@@ -134,12 +131,12 @@ function LineRow({
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
         {t("manualOrder.discount")}
-        <input
+        <TextField
           type="number"
           min={0}
           max={lineTotal}
           data-testid="manual-order-discount"
-          className={`${FIELD} w-32`}
+          className="w-32"
           value={line.discountIqd}
           onChange={(event) =>
             onChange({ ...line, discountIqd: whole(event.target.value, lineTotal) })

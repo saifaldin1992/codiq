@@ -9,6 +9,7 @@ import { DataCellsPanel } from "./DataCellsPanel";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type InstalledModule = {
   id: string;
@@ -84,12 +85,9 @@ export function PlatformModulesPanel() {
                     </p>
                   </div>
                   {module.listensTo.length ? (
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft"
-                      dir="ltr"
-                    >
+                    <Badge tone="accent" dir="ltr">
                       <Radio className="h-3 w-3" /> {module.listensTo.join(" · ")}
-                    </span>
+                    </Badge>
                   ) : null}
                 </div>
               ))}

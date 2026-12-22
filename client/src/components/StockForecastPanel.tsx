@@ -19,6 +19,7 @@ import { Notice } from "@/components/ui/notice";
 import { numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type Forecast = {
   productId: string;
@@ -112,12 +113,10 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
                       /يوم)
                     </p>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${urgent(row.daysRemaining) ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
-                  >
+                  <Badge tone={urgent(row.daysRemaining) ? "danger" : "success"} size="lg">
                     {/* «~» is not decoration: it is the claim being made. */}
                     يكفي ~{number.format(row.daysRemaining ?? 0)} يوماً
-                  </span>
+                  </Badge>
                 </li>
               ))}
             </ul>

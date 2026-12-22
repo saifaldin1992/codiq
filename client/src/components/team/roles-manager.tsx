@@ -14,6 +14,7 @@ import { deleteRole, saveRole, type RoleDraft, type StoreRole } from "@/lib/stor
 import { PermissionGroups } from "./permission-groups";
 import { PlanGate } from "@/components/plans/PlanGate";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 type Props = {
   /** Absent while the team screen has no store yet: the panel waits for one. */
@@ -51,14 +52,14 @@ function RoleForm({
     >
       <label className="block text-xs font-bold text-codiq-text-secondary">
         {t("team.roles.name")}
-        <input
+        <TextField
           required
           maxLength={60}
           data-testid="role-name"
           placeholder={t("team.roles.nameHint")}
           value={draft.name}
           onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-          className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text"
+          className="mt-1.5"
         />
       </label>
       <PermissionGroups

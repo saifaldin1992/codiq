@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { Database } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 type DataCell = {
   code: string;
@@ -58,9 +59,7 @@ export function DataCellsPanel() {
                 ) : null}
               </p>
             </div>
-            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft">
-              {cell.stores} متجر
-            </span>
+            <Badge tone="accent">{cell.stores} متجر</Badge>
           </div>
         ))}
       </div>

@@ -60,6 +60,8 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
   و`notice` و`confirm-dialog` و`empty-state` و`skeleton` و`toast-host` وغيرها. استعملها قبل أن تكتب عنصراً جديداً.
 - **إطار اللوحة:** `components/dashboard-shell/` (القائمة والشريط العلويّ وقائمة الهاتف) لكلّ لوحة (ق-376).
 - **عنوان القسم وبطاقة الشاشة ورابط الماركت:** `<SectionLabel icon={…}>` و`<PanelCard>` و`<MarketButtonLink>` (ق-379).
+- **الشارة ومربّع الأيقونة:** `<Badge tone="success">` و`<IconTile icon={…}>` (ق-381).
+- **الحقل المحدَّد بإطار:** `<TextField>` و`<SelectField>` و`<TextAreaField>`، و`fieldSize="sm"` داخل الصفوف (ق-381).
 - **سطر التحميل:** `<LoadingLine />` بجانب الأيقونة الدوّارة، و`<LoadingSkeleton>` للوحة كاملة (ق-377).
 - **نتيجة الفعل:** `<Notice tone="danger">` أو `"success"` أو `"warning"` — لا تكتب السطر باليد (`ui:guard`، ق-374).
 - **Astryx** (نظام Meta، تجريبيّ): بابٌ واحد `components/astryx/AstryxScope.tsx`، ويُحمَّل كسولاً فقط. متى يجوز

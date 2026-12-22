@@ -6,7 +6,8 @@
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { type GroupTag, fetchCustomerGroups } from "@/lib/customer-groups";
-import { Field, inputClass } from "./shared";
+import { Field } from "./shared";
+import { SelectField } from "@/components/ui/field";
 
 export function CouponGroupField({
   storeSlug,
@@ -30,11 +31,10 @@ export function CouponGroupField({
   if (!groups.length) return null;
   return (
     <Field label={t("coupon.form.group")}>
-      <select
+      <SelectField
         data-testid="coupon-group"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={inputClass}
       >
         <option value="">{t("coupon.form.groupEveryone")}</option>
         {groups.map((group) => (
@@ -42,7 +42,7 @@ export function CouponGroupField({
             {group.name}
           </option>
         ))}
-      </select>
+      </SelectField>
     </Field>
   );
 }

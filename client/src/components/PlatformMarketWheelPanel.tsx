@@ -11,6 +11,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { askText } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type Prize = {
   id: string;
@@ -53,9 +54,6 @@ type QueueWin = {
   } | null;
 };
 type Coupon = { id: string; code: string; title: string };
-
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const KIND: Record<string, string> = {
@@ -239,7 +237,8 @@ export function PlatformMarketWheelPanel() {
                       <td className="py-2">{row.label}</td>
                       <td>{KIND[row.kind]}</td>
                       <td>
-                        <input aria-label={t("fieldName.prizeWeight", { name: row.label })}
+                        <TextField
+                          aria-label={t("fieldName.prizeWeight", { name: row.label })}
                           type="number"
                           min={0}
                           defaultValue={row.weight}
@@ -255,7 +254,8 @@ export function PlatformMarketWheelPanel() {
                                 "حُفظ الوزن."
                               );
                           }}
-                          className="w-20 rounded-lg border border-codiq-border px-2 py-1"
+                          fieldSize="sm"
+                          className="w-20"
                         />
                       </td>
                       <td>
@@ -289,60 +289,56 @@ export function PlatformMarketWheelPanel() {
               </tbody>
             </table>
             <div className="grid gap-2 sm:grid-cols-6">
-              <input
+              <TextField
                 value={prize.label}
                 onChange={(event) => setPrize({ ...prize, label: event.target.value })}
                 placeholder="الاسم على العجلة"
-                className={input}
                 data-testid="prize-label"
               />
-              <select aria-label={t("fieldName.prizeKind")}
+              <SelectField
+                aria-label={t("fieldName.prizeKind")}
                 value={prize.kind}
                 onChange={(event) => setPrize({ ...prize, kind: event.target.value })}
-                className={input}
                 data-testid="prize-kind"
               >
                 {Object.entries(KIND).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
                 ))}
-              </select>
-              <input
+              </SelectField>
+              <TextField
                 type="number"
                 min={0}
                 value={prize.weight}
                 onChange={(event) => setPrize({ ...prize, weight: Number(event.target.value) })}
                 placeholder="الوزن"
-                className={input}
                 data-testid="prize-weight"
               />
               {prize.kind === "nothing" ? (
                 <span />
               ) : (
-                <input
+                <TextField
                   type="number"
                   min={0}
                   value={prize.stock}
                   onChange={(event) => setPrize({ ...prize, stock: event.target.value })}
                   placeholder="المخزون"
-                  className={input}
                   data-testid="prize-stock"
                 />
               )}
               {prize.kind === "points" ? (
-                <input
+                <TextField
                   type="number"
                   min={1}
                   value={prize.points}
                   onChange={(event) => setPrize({ ...prize, points: event.target.value })}
                   placeholder="النقاط"
-                  className={input}
                   data-testid="prize-points"
                 />
               ) : prize.kind === "coupon" ? (
-                <select aria-label={t("fieldName.prizeCoupon")}
+                <SelectField
+                  aria-label={t("fieldName.prizeCoupon")}
                   value={prize.couponId}
                   onChange={(event) => setPrize({ ...prize, couponId: event.target.value })}
-                  className={input}
                 >
                   <option value="">اختر كوبوناً</option>
                   {coupons.map((coupon) => (
@@ -350,7 +346,7 @@ export function PlatformMarketWheelPanel() {
                       {coupon.code} — {coupon.title}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               ) : (
                 <span />
               )}
@@ -449,12 +445,11 @@ export function PlatformMarketWheelPanel() {
           <section className={card}>
             <h3 className="font-bold text-codiq-text">سجلّ متسوّق (للدعم)</h3>
             <div className="flex gap-2">
-              <input
+              <TextField
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="07XXXXXXXXX"
                 dir="ltr"
-                className={input}
               />
               <Button aria-label={t("fieldName.search")}
                 variant="outline"

@@ -7,9 +7,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { reliabilityView, type ReliabilityView } from "@/lib/customer-reliability";
 import { ReliabilityCheck } from "./ReliabilityCheck";
-
-const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";
+import { TextField } from "@/components/ui/field";
 
 export function CustomerReliabilityPanel({ storeSlug }: { storeSlug: string }) {
   const [phone, setPhone] = useState("");
@@ -34,13 +32,12 @@ export function CustomerReliabilityPanel({ storeSlug }: { storeSlug: string }) {
         <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
           {t("reliability.phone")}
         </span>
-        <input
+        <TextField
           data-testid="reliability-phone"
           inputMode="tel"
           placeholder="07xxxxxxxxx"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          className={FIELD}
         />
       </label>
       <ReliabilityCheck

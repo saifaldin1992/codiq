@@ -19,17 +19,15 @@ import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
 import type { ProductField } from "./list-filters";
 import { type Category, type Product, money } from "./shared";
+import { Badge } from "@/components/ui/badge";
 
 /** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
 function PublicationChip({ product }: { product: Product }) {
   if (product.isActive) return null;
   return (
-    <span
-      data-testid={`product-status-${product.sku}`}
-      className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning"
-    >
+    <Badge data-testid={`product-status-${product.sku}`} tone="warning">
       {product.isDraft ? "مسودّة — لا يراها الزبائن" : "مخفيّ عن الزبائن"}
-    </span>
+    </Badge>
   );
 }
 
@@ -45,11 +43,7 @@ function ProductSummary(props: { product: Product; base: string | null; shows: S
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-codiq-text">{product.name}</h3>
-          {product.requiresPrescription ? (
-            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-highlight">
-              بوصفة طبية
-            </span>
-          ) : null}
+          {product.requiresPrescription ? <Badge tone="accent">بوصفة طبية</Badge> : null}
           <PublicationChip product={product} />
           {shows("stock") ? <StockChip product={product} /> : null}
         </div>
@@ -94,11 +88,9 @@ function ProductThumb({ product, base }: { product: Product; base: string | null
 
 function StockChip({ product }: { product: Product }) {
   return (
-    <span
-      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${product.isLowStock ? "bg-codiq-danger-soft text-codiq-danger-on-soft" : "bg-codiq-success-soft text-codiq-success"}`}
-    >
+    <Badge tone={product.isLowStock ? "danger" : "success"}>
       {product.isLowStock ? "مخزون منخفض" : "المخزون متاح"}
-    </span>
+    </Badge>
   );
 }
 

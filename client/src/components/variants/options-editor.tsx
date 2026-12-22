@@ -5,11 +5,9 @@
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { TextField } from "@/components/ui/field";
 
 export type OptionRow = { key: string; value: string };
-
-const INPUT =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent";
 
 export function VariantOptionsEditor({
   rows,
@@ -36,19 +34,17 @@ export function VariantOptionsEditor({
       </div>
       {rows.map((row, index) => (
         <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-          <input
+          <TextField
             aria-label={t("variants.optionKey", { n: index + 1 })}
             placeholder={t("variants.optionKeyHint")}
             value={row.key}
             onChange={(event) => setAt(index, { key: event.target.value })}
-            className={INPUT}
           />
-          <input
+          <TextField
             aria-label={t("variants.optionValue", { n: index + 1 })}
             placeholder={t("variants.optionValueHint")}
             value={row.value}
             onChange={(event) => setAt(index, { value: event.target.value })}
-            className={INPUT}
           />
           <Button
             type="button"

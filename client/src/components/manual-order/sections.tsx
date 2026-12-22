@@ -5,8 +5,8 @@
 import { t } from "@/i18n";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { numberFormat as money } from "@/lib/locale";
-import { FIELD } from "./lines";
 import { RECEIVED_METHODS, type Draft, type ReceivedMethod, type totalsOf } from "./model";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 
 type Edit = (patch: Partial<Draft>) => void;
 
@@ -23,22 +23,20 @@ export function CustomerSection({ draft, edit }: { draft: Draft; edit: Edit }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("manualOrder.fullName")}>
-        <input
+        <TextField
           required
           minLength={2}
           data-testid="manual-order-fullName"
-          className={FIELD}
           value={draft.fullName}
           onChange={(event) => edit({ fullName: event.target.value })}
         />
       </Field>
       <Field label={t("manualOrder.phone")}>
-        <input
+        <TextField
           required
           inputMode="tel"
           placeholder="07xxxxxxxxx"
           data-testid="manual-order-phone"
-          className={FIELD}
           value={draft.phone}
           onChange={(event) => edit({ phone: event.target.value })}
         />
@@ -62,9 +60,8 @@ function AddressFields({
   return (
     <>
       <Field label={t("manualOrder.governorate")}>
-        <select
+        <SelectField
           data-testid="manual-order-governorate"
-          className={FIELD}
           value={draft.governorate}
           onChange={(event) => edit({ governorate: event.target.value })}
         >
@@ -73,31 +70,25 @@ function AddressFields({
               {governorate.ar}
             </option>
           ))}
-        </select>
+        </SelectField>
       </Field>
       <Field label={t("manualOrder.city")}>
-        <input
-          className={FIELD}
-          value={draft.city}
-          onChange={(event) => edit({ city: event.target.value })}
-        />
+        <TextField value={draft.city} onChange={(event) => edit({ city: event.target.value })} />
       </Field>
       <Field label={t("manualOrder.line1")}>
-        <input
+        <TextField
           required
           minLength={3}
           data-testid="manual-order-line1"
-          className={FIELD}
           value={draft.line1}
           onChange={(event) => edit({ line1: event.target.value })}
         />
       </Field>
       <Field label={t("manualOrder.fee")}>
-        <input
+        <TextField
           type="number"
           min={0}
           data-testid="manual-order-fee"
-          className={FIELD}
           placeholder={
             tableFee === null
               ? t("manualOrder.feeFromTable")
@@ -124,15 +115,14 @@ export function DeliverySection({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("manualOrder.fulfilment")}>
-        <select
+        <SelectField
           data-testid="manual-order-fulfilment"
-          className={FIELD}
           value={draft.fulfilment}
           onChange={(event) => edit({ fulfilment: event.target.value as Draft["fulfilment"] })}
         >
           <option value="delivery">{t("manualOrder.delivery")}</option>
           <option value="pickup">{t("manualOrder.pickup")}</option>
-        </select>
+        </SelectField>
       </Field>
       {pickup ? null : <AddressFields draft={draft} edit={edit} tableFee={tableFee} />}
     </div>
@@ -143,20 +133,18 @@ export function PaymentSection({ draft, edit }: { draft: Draft; edit: Edit }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("manualOrder.received")}>
-        <input
+        <TextField
           type="number"
           min={0}
           placeholder="0"
           data-testid="manual-order-received"
-          className={FIELD}
           value={draft.receivedIqd}
           onChange={(event) => edit({ receivedIqd: event.target.value })}
         />
       </Field>
       <Field label={t("manualOrder.receivedMethod")}>
-        <select
+        <SelectField
           data-testid="manual-order-method"
-          className={FIELD}
           value={draft.receivedMethod}
           onChange={(event) => edit({ receivedMethod: event.target.value as ReceivedMethod })}
         >
@@ -165,13 +153,12 @@ export function PaymentSection({ draft, edit }: { draft: Draft; edit: Edit }) {
               {t(`manualOrder.method.${method}`)}
             </option>
           ))}
-        </select>
+        </SelectField>
       </Field>
       <Field label={t("manualOrder.note")}>
-        <textarea
+        <TextAreaField
           maxLength={500}
           rows={2}
-          className={FIELD}
           value={draft.note}
           onChange={(event) => edit({ note: event.target.value })}
         />

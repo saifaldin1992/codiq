@@ -8,6 +8,7 @@ import { TicketPercent } from "lucide-react";
 import { t } from "@/i18n";
 import { numberFormat as number } from "@/lib/locale";
 import { kindLabels } from "./shared";
+import { Badge } from "@/components/ui/badge";
 
 type CouponUsage = {
   id: string;
@@ -68,9 +69,9 @@ function UsageRow({ coupon }: { coupon: CouponUsage }) {
         <span className="font-black text-codiq-text" dir="ltr">
           {coupon.code}
         </span>
-        <span className={`mr-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${state}`}>
+        <Badge size="sm" className={`mr-2 ${state}`}>
           {t(coupon.isActive ? "couponUsage.active" : "couponUsage.paused")}
-        </span>
+        </Badge>
       </td>
       <td className={`${cell} text-xs font-semibold text-codiq-text-secondary`}>
         {kindLabels[coupon.kind as keyof typeof kindLabels] ?? coupon.kind}

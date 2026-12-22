@@ -30,6 +30,7 @@ import { BannerCarousel, type MarketBanner } from "../components/BannerCarousel"
 import { ProductShelf } from "../components/ProductShelf";
 import { StoreShelf } from "../components/StoreShelf";
 import { ReelsShelf } from "../components/ReelBits";
+import { MallLogos } from "../components/MallLogos";
 import { quietPosition, type LatLng } from "../market-geo";
 
 type Collection = {
@@ -212,25 +213,7 @@ export function MarketHomePage() {
                       <p className="flex items-center gap-1 text-sm font-black text-codiq-text">
                         <Building2 className="h-4 w-4 text-codiq-accent" /> {mall.name}
                       </p>
-                      <div className="flex -space-x-2 space-x-reverse">
-                        {mall.logos.map((logo) =>
-                          logo.logoUrl ? (
-                            <img loading="lazy"
-                              key={logo.slug}
-                              src={logo.logoUrl}
-                              alt=""
-                              className="h-8 w-8 rounded-full border-2 border-codiq-surface object-cover"
-                            />
-                          ) : (
-                            <span
-                              key={logo.slug}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-codiq-surface bg-codiq-accent-soft text-codiq-accent-on-soft"
-                            >
-                              <Store className="h-4 w-4" />
-                            </span>
-                          )
-                        )}
-                      </div>
+                      <MallLogos logos={mall.logos} />
                       <p className="text-[11px] text-codiq-text-muted">
                         {mall.stores.toLocaleString("ar-IQ")} متجر
                       </p>

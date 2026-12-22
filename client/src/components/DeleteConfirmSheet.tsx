@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DashboardApiError as TrashApiError, dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
+import { IconTile } from "@/components/ui/icon-tile";
 
 // ---------------------------------------------------------------------------
 // Shared vocabulary — imported by TrashBin.tsx and ActivityLog.tsx so the four
@@ -476,9 +477,7 @@ export function DeleteConfirmSheet({
         className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-codiq-surface bg-codiq-surface p-6 text-right shadow-[0_-12px_44px_rgba(31,55,98,0.14)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_rgba(31,55,98,0.18)]"
       >
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-danger-soft text-codiq-danger-on-soft">
-            <Trash2 className="h-5 w-5" strokeWidth={1.8} />
-          </span>
+          <IconTile icon={Trash2} tone="danger" />
           <div className="min-w-0 flex-1">
             <DialogTitle className="text-lg font-bold text-codiq-text">{heading.title}</DialogTitle>
             <DialogDescription className="mt-1 truncate text-sm text-codiq-text-secondary">

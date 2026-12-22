@@ -6,6 +6,7 @@
 import type { AttributeGroup } from "@/components/AttributesEditor";
 import type { ProductVariantRecord } from "@/components/variant-draft";
 import { LOCALE } from "@/lib/locale";
+import { TextField } from "@/components/ui/field";
 
 export type Category = {
   id: string;
@@ -85,10 +86,7 @@ export function Input({
       <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
         {label}
       </span>
-      <input
-        {...props}
-        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
-      />
+      <TextField {...props} />
     </label>
   );
 }

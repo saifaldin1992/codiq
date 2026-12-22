@@ -9,6 +9,7 @@ import { count, formatWhen, ReviewedButton, useReviewQueue } from "./pos-review-
 import { Notice } from "@/components/ui/notice";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type PriceDeviation = {
   id: string;
@@ -111,9 +112,9 @@ function DeviationRow(props: { row: PriceDeviation; busy: boolean; onReview: () 
                 </span>
               ) : null}
             </span>
-            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone}`}>
+            <Badge size="sm" className={tone}>
               {DEVIATION_LABEL[row.kind]}: {money(row.amountIqd)}
-            </span>
+            </Badge>
           </p>
           <p className="mt-1 text-xs font-semibold text-codiq-text-secondary">
             {row.kind === "ticket_discount"

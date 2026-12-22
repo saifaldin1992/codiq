@@ -16,6 +16,8 @@ import { Notice } from "@/components/ui/notice";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type StoreRow = {
   id: string;
@@ -155,12 +157,12 @@ export function PlatformStoresDirectory() {
       </div>
       <div className="relative max-w-md">
         <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-        <input
+        <TextField
           aria-label="البحث في المتاجر"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="بحث بالاسم أو الرابط أو التاجر…"
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+          className="pr-9 pl-3"
         />
       </div>
       {failure ? (
@@ -186,17 +188,14 @@ export function PlatformStoresDirectory() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate text-sm font-bold text-codiq-text">{store.name}</p>
-                <span
+                <Badge
                   data-testid={`platform-store-status-${store.slug}`}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${(STATUS_PILL[store.status] ?? STATUS_PILL.active).className}`}
+                  className={(STATUS_PILL[store.status] ?? STATUS_PILL.active).className}
                 >
                   {(STATUS_PILL[store.status] ?? STATUS_PILL.active).label}
-                </span>
+                </Badge>
                 {store.verifiedAt ? (
-                  <span className="flex items-center gap-1 rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
-                    <BadgeCheck className="h-3 w-3" />
-                    موثّق
-                  </span>
+                  <Badge tone="accent"><BadgeCheck className="h-3 w-3" />موثّق</Badge>
                 ) : null}
               </div>
               <p className="mt-1 truncate text-xs text-codiq-text-muted">
@@ -265,13 +264,14 @@ export function PlatformStoresDirectory() {
                   <span className="font-semibold text-codiq-text-muted">
                     (يقرؤها زبائن المتجر وتاجره، وتبقى في سجلّ التدقيق)
                   </span>
-                  <input
+                  <TextField
                     autoFocus
                     value={suspendMessage}
                     onChange={(event) => setSuspendMessage(event.target.value)}
                     maxLength={300}
                     placeholder="مثال: المتجر موقوف مؤقتاً لمراجعة بلاغات الزبائن"
-                    className="mt-1 h-9 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
+                    fieldSize="sm"
+                    className="mt-1"
                   />
                 </label>
                 <div className="mt-2 flex flex-wrap items-center gap-2">

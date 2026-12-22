@@ -21,6 +21,8 @@ import { t } from "@/i18n";
 import { ReturnWindowCard } from "@/components/returns/ReturnWindowCard";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type ReturnRequest = {
   id: string;
@@ -178,9 +180,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                   <span className="text-[11px] text-codiq-text-muted">
                     {money.format(item.order.totalIqd)} د.ع · {item.customer.fullName}
                   </span>
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.tint}`}>
-                    {status.label}
-                  </span>
+                  <Badge className={status.tint}>{status.label}</Badge>
                   <span data-testid="return-kind-badge" className="text-[11px] font-bold">
                     {t(item.kind === "exchange" ? "returns.kindExchange" : "returns.kindRefund")}
                   </span>
@@ -251,13 +251,12 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                     <span className="text-[11px] font-bold text-codiq-text-secondary">
                       سبب الرفض (مطلوب — يراه الزبون)
                     </span>
-                    <input
+                    <TextField
                       value={note}
                       onChange={(event) => setNote(event.target.value)}
                       maxLength={1000}
                       required
                       placeholder="مثال: المنتج مستعمل ولا يقبل الإرجاع"
-                      className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                     />
                   </label>
                   <div className="flex gap-2">

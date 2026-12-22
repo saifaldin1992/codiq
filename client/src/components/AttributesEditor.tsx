@@ -5,11 +5,9 @@
  */
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/field";
 
 export type AttributeGroup = { group: string; rows: Array<{ key: string; value: string }> };
-
-const input =
-  "h-9 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2.5 text-xs text-codiq-text outline-none focus:border-codiq-accent";
 
 export function AttributesEditor({
   value,
@@ -52,13 +50,13 @@ export function AttributesEditor({
           className="mt-3 rounded-xl border border-codiq-border bg-codiq-surface p-3"
         >
           <div className="flex items-center gap-2">
-            <input
+            <TextField
               value={group.group}
               onChange={(event) => update(gi, { group: event.target.value })}
               maxLength={60}
               placeholder="اسم المجموعة"
               aria-label="اسم المجموعة"
-              className={input}
+              fieldSize="sm"
             />
             <Button
               type="button"
@@ -74,7 +72,7 @@ export function AttributesEditor({
           <div className="mt-2 space-y-2">
             {group.rows.map((row, ri) => (
               <div key={ri} className="flex items-center gap-2">
-                <input
+                <TextField
                   value={row.key}
                   onChange={(event) =>
                     update(gi, {
@@ -86,9 +84,9 @@ export function AttributesEditor({
                   maxLength={60}
                   placeholder="الصفة"
                   aria-label="الصفة"
-                  className={input}
+                  fieldSize="sm"
                 />
-                <input
+                <TextField
                   value={row.value}
                   onChange={(event) =>
                     update(gi, {
@@ -100,7 +98,7 @@ export function AttributesEditor({
                   maxLength={200}
                   placeholder="القيمة"
                   aria-label="القيمة"
-                  className={input}
+                  fieldSize="sm"
                 />
                 <Button
                   type="button"

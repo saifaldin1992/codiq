@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LayoutGrid, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { Badge } from "@/components/ui/badge";
 
 type Capability = {
   code: string;
@@ -118,11 +119,9 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-codiq-text">{service.name}</h3>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone(service.state)}`}
-                >
+                <Badge size="sm" className={tone(service.state)}>
                   {service.state === "AVAILABLE" ? "تعمل" : "فيها ما ينتظر"}
-                </span>
+                </Badge>
               </div>
               <p className="mt-1 text-xs text-codiq-text-muted">{service.description}</p>
               <ul className="mt-3 divide-y divide-codiq-border">
@@ -142,12 +141,13 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
                         </p>
                       ) : null}
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone(capability.state)}`}
+                    <Badge
+                      size="sm"
+                      className={tone(capability.state)}
                       data-testid={`capability-${capability.code}`}
                     >
                       {capability.label}
-                    </span>
+                    </Badge>
                   </li>
                 ))}
               </ul>

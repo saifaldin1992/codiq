@@ -6,6 +6,7 @@
 import { Link } from "wouter";
 import { Compass, Home } from "lucide-react";
 import { t } from "@/i18n";
+import { IconTile } from "@/components/ui/icon-tile";
 
 const WORDS = {
   page: { title: "notFound.title", body: "notFound.body", testId: "not-found" },
@@ -28,9 +29,7 @@ function Missing({ words }: { words: (typeof WORDS)[keyof typeof WORDS] }) {
       className="grid min-h-screen place-items-center bg-codiq-canvas px-4 py-10"
     >
       <div className="w-full max-w-md rounded-[28px] border border-codiq-border bg-codiq-surface p-8 text-center shadow-sm">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Compass className="h-7 w-7" aria-hidden="true" />
-        </span>
+        <IconTile icon={Compass} size="lg" className="mx-auto" />
         <p className="mt-5 text-4xl font-black tabular-nums text-codiq-text">404</p>
         <h1 className="mt-2 text-xl font-bold text-codiq-text">{t(words.title)}</h1>
         <p className="mt-3 text-sm leading-7 text-codiq-text-muted">{t(words.body)}</p>

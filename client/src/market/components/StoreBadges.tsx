@@ -19,6 +19,7 @@ import {
 import type { BadgeCode, GrantedMark, MarketTier } from "../market-types";
 import { TIER_LABELS } from "../market-types";
 import { LOCALE } from "@/lib/locale";
+import { Badge } from "@/components/ui/badge";
 
 export const BADGE_ICONS: Record<BadgeCode, LucideIcon> = {
   verified: BadgeCheck,
@@ -42,12 +43,9 @@ export const TIER_CLASSES: Record<MarketTier, string> = {
 
 export function TierChip({ tier, prefix = "متجر" }: { tier: MarketTier; prefix?: string }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${TIER_CLASSES[tier]}`}
-      data-testid="market-tier-chip"
-    >
+    <Badge size="sm" className={TIER_CLASSES[tier]} data-testid="market-tier-chip">
       <HeartHandshake className="h-3 w-3" /> {prefix} {TIER_LABELS[tier]}
-    </span>
+    </Badge>
   );
 }
 

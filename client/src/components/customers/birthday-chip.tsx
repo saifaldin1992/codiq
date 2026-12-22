@@ -6,6 +6,7 @@ import { t } from "@/i18n";
 import { dayForDisplay } from "@/lib/baghdad-time";
 import { daysToBirthday } from "@/lib/customer-birthday";
 import { LOCALE } from "@/lib/locale";
+import { Badge } from "@/components/ui/badge";
 
 const dayMonth = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long" });
 const SOON_DAYS = 7;
@@ -21,15 +22,8 @@ export function BirthdayChip({ birthDate }: { birthDate: string }) {
         ? t("birthday.rowSoon", { date, days })
         : t("birthday.row", { date });
   return (
-    <span
-      data-testid="customer-birthday"
-      className={`rounded-full px-2.5 py-1 ${
-        soon
-          ? "bg-codiq-accent-soft text-codiq-accent-on-soft"
-          : "bg-codiq-neutral-soft text-codiq-text-muted"
-      }`}
-    >
+    <Badge data-testid="customer-birthday" tone={soon ? "accent" : "neutral"}>
       {text}
-    </span>
+    </Badge>
   );
 }

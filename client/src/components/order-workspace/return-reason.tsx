@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { arOrderReturns as words } from "@/i18n/ar-order-returns";
 import { returnReasonsFrom, type ReturnReason } from "@shared/orders/return-reasons";
+import { SelectField } from "@/components/ui/field";
 
 export function ReturnButton({
   from,
@@ -37,11 +38,10 @@ export function ReturnButton({
         <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
           {words.reasonLabel}
         </span>
-        <select
+        <SelectField
           data-testid="return-reason-select"
           value={reason}
           onChange={(event) => setReason(event.target.value as ReturnReason)}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text"
         >
           <option value="">{words.reasonPick}</option>
           {returnReasonsFrom(from).map((code) => (
@@ -49,7 +49,7 @@ export function ReturnButton({
               {words.reasons[code]}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <p className="text-xs leading-6 text-codiq-text-muted">{words.reasonHint}</p>
       <div className="flex flex-wrap gap-2">

@@ -13,6 +13,8 @@ import { dashboardFetch } from "@/lib/dashboard-api";
 import { arIntegrations } from "@/i18n/ar-integrations";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { IconTile } from "@/components/ui/icon-tile";
+import { TextField } from "@/components/ui/field";
 
 type Settings = {
   metaPixelId: string | null;
@@ -23,9 +25,6 @@ type Settings = {
 };
 
 const api = <T,>(url: string, init?: RequestInit) => dashboardFetch<T>(url, init);
-
-const inputClass =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";
 
 function Field({
   label,
@@ -137,9 +136,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
       >
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-            <Megaphone className="h-5 w-5" />
-          </span>
+          <IconTile icon={Megaphone} />
           <div>
             <h2 className="font-bold text-codiq-text">البكسلات الإعلانية</h2>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
@@ -149,43 +146,39 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Meta Pixel ID" hint="أرقام فقط، 5–20 خانة. مثال: 1234567890123">
-            <input
+            <TextField
               data-testid="pixel-meta-input"
               value={metaDraft}
               onChange={(event) => setMetaDraft(event.target.value)}
               placeholder="1234567890123"
               dir="ltr"
-              className={inputClass}
             />
           </Field>
           <Field label="TikTok Pixel ID" hint="أحرف لاتينية كبيرة وأرقام، 10–30 خانة">
-            <input
+            <TextField
               data-testid="pixel-tiktok-input"
               value={tiktokDraft}
               onChange={(event) => setTiktokDraft(event.target.value)}
               placeholder="ABC123DEF456G"
               dir="ltr"
-              className={inputClass}
             />
           </Field>
           <Field label="GA4 Measurement ID" hint="بصيغة G-XXXXXXXXXX">
-            <input
+            <TextField
               data-testid="pixel-ga4-input"
               value={ga4Draft}
               onChange={(event) => setGa4Draft(event.target.value)}
               placeholder="G-ABC123XYZ"
               dir="ltr"
-              className={inputClass}
             />
           </Field>
           <Field label="Snap Pixel ID" hint={arIntegrations.snapHint}>
-            <input
+            <TextField
               data-testid="pixel-snap-input"
               value={snapDraft}
               onChange={(event) => setSnapDraft(event.target.value)}
               placeholder="5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d"
               dir="ltr"
-              className={inputClass}
             />
           </Field>
         </div>

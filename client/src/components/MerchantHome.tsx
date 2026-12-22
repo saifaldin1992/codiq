@@ -43,6 +43,9 @@ import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghda
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { shareStoreLink } from "@/lib/store-share";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
+import { DateRangeForm } from "@/components/home/DateRangeForm";
 
 type DaySummary = {
   day: string;
@@ -198,9 +201,7 @@ function Kpi({
     >
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Icon className="h-4 w-4" strokeWidth={1.9} />
-        </span>
+        <IconTile icon={Icon} size="sm" />
       </div>
       <p className="mt-3 text-2xl font-black tabular-nums tracking-[-0.02em] text-codiq-text">
         {value}
@@ -580,10 +581,10 @@ export function MerchantHome({
             </button>
           </li>
           <li>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-codiq-text-secondary">
+            <Badge tone="neutral" size="lg">
               <Users className="h-3.5 w-3.5" />
               {store.guestCheckoutEnabled ? "الشراء كضيف مفعّل" : "الشراء يتطلب حساباً"}
-            </span>
+            </Badge>
           </li>
         </ul>
         <div className="mt-4">
@@ -610,35 +611,7 @@ export function MerchantHome({
                     : "طلبات المتجر الإلكترونية في المدى المختار — لا الكاشير."}
                 </p>
               </div>
-              <form
-                className="flex flex-wrap items-center gap-2 text-xs"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void load();
-                }}
-                aria-label="نطاق التاريخ"
-              >
-                <label className="flex items-center gap-1.5 font-bold text-codiq-text-secondary">
-                  من
-                  <input
-                    type="date"
-                    value={from}
-                    max={to}
-                    onChange={(event) => setFrom(event.target.value)}
-                    className="h-9 rounded-xl border border-codiq-border bg-codiq-canvas px-2 font-semibold"
-                  />
-                </label>
-                <label className="flex items-center gap-1.5 font-bold text-codiq-text-secondary">
-                  إلى
-                  <input
-                    type="date"
-                    value={to}
-                    min={from}
-                    onChange={(event) => setTo(event.target.value)}
-                    className="h-9 rounded-xl border border-codiq-border bg-codiq-canvas px-2 font-semibold"
-                  />
-                </label>
-              </form>
+              <DateRangeForm {...{ from, to, setFrom, setTo }} submit={() => void load()} />
             </div>
             <PeriodIndicators storeSlug={storeSlug} query={rangeQuery(from, to)} />
             <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -860,17 +833,17 @@ export function MerchantHome({
                               {order.customerName}
                             </td>
                             <td>
-                              <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 font-bold text-codiq-text-secondary">
+                              <Badge tone="neutral" size="sm">
                                 {STATUS_LABEL[order.status] ?? order.status}
-                              </span>
+                              </Badge>
                             </td>
                             <td className="text-codiq-text-secondary">
                               {PAYMENT_LABEL[order.paymentMethodCode] ?? order.paymentMethodCode}
                               {order.paymentStatus === "awaiting_transfer" ||
                               order.paymentStatus === "awaiting_payment" ? (
-                                <span className="mr-1 rounded-full bg-codiq-warning-soft px-1.5 py-0.5 text-[10px] font-bold text-codiq-warning">
+                                <Badge tone="warning" size="sm" className="mr-1">
                                   {PAYMENT_STATUS_LABEL[order.paymentStatus]}
-                                </span>
+                                </Badge>
                               ) : null}
                             </td>
                             <td className="font-black tabular-nums text-codiq-text">

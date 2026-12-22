@@ -6,7 +6,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Flag, ToggleLeft } from "lucide-react";
-import { type FeatureFlag, api, label, input, stateTone } from "./shared";
+import { type FeatureFlag, api, label, stateTone } from "./shared";
+import { SelectField, TextField } from "@/components/ui/field";
 
 export function FlagsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [flags, setFlags] = useState<FeatureFlag[] | null>(null);
@@ -79,22 +80,17 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
       <div className="grid gap-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4 sm:grid-cols-[1fr_2fr_auto]">
         <label className="block">
           <span className={label}>رمز العلم (رمز القدرة عادةً)</span>
-          <input
+          <TextField
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="delivery.manifest"
-            className={input}
             dir="ltr"
             data-testid="flag-code"
           />
         </label>
         <label className="block">
           <span className={label}>الوصف</span>
-          <input
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={input}
-          />
+          <TextField value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
         <Button
           type="button"
@@ -111,10 +107,9 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
       <div className="grid gap-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4 sm:grid-cols-5">
         <label className="block">
           <span className={label}>العلم</span>
-          <select
+          <SelectField
             value={rule.flag}
             onChange={(e) => setRule({ ...rule, flag: e.target.value })}
-            className={input}
             data-testid="rule-flag"
           >
             <option value="">— اختر —</option>
@@ -123,14 +118,13 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                 {flag.code}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="block">
           <span className={label}>النطاق</span>
-          <select
+          <SelectField
             value={rule.scope}
             onChange={(e) => setRule({ ...rule, scope: e.target.value })}
-            className={input}
             data-testid="rule-scope"
           >
             <option value="merchant">تاجر</option>
@@ -139,18 +133,17 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
             <option value="plan">خطّة</option>
             <option value="percentage">نسبة</option>
             <option value="global">الجميع</option>
-          </select>
+          </SelectField>
         </label>
         {rule.scope === "percentage" ? (
           <label className="block">
             <span className={label}>النسبة %</span>
-            <input
+            <TextField
               type="number"
               min={0}
               max={100}
               value={rule.percentage}
               onChange={(e) => setRule({ ...rule, percentage: e.target.value })}
-              className={input}
             />
           </label>
         ) : rule.scope === "global" ? (
@@ -164,10 +157,9 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                   ? "رمز الخطّة"
                   : "بريد التاجر"}
             </span>
-            <input
+            <TextField
               value={rule.target}
               onChange={(e) => setRule({ ...rule, target: e.target.value })}
-              className={input}
               dir="ltr"
               data-testid="rule-target"
             />

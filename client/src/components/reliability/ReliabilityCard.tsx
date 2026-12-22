@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { t } from "@/i18n";
 import { numberFormat } from "@/lib/locale";
 import type { ReliabilityRecord } from "@/lib/customer-reliability";
+import { Badge } from "@/components/ui/badge";
 
 const TONE = {
   trusted: "bg-codiq-success-soft text-codiq-success",
@@ -43,9 +44,7 @@ export function ReliabilityCard({
             {t("reliability.percent", { percent: n(record.receivedPercent) })}
           </span>
           <span className="text-xs text-codiq-text-muted">{t("reliability.percentLabel")}</span>
-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${TONE[record.level]}`}>
-            {t(`reliability.level.${record.level}`)}
-          </span>
+          <Badge className={TONE[record.level]}>{t(`reliability.level.${record.level}`)}</Badge>
         </div>
       ) : (
         <div>

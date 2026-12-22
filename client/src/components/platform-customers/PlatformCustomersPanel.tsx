@@ -15,9 +15,7 @@ import {
 } from "@/lib/platform-customers";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { CustomerIdentityView } from "./CustomerIdentityView";
-
-const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";
+import { TextField } from "@/components/ui/field";
 const BUTTON =
   "inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong px-3 py-2 text-sm font-bold text-codiq-text hover:bg-codiq-surface-muted disabled:opacity-50";
 const COLUMNS = [
@@ -140,13 +138,13 @@ function SearchBar(props: {
         onSearch(draft);
       }}
     >
-      <input
+      <TextField
         data-testid="customers-search"
         aria-label={t("platformCustomers.search")}
         placeholder={t("platformCustomers.search")}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        className={`${FIELD} max-w-sm`}
+        className="max-w-sm"
       />
       <button type="submit" className={BUTTON}>
         <Search className="h-4 w-4" aria-hidden="true" />

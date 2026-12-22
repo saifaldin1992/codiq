@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 5213,
-  "blocks": 411,
-  "percent": 2.76
+  "duplicatedLines": 5191,
+  "blocks": 409,
+  "percent": 2.75
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
@@ -44,15 +44,15 @@
   "client/src/components/order-workspace/detail.tsx": 10,
   "client/src/components/order-workspace/list.tsx": 10,
   "client/src/components/platform-maintenance/incidents.tsx": 13,
-  "client/src/components/platform-maintenance/windows.tsx": 32,
-  "client/src/components/platform-services/overrides.tsx": 28,
+  "client/src/components/platform-maintenance/windows.tsx": 30,
+  "client/src/components/platform-services/overrides.tsx": 26,
   "client/src/components/storefront-settings-types.ts": 8,
   "client/src/components/stores-manager/list.tsx": 9,
   "client/src/lib/storefront-api.ts": 25,
   "client/src/market/components/ProductBrowser.tsx": 8,
   "client/src/market/components/RankingSheet.tsx": 8,
-  "client/src/market/pages/MarketCategoryPage.tsx": 18,
-  "client/src/market/pages/MarketSectionPages.tsx": 18,
+  "client/src/market/pages/MarketCategoryPage.tsx": 9,
+  "client/src/market/pages/MarketSectionPages.tsx": 9,
   "client/src/market/pages/MarketStorePage.tsx": 8,
   "client/src/market/pages/MarketTicketsPages.tsx": 8,
   "client/src/pages/CustomerAddressesPage.tsx": 9,

@@ -16,14 +16,13 @@ import {
 } from "@/lib/customer-groups";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 const CHIP_ON = "bg-codiq-accent text-codiq-on-fill shadow-sm";
 const CHIP_OFF =
   "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover";
 const chip = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${on ? CHIP_ON : CHIP_OFF}`;
-const field =
-  "h-8 rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs text-codiq-text outline-none focus:border-codiq-accent";
 const message = (error: unknown) =>
   error instanceof Error ? error.message : t("customers.groups.failed");
 
@@ -169,12 +168,13 @@ function GroupLine({ group, busy, onRename, onDelete }: LineProps) {
           {group.name} · {group.memberCount}
         </span>
       ) : (
-        <input
+        <TextField
           value={draft}
           maxLength={60}
           onChange={(event) => setDraft(event.target.value)}
           aria-label={t("customers.groups.rename")}
-          className={`${field} w-40`}
+          fieldSize="sm"
+          className="w-40"
         />
       )}
       {draft === null ? (
@@ -215,13 +215,14 @@ function NewGroupForm(props: { busy: boolean; onCreate: (name: string) => Promis
         if (await props.onCreate(name.trim())) setName("");
       }}
     >
-      <input
+      <TextField
         value={name}
         maxLength={60}
         onChange={(event) => setName(event.target.value)}
         aria-label={t("customers.groups.newName")}
         placeholder={t("customers.groups.newName")}
-        className={`${field} w-48`}
+        fieldSize="sm"
+        className="w-48"
       />
       <Button
         type="submit"

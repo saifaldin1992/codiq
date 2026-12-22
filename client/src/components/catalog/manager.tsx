@@ -47,6 +47,8 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { ProductListSection } from "./product-list";
 import { NO_FILTERS, filtersQuery, type ProductField } from "./list-filters";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { IconTile } from "@/components/ui/icon-tile";
+import { SelectField } from "@/components/ui/field";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
@@ -405,9 +407,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
         >
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-              <PackagePlus className="h-5 w-5" />
-            </span>
+            <IconTile icon={PackagePlus} />
             <div>
               <h2 className="font-bold text-codiq-text">إضافة منتج فعلي</h2>
               <p className="text-xs text-codiq-text-muted">
@@ -458,12 +458,11 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
                 التصنيف
               </span>
-              <select
+              <SelectField
                 value={newProduct.categoryId}
                 onChange={(event) =>
                   setNewProduct({ ...newProduct, categoryId: event.target.value })
                 }
-                className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text"
               >
                 <option value="">بلا تصنيف</option>
                 {categories.map((category) => (
@@ -471,7 +470,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                     {category.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           </div>
           <DescriptionField

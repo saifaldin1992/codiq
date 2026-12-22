@@ -12,6 +12,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { formatWhen } from "@/components/pos-review-queue";
 import { Notice } from "@/components/ui/notice";
+import { TextAreaField } from "@/components/ui/field";
 
 type Sent = {
   id: string;
@@ -29,8 +30,6 @@ type Overview = {
 };
 
 const MAX = 120;
-const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm";
 
 function useBroadcasts(storeSlug: string) {
   const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/push/broadcasts`;
@@ -113,12 +112,11 @@ function Composer({
   }
   return (
     <div className="space-y-2">
-      <textarea
+      <TextAreaField
         aria-label={t("pushBroadcast.body")}
         placeholder={t("pushBroadcast.body")}
         maxLength={MAX}
         rows={3}
-        className={FIELD}
         value={body}
         onChange={(event) => setBody(event.target.value)}
         data-testid="push-broadcast-body"

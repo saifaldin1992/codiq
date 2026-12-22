@@ -19,9 +19,8 @@ import {
 import { Notice } from "@/components/ui/notice";
 import { useStoreList } from "./use-store-list";
 import { BrandMarketLink } from "./brand-market-link";
-
-const INPUT =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent";
+import { IconTile } from "@/components/ui/icon-tile";
+import { TextField } from "@/components/ui/field";
 export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
   const storeBase = storeApiBase(storeSlug);
   const { rows: brands, failure, act } = useStoreList(storeBase, fetchBrands, t("brands.failed"));
@@ -31,9 +30,7 @@ export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
       className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <BadgeCheck className="h-5 w-5" />
-        </span>
+        <IconTile icon={BadgeCheck} />
         <div>
           <h2 className="font-black text-codiq-text">{t("brands.title")}</h2>
           <p className="mt-1 text-xs leading-5 text-codiq-text-muted">{t("brands.intro")}</p>
@@ -83,14 +80,13 @@ function NewBrand({ onAdd }: { onAdd: (name: string) => Promise<boolean> }) {
         setBusy(false);
       }}
     >
-      <input
+      <TextField
         data-testid="brand-name"
         aria-label={t("brands.name")}
         placeholder={t("brands.name")}
         maxLength={60}
         value={name}
         onChange={(event) => setName(event.target.value)}
-        className={INPUT}
       />
       <Button type="submit" disabled={busy} data-testid="brand-add" className="shrink-0 rounded-xl">
         <Plus className="ml-1 h-4 w-4" />
@@ -113,12 +109,12 @@ function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
   if (draft !== null)
     return (
       <li className="flex flex-wrap items-center gap-2 py-3">
-        <input
+        <TextField
           aria-label={t("brands.name")}
           maxLength={60}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          className={`${INPUT} min-w-0 flex-1`}
+          className="min-w-0 flex-1"
         />
         <Button
           size="sm"

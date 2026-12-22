@@ -46,6 +46,8 @@ import {
   basePath,
 } from "./shared";
 import { BulkStatusSelect } from "./bulk-status-select";
+import { Badge } from "@/components/ui/badge";
+import { SelectField, TextField } from "@/components/ui/field";
 
 export function OrderList({
   scope,
@@ -309,9 +311,9 @@ export function OrderList({
                 تصدير CSV
               </a>
             ) : null}
-            <span className="rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-bold text-codiq-text-muted">
+            <Badge tone="neutral" size="lg">
               {activeFilterLabel}
-            </span>
+            </Badge>
           </div>
         </div>
         <div
@@ -391,12 +393,9 @@ export function OrderList({
                 />
                 تحديد الكل
               </label>
-              <span
-                data-testid="orders-bulk-count"
-                className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover"
-              >
+              <Badge data-testid="orders-bulk-count" tone="accent">
                 {selectedVisible.length} محدد
-              </span>
+              </Badge>
               <BulkStatusSelect value={bulkStatus} onChange={setBulkStatus} />
               <Button
                 type="button"
@@ -545,61 +544,56 @@ export function OrderList({
           <FilterField label="البحث برقم الطلب">
             <div className="relative">
               <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-              <input
+              <TextField
                 aria-label="البحث برقم الطلب"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={scope.kind === "merchant" ? t("orders.board.searchHint") : "ORD-1001"}
-                className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+                className="pr-9 pl-3"
               />
             </div>
           </FilterField>
           <FilterField label="من تاريخ">
-            <input
+            <TextField
               aria-label="من تاريخ"
               value={from}
               onChange={(event) => setFrom(event.target.value)}
               type="date"
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
           </FilterField>
           <FilterField label="إلى تاريخ">
-            <input
+            <TextField
               aria-label="إلى تاريخ"
               value={to}
               onChange={(event) => setTo(event.target.value)}
               type="date"
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
           </FilterField>
           {scope.kind === "platform" ? (
             <>
               <FilterField label="معرّف المتجر">
-                <input
+                <TextField
                   aria-label="معرّف المتجر"
                   value={storeSlug}
                   onChange={(event) => setStoreSlug(event.target.value)}
                   placeholder="store-slug"
-                  className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                 />
               </FilterField>
               <FilterField label="معرّف التاجر">
-                <input
+                <TextField
                   aria-label="معرّف التاجر"
                   value={merchantId}
                   onChange={(event) => setMerchantId(event.target.value)}
                   placeholder="UUID"
-                  className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                 />
               </FilterField>
             </>
           ) : null}
           <FilterField label="الحالة">
-            <select
+            <SelectField
               aria-label="الحالة"
               value={selectedStatus}
               onChange={(event) => setSelectedStatus(event.target.value as OrderStatus | "")}
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             >
               <option value="">كل الحالات</option>
               {Object.entries(statuses).map(([value, status]) => (
@@ -607,7 +601,7 @@ export function OrderList({
                   {status.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </FilterField>
           <div className="flex items-end gap-2">
             <Button

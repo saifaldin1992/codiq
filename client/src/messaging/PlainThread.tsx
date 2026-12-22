@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
 import { LOCALE } from "@/lib/locale";
+import { TextAreaField } from "@/components/ui/field";
 
 export type PlainMessage = {
   id: string;
@@ -41,14 +42,13 @@ function PlainComposer({
           .finally(() => setBusy(false));
       }}
     >
-      <textarea
+      <TextAreaField
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         rows={2}
         maxLength={4000}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm"
         data-testid={`${testId}-input`}
       />
       <button

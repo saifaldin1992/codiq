@@ -22,6 +22,8 @@ import {
 import { addCreated, appendPage } from "@/lib/oldest-first-list";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 /**
  * MD-1 «ملاحظات ووسوم داخلية على الطلب» — merchant-side only.
@@ -156,9 +158,7 @@ export function OrderInternalPanel({
           <MessageSquareText className="h-4 w-4 text-codiq-accent" />
           <h3 className="text-base font-bold text-codiq-text">ملاحظات ووسوم داخلية</h3>
         </div>
-        <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[10px] font-bold text-codiq-text-muted">
-          داخلي — لا يظهر للزبون
-        </span>
+        <Badge tone="neutral">داخلي — لا يظهر للزبون</Badge>
       </div>
       {failure ? (
         <Notice tone="danger" size="sm" className="mt-3">{failure}</Notice>
@@ -178,10 +178,7 @@ export function OrderInternalPanel({
         </div>
         <div className="mt-2.5 flex flex-wrap gap-1.5" data-testid="order-tag-chips">
           {tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-secondary"
-            >
+            <Badge key={tag} tone="neutral">
               {tag}
               <button
                 type="button"
@@ -193,14 +190,14 @@ export function OrderInternalPanel({
               >
                 <X className="h-3 w-3" />
               </button>
-            </span>
+            </Badge>
           ))}
           {!tags.length ? (
             <span className="text-[11px] text-codiq-text-muted">لا توجد وسوم بعد.</span>
           ) : null}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <input
+          <TextField
             value={draftTag}
             maxLength={ORDER_TAG_MAX_LENGTH}
             aria-label="وسم داخلي جديد"
@@ -213,7 +210,8 @@ export function OrderInternalPanel({
               }
             }}
             placeholder={`حتى ${ORDER_TAG_MAX_LENGTH} حرفاً`}
-            className="w-48 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent"
+            fieldSize="sm"
+            className="w-48"
           />
           <Button
             type="button"
@@ -263,7 +261,7 @@ export function OrderInternalPanel({
           </div>
         )}
         <div className="mt-3">
-          <textarea
+          <TextAreaField
             value={draftNote}
             onChange={(event) => setDraftNote(event.target.value)}
             maxLength={ORDER_NOTE_MAX_LENGTH}
@@ -271,7 +269,6 @@ export function OrderInternalPanel({
             aria-label="ملاحظة داخلية جديدة"
             data-testid="order-note-input"
             placeholder="تظهر لك ولطاقم المتجر فقط."
-            className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
           />
           <div className="mt-2 flex items-center justify-between gap-2">
             <span className="text-[11px] text-codiq-text-muted">

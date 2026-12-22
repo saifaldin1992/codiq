@@ -8,6 +8,7 @@ import { ShoppingBag, ShoppingCart } from "lucide-react";
 import { storePalette, type StoreFont } from "@shared/storefront/theme";
 import { fontStack } from "@/lib/store-theme";
 import { arStoreTheme } from "@/i18n/ar-store-theme";
+import { Badge } from "@/components/ui/badge";
 
 export function ThemePreview({
   accent,
@@ -49,9 +50,9 @@ export function ThemePreview({
               <span className="text-xs font-bold text-codiq-text">
                 {arStoreTheme["preview.product"]}
               </span>
-              <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-on-soft">
+              <Badge tone="accent" size="sm">
                 {arStoreTheme["preview.badge"]}
-              </span>
+              </Badge>
             </div>
             <p className="mt-1 text-xs text-codiq-text-secondary">
               {arStoreTheme["preview.price"]}

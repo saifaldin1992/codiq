@@ -15,6 +15,7 @@ import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Badge } from "@/components/ui/badge";
 
 type Slot = {
   id: string;
@@ -115,12 +116,9 @@ export function MarketCampaignPage() {
             <Zap className="h-5 w-5 text-codiq-danger" /> عرض الساعة
           </h2>
           {page.current ? (
-            <span
-              className="rounded-full bg-codiq-danger-soft px-3 py-1 text-xs font-black text-codiq-danger"
-              data-testid="market-campaign-countdown"
-            >
+            <Badge tone="danger" size="lg" data-testid="market-campaign-countdown">
               ينتهي خلال <Countdown until={page.current.endsAt} />
-            </span>
+            </Badge>
           ) : null}
         </div>
         {page.current ? (

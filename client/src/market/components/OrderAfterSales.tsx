@@ -7,6 +7,7 @@ import { accountCall } from "../market-shopper";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import type { AfterSalesOptions, Reason } from "./order-after-sales-types";
+import { TextAreaField } from "@/components/ui/field";
 
 export type AfterSales = {
   deliveryStage: { code: string; label: string } | null;
@@ -225,13 +226,12 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
           name="cancel-reason"
         />
       ) : <LoadingSkeleton />}
-      <textarea
+      <TextAreaField
         value={details}
         onChange={(event) => setDetails(event.target.value)}
         maxLength={500}
         rows={2}
         placeholder="تفاصيل إضافيّة (اختياريّ)"
-        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm text-codiq-text"
       />
       <Failure text={failure} />
       <button
@@ -416,13 +416,12 @@ export function RateOrder({
           ))}
         </div>
       ) : null}
-      <textarea
+      <TextAreaField
         value={note}
         onChange={(event) => setNote(event.target.value)}
         maxLength={1000}
         rows={3}
         placeholder="اكتب ملاحظتك (اختياريّ)"
-        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm text-codiq-text"
         data-testid="market-rate-note"
       />
       <Failure text={failure} />
@@ -551,13 +550,12 @@ export function ReturnOrder({
           name="return-reason"
         />
       ) : <LoadingSkeleton />}
-      <textarea
+      <TextAreaField
         value={details}
         onChange={(event) => setDetails(event.target.value)}
         maxLength={500}
         rows={2}
         placeholder={reason === "other" ? "اكتب السبب" : "تفاصيل تساعد المتجر (اختياريّ)"}
-        className="w-full rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm text-codiq-text"
         data-testid="market-return-details"
       />
       <Failure text={failure} />

@@ -28,6 +28,8 @@ import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SectionLabel } from "@/components/ui/section-label";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 type Summary = {
   period: { from: string; to: string };
@@ -233,9 +235,7 @@ function StatCard({
     >
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
-        </div>
+        <IconTile icon={Icon} size="sm" />
       </div>
       <p className="mt-3 text-2xl font-bold tracking-[-0.02em] text-codiq-text">{value}</p>
       <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">{hint}</p>
@@ -467,9 +467,9 @@ export function MerchantAnalytics({
                       <td className="py-2.5 pl-3 font-semibold text-codiq-text">
                         {product.productName}
                         {product.variantName && product.variantName !== product.productName ? (
-                          <span className="mr-1.5 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-on-soft">
+                          <Badge tone="accent" size="sm" className="mr-1.5">
                             {product.variantName}
-                          </span>
+                          </Badge>
                         ) : null}
                       </td>
                       <td className="py-2.5 pl-3 text-xs text-codiq-text-muted" dir="ltr">

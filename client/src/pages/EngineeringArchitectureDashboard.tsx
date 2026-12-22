@@ -30,6 +30,8 @@ import {
   type ArchitectureLayer,
   type RoadmapStage,
 } from "@/lib/engineering-roadmap-data";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 type TimelineFilter = "all" | "product" | "readiness";
 
@@ -226,11 +228,7 @@ function StageCard({
       />
       <span className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
-          <span
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${selected ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-canvas text-codiq-text-secondary"}`}
-          >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-          </span>
+          <IconTile icon={Icon} tone={selected ? "accent" : "neutral"} size="sm" />
           <span className="min-w-0">
             <span className="block text-[11px] font-bold text-codiq-accent">
               المرحلة {stage.phase}
@@ -248,14 +246,8 @@ function StageCard({
         {stage.emphasis}
       </span>
       <span className="mt-3 flex flex-wrap gap-1.5">
-        <span
-          className={`rounded-full px-2 py-1 text-[10px] font-bold ring-1 ring-inset ${statusClasses[stage.status]}`}
-        >
-          {stage.status}
-        </span>
-        <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${riskClasses[stage.risk]}`}>
-          مخاطر {stage.risk}
-        </span>
+        <Badge className={`ring-1 ring-inset ${statusClasses[stage.status]}`}>{stage.status}</Badge>
+        <Badge className={riskClasses[stage.risk]}>مخاطر {stage.risk}</Badge>
       </span>
     </button>
   );
@@ -294,14 +286,14 @@ export default function EngineeringArchitectureDashboard() {
             </div>
           </div>
           <div className="hidden items-center gap-2 md:flex">
-            <span className="rounded-full bg-codiq-success-soft px-3 py-1.5 text-xs font-bold text-codiq-success">
+            <Badge tone="success" size="lg">
               <CheckCircle2 className="ml-1 inline h-3.5 w-3.5" />
               {engineeringFacts.completedFoundation}
-            </span>
-            <span className="rounded-full bg-codiq-warning-soft px-3 py-1.5 text-xs font-bold text-codiq-warning">
+            </Badge>
+            <Badge tone="warning" size="lg">
               <CircleAlert className="ml-1 inline h-3.5 w-3.5" />
               {engineeringFacts.blockedCurrent}
-            </span>
+            </Badge>
           </div>
           <button
             type="button"
@@ -366,9 +358,7 @@ export default function EngineeringArchitectureDashboard() {
                   حدود tenant داخل الخادم والبيانات
                 </p>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-success-soft text-codiq-success">
-                <LockKeyhole className="h-5 w-5" />
-              </span>
+              <IconTile icon={LockKeyhole} tone="success" />
             </div>
             <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
               {engineeringFacts.invariant}
@@ -380,9 +370,7 @@ export default function EngineeringArchitectureDashboard() {
                 <p className="text-xs font-bold text-codiq-text-muted">دليل التغيير</p>
                 <p className="mt-1 text-base font-bold text-codiq-text">PR محمي وCI تكامل حاجب</p>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-                <GitPullRequest className="h-5 w-5" />
-              </span>
+              <IconTile icon={GitPullRequest} />
             </div>
             <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
               توجد وظيفة متصفح مرئية لكن غير حاجبة إلى حين إغلاق B-15.
@@ -394,9 +382,7 @@ export default function EngineeringArchitectureDashboard() {
                 <p className="text-xs font-bold text-codiq-text-muted">قرار قبل التنفيذ</p>
                 <p className="mt-1 text-base font-bold text-codiq-text">لا افتراضات تشغيلية</p>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-warning-soft text-codiq-warning">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
+              <IconTile icon={ShieldCheck} tone="warning" />
             </div>
             <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
               أي مرحلة مستقبلية تحتاج نطاقاً معتمداً، اختبارات، وموافقة صريحة قبل الدمج.
@@ -522,16 +508,10 @@ export default function EngineeringArchitectureDashboard() {
                   <span className="rounded-full bg-codiq-accent px-2.5 py-1 text-[11px] font-bold text-codiq-on-fill">
                     المرحلة {activeStage.phase}
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${statusClasses[activeStage.status]}`}
-                  >
+                  <Badge className={`ring-1 ring-inset ${statusClasses[activeStage.status]}`}>
                     {activeStage.status}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${riskClasses[activeStage.risk]}`}
-                  >
-                    مخاطر {activeStage.risk}
-                  </span>
+                  </Badge>
+                  <Badge className={riskClasses[activeStage.risk]}>مخاطر {activeStage.risk}</Badge>
                 </div>
                 <h3 className="mt-4 text-xl font-bold text-codiq-text">{activeStage.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-codiq-text-secondary">

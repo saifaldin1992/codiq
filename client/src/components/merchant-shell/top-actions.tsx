@@ -13,6 +13,7 @@ import {
   attentionTotal,
   type AttentionCounts,
 } from "@/lib/store-attention";
+import { Badge } from "@/components/ui/badge";
 
 const QUICK = [
   { key: "product", path: "/merchant/dashboard/products/add" },
@@ -59,7 +60,9 @@ export function MerchantTopActions({ counts, go }: Props) {
         >
           <BellDot className={`h-4 w-4 ${total ? "text-codiq-danger" : ""}`} />
           <span className="hidden sm:inline">{t("shell.attention.title")}</span>
-          <span className="rounded-full bg-codiq-neutral-soft px-1.5 tabular-nums">{total}</span>
+          <Badge tone="neutral" size="sm" className="tabular-nums">
+            {total}
+          </Badge>
         </button>
       ) : null}
       <AllSectionsButton className={pill} go={go} />

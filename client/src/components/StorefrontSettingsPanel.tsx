@@ -40,6 +40,7 @@ import { ReachCards } from "./storefront-settings/ReachCards";
 import { ThemeCard } from "./storefront-settings/ThemeCard";
 import { OrderThanksCard } from "./storefront-settings/OrderThanksCard";
 import type { Banner, BannerPlacement } from "./storefront-settings-types";
+import { TextAreaField, TextField } from "@/components/ui/field";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 const PLACEMENT_LABEL: Record<BannerPlacement, string> = {
   hero: "السلايدر الرئيسي — أعلى الصفحة",
@@ -59,8 +60,6 @@ const SECTION_HINT: Record<HomeSection["key"], string> = {
 };
 /** Both slider sections are pictures; collections carry each its own title (ق-279). */
 const TITLELESS_SECTIONS: HomeSection["key"][] = ["banners", "banners_mid", "collections"];
-const field =
-  "h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent";
 const label = "block space-y-1.5 text-xs font-bold text-codiq-text-secondary";
 
 function SaveRow({
@@ -210,35 +209,32 @@ function IdentityCard({
       >
         <label className={label}>
           اسم المتجر
-          <input
+          <TextField
             data-testid="storefront-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
             minLength={2}
             maxLength={80}
             required
-            className={field}
           />
         </label>
         <label className={label}>
           عنوان الترحيب <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
-          <input
+          <TextField
             data-testid="storefront-headline"
             value={headline}
             onChange={(event) => setHeadline(event.target.value)}
             maxLength={120}
             placeholder="مثال: عطور أصلية تصل بابك"
-            className={field}
           />
         </label>
         <label className={`${label} sm:col-span-2`}>
           سطر تحت العنوان <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
-          <input
+          <TextField
             value={subline}
             onChange={(event) => setSubline(event.target.value)}
             maxLength={300}
             placeholder="مثال: توصيل لكل العراق — الدفع عند الاستلام"
-            className={field}
           />
         </label>
         <div className="sm:col-span-2">
@@ -280,13 +276,12 @@ function AnnouncementCard({
       >
         <label className={label}>
           نص الإعلان
-          <input
+          <TextField
             data-testid="announcement-text"
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={200}
             placeholder="اكتب جملة الإعلان…"
-            className={field}
           />
         </label>
         <label className="mt-3 flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
@@ -521,22 +516,22 @@ function BannerRow({
         <label className="space-y-1 text-[11px] font-bold text-codiq-text-secondary">
           رابط عند النقر{" "}
           <span className="font-semibold text-codiq-text-muted">(اختياري، https)</span>
-          <input
+          <TextField
             value={link}
             onChange={(event) => setLink(event.target.value)}
             dir="ltr"
             placeholder="https://…"
-            className="h-9 w-full rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
+            fieldSize="sm"
           />
         </label>
         <label className="space-y-1 text-[11px] font-bold text-codiq-text-secondary">
           وصف الصورة <span className="font-semibold text-codiq-text-muted">(لقارئ الشاشة)</span>
-          <input
+          <TextField
             value={alt}
             onChange={(event) => setAlt(event.target.value)}
             maxLength={200}
             placeholder="مثال: عرض العيد"
-            className="h-9 w-full rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
+            fieldSize="sm"
           />
         </label>
         <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
@@ -687,7 +682,7 @@ function SectionsCard({
               {TITLELESS_SECTIONS.includes(section.key) ? (
                 <span className="flex-1 text-xs text-codiq-text-muted">بلا عنوان</span>
               ) : (
-                <input
+                <TextField
                   value={section.title}
                   onChange={(event) =>
                     setSections((current) =>
@@ -698,7 +693,8 @@ function SectionsCard({
                   }
                   maxLength={60}
                   aria-label={`عنوان ${SECTION_HINT[section.key]}`}
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-codiq-border bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
+                  fieldSize="sm"
+                  className="min-w-0 flex-1"
                 />
               )}
               <span className="flex items-center gap-1">
@@ -784,51 +780,47 @@ function ContactCard({
       >
         <label className={label}>
           واتساب
-          <input
+          <TextField
             data-testid="contact-whatsapp"
             value={form.supportWhatsapp}
             onChange={set("supportWhatsapp")}
             inputMode="tel"
             dir="ltr"
             placeholder="07XXXXXXXXX"
-            className={field}
           />
         </label>
         <label className={label}>
           هاتف الدعم
-          <input
+          <TextField
             data-testid="contact-phone"
             value={form.supportPhone}
             onChange={set("supportPhone")}
             inputMode="tel"
             dir="ltr"
             placeholder="07XXXXXXXXX"
-            className={field}
           />
         </label>
         <label className={label}>
           بريد الدعم
-          <input
+          <TextField
             data-testid="contact-email"
             value={form.supportEmail}
             onChange={set("supportEmail")}
             type="email"
             dir="ltr"
-            className={field}
           />
         </label>
         <label className={label}>
           المدينة
-          <input value={form.city} onChange={set("city")} maxLength={60} className={field} />
+          <TextField value={form.city} onChange={set("city")} maxLength={60} />
         </label>
         <label className={`${label} sm:col-span-2`}>
           العنوان
-          <input
+          <TextField
             value={form.addressLine}
             onChange={set("addressLine")}
             maxLength={200}
             placeholder="الشارع، المنطقة، أقرب نقطة دالة"
-            className={field}
           />
         </label>
         <div className="sm:col-span-2">
@@ -886,65 +878,59 @@ function SocialCard({
       >
         <label className={label}>
           إنستغرام
-          <input
+          <TextField
             data-testid="social-instagram"
             value={form.socialInstagram}
             onChange={set("socialInstagram")}
             dir="ltr"
             placeholder="username"
-            className={field}
           />
         </label>
         <label className={label}>
           فيسبوك
-          <input
+          <TextField
             value={form.socialFacebook}
             onChange={set("socialFacebook")}
             dir="ltr"
             placeholder="page.name"
-            className={field}
           />
         </label>
         <label className={label}>
           تيك توك
-          <input
+          <TextField
             value={form.socialTiktok}
             onChange={set("socialTiktok")}
             dir="ltr"
             placeholder="username"
-            className={field}
           />
         </label>
         <label className={label}>
           إكس
-          <input
+          <TextField
             value={form.socialX}
             onChange={set("socialX")}
             dir="ltr"
             placeholder="username"
-            className={field}
           />
         </label>
         <label className={label}>
           سناب شات
-          <input
+          <TextField
             data-testid="social-snapchat"
             value={form.socialSnapchat}
             onChange={set("socialSnapchat")}
             dir="ltr"
             placeholder="username"
-            className={field}
           />
         </label>
         <label className={label}>
           يوتيوب
-          <input
+          <TextField
             data-testid="social-youtube"
             value={form.socialYoutube}
             onChange={set("socialYoutube")}
             dir="ltr"
             placeholder="channel"
-            className={field}
           />
         </label>
         <div className="sm:col-span-2">
@@ -977,8 +963,6 @@ function PoliciesCard({
       policyPrivacy: settings.policyPrivacy ?? "",
     });
   }, [settings.policyReturn, settings.policyDelivery, settings.policyPrivacy]);
-  const area =
-    "min-h-28 w-full resize-y rounded-xl border border-codiq-border bg-codiq-surface p-3 text-sm leading-6 text-codiq-text outline-none focus:border-codiq-accent";
   return (
     <Card
       icon={ScrollText}
@@ -995,38 +979,38 @@ function PoliciesCard({
       >
         <label className={label}>
           سياسة الإرجاع والاستبدال
-          <textarea
+          <TextAreaField
             data-testid="policy-return"
             value={form.policyReturn}
             onChange={(event) =>
               setForm((current) => ({ ...current, policyReturn: event.target.value }))
             }
             maxLength={5000}
-            className={area}
+            className="min-h-28 resize-y leading-6"
             placeholder="مثال: الإرجاع خلال ٧ أيام بحالة المنتج الأصلية…"
           />
         </label>
         <label className={label}>
           سياسة التوصيل
-          <textarea
+          <TextAreaField
             value={form.policyDelivery}
             onChange={(event) =>
               setForm((current) => ({ ...current, policyDelivery: event.target.value }))
             }
             maxLength={5000}
-            className={area}
+            className="min-h-28 resize-y leading-6"
             placeholder="مثال: التوصيل خلال ٢–٤ أيام عمل داخل بغداد…"
           />
         </label>
         <label className={label}>
           سياسة الخصوصية
-          <textarea
+          <TextAreaField
             value={form.policyPrivacy}
             onChange={(event) =>
               setForm((current) => ({ ...current, policyPrivacy: event.target.value }))
             }
             maxLength={5000}
-            className={area}
+            className="min-h-28 resize-y leading-6"
           />
         </label>
         <SaveRow busy={busy} error={error} />
@@ -1056,8 +1040,6 @@ function PagesCard({
   useEffect(() => {
     setPages(settings.customPages ?? []);
   }, [settings.customPages]);
-  const area =
-    "min-h-28 w-full resize-y rounded-xl border border-codiq-border bg-codiq-surface p-3 text-sm leading-6 text-codiq-text outline-none focus:border-codiq-accent";
   const set = (index: number, patch: Partial<CustomPage>) =>
     setPages((current) => current.map((page, at) => (at === index ? { ...page, ...patch } : page)));
   return (
@@ -1094,23 +1076,21 @@ function PagesCard({
               <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                 <label className={label}>
                   عنوان الصفحة
-                  <input
+                  <TextField
                     value={page.title}
                     onChange={(event) => set(index, { title: event.target.value })}
                     maxLength={80}
                     placeholder="من نحن"
-                    className={field}
                   />
                 </label>
                 <label className={label}>
                   رابطها <span className="font-semibold text-codiq-text-muted">(إنجليزي)</span>
-                  <input
+                  <TextField
                     value={page.slug}
                     onChange={(event) => set(index, { slug: event.target.value })}
                     dir="ltr"
                     maxLength={40}
                     placeholder="about-us"
-                    className={field}
                   />
                 </label>
                 <div className="flex items-end">
@@ -1128,11 +1108,11 @@ function PagesCard({
               </div>
               <label className={label}>
                 النص
-                <textarea
+                <TextAreaField
                   value={page.body}
                   onChange={(event) => set(index, { body: event.target.value })}
                   maxLength={20000}
-                  className={area}
+                  className="min-h-28 resize-y leading-6"
                   placeholder="اكتب صفحتك هنا. سطر فارغ يبدأ فقرة جديدة."
                 />
               </label>

@@ -125,8 +125,6 @@ export function Field({ label, children }: { label: string; children: React.Reac
   );
 }
 
-export const inputClass =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";
 
 export function couponValueLabel(coupon: Coupon) {
   if (coupon.kind === "percent") return `خصم ${coupon.percentOff}%`;

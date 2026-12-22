@@ -17,6 +17,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { governorateLabel } from "@shared/geo/governorates";
 import { Address, DeliveryArea, errorMessage, storefrontApi } from "@/lib/storefront-api";
+import { Badge } from "@/components/ui/badge";
 
 type Editing = { id: string | "new"; draft: AddressDraft; isDefault: boolean } | null;
 
@@ -259,9 +260,7 @@ export default function CustomerAddressesPage() {
                   <p className="flex items-center gap-2 font-black text-codiq-text">
                     {address.recipientName}
                     {address.isDefault ? (
-                      <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-codiq-accent-on-soft">
-                        افتراضي
-                      </span>
+                      <Badge tone="accent" size="sm">افتراضي</Badge>
                     ) : null}
                   </p>
                   <p className="mt-1 text-sm leading-6 text-codiq-text-muted">

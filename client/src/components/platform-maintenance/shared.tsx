@@ -50,9 +50,6 @@ export type IncidentView = {
 
 export { dashboardApi as api } from "@/lib/dashboard-api";
 
-export const input =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent";
-
 export const label = "mb-1 block text-xs font-bold text-codiq-text-muted";
 
 export const SCOPE_LABELS = {

@@ -10,6 +10,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { PanelCard } from "@/components/ui/panel-card";
 import { type StoreSummary, apiJson, StatusPill, SLUG_HINT, slugPattern } from "./shared";
+import { Badge } from "@/components/ui/badge";
+import { TextField } from "@/components/ui/field";
 
 export function StoresList({
   activeStoreSlug,
@@ -103,9 +105,7 @@ export function StoresList({
                 <p className="truncate text-sm font-bold text-codiq-text">{store.name}</p>
                 <StatusPill isActive={store.isActive} />
                 {store.slug === activeStoreSlug ? (
-                  <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
-                    متجر الجلسة
-                  </span>
+                  <Badge tone="accent">متجر الجلسة</Badge>
                 ) : null}
               </div>
               <p className="mt-1 truncate text-xs text-codiq-text-muted" dir="ltr">
@@ -179,23 +179,23 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
       <form onSubmit={(event) => void createStore(event)} className="space-y-4" noValidate>
         <label className="block text-xs font-bold text-codiq-text-secondary">
           اسم المتجر
-          <input
+          <TextField
             name="storeName"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+            className="mt-1.5"
             autoComplete="off"
           />
         </label>
         <label className="block text-xs font-bold text-codiq-text-secondary">
           رابط المتجر
-          <input
+          <TextField
             name="storeSlug"
             dir="ltr"
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
             placeholder="my-store"
-            className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-left text-sm outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+            className="mt-1.5 text-left"
             autoComplete="off"
           />
         </label>

@@ -8,6 +8,7 @@ import { Bold, Heading, List } from "lucide-react";
 import { t } from "@/i18n";
 import { RichDescription } from "@/components/rich/description";
 import { applyMarkup, type MarkupKind } from "@/lib/rich-description";
+import { TextAreaField } from "@/components/ui/field";
 
 const TOOLS = [
   ["heading", Heading, "description.heading"],
@@ -54,7 +55,7 @@ export function DescriptionField(props: {
           ))}
         </span>
       </span>
-      <textarea
+      <TextAreaField
         ref={area}
         aria-label={t("description.label")}
         data-testid="product-description"
@@ -62,7 +63,6 @@ export function DescriptionField(props: {
         maxLength={4000}
         onChange={(event) => props.onChange(event.target.value)}
         rows={props.rows}
-        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
       />
       {marked ? (
         <div className="mt-2 rounded-xl bg-codiq-canvas px-3.5 py-2.5">

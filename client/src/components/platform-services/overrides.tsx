@@ -6,9 +6,11 @@
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
-import { type Override, api, label, input, stateTone } from "./shared";
+import { type Override, api, label, stateTone } from "./shared";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
 import { LOCALE } from "@/lib/locale";
+import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 const OVERRIDE_STATES = [
   "AVAILABLE",
@@ -111,24 +113,22 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block">
             <span className={label}>النطاق</span>
-            <select
+            <SelectField
               value={form.scope}
               onChange={(e) => setForm({ ...form, scope: e.target.value })}
-              className={input}
               data-testid="override-scope"
             >
               <option value="store">متجر واحد</option>
               <option value="merchant">تاجر بكلّ متاجره</option>
               <option value="platform">المنصّة كلّها</option>
-            </select>
+            </SelectField>
           </label>
           {form.scope === "store" ? (
             <label className="block">
               <span className={label}>رابط المتجر (slug)</span>
-              <input
+              <TextField
                 value={form.storeSlug}
                 onChange={(e) => setForm({ ...form, storeSlug: e.target.value })}
-                className={input}
                 dir="ltr"
                 data-testid="override-store"
               />
@@ -137,10 +137,9 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
           {form.scope === "merchant" ? (
             <label className="block">
               <span className={label}>بريد التاجر</span>
-              <input
+              <TextField
                 value={form.merchantEmail}
                 onChange={(e) => setForm({ ...form, merchantEmail: e.target.value })}
-                className={input}
                 dir="ltr"
                 data-testid="override-merchant"
               />
@@ -148,34 +147,31 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
           ) : null}
           <label className="block">
             <span className={label}>الموضوع</span>
-            <select
+            <SelectField
               value={form.subjectKind}
               onChange={(e) => setForm({ ...form, subjectKind: e.target.value })}
-              className={input}
             >
               <option value="capability">قدرة</option>
               <option value="service">خدمة كاملة</option>
-            </select>
+            </SelectField>
           </label>
           <label className="block">
             <span className={label}>
               رمز {form.subjectKind === "capability" ? "القدرة" : "الخدمة"}
             </span>
-            <input
+            <TextField
               value={form.subjectCode}
               onChange={(e) => setForm({ ...form, subjectCode: e.target.value })}
               placeholder={form.subjectKind === "capability" ? "delivery.manifest" : "delivery"}
-              className={input}
               dir="ltr"
               data-testid="override-subject"
             />
           </label>
           <label className="block">
             <span className={label}>الحالة</span>
-            <select
+            <SelectField
               value={form.state}
               onChange={(e) => setForm({ ...form, state: e.target.value })}
-              className={input}
               data-testid="override-state"
             >
               {OVERRIDE_STATES.map((state) => (
@@ -183,34 +179,31 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                   {OVERRIDE_LABELS[state]}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="block sm:col-span-3">
             <span className={label}>السبب (يقرؤه من يرفع التجاوز بعد شهور)</span>
-            <input
+            <TextField
               value={form.reason}
               onChange={(e) => setForm({ ...form, reason: e.target.value })}
               maxLength={300}
-              className={input}
               data-testid="override-reason"
             />
           </label>
           <label className="block">
             <span className={label}>من (اختياريّ)</span>
-            <input
+            <TextField
               type="datetime-local"
               value={form.startsAt}
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
-              className={input}
             />
           </label>
           <label className="block">
             <span className={label}>إلى (اختياريّ)</span>
-            <input
+            <TextField
               type="datetime-local"
               value={form.endsAt}
               onChange={(e) => setForm({ ...form, endsAt: e.target.value })}
-              className={input}
             />
           </label>
         </div>
@@ -252,11 +245,9 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                     <span className="text-xs text-codiq-text-muted" dir="ltr">
                       {row.subject.code}
                     </span>{" "}
-                    <span
-                      className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${stateTone(row.state)}`}
-                    >
+                    <Badge size="sm" className={`ml-2 ${stateTone(row.state)}`}>
                       {OVERRIDE_LABELS[row.state as keyof typeof OVERRIDE_LABELS] ?? row.state}
-                    </span>
+                    </Badge>
                   </p>
                   <p className="text-xs text-codiq-text-muted">
                     {row.scope === "platform"

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type Coupon = {
   id: string;
@@ -36,9 +37,6 @@ type Report = {
   couponsIssued: number;
   couponsUsed: number;
 };
-
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const money = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
@@ -154,99 +152,90 @@ export function PlatformMarketCouponsPanel() {
           كوبون السوق على حساب المنصّة: يدفع المتسوّق أقلّ، ويُدفع للمتجر كامل المبلغ.
         </p>
         <div className="grid gap-2 sm:grid-cols-3">
-          <input
+          <TextField
             value={draft.code}
             onChange={(event) => setDraft({ ...draft, code: event.target.value.toUpperCase() })}
             placeholder="الرمز (WELCOME10)"
             dir="ltr"
-            className={input}
             data-testid="coupon-new-code"
           />
-          <input
+          <TextField
             value={draft.title}
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             placeholder="العنوان"
-            className={input}
             data-testid="coupon-new-title"
           />
-          <select aria-label={t("fieldName.couponKind")}
+          <SelectField
+            aria-label={t("fieldName.couponKind")}
             value={draft.kind}
             onChange={(e) => setDraft({ ...draft, kind: e.target.value as typeof draft.kind })}
-            className={input}
           >
             <option value="percent">نسبة %</option>
             <option value="fixed">مبلغ ثابت</option>
-          </select>
+          </SelectField>
           <label className="text-xs text-codiq-text-secondary">
             {draft.kind === "percent" ? "النسبة %" : "المبلغ (د.ع)"}
-            <input
+            <TextField
               type="number"
               min={1}
               value={draft.value}
               onChange={(event) => setDraft({ ...draft, value: Number(event.target.value) })}
-              className={input}
               data-testid="coupon-new-value"
             />
           </label>
           <label className="text-xs text-codiq-text-secondary">
             أقصى خصم (اختياريّ)
-            <input
+            <TextField
               type="number"
               min={1}
               value={draft.maxDiscountIqd}
               onChange={(event) => setDraft({ ...draft, maxDiscountIqd: event.target.value })}
-              className={input}
             />
           </label>
           <label className="text-xs text-codiq-text-secondary">
             أقلّ طلب
-            <input
+            <TextField
               type="number"
               min={0}
               value={draft.minSubtotalIqd}
               onChange={(event) => setDraft({ ...draft, minSubtotalIqd: event.target.value })}
-              className={input}
             />
           </label>
           <label className="text-xs text-codiq-text-secondary">
             صالح لمدّة (يوم)
-            <input
+            <TextField
               type="number"
               min={1}
               max={365}
               value={draft.days}
               onChange={(event) => setDraft({ ...draft, days: Number(event.target.value) })}
-              className={input}
             />
           </label>
           <label className="text-xs text-codiq-text-secondary">
             الكمّيّة (اختياريّ)
-            <input
+            <TextField
               type="number"
               min={1}
               value={draft.totalLimit}
               onChange={(event) => setDraft({ ...draft, totalLimit: event.target.value })}
-              className={input}
             />
           </label>
           <label className="text-xs text-codiq-text-secondary">
             سعره بالنقاط (٠ = مجّانيّ)
-            <input
+            <TextField
               type="number"
               min={0}
               value={draft.pointsCost}
               onChange={(event) => setDraft({ ...draft, pointsCost: event.target.value })}
-              className={input}
               data-testid="coupon-new-points"
             />
           </label>
         </div>
-        <input
+        <TextField
           value={draft.storeSlugs}
           onChange={(event) => setDraft({ ...draft, storeSlugs: event.target.value })}
           placeholder="متاجر محدّدة (معرّفاتها، فارغ = كلّ المتاجر)"
           dir="ltr"
-          className={input}
         />
         <Button
           disabled={!draft.code || !draft.title || !draft.value}

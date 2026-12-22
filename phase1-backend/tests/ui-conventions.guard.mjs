@@ -28,11 +28,15 @@
  * **ق-374** — the line that says how an action went is `<Notice>` (`components/ui/notice.tsx`).
  * Copied by hand it was silent to a screen reader in 96 of 105 refusals. A `<p>` on danger-soft
  * or success-soft in bold is that line; one with its own border is a banner, and stays its own.
+ *
+ * **ق-381** — a badge, an icon tile and an outlined field are `<Badge>`, `<IconTile>` and
+ * `<TextField>` / `<SelectField>` / `<TextAreaField>`; `helpers/hand-made-shapes.mjs` finds copies.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { handMadeShapes } from "./helpers/hand-made-shapes.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CLIENT = join(repoRoot, "client", "src");
@@ -216,6 +220,20 @@ if (pasted.length) {
   process.exitCode = 1;
 }
 
+const LIBRARY = "client/src/components/ui/";
+const handMade = sourceFiles(CLIENT)
+  .filter((file) => file.endsWith(".tsx") && !relative(repoRoot, file).startsWith(LIBRARY))
+  .flatMap((file) =>
+    handMadeShapes(file, CLIENT).map(({ line, use }) => `${relative(repoRoot, file)}:${line} — use ${use}`)
+  );
+if (handMade.length) {
+  console.error(
+    `ق-381: ${handMade.length} badge(s), icon tile(s) or field(s) written by hand:\n  ` +
+      handMade.join("\n  ")
+  );
+  process.exitCode = 1;
+}
+
 const silent = findSilentLines();
 if (silent.length) {
   console.error(
@@ -263,7 +281,7 @@ if (violations.length) {
       violations.map((v) => `  ${v.file}:${v.line} — ${v.text}`).join("\n")
   );
   process.exitCode = 1;
-} else if (!spinners.length && !undecided.length && !notices.length && !silent.length && !pasted.length) {
+} else if (!spinners.length && !undecided.length && !notices.length && !silent.length && !pasted.length && !handMade.length) {
   console.log(
     JSON.stringify(
       {
@@ -276,6 +294,7 @@ if (violations.length) {
           handWrittenNotices: 0,
           silentLines: 0,
           pastedLooks: 0,
+          handMadeShapes: 0,
         },
       },
       null,

@@ -25,6 +25,7 @@ import {
   LOYALTY_POINT_VALUE_MAX as POINT_VALUE_MAX,
   LOYALTY_POINT_VALUE_MIN as POINT_VALUE_MIN,
 } from "@shared/loyalty/bounds";
+import { TextField } from "@/components/ui/field";
 
 type Loyalty = { enabled: boolean; earnPer1000: number; pointValueIqd: number };
 
@@ -149,7 +150,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
             >
               نقاط عن كل ١٠٠٠ دينار
             </label>
-            <input
+            <TextField
               id="loyalty-earn"
               data-testid="loyalty-earn"
               inputMode="numeric"
@@ -158,7 +159,6 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
                 setEarnDraft(event.target.value.replace(/\D/g, ""));
                 setNotice(null);
               }}
-              className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
             <p className="text-xs leading-5 text-codiq-text-muted">
               رقم صحيح بين ٠ و{numberFormat.format(EARN_MAX)}.
@@ -171,7 +171,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
             >
               قيمة النقطة عند الاستبدال (دينار)
             </label>
-            <input
+            <TextField
               id="loyalty-value"
               data-testid="loyalty-value"
               inputMode="numeric"
@@ -180,7 +180,6 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
                 setValueDraft(event.target.value.replace(/\D/g, ""));
                 setNotice(null);
               }}
-              className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             />
             <p className="text-xs leading-5 text-codiq-text-muted">
               رقم صحيح بين {POINT_VALUE_MIN} و{numberFormat.format(POINT_VALUE_MAX)} دينار.

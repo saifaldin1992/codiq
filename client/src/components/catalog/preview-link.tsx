@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { type Product, api } from "./shared";
 import { LOCALE } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
+import { TextField } from "@/components/ui/field";
 
 type MintedLink = { path: string; expiresAt: string };
 
@@ -33,13 +34,15 @@ function MintedLinkBox(props: {
         {until.format(new Date(expiresAt))}.
       </p>
       <div className="mt-2 flex items-center gap-2">
-        <input aria-label={t("fieldName.previewUrl")}
+        <TextField
+          aria-label={t("fieldName.previewUrl")}
           readOnly
           dir="ltr"
           value={url}
           data-testid={`product-preview-url-${sku}`}
           onFocus={(event) => event.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1.5"
+          fieldSize="sm"
+          className="min-w-0 flex-1"
         />
         <Button type="button" variant="outline" size="sm" onClick={() => void onCopy()}>
           <Copy className="ml-1 h-3.5 w-3.5" />

@@ -19,6 +19,8 @@ import {
 import { dayFormat } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
+import { SelectField } from "@/components/ui/field";
 
 type MerchantRow = {
   id: string;
@@ -170,19 +172,12 @@ export function SubscriptionsManager() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted">
-                متاجر: {merchant.storeCount}
-              </span>
-              <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
-                {merchant.plan?.name ?? "بلا خطة"}
-              </span>
+              <Badge tone="neutral">متاجر: {merchant.storeCount}</Badge>
+              <Badge tone="accent">{merchant.plan?.name ?? "بلا خطة"}</Badge>
               {merchant.isTrial && merchant.subscriptionEndsAt ? (
-                <span
-                  data-testid="subscription-trial-badge"
-                  className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-secondary"
-                >
+                <Badge data-testid="subscription-trial-badge" tone="warning">
                   تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}
-                </span>
+                </Badge>
               ) : null}
               <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
               <PaymentReceivedToggle
@@ -192,9 +187,11 @@ export function SubscriptionsManager() {
                   setPaidNow((current) => ({ ...current, [merchant.id]: value }))
                 }
               />
-              <select aria-label={t("fieldName.merchantPlan", { name: merchant.email })}
+              <SelectField
+                aria-label={t("fieldName.merchantPlan", { name: merchant.email })}
                 data-testid="subscription-plan-select"
-                className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
+                fieldSize="sm"
+                className="w-auto font-semibold"
                 value={merchant.plan?.code ?? ""}
                 disabled={busy}
                 onChange={(event) => void assign(merchant.id, event.target.value)}
@@ -205,7 +202,7 @@ export function SubscriptionsManager() {
                     {plan.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
               {merchant.paidThrough ? (
                 <RecordPaymentForm
                   busy={busy}

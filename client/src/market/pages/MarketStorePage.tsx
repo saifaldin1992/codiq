@@ -5,6 +5,7 @@
  * Shopping itself still happens in the store's own storefront until the
  * unified cart (M5); the page links there.
  */
+import { IconTile } from "@/components/ui/icon-tile";
 import { StoreHeaderActions } from "../components/FavouriteButtons";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
@@ -41,6 +42,7 @@ import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Badge } from "@/components/ui/badge";
 
 type Review = {
   id: string;
@@ -289,12 +291,9 @@ export function MarketStorePage() {
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-black text-codiq-text">أوقات الدوام</h2>
           {hours.openNow === null ? null : (
-            <span
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${hours.openNow ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
-              data-testid="market-store-open-now"
-            >
+            <Badge tone={hours.openNow ? "success" : "danger"} data-testid="market-store-open-now">
               {hours.openNow ? "مفتوح الآن" : "مغلق الآن"}
-            </span>
+            </Badge>
           )}
         </div>
         {hours.openNow === null ? (
@@ -446,11 +445,12 @@ function Detail({
 function BadgePill({ badge }: { badge: BadgeView }) {
   const Icon = BADGE_ICONS[badge.code];
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
+    <Badge
+      tone="accent"
+      className={badge.level ? TIER_CLASSES[badge.level] : undefined}
     >
       <Icon className="h-3.5 w-3.5" /> {badge.title}
-    </span>
+    </Badge>
   );
 }
 
@@ -530,11 +530,11 @@ function BadgeSheet({
                 className={`flex items-start gap-3 rounded-2xl p-3 ${badge.earned ? "bg-codiq-surface-sunken" : "opacity-55"}`}
                 data-testid={`market-badge-${badge.code}`}
               >
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badge.level ? TIER_CLASSES[badge.level] : "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
+                <IconTile
+                  icon={Icon}
+                  size="sm"
+                  className={`rounded-full ${badge.level ? TIER_CLASSES[badge.level] : ""}`}
+                />
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-codiq-text">
                     {badge.title}

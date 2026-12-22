@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { marketGet } from "../market-api";
 import { ModalOverlay } from "./ModalOverlay";
+import { Badge } from "@/components/ui/badge";
 
 type Ranking = {
   criteria: { code: string; title: string; weight: number }[];
@@ -53,9 +54,9 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
               className="flex items-center justify-between gap-3 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5"
             >
               <span className="text-sm text-codiq-text">{criterion.title}</span>
-              <span className="shrink-0 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-xs font-bold text-codiq-accent-on-soft">
+              <Badge tone="accent" size="sm">
                 {criterion.weight}%
-              </span>
+              </Badge>
             </li>
           ))}
         </ul>

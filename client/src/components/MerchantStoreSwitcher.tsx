@@ -1,6 +1,8 @@
 import { ChevronDown, LoaderCircle, Plus, RotateCcw, StoreIcon } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { SLUG_HINT, slugPattern } from "./stores-manager/shared";
+import { IconTile } from "@/components/ui/icon-tile";
+import { TextField } from "@/components/ui/field";
 
 type StoreSummary = { id: string; name: string; slug: string; isActive: boolean };
 type ApiError = { error?: { code?: string; message?: string } };
@@ -133,9 +135,7 @@ export function MerchantStoreSwitcher({
         aria-expanded={open}
         aria-controls="merchant-store-switcher-panel"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <StoreIcon className="h-4 w-4" />
-        </span>
+        <IconTile icon={StoreIcon} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-bold text-codiq-text">
             {loading ? "جارٍ تحميل المتاجر…" : (activeStore?.name ?? "متجر الجلسة الحالي")}
@@ -224,23 +224,25 @@ export function MerchantStoreSwitcher({
             >
               <label className="block text-[11px] font-bold text-codiq-text-secondary">
                 اسم المتجر
-                <input
+                <TextField
                   name="storeName"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2.5 py-2 text-xs outline-none focus:border-codiq-accent"
+                  fieldSize="sm"
+                  className="mt-1"
                   autoComplete="off"
                 />
               </label>
               <label className="block text-[11px] font-bold text-codiq-text-secondary">
                 رابط المتجر
-                <input
+                <TextField
                   name="storeSlug"
                   dir="ltr"
                   value={slug}
                   onChange={(event) => setSlug(event.target.value)}
                   placeholder="my-store"
-                  className="mt-1 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2.5 py-2 text-left text-xs outline-none focus:border-codiq-accent"
+                  fieldSize="sm"
+                  className="mt-1 text-left"
                   autoComplete="off"
                 />
               </label>

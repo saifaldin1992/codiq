@@ -6,15 +6,9 @@ import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  type IncidentView,
-  api,
-  parseCodes,
-  label,
-  input,
-  severityTone,
-  STATUS_OPTIONS,
-} from "./shared";
+import { type IncidentView, api, parseCodes, label, severityTone, STATUS_OPTIONS } from "./shared";
+import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 export function IncidentsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [incidents, setIncidents] = useState<IncidentView[] | null>(null);
@@ -109,44 +103,40 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block sm:col-span-2">
             <span className={label}>العنوان (للمنصّة)</span>
-            <input
+            <TextField
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               maxLength={160}
-              className={input}
               data-testid="incident-title"
             />
           </label>
           <label className="block">
             <span className={label}>الشدّة</span>
-            <select
+            <SelectField
               value={form.severity}
               onChange={(e) => setForm({ ...form, severity: e.target.value })}
-              className={input}
               data-testid="incident-severity"
             >
               <option value="minor">طفيف</option>
               <option value="major">كبير</option>
               <option value="critical">حرج</option>
-            </select>
+            </SelectField>
           </label>
           <label className="block sm:col-span-3">
             <span className={label}>الرسالة العامّة (للتجّار، وللزبائن إن حجب)</span>
-            <input
+            <TextField
               value={form.publicMessage}
               onChange={(e) => setForm({ ...form, publicMessage: e.target.value })}
               maxLength={1000}
-              className={input}
               data-testid="incident-message"
             />
           </label>
           <label className="block sm:col-span-2">
             <span className={label}>يؤثّر في (رموز خدمات أو قدرات، فارغ = الكلّ)</span>
-            <input
+            <TextField
               value={form.affects}
               onChange={(e) => setForm({ ...form, affects: e.target.value })}
               placeholder="delivery.cod_reconciliation, pos"
-              className={input}
               dir="ltr"
               data-testid="incident-affects"
             />
@@ -208,18 +198,14 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-bold text-codiq-text">
                       {incident.title}{" "}
-                      <span
-                        className={`mr-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${severityTone(incident.severity)}`}
-                      >
+                      <Badge size="sm" className={`mr-1 ${severityTone(incident.severity)}`}>
                         {incident.severityLabel}
-                      </span>{" "}
-                      <span className="mr-1 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-bold text-codiq-text-secondary">
+                      </Badge>{" "}
+                      <Badge tone="neutral" size="sm" className="mr-1">
                         {incident.statusLabel}
-                      </span>
+                      </Badge>
                       {incident.blocks ? (
-                        <span className="mr-1 rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[11px] font-bold text-codiq-danger">
-                          يحجب
-                        </span>
+                        <Badge tone="danger" size="sm" className="mr-1">يحجب</Badge>
                       ) : null}
                     </p>
                     <p className="text-xs text-codiq-text-muted" dir="ltr">
@@ -246,7 +232,8 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                   </ul>
                   {incident.status !== "resolved" ? (
                     <div className="mt-3 grid gap-2 sm:grid-cols-[160px_minmax(0,1fr)_auto]">
-                      <select aria-label={t("fieldName.incidentStatus", { name: incident.title })}
+                      <SelectField
+                        aria-label={t("fieldName.incidentStatus", { name: incident.title })}
                         value={draft.status}
                         onChange={(e) =>
                           setUpdates({
@@ -257,7 +244,6 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                             },
                           })
                         }
-                        className={input}
                         data-testid="incident-update-status"
                       >
                         {STATUS_OPTIONS.map((option) => (
@@ -265,8 +251,8 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                             {option.label}
                           </option>
                         ))}
-                      </select>
-                      <input
+                      </SelectField>
+                      <TextField
                         value={draft.message}
                         onChange={(e) =>
                           setUpdates({
@@ -276,7 +262,6 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                         }
                         placeholder="ما الذي تغيّر؟"
                         maxLength={1000}
-                        className={input}
                         data-testid="incident-update-message"
                       />
                       <Button

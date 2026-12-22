@@ -9,6 +9,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePlainThread } from "@/messaging/usePlainThread";
 import { Notice } from "@/components/ui/notice";
+import { SelectField } from "@/components/ui/field";
 
 type Member = { kind: string; id: string; name: string };
 type Line = { id: string; with: Member & { left: boolean }; unread: number };
@@ -99,14 +100,15 @@ function LineList({
         </button>
       ))}
       {inbox.members.length ? (
-        <select
+        <SelectField
           value=""
           onChange={(event) => {
             const member = inbox.members.find((m) => `${m.kind}:${m.id}` === event.target.value);
             if (member) onStart(member);
           }}
           aria-label="راسل زميلاً"
-          className="mt-2 w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs"
+          fieldSize="sm"
+          className="mt-2"
           data-testid="team-start"
         >
           <option value="">راسل زميلاً…</option>
@@ -115,7 +117,7 @@ function LineList({
               {m.name}
             </option>
           ))}
-        </select>
+        </SelectField>
       ) : null}
     </nav>
   );

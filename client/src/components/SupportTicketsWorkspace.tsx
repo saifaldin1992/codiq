@@ -11,6 +11,8 @@ import { TicketEarlierNote } from "./TicketEarlierNote";
 import type { Card, View } from "./support-ticket-types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { Badge } from "@/components/ui/badge";
+import { TextAreaField } from "@/components/ui/field";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -149,13 +151,11 @@ export function SupportTicketsWorkspace({
                   </span>
                   <span className="flex items-center gap-2">
                     {ticket.escalated ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[11px] font-bold text-codiq-warning">
+                      <Badge tone="warning" size="sm">
                         <ShieldAlert className="h-3 w-3" /> مصعَّدة
-                      </span>
+                      </Badge>
                     ) : null}
-                    <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft">
-                      {ticket.statusLabel}
-                    </span>
+                    <Badge tone="accent" size="sm">{ticket.statusLabel}</Badge>
                   </span>
                 </button>
               </li>
@@ -268,12 +268,9 @@ function TicketDetail({
           <h3 className="text-base font-bold text-codiq-text">
             تذكرة #{ticket.number} — {ticket.typeLabel}
           </h3>
-          <span
-            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-xs font-bold text-codiq-accent-on-soft"
-            data-testid="support-ticket-status"
-          >
+          <Badge tone="accent" size="sm" data-testid="support-ticket-status">
             {ticket.statusLabel}
-          </span>
+          </Badge>
         </div>
         {ticket.subject ? (
           <p className="text-sm font-semibold text-codiq-text">{ticket.subject}</p>
@@ -335,13 +332,12 @@ function TicketDetail({
         )}
         {view.canReply ? (
           <div className="space-y-2">
-            <textarea
+            <TextAreaField
               value={reply}
               onChange={(event) => setReply(event.target.value)}
               rows={3}
               maxLength={3000}
               placeholder="اكتب ردّك للزبون"
-              className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
               data-testid="support-ticket-reply"
             />
             <div className="flex flex-wrap gap-2">

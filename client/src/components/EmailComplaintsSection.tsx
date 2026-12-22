@@ -9,6 +9,7 @@ import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type Complaint = {
   id: string;
@@ -101,9 +102,7 @@ export function EmailComplaintsSection() {
           <li key={row.id} className="rounded-2xl border border-codiq-border px-4 py-3">
             <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
               <span dir="ltr">{row.email}</span>
-              <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-semibold text-codiq-text-secondary">
-                {row.store.name}
-              </span>
+              <Badge tone="neutral" size="sm">{row.store.name}</Badge>
             </p>
             <p className="mt-1 text-xs text-codiq-text-muted">
               {row.note ? `«${row.note}» · ` : ""}

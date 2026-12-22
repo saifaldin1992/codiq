@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
+import { TextAreaField } from "@/components/ui/field";
 
 type Kind = "codes" | "content" | null;
 type Digital = {
@@ -16,8 +17,6 @@ type Digital = {
   codes: { available: number; delivered: number };
   latestCodes: { id: string; code: string }[];
 };
-
-const field = "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : t("digital.failed");
 
@@ -84,13 +83,13 @@ function CodesStock({ panel }: { panel: ReturnType<typeof useDigital> }) {
           delivered: number.format(digital.codes.delivered),
         })}
       </p>
-      <textarea
+      <TextAreaField
         data-testid="digital-codes-input"
         aria-label={t("digital.codesInput")}
         placeholder={t("digital.codesInput")}
         rows={4}
         dir="ltr"
-        className={`${field} font-mono`}
+        className="font-mono"
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
@@ -179,13 +178,12 @@ export function ProductDigitalPanel({ base, productId }: { base: string; product
       </div>
       <KindChooser productId={productId} kind={kind} onChange={setKind} />
       {kind === "content" ? (
-        <textarea
+        <TextAreaField
           data-testid="digital-content"
           aria-label={t("digital.content")}
           placeholder={t("digital.content")}
           rows={3}
           maxLength={2000}
-          className={field}
           value={content}
           onChange={(event) => setContent(event.target.value)}
         />

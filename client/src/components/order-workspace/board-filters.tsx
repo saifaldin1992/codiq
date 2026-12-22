@@ -12,6 +12,7 @@ import { numberFormat } from "@/lib/locale";
 import { EMPTY_BOARD, type BoardFilters } from "@/lib/order-board";
 import { PAYMENT_METHOD_LABEL, type Order } from "./shared";
 import { ProductFilter } from "./product-filter";
+import { SelectField } from "@/components/ui/field";
 
 const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABEL).filter((code) => code !== "legacy");
 const PAYMENT_STATUSES = [
@@ -67,10 +68,6 @@ export function chipCount(board: Board | null, value: string, actionNeeded: read
 
 type Option = { value: string; label: string };
 
-const SELECT =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
-  "text-codiq-text outline-none focus:border-codiq-accent";
-
 function Choice({
   name,
   label,
@@ -87,12 +84,11 @@ function Choice({
   return (
     <label className="block space-y-1">
       <span className="text-[11px] font-bold text-codiq-text-muted">{label}</span>
-      <select
+      <SelectField
         data-testid={`orders-board-${name}`}
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={SELECT}
       >
         <option value="">{t("orders.board.any")}</option>
         {options.map((option) => (
@@ -100,7 +96,7 @@ function Choice({
             {option.label}
           </option>
         ))}
-      </select>
+      </SelectField>
     </label>
   );
 }

@@ -52,6 +52,8 @@ import {
 import { MerchantTopActions } from "@/components/merchant-shell/top-actions";
 import { t } from "@/i18n";
 import { useStoreAttention } from "@/lib/store-attention";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 function canonicalMerchantDashboardPath(location: string) {
   const scoped = location.match(/^\/merchant\/stores\/[^/]+\/dashboard(?:\/(.*))?\/?$/);
@@ -406,9 +408,7 @@ export default function MerchantDashboard() {
       <section className="relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6 py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_28%,rgba(30,111,219,0.12),transparent_27%),radial-gradient(circle_at_78%_90%,rgba(111,106,255,0.08),transparent_23%)]" />
         <div className="relative z-10 flex max-w-3xl items-start gap-4">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft shadow-[0_8px_18px_rgba(30,111,219,0.11)]">
-            <PageIcon className="h-5 w-5" />
-          </div>
+          <IconTile icon={PageIcon} className="shadow-[0_8px_18px_rgba(30,111,219,0.11)]" />
           <div>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-codiq-text-muted">
               <span>{currentPage.group}</span>
@@ -446,9 +446,7 @@ export default function MerchantDashboard() {
             <div className="grid max-w-[1030px] gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
               <div className="overflow-hidden rounded-[26px] border border-codiq-surface bg-codiq-surface shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
                 <div className="flex items-start gap-5 p-7 sm:p-9">
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[19px] bg-codiq-accent-soft text-codiq-accent-on-soft">
-                    <PageIcon className="h-7 w-7" strokeWidth={1.5} />
-                  </div>
+                  <IconTile icon={PageIcon} size="lg" />
                   <div>
                     <p className="text-xs font-bold tracking-wide text-codiq-accent">
                       {pageMeta.eyebrow}
@@ -459,9 +457,9 @@ export default function MerchantDashboard() {
                     <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-muted">
                       {`هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`}
                     </p>
-                    <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted">
+                    <Badge tone="neutral" size="lg" className="mt-6">
                       <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
-                    </div>
+                    </Badge>
                   </div>
                 </div>
               </div>

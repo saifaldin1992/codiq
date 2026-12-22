@@ -14,6 +14,7 @@ import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 type RequestRow = {
   id: string;
@@ -73,9 +74,7 @@ function RequestCard({
               : `${money.format(request.requestedPlan.monthlyPriceIqd)} د.ع شهرياً`}
           </p>
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.className}`}>
-          {badge.label}
-        </span>
+        <Badge className={badge.className}>{badge.label}</Badge>
       </div>
       {request.note ? (
         <p className="mt-2 rounded-xl bg-codiq-canvas px-3 py-2 text-xs text-codiq-text-secondary">

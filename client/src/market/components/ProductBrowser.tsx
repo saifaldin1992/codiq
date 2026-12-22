@@ -15,6 +15,7 @@ import { ModalOverlay } from "./ModalOverlay";
 import { MoreButton } from "./MoreButton";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type Sort =
   | "relevance"
@@ -121,11 +122,12 @@ export function ProductBrowser({
             </span>
           ) : null}
         </button>
-        <select
+        <SelectField
           value={sort}
           onChange={(event) => setSort(event.target.value as Sort)}
           aria-label="رتّب حسب"
-          className="rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text"
+          fieldSize="sm"
+          className="w-auto rounded-full font-semibold"
           data-testid="market-products-sort"
         >
           {sorts.map((option) => (
@@ -133,7 +135,7 @@ export function ProductBrowser({
               {option.label}
             </option>
           ))}
-        </select>
+        </SelectField>
       </div>
       {list.failure ? (
         <Notice tone="danger" size="sm">{list.failure}</Notice>
@@ -234,21 +236,19 @@ function FilterSheet({
         ) : null}
         <Group title="نطاق السعر (د.ع)">
           <div className="flex items-center gap-2">
-            <input
+            <TextField
               value={draft.minPrice}
               onChange={(event) => set({ minPrice: event.target.value.replace(/[^\d]/g, "") })}
               inputMode="numeric"
               placeholder="أقل سعر"
-              className="w-full rounded-xl border border-codiq-border px-3 py-2 text-sm"
               data-testid="market-filter-min-price"
             />
             <span className="text-codiq-text-muted">–</span>
-            <input
+            <TextField
               value={draft.maxPrice}
               onChange={(event) => set({ maxPrice: event.target.value.replace(/[^\d]/g, "") })}
               inputMode="numeric"
               placeholder="أعلى سعر"
-              className="w-full rounded-xl border border-codiq-border px-3 py-2 text-sm"
               data-testid="market-filter-max-price"
             />
           </div>

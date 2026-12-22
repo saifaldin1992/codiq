@@ -7,7 +7,7 @@ import { WishlistButton } from "@/components/WishlistButton";
 import { ProductReviews, Stars } from "@/components/ProductReviews";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { CheckCircle2, ChevronLeft, Minus, PackageX, Plus } from "lucide-react";
+import { ChevronLeft, Minus, Plus } from "lucide-react";
 import { ProductActions } from "@/components/storefront/landing/actions";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
@@ -30,6 +30,7 @@ import {
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { trackAddToCart } from "@/lib/storefront-pixels";
 import { numberFormat as number } from "@/lib/locale";
+import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 
 // Phase 20A: the available default, else the first available, else the default (sold out).
 function initialVariantId(variants: ProductVariantOption[]) {
@@ -294,23 +295,7 @@ export default function StorefrontProductPage() {
               <BeforePrice {...product} {...priced} priceIqd={displayPriceIqd} />
             </p>
             <SaleCountdown endsAt={product.saleEndsAt} />
-            <p
-              role="status"
-              data-testid="product-availability"
-              className={`mt-2 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${available ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
-            >
-              {available ? (
-                <>
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  متوفر
-                </>
-              ) : (
-                <>
-                  <PackageX className="h-3.5 w-3.5" />
-                  نفد المخزون حالياً
-                </>
-              )}
-            </p>
+            <AvailabilityBadge available={available} />
             {product.requiresPrescription ? (
               <p className="mt-3 rounded-2xl bg-codiq-highlight-soft p-3 text-xs leading-6 text-codiq-highlight-strong">
                 هذا المنتج يتطلب وصفة طبية: بعد إنشاء الطلب سيُطلب منك رفع صورة الوصفة من صفحة

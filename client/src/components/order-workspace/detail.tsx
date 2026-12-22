@@ -44,6 +44,8 @@ import { ReturnButton } from "./return-reason";
 import { StatusHistory } from "./status-history";
 import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
+import { TextAreaField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 export function OrderDetail({
   scope,
@@ -229,12 +231,12 @@ export function OrderDetail({
               <StatusBadge status={order.status} />
               <DeliveryRecordChip record={order.deliveryRecord} />
               {order.prescriptionStatus ? (
-                <span
+                <Badge
                   data-testid="order-prescription-badge"
-                  className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${prescriptionBadges[order.prescriptionStatus].className}`}
+                  className={prescriptionBadges[order.prescriptionStatus].className}
                 >
                   {prescriptionBadges[order.prescriptionStatus].label}
-                </span>
+                </Badge>
               ) : null}
             </div>
             <p className="mt-2 text-sm text-codiq-text-muted">
@@ -277,12 +279,11 @@ export function OrderDetail({
                   <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
                     ملاحظة اختيارية
                   </span>
-                  <textarea
+                  <TextAreaField
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
                     maxLength={1000}
                     rows={2}
-                    className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
                     placeholder="تظهر في سجل الحالة."
                   />
                 </label>
@@ -365,11 +366,9 @@ export function OrderDetail({
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-codiq-highlight" />
               <h3 className="text-base font-bold text-codiq-text">الوصفة الطبية</h3>
-              <span
-                className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${prescriptionBadges[order.prescriptionStatus].className}`}
-              >
+              <Badge className={prescriptionBadges[order.prescriptionStatus].className}>
                 {prescriptionBadges[order.prescriptionStatus].label}
-              </span>
+              </Badge>
             </div>
             {scope.kind === "merchant" && order.prescriptionStatus === "pending_review" ? (
               <div className="flex gap-2">
@@ -535,28 +534,24 @@ export function OrderDetail({
                     order.paymentMethodCode ??
                     "—"}
                   {order.paymentStatus === "awaiting_transfer" ? (
-                    <span className="mr-2 rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[10px] font-bold text-codiq-warning">
-                      بانتظار التحويل
-                    </span>
+                    <Badge tone="warning" size="sm" className="mr-2">بانتظار التحويل</Badge>
                   ) : order.paymentStatus === "awaiting_payment" ? (
-                    <span
-                      className="mr-2 rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[10px] font-bold text-codiq-warning"
+                    <Badge
+                      tone="warning"
+                      size="sm"
+                      className="mr-2"
                       data-testid="order-awaiting-payment"
                     >
                       بانتظار الدفع الإلكترونيّ — لا تجهّزه بعد
-                    </span>
+                    </Badge>
                   ) : order.paymentStatus === "paid" ? (
-                    <span className="mr-2 rounded-full bg-codiq-success-soft px-2 py-0.5 text-[10px] font-bold text-codiq-success">
-                      مدفوع
-                    </span>
+                    <Badge tone="success" size="sm" className="mr-2">مدفوع</Badge>
                   ) : order.paymentStatus === "instalments" ? (
-                    <span className="mr-2 rounded-full bg-codiq-success-soft px-2 py-0.5 text-[10px] font-bold text-codiq-success">
+                    <Badge tone="success" size="sm" className="mr-2">
                       بالأقساط — اجمع التوصيل فقط
-                    </span>
+                    </Badge>
                   ) : order.paymentStatus === "refunded" ? (
-                    <span className="mr-2 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary">
-                      أُعيد المبلغ
-                    </span>
+                    <Badge tone="neutral" size="sm" className="mr-2">أُعيد المبلغ</Badge>
                   ) : null}
                 </span>
               </p>

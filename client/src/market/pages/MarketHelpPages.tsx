@@ -36,12 +36,11 @@ import { copyAndNotify } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 const tabClass = (on: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
 const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
-const input =
-  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 const primary =
   "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
 const loading = (
@@ -536,37 +535,34 @@ export function MarketContactPage() {
         </div>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           الاسم
-          <input
+          <TextField
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={80}
             required
-            className={input}
             data-testid="market-contact-name"
           />
         </label>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رقم الهاتف
-          <input
+          <TextField
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
             inputMode="tel"
             dir="ltr"
             placeholder="07XX XXX XXXX"
             required
-            className={input}
             data-testid="market-contact-phone"
           />
         </label>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           رسالتك
-          <textarea
+          <TextAreaField
             value={body}
             onChange={(event) => setBody(event.target.value)}
             rows={5}
             maxLength={2000}
             required
-            className={input}
             data-testid="market-contact-body"
           />
         </label>
@@ -675,13 +671,12 @@ export function MarketFeedbackPage() {
           </div>
         ) : null}
         {stars ? (
-          <textarea
+          <TextAreaField
             value={note}
             onChange={(event) => setNote(event.target.value)}
             rows={3}
             maxLength={1000}
             placeholder="ملاحظاتك (اختياريّ)"
-            className={input}
             data-testid="market-feedback-note"
           />
         ) : null}

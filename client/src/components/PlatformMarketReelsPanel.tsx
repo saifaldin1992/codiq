@@ -10,6 +10,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 type QueueReel = {
   id: string;
@@ -128,14 +129,14 @@ export function PlatformMarketReelsPanel() {
             ) : null}
             {reel.status === "pending" ? (
               <div className="flex flex-wrap items-center gap-2">
-                <input
+                <TextField
                   value={notes[reel.id] ?? ""}
                   onChange={(event) =>
                     setNotes((current) => ({ ...current, [reel.id]: event.target.value }))
                   }
                   placeholder="سبب الرفض (يراه المتجر)"
                   maxLength={300}
-                  className="min-w-[220px] flex-1 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
+                  className="min-w-[220px] flex-1"
                   data-testid="platform-reel-note"
                 />
                 <Button
@@ -166,14 +167,13 @@ export function PlatformMarketReelsPanel() {
               </Button>
             ) : null}
             {reel.status === "approved" ? (
-              <input
+              <TextField
                 value={notes[reel.id] ?? ""}
                 onChange={(event) =>
                   setNotes((current) => ({ ...current, [reel.id]: event.target.value }))
                 }
                 placeholder="سبب الإيقاف"
                 maxLength={300}
-                className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
               />
             ) : null}
           </section>

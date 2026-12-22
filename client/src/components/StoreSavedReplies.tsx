@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Failure, type SavedReply } from "@/messaging/MessageThread";
 import { jsonCall } from "@/messaging/http";
 import { LOCALE } from "@/lib/locale";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 export function useSavedReplies(storeSlug: string) {
   const [replies, setReplies] = useState<SavedReply[]>([]);
@@ -66,31 +67,27 @@ function SavedReplyList({ saved }: { saved: ReturnType<typeof useSavedReplies> }
 export function SavedRepliesManager({ saved }: { saved: ReturnType<typeof useSavedReplies> }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const input =
-    "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
   return (
     <details className="space-y-2" data-testid="saved-replies">
       <summary className="cursor-pointer text-sm font-black">
         الردود الجاهزة ({saved.replies.length.toLocaleString(LOCALE)})
       </summary>
       <SavedReplyList saved={saved} />
-      <input
+      <TextField
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         maxLength={60}
         placeholder="العنوان، مثل: وقت التوصيل"
         aria-label="عنوان الردّ"
-        className={input}
         data-testid="saved-reply-title"
       />
-      <textarea
+      <TextAreaField
         value={body}
         onChange={(event) => setBody(event.target.value)}
         maxLength={2000}
         rows={2}
         placeholder="نصّ الردّ"
         aria-label="نصّ الردّ"
-        className={input}
         data-testid="saved-reply-body"
       />
       <Button

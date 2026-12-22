@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { LoaderCircle, Pencil } from "lucide-react";
 import { t } from "@/i18n";
+import { TextField } from "@/components/ui/field";
 
 type FieldProps = {
   name: string;
@@ -68,7 +69,7 @@ function FieldEditor(props: {
         void save();
       }}
     >
-      <input
+      <TextField
         autoFocus
         aria-label={label}
         data-testid={`profile-input-${name}`}
@@ -76,7 +77,7 @@ function FieldEditor(props: {
         maxLength={120}
         onChange={(event) => onDraft(event.target.value)}
         onKeyDown={(event) => event.key === "Escape" && onDraft(null)}
-        className="min-w-0 flex-1 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
+        className="min-w-0 flex-1"
       />
       <button
         type="submit"

@@ -13,6 +13,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 type Version = {
   id: string;
@@ -27,11 +28,6 @@ type AdminDoc = {
   defaultText: { title: string; body: string };
   versions: Version[];
 };
-
-const field =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface " +
-  "px-3 py-2 text-sm " +
-  "outline-none focus:border-codiq-accent";
 const INTRO = [
   "نصوص مبدئية مكتوبة للعراق. املأ ما بين [ ] (اسم الشركة، رقم التسجيل، المحافظة،",
   "وسائل التواصل) ويُستحسن أن يراجعها محامٍ قبل الإطلاق.",
@@ -175,8 +171,7 @@ function LegalEditor(props: {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
       <section className="space-y-3 rounded-3xl bg-codiq-surface p-5 shadow-sm">
         <EditorStatus current={doc.current} slug={page.slug} />
-        <input
-          className={field}
+        <TextField
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           aria-label="العنوان"
@@ -292,8 +287,8 @@ function BodyField(props: { body: string; preview: boolean; onChange: (body: str
           <LegalText text={body} />
         </div>
       ) : (
-        <textarea
-          className={`${field} min-h-[460px] font-[inherit] leading-7`}
+        <TextAreaField
+          className="min-h-[460px] font-[inherit] leading-7"
           value={body}
           onChange={(event) => onChange(event.target.value)}
           aria-label="النص"

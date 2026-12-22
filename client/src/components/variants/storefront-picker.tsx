@@ -6,6 +6,7 @@
 import { t } from "@/i18n";
 import { formatIqd, type ProductVariantOption } from "@/lib/storefront-api";
 import { VariantLabel } from "./label";
+import { Badge } from "@/components/ui/badge";
 
 const BUTTON = "rounded-xl border px-3.5 py-2 text-right text-sm font-bold transition";
 const CHOSEN =
@@ -44,9 +45,9 @@ export function StorefrontVariantPicker({
                 {t("variants.price", { price: formatIqd.format(variant.priceIqd) })}
               </span>
               {!variant.isAvailable ? (
-                <span className="mr-2 rounded-full bg-codiq-warning-soft px-1.5 py-0.5 text-[10px] font-bold text-codiq-warning">
+                <Badge tone="warning" size="sm" className="mr-2">
                   {t("variants.soldOut")}
-                </span>
+                </Badge>
               ) : null}
             </button>
           );

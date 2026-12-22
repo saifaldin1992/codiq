@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { fetchBrands, putProductBrand, type StoreBrand } from "@/lib/store-brands";
 import { notifyDone } from "@/lib/notify";
+import { SelectField } from "@/components/ui/field";
 
 export function ProductBrandField({
   base,
@@ -53,12 +54,11 @@ export function ProductBrandField({
       <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
         {t("brands.product.label")}
       </span>
-      <select
+      <SelectField
         data-testid="product-brand"
         value={chosen}
         disabled={busy}
         onChange={(event) => void choose(event.target.value)}
-        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
       >
         <option value="">{t("brands.product.none")}</option>
         {brands.map((brand) => (
@@ -66,7 +66,7 @@ export function ProductBrandField({
             {brand.name}
           </option>
         ))}
-      </select>
+      </SelectField>
       {failure ? (
         <span role="alert" className="mt-1 block text-xs font-bold text-codiq-danger">
           {failure}

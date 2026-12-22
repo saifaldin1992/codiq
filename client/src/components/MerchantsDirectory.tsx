@@ -22,6 +22,8 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
+import { TextField } from "@/components/ui/field";
 
 type MerchantRow = {
   id: string;
@@ -154,18 +156,12 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
   function statusBadge(merchant: MerchantRow) {
     if (pendingIds.has(merchant.id))
       return (
-        <span className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning">
-          بانتظار الموافقة
-        </span>
+        <Badge tone="warning">بانتظار الموافقة</Badge>
       );
     return merchant.isActive ? (
-      <span className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success">
-        نشط
-      </span>
+      <Badge tone="success">نشط</Badge>
     ) : (
-      <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-codiq-danger-on-soft">
-        موقوف
-      </span>
+      <Badge tone="danger">موقوف</Badge>
     );
   }
 
@@ -187,12 +183,12 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
       </div>
       <div className="relative max-w-md">
         <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-        <input
+        <TextField
           aria-label="البحث في التجار"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="بحث ضمن المعروض بالاسم أو البريد…"
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+          className="pr-9 pl-3"
         />
       </div>
       {failure ? (
@@ -243,12 +239,10 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="flex items-center gap-1 rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted">
+                <Badge tone="neutral">
                   <Store className="h-3 w-3" /> متاجر: {merchant.storeCount}
-                </span>
-                <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
-                  {merchant.plan?.name ?? "بلا خطة"}
-                </span>
+                </Badge>
+                <Badge tone="accent">{merchant.plan?.name ?? "بلا خطة"}</Badge>
                 {pending ? (
                   <>
                     <Button
@@ -318,13 +312,13 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                     <span className="font-semibold text-codiq-text-muted">
                       (يُقرأ لاحقاً في سجلّ التدقيق وعند رفع الإيقاف)
                     </span>
-                    <input
+                    <TextField
                       autoFocus
                       value={suspendReason}
                       onChange={(event) => setSuspendReason(event.target.value)}
                       maxLength={300}
                       placeholder="مثال: طلبات لا تصل الزبائن — بلاغان"
-                      className="h-9 w-full rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 text-xs outline-none focus:border-codiq-accent"
+                      fieldSize="sm"
                     />
                   </label>
                   <Button

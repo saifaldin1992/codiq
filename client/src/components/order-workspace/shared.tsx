@@ -15,6 +15,7 @@ import {
   TERMINAL_ORDER_STATUSES,
   type OrderStatus,
 } from "@shared/orders/transitions";
+import { Badge } from "@/components/ui/badge";
 
 export type { OrderStatus };
 
@@ -243,12 +244,10 @@ export const api = <T,>(url: string, init?: RequestInit) =>
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const config = statuses[status];
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${config.className}`}
-    >
+    <Badge className={config.className}>
       <StatusIcon status={status} />
       {config.label}
-    </span>
+    </Badge>
   );
 }
 

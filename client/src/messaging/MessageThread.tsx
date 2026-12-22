@@ -20,6 +20,7 @@ import {
 } from "./types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextAreaField } from "@/components/ui/field";
 
 function Bubble({
   message,
@@ -102,14 +103,14 @@ function Composer({
       }}
     >
       {savedReplies?.length ? (
-        <select
+        <SelectField
           value=""
           onChange={(event) => {
             const picked = savedReplies.find((reply) => reply.id === event.target.value);
             if (picked) setText(picked.body);
           }}
           aria-label="ردّ جاهز"
-          className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs"
+          fieldSize="sm"
           data-testid="message-saved-reply"
         >
           <option value="">ردّ جاهز…</option>
@@ -118,9 +119,9 @@ function Composer({
               {reply.title}
             </option>
           ))}
-        </select>
+        </SelectField>
       ) : null}
-      <textarea
+      <TextAreaField
         value={text}
         onChange={(event) => setText(event.target.value)}
         disabled={disabled}
@@ -128,7 +129,7 @@ function Composer({
         rows={2}
         placeholder={disabled ? "المحادثة محظورة" : "اكتب رسالتك…"}
         aria-label="رسالتك"
-        className="min-w-0 flex-1 resize-none rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm text-codiq-text"
+        className="min-w-0 flex-1 resize-none"
         data-testid="message-input"
       />
       <button

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { LOCALE } from "@/lib/locale";
 import { type Coupon, type CouponState, couponValueLabel, kindLabels, money } from "./shared";
+import { Badge } from "@/components/ui/badge";
 
 const STATE_TONE: Record<CouponState, string> = {
   active: "bg-codiq-success-soft text-codiq-success",
@@ -77,15 +78,10 @@ export function CouponCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-black text-codiq-text">{coupon.code}</h3>
-            <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft">
-              {kindLabels[coupon.kind]}
-            </span>
-            <span
-              data-testid={`coupon-state-${coupon.code}`}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${STATE_TONE[coupon.state]}`}
-            >
+            <Badge tone="accent">{kindLabels[coupon.kind]}</Badge>
+            <Badge data-testid={`coupon-state-${coupon.code}`} className={STATE_TONE[coupon.state]}>
               {t(`coupon.state.${coupon.state}`)}
-            </span>
+            </Badge>
           </div>
           <CouponTerms coupon={coupon} />
         </div>

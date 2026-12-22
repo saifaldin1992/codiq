@@ -5,14 +5,9 @@
  */
 import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
-import {
-  type Service,
-  api,
-  type ServiceState,
-  SERVICE_STATE_LABELS,
-  input,
-  stateTone,
-} from "./shared";
+import { type Service, api, type ServiceState, SERVICE_STATE_LABELS, stateTone } from "./shared";
+import { SelectField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 export function ServicesTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [services, setServices] = useState<Service[] | null>(null);
@@ -64,13 +59,13 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
               الحالة الافتراضيّة
-              <select
+              <SelectField
                 value={service.state}
                 disabled={busy === service.code}
                 onChange={(event) =>
                   void setState("service", service.code, event.target.value as ServiceState)
                 }
-                className={`${input} w-auto`}
+                className="w-auto"
                 data-testid={`service-state-${service.code}`}
               >
                 {(Object.keys(SERVICE_STATE_LABELS) as ServiceState[]).map((state) => (
@@ -78,7 +73,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                     {SERVICE_STATE_LABELS[state]}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           </div>
           {service.dependencies.length ? (
@@ -103,12 +98,11 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                   <p className="text-xs text-codiq-text-muted">{capability.description}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${stateTone(capability.state)}`}
-                  >
+                  <Badge size="sm" className={stateTone(capability.state)}>
                     {SERVICE_STATE_LABELS[capability.state]}
-                  </span>
-                  <select aria-label={t("fieldName.serviceState", { name: capability.name })}
+                  </Badge>
+                  <SelectField
+                    aria-label={t("fieldName.serviceState", { name: capability.name })}
                     value={capability.state}
                     disabled={busy === capability.code}
                     onChange={(event) =>
@@ -118,7 +112,8 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                         event.target.value as ServiceState
                       )
                     }
-                    className={`${input} w-auto py-1`}
+                    fieldSize="sm"
+                    className="w-auto"
                     data-testid={`capability-state-${capability.code}`}
                   >
                     {(Object.keys(SERVICE_STATE_LABELS) as ServiceState[]).map((state) => (
@@ -126,7 +121,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                         {SERVICE_STATE_LABELS[state]}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </div>
               </li>
             ))}

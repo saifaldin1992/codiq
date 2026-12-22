@@ -2,6 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { comingSoonLabel, type NavEntry } from "@/config/navigation";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * «قريباً» — everything scheduled, in one place instead of fifteen.
@@ -47,9 +48,7 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
           {phases.map((phase) => (
             <section key={phase}>
               <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
-                <span className="rounded-full bg-codiq-accent-soft px-3 py-1 text-xs font-bold text-codiq-accent-on-soft">
-                  المرحلة {phase}
-                </span>
+                <Badge tone="accent" size="lg">المرحلة {phase}</Badge>
                 <span className="text-xs font-medium text-codiq-text-muted">
                   {byPhase.get(phase)!.length} وجهات
                 </span>

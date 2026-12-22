@@ -5,8 +5,10 @@
 import { LoaderCircle, TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
-import { type CouponKind, type Draft, COUPON_KINDS, Field, inputClass, kindLabels } from "./shared";
+import { type CouponKind, type Draft, COUPON_KINDS, Field, kindLabels } from "./shared";
 import { CouponGroupField } from "./group-field";
+import { IconTile } from "@/components/ui/icon-tile";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type NumberField = "percentOff" | "amountOffIqd" | "minSubtotalIqd";
 type CapField = "maxUsesTotal" | "maxUsesPerCustomer";
@@ -34,9 +36,7 @@ export function CouponForm({
       className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
     >
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <TicketPercent className="h-5 w-5" />
-        </span>
+        <IconTile icon={TicketPercent} />
         <div>
           <h2 className="font-bold text-codiq-text">
             {t(editing ? "coupon.form.titleEdit" : "coupon.form.titleNew")}
@@ -51,13 +51,12 @@ export function CouponForm({
         onChange={(customerGroupId) => setDraft({ ...draft, customerGroupId })}
       />
       <Field label={t("coupon.form.campaign")}>
-        <input
+        <TextField
           data-testid="coupon-campaign"
           value={draft.campaignTag}
           maxLength={40}
           placeholder={t("coupon.form.campaignPlaceholder")}
           onChange={(event) => setDraft({ ...draft, campaignTag: event.target.value })}
-          className={inputClass}
         />
       </Field>
       <div className="flex gap-2">
@@ -91,42 +90,39 @@ function CouponFields({ draft, setDraft }: DraftProps) {
     setDraft({ ...draft, [field]: event.target.value });
   const numberField = (label: string, field: Numeric, min: string, required = false) => (
     <Field label={label}>
-      <input
+      <TextField
         required={required}
         type="number"
         min={min}
         max={field === "percentOff" ? "100" : undefined}
         value={draft[field]}
         onChange={set(field)}
-        className={inputClass}
       />
     </Field>
   );
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Field label={t("coupon.form.code")}>
-        <input
+        <TextField
           required
           id="coupon-code"
           data-testid="coupon-code-input"
           value={draft.code}
           onChange={set("code")}
           placeholder={t("coupon.form.codePlaceholder")}
-          className={inputClass}
         />
       </Field>
       <Field label={t("coupon.form.kind")}>
-        <select
+        <SelectField
           value={draft.kind}
           onChange={(event) => setDraft({ ...draft, kind: event.target.value as CouponKind })}
-          className={inputClass}
         >
           {COUPON_KINDS.map((kind) => (
             <option key={kind} value={kind}>
               {kindLabels[kind]}
             </option>
           ))}
-        </select>
+        </SelectField>
       </Field>
       {draft.kind === "percent" ? (
         numberField(t("coupon.form.percentOff"), "percentOff", "1", true)
@@ -139,7 +135,7 @@ function CouponFields({ draft, setDraft }: DraftProps) {
       {numberField(t("coupon.form.maxUsesPerCustomer"), "maxUsesPerCustomer", "1")}
       {(["startsAt", "endsAt"] as const).map((field) => (
         <Field key={field} label={t(`coupon.form.${field}`)}>
-          <input type="date" value={draft[field]} onChange={set(field)} className={inputClass} />
+          <TextField type="date" value={draft[field]} onChange={set(field)} />
         </Field>
       ))}
     </div>

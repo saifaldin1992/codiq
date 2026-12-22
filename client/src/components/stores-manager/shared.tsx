@@ -3,6 +3,7 @@
  * StoresManager.tsx re-exports what it always exported.
  */
 
+import { Badge } from "@/components/ui/badge";
 export type StoreSummary = { id: string; name: string; slug: string; isActive: boolean };
 
 type ApiErrorBody = { error?: { code?: string; message?: string } };
@@ -31,13 +32,5 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function StatusPill({ isActive }: { isActive: boolean }) {
-  return isActive ? (
-    <span className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success">
-      نشط
-    </span>
-  ) : (
-    <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-codiq-danger-on-soft">
-      معطّل
-    </span>
-  );
+  return isActive ? <Badge tone="success">نشط</Badge> : <Badge tone="danger">معطّل</Badge>;
 }

@@ -11,6 +11,7 @@ import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { marketGet, MarketApiError } from "../market-api";
 import { ProductBrowser } from "../components/ProductBrowser";
 import { MarketEmptyState } from "../MarketEmptyState";
+import { IconTile } from "@/components/ui/icon-tile";
 
 type Brand = { slug: string; name: string; logoUrl: string | null; storeCount: number };
 
@@ -25,9 +26,7 @@ function BrandHeader({ brand }: { brand: Brand }) {
           className="h-16 w-16 rounded-2xl border border-codiq-border bg-codiq-surface object-contain p-1"
         />
       ) : (
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Tags className="h-7 w-7" />
-        </span>
+        <IconTile icon={Tags} size="lg" />
       )}
       <div>
         <h1 className="text-xl font-black text-codiq-text">{brand.name}</h1>

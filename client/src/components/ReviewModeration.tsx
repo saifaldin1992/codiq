@@ -21,6 +21,8 @@ import { LOCALE } from "@/lib/locale";
 import { type ReviewPhoto, ReviewPhotos } from "@/components/reviews/review-photos";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
+import { TextField } from "@/components/ui/field";
 
 type Review = {
   id: string;
@@ -170,9 +172,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                   {review.customer.fullName} · {day(review.createdAt)}
                 </span>
                 {review.hiddenAt ? (
-                  <span className="rounded-full bg-codiq-warning-soft px-2.5 py-0.5 text-[11px] font-bold text-codiq-warning">
-                    النص مخفي
-                  </span>
+                  <Badge tone="warning" size="sm">النص مخفي</Badge>
                 ) : null}
               </div>
               {review.hiddenAt ? (
@@ -236,13 +236,12 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                   <span className="text-[11px] font-bold text-codiq-text-secondary">
                     سبب الإخفاء (مطلوب)
                   </span>
-                  <input
+                  <TextField
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
                     maxLength={500}
                     required
                     placeholder="مثال: لغة مسيئة، أو مراجعة عن منتج آخر"
-                    className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                   />
                 </label>
                 <div className="flex gap-2">

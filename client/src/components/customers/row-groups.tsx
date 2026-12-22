@@ -6,6 +6,8 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/i18n";
 import { changeMembers, type CustomerGroup, type GroupTag } from "@/lib/customer-groups";
+import { Badge } from "@/components/ui/badge";
+import { SelectField } from "@/components/ui/field";
 
 type Props = {
   storeSlug: string;
@@ -55,7 +57,7 @@ export function RowGroups({ storeSlug, customerId, tags, groups, onChanged, onEr
 
 function GroupBadge(props: { tag: GroupTag; busy: boolean; onRemove: () => void }) {
   return (
-    <span className="flex items-center gap-0.5 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-on-soft">
+    <Badge tone="accent" size="sm">
       {props.tag.name}
       <button
         type="button"
@@ -66,7 +68,7 @@ function GroupBadge(props: { tag: GroupTag; busy: boolean; onRemove: () => void 
       >
         <X className="h-3 w-3" />
       </button>
-    </span>
+    </Badge>
   );
 }
 
@@ -76,7 +78,7 @@ function AddToGroup(props: {
   onPick: (group: CustomerGroup) => void;
 }) {
   return (
-    <select
+    <SelectField
       value=""
       disabled={props.busy}
       aria-label={t("customers.groups.addTo")}
@@ -84,7 +86,8 @@ function AddToGroup(props: {
         const group = props.choices.find((option) => option.id === event.target.value);
         if (group) props.onPick(group);
       }}
-      className="h-6 rounded-full border border-codiq-border bg-codiq-surface px-1.5 text-[10px] text-codiq-text-muted"
+      fieldSize="sm"
+      className="w-auto rounded-full text-codiq-text-muted"
     >
       <option value="">{t("customers.groups.addTo")}</option>
       {props.choices.map((group) => (
@@ -92,6 +95,6 @@ function AddToGroup(props: {
           {group.name}
         </option>
       ))}
-    </select>
+    </SelectField>
   );
 }

@@ -9,6 +9,7 @@ import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as TeamApiError, dashboardApi } from "@/lib/dashboard-api";
+import { SelectField } from "@/components/ui/field";
 export { TeamApiError };
 
 export type PermissionOverride = { permissionCode: string; effect: "allow" | "deny" };
@@ -67,9 +68,10 @@ export function PermissionOverridesEditor<Code extends string>({
             className="flex items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2 text-xs font-semibold text-codiq-text-secondary shadow-sm"
           >
             <span>{labels[code]}</span>
-            <select
+            <SelectField
+              className="w-auto"
               data-testid={`${testIdPrefix}override-${code}`}
-              className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1 text-xs"
+              fieldSize="sm"
               value={draft[code] ?? "default"}
               onChange={(event) => {
                 const next: Record<string, Effect> = { ...draft };
@@ -81,7 +83,7 @@ export function PermissionOverridesEditor<Code extends string>({
               <option value="default">حسب الدور</option>
               <option value="allow">سماح</option>
               <option value="deny">منع</option>
-            </select>
+            </SelectField>
           </label>
         ))}
       </div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { CustomerOrder, errorMessage, storefrontApi } from "@/lib/storefront-api";
 import { Notice } from "@/components/ui/notice";
+import { TextAreaField } from "@/components/ui/field";
 
 /**
  * PG-1: calling off an order the store has not started yet.
@@ -106,7 +107,7 @@ function CancelPanel({
       >
         {t("cancelOrder.reason")}
       </label>
-      <textarea
+      <TextAreaField
         id="cancel-order-reason"
         data-testid="cancel-order-reason"
         value={reason}
@@ -114,7 +115,7 @@ function CancelPanel({
         rows={2}
         onChange={(event) => setReason(event.target.value)}
         placeholder={t("cancelOrder.reasonExample")}
-        className="mt-2 w-full rounded-2xl border border-codiq-danger-border bg-codiq-surface p-3 text-sm text-codiq-danger-on-soft outline-none focus:border-codiq-danger-border"
+        className="mt-2 border-codiq-danger-border text-codiq-danger-on-soft focus:border-codiq-danger-border"
       />
       <div className="mt-4 flex flex-wrap gap-3">
         <Button

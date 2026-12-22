@@ -100,6 +100,24 @@
   },
   {
     "guard": "ui:guard",
+    "why": "a field's look is kept in a constant and pasted on a raw input again (ق-381)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "const box = \"rounded-xl border border-codiq-border px-3\";\nexport const A = () => <input className={box} />;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
+    "why": "a badge is written by hand again (ق-381)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <span className=\"rounded-full bg-codiq-accent-soft px-2\">x</span>;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
     "why": "the section label is pasted by hand again (ق-379)",
     "plant": {
       "file": "client/src/guard-proof.tsx",

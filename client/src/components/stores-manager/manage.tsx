@@ -11,6 +11,8 @@ import { StoreStatusPanel } from "./status";
 import { StoreMaintenanceWindows } from "./windows";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { IconTile } from "@/components/ui/icon-tile";
+import { TextField } from "@/components/ui/field";
 
 export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   const [store, setStore] = useState<StoreSummary | null>(null);
@@ -91,9 +93,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
         <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-                <StoreIcon className="h-5 w-5" />
-              </div>
+              <IconTile icon={StoreIcon} />
               <div>
                 <p className="text-lg font-bold text-codiq-text">{store.name}</p>
                 <p className="text-xs text-codiq-text-muted" dir="ltr">
@@ -110,10 +110,10 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
           >
             <label className="block text-xs font-bold text-codiq-text-secondary">
               اسم المتجر
-              <input
+              <TextField
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+                className="mt-1.5"
               />
             </label>
             <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">

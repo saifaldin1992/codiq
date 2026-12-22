@@ -12,6 +12,7 @@ import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
 import { Notice } from "@/components/ui/notice";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 type DeskThread = {
   id: string;
@@ -29,8 +30,6 @@ const STATUS: Record<DeskThread["status"], string> = {
   closed: "منتهية",
 };
 const FILTERS = [["", "الكلّ"], ...Object.entries(STATUS)] as const;
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
 
 function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
   const url = `/api/platform/messages/threads/${encodeURIComponent(id)}`;
@@ -76,22 +75,20 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
   return (
     <details className="space-y-2" data-testid="desk-new">
       <summary className="cursor-pointer text-sm font-black">راسل متجراً</summary>
-      <input
+      <TextField
         value={storeSlug}
         onChange={(event) => setStoreSlug(event.target.value)}
         placeholder="عنوان المتجر (slug)"
         aria-label="عنوان المتجر"
         dir="ltr"
-        className={input}
         data-testid="desk-new-store"
       />
-      <textarea
+      <TextAreaField
         value={body}
         onChange={(event) => setBody(event.target.value)}
         rows={3}
         placeholder="الرسالة"
         aria-label="الرسالة"
-        className={input}
         data-testid="desk-new-body"
       />
       <Button size="sm" disabled={!storeSlug.trim() || !body.trim()} onClick={start}>

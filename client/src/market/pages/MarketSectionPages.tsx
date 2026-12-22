@@ -13,6 +13,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { IconTile } from "@/components/ui/icon-tile";
 
 type Sort = Parameters<typeof ProductBrowser>[0]["defaultSort"];
 const SECTIONS: Record<string, { base: Record<string, string>; sort: Sort }> = {
@@ -194,9 +195,7 @@ export function MarketMallPage() {
                       className="h-14 w-14 rounded-2xl object-cover shadow-sm"
                     />
                   ) : (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-                      <Store className="h-6 w-6" />
-                    </span>
+                    <IconTile icon={Store} size="lg" />
                   )}
                   <span className="line-clamp-2 text-[10px] font-semibold text-codiq-text-secondary">
                     {store.name}

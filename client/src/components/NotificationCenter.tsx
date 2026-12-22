@@ -13,6 +13,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
+import { SelectField, TextAreaField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * WA-1 (ق-131/ق-139): the three manual-WhatsApp occasions. The keys mirror the
@@ -290,21 +292,22 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
               {settings.dailyDigest?.enabled ? (
                 <label className="mt-2.5 flex items-center justify-between gap-3 border-t border-codiq-neutral-soft pt-2.5 text-xs font-semibold text-codiq-text-muted">
                   <span>يُرسل بعد الساعة (بتوقيت بغداد)</span>
-                  <select
+                  <SelectField
+                    className="w-auto"
                     data-testid="notif-digest-hour"
                     value={settings.dailyDigest.hour}
                     disabled={busy}
                     onChange={(event) =>
                       void save({ dailyDigest: { hour: Number(event.target.value) } })
                     }
-                    className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-2.5 py-1.5 text-xs text-codiq-text outline-none focus:border-codiq-accent"
+                    fieldSize="sm"
                   >
                     {Array.from({ length: 24 }, (_, hour) => (
                       <option key={hour} value={hour}>
                         {String(hour).padStart(2, "0")}:00
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </label>
               ) : null}
             </div>
@@ -335,9 +338,9 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             <div className="rounded-2xl bg-codiq-surface px-4 py-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-codiq-text">قوالب واتساب</p>
-                <span className="rounded-full bg-codiq-neutral-soft px-3 py-1 text-[10px] font-bold text-codiq-text-secondary">
+                <Badge tone="neutral" size="lg">
                   إرسال يدوي — يفتح تطبيقك برسالة جاهزة. الإرسال الآلي يصل لاحقاً.
-                </span>
+                </Badge>
               </div>
               <p className="mt-2 text-xs leading-6 text-codiq-text-secondary">
                 الرسالة التي تُجهَّز لك من صفحة الطلب لكل مناسبة. المتغيرات المتاحة:
@@ -357,7 +360,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                     <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
                       {row.label}
                     </span>
-                    <textarea
+                    <TextAreaField
                       data-testid={row.testid}
                       rows={3}
                       disabled={busy}
@@ -368,7 +371,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                           [row.key]: event.target.value,
                         }))
                       }
-                      className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm leading-7 text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent-soft"
+                      className="leading-7"
                     />
                   </label>
                 ))}
@@ -465,16 +468,11 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   {row.attemptCount > 1 ? (
-                    <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
-                      محاولات: {row.attemptCount}
-                    </span>
+                    <Badge tone="neutral" size="sm">محاولات: {row.attemptCount}</Badge>
                   ) : null}
-                  <span
-                    data-testid="notif-status"
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.className}`}
-                  >
+                  <Badge data-testid="notif-status" className={status.className}>
                     {status.label}
-                  </span>
+                  </Badge>
                 </div>
               </div>
             );

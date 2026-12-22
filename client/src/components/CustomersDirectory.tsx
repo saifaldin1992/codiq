@@ -21,6 +21,7 @@ import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { TextField } from "@/components/ui/field";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
 
@@ -149,12 +150,12 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
       >
         <div className="relative flex-1">
           <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-          <input
+          <TextField
             aria-label="البحث في العملاء"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="بحث بالاسم أو الهاتف أو البريد…"
-            className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface py-2.5 pr-9 pl-3 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
+            className="pr-9 pl-3"
           />
         </div>
         <Button

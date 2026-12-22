@@ -25,12 +25,11 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
 import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
+import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر تنفيذ الطلب.");
-
-const inputClass =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm text-codiq-text outline-none transition focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10";
 
 export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -197,14 +196,13 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                   نافذة الترك (بالساعات، 1–72 — الافتراضي 12)
                 </span>
                 <div className="flex gap-2">
-                  <input
+                  <TextField
                     data-testid="abandoned-window"
                     type="number"
                     min={1}
                     max={72}
                     value={windowDraft}
                     onChange={(event) => setWindowDraft(event.target.value)}
-                    className={inputClass}
                   />
                   <Button
                     type="button"
@@ -225,11 +223,10 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                   كوبون الحافز (اختياري — كوبونات المتجر الفعّالة فقط)
                 </span>
                 <div className="flex gap-2">
-                  <select
+                  <SelectField
                     data-testid="abandoned-coupon"
                     value={couponDraft}
                     onChange={(event) => setCouponDraft(event.target.value)}
-                    className={inputClass}
                   >
                     <option value="">بلا كوبون</option>
                     {coupons.map((coupon) => (
@@ -237,7 +234,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                         {coupon.code}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                   <Button
                     type="button"
                     disabled={busy}
@@ -343,9 +340,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                         ? (cart.customerName ?? "زبون مسجل")
                         : "ضيف — بلا وسيلة تواصل"}
                       {cart.ownerKind === "customer" && !cart.hasEmail ? (
-                        <span className="rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[10px] font-bold text-codiq-warning">
-                          بلا بريد — لا تُراسَل
-                        </span>
+                        <Badge tone="warning" size="sm">بلا بريد — لا تُراسَل</Badge>
                       ) : null}
                     </p>
                     <p className="mt-0.5 text-xs text-codiq-text-muted">
@@ -354,15 +349,13 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                     </p>
                   </div>
                   {cart.message ? (
-                    <span className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success">
-                      رسالة استرداد أُنشئت
-                    </span>
+                    <Badge tone="success">رسالة استرداد أُنشئت</Badge>
                   ) : (
-                    <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-muted">
+                    <Badge tone="neutral">
                       {cart.ownerKind === "customer" && cart.hasEmail
                         ? "بانتظار الماسح الدوري"
                         : "إحصائية فقط"}
-                    </span>
+                    </Badge>
                   )}
                 </div>
               ))}

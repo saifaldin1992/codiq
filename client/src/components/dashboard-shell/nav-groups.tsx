@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/accordion";
 import { comingSoonLabel, type NavEntry, type NavGroup } from "@/config/navigation";
 import { menuRowClass } from "./menu-row";
+import { Badge } from "@/components/ui/badge";
 
 type Marks = {
   /** Shown at the row's end in place of the usual badge or dot; null keeps those. */
@@ -180,8 +181,8 @@ function LeafEnd({ soon, active }: { soon: string | null; active: boolean }) {
 
 function SoonBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
+    <Badge tone="neutral" size="sm">
       {children}
-    </span>
+    </Badge>
   );
 }

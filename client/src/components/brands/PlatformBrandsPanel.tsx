@@ -18,10 +18,8 @@ import {
   type OwnerBrand,
 } from "@/lib/platform-brands";
 import { Notice } from "@/components/ui/notice";
-
-const INPUT =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
-  "text-codiq-text outline-none focus:border-codiq-accent";
+import { TextField } from "@/components/ui/field";
+import { IconTile } from "@/components/ui/icon-tile";
 const failed = (error: unknown) =>
   error instanceof Error ? error.message : t("platformBrands.failed");
 
@@ -78,16 +76,15 @@ function BrandForm({ initial, label, onSubmit, onCancel }: FormProps) {
         setBusy(false);
       }}
     >
-      <input
+      <TextField
         data-testid="platform-brand-name"
         aria-label={t("platformBrands.name")}
         placeholder={t("platformBrands.name")}
         maxLength={60}
         value={draft.name}
         onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-        className={INPUT}
       />
-      <input
+      <TextField
         data-testid="platform-brand-slug"
         aria-label={t("platformBrands.slug")}
         placeholder={t("platformBrands.slug")}
@@ -95,7 +92,6 @@ function BrandForm({ initial, label, onSubmit, onCancel }: FormProps) {
         dir="ltr"
         value={draft.slug}
         onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
-        className={INPUT}
       />
       <Button type="submit" disabled={busy || !ready} data-testid="platform-brand-submit">
         {label}
@@ -184,9 +180,7 @@ function BrandRow({ brand, act }: { brand: OwnerBrand; act: Act }) {
           className="h-12 w-12 rounded-xl border border-codiq-border object-contain"
         />
       ) : (
-        <span className="grid h-12 w-12 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Tags className="h-5 w-5" />
-        </span>
+        <IconTile icon={Tags} />
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold text-codiq-text">{brand.name}</p>
@@ -210,9 +204,7 @@ export function PlatformBrandsPanel() {
       className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Tags className="h-5 w-5" />
-        </span>
+        <IconTile icon={Tags} />
         <div>
           <h2 className="font-black text-codiq-text">{t("platformBrands.title")}</h2>
           <p className="mt-1 text-xs leading-5 text-codiq-text-muted">

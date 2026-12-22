@@ -12,6 +12,8 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { askText } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type CampaignRow = {
   id: string;
@@ -46,9 +48,6 @@ type Deal = {
   slot: { title: string | null; startsAt: string };
   product: { name: string; priceIqd: number; store: { name: string } };
 };
-
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const when = (iso: string) =>
@@ -135,30 +134,27 @@ export function PlatformMarketCampaignsPanel() {
           <section className={card}>
             <h3 className="font-bold text-codiq-text">حملة جديدة</h3>
             <div className="grid gap-2 sm:grid-cols-2">
-              <input
+              <TextField
                 value={draft.title}
                 onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                 placeholder="العنوان"
-                className={input}
                 data-testid="campaign-new-title"
               />
-              <input
+              <TextField
                 value={draft.slug}
                 onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
                 placeholder="المعرّف (winter-sale)"
                 dir="ltr"
-                className={input}
                 data-testid="campaign-new-slug"
               />
-              <input
+              <TextField
                 value={draft.subtitle}
                 onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })}
                 placeholder="سطر تعريفيّ"
-                className={input}
               />
               <label className="flex items-center gap-2 text-sm">
                 أقلّ خصم{" "}
-                <input
+                <TextField
                   type="number"
                   min={1}
                   max={90}
@@ -166,27 +162,26 @@ export function PlatformMarketCampaignsPanel() {
                   onChange={(event) =>
                     setDraft({ ...draft, minPercent: Number(event.target.value) })
                   }
-                  className="w-20 rounded-lg border border-codiq-border px-2 py-1"
+                  fieldSize="sm"
+                  className="w-20"
                 />
                 %
               </label>
               <label className="space-y-1 text-xs text-codiq-text-secondary">
                 تبدأ
-                <input
+                <TextField
                   type="datetime-local"
                   value={draft.startsAt}
                   onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
-                  className={input}
                   data-testid="campaign-new-starts"
                 />
               </label>
               <label className="space-y-1 text-xs text-codiq-text-secondary">
                 تنتهي
-                <input
+                <TextField
                   type="datetime-local"
                   value={draft.endsAt}
                   onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
-                  className={input}
                   data-testid="campaign-new-ends"
                 />
               </label>
@@ -221,15 +216,11 @@ export function PlatformMarketCampaignsPanel() {
                       </span>
                       <span className="flex gap-2 text-xs font-bold">
                         {row.pendingDeals ? (
-                          <span className="rounded-full bg-codiq-warning-soft px-2 py-0.5 text-codiq-warning">
-                            {row.pendingDeals} عرض بانتظارك
-                          </span>
+                          <Badge tone="warning" size="sm">{row.pendingDeals}عرض بانتظارك</Badge>
                         ) : null}
-                        <span
-                          className={`rounded-full px-2 py-0.5 ${row.isPublished ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
-                        >
+                        <Badge tone={row.isPublished ? "success" : "neutral"} size="sm">
                           {row.isPublished ? "منشورة" : "مسودّة"}
-                        </span>
+                        </Badge>
                       </span>
                     </button>
                   </li>
@@ -420,24 +411,23 @@ function CampaignEditor({
           ))}
         </ul>
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-          <input
+          <TextField
             value={slot.title}
             onChange={(event) => setSlot({ ...slot, title: event.target.value })}
             placeholder="العنوان (اختياريّ)"
-            className={input}
           />
-          <input aria-label={t("fieldName.slotStarts")}
+          <TextField
+            aria-label={t("fieldName.slotStarts")}
             type="datetime-local"
             value={slot.startsAt}
             onChange={(event) => setSlot({ ...slot, startsAt: event.target.value })}
-            className={input}
             data-testid="slot-starts"
           />
-          <input aria-label={t("fieldName.slotEnds")}
+          <TextField
+            aria-label={t("fieldName.slotEnds")}
             type="datetime-local"
             value={slot.endsAt}
             onChange={(event) => setSlot({ ...slot, endsAt: event.target.value })}
-            className={input}
             data-testid="slot-ends"
           />
           <Button
@@ -466,7 +456,8 @@ function CampaignEditor({
         <h3 className="font-bold text-codiq-text">جدول الأيام</h3>
         {days.map((day, index) => (
           <div key={index} className="grid gap-2 sm:grid-cols-[160px_1fr_1fr_auto]">
-            <input aria-label={t("fieldName.campaignDay", { n: index + 1 })}
+            <TextField
+              aria-label={t("fieldName.campaignDay", { n: index + 1 })}
               type="date"
               value={day.day}
               onChange={(event) =>
@@ -474,9 +465,8 @@ function CampaignEditor({
                   days.map((row, at) => (at === index ? { ...row, day: event.target.value } : row))
                 )
               }
-              className={input}
             />
-            <input
+            <TextField
               value={day.title}
               onChange={(event) =>
                 setDays(
@@ -486,9 +476,8 @@ function CampaignEditor({
                 )
               }
               placeholder="عنوان اليوم"
-              className={input}
             />
-            <input
+            <TextField
               value={day.note}
               onChange={(event) =>
                 setDays(
@@ -496,7 +485,6 @@ function CampaignEditor({
                 )
               }
               placeholder="ملاحظة"
-              className={input}
             />
             <button
               type="button"

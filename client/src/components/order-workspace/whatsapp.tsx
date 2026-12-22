@@ -13,6 +13,8 @@ import {
   Notice,
   formatDate,
 } from "./shared";
+import { Badge } from "@/components/ui/badge";
+import { SelectField } from "@/components/ui/field";
 
 /**
  * WA-1 (ق-131/ق-139) — «التواصل عبر واتساب». The server renders everything:
@@ -105,9 +107,9 @@ export function OrderWhatsappPanel({
           <MessageSquareText className="h-4 w-4 text-codiq-success" />
           <h3 className="text-base font-bold text-codiq-text">التواصل عبر واتساب</h3>
         </div>
-        <span className="rounded-full bg-codiq-neutral-soft px-3 py-1 text-[11px] font-bold text-codiq-text-secondary">
+        <Badge tone="neutral" size="lg">
           إرسال يدوي — يفتح تطبيقك برسالة جاهزة
-        </span>
+        </Badge>
       </div>
       {!panel.waReady ? (
         <p className="mt-4 rounded-2xl bg-codiq-canvas px-4 py-3 text-sm leading-7 text-codiq-text-secondary">
@@ -128,18 +130,17 @@ export function OrderWhatsappPanel({
             <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
               المناسبة
             </span>
-            <select
+            <SelectField
               data-testid="order-whatsapp-template"
               value={selected?.key}
               onChange={(event) => setSelectedKey(event.target.value)}
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent"
             >
               {panel.templates.map((template) => (
                 <option key={template.key} value={template.key}>
                   {template.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <div className="rounded-2xl bg-codiq-success-soft p-3.5 text-sm leading-7 text-codiq-success">
             <p className="mb-1 text-[11px] font-bold text-codiq-success">

@@ -8,6 +8,7 @@ import { Coins } from "lucide-react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
+import { IconTile } from "@/components/ui/icon-tile";
 
 type Channel = {
   goodsIqd: number;
@@ -53,9 +54,7 @@ export function ProfitCard({ storeSlug, range }: { storeSlug: string; range: str
     >
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-bold text-codiq-text">{t("cost.profit.title")}</p>
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Coins className="h-4.5 w-4.5" strokeWidth={1.9} />
-        </div>
+        <IconTile icon={Coins} size="sm" />
       </div>
       <div className={`grid gap-4 ${hasPos ? "sm:grid-cols-2" : ""}`}>
         <ChannelLine label={t("cost.profit.online")} channel={profit.online} />

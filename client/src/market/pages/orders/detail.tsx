@@ -23,6 +23,7 @@ import { OrderLoadFailed } from "./OrderLoadFailed";
 import { MarketDigitalItems } from "@/components/digital/received-items";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
 
 export type OrderDetail = {
   id: string;
@@ -147,12 +148,9 @@ export function MarketOrderPage() {
       <section className="space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
         <div className="flex items-center justify-between">
           <p className="text-sm font-black text-codiq-text">طلب #{order.orderNumber}</p>
-          <span
-            className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft"
-            data-testid="market-order-status"
-          >
+          <Badge tone="accent" size="sm" data-testid="market-order-status">
             {order.statusLabel}
-          </span>
+          </Badge>
         </div>
         {rank >= 0 ? (
           <ol className="grid grid-cols-4 gap-1" data-testid="market-order-steps">

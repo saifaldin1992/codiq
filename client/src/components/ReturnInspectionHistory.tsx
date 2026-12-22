@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
 
 type InspectedReturn = {
   id: string;
@@ -144,11 +145,7 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
                       {dateTime.format(new Date(row.inspectedAt))}
                     </p>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${tone.className}`}
-                  >
-                    {tone.label}
-                  </span>
+                  <Badge className={tone.className}>{tone.label}</Badge>
                 </div>
               </li>
             );

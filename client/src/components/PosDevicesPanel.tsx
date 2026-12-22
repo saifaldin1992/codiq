@@ -44,6 +44,7 @@ import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
 import { count, formatWhen, readError, ReviewedButton, useReviewQueue } from "./pos-review-queue";
+import { Badge } from "@/components/ui/badge";
 
 type PosDevice = {
   id: string;
@@ -287,9 +288,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
                         {device.deviceShort}
                       </span>
                       {device.revokedAt && (
-                        <span className="shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-bold text-codiq-text-secondary">
-                          مُلغى
-                        </span>
+                        <Badge tone="neutral" size="sm">مُلغى</Badge>
                       )}
                     </p>
                     <p className="mt-1 text-xs text-codiq-text-muted">
@@ -384,9 +383,7 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
                         </span>
                       ) : null}
                     </span>
-                    <span className="shrink-0 rounded-full bg-codiq-danger-soft px-2.5 py-0.5 text-[11px] font-bold text-codiq-danger">
-                      الفرق: {piecesPhrase(row.shortfallQty)}
-                    </span>
+                    <Badge tone="danger" size="sm">الفرق: {piecesPhrase(row.shortfallQty)}</Badge>
                   </p>
                   <p className="mt-1 text-xs font-semibold text-codiq-text-secondary">
                     بِيع: {count.format(row.soldQty)} · كان المتاح: {count.format(row.availableQty)}

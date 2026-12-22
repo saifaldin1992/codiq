@@ -35,6 +35,8 @@ import {
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PanelCard } from "@/components/ui/panel-card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 const pageIndex = new Map<string, DashboardPage>([
   [primaryEntry.path, { label: primaryEntry.label, group: "Codiq", status: primaryEntry.status }],
@@ -259,18 +261,16 @@ export default function OwnerDashboard() {
             <MissingPage goHome={() => navigate(dashboardPath)} />
           ) : (
             <PanelCard className="max-w-[760px]">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-                <Sparkles className="h-5 w-5" />
-              </div>
+              <IconTile icon={Sparkles} className="mb-5" />
               <p className="text-lg font-bold text-codiq-text">
                 {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
               </p>
               <p className="mt-2 max-w-sm text-sm leading-7 text-codiq-text-muted">
                 {`هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`}
               </p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted">
+              <Badge tone="neutral" size="lg" className="mt-6">
                 <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
-              </div>
+              </Badge>
             </PanelCard>
           )}
         </PageBoundary>

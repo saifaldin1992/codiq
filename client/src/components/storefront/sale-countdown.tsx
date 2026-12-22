@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
 import { t } from "@/i18n";
 import { timeLeft } from "@/lib/product-sale";
+import { Badge } from "@/components/ui/badge";
 
 export function SaleCountdown({ endsAt }: { endsAt?: string | null }) {
   const [now, setNow] = useState(() => Date.now());
@@ -23,12 +24,9 @@ export function SaleCountdown({ endsAt }: { endsAt?: string | null }) {
     days ? null : t("sale.minutes", { count: minutes }),
   ].filter(Boolean);
   return (
-    <p
-      data-testid="product-sale-countdown"
-      className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-codiq-danger-soft px-3 py-1 text-xs font-bold text-codiq-danger"
-    >
+    <Badge data-testid="product-sale-countdown" tone="danger" size="lg" className="mt-2">
       <Timer className="h-3.5 w-3.5" aria-hidden="true" />
       {t("sale.countdown")} {parts.join(" ")}
-    </p>
+    </Badge>
   );
 }

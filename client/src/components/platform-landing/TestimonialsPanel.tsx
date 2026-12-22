@@ -17,10 +17,7 @@ import {
   type TestimonialInput,
 } from "@/lib/landing";
 import { Notice } from "@/components/ui/notice";
-
-const INPUT =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
-  "text-codiq-text outline-none focus:border-codiq-accent";
+import { TextAreaField, TextField } from "@/components/ui/field";
 const EMPTY: TestimonialInput = {
   authorName: "",
   storeName: "",
@@ -105,7 +102,7 @@ function TestimonialForm({
   const [draft, setDraft] = useState(initial);
   const [busy, setBusy] = useState(false);
   const field = (key: "authorName" | "storeName", max: number) => (
-    <input
+    <TextField
       data-testid={`testimonial-${key}`}
       aria-label={t(`testimonials.${key}`)}
       placeholder={t(`testimonials.${key}`)}
@@ -113,7 +110,6 @@ function TestimonialForm({
       required
       value={draft[key]}
       onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-      className={INPUT}
     />
   );
   return (
@@ -130,7 +126,7 @@ function TestimonialForm({
         {field("authorName", 60)}
         {field("storeName", 60)}
       </div>
-      <textarea
+      <TextAreaField
         data-testid="testimonial-quote"
         aria-label={t("testimonials.quote")}
         placeholder={t("testimonials.quote")}
@@ -140,7 +136,6 @@ function TestimonialForm({
         rows={3}
         value={draft.quote}
         onChange={(event) => setDraft({ ...draft, quote: event.target.value })}
-        className={INPUT}
       />
       <FormActions
         published={draft.isPublished}

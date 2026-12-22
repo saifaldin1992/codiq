@@ -45,6 +45,7 @@ import { PreorderNote } from "@/market/components/PreorderNote";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Badge } from "@/components/ui/badge";
 
 export function MarketProductPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -252,9 +253,7 @@ export function MarketProductPage() {
           {compare ? (
             <>
               <span className="text-sm text-codiq-text-muted line-through">{iqd(compare)}</span>
-              <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-xs font-black text-codiq-danger">
-                خصم {discount.toLocaleString("ar-IQ")}%
-              </span>
+              <Badge tone="danger" size="sm">خصم {discount.toLocaleString("ar-IQ")}%</Badge>
             </>
           ) : null}
         </div>
@@ -269,20 +268,15 @@ export function MarketProductPage() {
             </span>{" "}
             شهرياً · أقساط حتى {product.instalments.maxMonths.toLocaleString("ar-IQ")} شهراً
             {product.instalments.cashPrice ? (
-              <span className="mr-2 rounded-full bg-codiq-success-soft px-2 py-0.5 text-[10px] font-black text-codiq-success">
-                أقساط بسعر الكاش
-              </span>
+              <Badge tone="success" size="sm" className="mr-2">أقساط بسعر الكاش</Badge>
             ) : null}
           </p>
         ) : null}
         {product.deal ? (
-          <p
-            className="inline-flex items-center gap-1 rounded-full bg-codiq-danger-soft px-3 py-1 text-xs font-black text-codiq-danger"
-            data-testid="market-product-deal"
-          >
+          <Badge tone="danger" size="lg" data-testid="market-product-deal">
             <Zap className="h-4 w-4" /> عرض الساعة ينتهي خلال{" "}
             <Countdown until={product.deal.endsAt} />
-          </p>
+          </Badge>
         ) : null}
         <div className="flex flex-wrap items-center gap-3 text-xs text-codiq-text-secondary">
           {product.rating !== null ? (
@@ -459,10 +453,6 @@ function Chip({
     neutral: "bg-codiq-neutral-soft text-codiq-text-secondary",
   }[tone];
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${classes}`}
-    >
-      {children}
-    </span>
+    <Badge size="sm" className={classes}>{children}</Badge>
   );
 }

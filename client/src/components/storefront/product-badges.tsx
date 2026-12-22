@@ -5,6 +5,7 @@
  */
 import { Truck } from "lucide-react";
 import { t } from "@/i18n";
+import { Badge } from "@/components/ui/badge";
 
 const PILL = "mt-3 inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-bold";
 
@@ -20,14 +21,11 @@ export function ProductBadges(props: { requiresPrescription?: boolean; freeDeliv
         </span>
       ) : null}
       {props.freeDelivery ? (
-        <span
-          data-testid="free-delivery-badge"
-          className={`${PILL} gap-1.5 bg-codiq-success-soft text-codiq-success`}
-        >
+        <Badge data-testid="free-delivery-badge" tone="success" size="lg" className="mt-3">
           <Truck className="h-3.5 w-3.5" aria-hidden />
           {t("storefront.freeDelivery")}
           <span className="font-medium opacity-80">· {t("storefront.freeDelivery.hint")}</span>
-        </span>
+        </Badge>
       ) : null}
     </>
   );

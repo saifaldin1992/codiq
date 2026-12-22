@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Ban, BellOff, Bell, CheckCircle2, Star } from "lucide-react";
 import { STATUS_LABELS, type Conversation, type RatingInput, type ThreadSide } from "./types";
 import { LOCALE } from "@/lib/locale";
+import { TextAreaField } from "@/components/ui/field";
 
 const chip = "flex items-center gap-1 text-xs font-bold text-codiq-text-secondary";
 
@@ -143,14 +144,14 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
       </div>
       <p className="text-sm font-black text-codiq-text">كيف تقيّم الخدمة؟</p>
       <Stars value={score} onPick={setScore} />
-      <textarea
+      <TextAreaField
         value={comment}
         onChange={(event) => setComment(event.target.value)}
         maxLength={500}
         rows={2}
         placeholder="ملاحظة للمتجر (اختياريّ)"
         aria-label="ملاحظة"
-        className="w-full resize-none rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
+        className="resize-none"
       />
       <button
         type="button"

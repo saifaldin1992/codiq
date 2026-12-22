@@ -65,6 +65,8 @@ import {
 } from "./shared";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 export default function TillPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -665,9 +667,7 @@ export default function TillPage() {
       <header className="sticky top-0 z-40 border-b border-codiq-border bg-codiq-surface">
         <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-              <Banknote className="h-5 w-5" />
-            </span>
+            <IconTile icon={Banknote} />
             <div>
               <h1 className="text-base font-bold leading-tight">الكاشير</h1>
               <p className="text-xs text-codiq-text-muted" dir="ltr">
@@ -931,17 +931,11 @@ export default function TillPage() {
                           {money.format(variant.priceIqd)} د.ع
                         </span>
                         {variant.stockQuantity <= 0 ? (
-                          <span
-                            className={`${chip} bg-codiq-danger-soft text-codiq-danger`}
-                          >
-                            نفد
-                          </span>
+                          <Badge tone="danger">نفد</Badge>
                         ) : (
-                          <span
-                            className={`${chip} bg-codiq-neutral-soft tabular-nums text-codiq-text-secondary`}
-                          >
+                          <Badge tone="neutral" className="tabular-nums">
                             {money.format(variant.stockQuantity)}
-                          </span>
+                          </Badge>
                         )}
                       </div>
                     </button>
@@ -973,11 +967,7 @@ export default function TillPage() {
                               {money.format(variant.priceIqd)}
                             </span>
                             {variant.stockQuantity <= 0 ? (
-                              <span
-                                className={`${chip} bg-codiq-danger-soft text-codiq-danger`}
-                              >
-                                نفد
-                              </span>
+                              <Badge tone="danger">نفد</Badge>
                             ) : (
                               <span
                                 className={`${chip} bg-codiq-surface tabular-nums text-codiq-text-secondary`}
@@ -1002,9 +992,9 @@ export default function TillPage() {
                 <h2 className="text-sm font-bold">
                   السلة
                   {cart.length > 0 && (
-                    <span className="ms-2 rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold tabular-nums text-codiq-accent-on-soft">
+                    <Badge tone="accent" size="sm" className="ms-2 tabular-nums">
                       {money.format(cart.length)}
-                    </span>
+                    </Badge>
                   )}
                 </h2>
                 {cart.length > 0 && (
@@ -1308,9 +1298,7 @@ export default function TillPage() {
               className="mb-4 flex items-center justify-center gap-2"
               data-testid="till-queue-pending-chip"
             >
-              <span className="rounded-full bg-codiq-warning-soft px-3 py-1.5 text-sm font-bold text-codiq-warning">
-                بانتظار المزامنة
-              </span>
+              <Badge tone="warning" size="lg" className="text-sm">بانتظار المزامنة</Badge>
               <span
                 className="text-sm font-bold tabular-nums text-codiq-text-muted"
                 dir="ltr"
@@ -1413,20 +1401,13 @@ export default function TillPage() {
                         {timeFormat.format(record.createdAt)}
                       </span>
                       {record.state === "confirmed" && record.result ? (
-                        <span
-                          className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold tabular-nums text-codiq-success"
-                          dir="ltr"
-                        >
+                        <Badge tone="success" className="tabular-nums" dir="ltr">
                           {record.result.orderNumber}
-                        </span>
+                        </Badge>
                       ) : record.state === "pending" ? (
-                        <span className="rounded-full bg-codiq-warning-soft px-2.5 py-1 text-[11px] font-bold text-codiq-warning">
-                          بانتظار المزامنة
-                        </span>
+                        <Badge tone="warning">بانتظار المزامنة</Badge>
                       ) : (
-                        <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-[11px] font-bold text-codiq-danger">
-                          فشلت
-                        </span>
+                        <Badge tone="danger">فشلت</Badge>
                       )}
                     </div>
                     <p className="mb-1.5 text-xs font-semibold leading-5">

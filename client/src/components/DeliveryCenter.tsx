@@ -23,6 +23,7 @@ import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { CourierName, type CourierRow } from "@/components/delivery-courier";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type OutstandingRow = {
   id: string;
@@ -163,40 +164,26 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
             <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
               من
             </span>
-            <input
-              type="date"
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm"
-            />
+            <TextField type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
               إلى
             </span>
-            <input
-              type="date"
-              value={to}
-              onChange={(event) => setTo(event.target.value)}
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm"
-            />
+            <TextField type="date" value={to} onChange={(event) => setTo(event.target.value)} />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
               الناقل
             </span>
-            <select
-              value={courier}
-              onChange={(event) => setCourier(event.target.value)}
-              className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm"
-            >
+            <SelectField value={courier} onChange={(event) => setCourier(event.target.value)}>
               <option value="">كلّ الناقلين</option>
               {couriers.map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         </div>
         {failure ? (

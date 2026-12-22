@@ -15,6 +15,7 @@ import {
   formatAmount,
   formatDate,
 } from "./shared";
+import { Badge } from "@/components/ui/badge";
 
 export const ORDER_COLUMNS = ["customer", "tags", "stage", "delivery", "total", "date"] as const;
 export type OrderColumn = (typeof ORDER_COLUMNS)[number];
@@ -97,12 +98,9 @@ function OrderSummary({ order, scope, board, view }: RowProps) {
       {view.shows("tags") && order.internalTags?.length ? (
         <span data-testid={`order-tags-${order.orderNumber}`} className="mt-2 flex flex-wrap gap-1">
           {order.internalTags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary"
-            >
+            <Badge key={tag} tone="neutral" size="sm">
               {tag}
-            </span>
+            </Badge>
           ))}
         </span>
       ) : null}

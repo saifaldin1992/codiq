@@ -7,7 +7,8 @@ import { LegalConsentNote } from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { Phone } from "lucide-react";
 import { accountCall, setShopper, type Shopper } from "../market-shopper";
-import { Form, Problem, SubmitButton, TextField, quiet, useSubmit } from "./sign-in-parts";
+import { Form, Problem, SubmitButton, SignInField, quiet, useSubmit } from "./sign-in-parts";
+import { IconTile } from "@/components/ui/icon-tile";
 
 export { EmailConfirmBanner, MarketConfirmEmailPage } from "./MarketEmailConfirm";
 
@@ -35,14 +36,14 @@ function LoginForm({ onDone, go }: FormProps) {
   const { busy, failure, enter } = useEnter("/api/market/auth/login", onDone);
   return (
     <Form onSubmit={() => void enter({ phone, password })}>
-      <TextField
+      <SignInField
         label="رقم الهاتف"
         value={phone}
         onChange={setPhone}
         kind="tel"
         testId="market-sign-in-phone"
       />
-      <TextField
+      <SignInField
         label="كلمة المرور"
         value={password}
         onChange={setPassword}
@@ -100,7 +101,7 @@ function RegisterForm({ onDone, go }: FormProps) {
   return (
     <Form onSubmit={() => void enter(form)}>
       {REGISTER_FIELDS.map(([key, label, kind, testId]) => (
-        <TextField
+        <SignInField
           key={key}
           label={label}
           value={form[key]}
@@ -150,7 +151,7 @@ function ForgotForm({ go }: FormProps) {
     });
   return (
     <Form onSubmit={() => void submit()}>
-      <TextField
+      <SignInField
         label="بريدك الإلكترونيّ المؤكَّد"
         value={email}
         onChange={setEmail}
@@ -183,9 +184,7 @@ export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }
       data-testid="market-sign-in"
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Phone className="h-6 w-6" />
-        </span>
+        <IconTile icon={Phone} className="rounded-full" />
         <div>
           <p className="text-base font-black text-codiq-text">{title}</p>
           <p className="text-xs text-codiq-text-muted">{subtitle}</p>

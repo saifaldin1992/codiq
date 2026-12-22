@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { Flag, LifeBuoy } from "lucide-react";
 import type { Conversation, ReportInput } from "./types";
+import { SelectField, TextField } from "@/components/ui/field";
 
 const REASONS: { value: ReportInput["reason"]; label: string }[] = [
   { value: "abuse", label: "إساءة أو تهديد" },
@@ -13,8 +14,6 @@ const REASONS: { value: ReportInput["reason"]; label: string }[] = [
   { value: "fraud", label: "احتيال" },
   { value: "other", label: "سبب آخر" },
 ];
-const field =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 py-1.5 text-xs";
 const small = "flex items-center gap-1 text-[10px] text-codiq-text-muted";
 
 /** The reason and an optional note; a failure stays on the thread and the form stays open. */
@@ -38,11 +37,11 @@ function ReportForm({
       }}
       data-testid="message-report-form"
     >
-      <select
+      <SelectField
         value={reason}
         onChange={(event) => setReason(event.target.value as ReportInput["reason"])}
         aria-label="سبب البلاغ"
-        className={field}
+        fieldSize="sm"
         data-testid="message-report-reason"
       >
         {REASONS.map((option) => (
@@ -50,14 +49,14 @@ function ReportForm({
             {option.label}
           </option>
         ))}
-      </select>
-      <input
+      </SelectField>
+      <TextField
         value={note}
         onChange={(event) => setNote(event.target.value)}
         maxLength={500}
         placeholder="ملاحظة (اختياريّ)"
         aria-label="ملاحظة البلاغ"
-        className={field}
+        fieldSize="sm"
       />
       <div className="flex gap-3 text-xs font-bold">
         <button type="submit" className="text-codiq-danger">
@@ -142,13 +141,14 @@ export function EscalationLine({
           );
       }}
     >
-      <input
+      <TextField
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         maxLength={500}
         placeholder="لماذا تحتاج دعم Codiq؟"
         aria-label="سبب طلب الدعم"
-        className={`${field} min-w-0 flex-1`}
+        fieldSize="sm"
+        className="min-w-0 flex-1"
         data-testid="message-escalate-reason"
       />
       <button type="submit" className="text-xs font-bold text-codiq-accent">

@@ -11,6 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
 type Mapping = {
@@ -64,10 +65,10 @@ function CategorySelect({
   emptyLabel: string;
 }) {
   return (
-    <select aria-label={t("fieldName.marketCategory")}
+    <SelectField
+      aria-label={t("fieldName.marketCategory")}
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
-      className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
       data-testid={testId}
     >
       <option value="">{emptyLabel}</option>
@@ -81,7 +82,7 @@ function CategorySelect({
           ))}
         </optgroup>
       ))}
-    </select>
+    </SelectField>
   );
 }
 
@@ -317,7 +318,6 @@ function ProductEditor({
     }
   };
 
-  const input = "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
   return (
     <div
       className="mt-3 space-y-4 rounded-2xl bg-codiq-surface-sunken p-4"
@@ -336,35 +336,32 @@ function ProductEditor({
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-semibold">السعر قبل الخصم (د.ع)</span>
-          <input
+          <TextField
             value={draft.compare}
             onChange={(event) => set({ compare: event.target.value.replace(/[^\d]/g, "") })}
             inputMode="numeric"
             placeholder={`أعلى من ${row.priceIqd.toLocaleString("ar-IQ")}`}
-            className={input}
             data-testid="market-editor-compare"
           />
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-semibold">الحالة</span>
-          <select
+          <SelectField
             value={draft.condition}
             onChange={(event) => set({ condition: event.target.value as Row["condition"] })}
-            className={input}
           >
             <option value="new">جديد</option>
             <option value="used">مستعمل</option>
             <option value="refurbished">مجدّد</option>
-          </select>
+          </SelectField>
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-semibold">الحدّ الأقصى لكل طلب</span>
-          <input
+          <TextField
             value={draft.max}
             onChange={(event) => set({ max: event.target.value.replace(/[^\d]/g, "") })}
             inputMode="numeric"
             placeholder="بلا حدّ"
-            className={input}
             data-testid="market-editor-max"
           />
         </label>
@@ -430,13 +427,13 @@ function ProductEditor({
           />{" "}
           طلب مسبق (يُحجز قبل وصول الشحنة)
         </label>
-        {draft.isPreorder ? <PreorderFields draft={draft} set={set} input={input} /> : null}
+        {draft.isPreorder ? <PreorderFields draft={draft} set={set} /> : null}
       </div>
       <div className="space-y-2">
         <p className="text-sm font-semibold">المواصفات</p>
         {draft.specs.map((spec, index) => (
           <div key={index} className="flex gap-2">
-            <input
+            <TextField
               value={spec.name}
               onChange={(event) =>
                 set({
@@ -447,9 +444,8 @@ function ProductEditor({
               }
               placeholder="مثال: الذاكرة"
               maxLength={40}
-              className={input}
             />
-            <input
+            <TextField
               value={spec.value}
               onChange={(event) =>
                 set({
@@ -460,7 +456,6 @@ function ProductEditor({
               }
               placeholder="256GB"
               maxLength={120}
-              className={input}
             />
             <button
               type="button"
@@ -487,7 +482,7 @@ function ProductEditor({
         <p className="text-sm font-semibold">إضافات اختياريّة بسعر</p>
         {addons.map((addon, index) => (
           <div key={index} className="flex items-center gap-2">
-            <input
+            <TextField
               value={addon.name}
               onChange={(event) =>
                 setAddons(
@@ -498,9 +493,8 @@ function ProductEditor({
               }
               placeholder="مثال: تغليف هدية"
               maxLength={80}
-              className={input}
             />
-            <input
+            <TextField
               value={addon.priceIqd || ""}
               onChange={(event) =>
                 setAddons(
@@ -516,7 +510,7 @@ function ProductEditor({
               }
               inputMode="numeric"
               placeholder="السعر"
-              className={`${input} w-32`}
+              className="w-32"
             />
             <label className="flex items-center gap-1 text-xs">
               <input

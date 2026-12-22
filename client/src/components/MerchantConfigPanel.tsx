@@ -13,6 +13,8 @@ import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type Level = "platform" | "plan" | "merchant" | "store" | "customer";
 type Setting = {
@@ -140,12 +142,13 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                     >
                       {valueText(setting, setting.value)}
                     </span>{" "}
-                    <span
-                      className={`mr-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${sourceTone(setting.source)}`}
+                    <Badge
+                      size="sm"
+                      className={`mr-2 ${sourceTone(setting.source)}`}
                       data-testid={`config-source-${setting.code}`}
                     >
                       {setting.sourceLabel}
-                    </span>{" "}
+                    </Badge>{" "}
                     <span className="text-[11px] text-codiq-text-muted">
                       {setting.ruleLabel}
                     </span>
@@ -168,20 +171,21 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         : ""}
                     </span>
                     {setting.type === "boolean" ? (
-                      <select aria-label={t("fieldName.myValue", { name: setting.label })}
+                      <SelectField
+                        aria-label={t("fieldName.myValue", { name: setting.label })}
                         value={drafts[setting.code] ?? ""}
                         onChange={(event) =>
                           setDrafts({ ...drafts, [setting.code]: event.target.value })
                         }
-                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm"
                         data-testid={`config-input-${setting.code}`}
                       >
                         <option value="">— اختر —</option>
                         <option value="true">مسموح</option>
                         <option value="false">غير مسموح</option>
-                      </select>
+                      </SelectField>
                     ) : (
-                      <input aria-label={t("fieldName.myValue", { name: setting.label })}
+                      <TextField
+                        aria-label={t("fieldName.myValue", { name: setting.label })}
                         type="number"
                         min={setting.min}
                         max={setting.max}
@@ -189,7 +193,6 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         onChange={(event) =>
                           setDrafts({ ...drafts, [setting.code]: event.target.value })
                         }
-                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm"
                         dir="ltr"
                         data-testid={`config-input-${setting.code}`}
                       />

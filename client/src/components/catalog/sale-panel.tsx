@@ -18,9 +18,7 @@ import {
   type ProductSale,
 } from "@/lib/product-sale";
 import { Notice } from "@/components/ui/notice";
-
-const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm";
+import { TextField } from "@/components/ui/field";
 const HOUR = 60 * 60 * 1000;
 
 type Props = {
@@ -97,13 +95,12 @@ function SaleInput(props: {
   return (
     <label className="text-xs text-codiq-text-muted">
       {t(LABELS[props.id])}
-      <input
+      <TextField
         data-testid={`product-sale-${props.id}`}
         type={props.type ?? "datetime-local"}
         {...(props.type ? { min: 1, max: 90 } : {})}
         value={props.value}
         onChange={(event) => props.set(event.target.value)}
-        className={FIELD}
       />
     </label>
   );

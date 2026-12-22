@@ -13,6 +13,7 @@ import { iqd } from "../../market-products";
 import { MoreButton } from "../../components/MoreButton";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
 
 type OrderCard = {
   id: string;
@@ -88,11 +89,9 @@ export function MarketOrdersPage() {
                 <span className="flex items-center gap-1 text-sm font-black text-codiq-text">
                   <Store className="h-4 w-4 text-codiq-accent" /> {order.store.name}
                 </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[order.status] ?? "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
-                >
+                <Badge tone="accent" size="sm" className={TONE[order.status]}>
                   {order.statusLabel}
-                </span>
+                </Badge>
               </div>
               <p className="truncate text-xs text-codiq-text-secondary">
                 {order.preview.join("، ")}

@@ -21,6 +21,7 @@ import { LoadingLine } from "@/components/ui/loading-line"; // ت-١: Baghdad ho
 
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
 import type { Banner } from "./platform-market-content-types";
+import { SelectField, TextField } from "@/components/ui/field";
 const TABS: { id: Tab; label: string }[] = [
   { id: "home", label: "الواجهة" },
   { id: "banners", label: "البنرات" },
@@ -42,9 +43,6 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
   return body as T;
 }
-
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
@@ -228,10 +226,10 @@ function HomeTab({ report }: { report: Report }) {
             {section.kind === "banners" ? (
               <span className="flex-1" />
             ) : (
-              <input
+              <TextField
                 value={section.title ?? ""}
                 onChange={(event) => patch(at, { title: event.target.value })}
-                className={`${input} flex-1`}
+                className="flex-1"
                 aria-label="عنوان الكتلة"
               />
             )}
@@ -270,16 +268,16 @@ function HomeTab({ report }: { report: Report }) {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectField
           value={preset}
           onChange={(event) => setPreset(event.target.value)}
-          className={`${input} w-auto`}
+          className="w-auto"
           aria-label="قائمة منتجات جاهزة"
         >
           {PRODUCT_PRESETS.map((row, index) => (
             <option key={row.label} value={index}>{row.label}</option>
           ))}
-        </select>
+        </SelectField>
         <Button
           size="sm"
           variant="outline"
@@ -441,37 +439,35 @@ function BannersTab({ report }: { report: Report }) {
           {draft.id ? "تعديل بنر" : "بنر جديد"}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
+          <TextField
             value={draft.title}
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             placeholder="العنوان"
             maxLength={80}
-            className={input}
             data-testid="banner-title"
           />
-          <input
+          <TextField
             value={draft.subtitle}
             onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })}
             placeholder="سطر ثانٍ (اختياريّ)"
             maxLength={140}
-            className={input}
           />
-          <select aria-label={t("fieldName.bannerPlacement")}
+          <SelectField
+            aria-label={t("fieldName.bannerPlacement")}
             value={draft.placement}
             onChange={(event) => setDraft({ ...draft, placement: event.target.value })}
-            className={input}
           >
             {Object.entries(PLACEMENTS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </SelectField>
           <div className="flex gap-2">
-            <select aria-label={t("fieldName.bannerLinkKind")}
+            <SelectField
+              aria-label={t("fieldName.bannerLinkKind")}
               value={draft.linkKind}
               onChange={(event) => setDraft({ ...draft, linkKind: event.target.value })}
-              className={input}
               data-testid="banner-link-kind"
             >
               {Object.entries(LINKS).map(([value, label]) => (
@@ -479,13 +475,12 @@ function BannersTab({ report }: { report: Report }) {
                   {label}
                 </option>
               ))}
-            </select>
+            </SelectField>
             {draft.linkKind !== "none" ? (
-              <input
+              <TextField
                 value={draft.linkTarget}
                 onChange={(event) => setDraft({ ...draft, linkTarget: event.target.value })}
                 placeholder={draft.linkKind === "section" ? "discounts" : "الوجهة"}
-                className={input}
                 dir="ltr"
                 data-testid="banner-link-target"
               />
@@ -493,20 +488,18 @@ function BannersTab({ report }: { report: Report }) {
           </div>
           <label className="space-y-1 text-xs">
             <span>يبدأ (اختياريّ)</span>
-            <input
+            <TextField
               type="datetime-local"
               value={draft.startsAt}
               onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
-              className={input}
             />
           </label>
           <label className="space-y-1 text-xs">
             <span>ينتهي (اختياريّ)</span>
-            <input
+            <TextField
               type="datetime-local"
               value={draft.endsAt}
               onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
-              className={input}
             />
           </label>
           <label className="flex items-center gap-2 text-sm">
@@ -640,7 +633,7 @@ function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <input
+        <TextField
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -650,7 +643,6 @@ function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
             }
           }}
           placeholder="ابحث عن منتج في السوق لإضافته"
-          className={input}
           data-testid="collection-product-search"
         />
         <Button aria-label={t("fieldName.search")} size="sm" variant="outline" onClick={search}>
@@ -741,60 +733,55 @@ function CollectionsTab({ report }: { report: Report }) {
           {draft.id ? "تعديل مجموعة" : "مجموعة أو خصم جديد"}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
+          <TextField
             value={draft.title}
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             placeholder="العنوان"
-            className={input}
             data-testid="collection-title"
           />
-          <input
+          <TextField
             value={draft.slug}
             onChange={(event) => setDraft({ ...draft, slug: event.target.value.toLowerCase() })}
             placeholder="الرابط: summer-phones"
-            className={input}
             dir="ltr"
             disabled={Boolean(draft.id)}
             data-testid="collection-slug"
           />
-          <select aria-label={t("fieldName.collectionKind")}
+          <SelectField
+            aria-label={t("fieldName.collectionKind")}
             value={draft.kind}
             onChange={(event) => setDraft({ ...draft, kind: event.target.value })}
-            className={input}
           >
             <option value="collection">مجموعة مختارة</option>
             <option value="discount">حدث خصومات</option>
-          </select>
-          <input
+          </SelectField>
+          <TextField
             value={draft.headline}
             onChange={(event) =>
               setDraft({ ...draft, headline: event.target.value.replace(/[^\d]/g, "") })
             }
             placeholder="«خصومات لحدّ» ٪ (اختياريّ)"
-            className={input}
           />
-          <input
+          <TextField
             value={draft.subtitle}
             onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })}
             placeholder="وصف قصير (اختياريّ)"
-            className={`${input} sm:col-span-2`}
+            className="sm:col-span-2"
           />
           <label className="space-y-1 text-xs">
             <span>يبدأ</span>
-            <input
+            <TextField
               type="datetime-local"
               value={draft.startsAt}
               onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
-              className={input}
             />
           </label>
           <label className="space-y-1 text-xs">
             <span>ينتهي (يظهر عدّاد تنازليّ)</span>
-            <input
+            <TextField
               type="datetime-local"
               value={draft.endsAt}
               onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
-              className={input}
             />
           </label>
         </div>
@@ -989,31 +976,29 @@ function MallsTab({ report }: { report: Report }) {
     <div className="space-y-4" data-testid="market-content-malls">
       <section className={card}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
+          <TextField
             value={draft.name}
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
             placeholder="اسم المول"
-            className={input}
             data-testid="mall-name"
           />
-          <input
+          <TextField
             value={draft.slug}
             onChange={(event) => setDraft({ ...draft, slug: event.target.value.toLowerCase() })}
             placeholder="الرابط: electronics-mall"
-            className={input}
             dir="ltr"
             disabled={Boolean(draft.id)}
             data-testid="mall-slug"
           />
-          <input
+          <TextField
             value={draft.description}
             onChange={(event) => setDraft({ ...draft, description: event.target.value })}
             placeholder="وصف (اختياريّ)"
-            className={`${input} sm:col-span-2`}
+            className="sm:col-span-2"
           />
         </div>
         <div className="flex gap-2">
-          <input
+          <TextField
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -1023,7 +1008,6 @@ function MallsTab({ report }: { report: Report }) {
               }
             }}
             placeholder="ابحث عن متجر في السوق لإضافته"
-            className={input}
           />
           <Button aria-label={t("fieldName.search")} size="sm" variant="outline" onClick={search}>
             <Search className="h-4 w-4" />
@@ -1203,23 +1187,21 @@ function CategoriesTab({ report }: { report: Report }) {
       <section className={card}>
         <p className="text-base font-bold text-codiq-text">فئة جديدة</p>
         <div className="grid gap-2 sm:grid-cols-3">
-          <input
+          <TextField
             value={draft.name}
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
             placeholder="الاسم"
-            className={input}
           />
-          <input
+          <TextField
             value={draft.slug}
             onChange={(event) => setDraft({ ...draft, slug: event.target.value.toLowerCase() })}
             placeholder="الرابط: pets"
-            className={input}
             dir="ltr"
           />
-          <select aria-label={t("fieldName.parentCategory")}
+          <SelectField
+            aria-label={t("fieldName.parentCategory")}
             value={draft.parentId}
             onChange={(event) => setDraft({ ...draft, parentId: event.target.value })}
-            className={input}
           >
             <option value="">فئة رئيسيّة</option>
             {roots.map((root) => (
@@ -1227,7 +1209,7 @@ function CategoriesTab({ report }: { report: Report }) {
                 تحت: {root.nameAr}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <Button onClick={create} disabled={!draft.name.trim() || !draft.slug.trim()}>
           إضافة
@@ -1266,13 +1248,13 @@ function CategoryLine({
   const [name, setName] = useState(row.nameAr);
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <input
+      <TextField
         value={name}
         onChange={(event) => setName(event.target.value)}
         onBlur={() => {
           if (name.trim() && name !== row.nameAr) onChange(row, { nameAr: name.trim() });
         }}
-        className={`${input} w-56`}
+        className="w-56"
         aria-label="اسم الفئة"
       />
       <span className="text-xs text-codiq-text-muted" dir="ltr">

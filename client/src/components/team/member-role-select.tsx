@@ -6,6 +6,7 @@
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { assignRole, type StoreRole } from "@/lib/store-roles";
+import { SelectField } from "@/components/ui/field";
 
 type Member = {
   id: string;
@@ -44,9 +45,11 @@ export function MemberRoleSelect({
       );
   };
   return (
-    <select aria-label={t("fieldName.memberRole", { name: member.staff.displayName })}
+    <SelectField
+      aria-label={t("fieldName.memberRole", { name: member.staff.displayName })}
       data-testid="team-role-select"
-      className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
+      fieldSize="sm"
+      className="w-auto font-semibold"
       value={value}
       disabled={busy}
       onChange={(event) => void run(() => change(event.target.value), t("team.roles.assigned"))}
@@ -64,6 +67,6 @@ export function MemberRoleSelect({
           ))}
         </optgroup>
       ) : null}
-    </select>
+    </SelectField>
   );
 }

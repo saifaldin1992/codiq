@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/ui/notice";
+import { SelectField } from "@/components/ui/field";
 
 type StoreRow = { slug: string; name: string; isActive: boolean };
 
@@ -37,19 +38,20 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
       >
         متاجر التاجر
       </label>
-      <select
+      <SelectField
         id="team-store-switch"
         data-testid="team-store-switch"
         value={current}
         onChange={(event) => void move(event.target.value)}
-        className="mt-1 h-9 w-full rounded-xl border border-codiq-border bg-codiq-surface px-2 text-xs"
+        fieldSize="sm"
+        className="mt-1"
       >
         {stores.map((store) => (
           <option key={store.slug} value={store.slug} disabled={!store.isActive}>
             {store.name}
           </option>
         ))}
-      </select>
+      </SelectField>
       {error ? <Notice tone="danger" size="sm" className="mt-1">{error}</Notice> : null}
     </div>
   );

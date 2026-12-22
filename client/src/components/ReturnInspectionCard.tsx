@@ -21,6 +21,9 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { readError } from "@/lib/read-error";
 import { dateTimeFormat as dateFormat } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
+import { TextField } from "@/components/ui/field";
 
 type PendingReturn = {
   id: string;
@@ -167,9 +170,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
   return (
     <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-warning-soft text-codiq-warning">
-          <RotateCcw className="h-5 w-5" />
-        </span>
+        <IconTile icon={RotateCcw} tone="warning" />
         <div>
           <h2 className="font-bold text-codiq-text">فحص المرتجعات</h2>
           <p className="mt-0.5 text-xs leading-6 text-codiq-text-muted">
@@ -227,18 +228,16 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         : ""}
                     </p>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${row.stockDeducted ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-success-soft text-codiq-success"}`}
-                  >
+                  <Badge tone={row.stockDeducted ? "accent" : "success"} size="lg">
                     {row.stockDeducted ? "خرجت من المخزون عند الاكتمال" : "لم تُخصم من المخزون"}
-                  </span>
+                  </Badge>
                 </div>
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-bold text-codiq-text-secondary">
                       التالف منها
                     </span>
-                    <input
+                    <TextField
                       data-testid={`inventory-return-writeoff-input-${row.id}`}
                       type="number"
                       min={0}
@@ -248,7 +247,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         setDamaged((current) => ({ ...current, [row.id]: event.target.value }));
                         setArmed(null);
                       }}
-                      className="w-24 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
+                      className="w-24"
                     />
                   </label>
                   {writeOffQty > 0 ? (
@@ -259,7 +258,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                           (اختياري)
                         </span>
                       </span>
-                      <input
+                      <TextField
                         data-testid={`inventory-return-note-input-${row.id}`}
                         type="text"
                         maxLength={500}
@@ -269,7 +268,6 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                           setReason((current) => ({ ...current, [row.id]: event.target.value }));
                           setArmed(null);
                         }}
-                        className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
                       />
                     </label>
                   ) : null}

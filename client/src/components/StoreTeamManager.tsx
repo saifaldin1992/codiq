@@ -34,6 +34,8 @@ import {
 } from "@/components/team";
 import { PanelCard } from "@/components/ui/panel-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { SelectField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.view": "عرض المنتجات",
@@ -254,16 +256,15 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           </div>
           <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
             <span>الدور</span>
-            <select
+            <SelectField
               data-testid="team-create-role"
               name="roleCode"
               required
               defaultValue="store_staff"
-              className="h-9 w-full rounded-md border border-codiq-border-strong bg-codiq-surface px-3 text-sm"
             >
               <option value="store_staff">{ROLE_LABELS.store_staff}</option>
               <option value="store_manager">{ROLE_LABELS.store_manager}</option>
-            </select>
+            </SelectField>
           </label>
           <div className="sm:col-span-2">
             <Button
@@ -431,21 +432,16 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 text-[11px] font-bold text-codiq-accent-hover">
+                <Badge tone="accent">
                   {membership.customRole?.name ?? ROLE_LABELS[membership.roleCode]}
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${membership.isActive ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-danger-soft text-codiq-danger"}`}
-                >
+                </Badge>
+                <Badge tone={membership.isActive ? "success" : "danger"}>
                   {membership.isActive ? "نشطة" : "موقوفة"}
-                </span>
+                </Badge>
                 {membership.permissions.map((permission) => (
-                  <span
-                    key={permission}
-                    className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted"
-                  >
+                  <Badge key={permission} tone="neutral">
                     {PERMISSION_LABELS[permission as StorePermissionCode] ?? permission}
-                  </span>
+                  </Badge>
                 ))}
               </div>
               {expanded === membership.id ? (

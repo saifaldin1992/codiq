@@ -65,7 +65,4 @@ export const stateTone = (state: string) =>
       ? "bg-codiq-accent-soft text-codiq-accent-on-soft"
       : "bg-codiq-warning-soft text-codiq-warning";
 
-export const input =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent";
-
 export const label = "mb-1 block text-xs font-bold text-codiq-text-muted";

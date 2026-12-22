@@ -28,6 +28,8 @@ import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { SelectField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 const SORTS: { value: Exclude<MarketStoreSort, "nearest">; label: string }[] = [
   { value: "recommended", label: "المقترحة" },
@@ -138,14 +140,16 @@ export function MarketStoresPage() {
         >
           موثّقة
         </FilterChip>
-        <select aria-label={t("fieldName.storeType")}
+        <SelectField
+          aria-label={t("fieldName.storeType")}
           value={type}
           onChange={(event) => setType(event.target.value)}
-          className="shrink-0 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"
+          fieldSize="sm"
+          className="w-auto shrink-0 rounded-full font-bold"
           data-testid="market-filter-type"
         >
           <BusinessTypeOptions current="" emptyLabel={t("businessType.all")} />
-        </select>
+        </SelectField>
         <FilterChip
           active={brand}
           onClick={() => setBrand((value) => !value)}
@@ -154,9 +158,9 @@ export function MarketStoresPage() {
           علامات تجاريّة
         </FilterChip>
         {location ? (
-          <span className="shrink-0 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-bold text-codiq-accent-on-soft">
+          <Badge tone="accent" size="lg">
             {[location.governorateName, location.districtName].filter(Boolean).join(" · ")}
-          </span>
+          </Badge>
         ) : null}
       </div>
 
@@ -241,11 +245,12 @@ export function MarketStoresPage() {
           <h2 className="text-base font-black text-codiq-text">
             {focused ? "النتائج" : "كل المتاجر"}
           </h2>
-          <select
+          <SelectField
             value={sort}
             onChange={(event) => setSort(event.target.value as typeof sort)}
             aria-label="رتّب حسب"
-            className="rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text"
+            fieldSize="sm"
+            className="w-auto rounded-full font-semibold"
             data-testid="market-stores-sort"
           >
             {SORTS.map((option) => (
@@ -253,7 +258,7 @@ export function MarketStoresPage() {
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         {list.failure ? (
           <Notice tone="danger" size="sm">{list.failure}</Notice>

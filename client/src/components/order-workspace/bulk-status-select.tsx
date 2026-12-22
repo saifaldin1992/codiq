@@ -5,6 +5,7 @@
  */
 import { arOrderReturns as words } from "@/i18n/ar-order-returns";
 import { statuses, type OrderStatus } from "./shared";
+import { SelectField } from "@/components/ui/field";
 
 export function BulkStatusSelect({
   value,
@@ -14,12 +15,13 @@ export function BulkStatusSelect({
   onChange: (value: OrderStatus | "") => void;
 }) {
   return (
-    <select
+    <SelectField
+      className="w-auto"
       aria-label={words.bulkTarget}
       data-testid="orders-bulk-status"
       value={value}
       onChange={(event) => onChange(event.target.value as OrderStatus | "")}
-      className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent"
+      fieldSize="sm"
     >
       <option value="">{words.bulkPick}</option>
       {Object.entries(statuses)
@@ -29,6 +31,6 @@ export function BulkStatusSelect({
             {label}
           </option>
         ))}
-    </select>
+    </SelectField>
   );
 }

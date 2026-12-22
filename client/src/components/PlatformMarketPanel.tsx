@@ -11,6 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Row, Status } from "./platform-market-types";
+import { IconTile } from "@/components/ui/icon-tile";
 
 const TABS: { status: Status; label: string }[] = [
   { status: "pending", label: "بانتظار القرار" },
@@ -162,9 +163,7 @@ export function PlatformMarketPanel() {
                   <img loading="lazy" src={row.logoUrl}
                     alt="" className="h-12 w-12 rounded-xl object-cover" />
                 ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-                    <Store className="h-5 w-5" />
-                  </span>
+                  <IconTile icon={Store} />
                 )}
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-codiq-text">

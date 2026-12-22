@@ -18,6 +18,7 @@ import type { Sheet } from "./documents";
 import { Invoice } from "./invoice";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 const TEXTS = [
   { key: "headerNote", max: 200, hint: "invoice.settings.headerHint" },
@@ -129,8 +130,6 @@ type FormProps = {
 };
 
 function ChoiceForm({ choice, busy, failure, onChange, onSave }: FormProps) {
-  const field =
-    "mt-1 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent";
   return (
     <form
       className="space-y-4 rounded-2xl border border-codiq-border bg-codiq-surface p-5"
@@ -146,13 +145,13 @@ function ChoiceForm({ choice, busy, failure, onChange, onSave }: FormProps) {
       {TEXTS.map(({ key, max, hint }) => (
         <label key={key} className="block text-xs font-bold text-codiq-text-secondary">
           {t(`invoice.settings.${key}`)}
-          <input
+          <TextField
             value={choice[key]}
             maxLength={max}
             dir={key === "supportPhone" ? "ltr" : undefined}
             placeholder={hint ? t(hint) : undefined}
             onChange={(event) => onChange({ ...choice, [key]: event.target.value })}
-            className={field}
+            className="mt-1"
           />
         </label>
       ))}

@@ -25,6 +25,7 @@ import {
   countedNoun,
   freeMonthsLabel,
 } from "./content";
+import { Badge } from "@/components/ui/badge";
 
 /** Live pricing. Every testid and the session-aware CTA behaviour are unchanged. */
 export function PricingSection({
@@ -83,9 +84,9 @@ export function PricingSection({
           >
             سنوي
             {!annualAvailable || maxFree > 0 ? (
-              <span className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary">
+              <Badge tone="neutral" size="sm">
                 {annualAvailable ? freeMonthsLabel(maxFree) : "قريباً"}
-              </span>
+              </Badge>
             ) : null}
           </button>
         </div>

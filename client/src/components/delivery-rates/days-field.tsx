@@ -5,11 +5,9 @@
  */
 import { useEffect, useState } from "react";
 import { arDeliveryDays as words } from "@/i18n/ar-delivery-days";
+import { TextField } from "@/components/ui/field";
 
 type Days = { min: number; max: number } | null;
-const INPUT =
-  "w-12 rounded-lg border border-codiq-border-strong bg-codiq-surface px-1.5 py-1 text-center " +
-  "text-xs font-semibold text-codiq-text outline-none focus:border-codiq-accent";
 
 const day = (text: string) => (/^\d{1,2}$/.test(text) ? Number(text) : null);
 
@@ -43,11 +41,12 @@ export function DaysField(props: {
     props.onSave(days);
   }
   const field = (value: string, set: (text: string) => void, edge: "min" | "max") => (
-    <input
+    <TextField
       data-testid={`delivery-days-${edge}-${props.governorate}`}
       aria-label={`${words.label} — ${edge === "min" ? words.from : words.to}`}
       inputMode="numeric"
-      className={INPUT}
+      fieldSize="sm"
+      className="w-12 text-center font-semibold"
       value={value}
       disabled={props.disabled}
       onChange={(event) => set(event.target.value)}

@@ -15,6 +15,7 @@
  */
 import { Input } from "@/components/ui/input";
 import { DeliveryArea, formatIqd } from "@/lib/storefront-api";
+import { SelectField } from "@/components/ui/field";
 
 export type AddressDraft = {
   recipientName: string;
@@ -112,13 +113,12 @@ export function AddressForm({
         >
           المحافظة
         </label>
-        <select
+        <SelectField
           id={`${idPrefix}-governorate`}
           data-testid={`${idPrefix}-governorate`}
           required
           value={draft.governorate}
           onChange={(event) => set({ governorate: event.target.value })}
-          className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
         >
           <option value="" disabled>
             {loadingAreas
@@ -132,7 +132,7 @@ export function AddressForm({
               {area.name} — {formatIqd.format(area.amountIqd)} د.ع
             </option>
           ))}
-        </select>
+        </SelectField>
         {!loadingAreas && areas.length === 0 ? (
           <p role="alert" className="text-xs leading-5 text-codiq-danger">
             هذا المتجر لم يفعّل التوصيل إلى أي محافظة بعد، فلا يمكن إتمام الطلب. تواصل مع المتجر.

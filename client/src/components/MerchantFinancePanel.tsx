@@ -15,6 +15,7 @@ import type { Entry, Settlement, Totals } from "@/lib/merchant-finance-types";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
@@ -225,9 +226,7 @@ export function MerchantFinancePanel() {
                       {money.format(entry.commissionIqd)} د.ع (
                       {percent.format(entry.commissionBps / 10000)})
                     </span>
-                    <span className={`rounded-full px-2 py-0.5 font-bold ${kind.className}`}>
-                      {kind.label}
-                    </span>
+                    <Badge size="sm" className={kind.className}>{kind.label}</Badge>
                   </div>
                 );
               })}

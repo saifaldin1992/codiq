@@ -44,6 +44,8 @@ import { copyAndNotify } from "@/lib/notify";
 import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { PanelCard } from "@/components/ui/panel-card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -108,9 +110,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <PanelCard className="w-full max-w-lg">
-        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <KeyRound className="h-5 w-5" />
-        </div>
+        <IconTile icon={KeyRound} className="mb-5" />
         <h1 className="text-xl font-bold text-codiq-text">فعّل المصادقة الثنائية أولاً</h1>
         <p className="mt-2 text-sm leading-7 text-codiq-text-muted">
           عضويتك في طاقم المنصة تشترط رمزاً ثانياً مع كل دخول. أضف المفتاح أدناه إلى تطبيق مصادقة
@@ -314,9 +314,7 @@ export default function PlatformStaffDashboard() {
   } else if (section === "") {
     content = (
       <PanelCard className="max-w-[760px]">
-        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
+        <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">
           أهلاً {session.staff.displayName}
         </p>
@@ -326,13 +324,7 @@ export default function PlatformStaffDashboard() {
         </p>
         <div className="mt-5 flex flex-wrap gap-1.5" data-testid="platform-staff-permission-chips">
           {session.permissions.map((permission) => (
-            <span
-              key={permission}
-              className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-secondary"
-              dir="ltr"
-            >
-              {permission}
-            </span>
+            <Badge key={permission} tone="neutral" dir="ltr">{permission}</Badge>
           ))}
         </div>
       </PanelCard>

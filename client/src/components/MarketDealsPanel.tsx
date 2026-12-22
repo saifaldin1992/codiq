@@ -12,6 +12,7 @@ import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type Deal = {
   id: string;
@@ -189,7 +190,8 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                 ))}
                 {slot.open ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <select aria-label={t("fieldName.dealProduct")}
+                    <SelectField
+                      aria-label={t("fieldName.dealProduct")}
                       value={draft[slot.id]?.productId ?? ""}
                       onChange={(event) =>
                         setDraft({
@@ -200,7 +202,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                           },
                         })
                       }
-                      className="h-10 min-w-[220px] rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm"
+                      className="w-auto min-w-[220px]"
                       data-testid={`market-deal-product-${slot.id}`}
                     >
                       <option value="">اختر منتجاً</option>
@@ -209,10 +211,10 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                           {product.name} — {money(product.priceIqd)}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                     <label className="flex items-center gap-1 text-sm">
                       خصم{" "}
-                      <input
+                      <TextField
                         type="number"
                         min={campaign.minPercent}
                         max={90}
@@ -226,7 +228,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                             },
                           })
                         }
-                        className="h-10 w-20 rounded-xl border border-codiq-border px-2"
+                        className="w-20"
                         data-testid={`market-deal-percent-${slot.id}`}
                       />
                       %

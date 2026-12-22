@@ -15,10 +15,10 @@ import { MoreButton } from "../components/MoreButton";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Badge } from "@/components/ui/badge";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
-const input =
-  "w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text";
 const primary =
   "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
 const secondary =
@@ -145,11 +145,9 @@ export function MarketTicketsPage() {
                 <span className="text-sm font-black text-codiq-text">
                   #{ticket.number} — {ticket.typeLabel}
                 </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
-                >
+                <Badge tone="accent" size="sm" className={TONE[ticket.status]}>
                   {ticket.statusLabel}
-                </span>
+                </Badge>
               </div>
               <p className="text-xs text-codiq-text-secondary">
                 {ticket.store.name} — طلب {ticket.order.orderNumber}
@@ -292,21 +290,19 @@ export function MarketNewTicketPage() {
             </button>
           ))}
         </div>
-        <input
+        <TextField
           value={subject}
           onChange={(event) => setSubject(event.target.value)}
           maxLength={120}
           placeholder="عنوان مختصر (اختياريّ)"
-          className={input}
           data-testid="market-ticket-subject"
         />
-        <textarea
+        <TextAreaField
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           rows={5}
           maxLength={3000}
           placeholder="اشرح المشكلة بالتفصيل"
-          className={input}
           data-testid="market-ticket-description"
         />
         <p className="text-[11px] text-codiq-text-muted">
@@ -409,12 +405,14 @@ export function MarketTicketPage() {
           <p className="text-sm font-black text-codiq-text">
             #{ticket.number} — {ticket.typeLabel}
           </p>
-          <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[ticket.status] ?? "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
+          <Badge
+            size="sm"
+            tone="accent"
+            className={TONE[ticket.status]}
             data-testid="market-ticket-status"
           >
             {ticket.statusLabel}
-          </span>
+          </Badge>
         </div>
         <Link
           href={`/orders/${ticket.order.id}`}
@@ -497,13 +495,12 @@ export function MarketTicketPage() {
       ) : null}
       {view.canReply ? (
         <section className={card}>
-          <textarea
+          <TextAreaField
             value={reply}
             onChange={(event) => setReply(event.target.value)}
             rows={3}
             maxLength={3000}
             placeholder="اكتب ردّك"
-            className={input}
             data-testid="market-ticket-reply"
           />
           <button

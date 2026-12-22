@@ -1,7 +1,6 @@
 import { t } from "@/i18n";
 import { dayFormat, numberFormat } from "@/lib/locale";
-
-const chip = "rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * Ideas study ع-10: when the customer first bought and what a purchase of his averages. Cancelled
@@ -17,13 +16,13 @@ export function PurchaseChips({
   if (!firstOrderAt) return null;
   return (
     <>
-      <span data-testid="customer-first-order" className={chip}>
+      <Badge data-testid="customer-first-order" tone="neutral">
         {t("customers.firstOrder", { date: dayFormat.format(new Date(firstOrderAt)) })}
-      </span>
+      </Badge>
       {averageOrderIqd != null ? (
-        <span data-testid="customer-average-order" className={chip}>
+        <Badge data-testid="customer-average-order" tone="neutral">
           {t("customers.averageOrder", { amount: numberFormat.format(averageOrderIqd) })}
-        </span>
+        </Badge>
       ) : null}
     </>
   );

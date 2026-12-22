@@ -17,6 +17,7 @@ import {
 import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { TextAreaField } from "@/components/ui/field";
 const FILTERS = [
   { value: "waiting_store", label: "تنتظر ردّك" },
   { value: "", label: "الكلّ" },
@@ -227,14 +228,13 @@ export function MessageCustomerForm({
       .catch((error: Error) => setFailure(error.message));
   return (
     <div className="space-y-2" data-testid="message-customer">
-      <textarea
+      <TextAreaField
         value={text}
         onChange={(event) => setText(event.target.value)}
         maxLength={2000}
         rows={2}
         aria-label="رسالة إلى الزبون"
         placeholder="اكتب رسالة إلى الزبون عن هذا الطلب…"
-        className="w-full rounded-xl border border-codiq-border p-2 text-sm"
       />
       <Button size="sm" disabled={!text.trim()} onClick={send}>
         أرسل إلى الزبون

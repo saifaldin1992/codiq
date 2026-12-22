@@ -22,6 +22,7 @@ import {
   type ProductStatus,
 } from "./list-filters";
 import { type Category, type Product, SHORT_QUERY_MESSAGE } from "./shared";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type ProductListProps = {
   products: Product[];
@@ -40,9 +41,6 @@ type ProductListProps = {
   onLoadMore: (after: string) => void;
   renderCard: (product: Product) => ReactNode;
 };
-
-const control =
-  "rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs text-codiq-text outline-none focus:border-codiq-accent";
 
 function countLine({ products, activeQuery, filters }: ProductListProps) {
   const count = products.length;
@@ -64,13 +62,14 @@ function SearchRow(props: ProductListProps) {
         ) : null}
       </p>
       <div className="flex w-full items-center gap-2 sm:w-auto">
-        <input
+        <TextField
           aria-label={t("catalogList.searchLabel")}
           data-testid="product-list-filter"
           value={listFilter}
           onChange={(event) => setListFilter(event.target.value)}
           placeholder={t("catalogList.searchPlaceholder")}
-          className={`min-w-0 flex-1 sm:w-52 sm:flex-none ${control}`}
+          fieldSize="sm"
+          className="min-w-0 flex-1 sm:w-52 sm:flex-none"
         />
         {listFilter ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setListFilter("")}>
@@ -95,12 +94,13 @@ function FilterRow(props: ProductListProps) {
   };
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="product-list-filters">
-      <select
+      <SelectField
+        className="w-auto"
         aria-label={t("catalogList.category")}
         data-testid="product-filter-category"
         value={filters.categoryId}
         onChange={(event) => set({ categoryId: event.target.value })}
-        className={control}
+        fieldSize="sm"
       >
         <option value="">{t("catalogList.anyCategory")}</option>
         {categories.map((category) => (
@@ -108,13 +108,14 @@ function FilterRow(props: ProductListProps) {
             {category.name}
           </option>
         ))}
-      </select>
-      <select
+      </SelectField>
+      <SelectField
+        className="w-auto"
         aria-label={t("catalogList.status")}
         data-testid="product-filter-status"
         value={filters.status}
         onChange={(event) => set({ status: event.target.value as ProductStatus | "" })}
-        className={control}
+        fieldSize="sm"
       >
         <option value="">{t("catalogList.anyStatus")}</option>
         {PRODUCT_STATUSES.map((status) => (
@@ -122,7 +123,7 @@ function FilterRow(props: ProductListProps) {
             {t(`catalogList.status.${status}` as MessageKey)}
           </option>
         ))}
-      </select>
+      </SelectField>
       <label className="flex items-center gap-1.5 text-xs font-semibold text-codiq-text">
         <input
           type="checkbox"

@@ -12,6 +12,8 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -108,15 +110,11 @@ function ScheduledSection({
   return (
     <div className="rounded-[26px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-6">
       <div className="flex items-start gap-3.5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <Icon className="h-4.5 w-4.5" />
-        </div>
+        <IconTile icon={Icon} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-bold text-codiq-text">{title}</p>
-            <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-bold text-codiq-text-muted">
-              قريباً — المرحلة {phase}
-            </span>
+            <Badge tone="neutral">قريباً — المرحلة {phase}</Badge>
           </div>
           <p className="mt-1.5 text-xs leading-6 text-codiq-text-muted">{detail}</p>
         </div>

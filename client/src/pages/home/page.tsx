@@ -45,6 +45,7 @@ import { CapabilityMarquee, StatCounter } from "./showcase";
 import { PricingSection } from "./pricing";
 import { FooterBottom } from "./footer-bottom";
 import { LandingFaq, MerchantVoices, ProblemSolution, SignupForm } from "./story-lazy";
+import { Badge } from "@/components/ui/badge";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -308,9 +309,9 @@ export default function Home() {
         />
         <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 text-center lg:pb-20 lg:pt-16">
           <Reveal>
-            <p className="inline-flex items-center gap-2 rounded-full border border-codiq-border-strong bg-codiq-accent-soft px-4 py-1.5 text-xs font-bold text-codiq-accent-hover">
+            <Badge tone="accent" size="lg" className="border border-codiq-border-strong">
               <LayoutGrid className="h-3.5 w-3.5" /> منصة عراقية لبناء المتاجر الإلكترونية
-            </p>
+            </Badge>
           </Reveal>
           <Reveal delay={90}>
             <h1 className="mx-auto mt-5 min-h-[3lh] max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-codiq-text sm:min-h-0 sm:text-[3.4rem] sm:leading-[1.18]">
@@ -602,10 +603,7 @@ export default function Home() {
                 سجّل تاجراً جديداً
               </h3>
               {selectedPlan ? (
-                <p
-                  data-testid="selected-plan-chip"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-codiq-accent-soft px-4 py-1.5 text-xs font-bold text-codiq-accent-hover"
-                >
+                <Badge data-testid="selected-plan-chip" tone="accent" size="lg" className="mt-4">
                   الخطة المختارة: {selectedPlan.name}
                   {/* The glyph stays 14px, but the hit area is 24×24 with a
                       negative margin so the chip does not grow around it — a 16px
@@ -618,7 +616,7 @@ export default function Home() {
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
-                </p>
+                </Badge>
               ) : null}
               <div className="mt-6">
                 <SignupForm defaultPlan={defaultPlan} selectedPlan={selectedPlan} />

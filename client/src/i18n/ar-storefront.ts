@@ -3,6 +3,8 @@ export const arStorefront = {
   "storefront.request.offline": "تعذر الاتصال بالخادم. تحقق من الشبكة ثم حاول مجددًا.",
   "storefront.request.failed": "تعذر إتمام الطلب.",
   "storefront.loadFailed": "لم تصل بيانات المتجر. تحقق من الشبكة ثم حاول مجددًا.",
+  "storefront.available": "متوفر",
+  "storefront.soldOut": "نفد المخزون حالياً",
   "storefront.subcategories": "التصنيفات الفرعية",
   "storefront.details": "تفاصيل المنتج",
   "storefront.details.none": "لا يوجد وصف إضافي لهذا المنتج.",

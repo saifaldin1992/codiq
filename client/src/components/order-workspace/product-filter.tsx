@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { SelectField, TextField } from "@/components/ui/field";
 
 export type Variant = {
   id: string;
@@ -20,10 +21,6 @@ export type Variant = {
   isActive?: boolean;
 };
 export type Product = { id: string; name: string; sku: string; variants: Variant[] };
-
-const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
-  "text-codiq-text outline-none focus:border-codiq-accent";
 
 export function useProductSearch(storeSlug: string, needle: string) {
   const [found, setFound] = useState<Product[]>([]);
@@ -86,12 +83,12 @@ function PickedProduct({
           </button>
         </span>
         {variants.length ? (
-          <select
+          <SelectField
             data-testid="orders-board-variantId"
             aria-label={t("orders.board.variant")}
             value={variantId}
             onChange={(event) => onVariant(event.target.value)}
-            className={`${FIELD} flex-1`}
+            className="flex-1"
           >
             <option value="">{t("orders.board.any")}</option>
             {variants.map((variant) => (
@@ -99,7 +96,7 @@ function PickedProduct({
                 {variant.name}
               </option>
             ))}
-          </select>
+          </SelectField>
         ) : null}
       </div>
     </div>
@@ -139,13 +136,12 @@ export function ProductFilter({
       <span className="text-[11px] font-bold text-codiq-text-muted">
         {t("orders.board.product")}
       </span>
-      <input
+      <TextField
         data-testid="orders-board-product-search"
         aria-label={t("orders.board.product")}
         value={needle}
         onChange={(event) => setNeedle(event.target.value)}
         placeholder={t("orders.board.productSearch")}
-        className={FIELD}
       />
       {found.length ? (
         <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-codiq-border bg-codiq-surface shadow-lg">

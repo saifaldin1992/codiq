@@ -20,6 +20,7 @@ import { t } from "@/i18n";
 import { signOut } from "@/lib/sign-out";
 import { attentionForPath, useStoreAttention } from "@/lib/store-attention";
 import { useNavAvailability } from "./nav-availability";
+import { Badge } from "@/components/ui/badge";
 
 export function MerchantMenu(props: {
   location: string;
@@ -76,9 +77,9 @@ export function MerchantMenu(props: {
           onClick={() => open(merchantRoadmapEntry.path)}
           className="mt-2"
         >
-          <span className="ms-auto rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[11px] font-bold text-codiq-text-muted">
+          <Badge tone="neutral" size="sm" className="ms-auto">
             {merchantRoadmap.length}
-          </span>
+          </Badge>
         </NavRow>
       </NavGroups>
       <MenuFoot
@@ -123,11 +124,8 @@ function Waiting({ path, count }: { path: string; count: number }) {
 /** The platform's word on this entry's capability, when it is not simply available. */
 function Unavailable({ capability, label }: { capability: string; label: string }) {
   return (
-    <span
-      className="shrink-0 rounded-full bg-codiq-warning-soft px-2 py-0.5 text-[10px] font-bold text-codiq-warning"
-      data-testid={`nav-availability-${capability}`}
-    >
+    <Badge tone="warning" size="sm" data-testid={`nav-availability-${capability}`}>
       {label}
-    </span>
+    </Badge>
   );
 }

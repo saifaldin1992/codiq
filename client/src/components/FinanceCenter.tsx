@@ -24,6 +24,7 @@ import type {
 import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Badge } from "@/components/ui/badge";
 
 const api = dashboardApi;
 
@@ -43,10 +44,7 @@ function TotalsCards({ totals }: { totals: Totals }) {
   return (
     <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
       {cards.map((card) => (
-        <div
-          key={card.label}
-          className="rounded-2xl bg-codiq-surface px-4 py-3.5 shadow-sm"
-        >
+        <div key={card.label} className="rounded-2xl bg-codiq-surface px-4 py-3.5 shadow-sm">
           <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
           <p
             className="mt-1 text-lg font-bold text-codiq-text"
@@ -276,24 +274,24 @@ export function FinanceCenter() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted">
+                    <Badge tone="neutral">
                       مبيعات: {money.format(merchant.totals.subtotalIqd)} د.ع
-                    </span>
-                    <span className="rounded-full bg-codiq-accent-soft px-2.5 py-1 font-bold text-codiq-accent-hover">
+                    </Badge>
+                    <Badge tone="accent">
                       عمولة: {money.format(merchant.totals.commissionIqd)} د.ع
-                    </span>
+                    </Badge>
                     {/* 19-د: delivery is outside the commission base by design (ADR-006), so
                         a merchant can move his takings into it. The ratio is shown BESIDE
                         the commission — the two were reported on this screen without ever
                         being related — and highlighted once delivery outweighs the goods,
                         which is the shape of the shift rather than a verdict on it. */}
                     {merchant.deliveryToSubtotalBps === null ? null : (
-                      <span
-                        className={`rounded-full px-2.5 py-1 ${merchant.deliveryToSubtotalBps > 10000 ? "bg-codiq-danger-soft font-bold text-codiq-danger" : "bg-codiq-surface-sunken text-codiq-text-muted"}`}
+                      <Badge
+                        tone={merchant.deliveryToSubtotalBps > 10000 ? "danger" : "neutral"}
                         title="نسبة أجور التوصيل إلى المبيعات في هذه الفترة"
                       >
                         توصيل/مبيعات: {(merchant.deliveryToSubtotalBps / 100).toFixed(1)}%
-                      </span>
+                      </Badge>
                     )}
                     <Button
                       size="sm"

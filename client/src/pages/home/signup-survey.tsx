@@ -6,6 +6,7 @@
 import { MONTHLY_ORDER_BANDS, SALES_CHANNELS } from "@shared/merchant/signup-survey";
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { t } from "@/i18n";
+import { SelectField } from "@/components/ui/field";
 
 const CHIP =
   "flex cursor-pointer items-center gap-1.5 rounded-full border border-codiq-border px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary has-[:checked]:border-codiq-accent has-[:checked]:bg-codiq-accent-soft has-[:checked]:text-codiq-accent";
@@ -29,13 +30,9 @@ export function SignupSurvey() {
       <p className="text-xs text-codiq-text-muted">{t("survey.hint")}</p>
       <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
         <span>{t("survey.businessType")}</span>
-        <select
-          name="businessType"
-          data-testid="survey-business-type"
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text"
-        >
+        <SelectField name="businessType" data-testid="survey-business-type">
           <BusinessTypeOptions current="" />
-        </select>
+        </SelectField>
       </label>
       <div className="space-y-1.5">
         <p className="text-sm font-semibold text-codiq-text-secondary">{t("survey.channels")}</p>

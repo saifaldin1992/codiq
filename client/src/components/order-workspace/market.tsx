@@ -6,6 +6,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { type Scope, type OrderStatus, basePath, api, errorMessage, Notice } from "./shared";
 import { MessageCustomerForm } from "../StoreMessagesWorkspace";
+import { SelectField, TextField } from "@/components/ui/field";
 
 /**
  * Marketplace M6 — the market side of one order: the finer delivery step the
@@ -113,11 +114,10 @@ export function OrderMarketPanel({
           <span className="font-semibold text-codiq-text-secondary">
             مرحلة التوصيل التي يراها الزبون
           </span>
-          <select
+          <SelectField
             value={view.deliveryStage ?? ""}
             disabled={busy}
             onChange={(event) => void setStage(event.target.value)}
-            className="h-11 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3"
             data-testid="order-market-stage"
           >
             <option value="">بلا تفصيل</option>
@@ -126,7 +126,7 @@ export function OrderMarketPanel({
                 {stage.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
       ) : null}
       {handoverOpen ? (
@@ -137,14 +137,14 @@ export function OrderMarketPanel({
               : "أدخل رمز الاستلام الذي يعطيه الزبون للمندوب"}
           </p>
           <div className="flex gap-2">
-            <input
+            <TextField
               value={code}
               onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 4))}
               inputMode="numeric"
               dir="ltr"
               placeholder="0000"
               aria-label="رمز الاستلام"
-              className="h-11 w-32 rounded-xl border border-codiq-border bg-codiq-surface px-3 text-center text-lg font-bold tracking-[0.3em]"
+              className="w-32 text-center text-lg font-bold tracking-[0.3em]"
               data-testid="order-market-code"
             />
             <Button

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { arOrderReturns as words } from "@/i18n/ar-order-returns";
 import { LOCALE } from "@/lib/locale";
 import type { Order } from "./shared";
+import { TextField } from "@/components/ui/field";
 
 const at = (iso: string) => new Date(iso).toLocaleString(LOCALE);
 
@@ -36,12 +37,11 @@ export function DeliveryFields({
         <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
           {words.courier}
         </span>
-        <input
+        <TextField
           list="courier-suggestions"
           value={courierName}
           onChange={(event) => setCourierName(event.target.value)}
           maxLength={120}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
           placeholder={words.courierPlaceholder}
         />
         <datalist id="courier-suggestions">
@@ -54,11 +54,10 @@ export function DeliveryFields({
         <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
           {words.tracking}
         </span>
-        <input
+        <TextField
           value={trackingNumber}
           onChange={(event) => setTrackingNumber(event.target.value)}
           maxLength={120}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10"
           placeholder={words.trackingPlaceholder}
         />
       </label>

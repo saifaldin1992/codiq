@@ -19,10 +19,7 @@ import {
   type StoreIdentity,
 } from "@/lib/store-identity";
 import { Notice } from "@/components/ui/notice";
-
-const FIELD =
-  "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm " +
-  "text-codiq-text outline-none focus:border-codiq-accent";
+import { SelectField, TextField } from "@/components/ui/field";
 const DAY = 24 * 60 * 60 * 1000;
 const day = (iso: string) => dayFormat.format(new Date(iso));
 
@@ -85,9 +82,8 @@ function DraftFields({ draft, edit }: { draft: Draft; edit: (patch: Partial<Draf
     <>
       <label className={LABEL}>
         {t("identity.kind")}
-        <select
+        <SelectField
           data-testid="identity-kind"
-          className={FIELD}
           value={draft.kind}
           onChange={(event) => edit({ kind: event.target.value as DocumentKind })}
         >
@@ -96,13 +92,12 @@ function DraftFields({ draft, edit }: { draft: Draft; edit: (patch: Partial<Draf
               {documentKindLabel(code)}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <label className={LABEL}>
         {t("identity.number")}
-        <input
+        <TextField
           data-testid="identity-number"
-          className={FIELD}
           maxLength={40}
           value={draft.number}
           onChange={(event) => edit({ number: event.target.value })}
@@ -110,11 +105,10 @@ function DraftFields({ draft, edit }: { draft: Draft; edit: (patch: Partial<Draf
       </label>
       <label className={`${LABEL} sm:col-span-2`}>
         {t("identity.image")}
-        <input
+        <TextField
           data-testid="identity-image"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          className={FIELD}
           onChange={(event) => edit({ image: event.target.files?.[0] ?? null })}
         />
       </label>

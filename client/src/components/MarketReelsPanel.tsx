@@ -16,6 +16,7 @@ import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextField } from "@/components/ui/field";
 
 type Reel = {
   id: string;
@@ -33,8 +34,6 @@ const STATUS: Record<string, string> = {
   approved: "منشور",
   rejected: "مرفوض",
 };
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm";
 const card =
   "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
@@ -152,12 +151,11 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         </p>
         <label className="block text-xs font-bold text-codiq-text">
           الفيديو
-          <input
+          <TextField
             ref={videoInput}
             name="video"
             type="file"
             accept="video/mp4,video/webm,video/quicktime"
-            className={input}
             required
             data-testid="merchant-reels-video"
           />
@@ -178,37 +176,22 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         </label>
         <label className="block text-xs font-bold text-codiq-text">
           صورة الغلاف (اختياريّة)
-          <input
-            name="poster"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className={input}
-          />
+          <TextField name="poster" type="file" accept="image/png,image/jpeg,image/webp" />
         </label>
         <label className="block text-xs font-bold text-codiq-text">
           وصف قصير
-          <input
-            name="caption"
-            maxLength={300}
-            className={input}
-            data-testid="merchant-reels-caption"
-          />
+          <TextField name="caption" maxLength={300} data-testid="merchant-reels-caption" />
         </label>
         <label className="block text-xs font-bold text-codiq-text">
           المنتج الظاهر في الفيديو
-          <select
-            name="productId"
-            className={input}
-            defaultValue=""
-            data-testid="merchant-reels-product"
-          >
+          <SelectField name="productId" defaultValue="" data-testid="merchant-reels-product">
             <option value="">بلا منتج</option>
             {products.map((product) => (
               <option key={product.id} value={product.id}>
                 {product.name}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <Button type="submit" disabled={uploading} data-testid="merchant-reels-submit">
           {uploading ? (

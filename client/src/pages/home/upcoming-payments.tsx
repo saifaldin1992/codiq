@@ -7,6 +7,7 @@ import { TriangleAlert } from "lucide-react";
 import { Reveal } from "@/components/landing/Reveal";
 import { t } from "@/i18n";
 import { UPCOMING_PAYMENTS } from "./content";
+import { Badge } from "@/components/ui/badge";
 
 export function UpcomingPayments() {
   return (
@@ -26,9 +27,9 @@ export function UpcomingPayments() {
               <span className="min-w-0 text-[13px] font-bold text-codiq-text-secondary">
                 {method.name}
               </span>
-              <span className="ms-auto shrink-0 rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary">
+              <Badge tone="neutral" size="sm" className="ms-auto">
                 {t("homePayments.soon")}
-              </span>
+              </Badge>
             </div>
           </Reveal>
         ))}

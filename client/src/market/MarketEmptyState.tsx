@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /**
  * The one empty/placeholder block every market page uses, so «nothing here yet» looks the same
@@ -23,9 +24,7 @@ export function MarketEmptyState({
       className="flex flex-col items-center gap-3 rounded-[28px] bg-codiq-surface px-6 py-12 text-center shadow-sm"
       data-testid={testId}
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
-        <Icon className="h-7 w-7" />
-      </span>
+      <IconTile icon={Icon} size="lg" className="rounded-full" />
       <p className="text-base font-bold text-codiq-text">{title}</p>
       {body ? (
         <p className="max-w-[320px] text-sm leading-6 text-codiq-text-muted">{body}</p>

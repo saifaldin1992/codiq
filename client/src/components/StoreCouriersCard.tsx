@@ -10,6 +10,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 type Courier = { id: string; name: string; phone: string | null; governorates: string[] };
 type Draft = { id: string | null; name: string; phone: string; governorates: string[] };
@@ -141,31 +142,29 @@ function CourierForm({
   setDraft: (draft: Draft) => void;
   onSubmit: (event: FormEvent) => void;
 }) {
-  const field =
-    "w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2.5 text-sm text-codiq-text outline-none focus:border-codiq-accent";
   return (
     <form onSubmit={onSubmit} className="space-y-3" data-testid="courier-form">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-bold text-codiq-text-muted">
           {t("couriers.name")}
-          <input
+          <TextField
             required
             maxLength={120}
             value={draft.name}
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-            className={`mt-1.5 ${field}`}
+            className="mt-1.5"
           />
         </label>
         <label className="block text-xs font-bold text-codiq-text-muted">
           {t("couriers.phone")}
-          <input
+          <TextField
             dir="ltr"
             inputMode="tel"
             maxLength={30}
             value={draft.phone}
             onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
             placeholder="07XXXXXXXXX"
-            className={`mt-1.5 ${field}`}
+            className="mt-1.5"
           />
         </label>
       </div>

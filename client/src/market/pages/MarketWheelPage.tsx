@@ -17,6 +17,8 @@ import { MoreButton } from "../components/MoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
+import { SelectField } from "@/components/ui/field";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -418,12 +420,9 @@ function WheelPrizes() {
         >
           <div className="flex items-center justify-between">
             <p className="text-sm font-black text-codiq-text">{win.prize.label}</p>
-            <span
-              className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] font-bold text-codiq-accent-on-soft"
-              data-testid={`market-wheel-win-status-${win.id}`}
-            >
+            <Badge tone="accent" size="sm" data-testid={`market-wheel-win-status-${win.id}`}>
               {win.statusLabel}
-            </span>
+            </Badge>
           </div>
           {win.code ? (
             <p className="text-xs text-codiq-text-secondary">
@@ -443,17 +442,17 @@ function WheelPrizes() {
                 استلمها قبل {new Date(win.claimBy).toLocaleDateString("ar-IQ")}
               </p>
               {win.prize.kind === "physical" ? (
-                <select aria-label={t("fieldName.prizeAddress")}
+                <SelectField
+                  aria-label={t("fieldName.prizeAddress")}
                   value={addressId}
                   onChange={(event) => setAddressId(event.target.value)}
-                  className="w-full rounded-2xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
                 >
                   {addresses.map((address) => (
                     <option key={address.id} value={address.id}>
                       {address.label}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               ) : null}
               <button
                 type="button"

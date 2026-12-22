@@ -20,13 +20,12 @@ import { copyAndNotify } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { BundleEditor } from "./bundle-editor";
 import { useStoreList } from "./use-store-list";
+import { IconTile } from "@/components/ui/icon-tile";
 
 function BundlesHeader({ onNew }: { onNew: (() => void) | null }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-        <Boxes className="h-5 w-5" />
-      </span>
+      <IconTile icon={Boxes} />
       <div className="flex-1">
         <h2 className="font-black text-codiq-text">{t("bundles.title")}</h2>
         <p className="mt-1 text-xs leading-5 text-codiq-text-muted">{t("bundles.intro")}</p>

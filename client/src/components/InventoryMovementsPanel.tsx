@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SelectField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type Movement = {
   id: string;
@@ -108,11 +110,12 @@ export function InventoryMovementsPanel({
           </p>
         </div>
         {products?.length ? (
-          <select aria-label={t("fieldName.movementsProduct")}
+          <SelectField
+            className="w-auto"
+            aria-label={t("fieldName.movementsProduct")}
             data-testid="inventory-movements-filter"
             value={productId}
             onChange={(event) => setProductId(event.target.value)}
-            className="h-10 rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
           >
             <option value="">كل المنتجات</option>
             {products.map((product) => (
@@ -120,7 +123,7 @@ export function InventoryMovementsPanel({
                 {product.name}
               </option>
             ))}
-          </select>
+          </SelectField>
         ) : null}
       </div>
 
@@ -170,17 +173,14 @@ export function InventoryMovementsPanel({
                   {dateTime.format(new Date(row.createdAt))}
                 </p>
               </div>
-              <span
-                className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${row.delta < 0 ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
-                dir="ltr"
-              >
+              <Badge tone={row.delta < 0 ? "danger" : "success"} dir="ltr">
                 {row.delta < 0 ? (
                   <ArrowDownRight className="h-3.5 w-3.5" />
                 ) : (
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 )}
                 {numberFormat.format(row.delta)}
-              </span>
+              </Badge>
             </li>
           ))}
         </ul>

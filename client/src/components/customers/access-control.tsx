@@ -7,6 +7,7 @@ import { Ban, UserRoundCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { TextField } from "@/components/ui/field";
 
 type Props = {
   storeSlug: string;
@@ -78,12 +79,13 @@ function ReasonForm({ busy, onConfirm, onCancel }: FormProps) {
   const [reason, setReason] = useState("");
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <input
+      <TextField
         value={reason}
         onChange={(event) => setReason(event.target.value.slice(0, 200))}
         placeholder={t("customers.access.reasonHint")}
         aria-label={t("customers.access.reason")}
-        className="h-8 w-40 rounded-lg border border-codiq-border bg-codiq-surface px-2 text-[11px] text-codiq-text outline-none focus:border-codiq-accent"
+        fieldSize="sm"
+        className="w-40"
       />
       <Button
         type="button"

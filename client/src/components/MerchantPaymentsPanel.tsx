@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { IconTile } from "@/components/ui/icon-tile";
+import { TextField } from "@/components/ui/field";
 
 type Method = {
   code: string;
@@ -88,11 +90,7 @@ function MethodCard({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${method.enabled ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-neutral-soft text-codiq-text-muted"}`}
-          >
-            <Icon className="h-5 w-5" />
-          </span>
+          <IconTile icon={Icon} tone={method.enabled ? "success" : "neutral"} />
           <div>
             <h3 className="text-base font-bold text-codiq-text">{method.displayName}</h3>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
@@ -136,34 +134,29 @@ function MethodCard({
         >
           <label className="space-y-1 text-xs font-bold text-codiq-text-secondary">
             رقم المحفظة / الحساب
-            <input
+            <TextField
               data-testid={`wallet-${method.code}`}
               value={wallet}
               onChange={(event) => setWallet(event.target.value)}
               inputMode="tel"
               dir="ltr"
               placeholder="07XXXXXXXXX"
-              className="h-10 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm font-semibold outline-none focus:border-codiq-accent"
+              className="font-semibold"
             />
           </label>
           <label className="space-y-1 text-xs font-bold text-codiq-text-secondary">
             اسم صاحب المحفظة
-            <input
-              value={holder}
-              onChange={(event) => setHolder(event.target.value)}
-              className="h-10 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm outline-none focus:border-codiq-accent"
-            />
+            <TextField value={holder} onChange={(event) => setHolder(event.target.value)} />
           </label>
           <label className="space-y-1 text-xs font-bold text-codiq-text-secondary sm:col-span-2">
             تعليمات للزبون{" "}
             <span className="font-semibold text-codiq-text-muted">
               (اختياري — مثل: أرسل صورة الإيصال على واتساب)
             </span>
-            <input
+            <TextField
               value={instructions}
               onChange={(event) => setInstructions(event.target.value)}
               maxLength={500}
-              className="h-10 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm outline-none focus:border-codiq-accent"
             />
           </label>
           <div className="sm:col-span-2">

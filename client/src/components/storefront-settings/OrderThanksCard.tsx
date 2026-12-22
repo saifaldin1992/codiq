@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { arOrderThanks as t } from "@/i18n/ar-order-thanks";
 import { Notice } from "@/components/ui/notice";
 import { Card, useSection, type Settings } from "./kit";
+import { TextAreaField } from "@/components/ui/field";
 
 const MAX = 300;
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
@@ -27,14 +28,14 @@ export function OrderThanksCard({ settings, base, onSaved }: CardProps) {
       >
         <label className="block space-y-1.5 text-xs font-bold text-codiq-text-secondary">
           {t.label}
-          <textarea
+          <TextAreaField
             data-testid="order-thanks-text"
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={MAX}
             rows={3}
             placeholder={t.placeholder}
-            className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-normal text-codiq-text"
+            className="font-normal"
           />
         </label>
         <p className="text-xs text-codiq-text-muted">

@@ -4,6 +4,7 @@ import { Notice } from "@/components/ui/notice";
 import { invalidatePlatformBrand, usePlatformBrand } from "@/hooks/usePlatformBrand";
 import { ImageUp, Info, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /**
  * P27-20 (ق-107) — the owner uploads his own logo and it changes everywhere.
@@ -58,9 +59,7 @@ export function PlatformLogoSection() {
       data-testid="platform-logo-section"
     >
       <div className="flex items-start gap-4">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <ImageUp className="h-5 w-5" />
-        </div>
+        <IconTile icon={ImageUp} />
         <div className="min-w-0 flex-1">
           <p className="text-base font-bold text-codiq-text">شعار المنصة</p>
           <p className="mt-1 text-sm leading-7 text-codiq-text-muted">

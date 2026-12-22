@@ -16,6 +16,7 @@ import { InvitationLine, InviteExisting, invite } from "./MerchantTeamInvitation
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { SelectField } from "@/components/ui/field";
 
 export type Member = {
   id: string;
@@ -41,15 +42,15 @@ function RoleSelect(props: {
   onChange: (event: { target: { value: string } }) => void;
 }) {
   return (
-    <select
+    <SelectField
+      className="w-auto"
       aria-label={props.label}
       value={props.value}
       onChange={props.onChange}
-      className="h-10 rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm"
     >
       <option value="manager">مدير</option>
       <option value="accountant">محاسب</option>
-    </select>
+    </SelectField>
   );
 }
 

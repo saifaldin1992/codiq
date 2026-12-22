@@ -11,6 +11,7 @@ import { GOVERNORATES } from "@shared/geo/governorates";
 import { usePaged } from "@/messaging/usePaged";
 import { LOCALE } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 
 type Broadcast = {
   id: string;
@@ -22,8 +23,6 @@ type Broadcast = {
   reads: number;
   createdAt: string;
 };
-const input =
-  "w-full rounded-xl border border-codiq-border bg-codiq-surface p-2 text-sm";
 const n = (value: number) => value.toLocaleString(LOCALE);
 const governorateName = (key: string | null) =>
   GOVERNORATES.find((entry) => entry.key === key)?.ar ?? key;
@@ -50,11 +49,10 @@ function AudienceFields({
 }) {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
-      <select
+      <SelectField
         value={governorate}
         onChange={(event) => onGovernorate(event.target.value)}
         aria-label="المحافظة"
-        className={input}
       >
         <option value="">كلّ المحافظات</option>
         {GOVERNORATES.map((entry) => (
@@ -62,14 +60,13 @@ function AudienceFields({
             {entry.ar}
           </option>
         ))}
-      </select>
-      <input
+      </SelectField>
+      <TextField
         value={plan}
         onChange={(event) => onPlan(event.target.value)}
         placeholder="رمز الخطّة (اختياريّ)"
         aria-label="رمز الخطّة"
         dir="ltr"
-        className={input}
       />
     </div>
   );
@@ -100,23 +97,21 @@ function Composer({ onSent }: { onSent: () => void }) {
       .catch((error: Error) => setFailure(error.message));
   return (
     <div className="space-y-2" data-testid="broadcast-composer">
-      <input
+      <TextField
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         maxLength={120}
         placeholder="العنوان"
         aria-label="عنوان الإعلان"
-        className={input}
         data-testid="broadcast-title"
       />
-      <textarea
+      <TextAreaField
         value={body}
         onChange={(event) => setBody(event.target.value)}
         rows={3}
         maxLength={4000}
         placeholder="نصّ الإعلان"
         aria-label="نصّ الإعلان"
-        className={input}
         data-testid="broadcast-body"
       />
       <AudienceFields

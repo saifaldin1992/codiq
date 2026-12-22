@@ -15,6 +15,7 @@ import {
   type ProductVariantRecord,
   type VariantDraft,
 } from "./variant-draft";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
@@ -179,9 +180,9 @@ function VariantBadges({ variant }: { variant: ProductVariantRecord }) {
   return (
     <>
       {variant.isDefault ? (
-        <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[10px] font-bold text-codiq-accent-hover">
+        <Badge tone="accent" size="sm">
           افتراضي
-        </span>
+        </Badge>
       ) : null}
       {!variant.isActive ? (
         <span className="rounded-full bg-codiq-canvas px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
@@ -189,9 +190,9 @@ function VariantBadges({ variant }: { variant: ProductVariantRecord }) {
         </span>
       ) : null}
       {variant.isLowStock ? (
-        <span className="rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-codiq-danger-on-soft">
+        <Badge tone="danger" size="sm">
           مخزون منخفض
-        </span>
+        </Badge>
       ) : null}
     </>
   );
@@ -208,12 +209,9 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
       {optionEntries.length ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {optionEntries.map(([key, value]) => (
-            <span
-              key={key}
-              className="rounded-full bg-codiq-neutral-soft px-2 py-0.5 text-[10px] font-bold text-codiq-text-secondary"
-            >
+            <Badge key={key} tone="neutral" size="sm">
               {key}: {String(value)}
-            </span>
+            </Badge>
           ))}
         </div>
       ) : null}
@@ -548,9 +546,7 @@ export function VariantInventoryPanel({
     <div className="rounded-[22px] border border-codiq-danger-border bg-codiq-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-bold text-codiq-text-secondary">{product.name}</p>
-        <span className="rounded-full bg-codiq-danger-soft px-2.5 py-1 text-xs font-bold text-codiq-danger-on-soft">
-          تنبيه مخزون
-        </span>
+        <Badge tone="danger">تنبيه مخزون</Badge>
       </div>
       {message ? (
         <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-codiq-text-secondary">

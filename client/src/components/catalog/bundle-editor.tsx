@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { numberFormat as money } from "@/lib/locale";
 import type { BundleDraft, StoreBundle } from "@/lib/bundles";
-import { FIELD, LinePicker } from "../manual-order/lines";
+import { LinePicker } from "../manual-order/lines";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 type DraftLine = {
   variantId: string;
@@ -64,13 +65,13 @@ function DraftLines({ lines, onLines }: { lines: DraftLine[]; onLines: (l: Draft
               {t("bundles.unitPrice", { price: money.format(line.priceIqd) })}
             </p>
           </div>
-          <input
+          <TextField
             type="number"
             min={1}
             max={99}
             aria-label={t("bundles.quantity")}
             data-testid="bundle-quantity"
-            className={`${FIELD} w-20`}
+            className="w-20"
             value={line.quantity}
             onChange={(event) => {
               const quantity = Math.min(99, Math.max(1, Math.floor(Number(event.target.value))));
@@ -95,31 +96,29 @@ function DraftLines({ lines, onLines }: { lines: DraftLine[]; onLines: (l: Draft
 function FormFields({ form, onForm }: { form: Form; onForm: (form: Form) => void }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <input
+      <TextField
         data-testid="bundle-name"
         aria-label={t("bundles.name")}
         placeholder={t("bundles.name")}
         maxLength={120}
-        className={FIELD}
         value={form.name}
         onChange={(event) => onForm({ ...form, name: event.target.value })}
       />
-      <input
+      <TextField
         type="number"
         min={1}
         data-testid="bundle-price"
         aria-label={t("bundles.price")}
         placeholder={t("bundles.price")}
-        className={FIELD}
         value={form.price}
         onChange={(event) => onForm({ ...form, price: event.target.value })}
       />
-      <textarea
+      <TextAreaField
         aria-label={t("bundles.description")}
         placeholder={t("bundles.description")}
         maxLength={2000}
         rows={2}
-        className={`${FIELD} sm:col-span-2`}
+        className="sm:col-span-2"
         value={form.description}
         onChange={(event) => onForm({ ...form, description: event.target.value })}
       />

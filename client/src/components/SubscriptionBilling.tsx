@@ -5,6 +5,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { dayFormat } from "@/lib/locale";
+import { Badge } from "@/components/ui/badge";
+import { SelectField, TextField } from "@/components/ui/field";
 
 export type BillingState = "current" | "past_due" | "suspended";
 
@@ -31,21 +33,13 @@ export function BillingChip({
   if (!paidThrough) return null;
   if (!state || state === "current")
     return (
-      <span
-        data-testid="billing-chip"
-        className="rounded-full bg-codiq-success-soft px-2.5 py-1 text-[11px] font-bold text-codiq-success"
-      >
+      <Badge data-testid="billing-chip" tone="success">
         مدفوع حتى {dayFormat.format(new Date(paidThrough))}
-      </span>
+      </Badge>
     );
   const chip = CHIPS[state];
   return (
-    <span
-      data-testid="billing-chip"
-      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${chip.className}`}
-    >
-      {chip.label}
-    </span>
+    <Badge data-testid="billing-chip" className={chip.className}>{chip.label}</Badge>
   );
 }
 
@@ -100,9 +94,10 @@ export function RecordPaymentForm({
         void onRecord({ months, note: note.trim() || undefined }).then(() => setNote(""));
       }}
     >
-      <select
+      <SelectField
         aria-label="عدد الأشهر"
-        className="rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs font-semibold"
+        fieldSize="sm"
+        className="w-auto font-semibold"
         value={months}
         disabled={busy}
         onChange={(event) => setMonths(Number(event.target.value))}
@@ -112,12 +107,13 @@ export function RecordPaymentForm({
             {label}
           </option>
         ))}
-      </select>
-      <input
+      </SelectField>
+      <TextField
         aria-label="ملاحظة الدفعة"
         placeholder="ملاحظة (اختياري)"
         maxLength={300}
-        className="w-36 rounded-lg border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-xs"
+        fieldSize="sm"
+        className="w-36"
         value={note}
         disabled={busy}
         onChange={(event) => setNote(event.target.value)}

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { type Product, type Category, Input } from "./shared";
+import { SelectField } from "@/components/ui/field";
 
 export function ProductEditor({
   product,
@@ -81,18 +82,14 @@ export function ProductEditor({
         <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
           التصنيف
         </span>
-        <select
-          value={categoryId}
-          onChange={(event) => setCategoryId(event.target.value)}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-2.5 text-sm"
-        >
+        <SelectField value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
           <option value="">بلا تصنيف</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <div className="sm:col-span-2">
         <AttributesEditor value={attributes} onChange={setAttributes} />

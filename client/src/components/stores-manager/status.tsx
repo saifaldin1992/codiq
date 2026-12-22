@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
 import { Notice } from "@/components/ui/notice";
+import { Badge } from "@/components/ui/badge";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 /**
  * ق-249 (المرحلة 29) — «حالة المتجر»: the MD-1 vacation switch grew into the
@@ -99,14 +101,11 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
         <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
           <Palmtree className="h-4 w-4 text-codiq-warning" /> حالة المتجر
         </p>
-        <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status === "active" ? "bg-codiq-success-soft text-codiq-success" : "bg-codiq-warning-soft text-codiq-warning"}`}
-          data-testid="store-status-badge"
-        >
+        <Badge tone={status === "active" ? "success" : "warning"} data-testid="store-status-badge">
           {status === "suspended"
             ? "موقوف من المنصّة"
             : STATUS_OPTIONS.find((option) => option.value === status)?.label}
-        </span>
+        </Badge>
       </div>
       {status === "suspended" ? (
         <p className="mt-2 text-[11px] leading-5 text-codiq-danger">
@@ -143,25 +142,25 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
           </div>
           <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
             رسالتك للزبائن (تظهر في الإجازة والصيانة)
-            <textarea
+            <TextAreaField
               data-testid="store-status-message"
               value={message}
               maxLength={STATUS_MESSAGE_MAX_LENGTH}
               rows={2}
               onChange={(event) => setMessage(event.target.value)}
               placeholder="مثال: نعود بعد العيد — طلباتكم تصلنا وننفّذها حال العودة."
-              className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-normal text-codiq-text outline-none focus:border-codiq-accent"
+              className="mt-1.5 font-normal"
             />
           </label>
           {status === "maintenance" ? (
             <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
               موعد العودة (اختياريّ)
-              <input
+              <TextField
                 type="datetime-local"
                 data-testid="store-status-until"
                 value={until}
                 onChange={(event) => setUntil(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-normal text-codiq-text outline-none focus:border-codiq-accent"
+                className="mt-1.5 font-normal"
               />
             </label>
           ) : null}

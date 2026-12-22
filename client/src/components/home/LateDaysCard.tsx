@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 type Days = { baghdadDays: number; otherDays: number };
 
@@ -66,7 +67,7 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
         {FIELDS.map(({ key, label }) => (
           <label key={key} className="grid gap-1 text-sm font-bold text-codiq-text">
             {t(label)}
-            <input
+            <TextField
               type="number"
               min={1}
               max={60}
@@ -74,7 +75,7 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
               data-testid={`late-days-${key}`}
               value={days[key]}
               onChange={(event) => setDays({ ...days, [key]: Number(event.target.value) })}
-              className="w-32 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3 py-2"
+              className="w-32"
             />
           </label>
         ))}

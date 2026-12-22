@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { t } from "@/i18n";
+import { SelectField } from "@/components/ui/field";
 
 type PickedProduct = { id: string; name: string; sku?: string; isActive: boolean };
 type Category = { id: string; name: string };
@@ -194,12 +195,12 @@ function Filters(props: {
           className="pr-9"
         />
       </label>
-      <select
+      <SelectField
+        className="w-auto"
         aria-label={t("picker.category")}
         data-testid="picker-category"
         value={props.categoryId}
         onChange={(event) => props.setCategoryId(event.target.value)}
-        className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 text-sm"
       >
         <option value="">{t("picker.allCategories")}</option>
         {props.categories.map((category) => (
@@ -207,7 +208,7 @@ function Filters(props: {
             {category.name}
           </option>
         ))}
-      </select>
+      </SelectField>
     </div>
   );
 }

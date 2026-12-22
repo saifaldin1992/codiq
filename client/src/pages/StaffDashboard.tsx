@@ -31,6 +31,8 @@ import {
 } from "@/config/staff-navigation";
 import { signOut } from "@/lib/sign-out";
 import { PanelCard } from "@/components/ui/panel-card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -139,9 +141,7 @@ export default function StaffDashboard() {
   } else if (section === "") {
     content = (
       <PanelCard className="max-w-[760px]">
-        <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
+        <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
           تعمل هذه الجلسة بدور «{ROLE_LABELS[session.membership.roleCode]}» داخل المتجر{" "}
@@ -150,13 +150,9 @@ export default function StaffDashboard() {
         </p>
         <div className="mt-5 flex flex-wrap gap-1.5" data-testid="staff-permission-chips">
           {session.permissions.map((permission) => (
-            <span
-              key={permission}
-              className="rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-[11px] font-semibold text-codiq-text-muted"
-              title={permission}
-            >
+            <Badge key={permission} tone="neutral" title={permission}>
               {PERMISSION_LABELS[permission as keyof typeof PERMISSION_LABELS] ?? permission}
-            </span>
+            </Badge>
           ))}
         </div>
       </PanelCard>

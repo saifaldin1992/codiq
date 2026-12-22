@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/field";
 
 type Policy = { windowDays: number; maxWindowDays: number };
 const SAVE =
@@ -64,7 +65,7 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
       >
         <label className="grid gap-1 text-xs font-bold text-codiq-text">
           {t("returns.window.days")}
-          <input
+          <TextField
             type="number"
             min={1}
             max={policy.maxWindowDays}
@@ -72,7 +73,7 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
             data-testid="return-window-days"
             value={policy.windowDays}
             onChange={(event) => setPolicy({ ...policy, windowDays: Number(event.target.value) })}
-            className="w-28 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3 py-2"
+            className="w-28"
           />
         </label>
         <button type="submit" disabled={busy} data-testid="return-window-save" className={SAVE}>

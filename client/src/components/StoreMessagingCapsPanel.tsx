@@ -12,6 +12,7 @@ import { CircleAlert, Gauge, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { TextField } from "@/components/ui/field";
 
 type Caps = {
   marketingDailyCap: number;
@@ -137,7 +138,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
               <span className="block text-xs font-bold text-codiq-text-secondary">
                 {field.label}
               </span>
-              <input
+              <TextField
                 inputMode="numeric"
                 data-testid={`caps-${field.key}`}
                 value={draft[field.key]}
@@ -148,7 +149,6 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
                   }));
                   setNotice(null);
                 }}
-                className="h-10 w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 text-sm text-codiq-text outline-none focus:border-codiq-accent"
               />
               <span className="block text-[11px] leading-4 text-codiq-text-muted">
                 {field.hint} ({field.min}–{field.max})

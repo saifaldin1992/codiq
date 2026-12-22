@@ -50,6 +50,8 @@ import {
   useCartBundleSaving,
 } from "@/components/storefront/bundles/cart-saving";
 import * as extras from "@/components/storefront/checkout-extras";
+import { Badge } from "@/components/ui/badge";
+import { TextAreaField } from "@/components/ui/field";
 const { newAttemptKey, REFRESH_AND_RETRY } = extras;
 
 const CASH: PublicPaymentMethod = { code: "cod", displayName: "الدفع عند الاستلام", kind: "cod" };
@@ -600,9 +602,7 @@ export default function StorefrontCheckoutPage() {
                       <span className="flex items-center gap-2 font-black text-codiq-text">
                         {address.recipientName}
                         {address.isDefault ? (
-                          <span className="rounded-full bg-codiq-accent-soft px-2 py-0.5 text-[11px] text-codiq-accent-on-soft">
-                            افتراضي
-                          </span>
+                          <Badge tone="accent" size="sm">افتراضي</Badge>
                         ) : null}
                       </span>
                       <span className="mt-1 block text-sm leading-6 text-codiq-text-muted">
@@ -705,14 +705,14 @@ export default function StorefrontCheckoutPage() {
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
               مثل: اتصل قبل الوصول · الشقة فوق الصيدلية · هدية، لا تضع الفاتورة.
             </p>
-            <textarea
+            <TextAreaField
               id="checkout-note"
               data-testid="checkout-note"
               value={note}
               onChange={(event) => setNote(event.target.value.slice(0, 500))}
               rows={3}
               maxLength={500}
-              className="mt-3 w-full resize-y rounded-2xl border border-codiq-border bg-codiq-surface p-3 text-sm leading-6 text-codiq-text outline-none focus:border-codiq-accent"
+              className="mt-3 resize-y leading-6"
               placeholder="اكتب ما يحتاج المندوب معرفته…"
             />
             <p className="mt-1 text-left text-[11px] text-codiq-text-muted" dir="ltr">

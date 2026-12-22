@@ -10,6 +10,8 @@ import { STATUS_MESSAGE_MAX_LENGTH } from "./status";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
 import { fetchAllPages } from "@/lib/paged-list";
 import { Notice } from "@/components/ui/notice";
+import { TextAreaField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * ق-250: the merchant's own scheduled maintenance. He names an hour (Baghdad),
@@ -104,35 +106,35 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <label className="block text-xs font-bold text-codiq-text-secondary">
           من
-          <input
+          <TextField
             type="datetime-local"
             data-testid="store-window-starts"
             value={form.startsAt}
             onChange={(event) => setForm({ ...form, startsAt: event.target.value })}
-            className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
+            className="mt-1.5"
           />
         </label>
         <label className="block text-xs font-bold text-codiq-text-secondary">
           إلى
-          <input
+          <TextField
             type="datetime-local"
             data-testid="store-window-ends"
             value={form.endsAt}
             onChange={(event) => setForm({ ...form, endsAt: event.target.value })}
-            className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
+            className="mt-1.5"
           />
         </label>
       </div>
       <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
         رسالتك للزبائن أثناء الصيانة
-        <textarea
+        <TextAreaField
           data-testid="store-window-message"
           value={form.messageAr}
           maxLength={STATUS_MESSAGE_MAX_LENGTH}
           rows={2}
           onChange={(event) => setForm({ ...form, messageAr: event.target.value })}
           placeholder="مثال: نرتّب المخزن — نعود الساعة الرابعة فجراً"
-          className="mt-1.5 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
+          className="mt-1.5"
         />
       </label>
       <Button
@@ -154,11 +156,13 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
               data-testid="store-window-row"
             >
               <span>
-                <span
-                  className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${row.phase === "active" ? "bg-codiq-warning-soft text-codiq-warning" : "bg-codiq-accent-soft text-codiq-accent-on-soft"}`}
+                <Badge
+                  tone={row.phase === "active" ? "warning" : "accent"}
+                  size="sm"
+                  className="ml-1"
                 >
                   {WINDOW_PHASE_LABELS[row.phase]}
-                </span>{" "}
+                </Badge>{" "}
                 <span dir="ltr">
                   {row.startsAtLocal} → {row.endsAtLocal}
                 </span>{" "}

@@ -31,6 +31,8 @@ import {
 } from "@/components/DeleteConfirmSheet";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { IconTile } from "@/components/ui/icon-tile";
+import { SelectField } from "@/components/ui/field";
 
 const ENTITY_FILTERS: Array<{ value: string; label: string }> = [
   { value: "", label: "كل الأنواع" },
@@ -119,9 +121,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-codiq-neutral-soft text-codiq-text-secondary">
-            <History className="h-5 w-5" strokeWidth={1.8} />
-          </span>
+          <IconTile icon={History} tone="neutral" />
           <div>
             <h2 className="font-bold text-codiq-text">سجل النشاط</h2>
             <p className="mt-1 max-w-xl text-xs leading-6 text-codiq-text-muted">
@@ -132,18 +132,19 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         </div>
         <label className="text-right">
           <span className="sr-only">تصفية حسب النوع</span>
-          <select
+          <SelectField
             data-testid="activity-entity-filter"
             value={entityType}
             onChange={(event) => setEntityType(event.target.value)}
-            className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs font-semibold text-codiq-text"
+            fieldSize="sm"
+            className="w-auto font-semibold"
           >
             {ENTITY_FILTERS.map((filter) => (
               <option key={filter.value} value={filter.value}>
                 {filter.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
       </div>
 

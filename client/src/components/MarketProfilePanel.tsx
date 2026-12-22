@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Profile, Day } from "./market-profile-types";
+import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 
 type Geography = {
   governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
@@ -204,12 +206,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           <div className="flex items-center gap-2">
             <Store className="h-5 w-5 text-codiq-accent" />
             <p className="text-base font-bold text-codiq-text">متجرك في السوق</p>
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-bold ${status.tone}`}
-              data-testid="market-listing-status"
-            >
+            <Badge className={status.tone} data-testid="market-listing-status">
               {status.label}
-            </span>
+            </Badge>
           </div>
           {data.listing.status === "listed" ? (
             <a
@@ -295,20 +294,18 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-codiq-text">نوع النشاط</span>
-            <select
+            <SelectField
               value={draft.businessType}
               onChange={(event) => set({ businessType: event.target.value })}
-              className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
               data-testid="market-business-type"
-            ><BusinessTypeOptions current={draft.businessType} /></select>
+            ><BusinessTypeOptions current={draft.businessType} /></SelectField>
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-sm">
               <span className="font-semibold text-codiq-text">المحافظة</span>
-              <select
+              <SelectField
                 value={draft.governorateKey}
                 onChange={(event) => set({ governorateKey: event.target.value, districtId: "" })}
-                className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
                 data-testid="market-governorate"
               >
                 <option value="">اختر</option>
@@ -317,15 +314,14 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
                     {row.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label className="space-y-1 text-sm">
               <span className="font-semibold text-codiq-text">المنطقة</span>
-              <select
+              <SelectField
                 value={draft.districtId}
                 onChange={(event) => set({ districtId: event.target.value })}
                 disabled={!draft.governorateKey}
-                className="w-full rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2"
                 data-testid="market-district"
               >
                 <option value="">{draft.governorateKey ? "اختر" : "اختر المحافظة أولاً"}</option>
@@ -334,7 +330,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
                     {row.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           </div>
         </div>
@@ -346,22 +342,22 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <input
+            <TextField
               value={draft.latitude}
               onChange={(event) => set({ latitude: event.target.value })}
               inputMode="decimal"
               placeholder="خطّ العرض"
               dir="ltr"
-              className="w-36 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
+              className="w-36"
               data-testid="market-latitude"
             />
-            <input
+            <TextField
               value={draft.longitude}
               onChange={(event) => set({ longitude: event.target.value })}
               inputMode="decimal"
               placeholder="خطّ الطول"
               dir="ltr"
-              className="w-36 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-sm"
+              className="w-36"
               data-testid="market-longitude"
             />
             <Button type="button" variant="outline" onClick={locate}>
@@ -406,19 +402,21 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
                 </label>
                 {day.opensAt !== null ? (
                   <>
-                    <input
+                    <TextField
+                      className="w-auto"
                       type="time"
                       value={day.opensAt}
                       onChange={(event) => setDay(day.weekday, { opensAt: event.target.value })}
-                      className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1"
+                      fieldSize="sm"
                       aria-label={`فتح ${WEEKDAYS[day.weekday]}`}
                     />
                     <span className="text-codiq-text-muted">إلى</span>
-                    <input
+                    <TextField
+                      className="w-auto"
                       type="time"
                       value={day.closesAt ?? ""}
                       onChange={(event) => setDay(day.weekday, { closesAt: event.target.value })}
-                      className="rounded-lg border border-codiq-border bg-codiq-surface px-2 py-1"
+                      fieldSize="sm"
                       aria-label={`إغلاق ${WEEKDAYS[day.weekday]}`}
                     />
                   </>
@@ -511,12 +509,12 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {data.badges.map((badge) => (
-            <span
+            <Badge
               key={badge.code}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.earned ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-surface-sunken text-codiq-text-muted"}`}
+              tone={badge.earned ? "accent" : "neutral"}
             >
               {badge.earned ? <BadgeCheck className="h-3.5 w-3.5" /> : null} {badge.title}
-            </span>
+            </Badge>
           ))}
         </div>
         <p className="text-xs text-codiq-text-muted">

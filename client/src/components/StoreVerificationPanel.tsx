@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Badge } from "@/components/ui/badge";
+import { TextAreaField } from "@/components/ui/field";
 
 type Evidence = {
   code: string;
@@ -120,13 +122,11 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
           </p>
         </div>
         {state.verified ? (
-          <span className="rounded-full bg-codiq-success-soft px-3 py-1 text-[11px] font-bold text-codiq-success">
+          <Badge tone="success" size="lg">
             موثّق منذ {state.verifiedAt ? day(state.verifiedAt) : "—"}
-          </span>
+          </Badge>
         ) : (
-          <span className="rounded-full bg-codiq-neutral-soft px-3 py-1 text-[11px] font-bold text-codiq-text-secondary">
-            غير موثّق
-          </span>
+          <Badge tone="neutral" size="lg">غير موثّق</Badge>
         )}
       </div>
 
@@ -181,12 +181,11 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
         <span className="text-[11px] font-bold text-codiq-text-secondary">
           ملاحظة (اختيارية، حتى 500 حرف)
         </span>
-        <textarea
+        <TextAreaField
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={500}
           rows={2}
-          className="w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm text-codiq-text outline-none focus:border-codiq-accent"
           placeholder="مثال: زيارة ميدانية وتحقق من السجل التجاري"
         />
         {/* Said before he types it, not after: the note travels to the merchant. */}

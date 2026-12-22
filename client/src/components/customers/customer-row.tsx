@@ -12,6 +12,8 @@ import type { ListPrefs } from "@/lib/list-prefs";
 import { dayFormat } from "@/lib/locale";
 import { t } from "@/i18n";
 import { BirthdayChip } from "@/components/customers/birthday-chip";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Badge } from "@/components/ui/badge";
 
 export type CustomerRow = {
   id: string;
@@ -64,19 +66,14 @@ export function CustomerRowCard({
       className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-codiq-accent-soft text-codiq-accent-on-soft">
-          <UserRound className="h-4.5 w-4.5" />
-        </div>
+        <IconTile icon={UserRound} size="sm" />
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-codiq-text">
             {customer.fullName}
             {customer.isActive ? null : (
-              <span
-                data-testid="customer-blocked"
-                className="mr-2 rounded-full bg-codiq-danger-soft px-2 py-0.5 text-[10px] font-bold text-codiq-danger"
-              >
+              <Badge data-testid="customer-blocked" tone="danger" size="sm" className="mr-2">
                 {t("list.customer.blocked")}
-              </span>
+              </Badge>
             )}
           </p>
           {view.shows("contact") ? (
@@ -127,21 +124,20 @@ function CustomerChips({
   patch: (change: Partial<CustomerRow>) => void;
   onError: (message: string) => void;
 }) {
-  const chip = "rounded-full bg-codiq-neutral-soft px-2.5 py-1 text-codiq-text-muted";
   return (
     <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
       {view.shows("activity") ? <ActivityBadge activity={customer.activity} /> : null}
       {view.shows("orders") ? (
-        <span className={chip}>{t("list.customer.orders", { count: customer.ordersCount })}</span>
+        <Badge tone="neutral">{t("list.customer.orders", { count: customer.ordersCount })}</Badge>
       ) : null}
       {view.shows("purchases") ? <PurchaseChips {...customer} /> : null}
       {customer.birthDate ? <BirthdayChip birthDate={customer.birthDate} /> : null}
       {view.shows("joined") ? (
-        <span className={chip}>
+        <Badge tone="neutral">
           {t("list.customer.joined", {
             date: dayFormat.format(new Date(customer.createdAt)),
           })}
-        </span>
+        </Badge>
       ) : null}
       <CustomerAccess
         storeSlug={storeSlug}
