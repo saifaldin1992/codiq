@@ -27,7 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStorefront } from "@/components/StorefrontProvider";
-import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
+import { EmptyState, ErrorState, LoadingState, StoreFaceWait } from "@/components/StorefrontStates";
 import {
   Address,
   CouponPreview,
@@ -219,7 +219,7 @@ export default function StorefrontCheckoutPage() {
   }, [guestMode, guestName, draft.recipientName]);
 
   if (storefrontLoading || (!customer && !config))
-    return <LoadingState label="جارٍ تجهيز الطلب…" />;
+    return <StoreFaceWait label="جارٍ تجهيز الطلب…" />;
   if (!customer && !guestMode) {
     const returnTo = encodeURIComponent(`/store/${slug}/checkout`);
     return (
@@ -477,7 +477,7 @@ export default function StorefrontCheckoutPage() {
         </div>
       ) : null}
       <form
-        className="grid gap-6 lg:grid-cols-[1fr_360px]"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]"
         onSubmit={(event) => void submit(event)}
       >
         <div className="space-y-4">

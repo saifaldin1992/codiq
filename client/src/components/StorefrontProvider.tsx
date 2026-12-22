@@ -9,8 +9,9 @@ import {
   StorefrontConfig,
   storefrontApi,
 } from "@/lib/storefront-api";
-import { initStorefrontPixels, trackPageView } from "@/lib/storefront-pixels";
-import { readPixelConsent, savePixelConsent, type PixelConsent } from "@/lib/pixel-consent";
+import { trackPageView } from "@/lib/storefront-pixels";
+import type { PixelConsent } from "@/lib/pixel-consent";
+import { useStoreFace, type FaceProblem } from "@/components/storefront/store-face";
 
 type StorefrontContextValue = {
   slug: string;
@@ -23,6 +24,9 @@ type StorefrontContextValue = {
    * sections. `null` until it arrives.
    */
   config: StorefrontConfig | null;
+  /** ق-380: why `config` did not arrive, and another try. */
+  faceProblem: FaceProblem;
+  retryFace: () => void;
   /**
    * The nested category tree, shared by the header drawer, the catalog filter and the breadcrumb.
    */
@@ -56,10 +60,7 @@ export function StorefrontProvider({
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
-  const [config, setConfig] = useState<StorefrontConfig | null>(null);
-  const [categories, setCategories] = useState<StorefrontCategory[]>([]);
-  // ح-5: the store's pixels, held back until the shopper answers the consent bar.
-  const [askConsent, setAskConsent] = useState<StorefrontConfig["pixels"] | null>(null);
+  const face = useStoreFace(slug);
   const [location] = useLocation();
   const refreshCart = useCallback(async () => {
     const data = await storefrontApi.cart(slug);
@@ -99,54 +100,12 @@ export function StorefrontProvider({
   useEffect(() => {
     void refreshAll();
   }, [refreshAll]);
-  // ق-199: ONE fetch of the shop's face per mount, exposed through the context —
-  // the shell and the home page used to fetch it separately.
-  //
-  // Phase 20B-3 (D-26): the ad pixels are injected HERE and nowhere else —
-  // dashboards never mount StorefrontProvider, so this is the structural
-  // guarantee that no dashboard page ever loads a marketing script. Events
-  // fired before the config resolves are queued inside the pixels module. ح-5: and none of them
-  // loads before the shopper says yes; until they answer, events wait in that same queue.
-  useEffect(() => {
-    let cancelled = false;
-    storefrontApi
-      .publicConfig(slug)
-      .then((loaded) => {
-        if (cancelled) return;
-        setConfig(loaded);
-        const consent = loaded.pixels ? readPixelConsent(slug) : "denied";
-        if (consent === null) setAskConsent(loaded.pixels);
-        else initStorefrontPixels(consent === "granted" ? (loaded.pixels ?? {}) : {});
-      })
-      .catch(() => {
-        if (!cancelled) initStorefrontPixels({});
-      });
-    storefrontApi
-      .categories(slug)
-      .then((data) => {
-        if (!cancelled) setCategories(data.categories);
-      })
-      .catch(() => {
-        if (!cancelled) setCategories([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
   // PageView on every storefront route change (the mount itself included) —
   // and, ق-202, the store's own visit beacon, with the product when it is one.
   useEffect(() => {
     trackPageView();
     void storefrontApi.visit(slug, productIdOf(location));
   }, [slug, location]);
-  const answerConsent = useCallback(
-    (answer: PixelConsent) => {
-      savePixelConsent(slug, answer);
-      initStorefrontPixels(answer === "granted" ? (askConsent ?? {}) : {});
-      setAskConsent(null);
-    },
-    [slug, askConsent]
-  );
   const value = useMemo(
     () => ({
       slug,
@@ -154,31 +113,15 @@ export function StorefrontProvider({
       customer,
       loading,
       notice,
-      config,
-      categories,
+      ...face,
       refreshCart,
       refreshAccount,
       refreshAll,
       setNotice,
       setCart,
       setCustomer,
-      consentPending: askConsent !== null,
-      answerConsent,
     }),
-    [
-      askConsent,
-      answerConsent,
-      slug,
-      cart,
-      customer,
-      loading,
-      notice,
-      config,
-      categories,
-      refreshCart,
-      refreshAccount,
-      refreshAll,
-    ]
+    [slug, cart, customer, loading, notice, face, refreshCart, refreshAccount, refreshAll]
   );
   return <StorefrontContext.Provider value={value}>{children}</StorefrontContext.Provider>;
 }

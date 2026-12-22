@@ -1,0 +1,91 @@
+/**
+ * The shop's face — `public-config` and the category tree, fetched once per store and handed out
+ * by StorefrontProvider (ق-199) — and the consent its ad pixels wait for.
+ *
+ * Phase 20B-3 (D-26): the ad pixels are injected HERE and nowhere else — dashboards never mount
+ * StorefrontProvider, so this is the structural guarantee that no dashboard page ever loads a
+ * marketing script. Events fired before the config resolves are queued inside the pixels module.
+ * ح-5: none of them loads before the shopper says yes; until then events wait in that same queue.
+ *
+ * ق-380: a config that does not arrive is said, not waited for. `missing`: the server answered
+ * that there is no such store; `failed`: anything else, and `retryFace` asks again.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  StorefrontApiError,
+  type StorefrontCategory,
+  type StorefrontConfig,
+  storefrontApi,
+} from "@/lib/storefront-api";
+import { readPixelConsent, savePixelConsent, type PixelConsent } from "@/lib/pixel-consent";
+import { initStorefrontPixels } from "@/lib/storefront-pixels";
+
+export type FaceProblem = "missing" | "failed" | null;
+
+function useConfig(slug: string) {
+  const [config, setConfig] = useState<StorefrontConfig | null>(null);
+  const [faceProblem, setFaceProblem] = useState<FaceProblem>(null);
+  const [askConsent, setAskConsent] = useState<StorefrontConfig["pixels"] | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setFaceProblem(null);
+    storefrontApi
+      .publicConfig(slug)
+      .then((loaded) => {
+        if (cancelled) return;
+        setConfig(loaded);
+        const consent = loaded.pixels ? readPixelConsent(slug) : "denied";
+        if (consent === null) setAskConsent(loaded.pixels);
+        else initStorefrontPixels(consent === "granted" ? (loaded.pixels ?? {}) : {});
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        initStorefrontPixels({});
+        const gone = error instanceof StorefrontApiError && error.status === 404;
+        setFaceProblem(gone ? "missing" : "failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, attempt]);
+  const retryFace = useCallback(() => setAttempt((count) => count + 1), []);
+  const answerConsent = useCallback(
+    (answer: PixelConsent) => {
+      savePixelConsent(slug, answer);
+      initStorefrontPixels(answer === "granted" ? (askConsent ?? {}) : {});
+      setAskConsent(null);
+    },
+    [slug, askConsent]
+  );
+  const consentPending = askConsent !== null;
+  return useMemo(
+    () => ({ config, faceProblem, retryFace, consentPending, answerConsent }),
+    [config, faceProblem, retryFace, consentPending, answerConsent]
+  );
+}
+
+function useCategories(slug: string) {
+  const [categories, setCategories] = useState<StorefrontCategory[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    storefrontApi
+      .categories(slug)
+      .then((data) => {
+        if (!cancelled) setCategories(data.categories);
+      })
+      .catch(() => {
+        if (!cancelled) setCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+  return categories;
+}
+
+export function useStoreFace(slug: string) {
+  const config = useConfig(slug);
+  const categories = useCategories(slug);
+  return useMemo(() => ({ ...config, categories }), [config, categories]);
+}

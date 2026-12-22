@@ -28,6 +28,8 @@ import {
   orderGroupPresentation,
   ORDER_SCREENS,
 } from "@/dashboard/merchant-screens";
+import { dashboardPage, type DashboardPage } from "@/dashboard/page-names";
+import { MissingPage } from "@/components/dashboard-shell/missing-page";
 import { MerchantHome } from "@/components/MerchantHome";
 import {
   MerchantCommandPalette,
@@ -46,9 +48,9 @@ import {
   merchantNavGroups as navGroups,
   merchantRoadmap as roadmap,
   merchantRoadmapEntry as roadmapEntry,
-  type NavEntryStatus,
 } from "@/config/navigation";
 import { MerchantTopActions } from "@/components/merchant-shell/top-actions";
+import { t } from "@/i18n";
 import { useStoreAttention } from "@/lib/store-attention";
 
 function canonicalMerchantDashboardPath(location: string) {
@@ -61,7 +63,7 @@ function merchantPathForStore(path: string, storeSlug?: string) {
   return `/merchant/stores/${storeSlug}/dashboard${path.slice("/merchant/dashboard".length)}`;
 }
 
-const pageIndex = new Map<string, { label: string; group: string; status: NavEntryStatus }>([
+const pageIndex = new Map<string, DashboardPage>([
   [dashboardPath, { label: "الرئيسية", group: "Codiq — لوحة التاجر", status: "implemented" }],
   ...navGroups.flatMap((group) =>
     group.entries.map(
@@ -82,7 +84,9 @@ const pageIndex = new Map<string, { label: string; group: string; status: NavEnt
   ],
 ]);
 
-function getPagePresentation(page: { label: string; group: string }) {
+function getPagePresentation(page: { label: string; group: string; missing: boolean }) {
+  if (page.missing)
+    return { icon: LayoutDashboard, eyebrow: "", detail: t("notFound.body") }; // ق-380
   // The roadmap is a REAL page: the generic «هيكل تنقل» blurb would call it empty while it
   // lists fourteen destinations (ق-10).
   if (page.group === "قريباً")
@@ -262,18 +266,6 @@ export default function MerchantDashboard() {
   );
   const attention = useStoreAttention(storeSlug, location); // ل-1: the top bar's counter
   const goTo = (path: string) => navigate(merchantPathForStore(path, storeSlug));
-  const currentPage = useMemo(
-    () =>
-      pageIndex.get(resolvedLocation) ?? {
-        label: "صفحة تجريبية",
-        group: "لوحة التاجر",
-        status: "implemented" as NavEntryStatus,
-      },
-    [resolvedLocation]
-  );
-  const comingSoon = comingSoonLabel(currentPage.status);
-  const pageMeta = getPagePresentation(currentPage);
-  const PageIcon = pageMeta.icon;
   const productMode =
     resolvedLocation === "/merchant/dashboard/products/add"
       ? "add"
@@ -332,6 +324,10 @@ export default function MerchantDashboard() {
             backPath: merchantPathForStore("/merchant/dashboard/orders", storeSlug),
           }
       : null;
+  const currentPage = dashboardPage(pageIndex, resolvedLocation, orderMode, "لوحة التاجر");
+  const comingSoon = comingSoonLabel(currentPage.status);
+  const pageMeta = getPagePresentation(currentPage);
+  const PageIcon = pageMeta.icon;
   // ق-226: nothing of the merchant's chrome is drawn until the probe answers.
   if (gate === "checking") {
     return (
@@ -379,7 +375,7 @@ export default function MerchantDashboard() {
         actions={
           <>
             {actions}
-            <div className="flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary">
+            <div className="hidden items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary sm:flex">
               <Box className="h-4 w-4 text-codiq-accent" />
               إدارة منتجات المتجر
             </div>
@@ -441,6 +437,8 @@ export default function MerchantDashboard() {
           />
         ) : resolvedLocation === dashboardPath ? (
           <MerchantHome storeSlug={storeSlug} navigate={navigate} />
+        ) : currentPage.missing ? (
+          <MissingPage goHome={() => goTo(dashboardPath)} />
         ) : resolvedLocation === roadmapEntry.path ? (
           <RoadmapPanel entries={roadmap} />
         ) : (
@@ -456,14 +454,10 @@ export default function MerchantDashboard() {
                       {pageMeta.eyebrow}
                     </p>
                     <p className="mt-2 text-xl font-bold text-codiq-text">
-                      {comingSoon
-                        ? `مساحة ${currentPage.label} قادمة ضمن الخطة`
-                        : `مساحة ${currentPage.label} جاهزة للربط لاحقًا`}
+                      {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
                     </p>
                     <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-muted">
-                      {comingSoon
-                        ? `هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`
-                        : pageMeta.detail}
+                      {`هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`}
                     </p>
                     <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted">
                       <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}

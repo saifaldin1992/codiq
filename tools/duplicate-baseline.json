@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 5233,
-  "blocks": 413,
-  "percent": 2.77
+  "duplicatedLines": 5213,
+  "blocks": 411,
+  "percent": 2.76
  },
  "files": {
   "client/src/components/CustomersDirectory.tsx": 24,
@@ -32,7 +32,6 @@
   "client/src/components/ReviewModeration.tsx": 16,
   "client/src/components/StockForecastPanel.tsx": 17,
   "client/src/components/StoreTeamManager.tsx": 30,
-  "client/src/components/StorefrontProvider.tsx": 20,
   "client/src/components/SubscriptionPanel.tsx": 10,
   "client/src/components/SubscriptionsManager.tsx": 11,
   "client/src/components/SupportTicketsWorkspace.tsx": 19,

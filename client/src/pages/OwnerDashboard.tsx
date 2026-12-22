@@ -8,14 +8,17 @@ import {
   FileText,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
 import { OwnerEmailCard, OwnerTotpCard } from "@/components/OwnerAccountPanels";
 import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
 import { NavGroups } from "@/components/dashboard-shell/nav-groups";
 import { MenuIdentity } from "@/components/dashboard-shell/staff-parts";
+import { MissingPage } from "@/components/dashboard-shell/missing-page";
+import { dashboardPage, type DashboardPage } from "@/dashboard/page-names";
 import { PageBoundary } from "@/components/ErrorBoundary";
+import { t } from "@/i18n";
 import { signOut } from "@/lib/sign-out";
 import { ManualMerchantForm } from "@/components/ManualMerchantForm";
 import { OrderWorkspace } from "@/components/OrderWorkspace";
@@ -29,12 +32,11 @@ import {
   ownerDashboardPath as dashboardPath,
   ownerNavGroups as navGroups,
   ownerPrimaryEntry as primaryEntry,
-  type NavEntryStatus,
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PanelCard } from "@/components/ui/panel-card";
 
-const pageIndex = new Map<string, { label: string; group: string; status: NavEntryStatus }>([
+const pageIndex = new Map<string, DashboardPage>([
   [primaryEntry.path, { label: primaryEntry.label, group: "Codiq", status: primaryEntry.status }],
   ...navGroups.flatMap((group) =>
     group.entries.map(
@@ -106,16 +108,6 @@ export default function OwnerDashboard() {
       cancelled = true;
     };
   }, [navigate]);
-  const currentPage = useMemo(
-    () =>
-      pageIndex.get(location) ?? {
-        label: "صفحة تجريبية",
-        group: "لوحة المالك",
-        status: "implemented" as NavEntryStatus,
-      },
-    [location]
-  );
-  const comingSoon = comingSoonLabel(currentPage.status);
   const isManualMerchantPage = location === "/platform/dashboard/merchants/add";
   const orderRoute = location.match(/^\/platform\/dashboard\/orders(?:\/([^/]+))?(?:\/history)?$/);
   const orderSegment = orderRoute?.[1];
@@ -156,7 +148,8 @@ export default function OwnerDashboard() {
             backPath: "/platform/dashboard/orders",
           }
       : null;
-  const wiredPage = pageIndex.has(location) && !comingSoon;
+  const currentPage = dashboardPage(pageIndex, location, orderMode, "لوحة المالك");
+  const comingSoon = comingSoonLabel(currentPage.status);
   const SimpleScreen = OWNER_SCREENS[location];
 
   if (gate === "checking") {
@@ -201,9 +194,9 @@ export default function OwnerDashboard() {
                   ? "إشراف عالمي للقراءة فقط على طلبات المتاجر، من دون أي إجراء لتغيير الحالة."
                   : comingSoon
                     ? `هذه الوجهة مجدولة ضمن خارطة الطريق المعتمدة — ${comingSoon}.`
-                    : wiredPage
-                      ? "صفحة فعلية تقرأ من الخادم مباشرة ضمن حدود جلسة مالك المنصة."
-                      : "هيكل تنقل المرحلة الثانية للوحة مالك المنصة. هذه الصفحة تجريبية ولا تعرض بيانات تشغيلية أو إجراءات فعلية."}
+                    : currentPage.missing
+                      ? t("notFound.body")
+                      : "صفحة فعلية تقرأ من الخادم مباشرة ضمن حدود جلسة مالك المنصة."}
             </p>
           </div>
           <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
@@ -262,20 +255,18 @@ export default function OwnerDashboard() {
               </h2>
               <ManualMerchantForm />
             </PanelCard>
+          ) : currentPage.missing ? (
+            <MissingPage goHome={() => navigate(dashboardPath)} />
           ) : (
             <PanelCard className="max-w-[760px]">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
                 <Sparkles className="h-5 w-5" />
               </div>
               <p className="text-lg font-bold text-codiq-text">
-                {comingSoon
-                  ? `مساحة ${currentPage.label} قادمة ضمن الخطة`
-                  : `مساحة ${currentPage.label} جاهزة للربط لاحقًا`}
+                {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
               </p>
               <p className="mt-2 max-w-sm text-sm leading-7 text-codiq-text-muted">
-                {comingSoon
-                  ? `هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`
-                  : "الغرض من هذه المرحلة هو التحقق من هيكل التنقل وسلامة الوصول إلى الصفحة فقط. لا توجد بيانات حقيقية أو أزرار تشغيلية في هذه الشاشة."}
+                {`هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`}
               </p>
               <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-neutral-soft px-3 py-1.5 text-xs font-semibold text-codiq-text-muted">
                 <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}

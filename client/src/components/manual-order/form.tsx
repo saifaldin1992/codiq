@@ -164,7 +164,7 @@ export function ManualOrderForm({
   return (
     <form
       data-testid="manual-order-form"
-      className="grid max-w-[1030px] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]"
+      className="grid grid-cols-1 max-w-[1030px] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();

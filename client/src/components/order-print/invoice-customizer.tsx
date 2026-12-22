@@ -100,7 +100,7 @@ export function InvoiceCustomizer({ storeSlug }: { storeSlug: string }) {
   }
   const sheet = sampleSheet(choice, storeSlug);
   return (
-    <div className="grid max-w-[1100px] gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 max-w-[1100px] gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <ChoiceForm
         choice={choice}
         busy={busy}

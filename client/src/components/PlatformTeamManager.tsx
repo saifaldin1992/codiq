@@ -356,7 +356,7 @@ export function PlatformTeamManager() {
               <span>رابط دخول الطاقم:</span>
               <code
                 dir="ltr"
-                className="rounded-lg bg-codiq-surface px-2 py-1 font-bold"
+                className="min-w-0 break-all rounded-lg bg-codiq-surface px-2 py-1 font-bold"
               >{`${window.location.origin}/platform/staff/login`}</code>
               <button
                 type="button"

@@ -1562,7 +1562,10 @@ jobs:
       - name: "Browser — client review leftovers (a failed «عرض المزيد» says so; stores page once)"
         run: node --import tsx phase1-backend/tests/client-review-3.browser-acceptance.mjs
 
-      - name: "Browser — no page scrolls sideways at 390 / 768 / 1440 (21-هـ)"
+      - name: "Browser — a page carries its own name; a link to no store says so (ق-380)"
+        run: node --import tsx phase1-backend/tests/page-names.browser-acceptance.mjs
+
+      - name: "Browser — no page scrolls sideways at 360 / 390 / 768 / 1440 (21-هـ)"
         run: node --import tsx phase1-backend/tests/responsive.browser-acceptance.mjs
 
       - name: "Browser — the phone menu keeps keyboard focus (closed: unreachable; open: trapped; Escape returns) (21-هـ)"

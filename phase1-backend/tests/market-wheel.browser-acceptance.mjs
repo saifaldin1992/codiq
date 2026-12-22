@@ -119,6 +119,16 @@ try {
   await page.goto(`${base}/market`);
   await page.getByTestId("market-home-wheel").click();
   await page.getByTestId("market-wheel-left").waitFor();
+  // ق-380: turning, the square around the disk is wider than the phone at 45°; the page is not.
+  const turned = await page.evaluate(() => {
+    const disk = document.querySelector('svg[role="img"]');
+    const before = disk.style.cssText;
+    disk.style.cssText += "transition: none; transform: rotate(45deg)";
+    const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    disk.style.cssText = before;
+    return over;
+  });
+  assert.ok(turned <= 0, `the page scrolls sideways while the wheel turns (${turned}px)`);
   assert.match(await page.getByTestId("market-wheel-left").innerText(), /باقيلك ١ لفّة|باقيلك 1/);
   await page.getByTestId("market-wheel-spin").click();
   await page.getByTestId("market-wheel-result").waitFor({ timeout: 15000 });

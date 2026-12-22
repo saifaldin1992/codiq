@@ -15,7 +15,7 @@ import { BannerSlider } from "@/components/StoreBannerSlider";
 import { StoreCollectionRails } from "@/components/StoreCollectionRails";
 import { ProductRail, SectionTitle } from "@/components/ProductRail";
 import { Stars } from "@/components/ProductReviews";
-import { LoadingState } from "@/components/StorefrontStates";
+import { StoreFaceWait } from "@/components/StorefrontStates";
 import { buildCategoryTree } from "@/lib/category-tree";
 import {
   errorMessage,
@@ -138,7 +138,7 @@ export default function StorefrontHomePage() {
     [slug, rails, setCart, setNotice]
   );
 
-  if (!config || banners === null) return <LoadingState label="جارٍ تحميل المتجر…" />;
+  if (!config || banners === null) return <StoreFaceWait label="جارٍ تحميل المتجر…" />;
   const roots = buildCategoryTree(categories);
 
   // The headline sits under the slides, as on the reference — and stands alone

@@ -9,11 +9,12 @@
  * have pages. Every branch here has a <Route> in App.tsx — the
  * storefront-routes guard holds the two lists equal.
  */
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { useLocation, useParams } from "wouter";
 import { RouteLoading } from "@/components/ui/skeleton";
-import { StorefrontProvider } from "../components/StorefrontProvider";
+import { StorefrontProvider, useStorefront } from "../components/StorefrontProvider";
 import { StorefrontShell } from "../components/StorefrontShell";
+import { StoreNotFound } from "./NotFound";
 import StorefrontHomePage from "./StorefrontHomePage";
 import StorefrontCatalogPage from "./StorefrontCatalogPage";
 import StorefrontProductPage from "./StorefrontProductPage";
@@ -37,6 +38,12 @@ const CustomerOrderDetailPage = lazy(() => import("./CustomerOrderDetailPage"));
 const StorefrontTrackOrderPage = lazy(() => import("./StorefrontTrackOrderPage"));
 // ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
 const StorefrontHelpPage = lazy(() => import("./StorefrontHelpPage"));
+
+/** The shop around its page — or, for a link to no store, the plain «no such store» (ق-380). */
+function Shop({ children }: { children: ReactNode }) {
+  if (useStorefront().faceProblem === "missing") return <StoreNotFound />;
+  return <StorefrontShell>{children}</StorefrontShell>;
+}
 
 export default function StorefrontWrapper() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -70,9 +77,9 @@ export default function StorefrontWrapper() {
   else if (/\/help$/.test(location)) page = <StorefrontHelpPage />;
   return (
     <StorefrontProvider slug={storeSlug}>
-      <StorefrontShell>
+      <Shop>
         <Suspense fallback={<RouteLoading />}>{page}</Suspense>
-      </StorefrontShell>
+      </Shop>
     </StorefrontProvider>
   );
 }

@@ -79,7 +79,7 @@ function WheelDisk({ segments, rotation }: { segments: Segment[]; rotation: numb
     100 - radius * Math.cos((angle * Math.PI) / 180),
   ];
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[320px]">
+    <div className="relative mx-auto aspect-square w-full max-w-[320px] overflow-clip">
       <span
         className="absolute left-1/2 top-0 z-10 -translate-x-1/2 border-x-[12px] border-t-[20px] border-x-transparent border-t-codiq-danger"
         aria-hidden="true"

@@ -1,9 +1,12 @@
 /**
  * The screens a browser sweep visits, read from the client's own registries so a new screen
  * joins the sweep without anyone listing it here.
- *   OWNER_PATHS       — every key of OWNER_SCREENS (client/src/pages/owner-screens.ts)
- *   MERCHANT_SECTIONS — every "/merchant/dashboard/…" key of the merchant registry, without
- *                       that prefix, so a suite can put it under one store
+ *   OWNER_PATHS       — every key of OWNER_SCREENS (client/src/pages/owner-screens.ts), and
+ *                       every page of the owner's menu
+ *   MERCHANT_SECTIONS — every "/merchant/dashboard/…" key of the merchant registry and of his
+ *                       menu, without that prefix, so a suite can put it under one store.
+ *                       The menu is read too because the product and order screens are not in
+ *                       the registry: the sweep missed all of them until ق-380
  *   MARKET_PATHS      — the market's routes under /market, with no ":id" (a page that needs
  *                       a row the suite does not make); ":slug" is left for the suite's store
  */
@@ -15,13 +18,22 @@ const quoted = (text, prefix) =>
     .map((key) => key.slice(1, -1))
     .filter((key) => key.startsWith(prefix));
 
+const MENU = [
+  "navigation.ts",
+  "owner-nav-groups.ts",
+  "merchant-settings-nav.ts",
+  "merchant-marketing-nav.ts",
+]
+  .map((file) => read(`client/src/config/${file}`))
+  .join("\n");
+
 export const OWNER_PATHS = quoted(
-  read("client/src/pages/owner-screens.ts"),
+  read("client/src/pages/owner-screens.ts") + MENU,
   "/platform/dashboard/"
-);
+).filter((path) => !path.endsWith("/sign-out")); // an act, not a page
 
 export const MERCHANT_SECTIONS = quoted(
-  read("client/src/dashboard/merchant-screens.tsx"),
+  read("client/src/dashboard/merchant-screens.tsx") + MENU,
   "/merchant/dashboard/"
 ).map((path) => path.slice("/merchant/dashboard/".length));
 

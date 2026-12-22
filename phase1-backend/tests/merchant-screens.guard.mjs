@@ -84,7 +84,7 @@ assert.ok(ownerPages.length > 20, "the detector found the owner's menu");
 assert.deepEqual(ownerUnresolved, [], "every implemented owner entry has a screen");
 assert.match(
   ownerShell,
-  /const wiredPage = pageIndex\.has\(location\) && !comingSoon;/,
+  /const currentPage = dashboardPage\(pageIndex, location, orderMode,/,
   "whether a page is real comes from the menu itself, not from a second list"
 );
 console.log(

@@ -434,7 +434,7 @@ export function OrderDetail({
           <OrderWhatsappPanel scope={scope} orderId={order.id} orderStatus={order.status} />
         </>
       ) : null}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <div className="space-y-5">
           <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6">
             <h3 className="text-base font-bold text-codiq-text">بنود الطلب</h3>

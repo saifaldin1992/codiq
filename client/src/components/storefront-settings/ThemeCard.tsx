@@ -129,7 +129,7 @@ export function ThemeCard({ settings, base, onSaved }: CardProps) {
       hint={arStoreTheme.hint}
       testId="storefront-theme"
     >
-      <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_260px]">
         <div className="space-y-5">
           <Presets
             pick={(nextAccent, nextFont) => {

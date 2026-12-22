@@ -172,7 +172,7 @@ function LegalEditor(props: {
   useEffect(() => onDirty(changed), [changed, onDirty]);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
       <section className="space-y-3 rounded-3xl bg-codiq-surface p-5 shadow-sm">
         <EditorStatus current={doc.current} slug={page.slug} />
         <input

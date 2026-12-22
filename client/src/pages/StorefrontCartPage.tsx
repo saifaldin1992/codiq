@@ -90,7 +90,7 @@ export default function StorefrontCartPage() {
           راجع اختيارك
         </h1>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-3">
           {cart.items.map((item) => (
             <article
@@ -142,7 +142,7 @@ export default function StorefrontCartPage() {
                     لم يعد هذا المنتج متاحاً؛ احذفه من السلة قبل إتمام الطلب.
                   </p>
                 ) : null}
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center rounded-xl border border-[var(--storefront-border)]">
                     <Button
                       type="button"
@@ -167,7 +167,7 @@ export default function StorefrontCartPage() {
                     </Button>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-black tabular-nums text-[var(--storefront-text)]">
+                    <span className="whitespace-nowrap text-sm font-black tabular-nums text-[var(--storefront-text)]">
                       {formatIqd.format(item.priceSnapshotIqd * item.quantity)} د.ع
                     </span>
                     <Button

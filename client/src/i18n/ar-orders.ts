@@ -8,6 +8,8 @@ export const arOrders = {
   "orderStatus.cancelled": "ملغي",
   "orderStatus.rejected": "مرفوض",
   "orderStatus.returned": "مرتجع",
+  "orders.group": "الطلبات",
+  "orders.detailPage": "تفاصيل الطلب",
   "orders.board.title": "تصفية أدقّ",
   "orders.board.governorate": "المحافظة",
   "orders.board.paymentMethod": "طريقة الدفع",

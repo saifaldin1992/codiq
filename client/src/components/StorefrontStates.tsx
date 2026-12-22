@@ -1,5 +1,6 @@
 import { AlertCircle, PackageOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useStorefront } from "@/components/StorefrontProvider";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { t } from "@/i18n";
 
@@ -67,4 +68,12 @@ export function ErrorState({ message, retry }: { message: string; retry?: () => 
       </div>
     </section>
   );
+}
+
+/** ق-380 — a page that needs the store's config: waiting for it, or saying it did not arrive. */
+export function StoreFaceWait({ label }: { label: string }) {
+  const { loading, faceProblem, retryFace } = useStorefront();
+  if (faceProblem && !loading)
+    return <ErrorState message={t("storefront.loadFailed")} retry={retryFace} />;
+  return <LoadingState label={label} />;
 }

@@ -1,13 +1,14 @@
 /**
- * المرحلة 21-هـ — no page scrolls sideways at a phone (390), a tablet (768) or a desktop
- * (1440). Every owner screen, every merchant screen of one store and the market's public
- * pages load at each width; the page's width must not exceed the window's. A failure names
- * the page, the width and the element that sticks out furthest.
+ * المرحلة 21-هـ — no page scrolls sideways at a phone (360, 390), a tablet (768) or a desktop
+ * (1440). Every owner screen, every merchant screen of one store with orders, the market's public
+ * pages and a store's own load at each width; the page's width must not exceed the window's. A
+ * failure names the page, the width and the element that sticks out furthest.
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { storeOrderMaker } from "./helpers/merchant-sign-in.mjs";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
 import { merchantWithStore, registerOwner, signInPage } from "./helpers/browser-session.mjs";
 
@@ -22,7 +23,7 @@ process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 const { OWNER_PATHS, MERCHANT_SECTIONS, MARKET_PATHS } = await import("./helpers/screen-paths.mjs");
 
-const WIDTHS = [390, 768, 1440];
+const WIDTHS = [360, 390, 768, 1440];
 /** RESPONSIVE_ONLY=<text> sweeps the paths that contain it alone, to look at one page. */
 const only = process.env.RESPONSIVE_ONLY ?? "";
 const { web } = startWebServer({ port, dbUrl, env: { CODIQ_ALLOW_OWNER_REGISTRATION: "true" } });
@@ -84,6 +85,19 @@ try {
     phone: `0771${digits}`,
   });
   storeIds.push(store.id);
+  // Orders fill the home's lists and table, which an empty store never draws (ق-380).
+  const makeOrder = storeOrderMaker(prisma, store.id, `SF-${Date.now()}-RSP`);
+  const orders = [];
+  for (const status of ["new", "completed"]) {
+    const order = await makeOrder({
+      status,
+      totalIqd: 1_294_000,
+      customerName: "عبدالرحمن التميمي",
+      paymentMethodCode: "zaincash",
+      paymentStatus: "awaiting_transfer",
+    });
+    orders.push(`orders/${order.id}`);
+  }
   const merchant = await signInPage(browser, base, {
     path: "/merchant/login",
     email,
@@ -91,11 +105,30 @@ try {
     landing: /dashboard/,
   });
   const inStore = (section) => `/merchant/stores/${store.slug}/dashboard/${section}`;
-  await sweep(merchant, ["/merchant/dashboard", ...MERCHANT_SECTIONS.map(inStore)], found);
+  await sweep(merchant, ["", ...orders, ...MERCHANT_SECTIONS].map(inStore), found);
 
   const shopper = await browser.newPage();
   const marketPaths = MARKET_PATHS.map((path) => path.replace(":slug", store.slug));
   await sweep(shopper, marketPaths, found);
+
+  // The store's own pages, the cart with a line in it (an empty one has nothing to be wide).
+  const shop = `/store/${store.slug}`;
+  const data = { storeId: store.id, sku: runId, name: "غلاية كهربائية 1.7 لتر" };
+  const product = await prisma.product.create({
+    data: { ...data, priceIqd: 1_250_000, stockQuantity: 50 },
+  });
+  await shopper.goto(`${base}${shop}`);
+  const added = await shopper.request.post(`${base}/api${shop}/cart/items`, {
+    data: { productId: product.id, quantity: 12 },
+    headers: { origin: base },
+  });
+  assert.equal(added.status(), 200, await added.text());
+  const shopPages = ["", "/products", `/products/${product.id}`, "/cart", "/checkout", "/track"];
+  await sweep(
+    shopper,
+    shopPages.map((path) => `${shop}${path}`),
+    found
+  );
 
   assert.deepEqual(found, [], `pages wider than the window:\n${found.join("\n")}`);
   console.log(JSON.stringify({ suite: "responsive", status: "passed", widths: WIDTHS }));
