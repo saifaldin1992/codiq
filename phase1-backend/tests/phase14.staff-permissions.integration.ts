@@ -152,6 +152,7 @@ try {
         orderNumber: `P14-${String(orderCounter).padStart(4, "0")}`,
         status: "new",
         customerName: "زبون المرحلة 14",
+        subtotalIqd: 2500,
         totalIqd: 2500,
       },
     });

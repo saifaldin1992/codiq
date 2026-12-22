@@ -34,7 +34,7 @@ if (
     "Refusing TRUNCATE: runtime database variables must both equal CODIQ_TEST_DATABASE_URL."
   );
 await prisma.$executeRawUnsafe(
-  "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, order_status_events, order_items, store_orders CASCADE"
+  "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, order_status_events, order_items, store_orders, inventory_movements CASCADE"
 );
 await prisma.orderItem.deleteMany();
 await prisma.storeOrder.deleteMany();
@@ -413,6 +413,7 @@ try {
       orderNumber: "P6-B-ORDER",
       customerName: "زبون يدوي B",
       status: "new",
+      subtotalIqd: 12000,
       totalIqd: 12000,
       items: {
         create: {

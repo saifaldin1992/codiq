@@ -31,6 +31,7 @@
  * unauthenticated, and the existing `mail: { configured }` field set that rule.
  */
 import { sessionWeakness } from "./session-weakness.js";
+import { databaseTlsWeakness, serverRoleWeakness } from "./database-weakness.js";
 import { OBSERVABILITY_GROUPS } from "./environment-observability.js";
 
 type GroupVerdict = "ok" | "incomplete" | "absent";
@@ -90,7 +91,8 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     // Neon and Supabase refuse plaintext themselves; this makes it the
     // platform's rule rather than the provider's courtesy, so moving providers
     // cannot silently send every password hash and address in clear.
-    weakWhen: (environment) => databaseTlsWeakness(environment),
+    // ق-402: …and as codiq_app, never as the owner.
+    weakWhen: (environment) => databaseTlsWeakness(environment) ?? serverRoleWeakness(environment),
   },
   {
     key: "session",
@@ -356,40 +358,4 @@ export function readinessSummary(environment: NodeJS.ProcessEnv = process.env): 
   const groups: Record<string, GroupVerdict> = {};
   for (const group of report.groups) groups[group.key] = group.verdict;
   return { ok: report.ok, groups };
-}
-
-/** Hosts a connection never leaves the machine to reach. */
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
-const TLS_MODES = new Set(["require", "verify-ca", "verify-full"]);
-
-/**
- * Security pass 2026-11 — every configured connection string to a host that is
- * not this machine must ask for TLS (`sslmode=require` or stricter). A private
- * network where the database has no certificate (a compose file's `db` service)
- * says so explicitly with CODIQ_DATABASE_PLAINTEXT_OK=true.
- */
-export function databaseTlsWeakness(
-  environment: NodeJS.ProcessEnv
-): { names: string[]; consequence: string } | null {
-  if (environment.CODIQ_DATABASE_PLAINTEXT_OK?.trim() === "true") return null;
-  const weak = ["DATABASE_URL", "CODIQ_POSTGRES_URL", "CODIQ_POSTGRES_URL_UNPOOLED"].filter(
-    (name) => {
-      const raw = environment[name]?.trim();
-      if (!raw) return false;
-      let url: URL;
-      try {
-        url = new URL(raw);
-      } catch {
-        return false;
-      }
-      if (LOOPBACK_HOSTS.has(url.hostname)) return false;
-      return !TLS_MODES.has(url.searchParams.get("sslmode") ?? "");
-    }
-  );
-  if (!weak.length) return null;
-  return {
-    names: weak,
-    consequence:
-      "اتّصال قاعدة البيانات عبر الشبكة بلا TLS — كلمات السرّ المشفّرة والعناوين والطلبات تمرّ نصّاً مقروءاً. أضف sslmode=require إلى العنوان، أو CODIQ_DATABASE_PLAINTEXT_OK=true لشبكة خاصّة فقط.",
-  };
 }

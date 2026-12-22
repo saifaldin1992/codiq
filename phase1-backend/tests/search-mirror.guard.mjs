@@ -2,7 +2,7 @@
  * PG-6 (ق-74) — the guard that makes mirroring the Arabic normalizer safe.
  *
  * `shared/search/arabic-normalize.ts` MIRRORS the SQL function
- * `codiq_ar_normalize_v1(text)` (migration 20260904090000). The server never
+ * `codiq_ar_normalize_v2(text)` (migration 20260904090000). The server never
  * calls the TypeScript copy — the whole point of putting the normalizer in
  * Postgres is that the indexed value and the needle come out of ONE function
  * object. The copy exists for exactly one caller: the offline till (ق-142),
@@ -36,9 +36,8 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 const databaseUrl = assertSafeTestDatabaseUrl(
   process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL
 );
-const { normalizeArabicV1, escapeLikeNeedleV1 } = await import(
-  "../../shared/search/arabic-normalize.ts"
-);
+const { normalizeArabicV2, escapeLikeNeedleV1 } =
+  await import("../../shared/search/arabic-normalize.ts");
 
 /** One character from its codepoint — the corpus must never carry a pasted invisible. */
 const at = (code) => String.fromCodePoint(code);
@@ -114,6 +113,9 @@ const CORPUS = [
   // ── teh marbuta / heh family ──────────────────────────────────────────────
   ["heh: مدرسة", "مدرسة"],
   ["heh: kurdish ae ە", "ماڵەوە"],
+  ["heh: شهد arabic keyboard", "شهد"],
+  ["heh: شھد kurdish keyboard ھ", `ش${at(0x06be)}د`],
+  ["heh: persian ۀ and urdu ہ", `${at(0x06c0)} ${at(0x06c1)}`],
 
   // ── keheh ─────────────────────────────────────────────────────────────────
   ["keheh: کتاب farsi kaf", "کتاب"],
@@ -186,11 +188,11 @@ const differences = [];
 try {
   for (const [label, input] of CORPUS) {
     const row = await sql.query(
-      "SELECT codiq_ar_normalize_v1($1) AS normalized, codiq_like_escape(codiq_ar_normalize_v1($1)) AS escaped",
+      "SELECT codiq_ar_normalize_v2($1) AS normalized, codiq_like_escape(codiq_ar_normalize_v2($1)) AS escaped",
       [input]
     );
     const fromSql = row.rows[0].normalized;
-    const fromTs = normalizeArabicV1(input);
+    const fromTs = normalizeArabicV2(input);
     checked += 1;
     if (fromSql !== fromTs) {
       differences.push(
@@ -219,7 +221,7 @@ try {
   assert.deepEqual(
     differences,
     [],
-    `codiq_ar_normalize_v1 and normalizeArabicV1 disagree:\n${differences.join("\n")}`
+    `codiq_ar_normalize_v2 and normalizeArabicV2 disagree:\n${differences.join("\n")}`
   );
   assert.ok(
     checked >= 60,
@@ -229,13 +231,13 @@ try {
   // ── The corpus must actually EXERCISE the rules, not merely be long. Two
   //    implementations that both return their input unchanged also never
   //    disagree, so the coverage below is asserted rather than assumed.
-  const changed = CORPUS.filter(([, input]) => normalizeArabicV1(input) !== input).length;
+  const changed = CORPUS.filter(([, input]) => normalizeArabicV2(input) !== input).length;
   assert.ok(
     changed >= 40,
     `only ${changed} corpus entries are actually changed by the normalizer — it is not exercising the fold`
   );
 
-  const outputs = new Map(CORPUS.map(([label, input]) => [label, normalizeArabicV1(input)]));
+  const outputs = new Map(CORPUS.map(([label, input]) => [label, normalizeArabicV2(input)]));
   const same = (left, right, why) =>
     assert.equal(
       outputs.get(left),
@@ -274,6 +276,11 @@ try {
     "ئ does not converge across composition forms"
   );
   same("yeh: مصطفى alef maksura", "yeh: مصطفي plain yeh", "the ى/ي fold is gone");
+  same(
+    "heh: شهد arabic keyboard",
+    "heh: شھد kurdish keyboard ھ",
+    "the ھ/ه fold is gone — a word typed on a Kurdish keyboard would find nothing (ق-404)"
+  );
   same("keheh: کتاب farsi kaf", "keheh: كتاب arabic kaf", "the ک/ك fold is gone");
   same(
     "digits: arabic-indic ٠-٩",
@@ -330,7 +337,7 @@ try {
     const entry = CORPUS.find(([name]) => name.startsWith(`kurdish: ${label}`));
     assert.ok(entry, `the corpus lost its ${label} case`);
     assert.ok(
-      normalizeArabicV1(entry[1]).includes(letter),
+      normalizeArabicV2(entry[1]).includes(letter),
       `${label} (U+${letter.codePointAt(0).toString(16)}) is being folded — Kurdish distinctions phase 22 depends on would be destroyed`
     );
   }

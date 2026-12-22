@@ -10,6 +10,7 @@ import { platformActorLabelFor, recordPlatformAuditEvent } from "../platform-aud
 import { domainEvents } from "../../events/domain-events.js";
 import { parseReportRange } from "./reports.js";
 import { ledgerClock } from "./ledger.js";
+import { settlementNumbers } from "./settlement-sums.js";
 
 /**
  * 19-د — A SETTLEMENT PERIOD MAY NOT REACH INTO THE FUTURE.
@@ -251,7 +252,7 @@ export async function createSettlement(actor: PlatformActor, body: Record<string
         `تغيّر المبلغ المستحق منذ عرضه: صار ${netPayoutIqd} د.ع بدل ${body.expectedNetPayoutIqd} د.ع. راجع المبلغ الجديد ثم أكّد.`
       );
     }
-    const settlement = await tx.settlement.create({
+    const written = await tx.settlement.create({
       data: {
         merchantId: merchant.id,
         ...(actor.kind === "platform_owner"
@@ -268,6 +269,7 @@ export async function createSettlement(actor: PlatformActor, body: Record<string
         note,
       },
     });
+    const settlement = settlementNumbers(written);
     await recordPlatformAuditEvent(tx, {
       entityType: "settlement",
       entityId: settlement.id,

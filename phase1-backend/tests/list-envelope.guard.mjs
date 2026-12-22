@@ -28,7 +28,7 @@
  * offenders is the ratchet that lied with confidence in 19-ج.
  *
  * OVER-DETECTION IS THE SAFE DIRECTION and is used deliberately: a route the
- * rule flags that is genuinely bounded by its domain — eighteen governorates,
+ * rule flags that is genuinely bounded by its domain — nineteen governorates,
  * five session tables, one order's own line items — goes in the allowlist WITH
  * A WRITTEN REASON. The mandate says to say it in a comment rather than
  * silently; the allowlist is that comment, in a file CI reads.

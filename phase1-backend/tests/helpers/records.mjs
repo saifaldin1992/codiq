@@ -1,0 +1,23 @@
+/**
+ * ق-401: the tables that say what happened — written once, never changed or erased. Their triggers
+ * are asked for by `db-foundation.integration`, and the server role's missing grants by
+ * `db-role.integration` (`deploy/database/least-privilege.sql` names the same tables).
+ */
+export const RECORDS = [
+  "coupon_redemptions",
+  "customer_reliability_lookups",
+  "incident_updates",
+  "inventory_movements",
+  "ledger_entries",
+  "loyalty_entries",
+  "market_payment_events",
+  "merchant_team_events",
+  "order_status_events",
+  "order_whatsapp_sends",
+  "platform_audit_events",
+  "settlements",
+  "shopper_points_entries",
+  "store_audit_events",
+  "subscription_events",
+  "subscription_payments",
+];

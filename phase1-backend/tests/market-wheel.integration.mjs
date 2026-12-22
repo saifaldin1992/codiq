@@ -14,7 +14,6 @@
  *   8. «ترتيب الفائزين» with «مركزك»; the support log by phone.
  */
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
@@ -596,7 +595,20 @@ try {
     return (granted._sum.spins ?? 0) - used;
   };
   const balanceBefore = await balance();
-  const returnedOrder = randomUUID();
+  const grantingOrder = async (label) => {
+    const order = await prisma.storeOrder.create({
+      data: {
+        storeId: created.stores[0],
+        orderNumber: `${testId}-${label}`,
+        status: "completed",
+        customerName: "زبون",
+        totalIqd: 0,
+      },
+      select: { id: true },
+    });
+    return order.id;
+  };
+  const returnedOrder = await grantingOrder("returned");
   await prisma.wheelSpinGrant.create({
     data: { wheelId: wheel.id, shopperId: returner, orderId: returnedOrder, spins: 3 },
   });
@@ -611,7 +623,12 @@ try {
   await prisma.$transaction((tx) => revokeWheelSpins(tx, returnedOrder));
   assert.equal(await balance(), balanceBefore, "the unspun one goes back; the two spun stay spun");
   await prisma.wheelSpinGrant.create({
-    data: { wheelId: wheel.id, shopperId: returner, orderId: randomUUID(), spins: 3 },
+    data: {
+      wheelId: wheel.id,
+      shopperId: returner,
+      orderId: await grantingOrder("next"),
+      spins: 3,
+    },
   });
   assert.equal(await balance(), balanceBefore + 3, "the next order's spins are all there");
   summary.revoked = true;

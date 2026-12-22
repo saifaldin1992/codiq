@@ -31,6 +31,11 @@
  *      checked here because this is the guard that already has both in hand.
  *   6. IS EVERY REGISTRY ROW STILL REAL?  A row whose call site is gone is
  *      deleted, not left to rot into a false «covered».
+ *   7. CAN THE CURSOR NAME WHAT THE COLUMN STORES?  (ق-242) A cursor carries
+ *      milliseconds, so a time it pages by is `timestamptz(3)`. A list that
+ *      builds its cursor without `keysetWhere` — raw SQL, a union, a cursor on
+ *      another table's id — is registered under `cursors` with the times it
+ *      pages by, and answers the same question (ق-401).
  *
  * A list that genuinely needs no index of its own — because an existing one
  * already serves it, MEASURED — sets `"index": null` WITH A WRITTEN REASON that
@@ -431,6 +436,48 @@ for (const row of registry.lists) {
     );
 }
 
+// ───────────────────────────────── cursors built without keysetWhere (ق-401)
+/** `encodeListCursor(…)` call sites in functions the walk above never reached. */
+const keysetFunctions = new Set(sites.map((site) => site.key));
+const cursorRows = new Map((registry.cursors ?? []).map((row) => [row.key, row]));
+let cursorSites = 0;
+for (const file of walk(BACKEND)) {
+  const source = readFileSync(file, "utf8");
+  const rel = path.relative(BACKEND, file).split(path.sep).join("/");
+  for (const call of source.matchAll(/encodeListCursor\(/g)) {
+    if (/export function $/.test(source.slice(0, call.index))) continue;
+    const key = `${rel}#${enclosingFunction(source, call.index)}`;
+    if (keysetFunctions.has(key)) continue;
+    cursorSites += 1;
+    const row = cursorRows.get(key);
+    if (!row) {
+      fail(
+        `${key} builds a cursor without keysetWhere and has no row under "cursors" in\n` +
+          `    tests/keyset-index.map.json. Add one naming the times it pages by («Model.field»), or\n` +
+          `    "times": [] with a "reason" when the cursor carries no time.`
+      );
+      continue;
+    }
+    row.seen = true;
+    if (!row.times.length && (row.reason ?? "").trim().length < MIN_REASON)
+      fail(`${key} is registered with no time and no real reason (${MIN_REASON}+ characters).`);
+    for (const time of row.times) {
+      const [name, field] = time.split(".");
+      const model = MODELS.get(name);
+      if (model?.precision?.[field] === undefined)
+        fail(`${key} names ${time}, which is not a DateTime field in schema.prisma.`);
+      else if (model.precision[field] !== 3)
+        fail(
+          `${key} pages by ${time}, stored finer than a cursor can say (milliseconds): rows sharing\n` +
+            `    one millisecond are skipped or repeated. Add a migration «ALTER TABLE "${model.table}"\n` +
+            `    ALTER COLUMN "${model.columns[field]}" TYPE timestamptz(3)» and declare @db.Timestamptz(3).`
+        );
+    }
+  }
+}
+for (const row of cursorRows.values())
+  if (!row.seen) stale.push(`"cursors" row ${row.key} matches no call site — delete the row.`);
+
 // ────────────────────────────────── declared-but-never-created (the drift)
 /**
  * The second axis, and the one migration 20260904100000 names by example:
@@ -484,6 +531,7 @@ if (failures.length) {
 if (stale.length) process.exit(1);
 console.log(
   `keyset:guard ok — ${sites.length} keyset list(s) across ${new Set(sites.map((s) => s.rel)).size} file(s); ` +
+    `${cursorSites} cursor(s) built without keysetWhere, every time they page by in milliseconds; ` +
     `${DDL.size} b-tree index(es) read from prisma/migrations; ` +
     `${unindexed} list(s) allowlisted as needing no index of their own; ${drift} declared-but-uncreated index(es). ` +
     `The last two numbers may only fall.`

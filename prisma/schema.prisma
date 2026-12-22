@@ -128,7 +128,6 @@ model PlanFeature {
   plan        Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
 
   @@unique([planId, featureCode], map: "plan_features_unique")
-  @@index([planId], map: "plan_features_plan_idx")
   @@map("plan_features")
 }
 
@@ -151,29 +150,29 @@ model PlanVersion {
 }
 
 model MerchantSubscription {
-  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId     String                @map("merchant_id") @db.Uuid
-  planId         String                @map("plan_id") @db.Uuid
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId       String                @map("merchant_id") @db.Uuid
+  planId           String                @map("plan_id") @db.Uuid
   /// Phase 30: filled by the `merchant_subscriptions_pin_version` trigger with the
   /// plan's latest version when omitted. Never pass it from application code.
-  planVersionId  String                @default(dbgenerated()) @map("plan_version_id") @db.Uuid
-  status         String                @default("active") @db.Text
-  startedAt      DateTime              @default(now()) @map("started_at") @db.Timestamptz(6)
-  endsAt         DateTime?             @map("ends_at") @db.Timestamptz(6)
+  planVersionId    String                @default(dbgenerated()) @map("plan_version_id") @db.Uuid
+  status           String                @default("active") @db.Text
+  startedAt        DateTime              @default(now()) @map("started_at") @db.Timestamptz(6)
+  endsAt           DateTime?             @map("ends_at") @db.Timestamptz(6)
   /// Phase 30 (ق-269): paid until this moment; null when not billed (free plan, trial, legacy).
-  paidThrough    DateTime?             @map("paid_through") @db.Timestamptz(3)
+  paidThrough      DateTime?             @map("paid_through") @db.Timestamptz(3)
   /// current | past_due | suspended — moved forward by the billing pass, back to current by a payment.
-  billingState   String                @default("current") @map("billing_state") @db.Text
-  billingStateAt DateTime?             @map("billing_state_at") @db.Timestamptz(3)
+  billingState     String                @default("current") @map("billing_state") @db.Text
+  billingStateAt   DateTime?             @map("billing_state_at") @db.Timestamptz(3)
   /// ق-347: the day of the month the subscription is due on (1–31), kept through short months.
-  billingAnchorDay Int?               @map("billing_anchor_day") @db.SmallInt
-  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
-  merchant       Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  plan           Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
-  payments       SubscriptionPayment[]
-  events         SubscriptionEvent[]
-  planVersion    PlanVersion           @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
+  billingAnchorDay Int?                  @map("billing_anchor_day") @db.SmallInt
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  merchant         Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  plan             Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments         SubscriptionPayment[]
+  events           SubscriptionEvent[]
+  planVersion      PlanVersion           @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
 
   @@index([merchantId], map: "merchant_subscriptions_merchant_idx")
   @@index([planVersionId], map: "merchant_subscriptions_plan_version_idx")
@@ -349,11 +348,12 @@ model Store {
   longitude                 Float?
   pickupEnabled             Boolean                   @default(false) @map("pickup_enabled")
   district                  District?                 @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
+  governorate               Governorate?              @relation(fields: [governorateKey], references: [key], onDelete: Restrict)
   openingHours              StoreOpeningHour[]
   /// Marketplace M1 (migration 20261121100000): listing request → owner decision.
   /// unlisted | pending | listed | rejected | delisted.
   marketStatus              String                    @default("unlisted") @map("market_status") @db.Text
-  marketStatusAt            DateTime?                 @map("market_status_at") @db.Timestamptz(6)
+  marketStatusAt            DateTime?                 @map("market_status_at") @db.Timestamptz(3)
   marketStatusNote          String?                   @map("market_status_note") @db.Text
   marketListedAt            DateTime?                 @map("market_listed_at") @db.Timestamptz(6)
   isBrand                   Boolean                   @default(false) @map("is_brand")
@@ -424,6 +424,7 @@ model Store {
   /// ق-315: days after delivery a return may be asked (1–15, never past the finance window).
   returnWindowDays       Int                     @default(7) @map("return_window_days") @db.SmallInt
   loyaltyEntries         LoyaltyEntry[]
+  orderRatings           OrderRating[]
   banners                StoreBanner[]
   visitsDaily            StoreVisitDaily[]
   availabilityOverrides  AvailabilityOverride[]
@@ -440,12 +441,12 @@ model Store {
   digitalCodes      DigitalCode[]
   digitalDeliveries DigitalDelivery[]
 
-  apiKeys           StoreApiKey[]
-  pushSubscriptions PushSubscription[]
-  pushBroadcasts    StorePushBroadcast[]
-  webhooks          StoreWebhook[]
-  domain            StoreDomain?
-  reliabilityLookups        CustomerReliabilityLookup[]
+  apiKeys            StoreApiKey[]
+  pushSubscriptions  PushSubscription[]
+  pushBroadcasts     StorePushBroadcast[]
+  webhooks           StoreWebhook[]
+  domain             StoreDomain?
+  reliabilityLookups CustomerReliabilityLookup[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -537,9 +538,9 @@ model Customer {
   pushSubscriptions  PushSubscription[]
 
   @@unique([id, storeId])
-  @@index([storeId])
-  @@index([storeId, phoneNormalized])
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "customers_store_created_id_idx")
+  /// Partial in the migration (WHERE shopper_id IS NOT NULL).
+  @@index([shopperId], map: "customers_shopper_idx")
   @@map("customers")
 }
 
@@ -549,7 +550,7 @@ model CustomerIdentity {
   id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// Unique through the hand-written index `customer_identities_phone_uq`.
   phoneNormalized String     @unique(map: "customer_identities_phone_uq") @map("phone_normalized") @db.Text
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   customers       Customer[]
 
   @@map("customer_identities")
@@ -598,7 +599,6 @@ model PaymentMethod {
   store         Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@unique([storeId, code])
-  @@index([storeId])
   @@map("payment_methods")
 }
 
@@ -637,20 +637,20 @@ model NotificationSettings {
 }
 
 model DeliveryRate {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId     String   @map("store_id") @db.Uuid
-  governorate String   @db.Text
-  amountIqd   Int      @map("amount_iqd")
-  isEnabled   Boolean  @default(false) @map("is_enabled")
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String      @map("store_id") @db.Uuid
+  governorate   String      @db.Text
+  amountIqd     Int         @map("amount_iqd")
+  isEnabled     Boolean     @default(false) @map("is_enabled")
   /// Ideas study ج-7: the delivery window in days — both or neither (CHECK in the migration).
-  minDays     Int?     @map("min_days") @db.SmallInt
-  maxDays     Int?     @map("max_days") @db.SmallInt
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  minDays       Int?        @map("min_days") @db.SmallInt
+  maxDays       Int?        @map("max_days") @db.SmallInt
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store         Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  inGovernorate Governorate @relation(fields: [governorate], references: [key], onDelete: Restrict)
 
   @@unique([storeId, governorate])
-  @@index([storeId])
   @@map("delivery_rates")
 }
 
@@ -806,7 +806,6 @@ model Product {
   marketReels          MarketReel[]
 
   @@unique([id, storeId])
-  @@index([storeId])
   @@index([storeId, categoryId])
   @@index([storeId, stockQuantity])
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "products_store_created_id_idx")
@@ -890,7 +889,6 @@ model ProductCategory {
   // PG-2: @@unique([storeId, normalizedName]) removed — replaced by the partial
   // unique index product_categories_store_name_live_key (migration 20260828090200).
   @@unique([id, storeId], map: "product_categories_id_store_unique")
-  @@index([storeId])
   @@index([storeId, parentCategoryId], map: "product_categories_store_parent_idx")
   @@index([marketCategoryId], map: "product_categories_market_category_idx")
   @@map("product_categories")
@@ -950,7 +948,7 @@ model InventoryMovement {
   variantName String?         @map("variant_name") @db.Text
   variantSku  String?         @map("variant_sku") @db.Text
   createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  store       Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store       Store           @relation(fields: [storeId], references: [id], onDelete: Restrict)
   product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull, map: "inventory_movements_variant_fk")
 
@@ -1012,7 +1010,7 @@ model StoreOrder {
   /// the market's commission applies; a store's own order pays none.
   viaMarket              Boolean                @default(false) @map("via_market")
   version                Int                    @default(1)
-  statusUpdatedAt        DateTime               @default(now()) @map("status_updated_at") @db.Timestamptz(6)
+  statusUpdatedAt        DateTime               @default(now()) @map("status_updated_at") @db.Timestamptz(3)
   updatedByKind          String?                @map("updated_by_kind") @db.Text
   /// POS offline v1 (ق-132/ق-136): when the cash actually changed hands at the
   /// till, per the device's clock CLAMPED server-side into [now − 30d, now].
@@ -1052,11 +1050,17 @@ model StoreOrder {
   handoverCode           OrderHandoverCode?
   rating                 OrderRating?
   supportTickets         SupportTicket[]
+  platformCouponWallet   ShopperCoupon?         @relation("OrderPlatformCoupon", fields: [platformCouponWalletId], references: [id], onDelete: Restrict)
+  usedCoupons            ShopperCoupon[]        @relation("CouponUsedOnOrder")
+  pointsEntries          ShopperPointsEntry[]
+  spinGrants             WheelSpinGrant[]
 
   marketPayment      MarketPayment?
   checkoutToken      CheckoutToken?
   productReviews     ProductReview[]
-  returnRequests     ReturnRequest[]
+  returnRequests     ReturnRequest[] @relation("ReturnedOrder")
+  exchangedFor       ReturnRequest[] @relation("ExchangeOrder")
+  conversations      Conversation[]
   /// CD-5: what this order actually redeemed, so a receipt explains its own total.
   loyaltyPointsSpent Int             @default(0) @map("loyalty_points_spent")
   loyaltyDiscountIqd Int             @default(0) @map("loyalty_discount_iqd")
@@ -1075,7 +1079,6 @@ model StoreOrder {
 
   @@unique([storeId, orderNumber])
   @@unique([id, storeId])
-  @@index([storeId])
   @@index([customerId])
   @@index([storeId, status, createdAt, id])
   @@index([storeId, createdAt, id])
@@ -1133,9 +1136,9 @@ model OrderStatusEvent {
   note       String?    @db.Text
   /// ق-365: why it came back — set on «→ returned» only, a code from shared/orders/return-reasons.ts.
   reasonCode String?    @map("reason_code") @db.Text
-  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  store      Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order      StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  store      Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order      StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@index([storeId, orderId, createdAt])
   @@map("order_status_events")
@@ -1369,7 +1372,6 @@ model StoreStaffMembership {
   // index store_staff_memberships_staff_store_live_key (migration 20260828090200),
   // so a removed member can be re-added without waiting out the retention window.
   @@unique([id, staffId, storeId], map: "store_staff_memberships_unique_identity_context")
-  @@index([storeId], map: "store_staff_memberships_store_id_idx")
   @@index([staffId], map: "store_staff_memberships_staff_id_idx")
   @@index([storeId, isActive], map: "store_staff_memberships_active_store_idx")
   @@index([customRoleId], map: "store_staff_memberships_custom_role_idx")
@@ -1401,7 +1403,6 @@ model StaffMembershipPermissionOverride {
   membership     StoreStaffMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
 
   @@unique([membershipId, permissionCode], map: "staff_membership_permission_overrides_unique")
-  @@index([membershipId], map: "staff_membership_permission_overrides_membership_idx")
   @@map("staff_membership_permission_overrides")
 }
 
@@ -1511,7 +1512,6 @@ model PlatformStaffPermissionOverride {
   staff          PlatformStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@unique([staffId, permissionCode], map: "platform_staff_permission_overrides_unique")
-  @@index([staffId], map: "platform_staff_permission_overrides_staff_idx")
   @@map("platform_staff_permission_overrides")
 }
 
@@ -1600,7 +1600,7 @@ model NotificationOutbox {
   /// index. Do not "simplify" this by adding NULLS NOT DISTINCT here: most rows
   /// carry no dedupe key at all, and they would all begin colliding.
   @@unique([storeId, dedupeKey], map: "notification_outbox_dedupe")
-  @@index([status, nextAttemptAt], map: "notification_outbox_claim_idx")
+  @@index([status, nextAttemptAt, createdAt], map: "notification_outbox_claim_priority_idx")
   @@index([storeId, createdAt(sort: Desc), id], map: "notification_outbox_store_log_idx")
   @@index([orderId], map: "notification_outbox_order_idx")
   @@index([cartId], map: "notification_outbox_cart_idx")
@@ -1668,6 +1668,7 @@ model StoreBanner {
   /// 20260910190000 (store_banners_placement_order_idx, ق-210, also WHERE
   /// is_active). Do not add @@index here for them; the keyset registry names the
   /// migration.
+  @@index([storeId, sortOrder, id], map: "store_banners_store_all_idx")
   @@map("store_banners")
 }
 
@@ -1752,6 +1753,7 @@ model LedgerEntry {
   @@map("ledger_entries")
 }
 
+/// ق-401: the sums of a period are bigint; `settlementRow` hands them on as numbers.
 model Settlement {
   id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   merchantId            String         @map("merchant_id") @db.Uuid
@@ -1764,17 +1766,18 @@ model Settlement {
   periodFrom            DateTime       @map("period_from") @db.Timestamptz(6)
   periodTo              DateTime       @map("period_to") @db.Timestamptz(6)
   ordersCount           Int            @map("orders_count")
-  subtotalIqd           Int            @map("subtotal_iqd")
-  deliveryFeeIqd        Int            @map("delivery_fee_iqd")
+  subtotalIqd           BigInt         @map("subtotal_iqd")
+  deliveryFeeIqd        BigInt         @map("delivery_fee_iqd")
   /// 19-د: the points half of the period, so the settlement's own components
-  /// still add up to the money actually transferred.
-  loyaltyDiscountIqd    Int?           @default(0) @map("loyalty_discount_iqd")
-  commissionIqd         Int            @map("commission_iqd")
+  /// still add up to the money actually transferred. SIGNED (ق-401): completions less
+  /// reversals, so a period of returns may sit below zero.
+  loyaltyDiscountIqd    BigInt?        @default(0) @map("loyalty_discount_iqd")
+  commissionIqd         BigInt         @map("commission_iqd")
   /// ج-1 (3): the period's money paid to the merchant directly — subtracted from the payout.
-  receivedByMerchantIqd Int            @default(0) @map("received_by_merchant_iqd")
+  receivedByMerchantIqd BigInt         @default(0) @map("received_by_merchant_iqd")
   /// Audit 17-ب: GENERATED in the database (subtotal + delivery − points − received − commission) —
   /// the amount actually transferred. Never written by the application.
-  netPayoutIqd          Int?           @default(dbgenerated()) @map("net_payout_iqd")
+  netPayoutIqd          BigInt?        @default(dbgenerated()) @map("net_payout_iqd")
   note                  String?        @db.Text
   createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   merchant              Merchant       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
@@ -1837,7 +1840,7 @@ model CouponRedemption {
   discountIqd          Int        @default(0) @map("discount_iqd")
   waivedDeliveryFeeIqd Int        @default(0) @map("waived_delivery_fee_iqd")
   createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  store                Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store                Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
   coupon               Coupon     @relation(fields: [couponId, storeId], references: [id, storeId], onDelete: Restrict, map: "coupon_redemptions_coupon_store_fk")
   order                StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict, map: "coupon_redemptions_order_store_fk")
   customer             Customer   @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict, map: "coupon_redemptions_customer_store_fk")
@@ -1923,8 +1926,8 @@ model OrderWhatsappSend {
   actorKind      String     @map("actor_kind") @db.Text
   actorId        String     @map("actor_id") @db.Uuid
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  store          Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order          StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade, map: "order_whatsapp_sends_order_fk")
+  store          Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order          StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict, map: "order_whatsapp_sends_order_fk")
 
   @@index([storeId, orderId, createdAt(sort: Desc)], map: "order_whatsapp_sends_order_idx")
   @@map("order_whatsapp_sends")
@@ -2077,7 +2080,7 @@ model ReturnRequest {
   kind             String    @default("refund") @db.Text
   exchangeOrderId  String?   @map("exchange_order_id") @db.Uuid
   decisionNote     String?   @map("decision_note") @db.Text
-  decidedAt        DateTime? @map("decided_at") @db.Timestamptz(6)
+  decidedAt        DateTime? @map("decided_at") @db.Timestamptz(3)
   decidedByKind    String?   @map("decided_by_kind") @db.Text
   decidedById      String?   @map("decided_by_id") @db.Uuid
   /// When automatic financial reversal stops being possible for this order.
@@ -2085,14 +2088,18 @@ model ReturnRequest {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  store    Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order    StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
-  customer Customer   @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
+  store         Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order         StoreOrder  @relation("ReturnedOrder", fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
+  /// ON DELETE SET NULL (exchange_order_id) in the migration, as Conversation.order.
+  exchangeOrder StoreOrder? @relation("ExchangeOrder", fields: [exchangeOrderId, storeId], references: [id, storeId], onDelete: NoAction)
+  customer      Customer    @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
 
   // 20-3: the merchant returns queue is oldest-first and filters `status` only
   // sometimes; `return_requests_queue_idx` (migration 20260830140000) leads
   // with that optional status, so the unfiltered queue could not ride it.
   @@index([storeId, createdAt, id], map: "return_requests_store_created_id_idx")
+  @@index([storeId, status, createdAt, id], map: "return_requests_queue_idx")
+  @@index([storeId, customerId, createdAt(sort: Desc), id(sort: Desc)], map: "return_requests_customer_idx")
   @@map("return_requests")
 }
 
@@ -2125,11 +2132,12 @@ model LoyaltyEntry {
   pointValueIqd Int?     @map("point_value_iqd")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  store    Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  customer Customer   @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
-  order    StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
+  store    Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  customer Customer   @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Restrict)
+  order    StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
 
   @@unique([orderId, kind], map: "loyalty_entries_one_per_order_kind_uq")
+  @@index([storeId, customerId, createdAt(sort: Desc), id(sort: Desc)], map: "loyalty_entries_customer_idx")
   @@map("loyalty_entries")
 }
 
@@ -2461,7 +2469,7 @@ model IncidentUpdate {
   createdByKind String   @map("created_by_kind") @db.Text
   createdById   String   @map("created_by_id") @db.Uuid
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  incident      Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  incident      Incident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
 
   @@index([incidentId, createdAt], map: "incident_updates_incident_idx")
   @@map("incident_updates")
@@ -2482,6 +2490,21 @@ model MerchantSetting {
   @@map("merchant_settings")
 }
 
+/// ق-403 — the nineteen governorates, in Arabic and Kurdish: the one table every key points at.
+/// `shared/geo/governorates.ts` is the same list for the screens; a test compares the two.
+model Governorate {
+  key              String           @id @db.Text
+  nameAr           String           @unique @map("name_ar") @db.Text
+  nameKu           String           @unique @map("name_ku") @db.Text
+  sortOrder        Int              @unique @map("sort_order") @db.SmallInt
+  districts        District[]
+  stores           Store[]
+  shopperAddresses ShopperAddress[]
+  deliveryRates    DeliveryRate[]
+
+  @@map("governorates")
+}
+
 /// Marketplace M0: an area inside a governorate (القضاء / المنطقة).
 model District {
   id               Int              @id @default(autoincrement())
@@ -2492,6 +2515,7 @@ model District {
   createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   stores           Store[]
   shopperAddresses ShopperAddress[]
+  governorate      Governorate      @relation(fields: [governorateKey], references: [key], onDelete: Restrict)
 
   @@unique([governorateKey, nameAr], map: "districts_governorate_name_key")
   @@unique([id, governorateKey], map: "districts_id_governorate_key")
@@ -2712,7 +2736,7 @@ model Shopper {
   avatarByteSize     Int?                       @map("avatar_byte_size")
   isActive           Boolean                    @default(true) @map("is_active")
   lastLoginAt        DateTime?                  @map("last_login_at") @db.Timestamptz(6)
-  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   sessions           ShopperSession[]
   emailConfirmations ShopperEmailConfirmation[]
@@ -2774,23 +2798,25 @@ model ShopperEmailConfirmation {
 }
 
 model ShopperAddress {
-  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shopperId          String    @map("shopper_id") @db.Uuid
-  label              String    @db.Text
-  recipientName      String    @map("recipient_name") @db.Text
-  phoneNormalized    String    @map("phone_normalized") @db.Text
-  phoneVerifiedAt    DateTime? @map("phone_verified_at") @db.Timestamptz(6)
-  altPhoneNormalized String?   @map("alt_phone_normalized") @db.Text
-  governorateKey     String    @map("governorate_key") @db.Text
-  districtId         Int       @map("district_id")
-  addressLine        String    @map("address_line") @db.Text
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopperId          String      @map("shopper_id") @db.Uuid
+  label              String      @db.Text
+  recipientName      String      @map("recipient_name") @db.Text
+  phoneNormalized    String      @map("phone_normalized") @db.Text
+  phoneVerifiedAt    DateTime?   @map("phone_verified_at") @db.Timestamptz(6)
+  altPhoneNormalized String?     @map("alt_phone_normalized") @db.Text
+  governorateKey     String      @map("governorate_key") @db.Text
+  districtId         Int         @map("district_id")
+  addressLine        String      @map("address_line") @db.Text
   latitude           Float?
   longitude          Float?
-  isDefault          Boolean   @default(false) @map("is_default")
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  shopper            Shopper   @relation(fields: [shopperId], references: [id], onDelete: Cascade)
-  district           District  @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "shopper_addresses_district_in_governorate")
+  isDefault          Boolean     @default(false) @map("is_default")
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shopper            Shopper     @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  district           District    @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "shopper_addresses_district_in_governorate")
+  governorate        Governorate @relation(fields: [governorateKey], references: [key], onDelete: Restrict)
+  wheelWins          WheelWin[]
 
   @@index([shopperId, createdAt], map: "shopper_addresses_shopper_idx")
   @@map("shopper_addresses")
@@ -2854,9 +2880,10 @@ model OrderRating {
   deliveryStars Int?       @map("delivery_stars") @db.SmallInt
   tags          String[]   @default([])
   note          String?    @db.Text
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   order         StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
+  store         Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
   shopper       Shopper?   @relation(fields: [shopperId], references: [id], onDelete: SetNull)
 
   @@unique([orderId, storeId])
@@ -2870,7 +2897,7 @@ model ShopperFavouriteProduct {
   shopperId String   @map("shopper_id") @db.Uuid
   productId String   @map("product_id") @db.Uuid
   storeId   String   @map("store_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   shopper   Shopper  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
 
@@ -2884,7 +2911,7 @@ model ShopperFavouriteProduct {
 model ShopperFollowedStore {
   shopperId String   @map("shopper_id") @db.Uuid
   storeId   String   @map("store_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   shopper   Shopper  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
@@ -2955,7 +2982,7 @@ model MarketContactMessage {
   status      String    @default("new") @db.Text
   handledAt   DateTime? @map("handled_at") @db.Timestamptz(6)
   handledNote String?   @map("handled_note") @db.Text
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   shopper     Shopper?  @relation(fields: [shopperId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "market_contact_messages_queue_idx")
@@ -2969,7 +2996,7 @@ model MarketAppFeedback {
   stars     Int      @db.SmallInt
   liked     String[] @default([])
   note      String?  @db.Text
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   shopper   Shopper? @relation(fields: [shopperId], references: [id], onDelete: SetNull)
 
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "market_app_feedback_page_idx")
@@ -3003,7 +3030,7 @@ model SupportTicket {
   lastSupportAt DateTime?                 @map("last_support_at") @db.Timestamptz(6)
   shopperReadAt DateTime                  @default(now()) @map("shopper_read_at") @db.Timestamptz(6)
   createdAt     DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedAt     DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   shopper       Shopper?                  @relation(fields: [shopperId], references: [id], onDelete: SetNull)
   store         Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
   order         StoreOrder                @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
@@ -3022,7 +3049,7 @@ model SupportTicketComment {
   authorKind String        @map("author_kind") @db.Text
   authorId   String?       @map("author_id") @db.Uuid
   body       String        @db.Text
-  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@index([ticketId, createdAt, id], map: "support_ticket_comments_ticket_idx")
@@ -3100,7 +3127,7 @@ model MarketDeal {
   status       String         @default("pending") @db.Text
   decisionNote String?        @map("decision_note") @db.Text
   decidedAt    DateTime?      @map("decided_at") @db.Timestamptz(6)
-  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   slot         MarketDealSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
   product      Product        @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
@@ -3159,9 +3186,12 @@ model ShopperCoupon {
   source      String         @db.Text
   usedOrderId String?        @map("used_order_id") @db.Uuid
   usedAt      DateTime?      @map("used_at") @db.Timestamptz(6)
-  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   shopper     Shopper        @relation(fields: [shopperId], references: [id], onDelete: Cascade)
   coupon      PlatformCoupon @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  usedOrder   StoreOrder?    @relation("CouponUsedOnOrder", fields: [usedOrderId], references: [id], onDelete: Restrict)
+  orders      StoreOrder[]   @relation("OrderPlatformCoupon")
+  wheelWins   WheelWin[]
 
   @@index([shopperId, createdAt(sort: Desc), id(sort: Desc)], map: "shopper_coupons_wallet_idx")
   @@map("shopper_coupons")
@@ -3175,8 +3205,9 @@ model ShopperPointsEntry {
   reason    String          @db.Text
   orderId   String?         @map("order_id") @db.Uuid
   couponId  String?         @map("coupon_id") @db.Uuid
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  shopper   Shopper         @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  shopper   Shopper         @relation(fields: [shopperId], references: [id], onDelete: Restrict)
+  order     StoreOrder?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
   coupon    PlatformCoupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
   @@index([shopperId, createdAt(sort: Desc), id(sort: Desc)], map: "shopper_points_entries_shopper_idx")
@@ -3239,6 +3270,7 @@ model WheelSpinGrant {
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   wheel     MarketWheel @relation(fields: [wheelId], references: [id], onDelete: Cascade)
   shopper   Shopper     @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  order     StoreOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@unique([wheelId, orderId], map: "wheel_spin_grants_order_once")
   @@index([wheelId, shopperId], map: "wheel_spin_grants_shopper_idx")
@@ -3253,7 +3285,7 @@ model WheelSpin {
   day        DateTime    @db.Date
   prizeId    String?     @map("prize_id") @db.Uuid
   prizeLabel String      @map("prize_label") @db.Text
-  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   wheel      MarketWheel @relation(fields: [wheelId], references: [id], onDelete: Cascade)
   shopper    Shopper     @relation(fields: [shopperId], references: [id], onDelete: Cascade)
   prize      WheelPrize? @relation(fields: [prizeId], references: [id], onDelete: SetNull)
@@ -3266,27 +3298,31 @@ model WheelSpin {
 
 /// Marketplace M9: what a spin won, and where it is.
 model WheelWin {
-  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  wheelId   String      @map("wheel_id") @db.Uuid
-  spinId    String      @unique @map("spin_id") @db.Uuid
-  shopperId String      @map("shopper_id") @db.Uuid
-  prizeId   String      @map("prize_id") @db.Uuid
-  status    String      @default("pending") @db.Text
-  claimBy   DateTime    @map("claim_by") @db.Timestamptz(6)
-  claimedAt DateTime?   @map("claimed_at") @db.Timestamptz(6)
-  walletId  String?     @map("wallet_id") @db.Uuid
-  addressId String?     @map("address_id") @db.Uuid
-  note      String?     @db.Text
-  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  wheel     MarketWheel @relation(fields: [wheelId], references: [id], onDelete: Cascade)
-  spin      WheelSpin   @relation(fields: [spinId], references: [id], onDelete: Cascade)
-  shopper   Shopper     @relation(fields: [shopperId], references: [id], onDelete: Cascade)
-  prize     WheelPrize  @relation(fields: [prizeId], references: [id], onDelete: Restrict)
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wheelId   String          @map("wheel_id") @db.Uuid
+  spinId    String          @unique @map("spin_id") @db.Uuid
+  shopperId String          @map("shopper_id") @db.Uuid
+  prizeId   String          @map("prize_id") @db.Uuid
+  status    String          @default("pending") @db.Text
+  claimBy   DateTime        @map("claim_by") @db.Timestamptz(6)
+  claimedAt DateTime?       @map("claimed_at") @db.Timestamptz(6)
+  walletId  String?         @map("wallet_id") @db.Uuid
+  addressId String?         @map("address_id") @db.Uuid
+  note      String?         @db.Text
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  wheel     MarketWheel     @relation(fields: [wheelId], references: [id], onDelete: Cascade)
+  spin      WheelSpin       @relation(fields: [spinId], references: [id], onDelete: Cascade)
+  shopper   Shopper         @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  prize     WheelPrize      @relation(fields: [prizeId], references: [id], onDelete: Restrict)
+  wallet    ShopperCoupon?  @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  address   ShopperAddress? @relation(fields: [addressId], references: [id], onDelete: SetNull)
 
   @@index([shopperId, createdAt(sort: Desc), id(sort: Desc)], map: "wheel_wins_shopper_idx")
   @@index([wheelId, shopperId], map: "wheel_wins_board_idx")
   @@index([wheelId, status, createdAt], map: "wheel_wins_queue_idx")
+  /// Partial in the migration (WHERE address_id IS NOT NULL).
+  @@index([addressId], map: "wheel_wins_address_idx")
   @@map("wheel_wins")
 }
 
@@ -3304,10 +3340,10 @@ model MarketReel {
   status            String           @default("pending") @db.Text
   decisionNote      String?          @map("decision_note") @db.Text
   decidedAt         DateTime?        @map("decided_at") @db.Timestamptz(6)
-  publishedAt       DateTime?        @map("published_at") @db.Timestamptz(6)
+  publishedAt       DateTime?        @map("published_at") @db.Timestamptz(3)
   viewCount         Int              @default(0) @map("view_count")
   likeCount         Int              @default(0) @map("like_count")
-  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   store             Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
   product           Product?         @relation(fields: [productId, storeId], references: [id, storeId], onDelete: NoAction)
@@ -3362,33 +3398,33 @@ model ProductImageEmbedding {
 
 /// Marketplace M13a — one attempt to pay an order through a provider (card or instalments).
 model MarketPayment {
-  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shopperId    String               @map("shopper_id") @db.Uuid
-  storeId      String               @map("store_id") @db.Uuid
-  orderId      String?              @unique @map("order_id") @db.Uuid
-  method       String               @db.Text
-  provider     String               @db.Text
-  providerRef  String?              @map("provider_ref") @db.Text
-  status       String               @db.Text
-  amountIqd    Int                  @map("amount_iqd")
-  months       Int?
-  monthlyIqd   Int?                 @map("monthly_iqd")
-  feeIqd       Int                  @default(0) @map("fee_iqd")
-  refundedIqd  Int                  @default(0) @map("refunded_iqd")
-  codeAttempts Int                  @default(0) @map("code_attempts")
-  expiresAt    DateTime             @map("expires_at") @db.Timestamptz(6)
+  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopperId            String               @map("shopper_id") @db.Uuid
+  storeId              String               @map("store_id") @db.Uuid
+  orderId              String?              @unique @map("order_id") @db.Uuid
+  method               String               @db.Text
+  provider             String               @db.Text
+  providerRef          String?              @map("provider_ref") @db.Text
+  status               String               @db.Text
+  amountIqd            Int                  @map("amount_iqd")
+  months               Int?
+  monthlyIqd           Int?                 @map("monthly_iqd")
+  feeIqd               Int                  @default(0) @map("fee_iqd")
+  refundedIqd          Int                  @default(0) @map("refunded_iqd")
+  codeAttempts         Int                  @default(0) @map("code_attempts")
+  expiresAt            DateTime             @map("expires_at") @db.Timestamptz(6)
   /// ق-348: set while the lender still owes a cancellation it could not take; the sweep
   /// retries. Its index is partial (WHERE NOT NULL) and lives only in migration
   /// 20261231980000 — Prisma cannot express a partial index.
-  lenderCancelDueAt    DateTime? @map("lender_cancel_due_at") @db.Timestamptz(6)
-  lenderCancelAttempts Int       @default(0) @map("lender_cancel_attempts")
-  paidAt       DateTime?            @map("paid_at") @db.Timestamptz(6)
-  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  shopper      Shopper              @relation(fields: [shopperId], references: [id], onDelete: Restrict)
-  store        Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  order        StoreOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  events       MarketPaymentEvent[]
+  lenderCancelDueAt    DateTime?            @map("lender_cancel_due_at") @db.Timestamptz(6)
+  lenderCancelAttempts Int                  @default(0) @map("lender_cancel_attempts")
+  paidAt               DateTime?            @map("paid_at") @db.Timestamptz(6)
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shopper              Shopper              @relation(fields: [shopperId], references: [id], onDelete: Restrict)
+  store                Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order                StoreOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  events               MarketPaymentEvent[]
 
   @@unique([provider, providerRef], map: "market_payments_provider_ref_unique")
   @@index([status, expiresAt], map: "market_payments_status_idx")
@@ -3405,7 +3441,7 @@ model MarketPaymentEvent {
   amountIqd       Int?          @map("amount_iqd")
   detail          Json          @default("{}") @db.JsonB
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  payment         MarketPayment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  payment         MarketPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
 
   @@unique([paymentId, providerEventId], map: "market_payment_events_once")
   @@index([paymentId, createdAt], map: "market_payment_events_payment_idx")
@@ -3528,18 +3564,20 @@ model Conversation {
   blockedAt            DateTime?                 @map("blocked_at") @db.Timestamptz(6)
   /// Set exactly when status = 'closed' (CHECK conversations_closed_pair).
   closedAt             DateTime?                 @map("closed_at") @db.Timestamptz(6)
-  lastMessageAt        DateTime                  @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  lastMessageAt        DateTime                  @default(now()) @map("last_message_at") @db.Timestamptz(3)
   shopperLastAt        DateTime?                 @map("shopper_last_at") @db.Timestamptz(6)
   storeLastAt          DateTime?                 @map("store_last_at") @db.Timestamptz(6)
   createdAt            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   /// ر-ب: either side handed it to Codiq support; only then may a moderator open it (audited).
-  escalatedAt          DateTime?                 @map("escalated_at") @db.Timestamptz(6)
+  escalatedAt          DateTime?                 @map("escalated_at") @db.Timestamptz(3)
   escalatedBy          String?                   @map("escalated_by") @db.Text
   escalationReason     String?                   @map("escalation_reason") @db.Text
   escalationResolvedAt DateTime?                 @map("escalation_resolved_at") @db.Timestamptz(6)
   reports              ConversationReport[]
   store                Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
   shopper              Shopper?                  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  /// ON DELETE SET NULL (order_id) in the migration: Prisma cannot say «empty one column of two».
+  order                StoreOrder?               @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: NoAction)
   customer             Customer?                 @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade)
   participants         ConversationParticipant[]
   messages             ConversationMessage[]
@@ -3576,7 +3614,7 @@ model StoreSavedReply {
   storeId   String   @map("store_id") @db.Uuid
   title     String   @db.Text
   body      String   @db.Text
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
@@ -3632,7 +3670,7 @@ model ConversationMessage {
   kind           String               @default("text") @db.Text
   body           String               @db.Text
   card           Json?
-  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   deletedAt      DateTime?            @map("deleted_at") @db.Timestamptz(6)
   conversation   Conversation         @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   reports        ConversationReport[]
@@ -3656,7 +3694,7 @@ model ConversationReport {
   decidedKind    String?             @map("decided_kind") @db.Text
   decidedId      String?             @map("decided_id") @db.Uuid
   decidedAt      DateTime?           @map("decided_at") @db.Timestamptz(6)
-  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   conversation   Conversation        @relation(fields: [conversationId, storeId], references: [id, storeId], onDelete: Cascade)
   message        ConversationMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
@@ -3673,10 +3711,10 @@ model PlatformThread {
   status          String                  @default("waiting_platform") @db.Text
   platformLastAt  DateTime?               @map("platform_last_at") @db.Timestamptz(6)
   storeLastAt     DateTime?               @map("store_last_at") @db.Timestamptz(6)
-  platformReadAt  DateTime                @default(dbgenerated("'epoch'::timestamptz")) @map("platform_read_at") @db.Timestamptz(6)
-  storeReadAt     DateTime                @default(dbgenerated("'epoch'::timestamptz")) @map("store_read_at") @db.Timestamptz(6)
+  platformReadAt  DateTime                @default(dbgenerated("'1970-01-01 00:00:00+00'::timestamp with time zone")) @map("platform_read_at") @db.Timestamptz(6)
+  storeReadAt     DateTime                @default(dbgenerated("'1970-01-01 00:00:00+00'::timestamp with time zone")) @map("store_read_at") @db.Timestamptz(6)
   storeNotifiedAt DateTime?               @map("store_notified_at") @db.Timestamptz(6)
-  lastMessageAt   DateTime                @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  lastMessageAt   DateTime                @default(now()) @map("last_message_at") @db.Timestamptz(3)
   createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   store           Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
   messages        PlatformThreadMessage[]
@@ -3694,7 +3732,7 @@ model PlatformThreadMessage {
   authorKind String         @map("author_kind") @db.Text
   authorId   String         @map("author_id") @db.Uuid
   body       String         @db.Text
-  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   thread     PlatformThread @relation(fields: [threadId, storeId], references: [id, storeId], onDelete: Cascade)
 
   @@index([threadId, createdAt(sort: Desc), id(sort: Desc)], map: "platform_thread_messages_thread_idx")
@@ -3712,7 +3750,7 @@ model PlatformBroadcast {
   recipients          Int
   authorKind          String                       @map("author_kind") @db.Text
   authorId            String                       @map("author_id") @db.Uuid
-  createdAt           DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt           DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
   deliveries          PlatformBroadcastRecipient[]
 
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "platform_broadcasts_recent_idx")
@@ -3723,7 +3761,7 @@ model PlatformBroadcastRecipient {
   broadcastId String            @map("broadcast_id") @db.Uuid
   merchantId  String            @map("merchant_id") @db.Uuid
   readAt      DateTime?         @map("read_at") @db.Timestamptz(6)
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   broadcast   PlatformBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
   merchant    Merchant          @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 
@@ -3765,7 +3803,7 @@ model TeamMessage {
   authorKind  String      @map("author_kind") @db.Text
   authorId    String      @map("author_id") @db.Uuid
   body        String      @db.Text
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   threadScope TeamThread  @relation("TeamMessageScope", fields: [threadId, scope], references: [id, scope], onDelete: Cascade, map: "team_messages_thread_scope")
   threadStore TeamThread? @relation("TeamMessageStore", fields: [threadId, storeId], references: [id, storeId], onDelete: Cascade, map: "team_messages_thread_store")
 
@@ -4229,7 +4267,7 @@ model CustomerReliabilityLookup {
   phoneNormalized String   @map("phone_normalized") @db.Text
   source          String   @db.Text
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store           Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
 
   @@index([storeId, createdAt(sort: Desc)], map: "customer_reliability_lookups_store_day_idx")
   @@map("customer_reliability_lookups")

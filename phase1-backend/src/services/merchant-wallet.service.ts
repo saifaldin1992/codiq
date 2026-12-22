@@ -27,6 +27,7 @@
  * helper.
  */
 import { prisma } from "../db/prisma.js";
+import { settlementNumbers } from "./finance/settlement-sums.js";
 import { signedLedgerTotals } from "./finance/signed-totals.js";
 
 interface MerchantWallet {
@@ -130,13 +131,14 @@ export async function merchantWallet(
   ]);
 
   const totals = signedLedgerTotals(groups);
+  const settled = settlementNumbers(settledAggregate._sum);
   return {
     period: { from, to: now },
     lastSettlement: lastSettlement
       ? {
           id: lastSettlement.id,
           periodTo: lastSettlement.periodTo,
-          netPayoutIqd: netPayout(lastSettlement),
+          netPayoutIqd: netPayout(settlementNumbers(lastSettlement)),
           createdAt: lastSettlement.createdAt,
         }
       : null,
@@ -144,11 +146,11 @@ export async function merchantWallet(
     lifetime: {
       settledCount: settledAggregate._count._all,
       settledNetIqd: netPayout({
-        subtotalIqd: settledAggregate._sum.subtotalIqd ?? 0,
-        deliveryFeeIqd: settledAggregate._sum.deliveryFeeIqd ?? 0,
-        loyaltyDiscountIqd: settledAggregate._sum.loyaltyDiscountIqd ?? 0,
-        receivedByMerchantIqd: settledAggregate._sum.receivedByMerchantIqd ?? 0,
-        commissionIqd: settledAggregate._sum.commissionIqd ?? 0,
+        subtotalIqd: settled.subtotalIqd ?? 0,
+        deliveryFeeIqd: settled.deliveryFeeIqd ?? 0,
+        loyaltyDiscountIqd: settled.loyaltyDiscountIqd ?? 0,
+        receivedByMerchantIqd: settled.receivedByMerchantIqd ?? 0,
+        commissionIqd: settled.commissionIqd ?? 0,
       }),
     },
   };

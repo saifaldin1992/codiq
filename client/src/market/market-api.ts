@@ -49,7 +49,12 @@ async function sendGet<T>(url: string, init?: { signal?: AbortSignal }): Promise
 }
 
 export type MarketGeography = {
-  governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
+  governorates: {
+    key: string;
+    name: string;
+    nameKu: string;
+    districts: { id: number; name: string }[];
+  }[];
 };
 
 let geographyRequest: Promise<MarketGeography> | null = null;

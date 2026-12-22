@@ -604,6 +604,42 @@ try {
     otherShopper: otherShopper.status,
   };
 
+  // ── ق-403: a shopper in Halabja orders, whichever way he writes it ───────
+  await prisma.deliveryRate.create({
+    data: { storeId: store.id, governorate: "Halabja", amountIqd: 6000, isEnabled: true },
+  });
+  const offered = await browser().request(`/store/${slug}/delivery-areas`);
+  assert.deepEqual(
+    offered.payload.areas.map(({ key, name }) => [key, name]),
+    [
+      ["Baghdad", "بغداد"],
+      ["Halabja", "حلبجة"],
+    ],
+    JSON.stringify(offered.payload)
+  );
+  for (const [index, typed] of ["Halabja", "حلبجة", "هەڵەبجە"].entries()) {
+    const shopper = browser();
+    const cart = await shopper.request(`/store/${slug}/cart/items`, {
+      method: "POST",
+      body: { productId: couponProduct.id, quantity: 1 },
+    });
+    const phone = `0781110002${index}`;
+    const placed = await shopper.request(`/store/${slug}/checkout/guest`, {
+      method: "POST",
+      headers: { "idempotency-key": `${testId}-hlb-${index}` },
+      body: {
+        cartVersion: cart.payload.cart.version,
+        fullName: "زبون حلبجة",
+        phone,
+        address: { ...address("زبون حلبجة", phone), city: "حلبجة", governorate: typed },
+        paymentMethodCode: "cod",
+      },
+    });
+    assert.equal(placed.status, 201, `${typed}: ${JSON.stringify(placed.payload)}`);
+    assert.equal(placed.payload.order.totalIqd, 10000 + 6000, "with Halabja's own delivery fee");
+  }
+  summary.halabja = "offered, and ordered from in English, Arabic and Kurdish";
+
   console.log(JSON.stringify({ suite: "guest-checkout", status: "passed", summary }, null, 2));
 } finally {
   await new Promise((resolve) => server.close(resolve));

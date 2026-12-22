@@ -17,8 +17,8 @@
  *   7. Tiers: enough points in a year lift the tier and its multiplier.
  *   8. The owner's report: the programme's cost.
  */
-import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
+import { ageRecords } from "./helpers/age-record.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { seedListedStore } from "./helpers/market-store.mjs";
 
@@ -461,8 +461,24 @@ try {
   // Points an order earned wait out its return window before they can be spent
   // («قيد التأكيد»): buy → spend the points → return the order kept the coupon.
   const holder = others[0];
+  const earningOrder = (label) =>
+    prisma.storeOrder.create({
+      data: {
+        storeId: order.storeId,
+        orderNumber: `${testId}-${label}`,
+        status: "completed",
+        customerName: "زبون",
+        totalIqd: 0,
+      },
+      select: { id: true },
+    });
   const fresh = await prisma.shopperPointsEntry.create({
-    data: { shopperId: holder.id, delta: 300, reason: "earned", orderId: randomUUID() },
+    data: {
+      shopperId: holder.id,
+      delta: 300,
+      reason: "earned",
+      orderId: (await earningOrder("fresh")).id,
+    },
   });
   const holding = (await holder.shopper.request("/market/me/points")).payload;
   assert.equal(holding.pending, 300, "an order's fresh points are pending");
@@ -480,14 +496,15 @@ try {
   assert.equal(tooSoon.payload.error.code, "POINTS_NOT_ENOUGH", "pending points buy nothing");
   assert.match(tooSoon.payload.error.message, /قيد التأكيد/, "…and the refusal says why");
   // The window closes: the same points are spendable.
-  await prisma.shopperPointsEntry.update({
-    where: { id: fresh.id },
-    data: { createdAt: new Date(Date.now() - 16 * 86_400_000) },
-  });
+  await ageRecords(
+    prisma,
+    `UPDATE shopper_points_entries SET created_at = now() - interval '16 days'
+      WHERE id = '${fresh.id}'`
+  );
   assert.equal((await holder.shopper.request("/market/me/points")).payload.pending, 0);
   assert.equal((await redeemCheap()).status, 201, "after the return window, they spend");
   // A clawed-back order is not pending: its points are gone, not waiting.
-  const clawed = randomUUID();
+  const { id: clawed } = await earningOrder("clawed");
   await prisma.shopperPointsEntry.createMany({
     data: [
       { shopperId: holder.id, delta: 80, reason: "earned", orderId: clawed },

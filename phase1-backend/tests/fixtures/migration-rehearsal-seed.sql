@@ -43,3 +43,8 @@ VALUES ('99999999-9999-4999-8999-999999999999', '22222222-2222-4222-8222-2222222
 
 INSERT INTO product_images (id, store_id, product_id, object_key, content_type, byte_size, sort_order)
 VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999', 'rehearsal/image.webp', 'image/webp', 1234, 0);
+
+-- ق-403 copies a store's Sulaymaniyah rate to Halabja: one that delivers there, one row that is off.
+INSERT INTO delivery_rates (store_id, governorate, amount_iqd, is_enabled)
+VALUES ('22222222-2222-4222-8222-222222222222', 'Sulaymaniyah', 7000, TRUE),
+       ('22222222-2222-4222-8222-222222222222', 'Wasit', 5000, FALSE);

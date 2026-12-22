@@ -55,12 +55,12 @@ export async function searchSuggestions(raw: string) {
     prisma.$queryRaw<Array<{ slug: string; name: string }>>`
       SELECT st.slug, st.name FROM stores st JOIN merchants m_acc ON m_acc.id = st.merchant_id
        WHERE st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE}
-         AND (codiq_ar_normalize_v1(st.name) LIKE '%' || ${match.like} || '%' OR ${match.normalized} <% codiq_ar_normalize_v1(st.name))
-       ORDER BY word_similarity(${match.normalized}, codiq_ar_normalize_v1(st.name)) DESC, st.id LIMIT 3`,
+         AND (codiq_ar_normalize_v2(st.name) LIKE '%' || ${match.like} || '%' OR ${match.normalized} <% codiq_ar_normalize_v2(st.name))
+       ORDER BY word_similarity(${match.normalized}, codiq_ar_normalize_v2(st.name)) DESC, st.id LIMIT 3`,
     prisma.$queryRaw<Array<{ slug: string; name: string }>>`
       SELECT slug, name_ar AS name FROM market_categories
-       WHERE is_active AND (codiq_ar_normalize_v1(name_ar) LIKE '%' || ${match.like} || '%' OR ${match.normalized} <% codiq_ar_normalize_v1(name_ar))
-       ORDER BY word_similarity(${match.normalized}, codiq_ar_normalize_v1(name_ar)) DESC, sort_order, id LIMIT 5`,
+       WHERE is_active AND (codiq_ar_normalize_v2(name_ar) LIKE '%' || ${match.like} || '%' OR ${match.normalized} <% codiq_ar_normalize_v2(name_ar))
+       ORDER BY word_similarity(${match.normalized}, codiq_ar_normalize_v2(name_ar)) DESC, sort_order, id LIMIT 5`,
   ]);
   return { products, stores, categories };
 }

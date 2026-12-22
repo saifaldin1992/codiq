@@ -1,13 +1,13 @@
 /**
  * «التوصيل إلى» — a bottom sheet: governorate first, then (optionally) the
- * district inside it. Both lists are searchable, because eighteen and
+ * district inside it. Both lists are searchable, because nineteen and
  * twenty-six rows are too many to scan on a phone.
  */
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, MapPin, Search, X } from "lucide-react";
 import { loadMarketGeography, type MarketGeography } from "./market-api";
 import type { MarketLocation } from "./market-location";
-import { normalizeArabicV1 as normalizeForSearch } from "@shared/search/arabic-normalize";
+import { normalizeArabicV2 as normalizeForSearch } from "@shared/search/arabic-normalize";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,9 @@ export function LocationPicker({ current, onPick, onClose }: Props) {
   const governorates = useMemo(
     () =>
       (geography?.governorates ?? []).filter(
-        (row) => !needle || normalizeForSearch(row.name).includes(needle)
+        (row) =>
+          !needle ||
+          [row.name, row.nameKu].some((name) => normalizeForSearch(name).includes(needle))
       ),
     [geography, needle]
   );
@@ -124,7 +126,9 @@ export function LocationPicker({ current, onPick, onClose }: Props) {
         </label>
         <div className="min-h-[200px] overflow-y-auto">
           {failure ? (
-            <Notice tone="danger" size="sm" className="my-8">{failure}</Notice>
+            <Notice tone="danger" size="sm" className="my-8">
+              {failure}
+            </Notice>
           ) : !geography ? (
             <LoadingLine className="py-8 text-center" />
           ) : governorate ? (

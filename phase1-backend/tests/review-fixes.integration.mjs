@@ -27,9 +27,8 @@ assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DAT
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
 const { createTypedSession } = await import("../src/auth/identity.ts");
-const { baghdadDay, recordVisit, flushVisits } = await import(
-  "../src/services/store-traffic.service.ts"
-);
+const { baghdadDay, recordVisit, flushVisits } =
+  await import("../src/services/store-traffic.service.ts");
 const { platformOverview } = await import("../src/services/platform-overview.service.ts");
 const { merchantWallet } = await import("../src/services/merchant-wallet.service.ts");
 const { activePlanForMerchant } = await import("../src/services/entitlement.service.ts");
@@ -328,6 +327,8 @@ try {
       paymentMethodCode: "cod",
       subtotalIqd: 50000,
       deliveryFeeIqd: 5000,
+      loyaltyPointsSpent: 300,
+      loyaltyDiscountIqd: 3000,
       totalIqd: 52000,
     },
   });

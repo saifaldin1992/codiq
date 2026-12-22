@@ -34,7 +34,7 @@ process.env.DATABASE_URL = dbUrl;
 process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
 const { httpsOnly, httpsEnforcementEnabled } = await import("../src/http/https-only.ts");
-const { databaseTlsWeakness } = await import("../src/config/environment-report.ts");
+const { databaseTlsWeakness } = await import("../src/config/database-weakness.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
     OR: [{ scope: { startsWith: "market_register" } }, { scope: { startsWith: "market_coupon" } }],

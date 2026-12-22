@@ -2,14 +2,14 @@
  * The till — shared. Split verbatim from TillPage.tsx (review batch 8, ت-١);
  * TillPage.tsx re-exports what it always exported.
  */
-// PG-6 (ق-74): the ONE place a copy of `codiq_ar_normalize_v1` is unavoidable.
+// PG-6 (ق-74): the ONE place a copy of `codiq_ar_normalize_v2` is unavoidable.
 // `pnpm search:mirror` runs 76 strings through this file and through the SQL
 // function and fails on the first byte of difference, so the offline answer and
 // the online answer fold «قميص» the same way. Never write a second normalizer.
 import { useRef, type ReactNode } from "react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { integerPart } from "@/lib/whole-number";
-import { normalizeArabicV1 } from "@shared/search/arabic-normalize";
+import { normalizeArabicV2 } from "@shared/search/arabic-normalize";
 import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
 import { LOCALE } from "@/lib/locale";
 
@@ -92,12 +92,12 @@ export const SHORT_QUERY_MESSAGE = "أدخل حرفين على الأقل للب
 /** The snapshot filter — the offline answer, folded by the mirrored normalizer. */
 export function matchesNeedle(product: CatalogProduct, needle: string): boolean {
   return (
-    normalizeArabicV1(product.name).includes(needle) ||
-    normalizeArabicV1(product.sku).includes(needle) ||
+    normalizeArabicV2(product.name).includes(needle) ||
+    normalizeArabicV2(product.sku).includes(needle) ||
     product.variants.some(
       (variant) =>
-        normalizeArabicV1(variant.name).includes(needle) ||
-        normalizeArabicV1(variant.sku).includes(needle)
+        normalizeArabicV2(variant.name).includes(needle) ||
+        normalizeArabicV2(variant.sku).includes(needle)
     )
   );
 }

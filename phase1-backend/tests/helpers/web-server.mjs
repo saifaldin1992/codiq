@@ -3,6 +3,7 @@
  * answers. Suites copied these twenty lines each; new ones take them from here.
  */
 import { spawn } from "node:child_process";
+import { appRoleUrl } from "../../src/db/app-role.ts";
 
 const answers = (url) =>
   fetch(url).then(
@@ -10,9 +11,14 @@ const answers = (url) =>
     () => false
   );
 
+/**
+ * ق-402: with CODIQ_APP_DB_PASSWORD set (CI's browser job) the server signs in as `codiq_app`, as a
+ * deployed one does; the suite's own fixtures stay on the owner's address.
+ */
 export function startWebServer({ port, dbUrl, env = {} }) {
   const base = `http://127.0.0.1:${port}`;
-  const own = { PORT: String(port), DATABASE_URL: dbUrl, CODIQ_POSTGRES_URL: dbUrl };
+  const url = appRoleUrl(dbUrl, process.env.CODIQ_APP_DB_PASSWORD) ?? dbUrl;
+  const own = { PORT: String(port), DATABASE_URL: url, CODIQ_POSTGRES_URL: url };
   const quiet = { NODE_ENV: "production", CODIQ_NOTIFICATIONS_WORKER: "off" };
   const web = spawn("node", ["dist/index.js"], {
     cwd: process.cwd(),

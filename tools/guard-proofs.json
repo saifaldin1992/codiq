@@ -510,6 +510,15 @@
     "expect": "guard-proof.ts"
   },
   {
+    "guard": "keyset:guard",
+    "why": "a cursor built without keysetWhere and never registered",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const next = (encodeListCursor: any, row: any) =>\n  encodeListCursor(\"guard-proof\", row.at, row.id);\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
     "guard": "tone:test",
     "why": "a screen addresses the merchant in the feminine",
     "plant": {
@@ -610,7 +619,7 @@
     "why": "a document states a migration count that is no longer true",
     "edit": {
       "file": "docs/PROJECT_STATE.md",
-      "find": "**١٨٦ هجرة**",
+      "find": "**١٩٥ هجرة**",
       "replace": "**١٨٣ هجرة**"
     },
     "expect": "PROJECT_STATE"

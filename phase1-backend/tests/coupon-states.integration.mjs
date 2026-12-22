@@ -74,6 +74,7 @@ try {
         orderNumber: `${testId}-${orderSeq}`,
         status,
         customerName: "زبون التبويبات",
+        subtotalIqd: 1000,
         totalIqd: 1000,
         customerId: customer.id,
       },

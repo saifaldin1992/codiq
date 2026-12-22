@@ -147,10 +147,9 @@ function probeUploadOrdering(
 }
 
 try {
-  await prisma.inventoryMovement.deleteMany({});
   await prisma.productImage.deleteMany({});
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, notification_outbox, inventory_reservations, checkout_requests, cart_items, shopping_carts, customer_addresses, order_status_events, order_items, store_orders CASCADE"
+    "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, notification_outbox, inventory_reservations, checkout_requests, cart_items, shopping_carts, customer_addresses, order_status_events, order_items, store_orders, inventory_movements CASCADE"
   );
   await prisma.orderItem.deleteMany({});
   await prisma.storeOrder.deleteMany({});

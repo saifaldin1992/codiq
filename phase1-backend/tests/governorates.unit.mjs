@@ -45,24 +45,27 @@ import {
 const summary = {};
 
 // ============================================================
-// 1. Eighteen, each with an Arabic name, no duplicates.
+// 1. Nineteen since Halabja (ق-403), each with an Arabic and a Kurdish name, no duplicates.
 // ============================================================
-assert.equal(GOVERNORATES.length, 18, "Iraq has eighteen governorates");
+assert.equal(GOVERNORATES.length, 19, "Iraq has nineteen governorates");
 assert.equal(
   new Set(GOVERNORATE_KEYS).size,
-  18,
+  19,
   "no key appears twice — a duplicate would seed two rates for one place"
 );
 assert.equal(
   new Set(GOVERNORATES.map((g) => g.ar)).size,
-  18,
+  19,
   "no Arabic name appears twice — a shopper must not see one place listed twice"
 );
-for (const { key, ar } of GOVERNORATES) {
+assert.equal(new Set(GOVERNORATES.map((g) => g.ku)).size, 19, "nor a Kurdish one");
+for (const { key, ar, ku } of GOVERNORATES) {
   assert.ok(/^[A-Za-z -]+$/.test(key), `the stored key stays English — rows depend on it: ${key}`);
   assert.ok(!/[A-Za-z]/.test(ar), `the shopper-facing name is Arabic: ${ar}`);
+  assert.equal(toGovernorateKey(ar), key, `${ar} is the way to ${key}`);
+  assert.equal(toGovernorateKey(ku), key, `…and so is ${ku}`);
 }
-summary.list = "18 governorates, unique keys, unique Arabic names";
+summary.list = "19 governorates, unique keys, unique Arabic and Kurdish names";
 
 // ============================================================
 // 2. THE BUG, DIRECTLY: what an Iraqi types must resolve.
@@ -75,6 +78,9 @@ assert.equal(
   "…and without the definite article, which people write as often"
 );
 assert.equal(toGovernorateKey("أربيل"), "Erbil");
+assert.equal(toGovernorateKey("اربيل"), "Erbil", "…and without the hamza");
+assert.equal(toGovernorateKey("حلبجة"), "Halabja");
+assert.equal(toGovernorateKey("هەڵەبجە"), "Halabja", "…and in Kurdish");
 assert.equal(toGovernorateKey(" بغداد "), "Baghdad", "surrounding space is not a different city");
 summary.arabicResolves = "Arabic names, with or without the article, resolve to the stored key";
 

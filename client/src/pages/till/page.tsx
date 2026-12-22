@@ -14,11 +14,11 @@ import {
 } from "react";
 import { getTillQueue, type QueueRecord } from "@/lib/till-queue";
 import { registerTillServiceWorker, updateTillServiceWorker } from "@/lib/till-sw";
-// PG-6 (ق-74): the ONE place a copy of `codiq_ar_normalize_v1` is unavoidable.
+// PG-6 (ق-74): the ONE place a copy of `codiq_ar_normalize_v2` is unavoidable.
 // `pnpm search:mirror` runs 76 strings through this file and through the SQL
 // function and fails on the first byte of difference, so the offline answer and
 // the online answer fold «قميص» the same way. Never write a second normalizer.
-import { normalizeArabicV1, SEARCH_MIN_NEEDLE_LENGTH } from "@shared/search/arabic-normalize";
+import { normalizeArabicV2, SEARCH_MIN_NEEDLE_LENGTH } from "@shared/search/arabic-normalize";
 import {
   Banknote,
   CloudOff,
@@ -280,7 +280,7 @@ export default function TillPage() {
 
   // ---------------------------------------------------------- PG-6: search
   const needle = search.trim();
-  const foldedNeedle = normalizeArabicV1(search);
+  const foldedNeedle = normalizeArabicV2(search);
   const tooShort = needle.length > 0 && needle.length < SEARCH_MIN_NEEDLE_LENGTH;
   // The server's answer, tagged with the needle that produced it: a hit set is
   // only allowed to render for the exact needle on screen, so a landing
@@ -420,7 +420,7 @@ export default function TillPage() {
       for (const variant of product.variants) {
         if (seen.has(variant.id)) continue;
         seen.add(variant.id);
-        if (normalizeArabicV1(variant.sku) === foldedNeedle) hits.push({ product, variant });
+        if (normalizeArabicV2(variant.sku) === foldedNeedle) hits.push({ product, variant });
       }
     }
     if (hits.length === 1) {

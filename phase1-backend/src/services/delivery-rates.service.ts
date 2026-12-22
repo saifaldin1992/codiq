@@ -1,6 +1,6 @@
 /**
  * codiq — merchant-facing delivery-rate management.
- * Rates are seeded disabled for all 18 governorates at store creation; this
+ * Rates are seeded disabled for all 19 governorates at store creation; this
  * service is the only write path to price/enable them. The governorate set is
  * fixed by the bootstrap seed — rows are updated in place, never created here.
  */
@@ -28,7 +28,7 @@ const rateSelect = {
  * What was missing is any bound at all. The service checked `>= 0`, the schema
  * checked `>= 0`, the database checks `>= 0` — so the real ceiling was int4's
  * 2,147,483,647, and a merchant with `settings.manage` could price goods at
- * 1,000 and delivery at 99,000 on all eighteen governorates, shifting his
+ * 1,000 and delivery at 99,000 on all nineteen governorates, shifting his
  * takings almost entirely out of what the platform charges on. Nothing in the
  * product flagged the ratio and no platform route even displays a store's
  * delivery rates.
@@ -69,7 +69,7 @@ function assertDeliveryAmount(amount: unknown): asserts amount is number {
 }
 
 /**
- * Ideas study ع-5 — «طبّق على كلّ المحافظات»: one price on all eighteen rows in
+ * Ideas study ع-5 — «طبّق على كلّ المحافظات»: one price on all nineteen rows in
  * one write. Which governorates are switched on does not change.
  */
 export async function applyDeliveryRateToAll(storeId: string, amountIqd: unknown) {

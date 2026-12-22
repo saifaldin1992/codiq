@@ -22,7 +22,7 @@ import {
   foreignKeyConstraintName,
   isForeignKeyViolation,
 } from "../services/soft-delete/fk-violations.js";
-import { isRetryableTransactionError } from "../db/serializable-retry.js";
+import { isMomentaryDatabaseError } from "../db/time-limit.js";
 import { clientIp } from "./client-ip.js";
 import { malformedIdentifier } from "./malformed-identifier.js";
 
@@ -487,7 +487,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   // Deliberately the LAST branch. Every business refusal above answers first —
   // including the two body-parser shapes, which are about the REQUEST and can
   // never be a Prisma error — so this can only ever catch a genuine lost race.
-  if (isRetryableTransactionError(error)) {
+  if (isMomentaryDatabaseError(error)) {
     return {
       status: 503,
       error: {

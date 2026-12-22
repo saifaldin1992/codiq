@@ -7,7 +7,8 @@
  * names the server reads were missing, among them the shoppers' sign-in code provider, online
  * payment, the partner app and the map tiles. Configured in Cloudflare, they would have reached
  * nothing, and the market could not have signed anyone in. This reads both sides and requires
- * the list to cover the code.
+ * the list to cover the code — except the owner's own database address (ق-402): the migrations use
+ * it from the workflow, and the running server must never hold it.
  */
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -30,7 +31,13 @@ const worker = readFileSync("deploy/cloudflare/src/index.ts", "utf8");
 const list = worker.slice(worker.indexOf("PASSTHROUGH = ["), worker.indexOf("] as const"));
 const passed = new Set([...list.matchAll(/"([A-Z0-9_]+)"/g)].map((match) => match[1]));
 
-const missing = [...read].filter((name) => !passed.has(name)).sort();
+const OWNER_ONLY = ["CODIQ_POSTGRES_URL_UNPOOLED", "CODIQ_APP_DB_PASSWORD"];
+assert.deepEqual(
+  OWNER_ONLY.filter((name) => passed.has(name)),
+  [],
+  "the owner's database address is never handed to the server"
+);
+const missing = [...read].filter((name) => !passed.has(name) && !OWNER_ONLY.includes(name)).sort();
 assert.deepEqual(missing, [], "read by the server but never handed to it by the Worker");
 assert.ok(read.size > 40, `the scan found the settings it should (${read.size})`);
 

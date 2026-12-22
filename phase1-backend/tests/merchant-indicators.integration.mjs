@@ -70,6 +70,7 @@ try {
         source: source ?? "storefront",
         customerName: "زبون",
         customerId: who?.id ?? null,
+        subtotalIqd: totalIqd,
         totalIqd,
         shippingGovernorate: gov ?? null,
         createdAt: ago(placedAgo),

@@ -1,7 +1,7 @@
 /**
  * Ideas study ج-10 — the store's own couriers. A name is 1–120 characters (the order's courier
  * field holds the same); the phone is optional and stored in E.164; governorates are keys from
- * services/governorates.ts, at most the eighteen.
+ * services/governorates.ts, at most the nineteen.
  */
 import { z } from "zod";
 import { toE164 } from "../../auth/contact-normalize.js";

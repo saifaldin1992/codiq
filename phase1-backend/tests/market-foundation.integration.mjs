@@ -1,8 +1,8 @@
 /**
  * Marketplace M0 (docs/MARKETPLACE_PLAN.md §3): the geography and store facts.
  *
- *   1. The SQL governorate list (codiq_is_governorate_key) is the TS list — the
- *      migration copied it, and this is what keeps the two equal.
+ *   1. The `governorates` table is the TS list, in Arabic and Kurdish — this is
+ *      what keeps the two equal (ق-403).
  *   2. Every governorate has districts to pick from.
  *   3. The constraints refuse what they promise to refuse: a district from
  *      another governorate, half a coordinate, a pick-up with no place,
@@ -40,19 +40,14 @@ let server;
 let storeId;
 try {
   // ── 1. one governorate list ─────────────────────────────────────────────
-  for (const { key } of GOVERNORATES) {
-    const [row] = await prisma.$queryRaw`SELECT codiq_is_governorate_key(${key}) AS ok`;
-    assert.equal(row.ok, true, `SQL must know governorate ${key}`);
-  }
-  const [definition] =
-    await prisma.$queryRaw`SELECT pg_get_functiondef('codiq_is_governorate_key'::regproc) AS body`;
-  const sqlKeys = [...definition.body.matchAll(/'([^']+)'/g)].map((match) => match[1]).sort();
+  const table = await prisma.governorate.findMany({ orderBy: { sortOrder: "asc" } });
   assert.deepEqual(
-    sqlKeys,
-    GOVERNORATES.map((g) => g.key).sort(),
-    "codiq_is_governorate_key and governorates.ts list the same eighteen keys"
+    table.map(({ key, nameAr: ar, nameKu: ku }) => ({ key, ar, ku })),
+    GOVERNORATES,
+    "the governorates table and shared/geo/governorates.ts: same keys, names and order (ق-403)"
   );
-  summary.governorateListsEqual = sqlKeys.length;
+  assert.equal(table.length, 19);
+  summary.governorateListsEqual = table.length;
 
   // ── 2. districts for every governorate ──────────────────────────────────
   const counts = await prisma.district.groupBy({ by: ["governorateKey"], _count: { _all: true } });
@@ -93,7 +88,7 @@ try {
   );
   await refused(
     prisma.$executeRaw`UPDATE stores SET governorate_key = 'Atlantis' WHERE id = ${store.id}::uuid`,
-    "stores_governorate_known",
+    "stores_governorate_key_fkey",
     "an unknown governorate"
   );
   await refused(

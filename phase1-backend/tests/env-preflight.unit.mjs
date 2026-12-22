@@ -30,7 +30,8 @@ const summary = {};
 const COMPLETE = {
   NODE_ENV: "production",
   // Security pass 2026-11: a database across a network is reached over TLS.
-  DATABASE_URL: "postgresql://x/y?sslmode=require",
+  // ق-402: …and signed in to as codiq_app, never as the owner.
+  DATABASE_URL: "postgresql://codiq_app.ref:p@x/y?sslmode=require",
   // ق-231: 44 base64 characters, the shape `openssl rand -base64 32` produces.
   // It used to read "s" — and the assertion below called that «fully
   // configured», which is the whole defect this line now refuses to describe.
@@ -85,7 +86,7 @@ summary.baseline = "a complete production environment passes with every group ok
 
 // Security pass 2026-11: two rules a complete environment must also keep.
 {
-  const plaintext = reportEnvironment({ ...COMPLETE, DATABASE_URL: "postgresql://x/y" });
+  const plaintext = reportEnvironment({ ...COMPLETE, DATABASE_URL: "postgresql://codiq_app@x/y" });
   assert.equal(plaintext.ok, false, "a remote database without sslmode fails");
   assert.deepEqual(plaintext.groups.find((group) => group.key === "database").missing, [
     "DATABASE_URL",
@@ -496,5 +497,31 @@ assert.equal(
   "outside production the report warns; the boot is not refused"
 );
 summary.bootRefusal = "production refuses test switches unless CODIQ_ALLOW_TEST_SWITCHES=true";
+
+// ق-402: the server's address signs in as codiq_app — reported anywhere it is deployed, built from
+// the pooled address and one password, and impossible to build without that password.
+{
+  const owner = "postgresql://postgres.ref:secret@pooler.example.com:6543/db?sslmode=require";
+  const asOwner = reportEnvironment({ ...COMPLETE, CODIQ_POSTGRES_URL: owner });
+  const group = asOwner.groups.find((entry) => entry.key === "database");
+  assert.equal(group.verdict, "incomplete", "a deployed server on the owner's role is reported");
+  assert.deepEqual(group.missing, ["CODIQ_POSTGRES_URL"], "by the name of the variable, no value");
+  const local = { ...COMPLETE, DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/dev" };
+  assert.equal(reportEnvironment(local).ok, true, "a database on this machine has one role");
+
+  const { appRoleUrl, roleOf } = await import("../src/db/app-role.ts");
+  assert.equal(appRoleUrl(owner, undefined), null, "no password, no address");
+  assert.equal(appRoleUrl(owner, "  "), null);
+  const built = new URL(appRoleUrl(owner, "p@ss/word?1"));
+  assert.equal(built.username, "codiq_app.ref", "the pooler's project stays in the name");
+  assert.equal(decodeURIComponent(built.password), "p@ss/word?1");
+  assert.equal(
+    built.host + built.pathname + built.search,
+    "pooler.example.com:6543/db?sslmode=require"
+  );
+  assert.equal(roleOf(built.toString()), "codiq_app");
+  assert.equal(appRoleUrl(built.toString(), undefined), built.toString(), "already on it: kept");
+}
+summary.databaseRole = "codiq_app, or the deploy stops";
 
 console.log(JSON.stringify({ suite: "env-preflight", status: "passed", summary }, null, 2));

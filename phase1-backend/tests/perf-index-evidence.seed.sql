@@ -90,10 +90,10 @@ CREATE TABLE perf_vs AS SELECT DISTINCT ON (store_id) id, store_id, product_id F
 CREATE INDEX ON perf_vs (store_id);
 
 -- ------------------------------------------------------------- store_orders
-INSERT INTO store_orders (store_id, order_number, status, customer_name, total_iqd, customer_id, created_at)
+INSERT INTO store_orders (store_id, order_number, status, customer_name, subtotal_iqd, total_iqd, customer_id, created_at)
 SELECT c.store_id, 'PERF-' || lpad(i::text, 9, '0'),
        (ARRAY['new','processing','preparation','out_for_delivery','completed'])[1 + (i % 5)],
-       'زبون ' || i, 5000 + i, c.id, now() - (i || ' seconds')::interval
+       'زبون ' || i, 5000 + i, 5000 + i, c.id, now() - (i || ' seconds')::interval
 FROM generate_series(0, 199999) i JOIN perf_c c ON c.n = (i % 120000);
 
 CREATE TABLE perf_o AS SELECT id, store_id, customer_id, (row_number() OVER (ORDER BY created_at DESC)) - 1 AS n FROM store_orders;

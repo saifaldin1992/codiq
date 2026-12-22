@@ -49,9 +49,10 @@ export const BASE_FROM = Prisma.sql`
            ) AS pct
   ) lp
   CROSS JOIN LATERAL (
-    SELECT vl.list_min_price - COALESCE(ceil(vl.list_min_price * lp.pct / 100.0)::int, 0)
+    -- bigint (ق-401): price × percent passes an int4 from about 21 million dinars.
+    SELECT vl.list_min_price - COALESCE(ceil(vl.list_min_price::bigint * lp.pct / 100.0)::int, 0)
              AS min_price,
-           vl.list_max_price - COALESCE(ceil(vl.list_max_price * lp.pct / 100.0)::int, 0)
+           vl.list_max_price - COALESCE(ceil(vl.list_max_price::bigint * lp.pct / 100.0)::int, 0)
              AS max_price,
            vl.list_min_price, vl.in_stock, vl.low_stock, vl.variant_count
   ) v

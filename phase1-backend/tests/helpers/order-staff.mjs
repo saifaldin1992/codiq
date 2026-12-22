@@ -41,6 +41,7 @@ export function sellLines(prisma, order, lines) {
       status: "completed",
       source: "storefront",
       customerName: "زبون الاختبار",
+      subtotalIqd: total,
       totalIqd: total,
       ...order,
       items: {

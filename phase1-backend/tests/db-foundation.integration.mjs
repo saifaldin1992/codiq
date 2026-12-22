@@ -1,0 +1,228 @@
+/**
+ * ق-401 — the rules every table keeps, asked of the database itself.
+ *
+ *   1. A RECORD IS WRITTEN ONCE. The tables of `helpers/records.mjs` say what happened — money, stock, points, who
+ *      did what. Each refuses UPDATE and DELETE by trigger, and no foreign key says «delete the
+ *      parent and the record goes with it». A new table named like a record (`…_events`,
+ *      `…_entries`, `…_movements`) joins the list, or says beside `NOT_RECORDS` why it is not one.
+ *   2. AN ID THAT NAMES A ROW IS A FOREIGN KEY. A uuid column without one says why, below.
+ *   3. AN INDEX EARNS ITS KEEP: none is the opening columns of another on the same table.
+ *
+ * Run: pnpm db:foundation
+ */
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { RECORDS } from "./helpers/records.mjs";
+import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.ts";
+
+assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
+const { prisma } = await import("../src/db/prisma.ts");
+
+// ── 1. records ────────────────────────────────────────────────────────────────────────────────
+const NOT_RECORDS = new Map();
+// Deleting a store takes its audit trail with it: written into that table's own trigger (PG-2).
+const LEAVES_WITH_PARENT = new Set(["store_audit_events.store_id"]);
+
+const guarded = await prisma.$queryRaw`
+  SELECT c.relname::text AS name,
+         bool_or((t.tgtype::int & 16) > 0 AND (t.tgtype::int & 3) = 3) AS on_update,
+         bool_or((t.tgtype::int & 8) > 0 AND (t.tgtype::int & 3) = 3) AS on_delete
+    FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_proc p ON p.oid = t.tgfoid
+   WHERE NOT t.tgisinternal AND t.tgenabled <> 'D' AND p.prosrc ~* 'raise exception'
+     AND p.proname ~ '(append_only|immutable|_mutation)'
+   GROUP BY c.relname`;
+const refuses = new Map(guarded.map((row) => [row.name, row]));
+assert.deepEqual(
+  RECORDS.filter((name) => !refuses.get(name)?.on_update || !refuses.get(name)?.on_delete),
+  [],
+  "every record table refuses UPDATE and DELETE"
+);
+
+const tables = await prisma.$queryRaw`
+  SELECT relname::text AS name FROM pg_class
+   WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace
+     AND relname ~ '(_events|_entries|_movements)$'`;
+assert.deepEqual(
+  tables.map((row) => row.name).filter((name) => !RECORDS.includes(name) && !NOT_RECORDS.has(name)),
+  [],
+  "a table named like a record is one: give it codiq_append_only(), or say why not"
+);
+
+const cascades = await prisma.$queryRaw`
+  SELECT c.conrelid::regclass::text || '.' || a.attname AS key, c.confdeltype::text AS on_delete
+    FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+   WHERE c.contype = 'f' AND c.conrelid::regclass::text = ANY(${RECORDS})
+     AND c.confdeltype = 'c'
+   ORDER BY 1`;
+assert.deepEqual(
+  cascades.map((row) => row.key).filter((key) => !LEAVES_WITH_PARENT.has(key)),
+  [],
+  "a record is never deleted with its parent (ON DELETE RESTRICT)"
+);
+
+// …and tried, on a row of each table whose rule is the shared function. Every other trigger is off
+// (so the row needs no store, order or shopper), in a transaction that is always rolled back.
+const id = randomUUID();
+const ATTEMPTS = {
+  inventory_movements: [
+    `(store_id, product_id, delta, reason, product_name, product_sku)
+     VALUES ('${id}', '${id}', 1, 'probe', 'probe', 'probe')`,
+    "delta = 2",
+    "product_id = NULL",
+  ],
+  shopper_points_entries: [
+    `(shopper_id, delta, reason, coupon_id) VALUES ('${id}', 10, 'granted', '${id}')`,
+    "delta = 20",
+    "coupon_id = NULL",
+  ],
+  market_payment_events: [`(payment_id, kind) VALUES ('${id}', 'probe')`, "kind = 'other'"],
+  merchant_team_events: [
+    `(merchant_id, membership_id, action) VALUES ('${id}', '${id}', 'added')`,
+    "action = 'removed'",
+  ],
+  customer_reliability_lookups: [
+    `(store_id, actor_kind, phone_normalized, source)
+     VALUES ('${id}', 'merchant', '+9647700000000', 'lookup')`,
+    "source = 'manual_order'",
+  ],
+  order_whatsapp_sends: [
+    `(store_id, order_id, template_key, recipient_phone, message_body, actor_kind, actor_id)
+     VALUES ('${id}', '${id}', 'order_created', '+9647700000000', 'probe', 'merchant', '${id}')`,
+    "message_body = 'other'",
+  ],
+};
+
+class Undo extends Error {}
+/** The SQLSTATE a statement is refused with on a freshly written row, or null when it is taken. */
+async function attempt(table, insert, statement) {
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+      await tx.$executeRawUnsafe(`ALTER TABLE ${table} ENABLE ALWAYS TRIGGER ${table}_append_only`);
+      await tx.$executeRawUnsafe(`INSERT INTO ${table} ${insert}`);
+      await tx.$executeRawUnsafe(statement);
+      throw new Undo();
+    });
+  } catch (error) {
+    if (error instanceof Undo) return null;
+    return /CODIQ_APPEND_ONLY/.test(error.message) ? "append-only" : error.message;
+  }
+}
+const shared = await prisma.$queryRaw`
+  SELECT DISTINCT c.relname::text AS name FROM pg_trigger t
+    JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_proc p ON p.oid = t.tgfoid
+   WHERE p.proname = 'codiq_append_only' ORDER BY 1`;
+assert.deepEqual(
+  shared.map((row) => row.name),
+  Object.keys(ATTEMPTS).sort(),
+  "each one is tried"
+);
+for (const [table, [insert, change, unlink]] of Object.entries(ATTEMPTS)) {
+  const update = await attempt(table, insert, `UPDATE ${table} SET ${change}`);
+  assert.equal(update, "append-only", `${table}: an edited record is refused`);
+  const gone = await attempt(table, insert, `DELETE FROM ${table}`);
+  assert.equal(gone, "append-only", `${table}: a deleted record is refused`);
+  if (!unlink) continue;
+  const emptied = await attempt(table, insert, `UPDATE ${table} SET ${unlink}`);
+  assert.equal(emptied, null, `${table}: a purged parent may empty its link`);
+  const both = await attempt(table, insert, `UPDATE ${table} SET ${unlink}, ${change}`);
+  assert.equal(both, "append-only", `${table}: …and nothing else with it`);
+}
+
+// ── 2. ids ────────────────────────────────────────────────────────────────────────────────────
+const ACTOR = "an actor: the column beside it says which table he lives in";
+const SUBJECT = "the thing the row is about: the column beside it says which table it lives in";
+const PARTY = "one side of a conversation: a store, a shopper, an owner or a staff member";
+const WITHOUT_KEY = new Map([
+  ["availability_overrides.created_by_id", ACTOR],
+  ["availability_overrides.revoked_by_id", ACTOR],
+  ["checkout_tokens.address_id", "a fifteen-minute snapshot: the shopper may delete the address"],
+  ["conversation_messages.author_id", ACTOR],
+  ["conversation_participants.party_id", PARTY],
+  ["conversation_reports.decided_id", ACTOR],
+  ["conversation_reports.reporter_id", ACTOR],
+  ["customer_reliability_lookups.actor_id", ACTOR],
+  ["incident_updates.created_by_id", ACTOR],
+  ["incidents.created_by_id", ACTOR],
+  ["inventory_reservations.inspected_by_id", ACTOR],
+  ["maintenance_windows.cancelled_by_id", ACTOR],
+  ["maintenance_windows.created_by_id", ACTOR],
+  ["merchant_settings.updated_by_id", ACTOR],
+  ["order_notes.author_id", ACTOR],
+  ["order_prescriptions.reviewed_by_id", ACTOR],
+  ["order_status_events.actor_id", ACTOR],
+  ["order_whatsapp_sends.actor_id", ACTOR],
+  ["password_reset_tokens.subject_id", SUBJECT],
+  ["platform_audit_events.actor_id", ACTOR],
+  ["platform_audit_events.entity_id", SUBJECT],
+  ["platform_broadcasts.author_id", ACTOR],
+  ["platform_thread_messages.author_id", ACTOR],
+  ["pos_tickets.ticket_id", "minted by the till, offline: it names the ticket itself"],
+  ["return_requests.decided_by_id", ACTOR],
+  ["store_api_keys.created_by", ACTOR],
+  ["store_audit_events.actor_id", ACTOR],
+  ["store_audit_events.entity_id", SUBJECT],
+  ["store_domains.created_by", ACTOR],
+  ["store_push_broadcasts.created_by", ACTOR],
+  ["store_webhook_deliveries.event_id", "the id the receiver reads, minted for the delivery"],
+  ["store_webhooks.created_by", ACTOR],
+  ["support_ticket_comments.author_id", ACTOR],
+  ["team_messages.author_id", PARTY],
+  ["team_reads.member_id", PARTY],
+  ["team_threads.a_id", PARTY],
+  ["team_threads.b_id", PARTY],
+]);
+const loose = await prisma.$queryRaw`
+  SELECT c.relname || '.' || a.attname AS name
+    FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid AND c.relkind = 'r'
+                   AND c.relnamespace = 'public'::regnamespace
+   WHERE a.atttypid = 'uuid'::regtype AND a.attnum > 0 AND NOT a.attisdropped AND a.attname <> 'id'
+     AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = c.oid AND k.contype = 'f'
+                        AND a.attnum = ANY(k.conkey))
+   ORDER BY 1`;
+const names = loose.map((row) => row.name);
+assert.deepEqual(
+  names.filter((name) => !WITHOUT_KEY.has(name)),
+  [],
+  "an id that names a row is a foreign key — or WITHOUT_KEY says why it cannot be"
+);
+assert.deepEqual(
+  [...WITHOUT_KEY.keys()].filter((name) => !names.includes(name)),
+  [],
+  "WITHOUT_KEY lists only what still has none"
+);
+
+// ── 3. indexes ────────────────────────────────────────────────────────────────────────────────
+// A partial index that is SMALLER than the one covering it is a choice; the same one twice is not.
+const covered = await prisma.$queryRaw`
+  SELECT i.indexrelid::regclass::text || ' ⊂ ' || j.indexrelid::regclass::text AS pair
+    FROM pg_index i
+    JOIN pg_index j ON j.indrelid = i.indrelid AND j.indexrelid <> i.indexrelid
+    JOIN pg_class ci ON ci.oid = i.indexrelid AND ci.relnamespace = 'public'::regnamespace
+    JOIN pg_class cj ON cj.oid = j.indexrelid AND cj.relam = ci.relam
+    JOIN pg_am am ON am.oid = ci.relam AND am.amname = 'btree'
+   WHERE NOT i.indisunique AND i.indexprs IS NULL AND j.indexprs IS NULL
+     AND pg_get_expr(i.indpred, i.indrelid) IS NOT DISTINCT FROM pg_get_expr(j.indpred, j.indrelid)
+     AND (string_to_array(j.indkey::text, ' '))[1:i.indnkeyatts]
+           = string_to_array(i.indkey::text, ' ')
+     AND (string_to_array(j.indclass::text, ' '))[1:i.indnkeyatts]
+           = string_to_array(i.indclass::text, ' ')
+     AND (j.indnkeyatts > i.indnkeyatts OR j.indisunique OR i.indexrelid > j.indexrelid)
+   ORDER BY 1`;
+assert.deepEqual(
+  covered.map((row) => row.pair),
+  [],
+  "an index another one already covers costs every write and serves no read"
+);
+
+await prisma.$disconnect();
+console.log(
+  JSON.stringify({
+    suite: "db-foundation",
+    status: "passed",
+    records: RECORDS.length,
+    tried: Object.keys(ATTEMPTS).length,
+    idsWithoutKey: names.length,
+  })
+);

@@ -93,8 +93,12 @@ try {
     { ...period, periodTo: preview.periodTo, expectedNetPayoutIqd: preview.netPayoutIqd }
   );
   const row = await prisma.settlement.findUniqueOrThrow({ where: { id: settlement.id } });
-  assert.equal(row.receivedByMerchantIqd, 10000);
-  assert.equal(row.netPayoutIqd, preview.netPayoutIqd, "the stored net is the same formula");
+  assert.equal(Number(row.receivedByMerchantIqd), 10000);
+  assert.equal(
+    Number(row.netPayoutIqd),
+    preview.netPayoutIqd,
+    "the stored net is the same formula"
+  );
 
   // ---------- a return reverses it with the rest ----------
   const back = await request(`/merchant/stores/${store.slug}/orders/${partial.id}/status`, {

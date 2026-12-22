@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**183 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**184 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -25,7 +25,7 @@
 | `conversation_participants` | `ConversationParticipant` | 9 |  | `Conversation` |  |
 | `conversation_ratings` | `ConversationRating` | 8 | ✓ | `Conversation`، `Store` | One per closing of a conversation: the customer's score and whether it was resolved. |
 | `conversation_reports` | `ConversationReport` | 13 | ✓ | `Conversation`، `ConversationMessage` | ر-ب: a message in a store–customer conversation, reported by the other side to the platform's moderators. One report per message per reporter. |
-| `conversations` | `Conversation` | 20 | ✓ | `Customer`، `Shopper`، `Store` | Messaging slice ر-أ (ق-262): a store and one shopper. The store's messages are its own: store_id is required, and the order it is about belongs to the same s… |
+| `conversations` | `Conversation` | 20 | ✓ | `Customer`، `Shopper`، `Store`، `StoreOrder` | Messaging slice ر-أ (ق-262): a store and one shopper. The store's messages are its own: store_id is required, and the order it is about belongs to the same s… |
 | `coupon_redemptions` | `CouponRedemption` | 8 | ✓ | `Coupon`، `Customer`، `Store`، `StoreOrder` |  |
 | `coupons` | `Coupon` | 22 | ✓ | `CustomerGroup`، `Store`، `StoreAuditEvent` |  |
 | `customer_addresses` | `CustomerAddress` | 11 | ✓ | `Customer`، `Store` |  |
@@ -36,12 +36,13 @@
 | `customer_sessions` | `CustomerSession` | 8 |  | `Customer` |  |
 | `customers` | `Customer` | 17 | ✓ | `CustomerIdentity`، `Shopper`، `Store` |  |
 | `data_cells` | `DataCell` | 9 |  |  | ق-254 / ADR-007: an environment store data can live in. One `shared` cell (the platform's own database) today; a `dedicated` one names the environment variab… |
-| `delivery_rates` | `DeliveryRate` | 9 | ✓ | `Store` |  |
+| `delivery_rates` | `DeliveryRate` | 9 | ✓ | `Governorate`، `Store` |  |
 | `digital_codes` | `DigitalCode` | 8 | ✓ | `Product`، `Store`، `StoreOrder` | Digital products: one uploaded code — `available`, or `delivered` with the order it went to. The product's single variant carries the codes as stock, so chec… |
 | `digital_deliveries` | `DigitalDelivery` | 8 | ✓ | `OrderItem`، `Store`، `StoreOrder` | Digital products: what a buyer received, as it was handed over (a code, or the content then). |
-| `districts` | `District` | 6 |  |  | Marketplace M0: an area inside a governorate (القضاء / المنطقة). |
+| `districts` | `District` | 6 |  | `Governorate` | Marketplace M0: an area inside a governorate (القضاء / المنطقة). |
 | `feature_flag_rules` | `FeatureFlagRule` | 9 | ✓ | `FeatureFlag`، `Merchant`، `Plan`، `Store` |  |
 | `feature_flags` | `FeatureFlag` | 6 |  |  | A rollout switch, never an authorization: the resolver reads it LAST. |
+| `governorates` | `Governorate` | 4 |  |  | ق-403 — the nineteen governorates, in Arabic and Kurdish: the one table every key points at. `shared/geo/governorates.ts` is the same list for the screens; a… |
 | `help_articles` | `HelpArticle` | 10 |  | `HelpSection` |  |
 | `help_sections` | `HelpSection` | 6 |  |  | Marketplace M7: FAQ sections and articles, managed by the platform owner. |
 | `incident_updates` | `IncidentUpdate` | 7 |  | `Incident` | Append-only (trigger `incident_updates_immutable`): the incident's history. |
@@ -92,7 +93,7 @@
 | `order_items` | `OrderItem` | 14 |  | `Product`، `ProductVariant`، `StoreOrder` |  |
 | `order_notes` | `OrderNote` | 7 | ✓ | `Store`، `StoreOrder` |  |
 | `order_prescriptions` | `OrderPrescription` | 12 | ✓ | `Customer`، `Store`، `StoreOrder` |  |
-| `order_ratings` | `OrderRating` | 10 | ✓ | `Shopper`، `StoreOrder` | Marketplace M6: the shopper's rating of one delivered order. |
+| `order_ratings` | `OrderRating` | 10 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M6: the shopper's rating of one delivered order. |
 | `order_status_events` | `OrderStatusEvent` | 10 | ✓ | `Store`، `StoreOrder` |  |
 | `order_tags` | `OrderTag` | 7 | ✓ | `Store`، `StoreOrder` |  |
 | `order_whatsapp_sends` | `OrderWhatsappSend` | 9 | ✓ | `Store`، `StoreOrder` |  |
@@ -142,10 +143,10 @@
 | `return_requests` | `ReturnRequest` | 15 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-3: a shopper's return request and the merchant's answer.  This model NEVER touches money. Approving a request calls `transitionOrderStatus(..., "returned"… |
 | `service_dependencies` | `ServiceDependency` | 6 |  | `Service` | kind = service (target: another service code) \| external (target: a key the server checks — mail_provider …). |
 | `services` | `Service` | 8 |  |  | ق-249 — المرحلة 29: what the platform offers, as rows. A service groups capabilities; each carries a DEFAULT state the owner edits from his screen (available… |
-| `settlements` | `Settlement` | 16 |  | `Merchant`، `PlatformOwner`، `PlatformStaff` |  |
+| `settlements` | `Settlement` | 16 |  | `Merchant`، `PlatformOwner`، `PlatformStaff` | ق-401: the sums of a period are bigint; `settlementRow` hands them on as numbers. |
 | `shipments` | `Shipment` | 11 | ✓ | `Store`، `StoreOrder` | Phase 33 (ق-278): a parcel as its own record. Today ONLY the `store_orders_shipment_mirror` trigger writes it — from the order's ق-246 columns, as sequence 1… |
-| `shopper_addresses` | `ShopperAddress` | 15 |  | `District`، `Shopper` |  |
-| `shopper_coupons` | `ShopperCoupon` | 7 |  | `PlatformCoupon`، `Shopper` | Marketplace M8b: «كوبوناتي» — a platform coupon a shopper holds; used once. |
+| `shopper_addresses` | `ShopperAddress` | 15 |  | `District`، `Governorate`، `Shopper` |  |
+| `shopper_coupons` | `ShopperCoupon` | 7 |  | `PlatformCoupon`، `Shopper`، `StoreOrder` | Marketplace M8b: «كوبوناتي» — a platform coupon a shopper holds; used once. |
 | `shopper_email_confirmations` | `ShopperEmailConfirmation` | 7 |  | `Shopper` |  |
 | `shopper_favourite_products` | `ShopperFavouriteProduct` | 4 | ✓ | `Product`، `Shopper` | Marketplace M7: «المفضّلة» — a product the shopper saved. |
 | `shopper_followed_stores` | `ShopperFollowedStore` | 3 | ✓ | `Shopper`، `Store` | Marketplace M7: a store the shopper follows. |
@@ -153,7 +154,7 @@
 | `shopper_inbox_state` | `ShopperInboxState` | 2 |  | `Shopper` | Marketplace M7: the inbox's «read everything» mark. The inbox itself is derived, not stored. |
 | `shopper_marketing_pushes` | `ShopperMarketingPush` | 4 |  | `Shopper` | ق-322: one offer push sent to a shopper — what the weekly cap of three counts. |
 | `shopper_partner_links` | `ShopperPartnerLink` | 6 |  | `Shopper` | Marketplace M13b (A2) — a partner app's account linked to a market shopper. |
-| `shopper_points_entries` | `ShopperPointsEntry` | 7 |  | `PlatformCoupon`، `Shopper` | Marketplace M8b: the platform points ledger. Append-only; the balance is the sum. |
+| `shopper_points_entries` | `ShopperPointsEntry` | 7 |  | `PlatformCoupon`، `Shopper`، `StoreOrder` | Marketplace M8b: the platform points ledger. Append-only; the balance is the sum. |
 | `shopper_sessions` | `ShopperSession` | 8 |  | `Shopper` |  |
 | `shoppers` | `Shopper` | 15 |  |  | Marketplace M4: the market's shopper — one account across every store, signed in by phone. |
 | `shopping_carts` | `ShoppingCart` | 14 | ✓ | `Customer`، `ShoppingCart`، `Store`، `StoreOrder` |  |
@@ -172,7 +173,7 @@
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
 | `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |
-| `store_orders` | `StoreOrder` | 45 | ✓ | `Coupon`، `Customer`، `Store` |  |
+| `store_orders` | `StoreOrder` | 45 | ✓ | `Coupon`، `Customer`، `ShopperCoupon`، `Store` |  |
 | `store_placements` | `StorePlacement` | 5 | ✓ | `DataCell`، `Store` | ق-254 / ADR-007: which cell serves a store. Written by the database when the store is created (`stores_place_in_shared_cell`); read by `tenant-router.ts`. |
 | `store_push_broadcasts` | `StorePushBroadcast` | 9 | ✓ | `Store` | ق-322: a store's message to its followers' phones — body only; title and link are fixed. |
 | `store_roles` | `StoreRole` | 6 | ✓ | `Store` | Ideas study ع-3: a role the store names itself — a set of permission codes, never team.manage. |
@@ -182,7 +183,7 @@
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
 | `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
-| `stores` | `Store` | 79 |  | `District`، `Merchant`، `PlatformOwner` |  |
+| `stores` | `Store` | 79 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payments` | `SubscriptionPayment` | 10 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |
 | `support_ticket_attachments` | `SupportTicketAttachment` | 7 |  | `SupportTicket` |  |
@@ -194,7 +195,7 @@
 | `variant_costs` | `VariantCost` | 4 | ✓ | `ProductVariant`، `Store` | Ideas study ج-2 — what a variant costs the merchant. Its own table so no catalog or storefront read can carry it; only the costs endpoints and the profit rep… |
 | `web_vital_samples` | `WebVitalSample` | 6 |  |  | ق-327: one speed number from a real visitor's device. Anonymous by construction — no column can name a person (no address, browser string, path, session or s… |
 | `wheel_prizes` | `WheelPrize` | 12 |  | `MarketWheel`، `PlatformCoupon` | Marketplace M9: a segment of the wheel. `weight` and `stock` never leave the server. |
-| `wheel_spin_grants` | `WheelSpinGrant` | 6 |  | `MarketWheel`، `Shopper` |  |
+| `wheel_spin_grants` | `WheelSpinGrant` | 6 |  | `MarketWheel`، `Shopper`، `StoreOrder` |  |
 | `wheel_spins` | `WheelSpin` | 8 |  | `MarketWheel`، `Shopper`، `WheelPrize` |  |
-| `wheel_wins` | `WheelWin` | 13 |  | `MarketWheel`، `Shopper`، `WheelPrize`، `WheelSpin` | Marketplace M9: what a spin won, and where it is. |
+| `wheel_wins` | `WheelWin` | 13 |  | `MarketWheel`، `Shopper`، `ShopperAddress`، `ShopperCoupon`، `WheelPrize`، `WheelSpin` | Marketplace M9: what a spin won, and where it is. |
 | `wishlist_items` | `WishlistItem` | 7 | ✓ | `Customer`، `Product`، `ProductVariant`، `Store` | CD-2: a saved variant. Variant-level on purpose — «نبّهني عند التوفر» is a question about a size, and answering it for the product would send a shopper to a … |

@@ -11,6 +11,7 @@ import {
   pageOf,
   encodeListCursor,
 } from "../list-page.js";
+import { settlementNumbers } from "./settlement-sums.js";
 import { signedLedgerTotals } from "./signed-totals.js";
 
 export function parseReportRange(query: Record<string, unknown>) {
@@ -126,7 +127,7 @@ export async function merchantSettlements(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(SETTLEMENTS_KIND, last.createdAt, last.id)
   );
-  return { settlements: page, nextCursor };
+  return { settlements: page.map(settlementNumbers), nextCursor };
 }
 
 export async function platformFinanceReport(query: Record<string, unknown>) {

@@ -165,6 +165,7 @@ async function run() {
         orderNumber: "A-1001",
         status: "new",
         customerName: "زبون متجر النخلة",
+        subtotalIqd: 20000,
         totalIqd: 20000,
         items: {
           create: [
@@ -192,6 +193,7 @@ async function run() {
         orderNumber: "B-1001",
         status: "new",
         customerName: "زبون متجر الرافدين",
+        subtotalIqd: 34000,
         totalIqd: 34000,
         items: {
           create: [

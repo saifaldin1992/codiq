@@ -94,8 +94,9 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 
 | النوع | الاسم | القيمة |
 |---|---|---|
-| Secret | `SUPABASE_DB_URL_DIRECT` | رابط Supabase المباشر (5432) — للهجرات والنسخ، ويُنسخ إلى الـWorker كـ`CODIQ_POSTGRES_URL_UNPOOLED` |
-| Secret | `SUPABASE_DB_URL_POOLED` | رابط الـpooler (6543) مع `?pgbouncer=true&connection_limit=5` — يصير `CODIQ_POSTGRES_URL` |
+| Secret | `SUPABASE_DB_URL_DIRECT` | رابط Supabase المباشر (5432) — للهجرات والنسخ وحدها؛ لا يصل إلى الخادم (ق-402) |
+| Secret | `SUPABASE_DB_URL_POOLED` | رابط الـpooler (6543) مع `?pgbouncer=true&connection_limit=5` — يصير `CODIQ_POSTGRES_URL` على الدور `codiq_app` |
+| Secret | `CODIQ_APP_DB_PASSWORD` | `openssl rand -base64 36` — كلمة سرّ الدور `codiq_app` الذي يتّصل به الخادم (ق-402). النشر ينشئ الدور ويمنحه صلاحيّاته بعد الهجرات، ويتوقّف قبلها إن غابت هذه الكلمة |
 | Secret | `SESSION_JWT_SECRET` | `openssl rand -base64 48` |
 | Secret | `PRODUCT_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للصور |
 | Secret | `CODIQ_RESEND_API_KEY` · `CODIQ_MAIL_FROM` · `CODIQ_RESEND_WEBHOOK_SECRET` | البريد |

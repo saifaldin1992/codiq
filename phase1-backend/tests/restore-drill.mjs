@@ -17,6 +17,7 @@ import { mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
+import { applyAppRole } from "../scripts/apply-app-role.ts";
 import { killTree } from "./helpers/child-process.mjs";
 import { startWebServer, waitUntilUp } from "./helpers/web-server.mjs";
 
@@ -100,6 +101,8 @@ try {
   if (differ.length)
     throw new Error(`row counts differ: ${differ.map((t) => `${t} ${before[t]}→${after[t]}`)}`);
 
+  // The copy carries no grants (--no-acl); the deploy that follows a restore gives them (ق-402).
+  await applyAppRole(drillUrl.toString(), process.env.CODIQ_APP_DB_PASSWORD);
   const up = Date.now();
   ({ web } = startWebServer({ port: 3315, dbUrl: drillUrl.toString() }));
   await waitUntilUp("http://127.0.0.1:3315/api/ready");

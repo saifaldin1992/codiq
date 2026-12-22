@@ -6,7 +6,7 @@
  *
  * Statement 0 normalizes the needle ONCE, in the database:
  *
- *   SELECT codiq_ar_normalize_v1($1), codiq_like_escape(codiq_ar_normalize_v1($1));
+ *   SELECT codiq_ar_normalize_v2($1), codiq_like_escape(codiq_ar_normalize_v2($1));
  *
  * and the engine then binds the resulting VALUES into the N column statements.
  * That is deliberate, not lazy: putting the function call inside the search
@@ -166,8 +166,8 @@ interface Needle {
  */
 async function normalizeNeedle(raw: string): Promise<Needle | null> {
   const rows = await prisma.$queryRaw<Array<{ normalized: string | null; like: string | null }>>`
-    SELECT codiq_ar_normalize_v1(${raw}) AS normalized,
-           codiq_like_escape(codiq_ar_normalize_v1(${raw})) AS like
+    SELECT codiq_ar_normalize_v2(${raw}) AS normalized,
+           codiq_like_escape(codiq_ar_normalize_v2(${raw})) AS like
   `;
   const normalized = rows[0]?.normalized ?? "";
   const like = rows[0]?.like ?? "";

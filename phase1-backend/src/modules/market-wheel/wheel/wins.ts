@@ -125,7 +125,7 @@ export async function claimWin(
     if (win.status !== "pending")
       throw new HttpError(409, "WIN_ALREADY_CLAIMED", "استلمت هذه الجائزة مسبقاً.");
     if (now > win.claimBy) throw new HttpError(409, "WIN_EXPIRED", "خلص وقت استلام هذه الجائزة.");
-    const data: Prisma.WheelWinUpdateInput = { claimedAt: now, status: "claimed" };
+    const data: Prisma.WheelWinUncheckedUpdateInput = { claimedAt: now, status: "claimed" };
     if (win.prize.kind === "coupon" && win.prize.couponId) {
       await issueCoupon(tx, win.prize.couponId, now);
       const held = await tx.shopperCoupon.create({

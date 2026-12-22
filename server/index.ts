@@ -27,6 +27,8 @@ import {
   setOutboxSignalSink,
 } from "../phase1-backend/src/jobs/outbox-signal.js";
 import { installGracefulShutdown } from "./graceful-shutdown.js";
+import { reportAppRole } from "../phase1-backend/src/db/app-role.js";
+import { prisma } from "../phase1-backend/src/db/prisma.js";
 import { flushVisits } from "../phase1-backend/src/services/store-traffic.service.js";
 import { domainEvents } from "../phase1-backend/src/events/domain-events.js";
 
@@ -329,6 +331,8 @@ async function startServer() {
       port,
       env: process.env.NODE_ENV ?? "unknown",
     });
+    if (process.env.NODE_ENV === "production")
+      void reportAppRole(prisma, (message, facts) => logger.error(message, { ...facts }));
   });
 }
 

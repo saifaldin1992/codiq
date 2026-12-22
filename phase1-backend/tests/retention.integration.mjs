@@ -41,6 +41,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { Client } from "pg";
+import { ageRecords } from "./helpers/age-record.mjs";
 import { jsonRequest } from "./helpers/json-request.mjs";
 
 const testId = `ret-${Date.now()}`;
@@ -53,9 +54,8 @@ process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { RETENTION_DAYS, RESERVATION_TTL_HOURS, NEVER_AUTO_DELETED } = await import(
-  "../src/services/retention.ts"
-);
+const { RETENTION_DAYS, RESERVATION_TTL_HOURS, NEVER_AUTO_DELETED } =
+  await import("../src/services/retention.ts");
 const { sweepOperationalRetention } = await import("../src/services/retention-job.ts");
 const {
   releaseExpiredReservations,
@@ -728,9 +728,11 @@ try {
       createdAt: ancient,
     },
   });
-  // inventory_movements carries no immutability trigger, so every movement the
-  // scenarios above wrote — the release's own row included — is aged wholesale.
-  await sql.query("UPDATE inventory_movements SET created_at = $1", [ancient]);
+  // Every movement the scenarios above wrote — the release's own row included — is aged wholesale.
+  await ageRecords(
+    prisma,
+    `UPDATE inventory_movements SET created_at = '${ancient.toISOString()}'`
+  );
 
   const neverSweptBefore = {
     ledger_entries: await prisma.ledgerEntry.count(),

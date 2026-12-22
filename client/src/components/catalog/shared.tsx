@@ -53,7 +53,7 @@ export const money = new Intl.NumberFormat(LOCALE);
  * match from product 101 onward — and the command palette's own deep link
  * (`?q=<sku>`) landed on a page that filtered its own hit away. `q` goes to
  * `GET /merchant/stores/:slug/catalog/products`, which searches every LIVE
- * product in the store through `codiq_ar_normalize_v1` and hands back the
+ * product in the store through `codiq_ar_normalize_v2` and hands back the
  * ranked page.
  *
  * The floor and the debounce are the command palette's, to the millisecond and

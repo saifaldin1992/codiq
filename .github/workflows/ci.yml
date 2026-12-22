@@ -1052,6 +1052,15 @@ jobs:
       - name: "Integration — review batch 11: money and state columns refuse what the code never writes"
         run: pnpm db:checks
 
+      - name: "Integration — ق-401: records are written once, ids name real rows, no index twice"
+        run: pnpm db:foundation
+
+      - name: "Integration — ق-402: the server's role adds to a record and never changes one"
+        run: pnpm db:role
+
+      - name: "Integration — ق-402: the schema file and the migrated database agree"
+        run: pnpm db:drift
+
       - name: "Integration — 19-ب (ق-143) platform staff: identity, permissions, audit"
         run: pnpm ps1:test
 
@@ -1339,7 +1348,11 @@ jobs:
         env:
           CODIQ_POSTGRES_URL: ${{ env.DB_URL }}
           CODIQ_POSTGRES_URL_UNPOOLED: ${{ env.DB_URL }}
-        run: pnpm phase1:db:migrate
+          # ق-402: as a deploy does it — the migration makes the server's own role…
+          CODIQ_APP_DB_PASSWORD: ci-only-not-a-secret
+        run: |
+          pnpm phase1:db:migrate
+          echo "SERVER_DB_URL=$(pnpm -s deploy:database-url)" >> "$GITHUB_ENV"
 
       - name: Build the production image (the root Dockerfile, as wrangler builds it)
         run: docker build -t codiq:ci .
@@ -1348,7 +1361,7 @@ jobs:
         run: |
           docker run -d --name codiq --network host \
             -e NODE_ENV=production -e PORT=3000 \
-            -e CODIQ_POSTGRES_URL="$DB_URL" -e CODIQ_POSTGRES_URL_UNPOOLED="$DB_URL" \
+            -e CODIQ_POSTGRES_URL="$SERVER_DB_URL" \
             -e SESSION_JWT_SECRET="$SESSION_JWT_SECRET" -e CODIQ_ENCRYPTION_KEY="$CODIQ_ENCRYPTION_KEY" \
             -e CODIQ_PUBLIC_BASE_URL=http://127.0.0.1:3000 \
             codiq:ci
@@ -1359,6 +1372,8 @@ jobs:
           done
           cat /tmp/ready.json; echo
           if [ "$code" != "200" ]; then docker logs codiq | tail -60; exit 1; fi
+          # …and the server signs in as that role: at start it reports any other (ق-402).
+          if docker logs codiq 2>&1 | grep -q database.role_unrestricted; then exit 1; fi
           # The page a visitor opens, and the user the process runs as.
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/)" = "200"
           test "$(docker exec codiq id -u)" != "0"
@@ -1431,6 +1446,8 @@ jobs:
       CODIQ_POSTGRES_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
       CODIQ_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codiq_ci_test?schema=public
       CODIQ_TEST_ARTIFACTS_DIR: /tmp/codiq-test-artifacts
+      # ق-402: the migration step makes the role, and the servers these suites open sign in as it.
+      CODIQ_APP_DB_PASSWORD: ci-only-not-a-secret
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -1474,6 +1491,7 @@ jobs:
 
       - name: Start composite application for legacy browser flows
         run: |
+          CODIQ_POSTGRES_URL=$(pnpm -s deploy:database-url)
           PORT=3114 node dist/index.js > /tmp/codiq-composite.log 2>&1 &
           echo $! > /tmp/codiq-composite.pid
           for attempt in $(seq 1 30); do curl --fail --silent http://127.0.0.1:3114/platform/login && break; sleep 1; done

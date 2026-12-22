@@ -150,6 +150,7 @@ try {
       orderNumber: "P14-UI-0001",
       status: "new",
       customerName: "زبون قبول 14",
+      subtotalIqd: 4500,
       totalIqd: 4500,
     },
   });

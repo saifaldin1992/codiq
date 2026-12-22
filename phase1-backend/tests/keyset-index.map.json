@@ -298,9 +298,168 @@
       "index": "product_reviews_store_idx"
     }
   ],
-  "schemaOnlyIndexes": [
-    "InventoryReservation.@@index([storeId, productId, status])"
+  "_cursors": [
+    "ق-401 — lists whose cursor is built without keysetWhere: the times each pages by, which must be",
+    "stored to the millisecond because that is all a cursor can say."
   ],
+  "cursors": [
+    {
+      "key": "modules/market-campaigns/campaigns/deals.ts#campaignDeals",
+      "times": ["MarketDeal.createdAt"]
+    },
+    {
+      "key": "modules/market-cart/checkout/orders.ts#shopperOrders",
+      "times": ["StoreOrder.createdAt"]
+    },
+    {
+      "key": "modules/market-catalog/merchant.service.ts#marketProductFieldsPage",
+      "times": ["Product.createdAt"]
+    },
+    {
+      "key": "modules/market-catalog/products.service.ts#listMarketProducts",
+      "times": [],
+      "reason": "The key is a float the statement computes (a score, a price, or seconds since the epoch); it goes into the cursor and comes back as the same number."
+    },
+    {
+      "key": "modules/market-help/favourites.service.ts#favouriteProducts",
+      "times": ["ShopperFavouriteProduct.createdAt"]
+    },
+    {
+      "key": "modules/market-help/favourites.service.ts#followedStores",
+      "times": ["ShopperFollowedStore.createdAt"]
+    },
+    {
+      "key": "modules/market-help/help.service.ts#contactMessages",
+      "times": ["MarketContactMessage.createdAt"]
+    },
+    {
+      "key": "modules/market-help/help.service.ts#feedbackSummary",
+      "times": ["MarketAppFeedback.createdAt"]
+    },
+    {
+      "key": "modules/market-help/inbox.service.ts#inboxPage",
+      "times": [
+        "OrderStatusEvent.createdAt",
+        "ReturnRequest.decidedAt",
+        "SupportTicketComment.createdAt"
+      ]
+    },
+    {
+      "key": "modules/market-orders/after-sales/shopper.ts#pendingRatings",
+      "times": ["StoreOrder.statusUpdatedAt"]
+    },
+    {
+      "key": "modules/market-orders/after-sales/shopper.ts#myRatings",
+      "times": ["OrderRating.createdAt"]
+    },
+    {
+      "key": "modules/market-payments/payments/screens.ts#paymentsForOwner",
+      "times": ["MarketPayment.createdAt"]
+    },
+    {
+      "key": "modules/market-reels/reels.service.ts#reelsFeed",
+      "times": ["MarketReel.publishedAt"]
+    },
+    {
+      "key": "modules/market-reels/reels.service.ts#storeReels",
+      "times": ["MarketReel.createdAt"]
+    },
+    {
+      "key": "modules/market-reels/reels.service.ts#reelQueue",
+      "times": ["MarketReel.createdAt"]
+    },
+    {
+      "key": "modules/market-rewards/rewards/coupons.ts#wallet",
+      "times": ["ShopperCoupon.createdAt"]
+    },
+    {
+      "key": "modules/market-rewards/rewards/points.ts#pointsPage",
+      "times": ["ShopperPointsEntry.createdAt"]
+    },
+    {
+      "key": "modules/market-stores/directory.service.ts#listMarketStores",
+      "times": [],
+      "reason": "The key is a float the statement computes (a score, a rating or a distance); it goes into the cursor and comes back as the same number."
+    },
+    {
+      "key": "modules/market-stores/directory.service.ts#marketStoreReviews",
+      "times": ["ProductReview.createdAt"]
+    },
+    {
+      "key": "modules/market-stores/moderation.service.ts#marketQueue",
+      "times": ["Store.marketStatusAt"]
+    },
+    {
+      "key": "modules/market-support/tickets.service.ts#ticketPage",
+      "times": ["SupportTicket.updatedAt"]
+    },
+    {
+      "key": "modules/market-wheel/wheel/owner.ts#winsQueue",
+      "times": ["WheelWin.createdAt"]
+    },
+    {
+      "key": "modules/market-wheel/wheel/wins.ts#myWins",
+      "times": ["WheelWin.createdAt"]
+    },
+    {
+      "key": "modules/market-wheel/wheel/wins.ts#spinLog",
+      "times": ["WheelSpin.createdAt"]
+    },
+    {
+      "key": "modules/messaging/broadcasts.ts#sentBroadcasts",
+      "times": ["PlatformBroadcast.createdAt"]
+    },
+    {
+      "key": "modules/messaging/broadcasts.ts#merchantBroadcasts",
+      "times": ["PlatformBroadcastRecipient.createdAt"]
+    },
+    {
+      "key": "modules/messaging/inbox.ts#inbox",
+      "times": ["Conversation.lastMessageAt"]
+    },
+    {
+      "key": "modules/messaging/inbox.ts#thread",
+      "times": ["ConversationMessage.createdAt"]
+    },
+    {
+      "key": "modules/messaging/moderation.ts#reportQueue",
+      "times": ["ConversationReport.createdAt"]
+    },
+    {
+      "key": "modules/messaging/moderation.ts#escalationQueue",
+      "times": ["Conversation.escalatedAt"]
+    },
+    {
+      "key": "modules/messaging/moderation.ts#openEscalated",
+      "times": ["ConversationMessage.createdAt"]
+    },
+    {
+      "key": "modules/messaging/platform-desk.ts#platformDesk",
+      "times": ["PlatformThread.lastMessageAt"]
+    },
+    {
+      "key": "modules/messaging/platform-desk.ts#messagesOf",
+      "times": ["PlatformThreadMessage.createdAt"]
+    },
+    {
+      "key": "modules/messaging/saved-replies.ts#listSavedReplies",
+      "times": ["StoreSavedReply.createdAt"]
+    },
+    {
+      "key": "modules/messaging/team.ts#teamThread",
+      "times": ["TeamMessage.createdAt"]
+    },
+    {
+      "key": "modules/platform-customers/service.ts#customerDirectory",
+      "times": ["CustomerIdentity.createdAt", "Shopper.createdAt"]
+    },
+    {
+      "key": "services/platform-pulse.service.ts#pulseCohort",
+      "times": [],
+      "reason": "Ordered by the business name and the id: the cursor carries the name as text, exactly as it is stored."
+    }
+  ],
+  "schemaOnlyIndexes": ["InventoryReservation.@@index([storeId, productId, status])"],
   "_schemaOnlyIndexes": [
     "Declared in schema.prisma, created by NO migration — the drift migration",
     "20260904100000 named in passing and nobody had a guard for. Left standing and",

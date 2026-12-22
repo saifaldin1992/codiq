@@ -57,6 +57,7 @@ try {
         customerId: customer.id,
         orderNumber: `${testId}-${status}`,
         customerName: "زبون",
+        subtotalIqd: 5000,
         totalIqd: 5000,
         source: "storefront",
         status,

@@ -67,7 +67,9 @@ export function storeOrderMaker(prisma, storeId, prefix) {
         storeId,
         orderNumber: `${prefix}-${seq}`,
         customerName: "زبون",
-        totalIqd: 5000,
+        // One amount given is the whole order: goods of that price and nothing else (ق-401).
+        subtotalIqd: fields.totalIqd ?? 5000,
+        totalIqd: fields.subtotalIqd ?? 5000,
         source: "storefront",
         ...fields,
       },

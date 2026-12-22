@@ -1,6 +1,7 @@
 /**
- * PG-6 (ق-74) — the TypeScript MIRROR of `codiq_ar_normalize_v1(text)`
- * (migration `20260904090000_pg6_arabic_search`).
+ * PG-6 (ق-74) — the TypeScript MIRROR of `codiq_ar_normalize_v2(text)`: version 1
+ * (migration `20260904090000_pg6_arabic_search`) and the Kurdish keyboard's heh
+ * (ق-404, migration `20261231992800_q404_search_kurdish_keyboard`).
  *
  * THE SERVER DOES NOT USE THIS FILE, and that is the whole design. There is
  * exactly one normalizer on the query path — the SQL function — because the
@@ -173,7 +174,7 @@ for (let index = 0; index < UPPER_ASCII.length; index += 1)
  * string and returns a string, and `search-mirror.guard.mjs` compares the two
  * over the non-null corpus.
  */
-export function normalizeArabicV1(value: string): string {
+function normalizeArabicV1(value: string): string {
   const deleted = value.replace(DELETE_PATTERN, "");
   let folded = "";
   // Iterated by UTF-16 unit rather than by code point on purpose: every mapped
@@ -184,6 +185,17 @@ export function normalizeArabicV1(value: string): string {
     folded += FOLD.get(character) ?? character;
   }
   return folded.replace(WHITESPACE_PATTERN, " ").replace(/^ +| +$/g, "");
+}
+
+/** ھ ۀ ہ — the heh as a Kurdish, a Persian and an Urdu keyboard write it. One letter: ه. */
+const HEH_FORMS = /[\u06be\u06c0\u06c1]/g;
+
+/**
+ * ق-404 — the mirror of `codiq_ar_normalize_v2`, the version every search uses: a word typed on a
+ * Kurdish keyboard is the word typed on an Arabic one.
+ */
+export function normalizeArabicV2(value: string): string {
+  return normalizeArabicV1(value).replace(HEH_FORMS, at(0x0647));
 }
 
 /**

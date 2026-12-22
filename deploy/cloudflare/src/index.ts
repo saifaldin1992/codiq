@@ -19,8 +19,8 @@ const PASSTHROUGH = [
   "ANTHROPIC_API_KEY",
   "NODE_ENV",
   "CODIQ_PUBLIC_BASE_URL",
+  // ق-402: the server's own role (codiq_app). The owner's address stays with the migrations.
   "CODIQ_POSTGRES_URL",
-  "CODIQ_POSTGRES_URL_UNPOOLED",
   "SESSION_JWT_SECRET",
   "SESSION_JWT_SECRET_PREVIOUS",
   "CODIQ_ENCRYPTION_KEY",

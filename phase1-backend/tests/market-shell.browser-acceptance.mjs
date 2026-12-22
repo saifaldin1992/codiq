@@ -92,9 +92,13 @@ try {
   await page.getByTestId("market-governorate-Basra").waitFor();
   assert.equal(
     await page.locator('[data-testid^="market-governorate-"]').count(),
-    18,
-    "all eighteen governorates are offered"
+    19,
+    "all nineteen governorates are offered"
   );
+  // ق-403: the Kurdish name on a Kurdish keyboard finds the same one.
+  await page.getByTestId("market-location-search").fill("هەڵەب");
+  assert.equal(await page.locator('[data-testid^="market-governorate-"]').count(), 1);
+  await page.getByTestId("market-governorate-Halabja").waitFor();
   await page.getByTestId("market-location-search").fill("بغد");
   assert.equal(
     await page.locator('[data-testid^="market-governorate-"]').count(),

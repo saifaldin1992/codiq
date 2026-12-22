@@ -182,6 +182,18 @@ try {
     );
     assert.equal(orders[0].n, 1, "the seeded order is still there, still 'cod'");
     summary.paymentMethodsAfter = methods;
+    const { rows: rates } = await after.query(
+      `SELECT governorate, amount_iqd, is_enabled FROM delivery_rates ORDER BY governorate`
+    );
+    assert.deepEqual(
+      rates,
+      [
+        { governorate: "Halabja", amount_iqd: 7000, is_enabled: true },
+        { governorate: "Sulaymaniyah", amount_iqd: 7000, is_enabled: true },
+        { governorate: "Wasit", amount_iqd: 5000, is_enabled: false },
+      ],
+      "ق-403: a store that delivered to Sulaymaniyah goes on delivering to Halabja"
+    );
   } finally {
     await after.end();
   }

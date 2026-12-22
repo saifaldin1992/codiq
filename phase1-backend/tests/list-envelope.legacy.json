@@ -110,7 +110,7 @@
     "unpaginated": [
       {
         "route": "GET /merchant/stores/:storeSlug/delivery-rates",
-        "reason": "BOUNDED — eighteen rows, one per Iraqi governorate. The set is fixed by the country, not by the merchant, and the screen is a form over all of them at once."
+        "reason": "BOUNDED — nineteen rows, one per Iraqi governorate. The set is fixed by the country, not by the merchant, and the screen is a form over all of them at once."
       },
       {
         "route": "GET /merchant/stores/:storeSlug/orders/export.csv",
@@ -260,7 +260,7 @@
       },
       {
         "route": "GET /store/:storeSlug/delivery-areas",
-        "reason": "BOUNDED BY GEOGRAPHY — Iraq has eighteen governorates and will not grow one. The list is the subset of those the merchant has enabled, so it is at most eighteen rows and is rendered as a single <select> a shopper reads in one glance. A cursor here would paginate a dropdown."
+        "reason": "BOUNDED BY GEOGRAPHY — Iraq has nineteen governorates (Halabja joined in ق-403). The list is the subset of those the merchant has enabled, so it is at most nineteen rows and is rendered as a single <select> a shopper reads in one glance. A cursor here would paginate a dropdown."
       }
     ],
     "missingStoreSlug": []
@@ -294,7 +294,7 @@
     "unpaginated": [
       {
         "route": "GET /market/geo",
-        "reason": "BOUNDED — the eighteen governorates and their districts (about 150 rows, a seed the owner extends rarely). A location picker needs the whole tree at once, and the answer is the same for every visitor, so it is cached for an hour."
+        "reason": "BOUNDED — the nineteen governorates and their districts (about 150 rows, a seed the owner extends rarely). A location picker needs the whole tree at once, and the answer is the same for every visitor, so it is cached for an hour."
       }
     ],
     "missingStoreSlug": []

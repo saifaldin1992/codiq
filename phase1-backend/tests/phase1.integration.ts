@@ -30,7 +30,7 @@ async function run() {
     );
   // Phase 30: subscriptions carry append-only billing history (ق-269); TRUNCATE passes its triggers.
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, inventory_reservations, checkout_requests, cart_items, shopping_carts, customer_addresses, order_status_events, order_items, store_orders, subscription_events, subscription_payments, merchant_subscriptions CASCADE"
+    "TRUNCATE TABLE storefront_rate_limits, settlements, ledger_entries, inventory_reservations, checkout_requests, cart_items, shopping_carts, customer_addresses, order_status_events, order_items, store_orders, subscription_events, subscription_payments, merchant_subscriptions, inventory_movements CASCADE"
   );
   await prisma.customerSession.deleteMany();
   await prisma.merchantSession.deleteMany();
@@ -115,7 +115,7 @@ async function run() {
     );
     assert.equal(notificationSettings?.apiKey, null);
     assert.equal(notificationSettings?.isEnabled, false);
-    assert.equal(deliveryRates, 18);
+    assert.equal(deliveryRates, 19);
 
     const ownerLogin = await request("/auth/platform/login", {
       method: "POST",

@@ -22,7 +22,9 @@
  */
 import { spawn } from "node:child_process";
 import pg from "pg";
+import { APP_ROLE } from "../src/db/app-role.js";
 import { databaseHost, resolveCodiqMigrationDatabaseUrl } from "../src/db/database-url.js";
+import { applyAppRole } from "./apply-app-role.js";
 
 const requested =
   process.env.CODIQ_POSTGRES_URL_UNPOOLED ??
@@ -112,7 +114,24 @@ const child = spawn(
   }
 );
 child.on("close", (code) => {
-  process.exit(code ?? 1);
+  if (code !== 0) process.exit(code ?? 1);
+  // ق-402: the server's role is granted again after every migration, so that a table this one
+  // created is covered from its first day.
+  applyAppRole(resolved, process.env.CODIQ_APP_DB_PASSWORD)
+    .then((outcome) => {
+      console.log(
+        outcome === "applied"
+          ? `[migrate] ${APP_ROLE}: grants and time limits applied`
+          : `[migrate] ${APP_ROLE} does not exist here — the server would connect as the owner`
+      );
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error(
+        `[migrate] could not grant ${APP_ROLE}: ${error instanceof Error ? error.message : String(error)}`
+      );
+      process.exit(1);
+    });
 });
 child.on("error", (error) => {
   console.error(

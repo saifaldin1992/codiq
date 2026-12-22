@@ -673,10 +673,11 @@ try {
   // Review batch 2, م-١١: an entry stamped at EXACTLY the last period's end belongs to that
   // period (it is summed `≤ periodTo`). The next settlement starts at that instant and used to
   // sum it again (`≥ periodFrom`): paid twice, while the wallet (`> periodTo`) never showed it.
+  const boundaryOrder = await makeOrder(10_000, 0);
   await prisma.ledgerEntry.create({
     data: {
       storeId,
-      orderId: lateOrder.id,
+      orderId: boundaryOrder.id,
       entryType: "order_completed",
       subtotalIqd: 10_000,
       deliveryFeeIqd: 0,
@@ -728,6 +729,63 @@ try {
     "ق-233: lifetime is both periods, and both periods are the whole ledger"
   );
   assert.equal(walletFinal.pending.netPayoutIqd, 0, "ق-233: …with nothing left over in between");
+
+  // ق-401: the two sums a settlement must be able to hold. «The points of a period» are what new
+  // orders spent less what returned orders gave back, so a period of returns sits below zero; and
+  // a period of orders may pass 2.1 billion dinars although no single order can.
+  const ledgerLine = async (entryType: string, subtotalIqd: number, loyaltyDiscountIqd: number) => {
+    const order = await makeOrder(subtotalIqd, 0);
+    await prisma.ledgerEntry.create({
+      data: {
+        storeId,
+        orderId: order.id,
+        entryType,
+        subtotalIqd,
+        deliveryFeeIqd: 0,
+        loyaltyDiscountIqd,
+        commissionIqd: 0,
+        commissionBps: 0,
+        planCode: "free",
+        note: "ق-401",
+      },
+    });
+  };
+  const settlePending = async () => {
+    const pending = (await walletNow()).pending;
+    const last = await prisma.settlement.findFirstOrThrow({
+      where: { merchantId },
+      orderBy: { periodTo: "desc" },
+      select: { periodTo: true },
+    });
+    const made = await request("/platform/finance/settlements", {
+      method: "POST",
+      headers: bearer(tokenOwner),
+      body: JSON.stringify({
+        merchantId,
+        periodFrom: last.periodTo.toISOString(),
+        periodTo: new Date().toISOString(),
+        expectedNetPayoutIqd: pending.netPayoutIqd,
+      }),
+    });
+    assert.equal(made.status, 201, `ق-401: ${JSON.stringify(made.body)}`);
+    return made.body.settlement;
+  };
+  await ledgerLine("order_returned", 4_000, 500);
+  const returnsOnly = await settlePending();
+  assert.equal(returnsOnly.loyaltyDiscountIqd, -500, "ق-401: the points given back are settled");
+  assert.equal(returnsOnly.netPayoutIqd, -3_500);
+  await ledgerLine("order_completed", 1_500_000_000, 0);
+  await ledgerLine("order_completed", 1_500_000_000, 0);
+  const large = await settlePending();
+  assert.equal(large.subtotalIqd, 3_000_000_000, "ق-401: a period may pass what one order may");
+  assert.equal(large.netPayoutIqd, 3_000_000_000);
+  assert.equal(
+    (await walletNow()).lifetime.settledNetIqd,
+    settledNetBefore + secondNet - 3_500 + 3_000_000_000,
+    "ق-401: the wallet adds the large period too"
+  );
+  const listed = await request("/merchant/finance/settlements", { headers: bearer(tokenMerchant) });
+  assert.equal(listed.body.settlements[0].netPayoutIqd, 3_000_000_000, "ق-401: …and the list");
 
   let settlementUpdateCode: string | null = null;
   try {
@@ -1127,13 +1185,13 @@ try {
   summary.identityBoundaries = { merchantOnPlatformFinance: merchantOnPlatformFinance.status };
 
   // ---------- merchant delivery-rate management closes the commercial loop ----------
-  // Bootstrap seeds all 18 governorates disabled; the API below is the only
+  // Bootstrap seeds all 19 governorates disabled; the API below is the only
   // write path that lets a store actually accept checkout orders.
   const ratesList = await request(`/merchant/stores/${storeSlug}/delivery-rates`, {
     headers: bearer(tokenMerchant),
   });
   assert.equal(ratesList.status, 200);
-  assert.equal(ratesList.body.rates.length, 18, "store bootstrap must seed all 18 governorates");
+  assert.equal(ratesList.body.rates.length, 19, "store bootstrap must seed all 19 governorates");
   assert.ok(
     ratesList.body.rates.every((rate: any) => rate.isEnabled === false && rate.amountIqd === 0),
     "seeded rates start disabled at 0 IQD"
@@ -1248,7 +1306,7 @@ try {
   // deliberate decision (ADR-006), and it had no upper bound at any layer —
   // service, schema and CHECK all stopped at `>= 0`, leaving int4's
   // 2,147,483,647 as the real ceiling. A merchant pricing goods at 1,000 and
-  // delivery at 99,000 on all eighteen governorates books almost no commission
+  // delivery at 99,000 on all nineteen governorates books almost no commission
   // and is still remitted everything.
   const absurdRate = await request(`/merchant/stores/${storeSlug}/delivery-rates/Baghdad`, {
     method: "PUT",
@@ -1288,7 +1346,7 @@ try {
     body: JSON.stringify({ amountIqd: 0, isEnabled: false }),
   });
 
-  // ع-5: «طبّق على كلّ المحافظات» — one price on all eighteen rows, under the same ceiling,
+  // ع-5: «طبّق على كلّ المحافظات» — one price on all nineteen rows, under the same ceiling,
   // and which governorates are switched on does not move.
   const applyAll = (amountIqd: number) =>
     request(`/merchant/stores/${storeSlug}/delivery-rates`, {
@@ -1301,7 +1359,7 @@ try {
   assert.equal(absurdForAll.body.error.code, "DELIVERY_RATE_TOO_HIGH", "ع-5: the same ceiling");
   const allAt3500 = await applyAll(3500);
   assert.equal(allAt3500.status, 200, JSON.stringify(allAt3500.body));
-  assert.equal(allAt3500.body.rates.length, 18);
+  assert.equal(allAt3500.body.rates.length, 19);
   assert.ok(allAt3500.body.rates.every((rate: any) => rate.amountIqd === 3500));
   const onAfter = allAt3500.body.rates.filter((rate: any) => rate.isEnabled);
   assert.deepEqual(

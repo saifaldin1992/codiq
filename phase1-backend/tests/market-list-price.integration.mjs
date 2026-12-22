@@ -11,6 +11,8 @@
  *    discount wins), for a product of three options at three prices.
  * 2. The statement the market list runs calls no per-row price function: the discount is read
  *    once per product from the deal it already joins and the product's own sale window.
+ * 3. ق-401: a discount on the dearest price a product may carry is worked out, not refused — in
+ *    the card, in the database's own function, and in a list ordered by price.
  *
  * Run: pnpm market:price
  */
@@ -115,7 +117,20 @@ await prisma.marketDeal.create({
   },
 });
 
-const ids = [plain.id, onSale.id, onDeal.id];
+const dearest = await prisma.product.create({
+  data: {
+    storeId: store.id,
+    sku: `${testId}-dearest`,
+    name: `قلادة ${testId} الأغلى`,
+    priceIqd: 2_000_000_000,
+    stockQuantity: 1,
+    salePercent: 90,
+    saleStartsAt: new Date(now - HOUR),
+    saleEndsAt: new Date(now + HOUR),
+  },
+});
+
+const ids = [plain.id, onSale.id, onDeal.id, dearest.id];
 const truth = await prisma.$queryRaw`
   SELECT product_id::text AS id,
          min(codiq_live_price(product_id, price_iqd, now()))::int AS min_price,
@@ -139,6 +154,9 @@ try {
   assert.deepEqual(expected[plain.id], [9999, 24999], "no discount: the list prices");
   assert.deepEqual(expected[onSale.id], [8499, 21249], "15% sale, rounded in the shopper's favour");
   assert.deepEqual(expected[onDeal.id], [6499, 16249], "35% deal beats the 10% sale");
+  assert.deepEqual(expected[dearest.id], [200_000_000, 200_000_000], "90% off two billion");
+  const byPrice = await listMarketProducts({ q: testId, sort: "price_desc", limit: 24 });
+  assert.equal(byPrice.products[0]?.id, dearest.id, "…and the list orders by it");
 
   const list = statements.find((sql) => /FROM products p/.test(sql.text));
   assert.ok(list, "the market list statement was caught");
@@ -147,7 +165,10 @@ try {
     ...list.values
   );
   const text = plan.map((row) => row["QUERY PLAN"]).join("\n");
-  assert.ok(!/codiq_live_(price|deal_percent|sale_percent)/.test(text), "no per-row price function");
+  assert.ok(
+    !/codiq_live_(price|deal_percent|sale_percent)/.test(text),
+    "no per-row price function"
+  );
   console.log(JSON.stringify({ suite: "market-list-price", status: "passed" }));
 } finally {
   await prisma.marketCampaign.delete({ where: { id: campaign.id } });

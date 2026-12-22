@@ -1,6 +1,6 @@
 /**
  * codiq — merchant delivery-rate management (settings ← shipping).
- * The 18 governorate rows are seeded disabled at store creation; a store can
+ * The 19 governorate rows are seeded disabled at store creation; a store can
  * only receive checkout orders for governorates enabled here with a price.
  */
 import { wholeNumber } from "@/lib/whole-number";

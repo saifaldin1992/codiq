@@ -49,9 +49,8 @@ process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { explainSearch, EXPECTED_INDEX, TABLE_OF } = await import(
-  "../src/services/search/postgres-trigram.engine.ts"
-);
+const { explainSearch, EXPECTED_INDEX, TABLE_OF } =
+  await import("../src/services/search/postgres-trigram.engine.ts");
 const { generateSearchCorpus } = await import("../scripts/generate-search-corpus.ts");
 
 /** Codepoints, never pasted glyphs — an invisible in a fixture is unreviewable. */
@@ -281,6 +280,34 @@ try {
     (await orderSearch("فاطمه")).payload.orders.some((row) => row.id === orderFatima.id),
     "GATE: and the order list agrees"
   );
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // 1b. ق-404 — THE SAME WORD, TWO KEYBOARDS. A Kurdish keyboard writes ک ی ە
+  //     and ھ (U+06BE) with codepoints of its own; the shopper sees one word.
+  //     The words are short on purpose: on a long one the typo tolerance finds
+  //     the product anyway and hides a letter that does not fold.
+  // ══════════════════════════════════════════════════════════════════════════
+  const honey = await product(storeA.id, "PG6-HONEY", "شهد جبلي", "طبيعي");
+  // The merchant's own keyboard is Kurdish here, and the shopper's is either.
+  const cake = await product(storeA.id, "PG6-CAKE", `کیکی ش${at(0x06be)}ی`, null);
+  const surfaces = {
+    palette: async (q) => (await searchA(q)).payload.products,
+    catalog: async (q) => (await catalogSearch(q)).payload.products,
+    till: async (q) => (await tillSearch(q)).payload.products,
+    storefront: async (q) => (await storefrontSearch(q)).payload.products,
+  };
+  for (const [wanted, arabic, kurdish] of [
+    [honey, "شهد", `ش${at(0x06be)}د`],
+    [cake, "شهي", `ش${at(0x06be)}ی`],
+    [cake, "كيكي", "کیکی"],
+  ])
+    for (const [surface, find] of Object.entries(surfaces)) {
+      const [byArabic, byKurdish] = [await find(arabic), await find(kurdish)].map((rows) =>
+        rows.map((row) => row.id)
+      );
+      assert.ok(byArabic.includes(wanted.id), `${surface}: «${arabic}» finds ${wanted.sku}`);
+      assert.deepEqual(byKurdish, byArabic, `${surface}: «${kurdish}» finds the same products`);
+    }
 
   // ══════════════════════════════════════════════════════════════════════════
   // 2. THE THRESHOLD, IN BOTH DIRECTIONS.
