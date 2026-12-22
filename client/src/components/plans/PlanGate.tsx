@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { Lock } from "lucide-react";
 import { t } from "@/i18n";
 import { usePlanSwitches, type PlanSwitch } from "@/lib/plan-switches";
+import { buttonLook } from "@/components/ui/button";
 
 export function PlanGate({
   storeSlug,
@@ -39,7 +40,7 @@ export function PlanGate({
         <Link
           href="/merchant/dashboard/settings/subscription"
           data-testid="plan-gate-upgrade"
-          className="rounded-xl bg-codiq-accent px-4 py-2 text-xs font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+          className={buttonLook({ size: "xs", className: "rounded-xl" })}
         >
           {t("planGate.upgrade")}
         </Link>

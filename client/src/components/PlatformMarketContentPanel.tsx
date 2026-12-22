@@ -5,14 +5,7 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  ImagePlus,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
@@ -22,6 +15,9 @@ import { LoadingLine } from "@/components/ui/loading-line"; // ت-١: Baghdad ho
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
 import type { Banner } from "./platform-market-content-types";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { ChipTabs } from "@/components/ui/chip";
+import { DeleteButton, IconButton } from "@/components/ui/icon-button";
 const TABS: { id: Tab; label: string }[] = [
   { id: "home", label: "الواجهة" },
   { id: "banners", label: "البنرات" },
@@ -43,8 +39,14 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
   return body as T;
 }
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
+
+const removeRow = (path: string, done: string, report: Report, load: () => unknown) =>
+  call(`/api/platform/market/${path}`, { method: "DELETE" })
+    .then(() => {
+      report.ok(done);
+      return load();
+    })
+    .catch((error: Error) => report.fail(error.message));
 
 export function PlatformMarketContentPanel() {
   const [tab, setTab] = useState<Tab>("home");
@@ -60,25 +62,15 @@ export function PlatformMarketContentPanel() {
       setNotice(null);
     },
   };
+  const choose = (next: typeof tab) => {
+    setTab(next);
+    setFailure(null);
+    setNotice(null);
+  };
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-content">
       <div className="flex flex-wrap gap-2">
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            onClick={() => {
-              setTab(entry.id);
-              setFailure(null);
-              setNotice(null);
-            }}
-            aria-pressed={tab === entry.id}
-            data-testid={`market-content-tab-${entry.id}`}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
-          >
-            {entry.label}
-          </button>
-        ))}
+        <ChipTabs entries={TABS} chosen={tab} onChoose={choose} testId="market-content-tab" />
         <a
           href="/market"
           target="_blank"
@@ -88,12 +80,8 @@ export function PlatformMarketContentPanel() {
           افتح السوق
         </a>
       </div>
-      {failure ? (
-        <Notice tone="danger" testId="market-content-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-content-notice">{notice}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger" testId="market-content-error">{failure}</Notice> : null}
+      {notice ? <Notice tone="success" testId="market-content-notice">{notice}</Notice> : null}
       {tab === "home" ? (
         <HomeTab report={report} />
       ) : tab === "banners" ? (
@@ -185,10 +173,7 @@ function HomeTab({ report }: { report: Report }) {
       )
       .catch((error: Error) => report.fail(error.message));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!sections)
-    return (
-      <LoadingLine />
-    );
+  if (!sections) return <LoadingLine />;
   const move = (at: number, by: number) => {
     const next = [...sections];
     const [row] = next.splice(at, 1);
@@ -206,7 +191,7 @@ function HomeTab({ report }: { report: Report }) {
       .then(() => report.ok("حُفظت واجهة السوق."))
       .catch((error: Error) => report.fail(error.message));
   return (
-    <section className={card} data-testid="market-content-home">
+    <Card as="section" className="space-y-3" data-testid="market-content-home">
       <p className="text-sm text-codiq-text-secondary">
         رتّب كتل الصفحة الرئيسيّة كما يراها المتسوّق من الأعلى إلى الأسفل. الكتلة المطفأة لا تظهر.
       </p>
@@ -241,29 +226,22 @@ function HomeTab({ report }: { report: Report }) {
               />{" "}
               ظاهرة
             </label>
-            <button
-              type="button"
-              aria-label="أعلى"
+            <IconButton
+              icon={ArrowUp}
+              label="أعلى"
               disabled={at === 0}
               onClick={() => move(at, -1)}
-            >
-              <ArrowUp className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="أسفل"
+            />
+            <IconButton
+              icon={ArrowDown}
+              label="أسفل"
               disabled={at === sections.length - 1}
               onClick={() => move(at, 1)}
-            >
-              <ArrowDown className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="حذف"
+            />
+            <DeleteButton
+              label="حذف"
               onClick={() => setSections(sections.filter((_, index) => index !== at))}
-            >
-              <Trash2 className="h-4 w-4 text-codiq-danger" />
-            </button>
+            />
           </li>
         ))}
       </ul>
@@ -333,10 +311,8 @@ function HomeTab({ report }: { report: Report }) {
           <Plus className="h-4 w-4" /> مولات
         </Button>
       </div>
-      <Button onClick={() => void save()} data-testid="market-home-save">
-        حفظ الترتيب
-      </Button>
-    </section>
+      <Button onClick={() => void save()} data-testid="market-home-save">حفظ الترتيب</Button>
+    </Card>
   );
 }
 
@@ -434,10 +410,8 @@ function BannersTab({ report }: { report: Report }) {
   };
   return (
     <div className="space-y-4" data-testid="market-content-banners">
-      <section className={card}>
-        <p className="text-base font-bold text-codiq-text">
-          {draft.id ? "تعديل بنر" : "بنر جديد"}
-        </p>
+      <Card as="section" className="space-y-3">
+        <p className="text-base font-bold text-codiq-text">{draft.id ? "تعديل بنر" : "بنر جديد"}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
             value={draft.title}
@@ -458,9 +432,7 @@ function BannersTab({ report }: { report: Report }) {
             onChange={(event) => setDraft({ ...draft, placement: event.target.value })}
           >
             {Object.entries(PLACEMENTS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
+              <option key={value} value={value}>{label}</option>
             ))}
           </SelectField>
           <div className="flex gap-2">
@@ -471,9 +443,7 @@ function BannersTab({ report }: { report: Report }) {
               data-testid="banner-link-kind"
             >
               {Object.entries(LINKS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
+                <option key={value} value={value}>{label}</option>
               ))}
             </SelectField>
             {draft.linkKind !== "none" ? (
@@ -528,17 +498,17 @@ function BannersTab({ report }: { report: Report }) {
             {draft.id ? "حفظ" : "إضافة"}
           </Button>
           {draft.id ? (
-            <Button variant="outline" onClick={() => setDraft(EMPTY_BANNER)}>
-              إلغاء
-            </Button>
+            <Button variant="outline" onClick={() => setDraft(EMPTY_BANNER)}>إلغاء</Button>
           ) : null}
         </div>
-      </section>
+      </Card>
       <ul className="space-y-2">
         {rows?.map((row) => (
-          <li
+          <Card
+            as="li"
+            look="sm line"
             key={row.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
+            className="flex flex-wrap items-center gap-3"
             data-testid={`banner-row-${row.id}`}
           >
             <div className="h-14 w-28 overflow-hidden rounded-xl bg-codiq-accent-soft">
@@ -592,10 +562,8 @@ function BannersTab({ report }: { report: Report }) {
             >
               تعديل
             </Button>
-            <button type="button" aria-label="حذف" onClick={() => void remove(row.id)}>
-              <Trash2 className="h-4 w-4 text-codiq-danger" />
-            </button>
-          </li>
+            <DeleteButton label="حذف" onClick={() => void remove(row.id)} />
+          </Card>
         ))}
       </ul>
     </div>
@@ -728,7 +696,7 @@ function CollectionsTab({ report }: { report: Report }) {
   };
   return (
     <div className="space-y-4" data-testid="market-content-collections">
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">
           {draft.id ? "تعديل مجموعة" : "مجموعة أو خصم جديد"}
         </p>
@@ -801,15 +769,12 @@ function CollectionsTab({ report }: { report: Report }) {
               className="flex justify-between rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-xs"
             >
               {item.name}
-              <button
-                type="button"
-                aria-label="إزالة"
+              <DeleteButton
+                label="إزالة"
                 onClick={() =>
                   setItems(items.filter((other) => other.productId !== item.productId))
                 }
-              >
-                <Trash2 className="h-3.5 w-3.5 text-codiq-danger" />
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -833,12 +798,14 @@ function CollectionsTab({ report }: { report: Report }) {
             </Button>
           ) : null}
         </div>
-      </section>
+      </Card>
       <ul className="space-y-2">
         {rows?.map((row) => (
-          <li
+          <Card
+            as="li"
+            look="sm line"
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
+            className="flex flex-wrap items-center justify-between gap-2"
           >
             <div>
               <p className="text-sm font-bold text-codiq-text">
@@ -884,23 +851,15 @@ function CollectionsTab({ report }: { report: Report }) {
               >
                 تعديل
               </Button>
-              <button
-                type="button"
-                aria-label="حذف"
+              <DeleteButton
+                label="حذف"
                 onClick={async () => {
                   if (await askDelete("حذف المجموعة؟"))
-                    void call(`/api/platform/market/collections/${row.id}`, { method: "DELETE" })
-                      .then(() => {
-                        report.ok("حُذفت.");
-                        return load();
-                      })
-                      .catch((error: Error) => report.fail(error.message));
+                    void removeRow(`collections/${row.id}`, "حُذفت.", report, load);
                 }}
-              >
-                <Trash2 className="h-4 w-4 text-codiq-danger" />
-              </button>
+              />
             </div>
-          </li>
+          </Card>
         ))}
       </ul>
     </div>
@@ -974,7 +933,7 @@ function MallsTab({ report }: { report: Report }) {
   };
   return (
     <div className="space-y-4" data-testid="market-content-malls">
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
             value={draft.name}
@@ -1041,13 +1000,10 @@ function MallsTab({ report }: { report: Report }) {
               className="flex justify-between rounded-lg bg-codiq-surface-sunken px-3 py-1.5 text-xs"
             >
               {store.name}
-              <button
-                type="button"
-                aria-label="إزالة"
+              <DeleteButton
+                label="إزالة"
                 onClick={() => setStores(stores.filter((other) => other.slug !== store.slug))}
-              >
-                <Trash2 className="h-3.5 w-3.5 text-codiq-danger" />
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -1067,12 +1023,14 @@ function MallsTab({ report }: { report: Report }) {
             </Button>
           ) : null}
         </div>
-      </section>
+      </Card>
       <ul className="space-y-2">
         {rows?.map((row) => (
-          <li
+          <Card
+            as="li"
+            look="sm line"
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
+            className="flex flex-wrap items-center justify-between gap-2"
           >
             <div>
               <p className="text-sm font-bold text-codiq-text">{row.name}</p>
@@ -1100,23 +1058,15 @@ function MallsTab({ report }: { report: Report }) {
               >
                 تعديل
               </Button>
-              <button
-                type="button"
-                aria-label="حذف"
+              <DeleteButton
+                label="حذف"
                 onClick={async () => {
                   if (await askDelete("حذف المول؟"))
-                    void call(`/api/platform/market/malls/${row.id}`, { method: "DELETE" })
-                      .then(() => {
-                        report.ok("حُذف.");
-                        return load();
-                      })
-                      .catch((error: Error) => report.fail(error.message));
+                    void removeRow(`malls/${row.id}`, "حُذف.", report, load);
                 }}
-              >
-                <Trash2 className="h-4 w-4 text-codiq-danger" />
-              </button>
+              />
             </div>
-          </li>
+          </Card>
         ))}
       </ul>
     </div>
@@ -1184,7 +1134,7 @@ function CategoriesTab({ report }: { report: Report }) {
       .catch((error: Error) => report.fail(error.message));
   return (
     <div className="space-y-4" data-testid="market-content-categories">
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">فئة جديدة</p>
         <div className="grid gap-2 sm:grid-cols-3">
           <TextField
@@ -1205,22 +1155,15 @@ function CategoriesTab({ report }: { report: Report }) {
           >
             <option value="">فئة رئيسيّة</option>
             {roots.map((root) => (
-              <option key={root.id} value={root.id}>
-                تحت: {root.nameAr}
-              </option>
+              <option key={root.id} value={root.id}>تحت: {root.nameAr}</option>
             ))}
           </SelectField>
         </div>
-        <Button onClick={create} disabled={!draft.name.trim() || !draft.slug.trim()}>
-          إضافة
-        </Button>
-      </section>
+        <Button onClick={create} disabled={!draft.name.trim() || !draft.slug.trim()}>إضافة</Button>
+      </Card>
       <ul className="space-y-2">
         {roots.map((root) => (
-          <li
-            key={root.id}
-            className="space-y-1 rounded-2xl border border-codiq-border bg-codiq-surface p-3"
-          >
+          <Card as="li" look="sm line" key={root.id} className="space-y-1">
             <CategoryLine row={root} onChange={update} />
             <ul className="space-y-1 pr-6">
               {rows
@@ -1231,7 +1174,7 @@ function CategoriesTab({ report }: { report: Report }) {
                   </li>
                 ))}
             </ul>
-          </li>
+          </Card>
         ))}
       </ul>
     </div>
@@ -1257,9 +1200,7 @@ function CategoryLine({
         className="w-56"
         aria-label="اسم الفئة"
       />
-      <span className="text-xs text-codiq-text-muted" dir="ltr">
-        /{row.slug}
-      </span>
+      <span className="text-xs text-codiq-text-muted" dir="ltr">/{row.slug}</span>
       <label className="flex items-center gap-1 text-xs">
         <input
           type="checkbox"

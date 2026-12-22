@@ -109,6 +109,24 @@
   },
   {
     "guard": "ui:guard",
+    "why": "a white card is written by hand again (ق-382)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <div className=\"rounded-[22px] bg-codiq-surface p-4\">x</div>;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
+    "why": "a button is written by hand again (ق-382)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <button className=\"font-bold text-codiq-accent\">x</button>;\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
     "why": "a badge is written by hand again (ق-381)",
     "plant": {
       "file": "client/src/guard-proof.tsx",

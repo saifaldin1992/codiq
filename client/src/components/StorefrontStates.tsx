@@ -2,6 +2,7 @@ import { AlertCircle, PackageOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 
 export function LoadingState({ label = t("loading.generic") }: { label?: string }) {
@@ -45,9 +46,11 @@ export function EmptyState({
 }
 export function ErrorState({ message, retry }: { message: string; retry?: () => void }) {
   return (
-    <section
+    <Card
+      as="section"
+      look="lg line"
       role="alert"
-      className="rounded-[24px] border border-codiq-danger-border bg-codiq-surface p-5 text-codiq-danger-hover"
+      className="border-codiq-danger-border text-codiq-danger-hover"
     >
       <div className="flex gap-3">
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
@@ -66,7 +69,7 @@ export function ErrorState({ message, retry }: { message: string; retry?: () => 
           ) : null}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }
 

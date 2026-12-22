@@ -9,6 +9,8 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 type Days = { baghdadDays: number; otherDays: number };
 
@@ -51,10 +53,7 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
   const { days, setDays, busy, failure, save } = useLateDays(storeSlug);
   if (!days) return null;
   return (
-    <section
-      data-testid="late-days-card"
-      className="mt-6 rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
-    >
+    <Card as="section" look="xl" data-testid="late-days-card" className="mt-6">
       <h2 className="mb-1 text-xl font-bold text-codiq-text">{t("lateDays.title")}</h2>
       <p className="mb-5 text-sm leading-6 text-codiq-text-muted">{t("lateDays.body")}</p>
       <form
@@ -79,17 +78,13 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
             />
           </label>
         ))}
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-xl bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-on-fill disabled:opacity-60"
-        >
+        <Button size="sm" type="submit" disabled={busy} className="rounded-xl">
           {t("lateDays.save")}
-        </button>
+        </Button>
       </form>
       {failure ? (
         <Notice tone="danger" className="mt-3">{failure}</Notice>
       ) : null}
-    </section>
+    </Card>
   );
 }

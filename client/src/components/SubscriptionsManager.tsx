@@ -21,6 +21,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type MerchantRow = {
   id: string;
@@ -160,10 +161,11 @@ export function SubscriptionsManager() {
       ) : null}
       <div className="space-y-2">
         {merchants?.map((merchant) => (
-          <div
+          <Card
+            look="sm"
             key={merchant.id}
             data-testid={`subscription-row-${merchant.email}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-3"
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-codiq-text">{merchant.businessName}</p>
@@ -210,7 +212,7 @@ export function SubscriptionsManager() {
                 />
               ) : null}
             </div>
-          </div>
+          </Card>
         ))}
       </div>
       <LoadMoreButton

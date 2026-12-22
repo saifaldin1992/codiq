@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { type StoreSummary, apiJson, StatusPill, SLUG_HINT, slugPattern } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
+import { Chip } from "@/components/ui/chip";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 export function StoresList({
   activeStoreSlug,
@@ -75,14 +77,13 @@ export function StoresList({
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="تصفية حسب الحالة">
         {chips.map((chip) => (
-          <button
+          <Chip
+            on={statusFilter === chip.value}
             key={chip.value}
-            type="button"
             onClick={() => setStatusFilter(chip.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${statusFilter === chip.value ? "bg-codiq-accent text-codiq-on-fill shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
           >
             {chip.label}
-          </button>
+          </Chip>
         ))}
       </div>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
@@ -90,15 +91,14 @@ export function StoresList({
         <LoadingLine />
       ) : null}
       {stores !== null && filtered.length === 0 ? (
-        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
-          لا توجد متاجر ضمن هذا الفلتر.
-        </p>
+        <EmptyLine>لا توجد متاجر ضمن هذا الفلتر.</EmptyLine>
       ) : null}
       <div className="space-y-2">
         {filtered.map((store) => (
-          <div
+          <Card
+            look="sm"
             key={store.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-3"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -130,7 +130,7 @@ export function StoresList({
                 بدّل إليه من مبدّل المتاجر لإدارته
               </span>
             )}
-          </div>
+          </Card>
         ))}
       </div>
     </div>
@@ -168,7 +168,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
   }
 
   return (
-    <PanelCard className="max-w-[640px]">
+    <Card look="xl" className="max-w-[640px]">
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         متجر جديد ضمن حدود خطتك
       </p>
@@ -223,6 +223,6 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
           إنشاء المتجر
         </Button>
       </form>
-    </PanelCard>
+    </Card>
   );
 }

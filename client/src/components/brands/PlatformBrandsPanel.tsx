@@ -20,6 +20,7 @@ import {
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 const failed = (error: unknown) =>
   error instanceof Error ? error.message : t("platformBrands.failed");
 
@@ -199,10 +200,7 @@ function BrandRow({ brand, act }: { brand: OwnerBrand; act: Act }) {
 export function PlatformBrandsPanel() {
   const { rows, next, failure, load, act } = usePlatformBrands();
   return (
-    <section
-      data-testid="platform-brands"
-      className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-    >
+    <Card as="section" look="lg line" data-testid="platform-brands" className="space-y-4">
       <div className="flex items-start gap-3">
         <IconTile icon={Tags} />
         <div>
@@ -233,6 +231,6 @@ export function PlatformBrandsPanel() {
           {t("platformBrands.more")}
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }

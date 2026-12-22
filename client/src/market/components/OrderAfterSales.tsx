@@ -8,6 +8,9 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import type { AfterSalesOptions, Reason } from "./order-after-sales-types";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 export type AfterSales = {
   deliveryStage: { code: string; label: string } | null;
@@ -46,12 +49,6 @@ function loadAfterSalesOptions() {
   );
   return optionsRequest;
 }
-
-const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
-const primary =
-  "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
-const secondary =
-  "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
@@ -154,7 +151,7 @@ export function HandoverCode({ code, pickup }: { code: string; pickup: boolean }
     };
   }, [code]);
   return (
-    <section className={`${card} text-center`} data-testid="market-handover">
+    <Card as="section" look="md" className="space-y-3 text-center" data-testid="market-handover">
       <p className="text-sm font-black text-codiq-text">رمز الاستلام</p>
       <p className="text-xs text-codiq-text-secondary">
         {pickup
@@ -172,7 +169,7 @@ export function HandoverCode({ code, pickup }: { code: string; pickup: boolean }
         <img loading="eager" src={qr}
           alt={`رمز الاستلام ${code}`} className="mx-auto h-32 w-32 rounded-xl" />
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -191,14 +188,15 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
   }, [open]);
   if (!open)
     return (
-      <button
+      <Button
+        variant="outline"
         type="button"
         onClick={() => setOpen(true)}
-        className={`${secondary} text-codiq-danger`}
+        className="w-full text-codiq-danger"
         data-testid="market-order-cancel"
       >
         <XCircle className="h-4 w-4" /> إلغاء الطلب
-      </button>
+      </Button>
     );
   async function submit() {
     setBusy(true);
@@ -216,7 +214,7 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
     }
   }
   return (
-    <section className={card} data-testid="market-cancel-form">
+    <Card as="section" look="md" className="space-y-3" data-testid="market-cancel-form">
       <p className="text-sm font-black text-codiq-text">لماذا تريد إلغاء الطلب؟</p>
       {options ? (
         <ReasonList
@@ -234,19 +232,20 @@ export function CancelOrder({ orderId, onDone }: { orderId: string; onDone: () =
         placeholder="تفاصيل إضافيّة (اختياريّ)"
       />
       <Failure text={failure} />
-      <button
+      <Button
+        size="lg"
         type="button"
         disabled={!reason || busy}
         onClick={() => void submit()}
-        className={`${primary} bg-codiq-danger`}
+        className="w-full"
         data-testid="market-cancel-submit"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} تأكيد الإلغاء
-      </button>
-      <button type="button" onClick={() => setOpen(false)} className={secondary}>
+      </Button>
+      <Button variant="outline" type="button" onClick={() => setOpen(false)} className="w-full">
         تراجع
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }
 
@@ -291,27 +290,24 @@ export function RateOrder({
   }, [open]);
   if (!open) {
     return (
-      <section className={card} data-testid="market-rating-summary">
+      <Card as="section" look="md" className="space-y-3" data-testid="market-rating-summary">
         {current ? (
           <>
             <p className="text-sm font-black text-codiq-text">تقييمك</p>
             <Stars value={current.storeStars} label="تقييم المتجر" />
             {current.tagLabels.length ? (
-              <p className="text-xs text-codiq-text-secondary">
-                {current.tagLabels.join("، ")}
-              </p>
+              <p className="text-xs text-codiq-text-secondary">{current.tagLabels.join("، ")}</p>
             ) : null}
-            {current.note ? (
-              <p className="text-xs text-codiq-text">{current.note}</p>
-            ) : null}
-            <button
+            {current.note ? <p className="text-xs text-codiq-text">{current.note}</p> : null}
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setOpen(true)}
-              className={secondary}
+              className="w-full"
               data-testid="market-order-rate"
             >
               تعديل التقييم
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -321,17 +317,18 @@ export function RateOrder({
                 يمكنك التقييم حتّى {new Date(rateBy).toLocaleDateString("ar-IQ")}
               </p>
             ) : null}
-            <button
+            <Button
+              size="lg"
               type="button"
               onClick={() => setOpen(true)}
-              className={primary}
+              className="w-full"
               data-testid="market-order-rate"
             >
               <Star className="h-4 w-4" /> قيّم الطلب
-            </button>
+            </Button>
           </>
         )}
-      </section>
+      </Card>
     );
   }
   async function submit() {
@@ -360,7 +357,7 @@ export function RateOrder({
     }
   }
   return (
-    <section className={card} data-testid="market-rating-form">
+    <Card as="section" look="md" className="space-y-3" data-testid="market-rating-form">
       <p className="text-sm font-black text-codiq-text">قيّم المتجر</p>
       <Stars
         value={storeStars}
@@ -384,18 +381,16 @@ export function RateOrder({
           {options.ratingTags.map((tag) => {
             const on = tags.includes(tag.code);
             return (
-              <button
+              <Chip
+                on={on}
                 key={tag.code}
-                type="button"
-                aria-pressed={on}
                 onClick={() =>
                   setTags(on ? tags.filter((code) => code !== tag.code) : [...tags, tag.code])
                 }
-                className={`rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
                 data-testid={`market-rate-tag-${tag.code}`}
               >
                 {tag.label}
-              </button>
+              </Chip>
             );
           })}
         </div>
@@ -425,19 +420,20 @@ export function RateOrder({
         data-testid="market-rate-note"
       />
       <Failure text={failure} />
-      <button
+      <Button
+        size="lg"
         type="button"
         disabled={!storeStars || busy}
         onClick={() => void submit()}
-        className={primary}
+        className="w-full"
         data-testid="market-rate-submit"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} إرسال التقييم
-      </button>
-      <button type="button" onClick={() => setOpen(false)} className={secondary}>
+      </Button>
+      <Button variant="outline" type="button" onClick={() => setOpen(false)} className="w-full">
         إلغاء
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }
 
@@ -487,7 +483,7 @@ export function ReturnOrder({
   }
   const shown =
     request && request.status !== "withdrawn" ? (
-      <section className={card} data-testid="market-return-status">
+      <Card as="section" look="md" className="space-y-3" data-testid="market-return-status">
         <p className="text-sm font-black text-codiq-text">
           طلب الإرجاع:{" "}
           <span data-testid="market-return-status-label">
@@ -504,32 +500,34 @@ export function ReturnOrder({
           </p>
         ) : null}
         {request.status === "requested" ? (
-          <button
+          <Button
+            variant="outline"
             type="button"
             disabled={busy}
             onClick={() => void call({ method: "DELETE" })}
-            className={secondary}
+            className="w-full"
             data-testid="market-return-withdraw"
           >
             سحب طلب الإرجاع
-          </button>
+          </Button>
         ) : null}
         <Failure text={open ? null : failure} />
-      </section>
+      </Card>
     ) : null;
   if (!state.canReturn) return shown;
   if (!open) {
     return (
       <>
         {shown}
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={() => setOpen(true)}
-          className={secondary}
+          className="w-full"
           data-testid="market-order-return"
         >
           <RotateCcw className="h-4 w-4" /> طلب إرجاع
-        </button>
+        </Button>
         {state.returnBy ? (
           <p className="text-center text-[11px] text-codiq-text-muted">
             الإرجاع متاح حتّى {new Date(state.returnBy).toLocaleDateString("ar-IQ")}
@@ -539,7 +537,7 @@ export function ReturnOrder({
     );
   }
   return (
-    <section className={card} data-testid="market-return-form">
+    <Card as="section" look="md" className="space-y-3" data-testid="market-return-form">
       <ReturnKindPicker value={kind} onChange={setKind} name="market-return-kind" />
       <p className="text-sm font-black text-codiq-text">ما سبب الإرجاع؟</p>
       {options ? (
@@ -559,18 +557,19 @@ export function ReturnOrder({
         data-testid="market-return-details"
       />
       <Failure text={failure} />
-      <button
+      <Button
+        size="lg"
         type="button"
         disabled={!reason || (reason === "other" && !details.trim()) || busy}
         onClick={() => void call({ method: "POST", body: JSON.stringify(payload) })}
-        className={primary}
+        className="w-full"
         data-testid="market-return-submit"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} إرسال طلب الإرجاع
-      </button>
-      <button type="button" onClick={() => setOpen(false)} className={secondary}>
+      </Button>
+      <Button variant="outline" type="button" onClick={() => setOpen(false)} className="w-full">
         إلغاء
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }

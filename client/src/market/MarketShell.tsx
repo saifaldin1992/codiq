@@ -27,6 +27,7 @@ import { setPendingPhoto } from "./market-photo";
 import { LOCALE } from "@/lib/locale";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { useWebManifest } from "@/lib/web-manifest";
+import { Button } from "@/components/ui/button";
 
 const TABS = [
   { href: "/", label: "الرئيسية", icon: House, testId: "home" },
@@ -92,10 +93,12 @@ export function MarketShell({ children }: { children: ReactNode }) {
               ) : null}
               {shopper ? <MessagesLink /> : null}
             </div>
-            <button
+            <Button
+              variant="tertiary"
+              size="xs"
               type="button"
               onClick={() => setPicking(true)}
-              className="flex min-w-0 items-center gap-1 rounded-full bg-codiq-surface-sunken px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary"
+              className="min-w-0 shrink"
               data-testid="market-location-button"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-codiq-accent" />
@@ -108,7 +111,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
                   : "اختر محافظتك"}
               </span>
               <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-            </button>
+            </Button>
           </div>
           <form onSubmit={submitSearch} role="search">
             <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5">

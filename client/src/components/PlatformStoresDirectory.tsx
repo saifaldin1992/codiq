@@ -18,6 +18,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 type StoreRow = {
   id: string;
@@ -39,18 +41,9 @@ type StoreStatus = "active" | "paused" | "maintenance" | "suspended" | "closed";
 // ق-249: one pill per named status — the owner reads the store's state, not a boolean.
 const STATUS_PILL: Record<StoreStatus, { label: string; className: string }> = {
   active: { label: "نشط", className: "bg-codiq-success-soft text-codiq-success" },
-  paused: {
-    label: "إجازة",
-    className: "bg-codiq-accent-soft text-codiq-accent-hover",
-  },
-  maintenance: {
-    label: "صيانة",
-    className: "bg-codiq-accent-soft text-codiq-accent-hover",
-  },
-  suspended: {
-    label: "موقوف من المنصّة",
-    className: "bg-codiq-danger-soft text-codiq-danger",
-  },
+  paused: { label: "إجازة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
+  maintenance: { label: "صيانة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
+  suspended: { label: "موقوف من المنصّة", className: "bg-codiq-danger-soft text-codiq-danger" },
   closed: { label: "مغلق", className: "bg-codiq-danger-soft text-codiq-danger" },
 };
 
@@ -165,25 +158,20 @@ export function PlatformStoresDirectory() {
           className="pr-9 pl-3"
         />
       </div>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {notice ? (
         <Notice tone="success" testId="platform-store-status-notice">{notice}</Notice>
       ) : null}
-      {stores === null && !failure ? (
-        <LoadingLine />
-      ) : null}
+      {stores === null && !failure ? <LoadingLine /> : null}
       {stores !== null && filtered.length === 0 ? (
-        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
-          لا توجد متاجر مطابقة.
-        </p>
+        <EmptyLine>لا توجد متاجر مطابقة.</EmptyLine>
       ) : null}
       <div className="space-y-2">
         {filtered.map((store) => (
-          <div
+          <Card
+            look="sm"
             key={store.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-3"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -206,9 +194,7 @@ export function PlatformStoresDirectory() {
                 </span>
               </p>
               {store.status !== "active" && store.statusMessage ? (
-                <p className="mt-1 text-xs text-codiq-text-secondary">
-                  «{store.statusMessage}»
-                </p>
+                <p className="mt-1 text-xs text-codiq-text-secondary">«{store.statusMessage}»</p>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -311,7 +297,7 @@ export function PlatformStoresDirectory() {
                 <StoreMessagingCapsPanel storeSlug={store.slug} />
               </div>
             ) : null}
-          </div>
+          </Card>
         ))}
       </div>
       {nextCursor ? (

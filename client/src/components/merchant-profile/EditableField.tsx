@@ -6,6 +6,8 @@ import { useState } from "react";
 import { LoaderCircle, Pencil } from "lucide-react";
 import { t } from "@/i18n";
 import { TextField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 
 type FieldProps = {
   name: string;
@@ -22,15 +24,12 @@ export function EditableField({ name, label, value, onSave }: FieldProps) {
       {draft === null ? (
         <div className="mt-1 flex items-center justify-between gap-2">
           <span className="truncate text-sm font-bold text-codiq-text">{value || "—"}</span>
-          <button
-            type="button"
+          <IconButton
+            icon={Pencil}
             data-testid={`profile-edit-${name}`}
-            aria-label={t("profile.edit", { field: label })}
+            label={t("profile.edit", { field: label })}
             onClick={() => setDraft(value)}
-            className="rounded-lg p-1.5 text-codiq-text-muted hover:bg-codiq-canvas hover:text-codiq-accent"
-          >
-            <Pencil className="h-4 w-4" />
-          </button>
+          />
         </div>
       ) : (
         <FieldEditor
@@ -79,21 +78,24 @@ function FieldEditor(props: {
         onKeyDown={(event) => event.key === "Escape" && onDraft(null)}
         className="min-w-0 flex-1"
       />
-      <button
+      <Button
+        size="xs"
         type="submit"
         disabled={busy}
         data-testid={`profile-save-${name}`}
-        className="rounded-xl bg-codiq-accent px-3 text-xs font-bold text-codiq-on-fill disabled:opacity-60"
+        className="rounded-xl"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : t("profile.save")}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="outline"
+        size="xs"
         type="button"
         onClick={() => onDraft(null)}
-        className="rounded-xl border border-codiq-border px-3 text-xs font-bold text-codiq-text-secondary"
+        className="rounded-xl"
       >
         {t("profile.cancel")}
-      </button>
+      </Button>
     </form>
   );
 }

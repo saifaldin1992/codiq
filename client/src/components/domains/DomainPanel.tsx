@@ -10,6 +10,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { useDashboardResource } from "@/lib/use-dashboard-resource";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 import {
   ConnectForm,
   DomainState,
@@ -73,7 +74,7 @@ export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
   const hooks = useDomain(storeSlug ?? "");
   const { overview } = hooks;
   return (
-    <section className="space-y-4 rounded-2xl bg-codiq-surface p-5" data-testid="domain">
+    <Card as="section" look="lg soft" className="space-y-4" data-testid="domain">
       <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
         <Globe className="h-5 w-5 text-codiq-accent" /> {t("domains.title")}
       </h2>
@@ -89,6 +90,6 @@ export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
       ) : overview?.configured ? (
         <ConnectForm connect={async (hostname) => (await hooks.connect(hostname)) !== null} />
       ) : null}
-    </section>
+    </Card>
   );
 }

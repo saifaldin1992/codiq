@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Flag, LifeBuoy } from "lucide-react";
 import type { Conversation, ReportInput } from "./types";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 const REASONS: { value: ReportInput["reason"]; label: string }[] = [
   { value: "abuse", label: "إساءة أو تهديد" },
@@ -59,9 +60,9 @@ function ReportForm({
         fieldSize="sm"
       />
       <div className="flex gap-3 text-xs font-bold">
-        <button type="submit" className="text-codiq-danger">
+        <Button variant="text" type="submit" className="text-codiq-danger">
           أرسل البلاغ
-        </button>
+        </Button>
         <button type="button" onClick={onCancel}>
           تراجع
         </button>
@@ -87,14 +88,15 @@ export function ReportButton({ onReport }: { onReport: (input: ReportInput) => P
       />
     );
   return (
-    <button
+    <Button
+      variant="text"
       type="button"
       onClick={() => setState("open")}
-      className={small}
+      className="text-codiq-text-muted"
       data-testid="message-report"
     >
       <Flag className="h-3 w-3" /> إبلاغ
-    </button>
+    </Button>
   );
 }
 
@@ -120,14 +122,15 @@ export function EscalationLine({
     );
   if (!open)
     return (
-      <button
+      <Button
+        variant="text"
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 text-xs font-bold text-codiq-text-secondary"
+        className="text-codiq-text-secondary"
         data-testid="message-escalate"
       >
         <LifeBuoy className="h-3.5 w-3.5" /> اطلب دعم Codiq
-      </button>
+      </Button>
     );
   return (
     <form
@@ -151,9 +154,9 @@ export function EscalationLine({
         className="min-w-0 flex-1"
         data-testid="message-escalate-reason"
       />
-      <button type="submit" className="text-xs font-bold text-codiq-accent">
+      <Button variant="text" type="submit">
         ارفع المحادثة
-      </button>
+      </Button>
     </form>
   );
 }

@@ -10,6 +10,7 @@ import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-a
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type Complaint = {
   id: string;
@@ -53,10 +54,7 @@ export function EmailComplaintsSection() {
   }, [loadPage]);
 
   return (
-    <section
-      className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
-      data-testid="email-complaints"
-    >
+    <Card as="section" look="xl" data-testid="email-complaints">
       <SectionLabel icon={MailWarning} className="mb-2">الشكاوى على البريد</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">
         من ضغط «هذا بريد مزعج»، وعلى أيّ متجر
@@ -122,6 +120,6 @@ export function EmailComplaintsSection() {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }

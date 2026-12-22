@@ -11,6 +11,8 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 import { type SurveyAnswers, SurveyAnswersLine } from "@/components/registration/survey-answers";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 type RegistrationRequest = {
   id: string;
@@ -104,31 +106,29 @@ export function RegistrationCenter() {
 
   return (
     <div className="max-w-[860px] space-y-5">
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Card look="xl">
         <SectionLabel icon={UserCheck} className="mb-2">سياسة التسجيل الذاتي للتجار</SectionLabel>
         {mode === null && !failure ? (
           <LoadingLine />
         ) : null}
         {mode !== null ? (
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
+            <Chip
+              on={mode === "auto"}
               data-testid="registration-mode-auto"
               disabled={busy}
               onClick={() => void switchMode("auto")}
-              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-codiq-accent text-codiq-on-fill" : "bg-codiq-canvas text-codiq-text-secondary"}`}
             >
               تفعيل تلقائي
-            </button>
-            <button
-              type="button"
+            </Chip>
+            <Chip
+              on={mode === "manual"}
               data-testid="registration-mode-manual"
               disabled={busy}
               onClick={() => void switchMode("manual")}
-              className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-codiq-accent text-codiq-on-fill" : "bg-codiq-canvas text-codiq-text-secondary"}`}
             >
               بموافقتي أولاً
-            </button>
+            </Chip>
             <p className="text-xs leading-6 text-codiq-text-muted">
               {mode === "auto"
                 ? "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية."
@@ -136,9 +136,9 @@ export function RegistrationCenter() {
             </p>
           </div>
         ) : null}
-      </div>
+      </Card>
 
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Card look="xl">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-xs font-bold tracking-wide text-codiq-accent">
             طلبات التسجيل المعلقة
@@ -163,10 +163,11 @@ export function RegistrationCenter() {
         ) : null}
         <div className="space-y-2">
           {requests?.map((request) => (
-            <div
+            <Card
+              look="sm line"
               key={request.id}
               data-testid={`registration-request-${request.email}`}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-codiq-text">{request.businessName}</p>
@@ -213,7 +214,7 @@ export function RegistrationCenter() {
                   رفض
                 </Button>
               </div>
-            </div>
+            </Card>
           ))}
           <LoadMoreButton
             cursor={nextCursor}
@@ -222,7 +223,7 @@ export function RegistrationCenter() {
             testId="registration-requests-more"
           />
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

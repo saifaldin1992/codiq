@@ -15,7 +15,7 @@ import { t } from "@/i18n";
 import { arDeliveryDays as days } from "@/i18n/ar-delivery-days";
 import { DaysField } from "@/components/delivery-rates/days-field";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
@@ -155,7 +155,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <PanelCard>
+      <Card look="xl">
         <SectionLabel icon={Truck} className="mb-2">أسعار التوصيل حسب المحافظة</SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">أين يوصّل متجرك وبكم؟</h2>
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
@@ -288,7 +288,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
             </div>
           </div>
         ) : null}
-      </PanelCard>
+      </Card>
     </div>
   );
 }

@@ -18,13 +18,14 @@ import {
 import { arStoreTheme } from "@/i18n/ar-store-theme";
 import { fontStack, loadStoreFont } from "@/lib/store-theme";
 import { Notice } from "@/components/ui/notice";
-import { Card, useSection, type Settings } from "./kit";
+import { SettingsCard, useSection, type Settings } from "./kit";
 import { ThemePreview } from "./ThemePreview";
+import { Chip } from "@/components/ui/chip";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
-const chip =
-  "rounded-xl border border-codiq-border px-3 py-2 text-xs font-bold text-codiq-text-secondary " +
-  "aria-pressed:border-codiq-accent aria-pressed:bg-codiq-accent-soft aria-pressed:text-codiq-accent";
+const fontChoice =
+  "rounded-xl border border-codiq-border px-3 py-2 text-start text-xs font-bold " +
+  "text-codiq-text-secondary aria-pressed:border-codiq-accent aria-pressed:bg-codiq-accent-soft aria-pressed:text-codiq-accent";
 
 function Presets({ pick }: { pick: (accent: string | null, font: StoreFont) => void }) {
   return (
@@ -32,12 +33,13 @@ function Presets({ pick }: { pick: (accent: string | null, font: StoreFont) => v
       <p className="mb-2 text-xs font-bold text-codiq-text-secondary">{arStoreTheme.presets}</p>
       <div className="flex flex-wrap gap-2">
         {STORE_THEME_PRESETS.map((preset) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={preset.key}
             type="button"
             data-testid={`theme-preset-${preset.key}`}
             onClick={() => pick(preset.accent, preset.font)}
-            className={`${chip} inline-flex items-center gap-2`}
           >
             <span
               aria-hidden
@@ -45,7 +47,7 @@ function Presets({ pick }: { pick: (accent: string | null, font: StoreFont) => v
               style={{ background: preset.accent ?? PLATFORM_ACCENT }}
             />
             {arStoreTheme[`preset.${preset.key}`]}
-          </button>
+          </Button>
         ))}
       </div>
     </div>
@@ -69,14 +71,9 @@ function ColourField({ accent, set }: { accent: string | null; set: (v: string |
         <code dir="ltr" className="text-xs text-codiq-text-secondary">
           {accent ?? PLATFORM_ACCENT}
         </code>
-        <button
-          type="button"
-          aria-pressed={accent === null}
-          onClick={() => set(null)}
-          className={chip}
-        >
+        <Chip on={accent === null} onClick={() => set(null)}>
           {arStoreTheme.platformColour}
-        </button>
+        </Chip>
       </div>
       {drawn && drawn !== accent ? (
         <p data-testid="theme-deepened" className="mt-2 text-xs text-codiq-text-muted">
@@ -102,7 +99,7 @@ function FontField({ font, set }: { font: StoreFont; set: (font: StoreFont) => v
             aria-pressed={font === option}
             data-testid={`theme-font-${option}`}
             onClick={() => set(option)}
-            className={`${chip} text-start`}
+            className={fontChoice}
           >
             <span className="block text-sm" style={{ fontFamily: fontStack(option) }}>
               {arStoreTheme.sample}
@@ -123,7 +120,7 @@ export function ThemeCard({ settings, base, onSaved }: CardProps) {
   const [font, setFont] = useState<StoreFont>(settings.themeFont);
   const changed = accent !== settings.themeAccent || font !== settings.themeFont;
   return (
-    <Card
+    <SettingsCard
       icon={Paintbrush}
       title={arStoreTheme.title}
       hint={arStoreTheme.hint}
@@ -152,6 +149,6 @@ export function ThemeCard({ settings, base, onSaved }: CardProps) {
         </div>
         <ThemePreview accent={accent} font={font} storeName={settings.name} />
       </div>
-    </Card>
+    </SettingsCard>
   );
 }

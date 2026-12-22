@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { reliabilityView, type ReliabilityView } from "@/lib/customer-reliability";
 import { ReliabilityCheck } from "./ReliabilityCheck";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 export function CustomerReliabilityPanel({ storeSlug }: { storeSlug: string }) {
   const [phone, setPhone] = useState("");
@@ -22,9 +23,11 @@ export function CustomerReliabilityPanel({ storeSlug }: { storeSlug: string }) {
     };
   }, [storeSlug]);
   return (
-    <section
+    <Card
+      as="section"
+      look="lg line"
       data-testid="customer-reliability"
-      className="max-w-2xl space-y-4 rounded-3xl border border-codiq-border bg-codiq-surface p-5"
+      className="max-w-2xl space-y-4"
     >
       <h2 className="text-lg font-bold text-codiq-text">{t("reliability.title")}</h2>
       <p className="text-sm leading-7 text-codiq-text-muted">{t("reliability.intro")}</p>
@@ -47,6 +50,6 @@ export function CustomerReliabilityPanel({ storeSlug }: { storeSlug: string }) {
         label={t("reliability.check")}
         dailyLimit={view?.dailyLimit}
       />
-    </section>
+    </Card>
   );
 }

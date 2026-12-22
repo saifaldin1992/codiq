@@ -23,6 +23,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import type { Profile, Day } from "./market-profile-types";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type Geography = {
   governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
@@ -201,7 +202,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         <Notice tone="success" testId="market-profile-notice">{notice}</Notice>
       ) : null}
 
-      <section className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Store className="h-5 w-5 text-codiq-accent" />
@@ -287,9 +288,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
             </p>
           ) : null}
         </div>
-      </section>
+      </Card>
 
-      <section className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" className="space-y-4">
         <p className="text-base font-bold text-codiq-text">ما يراه الزبون عن متجرك</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
@@ -434,9 +435,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         >
           {busy === "save" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} حفظ
         </Button>
-      </section>
+      </Card>
 
-      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">صورة الغلاف</p>
         <div className="h-32 overflow-hidden rounded-2xl bg-codiq-accent-soft">
           {data.profile.coverUrl ? (
@@ -473,12 +474,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
         <p className="text-xs text-codiq-text-muted">
           تظهر الصورة الغلاف خلف شعار متجرك في السوق. لا يظهر الغلاف قبل قبول متجرك في السوق.
         </p>
-      </section>
+      </Card>
 
-      <section
-        className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-        data-testid="market-reputation"
-      >
+      <Card as="section" className="space-y-3" data-testid="market-reputation">
         <p className="text-base font-bold text-codiq-text">سمعتك في السوق</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Fact
@@ -521,7 +519,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           تُحسب النتيجة من طلباتك المكتملة، وسرعة ردّك، وقلّة الإلغاء، وتقييمات زبائنك، ودقّة
           مخزونك. تُحدَّث كل ساعة.
         </p>
-      </section>
+      </Card>
     </div>
   );
 }

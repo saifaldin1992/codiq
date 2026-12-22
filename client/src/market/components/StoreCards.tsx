@@ -7,6 +7,7 @@ import { BadgeCheck, Clock3, MapPin, Store } from "lucide-react";
 import type { MarketStoreCard } from "../market-types";
 import { MarkChips, RatingInline, TierChip } from "./StoreBadges";
 import { LOCALE } from "@/lib/locale";
+import { Card } from "@/components/ui/card";
 
 function StoreLogo({ store, size }: { store: MarketStoreCard; size: "sm" | "md" }) {
   const box = size === "sm" ? "h-12 w-12" : "h-14 w-14";
@@ -71,9 +72,11 @@ export function StoreShelfCard({ store }: { store: MarketStoreCard }) {
 
 export function StoreListRow({ store }: { store: MarketStoreCard }) {
   return (
-    <Link
+    <Card
+      as={Link}
+      look="md"
       href={`/s/${encodeURIComponent(store.slug)}`}
-      className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm"
+      className="flex items-center gap-3"
       data-testid={`market-store-row-${store.slug}`}
     >
       <StoreLogo store={store} size="md" />
@@ -115,6 +118,6 @@ export function StoreListRow({ store }: { store: MarketStoreCard }) {
           <MarkChips marks={store.marks} />
         </div>
       </div>
-    </Link>
+    </Card>
   );
 }

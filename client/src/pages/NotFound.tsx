@@ -7,6 +7,8 @@ import { Link } from "wouter";
 import { Compass, Home } from "lucide-react";
 import { t } from "@/i18n";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
+import { buttonLook } from "@/components/ui/button";
 
 const WORDS = {
   page: { title: "notFound.title", body: "notFound.body", testId: "not-found" },
@@ -28,19 +30,16 @@ function Missing({ words }: { words: (typeof WORDS)[keyof typeof WORDS] }) {
       data-testid={words.testId}
       className="grid min-h-screen place-items-center bg-codiq-canvas px-4 py-10"
     >
-      <div className="w-full max-w-md rounded-[28px] border border-codiq-border bg-codiq-surface p-8 text-center shadow-sm">
+      <Card look="xl" className="w-full max-w-md text-center">
         <IconTile icon={Compass} size="lg" className="mx-auto" />
         <p className="mt-5 text-4xl font-black tabular-nums text-codiq-text">404</p>
         <h1 className="mt-2 text-xl font-bold text-codiq-text">{t(words.title)}</h1>
         <p className="mt-3 text-sm leading-7 text-codiq-text-muted">{t(words.body)}</p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
-        >
+        <Link href="/" className={buttonLook({ className: "mt-6" })}>
           <Home className="h-4 w-4" aria-hidden="true" />
           {t("notFound.home")}
         </Link>
-      </div>
+      </Card>
     </main>
   );
 }

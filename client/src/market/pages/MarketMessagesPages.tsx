@@ -21,6 +21,8 @@ import {
 } from "../../messaging/types";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
@@ -40,9 +42,11 @@ function TicketsRow() {
   }, []);
   if (!summary?.open) return null;
   return (
-    <Link
+    <Card
+      as={Link}
+      look="md"
       href="/tickets"
-      className="flex items-center justify-between gap-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+      className="flex items-center justify-between gap-2"
       data-testid="market-messages-tickets"
     >
       <span className="flex items-center gap-2 text-sm font-black text-codiq-text">
@@ -54,16 +58,18 @@ function TicketsRow() {
           بانتظار ردّك: {summary.awaitingYou.toLocaleString(LOCALE)}
         </span>
       ) : null}
-    </Link>
+    </Card>
   );
 }
 
 function ConversationRow({ conversation }: { conversation: Conversation }) {
   return (
     <li>
-      <Link
+      <Card
+        as={Link}
+        look="md"
         href={`/messages/${conversation.id}`}
-        className="block space-y-1 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+        className="block space-y-1"
         data-testid={`market-conversation-${conversation.store.slug}`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -85,7 +91,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
             رسالة جديدة
           </p>
         ) : null}
-      </Link>
+      </Card>
     </li>
   );
 }
@@ -174,19 +180,17 @@ export function MessageStoreButton({
   };
   return (
     <>
-      <button
+      <Button
+        variant="outline"
+        size={compact ? "xs" : "default"}
         type="button"
         disabled={busy}
         onClick={open}
-        className={
-          compact
-            ? "inline-flex items-center gap-1 rounded-full bg-codiq-surface-sunken px-3 py-1.5 text-xs font-bold text-codiq-text"
-            : secondary
-        }
+        className={compact ? "" : "w-full"}
         data-testid="market-message-store"
       >
         <MessagesSquare className="h-4 w-4" /> راسل المتجر
-      </button>
+      </Button>
       {compact ? null : <Failure text={failure} />}
     </>
   );

@@ -16,6 +16,7 @@ import {
   type PushState,
 } from "@/lib/push";
 import { storefrontRequest } from "@/lib/storefront-request";
+import { Button } from "@/components/ui/button";
 
 const TONES = {
   market: {
@@ -23,14 +24,14 @@ const TONES = {
     title: "text-codiq-text",
     icon: "text-codiq-accent",
     muted: "text-codiq-text-muted",
-    button: "bg-codiq-accent text-codiq-surface",
+    button: "",
   },
   store: {
     card: "rounded-[22px] bg-[var(--storefront-surface)] p-4 shadow-sm",
     title: "text-[var(--storefront-text)]",
     icon: "text-[var(--storefront-accent)]",
     muted: "text-[var(--storefront-muted)]",
-    button: "bg-[var(--storefront-accent)] text-codiq-on-fill",
+    button: "bg-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-hover)]",
   },
 } as const;
 
@@ -86,15 +87,16 @@ export function PushCard({ place, tone }: { place: PushPlace; tone: keyof typeof
       </p>
       <p className={`mt-1 text-xs ${look.muted}`}>{t("push.hint")}</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button
+        <Button
+          size="sm"
           type="button"
           disabled={busy}
           onClick={() => void (state.subscribed ? off() : on(marketing))}
-          className={`rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-50 ${look.button}`}
+          className={look.button}
           data-testid="push-switch"
         >
           {t(state.subscribed ? "push.off" : "push.on")}
-        </button>
+        </Button>
         <label className={`flex items-center gap-2 text-sm ${look.title}`}>
           <input
             type="checkbox"

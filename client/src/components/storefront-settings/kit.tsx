@@ -11,6 +11,7 @@ import type { HomeSection } from "@/lib/storefront-api";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 /** ق-211: a page the merchant wrote himself, linked from «روابط مهمة» in the footer. */
 export type LandingMode = "off" | "all" | "selected";
@@ -58,9 +59,8 @@ export function call<T>(url: string, init?: RequestInit): Promise<T> {
   return typeof init?.body === "string" ? dashboardApi<T>(url, init) : dashboardFetch<T>(url, init);
 }
 
-const card = "rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm sm:p-6";
 
-export function Card({
+export function SettingsCard({
   icon: Icon,
   title,
   hint,
@@ -74,7 +74,7 @@ export function Card({
   testId: string;
 }) {
   return (
-    <section data-testid={testId} className={card}>
+    <Card as="section" data-testid={testId}>
       <div className="flex items-start gap-3">
         <IconTile icon={Icon} />
         <div>
@@ -83,7 +83,7 @@ export function Card({
         </div>
       </div>
       <div className="mt-5">{children}</div>
-    </section>
+    </Card>
   );
 }
 

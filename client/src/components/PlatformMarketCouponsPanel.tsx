@@ -10,6 +10,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Coupon = {
   id: string;
@@ -37,8 +38,6 @@ type Report = {
   couponsIssued: number;
   couponsUsed: number;
 };
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const money = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
 const EMPTY = {
   code: "",
@@ -130,13 +129,10 @@ export function PlatformMarketCouponsPanel() {
             ["كوبونات استُخدمت", report.couponsUsed.toLocaleString("ar-IQ")],
             ["نقاط في أرصدة المتسوّقين", report.pointsOutstanding.toLocaleString("ar-IQ")],
           ].map(([label, value]) => (
-            <div
-              key={label}
-              className="rounded-[20px] border border-codiq-border bg-codiq-surface p-4"
-            >
+            <Card look="md line" key={label}>
               <p className="text-xs text-codiq-text-muted">{label}</p>
               <p className="text-lg font-black text-codiq-text">{value}</p>
-            </div>
+            </Card>
           ))}
         </section>
       ) : null}
@@ -146,7 +142,7 @@ export function PlatformMarketCouponsPanel() {
       {notice ? (
         <Notice tone="success" testId="market-coupons-admin-notice">{notice}</Notice>
       ) : null}
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         <h3 className="font-bold text-codiq-text">كوبون جديد</h3>
         <p className="text-xs text-codiq-text-muted">
           كوبون السوق على حساب المنصّة: يدفع المتسوّق أقلّ، ويُدفع للمتجر كامل المبلغ.
@@ -244,8 +240,8 @@ export function PlatformMarketCouponsPanel() {
         >
           <Plus className="h-4 w-4" /> إنشاء
         </Button>
-      </section>
-      <section className={card}>
+      </Card>
+      <Card as="section" className="space-y-3">
         {!coupons ? <LoadingSkeleton /> : coupons.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا كوبونات بعد.</p>
         ) : (
@@ -278,7 +274,7 @@ export function PlatformMarketCouponsPanel() {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

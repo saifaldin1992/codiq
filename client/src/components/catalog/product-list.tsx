@@ -23,6 +23,7 @@ import {
 } from "./list-filters";
 import { type Category, type Product, SHORT_QUERY_MESSAGE } from "./shared";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type ProductListProps = {
   products: Product[];
@@ -154,12 +155,13 @@ export function ProductListSection(props: ProductListProps) {
       {/* PG-6: the floor the server's schema enforces, said on the client so a single
       character never becomes a 400 the merchant has to read. */}
       {props.tooShort ? (
-        <div
+        <Card
+          look="xl"
           data-testid="product-search-min-length"
-          className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted"
+          className="text-sm text-codiq-text-muted"
         >
           {SHORT_QUERY_MESSAGE}
-        </div>
+        </Card>
       ) : (
         <>
           {products.map(props.renderCard)}

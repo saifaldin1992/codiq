@@ -14,12 +14,10 @@ import { Button } from "@/components/ui/button";
 import { ReturnKindPicker, type ReturnKind } from "@/components/returns/ReturnKindPicker";
 import { errorMessage, storefrontApi } from "@/lib/storefront-api";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
+import { TextAreaField } from "@/components/ui/field";
 
 const SENT = "rounded-2xl bg-codiq-success-soft px-4 py-3 text-sm font-semibold text-codiq-success";
-const REASON_BOX = [
-  "mt-1 w-full rounded-xl border border-codiq-warning-border bg-codiq-surface",
-  "px-3 py-2 text-sm outline-none focus:border-codiq-warning",
-].join(" ");
 
 function useReturnRequest(slug: string, orderId: string) {
   const [busy, setBusy] = useState(false);
@@ -52,9 +50,11 @@ function ReturnForm(props: {
 }) {
   const { reason, setReason, kind, setKind, busy, error } = props;
   return (
-    <section
+    <Card
+      as="section"
+      look="lg line"
       data-testid="request-return-panel"
-      className="rounded-[26px] border border-codiq-warning-border bg-codiq-surface p-5"
+      className="border-codiq-warning-border"
     >
       <h2 className="font-black text-codiq-warning">{t("returns.title")}</h2>
       <p className="mt-1 text-xs leading-6 text-codiq-warning">{t("returns.notInstant")}</p>
@@ -64,7 +64,7 @@ function ReturnForm(props: {
       <label htmlFor="return-reason" className="mt-4 block text-xs font-bold text-codiq-warning">
         {t("returns.reasonLabel")}
       </label>
-      <textarea
+      <TextAreaField
         id="return-reason"
         data-testid="return-reason"
         value={reason}
@@ -72,7 +72,7 @@ function ReturnForm(props: {
         rows={3}
         onChange={(event) => setReason(event.target.value)}
         placeholder={t("returns.reasonPlaceholder")}
-        className={REASON_BOX}
+        className="mt-1.5 border-codiq-warning-border"
       />
       <div className="mt-3 flex gap-2">
         <Button
@@ -93,7 +93,7 @@ function ReturnForm(props: {
           {error}
         </Notice>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

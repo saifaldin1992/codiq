@@ -33,7 +33,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonLook } from "@/components/ui/button";
 import { CodOutstandingCard } from "@/components/CodOutstandingCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
@@ -45,6 +45,7 @@ import { shareStoreLink } from "@/lib/store-share";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { DateRangeForm } from "@/components/home/DateRangeForm";
 
 type DaySummary = {
@@ -195,10 +196,7 @@ function Kpi({
   testId: string;
 }) {
   return (
-    <article
-      data-testid={testId}
-      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="article" data-testid={testId}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
         <IconTile icon={Icon} size="sm" />
@@ -207,7 +205,7 @@ function Kpi({
         {value}
       </p>
       <div className="mt-2">{children}</div>
-    </article>
+    </Card>
   );
 }
 
@@ -255,14 +253,11 @@ function Panel({
   testId?: string;
 }) {
   return (
-    <section
-      data-testid={testId}
-      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" data-testid={testId}>
       <h3 className="text-sm font-black text-codiq-text">{title}</h3>
       <p className="mt-0.5 text-[11px] text-codiq-text-muted">{hint}</p>
       <div className="mt-4">{children}</div>
-    </section>
+    </Card>
   );
 }
 
@@ -423,9 +418,10 @@ export function MerchantHome({
         </div>
       ) : null}
 
-      <section
+      <Card
+        as="section"
         data-testid="home-identity"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
+        className="flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
@@ -451,7 +447,7 @@ export function MerchantHome({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           {home.wallet ? (
             <div>
               <p className="text-[11px] font-bold text-codiq-text-muted">
@@ -479,14 +475,14 @@ export function MerchantHome({
               target="_blank"
               rel="noreferrer"
               data-testid="home-open-store"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-codiq-accent px-3 text-sm font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+              className={buttonLook({ size: "sm", className: "rounded-xl" })}
             >
               <ExternalLink className="h-4 w-4" />
               الانتقال إلى المتجر
             </a>
           </div>
         </div>
-      </section>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi testId="kpi-sales" label="المبيعات" value={money(today.salesIqd)} icon={Banknote}>
@@ -527,10 +523,7 @@ export function MerchantHome({
         </Kpi>
       </div>
 
-      <section
-        data-testid="home-today"
-        className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-      >
+      <Card as="section" data-testid="home-today">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-black text-codiq-text">ماذا يحدث اليوم؟</h2>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-codiq-text-muted">
@@ -547,38 +540,41 @@ export function MerchantHome({
         </div>
         <ul className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
           <li>
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={() => navigate(dashboard("/orders/action-needed"))}
-              className="inline-flex items-center gap-1.5 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-codiq-accent-on-soft hover:bg-codiq-accent hover:text-codiq-on-fill"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               {number.format(newToday)} طلب جديد اليوم
-            </button>
+            </Button>
           </li>
           {awaitingTransfer ? (
             <li>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={() => navigate(dashboard("/orders"))}
-                className="inline-flex items-center gap-1.5 rounded-full bg-codiq-warning-soft px-3 py-1.5 text-codiq-warning"
+                className="text-codiq-warning"
               >
                 <Wallet className="h-3.5 w-3.5" />
                 {number.format(awaitingTransfer)} طلب بانتظار التحويل
-              </button>
+              </Button>
             </li>
           ) : null}
           <li>
-            <button
+            <Button variant="destructive-soft" size="sm"
               type="button"
               onClick={() => navigate(dashboard("/products/inventory"))}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ${home.lowStock.count ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-success-soft text-codiq-success"}`}
+              className={home.lowStock.count ? "" : "bg-codiq-success-soft text-codiq-success"}
             >
               <Boxes className="h-3.5 w-3.5" />
               {home.lowStock.count
                 ? `${number.format(home.lowStock.count)} منتج مخزونه منخفض`
                 : "المخزون بخير"}
-            </button>
+            </Button>
           </li>
           <li>
             <Badge tone="neutral" size="lg">
@@ -594,14 +590,11 @@ export function MerchantHome({
             navigate={navigate}
           />
         </div>
-      </section>
+      </Card>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-5">
-          <section
-            data-testid="home-indicators"
-            className="rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-          >
+          <Card as="section" data-testid="home-indicators">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-base font-black text-codiq-text">مؤشرات رئيسية</h2>
@@ -705,13 +698,13 @@ export function MerchantHome({
                 ) : (
                   <div className="text-xs text-codiq-text-muted">
                     لا مبيعات في هذه الفترة.{" "}
-                    <button
+                    <Button
+                      variant="text"
                       type="button"
                       onClick={() => navigate(dashboard("/products/add"))}
-                      className="font-bold text-codiq-accent hover:underline"
                     >
                       أضف منتجك الأول
-                    </button>
+                    </Button>
                   </div>
                 )}
               </Panel>
@@ -761,14 +754,14 @@ export function MerchantHome({
                     ))}
                     {home.lowStock.count > home.lowStock.products.length ? (
                       <li>
-                        <button
+                        <Button
+                          variant="text"
                           type="button"
                           onClick={() => navigate(dashboard("/products/inventory"))}
-                          className="font-bold text-codiq-accent hover:underline"
                         >
                           و{number.format(home.lowStock.count - home.lowStock.products.length)}{" "}
                           غيرها — افتح المخزون
-                        </button>
+                        </Button>
                       </li>
                     ) : null}
                   </ul>
@@ -777,12 +770,9 @@ export function MerchantHome({
                 )}
               </Panel>
             </div>
-          </section>
+          </Card>
 
-          <section
-            data-testid="home-orders"
-            className="rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-          >
+          <Card as="section" data-testid="home-orders">
             <Tabs defaultValue="orders">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <TabsList className="rounded-xl bg-codiq-neutral-soft">
@@ -793,14 +783,10 @@ export function MerchantHome({
                     المبيعات
                   </TabsTrigger>
                 </TabsList>
-                <button
-                  type="button"
-                  onClick={() => navigate(dashboard("/orders"))}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent hover:underline"
-                >
+                <Button variant="text" type="button" onClick={() => navigate(dashboard("/orders"))}>
                   قائمة إدارة الطلبات
                   <ArrowLeft className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
               <TabsContent value="orders" className="mt-4">
                 {home.recentOrders.length ? (
@@ -820,14 +806,14 @@ export function MerchantHome({
                         {home.recentOrders.map((order) => (
                           <tr key={order.id} className="border-t border-codiq-border">
                             <td className="py-2.5">
-                              <button
+                              <Button
+                                variant="text"
                                 type="button"
                                 onClick={() => navigate(dashboard(`/orders/${order.id}`))}
-                                className="font-bold text-codiq-accent hover:underline"
                                 dir="ltr"
                               >
                                 {order.orderNumber}
-                              </button>
+                              </Button>
                             </td>
                             <td className="font-semibold text-codiq-text">
                               {order.customerName}
@@ -901,16 +887,13 @@ export function MerchantHome({
                 </div>
               </TabsContent>
             </Tabs>
-          </section>
+          </Card>
         </div>
 
         <aside className="space-y-4">
           {home.wallet
             ? ((wallet) => (
-                <section
-                  data-testid="home-balance"
-                  className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-                >
+                <Card as="section" data-testid="home-balance">
                   <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
                     <Wallet className="h-4 w-4 text-codiq-accent" />
                     الرصيد المتاح
@@ -932,14 +915,11 @@ export function MerchantHome({
                   >
                     مراجعة التسويات
                   </Button>
-                </section>
+                </Card>
               ))(home.wallet)
             : null}
           <CodOutstandingCard storeSlug={storeSlug} href={dashboard("/orders/delivery")} />
-          <section
-            data-testid="home-address"
-            className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-          >
+          <Card as="section" data-testid="home-address">
             <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
               <MapPin className="h-4 w-4 text-codiq-accent" />
               عنوان المتجر
@@ -958,18 +938,16 @@ export function MerchantHome({
                 {store.supportPhone}
               </p>
             ) : null}
-            <button
+            <Button
+              variant="text"
               type="button"
               onClick={() => navigate(dashboard("/settings/storefront"))}
-              className="mt-3 text-xs font-bold text-codiq-accent hover:underline"
+              className="mt-3"
             >
               {store.addressLine ? "تعديل" : "أضف العنوان"}
-            </button>
-          </section>
-          <section
-            data-testid="home-settings"
-            className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-          >
+            </Button>
+          </Card>
+          <Card as="section" data-testid="home-settings">
             <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
               <Settings2 className="h-4 w-4 text-codiq-accent" />
               الإعدادات
@@ -999,7 +977,7 @@ export function MerchantHome({
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         </aside>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ChevronLeft, Search } from "lucide-react";
 import { ProductBrowser } from "../components/ProductBrowser";
+import { Card } from "@/components/ui/card";
 
 export function MarketStoreProductsPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -24,7 +25,7 @@ export function MarketStoreProductsPage() {
         }}
         role="search"
       >
-        <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+        <Card as="label" look="sm soft" className="flex items-center gap-2">
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={draft}
@@ -34,7 +35,7 @@ export function MarketStoreProductsPage() {
             className="w-full bg-transparent text-sm outline-none"
             data-testid="market-store-products-search"
           />
-        </label>
+        </Card>
       </form>
       <ProductBrowser
         key={query}

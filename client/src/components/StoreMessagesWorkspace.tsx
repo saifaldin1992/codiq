@@ -18,6 +18,7 @@ import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 const FILTERS = [
   { value: "waiting_store", label: "تنتظر ردّك" },
   { value: "", label: "الكلّ" },
@@ -25,10 +26,6 @@ const FILTERS = [
   { value: "open", label: "مع المساعد" },
   { value: "closed", label: "منتهية" },
 ];
-const card = [
-  "space-y-3 rounded-[24px] border border-codiq-border",
-  "bg-codiq-surface p-5 shadow-sm",
-].join(" ");
 
 function useInbox(storeSlug: string, filter: string) {
   const [items, setItems] = useState<Conversation[] | null>(null);
@@ -135,12 +132,12 @@ function StoreThreadView({
   onBack: () => void;
 }) {
   return (
-    <div className={`max-w-[720px] ${card}`} data-testid="store-messages-thread">
+    <Card className="max-w-[720px] space-y-3" data-testid="store-messages-thread">
       <Button variant="ghost" onClick={onBack} className="gap-1 px-0">
         <ArrowRight className="h-4 w-4" /> كلّ الرسائل
       </Button>
       <MessageThread api={api} side="store" savedReplies={replies} />
-    </div>
+    </Card>
   );
 }
 
@@ -168,7 +165,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
       />
     );
   return (
-    <div className={`max-w-[720px] ${card}`} data-testid="store-messages">
+    <Card className="max-w-[720px] space-y-3" data-testid="store-messages">
       <h2 className="flex items-center gap-2 text-lg font-black">
         <MessagesSquare className="h-5 w-5" /> رسائل الزبائن
       </h2>
@@ -201,7 +198,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
         </Button>
       ) : null}
       <SavedRepliesManager saved={saved} />
-    </div>
+    </Card>
   );
 }
 

@@ -31,7 +31,7 @@ import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
 import { readError } from "@/lib/read-error";
 import { dateTimeFormat as when } from "@/lib/locale";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 
@@ -140,7 +140,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
   }
 
   return (
-    <PanelCard className="max-w-[680px]">
+    <Card look="xl" className="max-w-[680px]">
       <SectionLabel icon={ShieldCheck} className="mb-2">أمان الحساب</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير كلمة المرور</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
@@ -239,7 +239,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تغيير كلمة المرور"}
         </Button>
       </form>
-    </PanelCard>
+    </Card>
   );
 }
 
@@ -282,7 +282,7 @@ function SessionsCard() {
   const others = (sessions ?? []).filter((session) => !session.current).length;
 
   return (
-    <PanelCard className="max-w-[860px]">
+    <Card look="xl" className="max-w-[860px]">
       <SectionLabel icon={MonitorSmartphone} className="mb-2">الجلسات والأجهزة</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">
         ما الذي يدخل إلى حسابك الآن
@@ -368,6 +368,6 @@ function SessionsCard() {
           )}
         </>
       )}
-    </PanelCard>
+    </Card>
   );
 }

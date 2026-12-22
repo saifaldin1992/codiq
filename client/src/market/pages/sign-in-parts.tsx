@@ -5,10 +5,7 @@ import { PasswordInputWithMeter } from "@/components/ui/password-input-with-mete
 import { fieldLook, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { LoaderCircle } from "lucide-react";
-
-export const primary =
-  "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
-export const quiet = "w-full text-xs font-bold text-codiq-accent";
+import { Button } from "@/components/ui/button";
 
 export function Problem({ text }: { text: string | null }) {
   return text ? (
@@ -74,15 +71,16 @@ export function SubmitButton(props: {
   children: ReactNode;
 }) {
   return (
-    <button
+    <Button
+      size="lg"
       type="submit"
       disabled={props.busy || !props.ready}
-      className={primary}
+      className="w-full"
       data-testid={props.testId}
     >
       {props.busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null}{" "}
       {props.children}
-    </button>
+    </Button>
   );
 }
 

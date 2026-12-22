@@ -43,6 +43,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
 
 type Review = {
   id: string;
@@ -141,7 +143,7 @@ export function MarketStorePage() {
         </button>
       </div>
 
-      <section className="relative mx-4 -mt-12 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="relative mx-4 -mt-12 space-y-3">
         <div className="flex items-start gap-3">
           {store.logoUrl ? (
             <img loading="eager"
@@ -217,17 +219,14 @@ export function MarketStorePage() {
 
         <a
           href={store.storefrontPath}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface"
+          className={buttonLook({ size: "lg", className: "w-full" })}
           data-testid="market-store-visit"
         >
           <Store className="h-4 w-4" /> تسوّق من المتجر
         </a>
-      </section>
+      </Card>
 
-      <section
-        className="mx-4 space-y-2 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-store-badges"
-      >
+      <Card as="section" look="md" className="mx-4 space-y-2" data-testid="market-store-badges">
         <button
           type="button"
           onClick={() => setBadgeSheet(true)}
@@ -249,7 +248,7 @@ export function MarketStorePage() {
         ) : (
           <p className="text-xs text-codiq-text-muted">لم يكسب المتجر شارات بعد.</p>
         )}
-      </section>
+      </Card>
 
       <div className="mx-4 space-y-5" data-testid="market-store-products">
         <ReelsShelf storeSlug={store.slug} title="ريلز المتجر" />
@@ -284,10 +283,7 @@ export function MarketStorePage() {
         />
       </div>
 
-      <section
-        className="mx-4 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-store-hours"
-      >
+      <Card as="section" look="md" className="mx-4 space-y-3" data-testid="market-store-hours">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-black text-codiq-text">أوقات الدوام</h2>
           {hours.openNow === null ? null : (
@@ -313,12 +309,9 @@ export function MarketStorePage() {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
 
-      <section
-        className="mx-4 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-store-details"
-      >
+      <Card as="section" look="md" className="mx-4 space-y-3" data-testid="market-store-details">
         <h2 className="text-sm font-black text-codiq-text">عن المتجر</h2>
         {store.about ? (
           <p className="text-sm leading-6 text-codiq-text-secondary">{store.about}</p>
@@ -348,7 +341,7 @@ export function MarketStorePage() {
               href={`https://www.openstreetmap.org/?mlat=${store.location.latitude}&mlon=${store.location.longitude}#map=17/${store.location.latitude}/${store.location.longitude}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-3 py-2 text-xs font-bold text-codiq-text"
+              className={buttonLook({ variant: "outline", size: "xs" })}
               data-testid="market-store-directions"
             >
               <ExternalLink className="h-3.5 w-3.5" /> الاتجاهات إلى المتجر
@@ -359,18 +352,15 @@ export function MarketStorePage() {
               href={`https://wa.me/${store.whatsapp.replace(/[^\d]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-3 py-2 text-xs font-bold text-codiq-text"
+              className={buttonLook({ variant: "outline", size: "xs" })}
             >
               <MessageCircle className="h-3.5 w-3.5" /> تواصل مع المتجر
             </a>
           ) : null}
         </div>
-      </section>
+      </Card>
 
-      <section
-        className="mx-4 space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-store-reviews"
-      >
+      <Card as="section" look="md" className="mx-4 space-y-3" data-testid="market-store-reviews">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-black text-codiq-text">تقييمات المتجر</h2>
           {store.ratingCount ? (
@@ -397,7 +387,7 @@ export function MarketStorePage() {
             عرض المزيد من التقييمات
           </Link>
         ) : null}
-      </section>
+      </Card>
 
       {badgeSheet ? (
         <BadgeSheet
@@ -505,14 +495,9 @@ function BadgeSheet({
       >
         <div className="mb-2 flex items-center justify-between">
           <p className="text-base font-black text-codiq-text">شارات المتجر</p>
-          <button
-            type="button"
-            aria-label="إغلاق"
-            className="rounded-full p-2 text-codiq-text-muted"
-            onClick={onClose}
-          >
+          <Button variant="ghost" size="icon-sm" type="button" aria-label="إغلاق" onClick={onClose}>
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
         <p className="mb-4 text-xs text-codiq-text-muted">
           {score !== null

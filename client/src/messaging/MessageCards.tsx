@@ -5,9 +5,8 @@
 import { Link } from "wouter";
 import type { MessageCard, OrderCard, ThreadSide, TicketCard } from "./types";
 import { LOCALE } from "@/lib/locale";
-
-const box =
-  "space-y-1.5 rounded-2xl border border-codiq-border bg-codiq-surface p-3";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 const linkClass = "inline-block text-xs font-bold text-codiq-accent underline";
 
 function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
@@ -15,7 +14,7 @@ function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
   // The market's router is rooted at /market; the storefront's link is the server's, absolute.
   const href = side === "shopper" ? `/orders/${card.orderId}` : card.link;
   return (
-    <div className={box} data-testid="message-card-order">
+    <Card look="sm line" className="space-y-1.5" data-testid="message-card-order">
       <p className="text-sm font-black text-codiq-text">طلب {card.orderNumber}</p>
       <p className="text-xs text-codiq-text-secondary">
         {card.statusLabel}
@@ -32,7 +31,7 @@ function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
           {card.canCancel ? "افتح الطلب للإلغاء" : "تتبّع الطلب"}
         </Link>
       ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -43,7 +42,7 @@ function TicketBox({ card, linked }: { card: TicketCard; linked: boolean }) {
       ? `/tickets/new?order=${encodeURIComponent(card.orderId)}`
       : null;
   return (
-    <div className={box} data-testid="message-card-ticket">
+    <Card look="sm line" className="space-y-1.5" data-testid="message-card-ticket">
       <p className="text-sm font-black text-codiq-text">الطلب {card.orderNumber}</p>
       {card.reason ? (
         <p className="text-xs text-codiq-text-secondary">{card.reason}</p>
@@ -53,7 +52,7 @@ function TicketBox({ card, linked }: { card: TicketCard; linked: boolean }) {
           {card.ticketId ? "افتح التذكرة" : "افتح تذكرة دعم"}
         </Link>
       ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -73,7 +72,7 @@ export function MessageCardView({
   if (card.type === "rating") return null;
   if (card.type === "articles")
     return (
-      <div className={box} data-testid="message-card-articles">
+      <Card look="sm line" className="space-y-1.5" data-testid="message-card-articles">
         {card.items.map((item) => (
           <details key={item.id} className="text-xs">
             <summary className="cursor-pointer font-bold text-codiq-text">
@@ -84,21 +83,22 @@ export function MessageCardView({
             </p>
           </details>
         ))}
-      </div>
+      </Card>
     );
   if (!onAction) return null;
   return (
     <div className="flex flex-wrap gap-2" data-testid="message-quick-replies">
       {card.options.map((option) => (
-        <button
+        <Button
+          variant="outline-accent"
+          size="xs"
           key={option.action}
           type="button"
           onClick={() => onAction(option.action)}
-          className="rounded-full border border-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-accent"
           data-testid={`message-action-${option.action}`}
         >
           {option.label}
-        </button>
+        </Button>
       ))}
     </div>
   );

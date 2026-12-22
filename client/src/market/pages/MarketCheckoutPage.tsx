@@ -20,6 +20,9 @@ import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -143,9 +146,7 @@ export function MarketCheckoutPage() {
     (payment !== "market_instalments" || (plan && planCode.length === 6));
   return (
     <div className="space-y-4" data-testid="market-checkout">
-      <Link href="/cart" className="text-xs font-bold text-codiq-accent">
-        ← السلة
-      </Link>
+      <Link href="/cart" className="text-xs font-bold text-codiq-accent">← السلة</Link>
       <h1 className="text-xl font-black text-codiq-text">
         إتمام الطلب {shown ? `من ${shown.store.name}` : ""}
       </h1>
@@ -159,35 +160,38 @@ export function MarketCheckoutPage() {
               ["pickup", "استلام من المتجر", Store],
             ] as const
           ).map(([value, label, Icon]) => (
-            <button
+            <Chip
+              on={fulfilment === value}
+              className="py-3 text-sm"
               key={value}
-              type="button"
-              aria-pressed={fulfilment === value}
               onClick={() => setFulfilment(value)}
-              className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-bold ${fulfilment === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border bg-codiq-surface text-codiq-text"}`}
               data-testid={`market-checkout-${value}`}
             >
               <Icon className="h-4 w-4" /> {label}
-            </button>
+            </Chip>
           ))}
         </section>
       ) : null}
       {fulfilment === "pickup" && shown?.store.location ? (
-        <a
+        <Card
+          as="a"
+          look="sm soft"
           href={`https://www.openstreetmap.org/?mlat=${shown.store.location.latitude}&mlon=${shown.store.location.longitude}#map=17/${shown.store.location.latitude}/${shown.store.location.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-2xl bg-codiq-surface p-3 text-xs font-semibold text-codiq-accent shadow-sm"
+          className="flex items-center gap-2 text-xs font-semibold text-codiq-accent"
         >
           <MapPin className="h-4 w-4" /> موقع المتجر
           {shown.store.location.addressLine ? `: ${shown.store.location.addressLine}` : ""} —
           الاتجاهات
-        </a>
+        </Card>
       ) : null}
 
       {summary?.digitalOnly && <DigitalNoAddress />}
-      <section
-        className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
+      <Card
+        as="section"
+        look="md"
+        className="space-y-2"
         data-testid="market-checkout-addresses"
         hidden={summary?.digitalOnly}
       >
@@ -195,10 +199,7 @@ export function MarketCheckoutPage() {
           <p className="text-sm font-black text-codiq-text">
             {fulfilment === "pickup" ? "بيانات التواصل" : "عنوان التوصيل"}
           </p>
-          <Link
-            href="/account/addresses/new"
-            className="text-xs font-bold text-codiq-accent"
-          >
+          <Link href="/account/addresses/new" className="text-xs font-bold text-codiq-accent">
             إضافة عنوان
           </Link>
         </div>
@@ -225,9 +226,9 @@ export function MarketCheckoutPage() {
             </span>
           </label>
         ))}
-      </section>
+      </Card>
 
-      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-2">
         <p className="text-sm font-black text-codiq-text">
           منتجات الطلب {shown ? `(${shown.lines.length.toLocaleString("ar-IQ")})` : ""}
         </p>
@@ -254,21 +255,15 @@ export function MarketCheckoutPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
 
-      <section
-        className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-checkout-payment"
-      >
+      <Card as="section" look="md" className="space-y-2" data-testid="market-checkout-payment">
         <p className="text-sm font-black text-codiq-text">طريقة الدفع</p>
         {(shown?.paymentMethods.length
           ? shown.paymentMethods
           : [{ code: "cod", displayName: "الدفع عند الاستلام", kind: "cash" }]
         ).map((method) => (
-          <label
-            key={method.code}
-            className="flex items-center gap-2 text-sm text-codiq-text"
-          >
+          <label key={method.code} className="flex items-center gap-2 text-sm text-codiq-text">
             <input
               type="radio"
               name="payment"
@@ -288,9 +283,7 @@ export function MarketCheckoutPage() {
               data-testid="market-checkout-pay-card"
             />{" "}
             بطاقة إلكترونيّة{" "}
-            <span className="text-[11px] text-codiq-text-muted">
-              ({summary.online.card.name})
-            </span>
+            <span className="text-[11px] text-codiq-text-muted">({summary.online.card.name})</span>
           </label>
         ) : null}
         {summary?.online.instalments ? (
@@ -341,9 +334,9 @@ export function MarketCheckoutPage() {
             }}
           />
         ) : null}
-      </section>
+      </Card>
 
-      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-2">
         <p className="text-sm font-black text-codiq-text">كوبون الخصم</p>
         <div className="flex gap-2">
           <TextField
@@ -353,14 +346,15 @@ export function MarketCheckoutPage() {
             dir="ltr"
             data-testid="market-checkout-coupon"
           />
-          <button
+          <Button
+            variant="outline-accent"
+            size="xs"
             type="button"
             onClick={() => setCoupon(couponDraft.trim())}
-            className="shrink-0 rounded-full border border-codiq-accent px-4 text-xs font-bold text-codiq-accent"
             data-testid="market-checkout-coupon-apply"
           >
             تطبيق
-          </button>
+          </Button>
         </div>
         {summary?.coupon && "error" in summary.coupon ? (
           <Notice tone="danger" size="sm" testId="market-checkout-coupon-error">
@@ -376,7 +370,8 @@ export function MarketCheckoutPage() {
             {summary.coupon.freeShipping
               ? " — توصيل مجانيّ"
               : ` — وفّرت ${iqd(summary.coupon.discountIqd)}`}{" "}
-            <button
+            <Button
+              variant="text"
               type="button"
               onClick={() => {
                 setCoupon("");
@@ -385,7 +380,7 @@ export function MarketCheckoutPage() {
               className="mr-2 text-codiq-danger"
             >
               إزالة
-            </button>
+            </Button>
           </p>
         ) : null}
         <TextAreaField
@@ -395,10 +390,12 @@ export function MarketCheckoutPage() {
           rows={2}
           placeholder="ملاحظات للمتجر (اختياريّ)"
         />
-      </section>
+      </Card>
       {summary?.platformCoupons.length ? (
-        <section
-          className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
+        <Card
+          as="section"
+          look="md"
+          className="space-y-2"
           data-testid="market-checkout-platform-coupons"
         >
           <p className="text-sm font-black text-codiq-text">كوبونات السوق</p>
@@ -419,34 +416,33 @@ export function MarketCheckoutPage() {
                 <span>
                   <span className="block font-bold text-codiq-text">{entry.title}</span>
                   {entry.reason ? (
-                    <span className="text-[11px] text-codiq-text-muted">
-                      {entry.reason}
-                    </span>
+                    <span className="text-[11px] text-codiq-text-muted">{entry.reason}</span>
                   ) : null}
                 </span>
               </span>
               {entry.usable ? (
-                <span className="font-black text-codiq-success">
-                  − {iqd(entry.discountIqd)}
-                </span>
+                <span className="font-black text-codiq-success">− {iqd(entry.discountIqd)}</span>
               ) : null}
             </label>
           ))}
           {platformCoupon ? (
-            <button
+            <Button
+              variant="text"
               type="button"
               onClick={() => setPlatformCoupon("")}
-              className="text-xs font-bold text-codiq-danger"
+              className="text-codiq-danger"
             >
               بدون كوبون السوق
-            </button>
+            </Button>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
       {summary ? (
-        <section
-          className="space-y-1.5 rounded-[24px] bg-codiq-surface p-4 text-sm shadow-sm"
+        <Card
+          as="section"
+          look="md"
+          className="space-y-1.5 text-sm"
           data-testid="market-checkout-totals"
         >
           <Row label="المجموع الفرعيّ" value={iqd(summary.subtotalIqd)} />
@@ -462,10 +458,7 @@ export function MarketCheckoutPage() {
           />
           {fulfilment === "delivery" ? <DeliveryWindow days={summary.delivery.days} /> : null}
           {!summary.delivery.available && summary.delivery.reason ? (
-            <p
-              className="text-xs text-codiq-danger"
-              data-testid="market-checkout-delivery-problem"
-            >
+            <p className="text-xs text-codiq-danger" data-testid="market-checkout-delivery-problem">
               {summary.delivery.reason}
             </p>
           ) : null}
@@ -486,7 +479,7 @@ export function MarketCheckoutPage() {
               ثمن المنتجات بالأقساط، ورسوم التوصيل {iqd(fee)} نقداً عند الاستلام.
             </p>
           ) : null}
-        </section>
+        </Card>
       ) : (
         <LoadingLine className="text-center" />
       )}
@@ -494,16 +487,17 @@ export function MarketCheckoutPage() {
       {failure ? (
         <Notice tone="danger" size="sm" testId="market-checkout-error">{failure}</Notice>
       ) : null}
-      <button
+      <Button
+        size="lg"
         type="button"
         onClick={() => void place()}
         disabled={!canPlace}
-        className="w-full rounded-full bg-codiq-accent py-3.5 text-sm font-black text-codiq-surface disabled:opacity-50"
+        className="w-full"
         data-testid="market-checkout-place"
       >
         {placing ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} تأكيد الطلب{" "}
         {summary ? `· ${iqd(summary.totalIqd)}` : ""}
-      </button>
+      </Button>
     </div>
   );
 }

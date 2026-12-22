@@ -4,6 +4,7 @@
  */
 import { t } from "@/i18n";
 import { type CouponState, COUPON_STATES } from "./shared";
+import { Chip } from "@/components/ui/chip";
 
 export type CouponTab = CouponState | "all";
 
@@ -18,21 +19,15 @@ export function CouponStateTabs({
   return (
     <div role="tablist" aria-label={t("coupon.tab.label")} className="flex flex-wrap gap-2">
       {tabs.map((value) => (
-        <button
+        <Chip
+          on={tab === value}
           key={value}
-          type="button"
           role="tab"
-          aria-selected={tab === value}
           data-testid={`coupon-tab-${value}`}
           onClick={() => onChange(value)}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-            tab === value
-              ? "bg-codiq-accent text-codiq-on-fill"
-              : "bg-codiq-surface text-codiq-text-secondary hover:bg-codiq-accent-soft"
-          }`}
         >
           {t(value === "all" ? "coupon.tab.all" : `coupon.state.${value}`)}
-        </button>
+        </Chip>
       ))}
     </div>
   );

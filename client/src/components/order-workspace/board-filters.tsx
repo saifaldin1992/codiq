@@ -13,6 +13,7 @@ import { EMPTY_BOARD, type BoardFilters } from "@/lib/order-board";
 import { PAYMENT_METHOD_LABEL, type Order } from "./shared";
 import { ProductFilter } from "./product-filter";
 import { SelectField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABEL).filter((code) => code !== "legacy");
 const PAYMENT_STATUSES = [
@@ -181,14 +182,14 @@ export function BoardFilterBar({
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-bold text-codiq-text-secondary">{t("orders.board.title")}</p>
         {Object.values(value).some(Boolean) ? (
-          <button
+          <Button
+            variant="text"
             type="button"
             data-testid="orders-board-reset"
             onClick={() => onChange(EMPTY_BOARD)}
-            className="text-xs font-bold text-codiq-accent hover:underline"
           >
             {t("orders.board.reset")}
-          </button>
+          </Button>
         ) : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

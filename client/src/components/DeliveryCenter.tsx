@@ -17,13 +17,14 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, FileDown, LoaderCircle, RefreshCw, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonLook } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { CourierName, type CourierRow } from "@/components/delivery-courier";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type OutstandingRow = {
   id: string;
@@ -125,7 +126,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <section className="space-y-5" data-testid="delivery-center">
-      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+      <Card look="xl">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
@@ -140,7 +141,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           <div className="flex flex-wrap gap-2">
             <a
               href={manifestHref}
-              className="inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-sm font-semibold text-codiq-text-secondary hover:bg-codiq-surface-sunken"
+              className={buttonLook({ variant: "outline", size: "sm", className: "rounded-xl" })}
               data-testid="manifest-download"
             >
               <FileDown className="h-4 w-4" />
@@ -192,7 +193,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
         {message ? (
           <Notice tone="success" className="mt-4" testId="delivery-notice">{message}</Notice>
         ) : null}
-      </div>
+      </Card>
 
       {report ? (
         <>
@@ -203,16 +204,16 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
               ["حصّله الناقلون", iqd(report.totals.collectedIqd)],
               ["ما زال عندهم", iqd(report.totals.outstandingIqd)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-[20px] bg-codiq-surface p-4 shadow-sm">
+              <Card look="md" key={label}>
                 <p className="text-xs font-bold text-codiq-text-muted">{label}</p>
                 <p className="mt-1 text-lg font-bold text-codiq-text" dir="ltr">
                   {value}
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-[24px] bg-codiq-surface p-5 shadow-sm">
+          <Card look="lg soft" className="overflow-x-auto">
             <h3 className="mb-3 text-base font-bold text-codiq-text-secondary">
               حسب الناقل
             </h3>
@@ -260,9 +261,9 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
                 التوصيل».
               </p>
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
+          <Card look="lg soft">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="flex items-center gap-2 text-base font-bold text-codiq-text-secondary">
                 <Banknote className="h-4 w-4 text-codiq-accent" />
@@ -337,15 +338,12 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
               </p>
             )}
             {report.outstandingTotal > allOutstanding.length ? (
-              <p
-                className="mt-2 text-xs text-codiq-text-muted"
-                data-testid="outstanding-truncated"
-              >
+              <p className="mt-2 text-xs text-codiq-text-muted" data-testid="outstanding-truncated">
                 يُعرض أوّل {allOutstanding.length} من {report.outstandingTotal} — علّم ما استلمته
                 ثمّ حدّث لتظهر البقيّة.
               </p>
             ) : null}
-          </div>
+          </Card>
         </>
       ) : loading ? (
         <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>

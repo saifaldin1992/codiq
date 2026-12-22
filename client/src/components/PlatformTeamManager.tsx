@@ -30,11 +30,13 @@ import {
   type PlatformPermissionCode,
 } from "@/config/platform-permission-labels";
 import { dateTimeFormat as when } from "@/lib/locale";
-import { copyAndNotify } from "@/lib/notify";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
+import { LoginLinkRow } from "./team/LoginLinkRow";
+
+const SUSPENDED = "border-dashed border-codiq-danger-border bg-codiq-danger-soft";
 
 type StaffMember = {
   id: string;
@@ -120,16 +122,14 @@ export function AuditTimeline() {
   }, [loadPage]);
 
   return (
-    <PanelCard>
+    <Card look="xl">
       <SectionLabel icon={ScrollText} className="mb-2">سجل التدقيق</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">من فعل ماذا، وعلى أي كيان</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         سجل إلحاقي لا يُعدَّل ولا يُحذف — كل إجراء لمالك المنصة أو لعضو من الطاقم يُقيَّد هنا لحظة
         وقوعه.
       </p>
-      {failure ? (
-        <Notice tone="danger" className="mb-4">{failure}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger" className="mb-4">{failure}</Notice> : null}
       {events === null && !failure ? (
         <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
       ) : null}
@@ -164,7 +164,7 @@ export function AuditTimeline() {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
         </Button>
       ) : null}
-    </PanelCard>
+    </Card>
   );
 }
 
@@ -277,7 +277,7 @@ export function PlatformTeamManager() {
         <AuditTimeline />
       ) : (
         <>
-          <PanelCard>
+          <Card look="xl">
             <SectionLabel icon={UserPlus} className="mb-2">إنشاء عضو بكلمة مرور مؤقتة</SectionLabel>
             <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى طاقم المنصة</h2>
             <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
@@ -334,9 +334,9 @@ export function PlatformTeamManager() {
                 </Button>
               </div>
             </form>
-          </PanelCard>
+          </Card>
 
-          <PanelCard>
+          <Card look="xl">
             <div className="mb-5 flex items-center justify-between">
               <SectionLabel icon={UsersRound}>أعضاء الطاقم</SectionLabel>
               <Button
@@ -351,26 +351,12 @@ export function PlatformTeamManager() {
             {failure ? (
               <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>
             ) : null}
-            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-accent-soft px-4 py-3 text-xs font-semibold text-codiq-accent-on-soft">
-              <span>رابط دخول الطاقم:</span>
-              <code
-                dir="ltr"
-                className="min-w-0 break-all rounded-lg bg-codiq-surface px-2 py-1 font-bold"
-              >{`${window.location.origin}/platform/staff/login`}</code>
-              <button
-                type="button"
-                data-testid="platform-team-copy-login-link"
-                className="rounded-lg border border-codiq-accent-on-soft px-2 py-1 font-bold transition hover:bg-codiq-surface"
-                onClick={() =>
-                  void copyAndNotify(
-                    `${window.location.origin}/platform/staff/login`,
-                    "نُسخ رابط الدخول — أرسله لعضو الطاقم."
-                  )
-                }
-              >
-                نسخ
-              </button>
-            </div>
+            <LoginLinkRow
+              path="/platform/staff/login"
+              label="رابط دخول الطاقم:"
+              copied="نُسخ رابط الدخول — أرسله لعضو الطاقم."
+              testId="platform-team-copy-login-link"
+            />
             {notice ? (
               <Notice tone="success" className="mb-4" testId="platform-team-notice">
                 {notice}
@@ -386,10 +372,11 @@ export function PlatformTeamManager() {
             ) : null}
             <div className="space-y-3">
               {team?.map((member) => (
-                <div
+                <Card
+                  look="sm line"
                   key={member.id}
                   data-testid={`platform-team-row-${member.email}`}
-                  className={`rounded-2xl border px-4 py-4 ${member.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-danger-border bg-codiq-danger-soft"}`}
+                  className={member.isActive ? "" : SUSPENDED}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -545,10 +532,10 @@ export function PlatformTeamManager() {
                       }
                     />
                   ) : null}
-                </div>
+                </Card>
               ))}
             </div>
-          </PanelCard>
+          </Card>
         </>
       )}
     </div>

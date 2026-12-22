@@ -21,6 +21,7 @@ import {
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextAreaField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 function Bubble({
   message,
@@ -59,14 +60,15 @@ function Bubble({
         <MessageCardView card={message.card} side={side} onAction={onAction} />
       ) : null}
       {message.mine && message.kind === "text" && !message.deleted ? (
-        <button
+        <Button
+          variant="text"
           type="button"
           onClick={onDelete}
-          className="flex items-center gap-1 text-[10px] text-codiq-text-muted"
+          className="text-codiq-text-muted"
           data-testid="message-delete"
         >
           <Trash2 className="h-3 w-3" /> حذف
-        </button>
+        </Button>
       ) : null}
       {!message.mine && human && message.kind === "text" && !message.deleted ? (
         <ReportButton onReport={onReport} />
@@ -132,15 +134,15 @@ function Composer({
         className="min-w-0 flex-1 resize-none"
         data-testid="message-input"
       />
-      <button
+      <Button
+        size="icon"
         type="submit"
         disabled={disabled || busy || !text.trim()}
         aria-label="أرسل"
-        className="rounded-full bg-codiq-accent p-3 text-codiq-surface disabled:opacity-50"
         data-testid="message-send"
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -251,13 +253,14 @@ export function MessageThread({
       />
       <EscalationLine conversation={conversation} onEscalate={safety.escalate} />
       {state.olderCursor ? (
-        <button
+        <Button
+          variant="text"
           type="button"
           onClick={() => void state.loadOlder()}
-          className="w-full text-xs font-bold text-codiq-accent"
+          className="w-full"
         >
           رسائل أقدم
-        </button>
+        </Button>
       ) : null}
       <ol className="space-y-3">
         {messages.map((message) => (

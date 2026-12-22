@@ -54,6 +54,7 @@ import { DrawerCampaigns, DrawerPolicies } from "@/components/storefront/drawer-
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
 import { errorMessage, StorefrontCategory, storefrontApi } from "@/lib/storefront-api";
 import { storefrontVariables } from "@/lib/storefront-variables";
+import { IconButton } from "@/components/ui/icon-button";
 
 /** ق-199: the merchant's one sentence, above everything, moving — with a pause (WCAG 2.2.2), and still when motion is reduced (the CSS handles that). */
 function AnnouncementStrip({ text }: { text: string }) {
@@ -77,15 +78,16 @@ function AnnouncementStrip({ text }: { text: string }) {
             ))}
           </div>
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="icon-xs"
           type="button"
           aria-pressed={!playing}
           aria-label={playing ? "إيقاف الحركة" : "تشغيل الحركة"}
           onClick={() => setPlaying((current) => !current)}
-          className="shrink-0 rounded-full p-1.5 text-codiq-on-fill/85 hover:bg-codiq-on-fill/15 hover:text-codiq-on-fill"
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -101,9 +103,7 @@ function DrawerCategory({ node, slug }: { node: TreeNode<StorefrontCategory>; sl
           style={{ paddingRight: `${0.75 + (node.depth - 1) * 1}rem` }}
         >
           {node.depth > 1 ? (
-            <span aria-hidden="true" className="ml-1.5 text-[var(--storefront-border)]">
-              └
-            </span>
+            <span aria-hidden="true" className="ml-1.5 text-[var(--storefront-border)]">└</span>
           ) : null}
           {node.category.name}
         </Link>
@@ -187,9 +187,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
 
   const searchField = (id: string, autoFocus = false) => (
     <form onSubmit={submitSearch} role="search" className="relative w-full">
-      <label className="sr-only" htmlFor={id}>
-        بحث المنتجات
-      </label>
+      <label className="sr-only" htmlFor={id}>بحث المنتجات</label>
       <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--storefront-muted)]" />
       <input
         id={id}
@@ -199,9 +197,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         placeholder="ابحث عن منتج…"
         className="h-10 w-full rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-canvas)] pr-9 pl-3 text-sm outline-none focus:border-[var(--storefront-accent)]"
       />
-      <button type="submit" className="sr-only">
-        بحث
-      </button>
+      <button type="submit" className="sr-only">بحث</button>
     </form>
   );
 
@@ -588,14 +584,11 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold text-codiq-accent-on-soft sm:px-6">
             <span>{notice}</span>
-            <button
-              type="button"
-              aria-label="إغلاق التنبيه"
+            <IconButton
+              icon={X}
+              label="إغلاق التنبيه"
               onClick={() => setNotice(null)}
-              className="rounded-full p-1 hover:bg-white/60"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            />
           </div>
         </div>
       ) : null}

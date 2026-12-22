@@ -183,11 +183,8 @@ try {
   );
   await page.goto(`${base}/market/favourites`);
   await page.getByTestId(`market-product-card-${perfume.id}`).waitFor();
-  assert.equal(
-    await page.getByTestId(`market-favourite-${perfume.id}`).getAttribute("aria-pressed"),
-    "true",
-    "the heart is filled in the list too"
-  );
+  // The heart is filled in the list too, once the buyer's favourites have arrived.
+  await page.locator(`[data-testid="market-favourite-${perfume.id}"][aria-pressed="true"]`).waitFor();
   await page.getByTestId("market-favourites-tab-stores").click();
   await page.getByText(store.name).first().waitFor();
   await page.goto(`${base}/market`);

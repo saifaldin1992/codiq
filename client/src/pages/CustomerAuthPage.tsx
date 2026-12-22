@@ -8,6 +8,7 @@ import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { t } from "@/i18n";
 import { errorMessage, storefrontApi } from "@/lib/storefront-api";
+import { Notice } from "@/components/ui/notice";
 
 function safeReturnTo(value: string | null, slug: string) {
   const fallback = `/store/${slug}`;
@@ -112,15 +113,7 @@ export default function CustomerAuthPage() {
           onSubmit={(event) => void submit(event)}
           noValidate
         >
-          {formError ? (
-            <div
-              role="alert"
-              aria-live="assertive"
-              className="rounded-2xl border border-codiq-danger-border bg-codiq-surface px-4 py-3 text-sm font-bold text-codiq-danger-on-soft"
-            >
-              {formError}
-            </div>
-          ) : null}
+          {formError ? <Notice tone="danger">{formError}</Notice> : null}
           {registerMode ? (
             <div className="space-y-2">
               <label

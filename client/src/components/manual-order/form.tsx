@@ -15,6 +15,8 @@ import { bodyOf, emptyDraft, totalsOf, withVariant, type Draft } from "./model";
 import { CustomerSection, DeliverySection, PaymentSection, Summary } from "./sections";
 import { ManualOrderReliability } from "@/components/reliability/ManualOrderReliability";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 type Refusal = { variantId: string; reason: string; available?: number };
 
@@ -89,18 +91,6 @@ function useManualOrder(storeSlug: string, navigate: (path: string) => void) {
   return { draft, setDraft, edit, busy, failure, refused, overCap, submit };
 }
 
-const CARD =
-  "space-y-4 rounded-[22px] border border-codiq-surface bg-codiq-surface p-5 " +
-  "shadow-[0_12px_32px_rgba(31,55,98,0.05)] sm:p-6";
-
-const SAVE =
-  "w-full rounded-xl bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-on-fill " +
-  "hover:bg-codiq-accent-hover disabled:opacity-50";
-
-const OVERRIDE =
-  "w-full rounded-xl border border-codiq-danger px-4 py-2 text-sm font-bold " +
-  "text-codiq-danger disabled:opacity-50";
-
 function OverCap({ busy, onOverride }: { busy: boolean; onOverride: () => void }) {
   return (
     <div
@@ -108,9 +98,16 @@ function OverCap({ busy, onOverride }: { busy: boolean; onOverride: () => void }
       className="space-y-2 rounded-xl bg-codiq-surface-sunken p-3"
     >
       <p className="text-xs leading-6 text-codiq-text-secondary">{t("manualOrder.overCap.hint")}</p>
-      <button type="button" disabled={busy} onClick={onOverride} className={OVERRIDE}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        disabled={busy}
+        onClick={onOverride}
+        className="w-full text-codiq-danger border-codiq-danger rounded-xl"
+      >
         {t("manualOrder.overCap.action")}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -129,21 +126,21 @@ function SubmitPanel({
   onOverride: (() => void) | null;
 }) {
   return (
-    <aside className={`${CARD} h-fit lg:sticky lg:top-5`}>
+    <Card as="aside" className="space-y-4 h-fit lg:sticky lg:top-5">
       <Summary totals={totals} />
       {failure ? (
         <Notice tone="danger">{failure}</Notice>
       ) : null}
       {onOverride ? <OverCap busy={busy} onOverride={onOverride} /> : null}
-      <button
+      <Button
         type="submit"
         data-testid="manual-order-submit"
         disabled={busy || empty}
-        className={SAVE}
+        className="w-full rounded-xl"
       >
         {busy ? t("manualOrder.saving") : t("manualOrder.save")}
-      </button>
-    </aside>
+      </Button>
+    </Card>
   );
 }
 
@@ -171,12 +168,12 @@ export function ManualOrderForm({
       }}
     >
       <div className="space-y-5">
-        <section className={CARD}>
+        <Card as="section" className="space-y-4">
           <h2 className="text-lg font-bold text-codiq-text">{t("manualOrder.customer")}</h2>
           <CustomerSection draft={draft} edit={edit} />
           <ManualOrderReliability storeSlug={storeSlug} phone={draft.phone} />
-        </section>
-        <section className={CARD}>
+        </Card>
+        <Card as="section" className="space-y-4">
           <h2 className="text-lg font-bold text-codiq-text">{t("manualOrder.lines")}</h2>
           <LinePicker
             storeSlug={storeSlug}
@@ -188,15 +185,15 @@ export function ManualOrderForm({
             }
           />
           <LinesEditor lines={draft.lines} refused={refused} onLines={(lines) => edit({ lines })} />
-        </section>
-        <section className={CARD}>
+        </Card>
+        <Card as="section" className="space-y-4">
           <h2 className="text-lg font-bold text-codiq-text">{t("manualOrder.where")}</h2>
           <DeliverySection draft={draft} edit={edit} tableFee={tableFee} />
-        </section>
-        <section className={CARD}>
+        </Card>
+        <Card as="section" className="space-y-4">
           <h2 className="text-lg font-bold text-codiq-text">{t("manualOrder.payment")}</h2>
           <PaymentSection draft={draft} edit={edit} />
-        </section>
+        </Card>
       </div>
       <SubmitPanel
         totals={totals}

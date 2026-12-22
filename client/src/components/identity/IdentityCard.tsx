@@ -20,6 +20,7 @@ import {
 } from "@/lib/store-identity";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 const DAY = 24 * 60 * 60 * 1000;
 const day = (iso: string) => dayFormat.format(new Date(iso));
 
@@ -154,10 +155,7 @@ export function IdentityCard({ storeSlug }: { storeSlug: string }) {
   const canSend = !identity.identityVerifiedAt && identity.latestRequest?.status !== "pending";
   const refused = identity.latestRequest?.status === "rejected" ? identity.latestRequest : null;
   return (
-    <section
-      data-testid="identity-card"
-      className="space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" data-testid="identity-card" className="space-y-4">
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent-soft text-codiq-accent-on-soft">
           {identity.identityVerifiedAt ? (
@@ -183,6 +181,6 @@ export function IdentityCard({ storeSlug }: { storeSlug: string }) {
         </p>
       ) : null}
       {canSend ? <IdentityForm storeSlug={storeSlug} onSent={reload} /> : null}
-    </section>
+    </Card>
   );
 }

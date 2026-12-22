@@ -11,6 +11,8 @@ import { ServicesTab } from "./services";
 import { OverridesTab } from "./overrides";
 import { FlagsTab } from "./flags";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 export function PlatformServicesPanel() {
   const [tab, setTab] = useState<
@@ -31,7 +33,7 @@ export function PlatformServicesPanel() {
   ];
   return (
     <section className="space-y-5" data-testid="platform-services">
-      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+      <Card look="xl">
         <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
           <Power className="h-5 w-5 text-codiq-accent" />
           الخدمات والإتاحة
@@ -42,15 +44,14 @@ export function PlatformServicesPanel() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {tabs.map((t) => (
-            <button
+            <Chip
+              on={tab === t.id}
               key={t.id}
-              type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === t.id ? "bg-codiq-accent text-codiq-brand-ink" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
               data-testid={`tab-${t.id}`}
             >
               {t.label}
-            </button>
+            </Chip>
           ))}
         </div>
         {notice ? (
@@ -62,8 +63,8 @@ export function PlatformServicesPanel() {
             {notice.message}
           </Notice>
         ) : null}
-      </div>
-      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      </Card>
+      <Card look="xl">
         {tab === "services" ? (
           <ServicesTab notify={notify} />
         ) : tab === "overrides" ? (
@@ -77,7 +78,7 @@ export function PlatformServicesPanel() {
         ) : (
           <ConfigTab notify={notify} />
         )}
-      </div>
+      </Card>
     </section>
   );
 }

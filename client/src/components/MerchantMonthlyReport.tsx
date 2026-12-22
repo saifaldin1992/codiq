@@ -25,6 +25,7 @@ import { baghdadMonthKey, dayForDisplay } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Card } from "@/components/ui/card";
 
 type Change = { value: number; previous: number; changePercent: number | null };
 type Report = {
@@ -72,7 +73,7 @@ function Headline({
   const up = change.changePercent !== null && change.changePercent > 0;
   const down = change.changePercent !== null && change.changePercent < 0;
   return (
-    <div className="break-inside-avoid rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3.5">
+    <Card look="sm line" className="break-inside-avoid">
       <p className="text-[11px] font-semibold text-codiq-text-secondary">{label}</p>
       <p className="mt-1 text-2xl font-black tabular-nums text-codiq-text">{shown}</p>
       <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-codiq-text-secondary">
@@ -102,7 +103,7 @@ function Headline({
           </>
         )}
       </p>
-    </div>
+    </Card>
   );
 }
 
@@ -163,7 +164,11 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
       ) : null}
 
       {report ? (
-        <article className="space-y-4 rounded-3xl bg-codiq-surface p-5 shadow-sm print:rounded-none print:p-0 print:shadow-none">
+        <Card
+          as="article"
+          look="lg soft"
+          className="space-y-4 print:rounded-none print:p-0 print:shadow-none"
+        >
           <header className="border-b border-codiq-border pb-3">
             <p className="text-lg font-black text-codiq-text">{report.store.name}</p>
             <p className="text-sm font-semibold text-codiq-text-secondary">
@@ -265,7 +270,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
             الأرقام محسوبة من سجل متجرك على Codiq للفترة {report.month.key} — نفس المصدر الذي تقرأ
             منه شاشة التحليلات.
           </footer>
-        </article>
+        </Card>
       ) : null}
     </div>
   );

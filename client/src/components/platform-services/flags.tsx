@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Flag, ToggleLeft } from "lucide-react";
 import { type FeatureFlag, api, label, stateTone } from "./shared";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
+
+const shownAs = (flag: { enabledDefault: boolean }) =>
+  stateTone(flag.enabledDefault ? "available" : "coming_soon");
 
 export function FlagsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [flags, setFlags] = useState<FeatureFlag[] | null>(null);
@@ -202,11 +206,9 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
             >
               <p className="text-sm font-bold text-codiq-text" dir="ltr">
                 {flag.code}{" "}
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] ${flag.enabledDefault ? stateTone("available") : stateTone("coming_soon")}`}
-                >
+                <Badge size="sm" className={shownAs(flag)}>
                   {flag.enabledDefault ? "مفتوح افتراضاً" : "مطفأ افتراضاً"}
-                </span>
+                </Badge>
               </p>
               {flag.description ? (
                 <p className="text-xs text-codiq-text-muted">{flag.description}</p>
@@ -226,13 +228,14 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                               : `تاجر ${r.merchant?.email ?? ""}`}{" "}
                       → {r.enabled ? "مفتوح" : "مغلق"}
                     </span>
-                    <button
+                    <Button
+                      variant="text"
                       type="button"
-                      className="text-codiq-danger underline"
+                      className="underline text-codiq-danger"
                       onClick={() => void removeRule(flag.code, r.id)}
                     >
                       حذف
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

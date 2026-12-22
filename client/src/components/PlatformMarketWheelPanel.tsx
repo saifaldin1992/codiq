@@ -12,6 +12,7 @@ import { askText } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Prize = {
   id: string;
@@ -54,8 +55,6 @@ type QueueWin = {
   } | null;
 };
 type Coupon = { id: string; code: string; title: string };
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const KIND: Record<string, string> = {
   nothing: "حظّ أوفر",
   points: "نقاط",
@@ -146,7 +145,7 @@ export function PlatformMarketWheelPanel() {
       {notice ? (
         <Notice tone="success" testId="market-wheel-admin-notice">{notice}</Notice>
       ) : null}
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-codiq-text-secondary">
             {wheel ? "تُدار هنا أحدث عجلة. عجلة جديدة تبدأ موسماً جديداً بجوائزه." : "لا عجلة بعد."}
@@ -168,10 +167,10 @@ export function PlatformMarketWheelPanel() {
             <Plus className="h-4 w-4" /> عجلة جديدة
           </Button>
         </div>
-      </section>
+      </Card>
       {!wheel ? null : (
         <>
-          <section className={card}>
+          <Card as="section" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-bold text-codiq-text">{wheel.title}</h3>
               <Button
@@ -210,8 +209,8 @@ export function PlatformMarketWheelPanel() {
               {wheel.maxExtraSpinsPerOrder} للطلب) · أقصى فوز {wheel.maxWinsPerShopper} · مهلة
               الاستلام {wheel.claimDays} يوم
             </p>
-          </section>
-          <section className={card} data-testid="wheel-prizes">
+          </Card>
+          <Card as="section" className="space-y-3" data-testid="wheel-prizes">
             <h3 className="font-bold text-codiq-text">
               الجوائز (الأوزان والمخزون لا تصل المتسوّق)
             </h3>
@@ -267,7 +266,7 @@ export function PlatformMarketWheelPanel() {
                       </td>
                       <td>
                         <Button
-                          size="sm"
+                          size="xs"
                           variant="outline"
                           onClick={() =>
                             void run(
@@ -384,8 +383,8 @@ export function PlatformMarketWheelPanel() {
                 <Plus className="h-4 w-4" /> إضافة
               </Button>
             </div>
-          </section>
-          <section className={card} data-testid="wheel-queue">
+          </Card>
+          <Card as="section" className="space-y-3" data-testid="wheel-queue">
             <h3 className="font-bold text-codiq-text">جوائز للإرسال</h3>
             {queue.length === 0 ? (
               <p className="text-sm text-codiq-text-muted">لا جوائز بانتظار الإرسال.</p>
@@ -441,8 +440,8 @@ export function PlatformMarketWheelPanel() {
                 ))}
               </ul>
             )}
-          </section>
-          <section className={card}>
+          </Card>
+          <Card as="section" className="space-y-3">
             <h3 className="font-bold text-codiq-text">سجلّ متسوّق (للدعم)</h3>
             <div className="flex gap-2">
               <TextField
@@ -473,7 +472,7 @@ export function PlatformMarketWheelPanel() {
                 ))}
               </ul>
             ) : null}
-          </section>
+          </Card>
         </>
       )}
     </div>

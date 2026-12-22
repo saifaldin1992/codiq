@@ -9,6 +9,7 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 type Channel = {
   goodsIqd: number;
@@ -48,10 +49,7 @@ export function ProfitCard({ storeSlug, range }: { storeSlug: string; range: str
   if (!profit) return null;
   const hasPos = profit.pos.goodsIqd > 0;
   return (
-    <div
-      data-testid="analytics-profit"
-      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card data-testid="analytics-profit">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-bold text-codiq-text">{t("cost.profit.title")}</p>
         <IconTile icon={Coins} size="sm" />
@@ -61,6 +59,6 @@ export function ProfitCard({ storeSlug, range }: { storeSlug: string; range: str
         {hasPos ? <ChannelLine label={t("cost.profit.pos")} channel={profit.pos} /> : null}
       </div>
       <p className="mt-3 text-[11px] leading-5 text-codiq-text-muted">{t("cost.profit.hint")}</p>
-    </div>
+    </Card>
   );
 }

@@ -67,6 +67,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export default function TillPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -709,11 +710,13 @@ export default function TillPage() {
               </span>
             ) : null}
             {queueState.records.length > 0 && (
-              <button
+              <Button
+                variant="outline"
+                size="xs"
                 type="button"
                 data-testid="till-queue-counters"
                 onClick={() => setQueueOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text-secondary transition hover:border-codiq-border-strong hover:text-codiq-text"
+                className="rounded-xl"
               >
                 <span>
                   مؤكدة <span className="tabular-nums">{money.format(queueState.confirmed)}</span>
@@ -726,16 +729,13 @@ export default function TillPage() {
                     · فشلت <span className="tabular-nums">{money.format(queueState.failed)}</span>
                   </span>
                 )}
-              </button>
+              </Button>
             )}
             {device && (
               <span className="flex items-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface-sunken px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary">
                 <MonitorSmartphone className="h-4 w-4 text-codiq-accent" />
                 {device.label}
-                <span
-                  className="font-bold tracking-widest text-codiq-accent-on-soft"
-                  dir="ltr"
-                >
+                <span className="font-bold tracking-widest text-codiq-accent-on-soft" dir="ltr">
                   {device.deviceShort}
                 </span>
               </span>
@@ -756,7 +756,9 @@ export default function TillPage() {
                 different routes. history.back() returns each to his own; the
                 merchant path is only the cold-start fallback (direct URL,
                 bookmark) — a staff member cold-starting can use his sidebar. */}
-            <button
+            <Button
+              variant="outline"
+              size="xs"
               type="button"
               onClick={() => {
                 if (window.history.length > 1) window.history.back();
@@ -764,10 +766,10 @@ export default function TillPage() {
                   window.location.assign(`/merchant/stores/${encodeURIComponent(slug)}/dashboard`);
               }}
               data-testid="till-exit"
-              className="flex items-center gap-1.5 rounded-xl border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text-secondary transition hover:border-codiq-border-strong hover:text-codiq-text"
+              className="rounded-xl"
             >
               <LayoutDashboard className="h-3.5 w-3.5" /> خروج إلى اللوحة
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -828,7 +830,7 @@ export default function TillPage() {
       )}
       {devices !== null && devices.length === 0 && (
         <div className="mx-auto max-w-[560px] p-6">
-          <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-8 text-center shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+          <Card look="xl" className="text-center">
             <MonitorSmartphone className="mx-auto mb-4 h-10 w-10 text-codiq-accent" />
             <h2 className="mb-2 text-lg font-bold">لا يوجد جهاز كاشير مربوط بهذا المتجر</h2>
             <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
@@ -843,7 +845,7 @@ export default function TillPage() {
                 فتح الإعدادات
               </Link>
             </Button>
-          </div>
+          </Card>
         </div>
       )}
 
@@ -942,10 +944,7 @@ export default function TillPage() {
                   );
                 }
                 return (
-                  <div
-                    key={product.id}
-                    className="rounded-2xl border border-codiq-border bg-codiq-surface p-4"
-                  >
+                  <Card look="sm line" key={product.id}>
                     <p className="mb-1 line-clamp-2 text-sm font-bold">{product.name}</p>
                     <p className="mb-3 text-[11px] text-codiq-text-muted" dir="ltr">
                       {product.sku}
@@ -979,7 +978,7 @@ export default function TillPage() {
                         </button>
                       ))}
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -987,7 +986,7 @@ export default function TillPage() {
 
           {/* the cart */}
           <aside className="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[400px]">
-            <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+            <Card>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-sm font-bold">
                   السلة
@@ -1107,13 +1106,10 @@ export default function TillPage() {
                 </span>
               </Button>
 
-              <p
-                className="mt-3 text-center text-[11px] leading-5 text-codiq-text-muted"
-                dir="ltr"
-              >
+              <p className="mt-3 text-center text-[11px] leading-5 text-codiq-text-muted" dir="ltr">
                 Enter = مسح/إضافة · F2 أو Ctrl+Enter = حصّل · Esc = إغلاق/مسح
               </p>
-            </div>
+            </Card>
           </aside>
         </main>
       )}
@@ -1299,10 +1295,7 @@ export default function TillPage() {
               data-testid="till-queue-pending-chip"
             >
               <Badge tone="warning" size="lg" className="text-sm">بانتظار المزامنة</Badge>
-              <span
-                className="text-sm font-bold tabular-nums text-codiq-text-muted"
-                dir="ltr"
-              >
+              <span className="text-sm font-bold tabular-nums text-codiq-text-muted" dir="ltr">
                 {timeFormat.format(done.queuedAt)}
               </span>
             </div>

@@ -14,6 +14,8 @@ import { TriangleAlert } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { useDemoMode } from "@/components/DemoBanner";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export default function DemoEntryPage() {
   const [, navigate] = useLocation();
@@ -43,7 +45,7 @@ export default function DemoEntryPage() {
   const notDemo = demo === false;
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-      <div className="w-full max-w-md rounded-[28px] bg-codiq-surface p-8 text-center shadow-[0_16px_44px_rgba(31,55,98,0.08)]">
+      <Card look="xl" className="w-full max-w-md text-center">
         <BrandMark className="mx-auto h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
         <h1 className="mt-4 text-2xl font-bold text-codiq-text">
           الجولة التجريبية في Codiq
@@ -54,20 +56,16 @@ export default function DemoEntryPage() {
               <TriangleAlert className="h-4 w-4 shrink-0" strokeWidth={1.9} />
               {notDemo ? "هذه ليست بيئة النسخة التجريبية." : error}
             </p>
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="mt-6 w-full rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-codiq-on-fill transition-colors hover:bg-codiq-accent-hover"
-            >
+            <Button type="button" onClick={() => navigate("/")} className="mt-6 w-full rounded-xl">
               العودة إلى الصفحة الرئيسية
-            </button>
+            </Button>
           </>
         ) : (
           <LoadingLine className="mt-3 text-center leading-6">
             جارٍ تجهيز متجرك التجريبي…
           </LoadingLine>
         )}
-      </div>
+      </Card>
     </main>
   );
 }

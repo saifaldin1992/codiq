@@ -24,6 +24,7 @@ import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 /**
  * MD-1 «ملاحظات ووسوم داخلية على الطلب» — merchant-side only.
@@ -149,10 +150,7 @@ export function OrderInternalPanel({
   }
 
   return (
-    <section
-      data-testid="order-internal-panel"
-      className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6"
-    >
+    <Card as="section" look="lg soft" data-testid="order-internal-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquareText className="h-4 w-4 text-codiq-accent" />
@@ -180,16 +178,17 @@ export function OrderInternalPanel({
           {tags.map((tag) => (
             <Badge key={tag} tone="neutral">
               {tag}
-              <button
+              <Button
+                variant="text"
                 type="button"
                 disabled={busy}
                 aria-label={`إزالة الوسم ${tag}`}
                 data-testid={`order-tag-remove-${tag}`}
                 onClick={() => void saveTags(tags.filter((entry) => entry !== tag))}
-                className="text-codiq-text-muted transition hover:text-codiq-danger"
+                className="text-codiq-text-muted"
               >
                 <X className="h-3 w-3" />
-              </button>
+              </Button>
             </Badge>
           ))}
           {!tags.length ? (
@@ -287,6 +286,6 @@ export function OrderInternalPanel({
           </div>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

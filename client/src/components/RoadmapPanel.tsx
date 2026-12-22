@@ -1,6 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import { comingSoonLabel, type NavEntry } from "@/config/navigation";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 
@@ -36,7 +36,7 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
 
   return (
     <div className="max-w-[760px]">
-      <PanelCard>
+      <Card look="xl">
         <SectionLabel icon={CalendarClock} className="mb-2">خارطة الطريق</SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">ما الذي يُبنى بعد</h2>
         <p className="mb-7 text-sm leading-7 text-codiq-text-muted">
@@ -71,7 +71,7 @@ export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
             </section>
           ))}
         </div>
-      </PanelCard>
+      </Card>
     </div>
   );
 }

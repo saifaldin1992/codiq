@@ -9,6 +9,7 @@ import { t } from "@/i18n";
 import { numberFormat as number } from "@/lib/locale";
 import { kindLabels } from "./shared";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type CouponUsage = {
   id: string;
@@ -98,7 +99,7 @@ function UsageRow({ coupon }: { coupon: CouponUsage }) {
 export function CouponUsageReport({ usage }: { usage: CouponUsageAnswer | null }) {
   const coupons = usage?.coupons ?? [];
   return (
-    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+    <Card look="xl">
       <h2 className="mb-1 flex items-center gap-2 font-bold text-codiq-text">
         <TicketPercent className="h-4.5 w-4.5 text-codiq-accent" /> {t("couponUsage.title")}
       </h2>
@@ -130,6 +131,6 @@ export function CouponUsageReport({ usage }: { usage: CouponUsageAnswer | null }
           {t("couponUsage.empty")}
         </p>
       )}
-    </div>
+    </Card>
   );
 }

@@ -14,6 +14,8 @@ import { MoreButton } from "../../components/MoreButton";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 type OrderCard = {
   id: string;
@@ -56,15 +58,9 @@ export function MarketOrdersPage() {
       <h1 className="text-xl font-black text-codiq-text">طلباتي</h1>
       <div className="flex gap-2">
         {TABS.map((entry) => (
-          <button
-            key={entry.value}
-            type="button"
-            aria-pressed={tab === entry.value}
-            onClick={() => setTab(entry.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === entry.value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`}
-          >
+          <Chip on={tab === entry.value} key={entry.value} onClick={() => setTab(entry.value)}>
             {entry.label}
-          </button>
+          </Chip>
         ))}
       </div>
       {!list.items ? (
@@ -80,9 +76,11 @@ export function MarketOrdersPage() {
       <ul className="space-y-3">
         {list.items?.map((order) => (
           <li key={order.id}>
-            <Link
+            <Card
+              as={Link}
+              look="md"
               href={`/orders/${order.id}`}
-              className="block space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+              className="block space-y-2"
               data-testid={`market-order-${order.id}`}
             >
               <div className="flex items-center justify-between">
@@ -105,7 +103,7 @@ export function MarketOrdersPage() {
                 </span>
                 <span className="font-bold text-codiq-text">{iqd(order.totalIqd)}</span>
               </div>
-            </Link>
+            </Card>
           </li>
         ))}
       </ul>

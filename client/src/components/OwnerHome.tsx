@@ -16,6 +16,7 @@ import {
 import { useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Card } from "@/components/ui/card";
 
 /**
  * P27-13 (ق-101) — the owner asked for «كل الإشعارات والإحصائيات» on his home
@@ -91,7 +92,7 @@ function Metric({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[20px] border border-codiq-border bg-codiq-surface p-5">
+    <Card look="lg line">
       <p className="text-[12px] font-semibold text-codiq-text-muted">{label}</p>
       <p className="mt-2 text-2xl font-bold text-codiq-text">
         {value}
@@ -100,7 +101,7 @@ function Metric({
         ) : null}
       </p>
       {children ? <div className="mt-1.5">{children}</div> : null}
-    </div>
+    </Card>
   );
 }
 

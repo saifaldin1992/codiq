@@ -34,7 +34,7 @@ import {
   ownerPrimaryEntry as primaryEntry,
 } from "@/config/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 
@@ -174,8 +174,10 @@ export default function OwnerDashboard() {
         </div>
       }
     >
-        <section
-          className="relative mx-5 overflow-hidden rounded-[28px] bg-codiq-surface px-6 py-7 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-9 lg:mx-10"
+        <Card
+          as="section"
+          look="xl"
+          className="relative mx-5 overflow-hidden sm:mx-8 lg:mx-10"
           style={{
             backgroundImage: "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
           }}
@@ -202,7 +204,7 @@ export default function OwnerDashboard() {
             </p>
           </div>
           <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-        </section>
+        </Card>
 
         <PageBoundary className="mx-5 py-7 sm:mx-8 lg:mx-10 lg:py-8">
           {/* P27-11 (ق-99) — the logo panel is gone, and the space it took goes to
@@ -248,7 +250,7 @@ export default function OwnerDashboard() {
           ) : location === "/platform/dashboard/account/sessions-devices" ? (
             <AccountSecurityPanel view="sessions" />
           ) : isManualMerchantPage ? (
-            <PanelCard className="max-w-[760px]">
+            <Card look="xl" className="max-w-[760px]">
               <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
                 إضافة يدوية آمنة
               </p>
@@ -256,11 +258,11 @@ export default function OwnerDashboard() {
                 إنشاء تاجر نشط ومتجره الأول
               </h2>
               <ManualMerchantForm />
-            </PanelCard>
+            </Card>
           ) : currentPage.missing ? (
             <MissingPage goHome={() => navigate(dashboardPath)} />
           ) : (
-            <PanelCard className="max-w-[760px]">
+            <Card look="xl" className="max-w-[760px]">
               <IconTile icon={Sparkles} className="mb-5" />
               <p className="text-lg font-bold text-codiq-text">
                 {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
@@ -271,7 +273,7 @@ export default function OwnerDashboard() {
               <Badge tone="neutral" size="lg" className="mt-6">
                 <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
               </Badge>
-            </PanelCard>
+            </Card>
           )}
         </PageBoundary>
     </DashboardFrame>

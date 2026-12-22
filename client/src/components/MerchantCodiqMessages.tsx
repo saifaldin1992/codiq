@@ -11,6 +11,7 @@ import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type Notice = { id: string; title: string; body: string; read: boolean; createdAt: string };
 type ThreadPage = {
@@ -18,10 +19,6 @@ type ThreadPage = {
   messages: PlainMessage[];
   nextCursor: string | null;
 };
-const card = [
-  "space-y-3 rounded-[24px] border border-codiq-border",
-  "bg-codiq-surface p-5 shadow-sm",
-].join(" ");
 
 const ABOUT = [
   "للحساب والاشتراك والتسويات والتوثيق.",
@@ -39,7 +36,7 @@ function Notices() {
       });
   };
   return (
-    <section className={card} data-testid="codiq-notices">
+    <Card as="section" className="space-y-3" data-testid="codiq-notices">
       <h2 className="flex items-center gap-2 text-lg font-black">
         <Megaphone className="h-5 w-5" /> إعلانات Codiq
       </h2>
@@ -65,7 +62,7 @@ function Notices() {
         ))}
       </ul>
       <LoadMoreButton cursor={list.nextCursor} busy={list.busy} onLoad={list.more} />
-    </section>
+    </Card>
   );
 }
 
@@ -73,7 +70,7 @@ function StoreConversation({ storeSlug }: { storeSlug: string }) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/platform-thread`;
   const { page, failure, send } = usePlainThread<ThreadPage>(url);
   return (
-    <section className={card} data-testid="codiq-conversation">
+    <Card as="section" className="space-y-3" data-testid="codiq-conversation">
       <h2 className="flex items-center gap-2 text-lg font-black">
         <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق Codiq
       </h2>
@@ -87,7 +84,7 @@ function StoreConversation({ storeSlug }: { storeSlug: string }) {
           testId="codiq-thread"
         />
       ) : null}
-    </section>
+    </Card>
   );
 }
 

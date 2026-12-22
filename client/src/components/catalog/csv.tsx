@@ -5,11 +5,12 @@
  */
 import { useState } from "react";
 import { ShieldAlert, FileUp, LoaderCircle, FileDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonLook } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
 import { FullExportCard } from "./full-export";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 // ---------- Phase 20B-3 (D-25): CSV import/export ----------
 
@@ -95,7 +96,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           إضافي داخل المتجر الحالي.
         </Notice>
       ) : null}
-      <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      <Card as="section" look="xl">
         <div className="flex items-center gap-3">
           <IconTile icon={FileUp} />
           <div>
@@ -193,8 +194,8 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
             ) : null}
           </div>
         ) : null}
-      </section>
-      <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9">
+      </Card>
+      <Card as="section" look="xl">
         <div className="flex items-center gap-3">
           <IconTile icon={FileDown} />
           <div>
@@ -209,12 +210,12 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           data-testid="csv-export-products"
           href={`${base}/export/products.csv`}
           download
-          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong bg-codiq-surface px-4 py-2.5 text-sm font-bold text-codiq-accent transition hover:bg-codiq-canvas"
+          className={buttonLook({ variant: "outline-accent", className: "mt-5 rounded-xl" })}
         >
           <FileDown className="h-4 w-4" />
           تنزيل products.csv
         </a>
-      </section>
+      </Card>
       {storeSlug ? <FullExportCard storeSlug={storeSlug} /> : null}
     </div>
   );

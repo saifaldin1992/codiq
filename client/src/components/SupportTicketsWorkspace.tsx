@@ -8,11 +8,13 @@ import { ArrowRight, ImagePlus, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { TicketEarlierNote } from "./TicketEarlierNote";
-import type { Card, View } from "./support-ticket-types";
+import type { Card as TicketCard, View } from "./support-ticket-types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -40,8 +42,6 @@ const AUTHOR: Record<string, string> = {
   staff: "موظّف المتجر",
   platform: "إدارة السوق",
 };
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 export function SupportTicketsWorkspace({
   kind,
@@ -57,7 +57,7 @@ export function SupportTicketsWorkspace({
       : "/api/platform/market/support-tickets";
   const [filter, setFilter] = useState("active");
   const [escalatedOnly, setEscalatedOnly] = useState(false);
-  const [tickets, setTickets] = useState<Card[] | null>(null);
+  const [tickets, setTickets] = useState<TicketCard[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function SupportTicketsWorkspace({
         if (filter) search.set("status", filter);
         if (escalatedOnly) search.set("escalated", "1");
         if (after) search.set("cursor", after);
-        const body = await call<{ tickets: Card[]; nextCursor: string | null }>(
+        const body = await call<{ tickets: TicketCard[]; nextCursor: string | null }>(
           `${listUrl}?${search.toString()}`
         );
         setTickets((current) => (after ? [...(current ?? []), ...body.tickets] : body.tickets));
@@ -101,15 +101,13 @@ export function SupportTicketsWorkspace({
     <div className="max-w-[1030px] space-y-4" data-testid={`support-tickets-${kind}`}>
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((entry) => (
-          <button
+          <Chip
+            on={filter === entry.value}
             key={entry.value}
-            type="button"
-            aria-pressed={filter === entry.value}
             onClick={() => setFilter(entry.value)}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${filter === entry.value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {entry.label}
-          </button>
+          </Chip>
         ))}
         {kind === "platform" ? (
           <label className="flex items-center gap-2 text-sm">
@@ -125,7 +123,7 @@ export function SupportTicketsWorkspace({
       {failure ? (
         <Notice tone="danger">{failure}</Notice>
       ) : null}
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         {!tickets ? <LoadingSkeleton /> : tickets.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا تذاكر هنا.</p>
         ) : (
@@ -167,7 +165,7 @@ export function SupportTicketsWorkspace({
             المزيد
           </Button>
         ) : null}
-      </section>
+      </Card>
     </div>
   );
 }
@@ -256,14 +254,10 @@ function TicketDetail({
   const { ticket, order } = view;
   return (
     <div className="max-w-[860px] space-y-4" data-testid="support-ticket-detail">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
-      >
+      <Button variant="text" type="button" onClick={onBack} className="text-sm">
         <ArrowRight className="h-4 w-4" /> كلّ التذاكر
-      </button>
-      <section className={card}>
+      </Button>
+      <Card as="section" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-codiq-text">
             تذكرة #{ticket.number} — {ticket.typeLabel}
@@ -306,8 +300,8 @@ function TicketDetail({
             ))}
           </div>
         ) : null}
-      </section>
-      <section className={card}>
+      </Card>
+      <Card as="section" className="space-y-3">
         <h3 className="font-bold text-codiq-text">المحادثة</h3>
         <TicketEarlierNote shown={ticket.earlierComments} />
         {ticket.comments.length === 0 ? (
@@ -420,7 +414,7 @@ function TicketDetail({
         {failure ? (
           <Notice tone="danger" testId="support-ticket-error">{failure}</Notice>
         ) : null}
-      </section>
+      </Card>
     </div>
   );
 }

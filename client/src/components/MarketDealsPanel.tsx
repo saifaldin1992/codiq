@@ -13,6 +13,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Deal = {
   id: string;
@@ -139,9 +140,10 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
         </p>
       ) : null}
       {campaigns.map((campaign) => (
-        <section
+        <Card
+          as="section"
           key={campaign.id}
-          className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
+          className="space-y-3"
           data-testid={`market-deals-campaign-${campaign.slug}`}
         >
           <div>
@@ -245,7 +247,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       ))}
     </div>
   );

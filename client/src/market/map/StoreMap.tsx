@@ -46,7 +46,7 @@ function pinIcon(pin: MapPin, selected: boolean) {
   } else {
     element.textContent = pin.name.trim().slice(0, 1) || "•";
   }
-  return L.divIcon({ html: element, className: "", iconSize: [36, 36], iconAnchor: [18, 36] });
+  return L.divIcon({ html: element, iconSize: [36, 36], iconAnchor: [18, 36] });
 }
 
 function pointIcon(label: string, testId: string) {
@@ -54,7 +54,7 @@ function pointIcon(label: string, testId: string) {
   element.className = "codiq-map-point";
   element.textContent = label;
   element.setAttribute("data-testid", testId);
-  return L.divIcon({ html: element, className: "", iconSize: [28, 28], iconAnchor: [14, 28] });
+  return L.divIcon({ html: element, iconSize: [28, 28], iconAnchor: [14, 28] });
 }
 
 type Props = {

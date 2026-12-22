@@ -16,6 +16,7 @@ import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
@@ -186,16 +187,13 @@ export function MerchantFinancePanel() {
                 value: `${money.format(report.totals.commissionIqd)} د.ع`,
               },
             ].map((card) => (
-              <div
-                key={card.label}
-                className="rounded-2xl bg-codiq-surface px-4 py-3.5 shadow-sm"
-              >
+              <Card look="sm soft" key={card.label}>
                 <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
                 <p className="mt-1 text-lg font-bold text-codiq-text">{card.value}</p>
-              </div>
+              </Card>
             ))}
           </div>
-          <div className="rounded-[24px] border border-codiq-surface bg-codiq-surface p-5 shadow-sm">
+          <Card>
             <p className="mb-3 text-sm font-bold text-codiq-text">آخر القيود</p>
             {report.entries.length === 0 ? (
               <p
@@ -232,17 +230,19 @@ export function MerchantFinancePanel() {
               })}
             </div>
             {report.nextCursor && report.range === range ? (
-              <button
+              <Button
+                variant="link"
+                size="xs"
                 type="button"
                 data-testid="merchant-finance-more"
                 disabled={loadingEntries}
                 onClick={() => void loadMoreEntries(report.nextCursor!, report)}
-                className="mt-3 rounded-xl px-3 py-1.5 text-xs font-bold text-codiq-accent hover:underline disabled:opacity-60"
+                className="mt-3"
               >
                 {loadingEntries ? "جارٍ التحميل…" : "عرض قيود أقدم"}
-              </button>
+              </Button>
             ) : null}
-          </div>
+          </Card>
           <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
             <p className="mb-3 text-sm font-bold text-codiq-text">التسويات المسجلة</p>
             {settlements?.length === 0 ? (

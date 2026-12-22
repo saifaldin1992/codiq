@@ -10,6 +10,10 @@ import { accountCall } from "../market-shopper";
 import { iqd } from "../market-products";
 import { LOCALE } from "@/lib/locale";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const dimmed = (lender: { available: boolean }) => (lender.available ? "" : "opacity-60");
 
 export type InstalmentOffer = {
   goodsIqd: number;
@@ -90,9 +94,11 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
       </p>
       <div className="space-y-2">
         {offer.lenders.map((entry) => (
-          <label
+          <Card
+            as="label"
+            look="sm line"
             key={entry.id}
-            className={`block rounded-2xl border p-3 ${lenderId === entry.id ? "border-codiq-accent bg-codiq-surface" : "border-codiq-border"} ${entry.available ? "" : "opacity-60"}`}
+            className={`block ${lenderId === entry.id ? "border-codiq-accent" : ""} ${dimmed(entry)}`}
             data-testid={`market-instalments-lender-${entry.id}`}
           >
             <span className="flex items-center gap-2 text-sm font-bold text-codiq-text">
@@ -122,7 +128,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
                 {entry.reason}
               </span>
             )}
-          </label>
+          </Card>
         ))}
       </div>
       {chosen?.available ? (
@@ -155,16 +161,18 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
         </div>
       ) : null}
       {chosen?.available && months && !plan ? (
-        <button
+        <Button
+          variant="outline-accent"
+          size="xs"
           type="button"
           onClick={() => void sendCode()}
           disabled={sending}
-          className="w-full rounded-full border border-codiq-accent py-2 text-xs font-bold text-codiq-accent"
+          className="w-full"
           data-testid="market-instalments-send"
         >
           {sending ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} أرسل رمز
           التأكيد من {chosen.name}
-        </button>
+        </Button>
       ) : null}
       {plan ? (
         <div className="space-y-2" data-testid="market-instalments-plan">

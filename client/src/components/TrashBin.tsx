@@ -47,6 +47,8 @@ import { Notice } from "@/components/ui/notice";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 const TAB_ORDER: TrashEntityType[] = ["product", "product_category", "coupon", "staff_membership"];
 
@@ -274,7 +276,7 @@ export function TrashBin({
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+      <Card look="xl">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <IconTile icon={Archive} tone="neutral" />
@@ -303,12 +305,11 @@ export function TrashBin({
           {tabs.map((entry) => {
             const selected = tab === entry.id;
             return (
-              <button
+              <Chip
+                on={selected}
                 key={entry.id}
-                type="button"
                 role="tab"
                 id={`trash-tab-${entry.id}`}
-                aria-selected={selected}
                 aria-controls="trash-panel"
                 tabIndex={selected ? 0 : -1}
                 data-testid={`trash-tab-${entry.id}`}
@@ -316,7 +317,6 @@ export function TrashBin({
                   setTab(entry.id);
                   setNotice(null);
                 }}
-                className={`shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-semibold transition-colors ${selected ? "bg-codiq-accent-soft text-codiq-accent-hover" : "bg-codiq-canvas text-codiq-text-muted hover:bg-codiq-neutral-soft"}`}
               >
                 {entry.id === "activity" ? <History className="ml-1.5 inline h-3.5 w-3.5" /> : null}
                 {entry.label}
@@ -325,11 +325,11 @@ export function TrashBin({
                     {ar(counts.get(entry.id as TrashEntityType) ?? 0)}
                   </span>
                 )}
-              </button>
+              </Chip>
             );
           })}
         </div>
-      </div>
+      </Card>
 
       {notice ? (
         <Notice tone="success" testId="trash-notice">{notice}</Notice>
@@ -359,11 +359,11 @@ export function TrashBin({
               </div>
             ) : null}
             {!loading && !failure && !visible.length ? (
-              <div className="rounded-[24px] bg-codiq-surface p-7 text-sm text-codiq-text-muted">
+              <Card look="xl" className="text-sm text-codiq-text-muted">
                 {cursor
                   ? "لا شيء في هذا القسم ضمن ما حُمّل حتى الآن — حمّل المزيد للمتابعة."
                   : "لا شيء في هذا القسم من سلة المحذوفات."}
-              </div>
+              </Card>
             ) : null}
             {visible.map((row) => (
               <TrashRowCard
@@ -519,10 +519,7 @@ function TrashRowCard({
   }
 
   return (
-    <article
-      data-testid={`trash-row-${row.entityType}-${row.id}`}
-      className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm"
-    >
+    <Card as="article" look="sm" data-testid={`trash-row-${row.entityType}-${row.id}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -579,10 +576,11 @@ function TrashRowCard({
       </div>
 
       {conflictMessage ? (
-        <div
+        <Card
+          look="sm line"
           data-testid="trash-conflict"
           role="alert"
-          className="mt-4 rounded-2xl border border-codiq-warning-border bg-codiq-surface p-4 text-sm leading-7 text-codiq-warning"
+          className="mt-4 border-codiq-warning-border text-sm leading-7 text-codiq-warning"
         >
           <p className="flex items-start gap-2 font-semibold">
             <AlertTriangle className="mt-1 h-4 w-4 shrink-0" />
@@ -691,8 +689,8 @@ function TrashRowCard({
               استعِده بهذه القيم
             </Button>
           ) : null}
-        </div>
+        </Card>
       ) : null}
-    </article>
+    </Card>
   );
 }

@@ -6,14 +6,13 @@ import { Link } from "wouter";
 import { iqd } from "../../market-products";
 import type { OrderDetail } from "./detail";
 import { LOCALE } from "@/lib/locale";
+import { Card } from "@/components/ui/card";
+import { buttonLook } from "@/components/ui/button";
 
 /** What the order cost, term by term — every term of the total, so the page adds up. */
 export function OrderTotals({ order }: { order: OrderDetail }) {
   return (
-    <section
-      className="space-y-1.5 rounded-[24px] bg-codiq-surface p-4 text-sm shadow-sm"
-      data-testid="market-order-totals"
-    >
+    <Card as="section" look="md" className="space-y-1.5 text-sm" data-testid="market-order-totals">
       <Line label="المجموع الفرعيّ" value={iqd(order.subtotalIqd)} />
       {order.discountIqd ? (
         <Line
@@ -40,7 +39,7 @@ export function OrderTotals({ order }: { order: OrderDetail }) {
         <span>الإجماليّ</span>
         <span>{iqd(order.totalIqd)}</span>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -76,8 +75,10 @@ export function OnlinePaymentCard({
   deliveryFeeIqd: number;
 }) {
   return (
-    <section
-      className="space-y-1.5 rounded-[24px] bg-codiq-surface p-4 text-sm shadow-sm"
+    <Card
+      as="section"
+      look="md"
+      className="space-y-1.5 text-sm"
       data-testid="market-order-online-payment"
     >
       <p className="font-black text-codiq-text">
@@ -110,12 +111,12 @@ export function OnlinePaymentCard({
       (payment.status === "pending" || payment.status === "failed") ? (
         <Link
           href={`/pay/${payment.id}`}
-          className="inline-block rounded-full bg-codiq-accent px-4 py-1.5 text-xs font-bold text-codiq-surface"
+          className={buttonLook({ size: "xs" })}
           data-testid="market-order-pay-now"
         >
           أكمل الدفع
         </Link>
       ) : null}
-    </section>
+    </Card>
   );
 }

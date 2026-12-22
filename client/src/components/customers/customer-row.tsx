@@ -14,6 +14,7 @@ import { t } from "@/i18n";
 import { BirthdayChip } from "@/components/customers/birthday-chip";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export type CustomerRow = {
   id: string;
@@ -61,9 +62,10 @@ export function CustomerRowCard({
   onError: (message: string) => void;
 }) {
   return (
-    <div
+    <Card
+      look="sm"
       data-testid="customer-row"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
+      className="flex flex-wrap items-center justify-between gap-3"
     >
       <div className="flex min-w-0 items-center gap-3">
         <IconTile icon={UserRound} size="sm" />
@@ -107,7 +109,7 @@ export function CustomerRowCard({
         patch={patch}
         onError={onError}
       />
-    </div>
+    </Card>
   );
 }
 

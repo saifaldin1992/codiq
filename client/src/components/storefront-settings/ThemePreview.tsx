@@ -9,6 +9,7 @@ import { storePalette, type StoreFont } from "@shared/storefront/theme";
 import { fontStack } from "@/lib/store-theme";
 import { arStoreTheme } from "@/i18n/ar-store-theme";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export function ThemePreview({
   accent,
@@ -42,7 +43,7 @@ export function ThemePreview({
           <p className="text-lg font-bold leading-7 text-codiq-accent-strong">
             {arStoreTheme.sample}
           </p>
-          <div className="rounded-2xl bg-codiq-surface p-3 shadow-sm">
+          <Card look="sm soft">
             <div className="grid h-24 place-items-center rounded-xl bg-codiq-accent-soft">
               <ShoppingBag className="h-8 w-8 text-codiq-accent-tint" />
             </div>
@@ -60,7 +61,7 @@ export function ThemePreview({
             <span className="mt-2 block rounded-xl bg-codiq-accent py-2 text-center text-xs font-bold text-codiq-on-fill">
               {arStoreTheme["preview.add"]}
             </span>
-          </div>
+          </Card>
         </div>
       </div>
     </figure>

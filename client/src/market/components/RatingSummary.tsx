@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { marketGet } from "../market-api";
 import { t } from "@/i18n";
+import { Card } from "@/components/ui/card";
 
 type Share = { code: string; label: string; percent: number };
 type Summary = { ratings: number; praise: Share[]; complaints: Share[] };
@@ -43,10 +44,7 @@ export function RatingSummary({ slug }: { slug: string }) {
 
   if (!summary || (!summary.praise.length && !summary.complaints.length)) return null;
   return (
-    <section
-      data-testid="market-rating-summary"
-      className="space-y-4 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
-    >
+    <Card as="section" look="md" data-testid="market-rating-summary" className="space-y-4">
       <h2 className="text-sm font-black text-codiq-text">
         {t("ratingSummary.title", { count: summary.ratings })}
       </h2>
@@ -66,6 +64,6 @@ export function RatingSummary({ slug }: { slug: string }) {
           <Bars rows={summary.complaints} tone="complaint" />
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }

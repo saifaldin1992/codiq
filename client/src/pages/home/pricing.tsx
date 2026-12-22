@@ -26,6 +26,7 @@ import {
   freeMonthsLabel,
 } from "./content";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 /** Live pricing. Every testid and the session-aware CTA behaviour are unchanged. */
 export function PricingSection({
@@ -67,20 +68,22 @@ export function PricingSection({
 
       <Reveal delay={80} className="mt-8 flex justify-center">
         <div className="cq-billing inline-flex items-center gap-1 rounded-full border border-codiq-border-strong bg-codiq-surface p-1.5 shadow-[0_8px_24px_rgba(31,55,98,0.05)]">
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
             type="button"
             aria-pressed={billing === "monthly"}
             onClick={() => setBilling("monthly")}
-            className="cq-billing__option rounded-full px-5 py-2 text-[13px] font-bold"
           >
             شهري
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
             type="button"
             aria-pressed={billing === "annual"}
             disabled={!annualAvailable}
             onClick={() => annualAvailable && setBilling("annual")}
-            className="cq-billing__option flex items-center gap-2 rounded-full px-5 py-2 text-[13px] font-bold disabled:cursor-not-allowed"
           >
             سنوي
             {!annualAvailable || maxFree > 0 ? (
@@ -88,7 +91,7 @@ export function PricingSection({
                 {annualAvailable ? freeMonthsLabel(maxFree) : "قريباً"}
               </Badge>
             ) : null}
-          </button>
+          </Button>
         </div>
       </Reveal>
 
@@ -145,10 +148,11 @@ export function PricingSection({
           const annual = billing === "annual" && plan.annualPriceIqd > 0;
           return (
             <Reveal key={plan.code} delay={index * 110}>
-              <div
+              <Card
+                look="xl line"
                 data-testid={`landing-plan-${plan.code}`}
                 data-recommended={recommended ? "true" : "false"}
-                className={`cq-plan cq-card flex h-full flex-col rounded-[26px] border bg-codiq-surface p-7 ${recommended ? "border-codiq-accent shadow-[0_26px_60px_rgba(30,111,219,0.16)] ring-4 ring-codiq-accent/10" : "border-codiq-neutral-soft shadow-[0_16px_44px_rgba(31,55,98,0.055)]"}`}
+                className={`cq-plan cq-card flex h-full flex-col ${recommended ? "border-codiq-accent shadow-[0_26px_60px_rgba(30,111,219,0.16)] ring-4 ring-codiq-accent/10" : "border-codiq-neutral-soft shadow-[0_16px_44px_rgba(31,55,98,0.055)]"}`}
               >
                 {recommended ? (
                   <p
@@ -275,7 +279,7 @@ export function PricingSection({
                     </p>
                   ) : null}
                 </div>
-              </div>
+              </Card>
             </Reveal>
           );
         })}

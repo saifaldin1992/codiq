@@ -18,6 +18,7 @@ import {
 } from "@/lib/landing";
 import { Notice } from "@/components/ui/notice";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 const EMPTY: TestimonialInput = {
   authorName: "",
   storeName: "",
@@ -178,7 +179,8 @@ function TestimonialRow({ row, act }: { row: OwnerTestimonial; act: Act }) {
         <Pencil className="ml-1 h-3.5 w-3.5" />
         {t("testimonials.edit")}
       </Button>
-      <Button aria-label={t("fieldName.delete")}
+      <Button
+        aria-label={t("fieldName.delete")}
         size="sm"
         variant="outline"
         className="rounded-xl text-codiq-danger"
@@ -197,10 +199,7 @@ export function TestimonialsPanel() {
   const { list, failure, act } = useTestimonials();
   const full = list ? list.testimonials.length >= list.max : false;
   return (
-    <section
-      data-testid="platform-testimonials"
-      className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-    >
+    <Card as="section" look="lg line" data-testid="platform-testimonials" className="space-y-4">
       <header className="flex items-start gap-3">
         <MessageSquareQuote className="mt-1 h-5 w-5 text-codiq-accent" />
         <div>
@@ -227,6 +226,6 @@ export function TestimonialsPanel() {
           <TestimonialRow key={row.id} row={row} act={act} />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

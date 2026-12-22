@@ -13,6 +13,7 @@ import { Link, useParams } from "wouter";
 import { ArrowRight, MapPin, PackageSearch, Search, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import {
   errorMessage,
   formatIqd,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/storefront-api";
 import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
+import { Notice } from "@/components/ui/notice";
 
 
 // One neutral sentence for every miss — the anti-enumeration guarantee reaches
@@ -93,15 +95,7 @@ export default function StorefrontTrackOrderPage() {
           onSubmit={(event) => void submit(event)}
           noValidate
         >
-          {formError ? (
-            <div
-              role="alert"
-              aria-live="assertive"
-              className="rounded-2xl border border-codiq-danger-border bg-codiq-surface px-4 py-3 text-sm font-bold text-codiq-danger-on-soft"
-            >
-              {formError}
-            </div>
-          ) : null}
+          {formError ? <Notice tone="danger">{formError}</Notice> : null}
           <div className="space-y-2">
             <label
               htmlFor="track-order-number"
@@ -188,7 +182,7 @@ export default function StorefrontTrackOrderPage() {
               </div>
             </div>
           </div>
-          <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
+          <Card look="lg line">
             <h3 className="font-black text-codiq-text">مسار الطلب</h3>
             {order.statusTimeline.length ? (
               <OrderStatusTimeline events={order.statusTimeline} />
@@ -200,7 +194,7 @@ export default function StorefrontTrackOrderPage() {
             <p className="mt-6 rounded-2xl bg-codiq-canvas p-3 text-xs leading-5 text-codiq-text-muted">
               يعرض هذا المسار حالة الطلب وتوقيتها فقط، دون ملاحظات داخلية أو جهات تشغيل.
             </p>
-          </div>
+          </Card>
         </div>
       ) : searched && !formError ? (
         <p className="rounded-[24px] border border-dashed border-codiq-border-strong bg-codiq-surface p-6 text-center text-sm leading-7 text-codiq-text-muted">

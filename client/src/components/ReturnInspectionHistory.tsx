@@ -13,6 +13,7 @@ import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-a
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type InspectedReturn = {
   id: string;
@@ -80,10 +81,7 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
   }, [loadPage]);
 
   return (
-    <section
-      className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-      data-testid="return-inspection-history"
-    >
+    <Card as="section" look="lg line" data-testid="return-inspection-history">
       <h2 className="flex items-center gap-2 font-black text-codiq-text">
         <ClipboardCheck className="h-5 w-5 text-codiq-accent" />
         قرارات الفحص السابقة
@@ -165,6 +163,6 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }

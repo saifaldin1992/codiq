@@ -11,6 +11,7 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { IconTile } from "@/components/ui/icon-tile";
+import { buttonLook } from "@/components/ui/button";
 
 type CategoryPage = {
   category: { id: number; slug: string; name: string };
@@ -65,10 +66,7 @@ export function MarketCategoryPage() {
         {page.parent ? (
           <>
             <ChevronLeft className="h-3 w-3" />
-            <Link
-              href={`/c/${page.parent.slug}`}
-              className="font-semibold text-codiq-accent"
-            >
+            <Link href={`/c/${page.parent.slug}`} className="font-semibold text-codiq-accent">
               {page.parent.name}
             </Link>
           </>
@@ -86,7 +84,7 @@ export function MarketCategoryPage() {
             <Link
               key={child.id}
               href={`/c/${child.slug}`}
-              className="shrink-0 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"
+              className={buttonLook({ variant: "outline", size: "xs" })}
             >
               {child.name}
             </Link>

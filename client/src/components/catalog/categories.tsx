@@ -17,6 +17,7 @@ import {
 } from "@/components/DeleteConfirmSheet";
 import { type Category, api, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 // ---------- Nested category tree helpers (approved 2026-08-26) ----------
 const CATEGORY_MAX_DEPTH = 3;
@@ -291,7 +292,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
         />
       ) : null}
       <div className="grid gap-5 lg:grid-cols-2">
-        <form onSubmit={create} className="rounded-[26px] bg-codiq-surface p-6 shadow-sm">
+        <Card as="form" look="xl" onSubmit={create}>
           <h2 className="font-bold text-codiq-text">تصنيف جديد</h2>
           <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
             يبقى الاسم فريدًا داخل المتجر الحالي فقط، ويمكن وضع التصنيف تحت تصنيف أب حتى ثلاثة
@@ -318,11 +319,8 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           >
             إضافة التصنيف
           </Button>
-        </form>
-        <form
-          onSubmit={saveEdit}
-          className="rounded-[26px] bg-codiq-surface p-6 shadow-sm"
-        >
+        </Card>
+        <Card as="form" look="xl" onSubmit={saveEdit}>
           <h2 className="font-bold text-codiq-text">تعديل تصنيف</h2>
           <div className="mt-5 space-y-4">
             <label className="block text-right">
@@ -372,9 +370,9 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           >
             حفظ التعديلات
           </Button>
-        </form>
+        </Card>
       </div>
-      <section className="rounded-[26px] bg-codiq-surface p-6 shadow-sm">
+      <Card as="section" look="xl">
         <h2 className="font-bold text-codiq-text">شجرة تصنيفات المتجر</h2>
         <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
           التصنيفات الفرعية تظهر بإزاحة تحت تصنيفها الأب. لا يمكن حذف تصنيف له فروع أو منتجات.
@@ -394,7 +392,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
             <p className="text-sm text-codiq-text-muted">لا توجد تصنيفات بعد.</p>
           ) : null}
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

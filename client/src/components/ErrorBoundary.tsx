@@ -8,6 +8,8 @@ import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { reportCrash } from "@/lib/crash-report";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   children: ReactNode;
@@ -43,14 +45,15 @@ class ErrorBoundary extends Component<Props, State> {
           <AlertTriangle size={44} className="text-codiq-danger" aria-hidden />
           <h1 className="text-xl font-bold text-codiq-text">{t("crash.title")}</h1>
           <p className="text-sm text-codiq-text-muted">{t("crash.body")}</p>
-          <button
+          <Button
+            size="sm"
             type="button"
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2 text-codiq-surface"
+            className="rounded-xl"
           >
             <RotateCcw size={16} aria-hidden />
             {t("crash.reload")}
-          </button>
+          </Button>
           <a href="/" className="text-sm font-semibold text-codiq-accent underline">
             {t("crash.home")}
           </a>
@@ -93,22 +96,24 @@ export class PageBoundaryCore extends Component<PageProps, State> {
 
   render() {
     const body = this.state.hasError ? (
-      <div
+      <Card
+        look="xl"
         role="alert"
-        className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-3xl bg-codiq-surface p-8 text-center"
+        className="mx-auto flex max-w-md flex-col items-center gap-3 text-center"
       >
         <AlertTriangle size={36} className="text-codiq-danger" aria-hidden />
         <h2 className="text-lg font-bold text-codiq-text">{t("crash.pageTitle")}</h2>
         <p className="text-sm text-codiq-text-muted">{t("crash.pageBody")}</p>
-        <button
+        <Button
+          size="sm"
           type="button"
           onClick={() => this.setState({ hasError: false })}
-          className="flex items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2 text-codiq-surface"
+          className="rounded-xl"
         >
           <RotateCcw size={16} aria-hidden />
           {t("crash.retry")}
-        </button>
-      </div>
+        </Button>
+      </Card>
     ) : (
       this.props.children
     );

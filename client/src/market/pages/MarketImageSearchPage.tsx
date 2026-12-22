@@ -12,6 +12,9 @@ import { ProductCard } from "../components/ProductCard";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { takePendingPhoto } from "../market-photo";
 import { LOCALE } from "@/lib/locale";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Result = MarketProductCard & { similarity: number };
 
@@ -45,15 +48,17 @@ export function PhotoPickerButton({
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <button
+      <Button
+        variant="ghost"
+        size="icon-sm"
         type="button"
         onClick={() => input.current?.click()}
         aria-label="البحث بالصورة"
-        className={className ?? "shrink-0 text-codiq-accent"}
+        className={cn("text-codiq-accent", className)}
         data-testid={testId}
       >
         <Camera className="h-5 w-5" />
-      </button>
+      </Button>
       <input
         ref={input}
         type="file"
@@ -116,7 +121,7 @@ export function MarketImageSearchPage() {
         ) : null}
       </div>
       {!photo ? (
-        <div className="space-y-3 rounded-[24px] bg-codiq-surface p-6 text-center shadow-sm">
+        <Card look="xl" className="space-y-3 text-center">
           <Camera className="mx-auto h-10 w-10 text-codiq-accent" />
           <p className="text-sm font-bold text-codiq-text">
             صوّر شيئاً أو اختر صورة، ونريك منتجات تشبهه.
@@ -129,9 +134,9 @@ export function MarketImageSearchPage() {
             testId="market-image-search-pick"
             className="inline-flex items-center gap-2 rounded-full bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-surface"
           />
-        </div>
+        </Card>
       ) : (
-        <div className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm">
+        <Card look="md" className="flex items-center gap-3">
           {preview ? (
             <img
               loading="eager"
@@ -153,7 +158,7 @@ export function MarketImageSearchPage() {
               </>
             )}
           </p>
-        </div>
+        </Card>
       )}
       {failure ? (
         <MarketEmptyState

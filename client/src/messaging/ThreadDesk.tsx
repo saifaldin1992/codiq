@@ -8,8 +8,9 @@ import { Ban, BellOff, Bell, CheckCircle2, Star } from "lucide-react";
 import { STATUS_LABELS, type Conversation, type RatingInput, type ThreadSide } from "./types";
 import { LOCALE } from "@/lib/locale";
 import { TextAreaField } from "@/components/ui/field";
-
-const chip = "flex items-center gap-1 text-xs font-bold text-codiq-text-secondary";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { Button } from "@/components/ui/button";
 
 function BlockButton({
   conversation,
@@ -29,14 +30,15 @@ function BlockButton({
       </span>
     );
   return (
-    <button
+    <Button
+      variant="text"
       type="button"
       onClick={() => onToggle(!blocked)}
-      className={chip}
+      className="text-codiq-text-secondary"
       data-testid="message-block-toggle"
     >
       <Ban className="h-3.5 w-3.5" /> {blocked ? "إلغاء الحظر" : "حظر"}
-    </button>
+    </Button>
   );
 }
 
@@ -60,14 +62,21 @@ export function DeskBar({
         <span data-testid="message-status">{STATUS_LABELS[conversation.status]}</span>
         <div className="flex flex-wrap items-center gap-3">
           {closed ? null : (
-            <button type="button" onClick={onClose} className={chip} data-testid="message-close">
+            <Button
+              variant="text"
+              type="button"
+              onClick={onClose}
+              className="text-codiq-text-secondary"
+              data-testid="message-close"
+            >
               <CheckCircle2 className="h-3.5 w-3.5" /> إنهاء المحادثة
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="text"
             type="button"
             onClick={() => onMute(!conversation.muted)}
-            className={chip}
+            className="text-codiq-text-secondary"
             data-testid="message-mute-toggle"
           >
             {conversation.muted ? (
@@ -76,7 +85,7 @@ export function DeskBar({
               <BellOff className="h-3.5 w-3.5" />
             )}
             {conversation.muted ? "شغّل تنبيه البريد" : "أوقف تنبيه البريد"}
-          </button>
+          </Button>
           <BlockButton conversation={conversation} onToggle={onBlock} />
         </div>
       </div>
@@ -120,8 +129,6 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
   const [score, setScore] = useState(0);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
-  const choice = (on: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-bold ${resolved === on ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border text-codiq-text"}`;
   const submit = async () => {
     if (resolved === null || !score) return;
     setBusy(true);
@@ -129,18 +136,15 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
     setBusy(false);
   };
   return (
-    <div
-      className="space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
-      data-testid="message-rating-form"
-    >
+    <Card look="sm line" className="space-y-3" data-testid="message-rating-form">
       <p className="text-sm font-black text-codiq-text">هل حُلّت مشكلتك؟</p>
       <div className="flex gap-2">
-        <button type="button" className={choice(true)} onClick={() => setResolved(true)}>
+        <Chip on={resolved === true} onClick={() => setResolved(true)}>
           نعم
-        </button>
-        <button type="button" className={choice(false)} onClick={() => setResolved(false)}>
+        </Chip>
+        <Chip on={resolved === false} onClick={() => setResolved(false)}>
           لا
-        </button>
+        </Chip>
       </div>
       <p className="text-sm font-black text-codiq-text">كيف تقيّم الخدمة؟</p>
       <Stars value={score} onPick={setScore} />
@@ -153,16 +157,16 @@ export function RatingForm({ onRate }: { onRate: (input: RatingInput) => Promise
         aria-label="ملاحظة"
         className="resize-none"
       />
-      <button
+      <Button
+        size="xs"
         type="button"
         disabled={busy || resolved === null || !score}
         onClick={() => void submit()}
-        className="rounded-full bg-codiq-accent px-4 py-2 text-xs font-bold text-codiq-surface disabled:opacity-50"
         data-testid="message-rating-submit"
       >
         أرسل التقييم
-      </button>
-    </div>
+      </Button>
+    </Card>
   );
 }
 

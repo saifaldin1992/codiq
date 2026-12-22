@@ -172,14 +172,14 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           <p className="text-sm font-bold text-codiq-text">
             {open ? "الحوادث المفتوحة" : "كلّ الحوادث"}
           </p>
-          <button
+          <Button
+            variant="text"
             type="button"
             onClick={() => setOpen((current) => !current)}
-            className="text-xs font-bold text-codiq-accent"
             data-testid="incident-toggle-open"
           >
             {open ? "أظهر المحلولة أيضاً" : "المفتوحة فقط"}
-          </button>
+          </Button>
         </div>
         {!incidents ? (
           <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>

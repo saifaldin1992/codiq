@@ -43,7 +43,7 @@ import { readError } from "@/lib/read-error";
 import { copyAndNotify } from "@/lib/notify";
 import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 
@@ -109,7 +109,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
 
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
-      <PanelCard className="w-full max-w-lg">
+      <Card look="xl" className="w-full max-w-lg">
         <IconTile icon={KeyRound} className="mb-5" />
         <h1 className="text-xl font-bold text-codiq-text">فعّل المصادقة الثنائية أولاً</h1>
         <p className="mt-2 text-sm leading-7 text-codiq-text-muted">
@@ -192,21 +192,23 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
             </form>
           </>
         ) : null}
-      </PanelCard>
+      </Card>
     </main>
   );
 }
 
 function CopyButton(props: { value: string; said: string; testId: string }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="xs"
       type="button"
       data-testid={props.testId}
-      className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
+      className="rounded-lg"
       onClick={() => void copyAndNotify(props.value, props.said)}
     >
       نسخ
-    </button>
+    </Button>
   );
 }
 
@@ -313,7 +315,7 @@ export default function PlatformStaffDashboard() {
     content = <AccountSecurityPanel view="sessions" />;
   } else if (section === "") {
     content = (
-      <PanelCard className="max-w-[760px]">
+      <Card look="xl" className="max-w-[760px]">
         <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">
           أهلاً {session.staff.displayName}
@@ -327,11 +329,11 @@ export default function PlatformStaffDashboard() {
             <Badge key={permission} tone="neutral" dir="ltr">{permission}</Badge>
           ))}
         </div>
-      </PanelCard>
+      </Card>
     );
   } else {
     content = (
-      <PanelCard className="max-w-[760px]" testId="platform-staff-denied">
+      <Card look="xl" className="max-w-[760px]" data-testid="platform-staff-denied">
         <p className="text-lg font-bold text-codiq-text">
           مساحة {activeEntry?.label ?? section} غير متاحة
         </p>
@@ -339,7 +341,7 @@ export default function PlatformStaffDashboard() {
           هذه الوجهة خارج صلاحيات عضويتك في المرحلة الحالية. الخادم يرفض أي طلب غير مخول بغض النظر
           عن الواجهة.
         </p>
-      </PanelCard>
+      </Card>
     );
   }
 
@@ -383,10 +385,7 @@ export default function PlatformStaffDashboard() {
         />
       }
     >
-      <StaffHero
-        eyebrow="لوحة طاقم المنصة"
-        title={activeEntry?.label ?? "لوحة طاقم المنصة"}
-      />
+      <StaffHero eyebrow="لوحة طاقم المنصة" title={activeEntry?.label ?? "لوحة طاقم المنصة"} />
       <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
     </DashboardFrame>
   );

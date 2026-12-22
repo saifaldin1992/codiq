@@ -20,6 +20,8 @@ import { numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 type Forecast = {
   productId: string;
@@ -62,7 +64,8 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
     <section className="max-w-[1030px] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={PackageSearch}>متى ينفد مخزونك</SectionLabel>
-        <Button aria-label={t("fieldName.refresh")}
+        <Button
+          aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"
           onClick={() => void load()}
@@ -82,16 +85,18 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
       {forecasts ? (
         <>
           {forecasts.length === 0 ? (
-            <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
+            <EmptyLine>
               لا يوجد منتج بيعه الأخير كافٍ لتقدير موعد نفاده. التقدير يحتاج حركة بيع فعلية، وبدونها
               لا نخمّن.
-            </p>
+            </EmptyLine>
           ) : (
             <ul className="space-y-2">
               {forecasts.map((row) => (
-                <li
+                <Card
+                  as="li"
+                  look="sm"
                   key={row.variantId ?? row.productId}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-codiq-text">
@@ -117,7 +122,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
                     {/* «~» is not decoration: it is the claim being made. */}
                     يكفي ~{number.format(row.daysRemaining ?? 0)} يوماً
                   </Badge>
-                </li>
+                </Card>
               ))}
             </ul>
           )}

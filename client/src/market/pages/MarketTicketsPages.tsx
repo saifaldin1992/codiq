@@ -17,10 +17,9 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { Badge } from "@/components/ui/badge";
 import { TextAreaField, TextField } from "@/components/ui/field";
-
-const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
-const primary =
-  "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
 const TONE: Record<string, string> = {
@@ -54,7 +53,7 @@ export function OrderTicketLink({ orderId }: { orderId: string }) {
     return (
       <Link
         href={`/tickets/${state.ticketId}`}
-        className={secondary}
+        className={buttonLook({ variant: "outline", className: "w-full" })}
         data-testid="market-order-ticket-open"
       >
         <LifeBuoy className="h-4 w-4" /> تذكرة الدعم لهذا الطلب
@@ -64,7 +63,7 @@ export function OrderTicketLink({ orderId }: { orderId: string }) {
     return (
       <Link
         href={`/tickets/new?order=${encodeURIComponent(orderId)}`}
-        className={secondary}
+        className={buttonLook({ variant: "outline", className: "w-full" })}
         data-testid="market-order-ticket-new"
       >
         <LifeBuoy className="h-4 w-4" /> لديك مشكلة؟ افتح تذكرة دعم
@@ -98,10 +97,7 @@ export function MarketTicketsPage() {
     <div className="space-y-4" data-testid="market-tickets">
       <h1 className="text-xl font-black text-codiq-text">تذاكر الدعم</h1>
       {summary ? (
-        <p
-          className="text-xs text-codiq-text-secondary"
-          data-testid="market-tickets-summary"
-        >
+        <p className="text-xs text-codiq-text-secondary" data-testid="market-tickets-summary">
           مفتوحة: {summary.open.toLocaleString("ar-IQ")}
           {summary.awaitingYou
             ? ` — بانتظار ردّك: ${summary.awaitingYou.toLocaleString("ar-IQ")}`
@@ -111,16 +107,14 @@ export function MarketTicketsPage() {
       ) : null}
       <div className="flex gap-2">
         {(["open", "closed"] as const).map((value) => (
-          <button
+          <Chip
+            on={tab === value}
             key={value}
-            type="button"
-            aria-pressed={tab === value}
             onClick={() => navigate(value === "open" ? "/tickets" : "/tickets?tab=closed")}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`}
             data-testid={`market-tickets-tab-${value}`}
           >
             {value === "open" ? "المفتوحة" : "المغلقة"}
-          </button>
+          </Chip>
         ))}
       </div>
       {!list.items ? (
@@ -136,9 +130,11 @@ export function MarketTicketsPage() {
       <ul className="space-y-3">
         {list.items?.map((ticket) => (
           <li key={ticket.id}>
-            <Link
+            <Card
+              as={Link}
+              look="md"
               href={`/tickets/${ticket.id}`}
-              className="block space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+              className="block space-y-1.5"
               data-testid={`market-ticket-${ticket.id}`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -160,7 +156,7 @@ export function MarketTicketsPage() {
                   ردود جديدة
                 </p>
               ) : null}
-            </Link>
+            </Card>
           </li>
         ))}
       </ul>
@@ -274,20 +270,18 @@ export function MarketNewTicketPage() {
           يمكنك فتح التذكرة حتّى {new Date(eligibility.until).toLocaleString("ar-IQ")}.
         </p>
       ) : null}
-      <section className={card}>
+      <Card as="section" look="md" className="space-y-3">
         <p className="text-sm font-black text-codiq-text">ما نوع المشكلة؟</p>
         <div className="flex flex-wrap gap-1.5">
           {options?.types.map((entry) => (
-            <button
+            <Chip
+              on={type === entry.code}
               key={entry.code}
-              type="button"
-              aria-pressed={type === entry.code}
               onClick={() => setType(entry.code)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold ${type === entry.code ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-neutral-soft text-codiq-text-secondary"}`}
               data-testid={`market-ticket-type-${entry.code}`}
             >
               {entry.label}
-            </button>
+            </Chip>
           ))}
         </div>
         <TextField
@@ -326,16 +320,17 @@ export function MarketNewTicketPage() {
           />
         </label>
         <Failure text={failure} />
-        <button
+        <Button
+          size="lg"
           type="submit"
           disabled={busy || !type || description.trim().length < 10}
-          className={primary}
+          className="w-full"
           data-testid="market-ticket-submit"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{" "}
           إرسال التذكرة
-        </button>
-      </section>
+        </Button>
+      </Card>
     </form>
   );
 }
@@ -400,7 +395,7 @@ export function MarketTicketPage() {
       <Link href="/tickets" className="text-xs font-bold text-codiq-accent">
         ← تذاكر الدعم
       </Link>
-      <section className={card}>
+      <Card as="section" look="md" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-black text-codiq-text">
             #{ticket.number} — {ticket.typeLabel}
@@ -414,10 +409,7 @@ export function MarketTicketPage() {
             {ticket.statusLabel}
           </Badge>
         </div>
-        <Link
-          href={`/orders/${ticket.order.id}`}
-          className="text-xs font-bold text-codiq-accent"
-        >
+        <Link href={`/orders/${ticket.order.id}`} className="text-xs font-bold text-codiq-accent">
           {ticket.store.name} — طلب {ticket.order.orderNumber}
         </Link>
         {ticket.subject ? (
@@ -444,7 +436,7 @@ export function MarketTicketPage() {
             ))}
           </div>
         ) : null}
-      </section>
+      </Card>
       <section className="space-y-2" data-testid="market-ticket-thread">
         <TicketEarlierNote shown={ticket.earlierComments} />
         {ticket.comments.map((comment) => (
@@ -461,10 +453,11 @@ export function MarketTicketPage() {
         ))}
       </section>
       {view.askResolved ? (
-        <section className={card} data-testid="market-ticket-confirm">
+        <Card as="section" look="md" className="space-y-3" data-testid="market-ticket-confirm">
           <p className="text-sm font-black text-codiq-text">هل حُلّت مشكلتك؟</p>
           <div className="grid grid-cols-2 gap-2">
-            <button
+            <Button
+              size="lg"
               type="button"
               disabled={busy}
               onClick={() =>
@@ -472,12 +465,13 @@ export function MarketTicketPage() {
                   resolved: true,
                 })
               }
-              className={primary}
+              className="w-full"
               data-testid="market-ticket-confirm-yes"
             >
               نعم
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               disabled={busy}
               onClick={() =>
@@ -485,16 +479,16 @@ export function MarketTicketPage() {
                   resolved: false,
                 })
               }
-              className={secondary}
+              className="w-full"
               data-testid="market-ticket-confirm-no"
             >
               ليس بعد
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       ) : null}
       {view.canReply ? (
-        <section className={card}>
+        <Card as="section" look="md" className="space-y-3">
           <TextAreaField
             value={reply}
             onChange={(event) => setReply(event.target.value)}
@@ -503,18 +497,19 @@ export function MarketTicketPage() {
             placeholder="اكتب ردّك"
             data-testid="market-ticket-reply"
           />
-          <button
+          <Button
+            size="lg"
             type="button"
             disabled={busy || !reply.trim()}
             onClick={() =>
               void act(`/api/market/tickets/${encodeURIComponent(id)}/replies`, { body: reply })
             }
-            className={primary}
+            className="w-full"
             data-testid="market-ticket-send"
           >
             <Send className="h-4 w-4" /> إرسال
-          </button>
-        </section>
+          </Button>
+        </Card>
       ) : view.replyHint ? (
         <p
           className="rounded-2xl bg-codiq-surface p-3 text-center text-xs text-codiq-text-muted"

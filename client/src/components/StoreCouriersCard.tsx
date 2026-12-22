@@ -11,6 +11,7 @@ import { GOVERNORATES } from "@shared/geo/governorates";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Courier = { id: string; name: string; phone: string | null; governorates: string[] };
 type Draft = { id: string | null; name: string; phone: string; governorates: string[] };
@@ -71,10 +72,7 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
     if (await save(draft)) setDraft(EMPTY);
   }
   return (
-    <section
-      data-testid="store-couriers-card"
-      className="mt-6 rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
-    >
+    <Card as="section" look="xl" data-testid="store-couriers-card" className="mt-6">
       <h2 className="mb-1 text-xl font-bold text-codiq-text">{t("couriers.title")}</h2>
       <p className="mb-5 text-sm leading-6 text-codiq-text-muted">{t("couriers.body")}</p>
       <CourierList
@@ -86,7 +84,7 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
       {failure ? (
         <Notice tone="danger" className="mt-3">{failure}</Notice>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

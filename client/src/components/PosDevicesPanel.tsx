@@ -40,7 +40,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
 import { count, formatWhen, readError, ReviewedButton, useReviewQueue } from "./pos-review-queue";
@@ -200,7 +200,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
   const live = (devices ?? []).filter((device) => !device.revokedAt).length;
 
   return (
-    <PanelCard>
+    <Card look="xl">
       <SectionLabel icon={MonitorSmartphone} className="mb-2">الكاشير</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">أجهزة الكاشير</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
@@ -337,7 +337,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       >
         <ScanBarcode className="h-4 w-4" /> افتح شاشة الكاشير
       </Link>
-    </PanelCard>
+    </Card>
   );
 }
 
@@ -346,7 +346,7 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
   const { rows: shortfalls, failure, busy, review } = queue;
 
   return (
-    <PanelCard>
+    <Card look="xl">
       <SectionLabel icon={PackageMinus} className="mb-2">الكاشير</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">فروقات المخزون</h2>
       {/* The one sentence that matters — what a shortfall IS and what to do
@@ -414,6 +414,6 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
         </ul>
       )}
       <LoadMoreButton {...queue.more} testId="pos-shortfalls-more" />
-    </PanelCard>
+    </Card>
   );
 }

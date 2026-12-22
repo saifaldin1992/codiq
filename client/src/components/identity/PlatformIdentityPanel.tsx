@@ -21,6 +21,7 @@ import {
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 const FILTERS: IdentityFilter[] = ["pending", "unverified", "verified"];
 const day = (iso: string) => dayFormat.format(new Date(iso));
@@ -197,10 +198,7 @@ export function PlatformIdentityPanel() {
   const { requests, stores, next, failure, load } = useQueue(filter);
   const empty = filter === "pending" ? !requests.length : !stores.length;
   return (
-    <section
-      data-testid="platform-identity"
-      className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-    >
+    <Card as="section" look="lg line" data-testid="platform-identity" className="space-y-4">
       <div className="flex items-start gap-3">
         <IconTile icon={ShieldCheck} />
         <div>
@@ -229,6 +227,6 @@ export function PlatformIdentityPanel() {
           {t("identity.owner.more")}
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }

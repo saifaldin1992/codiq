@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { ChevronLeft } from "lucide-react";
 import { marketGet } from "../market-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
 
 type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
 
@@ -27,7 +28,7 @@ export function MarketCategoriesPage() {
       ) : null}
       <ul className="space-y-3">
         {tree?.map((root) => (
-          <li key={root.id} className="rounded-[22px] bg-codiq-surface p-4 shadow-sm">
+          <Card as="li" look="md" key={root.id}>
             <Link
               href={`/c/${root.slug}`}
               className="flex items-center justify-between text-sm font-black text-codiq-text"
@@ -52,7 +53,7 @@ export function MarketCategoriesPage() {
                 ))}
               </div>
             ) : null}
-          </li>
+          </Card>
         ))}
       </ul>
     </div>

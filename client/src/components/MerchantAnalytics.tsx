@@ -30,6 +30,8 @@ import { Notice } from "@/components/ui/notice";
 import { SectionLabel } from "@/components/ui/section-label";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 type Summary = {
   period: { from: string; to: string };
@@ -229,17 +231,14 @@ function StatCard({
   icon: typeof Wallet;
 }) {
   return (
-    <div
-      data-testid={`analytics-stat-${testId}`}
-      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card data-testid={`analytics-stat-${testId}`}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
         <IconTile icon={Icon} size="sm" />
       </div>
       <p className="mt-3 text-2xl font-bold tracking-[-0.02em] text-codiq-text">{value}</p>
       <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">{hint}</p>
-    </div>
+    </Card>
   );
 }
 
@@ -321,17 +320,15 @@ export function MerchantAnalytics({
           الدفتر المالي (يخصم المرتجعات)
         </SectionLabel>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-xl bg-codiq-neutral-soft p-1">
+          <div className="flex flex-wrap gap-1.5">
             {RANGE_PRESETS.map((preset) => (
-              <button
+              <Chip on={days === preset.days}
                 key={preset.days}
-                type="button"
                 data-testid={`analytics-range-${preset.days}`}
                 onClick={() => setDays(preset.days)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${days === preset.days ? "bg-codiq-surface text-codiq-accent shadow-sm" : "text-codiq-text-muted"}`}
               >
                 {preset.label}
-              </button>
+              </Chip>
             ))}
           </div>
           <Button
@@ -396,7 +393,7 @@ export function MerchantAnalytics({
         </div>
       ) : null}
       {storeSlug ? <ProfitCard storeSlug={storeSlug} range={range} /> : null}
-      <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+      <Card look="xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-bold text-codiq-text">الطلبات الواردة</h2>
@@ -404,47 +401,41 @@ export function MerchantAnalytics({
               قيمة الطلبات يوم وصولها وعددها، بلا الملغاة — لا الإيراد (البطاقات أعلاه).
             </p>
           </div>
-          <div className="flex rounded-xl bg-codiq-neutral-soft p-1">
+          <div className="flex flex-wrap gap-1.5">
             {(Object.keys(INTERVAL_LABELS) as Interval[]).map((key) => (
-              <button
+              <Chip on={interval === key}
                 key={key}
-                type="button"
                 data-testid={`analytics-interval-${key}`}
                 onClick={() => setIntervalValue(key)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${interval === key ? "bg-codiq-surface text-codiq-accent shadow-sm" : "text-codiq-text-muted"}`}
               >
                 {INTERVAL_LABELS[key]}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
         {series ? <SalesSeriesChart series={series} interval={interval} /> : null}
-      </div>
+      </Card>
 
       <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
-        <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+        <Card look="xl">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-bold text-codiq-text">
               <PackageSearch className="h-4.5 w-4.5 text-codiq-accent" /> الأكثر مبيعاً
               (حسب المتغير)
             </h2>
-            <div className="flex rounded-xl bg-codiq-neutral-soft p-1">
-              <button
-                type="button"
+            <div className="flex flex-wrap gap-1.5">
+              <Chip on={topSort === "revenue"}
                 data-testid="analytics-top-revenue"
                 onClick={() => setTopSort("revenue")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${topSort === "revenue" ? "bg-codiq-surface text-codiq-accent shadow-sm" : "text-codiq-text-muted"}`}
               >
                 بالإيراد
-              </button>
-              <button
-                type="button"
+              </Chip>
+              <Chip on={topSort === "units"}
                 data-testid="analytics-top-units"
                 onClick={() => setTopSort("units")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${topSort === "units" ? "bg-codiq-surface text-codiq-accent shadow-sm" : "text-codiq-text-muted"}`}
               >
                 بالوحدات
-              </button>
+              </Chip>
             </div>
           </div>
           {top && top.length ? (
@@ -491,9 +482,9 @@ export function MerchantAnalytics({
               لا مبيعات منتجات ضمن المدة بعد.
             </p>
           )}
-        </div>
+        </Card>
 
-        <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+        <Card look="xl">
           <h2 className="mb-4 font-bold text-codiq-text">قمع حالات الطلبات (ضمن المدة)</h2>
           {funnel ? (
             <FunnelBars funnel={funnel.filter((row) => STATUS_LABELS[row.status])} />
@@ -516,7 +507,7 @@ export function MerchantAnalytics({
               ))}
             </div>
           ) : null}
-        </div>
+        </Card>
       </div>
 
       {showCoupons ? (

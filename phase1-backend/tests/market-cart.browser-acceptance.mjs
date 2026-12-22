@@ -149,6 +149,9 @@ try {
 
   // ── two stores in one basket ────────────────────────────────────────────────
   await page.goto(`${base}/market/p/${perfume.id}`);
+  await page.getByTestId("market-product-add").waitFor();
+  // ق-382: the wide button beside the stepper once pushed the page sideways on a phone.
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.getByTestId(`market-product-addon-${gift.id}`).check();
   await page.getByTestId("market-product-plus").click();
   assert.match(

@@ -15,6 +15,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Settings = {
   metaPixelId: string | null;
@@ -131,10 +132,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
       {message ? (
         <Notice tone="success" testId="integrations-notice">{message}</Notice>
       ) : null}
-      <form
-        onSubmit={save}
-        className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9"
-      >
+      <Card as="form" look="xl" onSubmit={save} className="space-y-5">
         <div className="flex items-center gap-3">
           <IconTile icon={Megaphone} />
           <div>
@@ -224,7 +222,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           يتحقق الخادم من صيغة كل معرّف بدقة قبل الحفظ — أي محتوى خارج الصيغة الرسمية يُرفض. إرسال
           الأحداث من الخادم (Conversions API) مؤجل صراحة إلى مراحل 24/25.
         </p>
-      </form>
+      </Card>
     </div>
   );
 }

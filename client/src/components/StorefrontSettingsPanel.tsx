@@ -35,12 +35,17 @@ import type { HomeSection } from "@/lib/storefront-api";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
-import { call, Card, useSection, type CustomPage, type Settings } from "./storefront-settings/kit";
+import { call, SettingsCard, useSection } from "./storefront-settings/kit";
+import type { CustomPage, Settings } from "./storefront-settings/kit";
 import { ReachCards } from "./storefront-settings/ReachCards";
 import { ThemeCard } from "./storefront-settings/ThemeCard";
 import { OrderThanksCard } from "./storefront-settings/OrderThanksCard";
 import type { Banner, BannerPlacement } from "./storefront-settings-types";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+
+const HIDDEN = "border-dashed border-codiq-border-strong bg-codiq-surface-sunken";
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 const PLACEMENT_LABEL: Record<BannerPlacement, string> = {
   hero: "السلايدر الرئيسي — أعلى الصفحة",
@@ -81,9 +86,7 @@ function SaveRow({
       >
         {busy ? "جارٍ الحفظ…" : labelText}
       </Button>
-      {error ? (
-        <Notice tone="danger" size="sm">{error}</Notice>
-      ) : null}
+      {error ? <Notice tone="danger" size="sm">{error}</Notice> : null}
     </div>
   );
 }
@@ -142,7 +145,7 @@ function IdentityCard({
     }
   }
   return (
-    <Card
+    <SettingsCard
       icon={Palette}
       title="الهوية"
       hint="اسم المتجر وشعاره في رأس كل صفحة، والعنوان الذي يستقبل الزبون تحت الصور الكبيرة."
@@ -194,9 +197,7 @@ function IdentityCard({
             PNG أو JPEG أو WebP، حتى 5 MB. يُحسب على مساحة الصور في خطتك.
           </p>
           {logoError ? (
-            <p role="alert" className="text-xs font-bold text-codiq-danger">
-              {logoError}
-            </p>
+            <p role="alert" className="text-xs font-bold text-codiq-danger">{logoError}</p>
           ) : null}
         </div>
       </div>
@@ -241,7 +242,7 @@ function IdentityCard({
           <SaveRow busy={busy} error={error} />
         </div>
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -262,7 +263,7 @@ function AnnouncementCard({
     setEnabled(settings.announcementEnabled);
   }, [settings.announcementText, settings.announcementEnabled]);
   return (
-    <Card
+    <SettingsCard
       icon={Megaphone}
       title="شريط الإعلان"
       hint="جملة واحدة تتحرك فوق رأس المتجر — «التوصيل مجاني فوق ٥٠ ألف»، «العيد: آخر طلب الخميس». لا تحتاج إغلاق المتجر لتقولها."
@@ -295,7 +296,7 @@ function AnnouncementCard({
         </label>
         <SaveRow busy={busy} error={error} />
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -369,7 +370,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
     (banners ?? []).filter((banner) => (banner.placement ?? "hero") === target);
   const chosen = groupOf(placement);
   return (
-    <Card
+    <SettingsCard
       icon={ImagePlus}
       title="الصور الكبيرة"
       hint="صور صفحتك الرئيسية: السلايدر الذي يفتح المتجر، والشريط الترويجي بين الأقسام — حتى 12 صورة لكل موضع، بترتيبك، مع رابط اختياري لكل صورة. أخفِ صورة موسمية بدل حذفها لتعود بلا رفع جديد."
@@ -378,16 +379,14 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-codiq-text-secondary">موضع الصور الجديدة:</span>
         {(["hero", "mid"] as const).map((target) => (
-          <button
+          <Chip
+            on={placement === target}
             key={target}
-            type="button"
             data-testid={`banner-placement-${target}`}
-            aria-pressed={placement === target}
             onClick={() => setPlacement(target)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${placement === target ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text-secondary hover:border-codiq-accent"}`}
           >
             {PLACEMENT_LABEL[target]}
-          </button>
+          </Chip>
         ))}
       </div>
       <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-codiq-accent px-4 py-2.5 text-sm font-bold text-codiq-on-fill hover:bg-codiq-accent-hover">
@@ -412,9 +411,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
           : "الأفضل 1600×450 بكسل — شريط عريض وقصير."}{" "}
         {banners ? `${chosen.length} / ${MAX_PER_PLACEMENT}` : ""}
       </p>
-      {error ? (
-        <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
-      ) : null}
+      {error ? <Notice tone="danger" size="sm" className="mt-2">{error}</Notice> : null}
       {banners === null ? (
         <LoadingLine className="mt-4 text-xs" />
       ) : banners.length === 0 ? (
@@ -464,7 +461,7 @@ function BannersCard({ storeSlug }: { storeSlug: string }) {
           })}
         </div>
       )}
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -496,9 +493,11 @@ function BannerRow({
     setAlt(banner.altText ?? "");
   }, [banner.linkUrl, banner.altText]);
   return (
-    <li
+    <Card
+      as="li"
+      look="sm line"
       data-testid="banner-row"
-      className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row ${banner.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-border-strong bg-codiq-surface-sunken"}`}
+      className={`flex flex-col gap-3 sm:flex-row ${banner.isActive ? "" : HIDDEN}`}
     >
       <img
         loading="lazy"
@@ -614,7 +613,7 @@ function BannerRow({
           ) : null}
         </div>
       </form>
-    </li>
+    </Card>
   );
 }
 
@@ -641,7 +640,7 @@ function SectionsCard({
       return next;
     });
   return (
-    <Card
+    <SettingsCard
       icon={ScrollText}
       title="أقسام الصفحة الرئيسية"
       hint="أي الأقسام تظهر، بأي ترتيب، وتحت أي عنوان. قسم بلا محتوى لا يُرسم — «الأعلى تقييماً» يحتاج أربعة منتجات مقيَّمة."
@@ -726,7 +725,7 @@ function SectionsCard({
         </ul>
         <SaveRow busy={busy} error={error} labelText="حفظ الترتيب" />
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -765,7 +764,7 @@ function ContactCard({
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
   return (
-    <Card
+    <SettingsCard
       icon={Phone}
       title="التواصل"
       hint="يظهر في تذييل المتجر وصفحة الدفع. بريد الدعم يصير أيضاً عنوان الرد على رسائل الطلبات التي تصل زبائنك."
@@ -827,7 +826,7 @@ function ContactCard({
           <SaveRow busy={busy} error={error} />
         </div>
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -863,7 +862,7 @@ function SocialCard({
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
   return (
-    <Card
+    <SettingsCard
       icon={Share2}
       title="حسابات التواصل الاجتماعي"
       hint="اسم المستخدم فقط — بلا رابط. تظهر أيقوناتها في تذييل المتجر."
@@ -937,7 +936,7 @@ function SocialCard({
           <SaveRow busy={busy} error={error} />
         </div>
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -964,7 +963,7 @@ function PoliciesCard({
     });
   }, [settings.policyReturn, settings.policyDelivery, settings.policyPrivacy]);
   return (
-    <Card
+    <SettingsCard
       icon={ScrollText}
       title="السياسات"
       hint="سياساتك المكتوبة — لكل واحدة صفحتها في المتجر ورابطها في التذييل وصفحة الدفع. سياسات المنصة إلزامية دائماً؛ هذه تُضاف فوقها."
@@ -1015,7 +1014,7 @@ function PoliciesCard({
         </label>
         <SaveRow busy={busy} error={error} />
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -1043,7 +1042,7 @@ function PagesCard({
   const set = (index: number, patch: Partial<CustomPage>) =>
     setPages((current) => current.map((page, at) => (at === index ? { ...page, ...patch } : page)));
   return (
-    <Card
+    <SettingsCard
       icon={FileText}
       title="صفحات المتجر"
       hint="صفحاتك النصية — «من نحن»، «اتفاقية المستخدم»، أو أي صفحة يحتاجها متجرك. تظهر روابطها في «روابط مهمة» بتذييل المتجر، حتى ست صفحات."
@@ -1136,7 +1135,7 @@ function PagesCard({
         </div>
         <SaveRow busy={busy} error={error} labelText="حفظ الصفحات" />
       </form>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -1172,10 +1171,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
         {error}
       </div>
     );
-  if (!settings)
-    return (
-      <LoadingLine>جارٍ تحميل واجهة المتجر…</LoadingLine>
-    );
+  if (!settings) return <LoadingLine>جارٍ تحميل واجهة المتجر…</LoadingLine>;
   const storeUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/store/${storeSlug}`

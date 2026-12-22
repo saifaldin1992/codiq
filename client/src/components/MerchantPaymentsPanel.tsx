@@ -15,6 +15,9 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+
+const OFF = "border-dashed border-codiq-border-strong bg-codiq-surface-sunken";
 
 type Method = {
   code: string;
@@ -84,9 +87,11 @@ function MethodCard({
     }
   }
   return (
-    <article
+    <Card
+      as="article"
+      look="lg line"
       data-testid={`payment-method-${method.code}`}
-      className={`rounded-[22px] border p-5 ${method.available ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-border-strong bg-codiq-surface-sunken"}`}
+      className={method.available ? "" : OFF}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -174,7 +179,7 @@ function MethodCard({
       {error ? (
         <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
       ) : null}
-    </article>
+    </Card>
   );
 }
 

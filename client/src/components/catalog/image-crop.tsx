@@ -23,6 +23,7 @@ import {
   type Offset,
   type Size,
 } from "@/lib/image-crop";
+import { IconButton } from "@/components/ui/icon-button";
 
 const VIEW = 288;
 
@@ -131,23 +132,21 @@ function Thumb({ file, cropped, onCrop, onRemove }: ThumbProps) {
     <li className="w-20 space-y-1 text-center" data-testid="chosen-image">
       <img loading="eager" src={url} alt="" className="h-20 w-20 rounded-xl object-cover" />
       <div className="flex justify-center gap-1">
-        <button
+        <Button
+          variant="link"
+          size="xs"
           type="button"
           data-testid="chosen-image-crop"
           onClick={onCrop}
-          className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-codiq-accent hover:bg-codiq-accent-soft"
         >
           <Crop className="h-3 w-3" />
           {cropped ? t.cropped : t.crop}
-        </button>
-        <button
-          type="button"
-          aria-label={t.remove}
+        </Button>
+        <IconButton
+          icon={X}
+          label={t.remove}
           onClick={onRemove}
-          className="rounded-lg p-0.5 text-codiq-text-muted hover:text-codiq-danger"
-        >
-          <X className="h-3 w-3" />
-        </button>
+        />
       </div>
     </li>
   );

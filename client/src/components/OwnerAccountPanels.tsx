@@ -27,14 +27,7 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import {
-  AtSign,
-  KeyRound,
-  LoaderCircle,
-  Phone,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+import { AtSign, KeyRound, LoaderCircle, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -45,6 +38,7 @@ import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Card } from "@/components/ui/card";
 
 /**
  * A Latin value — an address, a phone — inside an Arabic sentence, isolated so
@@ -57,27 +51,19 @@ import { SectionLabel } from "@/components/ui/section-label";
  * — `dir="ltr"` on an element cannot help a value spliced into a template string.
  */
 const ltr = (value: string) => `\u2068${value}\u2069`;
-
-const CARD =
-  "max-w-[680px] rounded-[26px] border border-codiq-border bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-9";
 const LABEL = "text-sm font-semibold text-codiq-text-secondary";
 const NOTE = "text-xs leading-6 text-codiq-text-muted";
-const EYEBROW =
-  "mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent";
+const EYEBROW = "mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent";
 const SUNKEN = "rounded-2xl bg-codiq-surface-sunken px-4 py-3";
 
 const digits = new Intl.NumberFormat(LOCALE);
 
 function Failure({ message, testId }: { message: string; testId: string }) {
-  return (
-    <Notice tone="danger" testId={testId}>{message}</Notice>
-  );
+  return <Notice tone="danger" testId={testId}>{message}</Notice>;
 }
 
 function Done({ message, testId }: { message: string; testId: string }) {
-  return (
-    <Notice tone="success" testId={testId}>{message}</Notice>
-  );
+  return <Notice tone="success" testId={testId}>{message}</Notice>;
 }
 
 /** ح-1: the card serves the merchant too — his routes, test ids and three sentences. */
@@ -245,10 +231,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
     setFailure(null);
     setDone(null);
     try {
-      await api<null>(setup.disable, {
-        method: "POST",
-        body: JSON.stringify({ password }),
-      });
+      await api<null>(setup.disable, { method: "POST", body: JSON.stringify({ password }) });
       setPassword("");
       setDisarming(false);
       setDone("عُطّلت المصادقة الثنائية وحُذفت رموز الاستعادة. حسابك الآن بكلمة مرور واحدة.");
@@ -262,16 +245,14 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
 
   if (codes) {
     return (
-      <div className={CARD} data-testid={`${id}-codes`}>
+      <Card look="xl" className="max-w-[680px]" data-testid={`${id}-codes`}>
         <p className={EYEBROW}>
           <KeyRound className="h-4 w-4" /> رموز الاستعادة
         </p>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">
           احفظ هذه الرموز الآن — لن تظهر مرة أخرى
         </h2>
-        <p className="mb-5 text-sm leading-7 text-codiq-text-muted">
-          {setup.codesWhy}
-        </p>
+        <p className="mb-5 text-sm leading-7 text-codiq-text-muted">{setup.codesWhy}</p>
         <ol
           data-testid={`${id}-code-list`}
           dir="ltr"
@@ -326,7 +307,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
             حفظتُها في مكان آمن
           </Button>
         </div>
-      </div>
+      </Card>
     );
   }
 
@@ -334,27 +315,20 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
   const left = status?.recoveryCodesLeft ?? 0;
 
   return (
-    <div className={CARD}>
+    <Card look="xl" className="max-w-[680px]">
       <p className={EYEBROW}>
         {enabled ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}{" "}
         المصادقة الثنائية
       </p>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">طبقة ثانية على حسابك</h2>
-      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
-        {setup.intro}
-      </p>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">{setup.intro}</p>
 
-      {status === null && !failure ? (
-        <LoadingLine className="text-xs leading-6" />
-      ) : null}
+      {status === null && !failure ? <LoadingLine className="text-xs leading-6" /> : null}
 
       {status ? (
         <div className={`mb-6 ${SUNKEN}`}>
           <p className={NOTE}>الحالة</p>
-          <p
-            className="mt-0.5 text-sm font-bold text-codiq-text"
-            data-testid={`${id}-state`}
-          >
+          <p className="mt-0.5 text-sm font-bold text-codiq-text" data-testid={`${id}-state`}>
             {enabled
               ? `مفعّلة${status.enabledAt ? ` منذ ${when.format(new Date(status.enabledAt))}` : ""}`
               : setup.off}
@@ -408,9 +382,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
           ) : null}
           <div className="space-y-3">
             <div className={SUNKEN}>
-              <p className="mb-1 text-xs font-bold text-codiq-text-secondary">
-                المفتاح السري
-              </p>
+              <p className="mb-1 text-xs font-bold text-codiq-text-secondary">المفتاح السري</p>
               <div className="flex flex-wrap items-center gap-2">
                 <code
                   data-testid={`${id}-secret`}
@@ -419,14 +391,16 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
                 >
                   {material.secret}
                 </code>
-                <button
+                <Button
+                  variant="outline"
+                  size="xs"
                   type="button"
                   data-testid={`${id}-copy-secret`}
-                  className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
+                  className="rounded-lg"
                   onClick={() => copy(material.secret, "نُسخ المفتاح — الصقه في تطبيق المصادقة.")}
                 >
                   نسخ
-                </button>
+                </Button>
               </div>
             </div>
             <div className={SUNKEN}>
@@ -440,14 +414,16 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
                 >
                   {material.uri}
                 </code>
-                <button
+                <Button
+                  variant="outline"
+                  size="xs"
                   type="button"
                   data-testid={`${id}-copy-uri`}
-                  className="rounded-lg border border-codiq-border px-2 py-1 text-xs font-bold text-codiq-text-secondary transition hover:bg-codiq-surface"
+                  className="rounded-lg"
                   onClick={() => copy(material.uri, "نُسخ الرابط — الصقه في تطبيق المصادقة.")}
                 >
                   نسخ
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -488,7 +464,8 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
       ) : null}
 
       {enabled && !disarming ? (
-        <button
+        <Button
+          variant="text"
           type="button"
           data-testid={`${id}-disarm`}
           onClick={() => {
@@ -496,10 +473,10 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
             setDone(null);
             setNotice(null);
           }}
-          className="text-sm font-bold text-codiq-text-secondary underline underline-offset-4 transition hover:text-codiq-danger"
+          className="underline underline-offset-4 text-sm text-codiq-text-secondary"
         >
           تعطيل المصادقة الثنائية
-        </button>
+        </Button>
       ) : null}
 
       {enabled && disarming ? (
@@ -548,7 +525,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
           </div>
         </form>
       ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -597,7 +574,7 @@ export function OwnerEmailCard() {
   }
 
   return (
-    <div className={CARD}>
+    <Card look="xl" className="max-w-[680px]">
       <SectionLabel icon={AtSign} className="mb-2">بريد الدخول</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير بريدك الإلكتروني</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
@@ -618,9 +595,7 @@ export function OwnerEmailCard() {
 
       <form onSubmit={submit} className="space-y-5" noValidate>
         <div className="space-y-1.5">
-          <label htmlFor="owner-new-email" className={LABEL}>
-            البريد الجديد
-          </label>
+          <label htmlFor="owner-new-email" className={LABEL}>البريد الجديد</label>
           <Input
             id="owner-new-email"
             data-testid="owner-new-email"
@@ -633,9 +608,7 @@ export function OwnerEmailCard() {
           />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="owner-email-password" className={LABEL}>
-            كلمة مرورك الحالية
-          </label>
+          <label htmlFor="owner-email-password" className={LABEL}>كلمة مرورك الحالية</label>
           <PasswordInput
             id="owner-email-password"
             data-testid="owner-email-password"
@@ -658,7 +631,7 @@ export function OwnerEmailCard() {
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تغيير البريد"}
         </Button>
       </form>
-    </div>
+    </Card>
   );
 }
 
@@ -719,7 +692,7 @@ export function PlatformContactCard() {
   }
 
   return (
-    <div className={CARD}>
+    <Card look="xl" className="max-w-[680px]">
       <SectionLabel icon={Phone} className="mb-2">معلومات التواصل</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">ما تعرضه المنصة للعالم</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
@@ -727,16 +700,12 @@ export function PlatformContactCard() {
         <strong>ليست بريد دخولك ولا كلمة مرورك</strong>، وتغييرها لا يمس حسابك.
       </p>
 
-      {!loaded && !failure ? (
-        <LoadingLine className="text-xs leading-6" />
-      ) : null}
+      {!loaded && !failure ? <LoadingLine className="text-xs leading-6" /> : null}
 
       {loaded ? (
         <form onSubmit={submit} className="space-y-5" noValidate>
           <div className="space-y-1.5">
-            <label htmlFor="contact-email" className={LABEL}>
-              بريد التواصل
-            </label>
+            <label htmlFor="contact-email" className={LABEL}>بريد التواصل</label>
             <Input
               id="contact-email"
               data-testid="contact-email"
@@ -748,9 +717,7 @@ export function PlatformContactCard() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="contact-phone" className={LABEL}>
-              رقم التواصل
-            </label>
+            <label htmlFor="contact-phone" className={LABEL}>رقم التواصل</label>
             <Input
               id="contact-phone"
               data-testid="contact-phone"
@@ -799,6 +766,6 @@ export function PlatformContactCard() {
       ) : null}
 
       {!loaded && failure ? <Failure message={failure} testId="contact-error" /> : null}
-    </div>
+    </Card>
   );
 }

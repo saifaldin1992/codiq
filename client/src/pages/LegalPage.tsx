@@ -7,6 +7,7 @@ import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type LegalPageEntry = (typeof LEGAL_PAGES)[number];
 
@@ -86,7 +87,7 @@ export default function LegalPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-screen bg-codiq-canvas px-4 py-10">
-      <div className="mx-auto max-w-3xl rounded-3xl bg-codiq-surface p-6 shadow-sm sm:p-10">
+      <Card look="xl" className="mx-auto max-w-3xl">
         <nav className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           <Link href="/" className="font-semibold text-codiq-accent">
             الرئيسية
@@ -102,7 +103,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         {children}
-      </div>
+      </Card>
     </main>
   );
 }

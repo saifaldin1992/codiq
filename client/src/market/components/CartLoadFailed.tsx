@@ -1,6 +1,7 @@
 import { WifiOff } from "lucide-react";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { refreshCart, useMarketCartFailed } from "../market-cart";
+import { Button } from "@/components/ui/button";
 
 export { useMarketCartFailed };
 
@@ -12,13 +13,9 @@ export function CartLoadFailed() {
       title="تعذّر تحميل السلة"
       body="تحقّق من الاتصال ثم أعد المحاولة."
       action={
-        <button
-          type="button"
-          className="font-bold text-codiq-accent"
-          onClick={() => void refreshCart()}
-        >
+        <Button variant="text" type="button" onClick={() => void refreshCart()}>
           أعد المحاولة
-        </button>
+        </Button>
       }
       testId="market-cart"
     />

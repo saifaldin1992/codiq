@@ -46,6 +46,9 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 export function MarketProductPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -229,22 +232,22 @@ export function MarketProductPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap gap-1.5">
           {product.isPreorder ? (
-            <Chip tone="accent">
+            <Badge size="sm" tone="accent">
               <CalendarClock className="h-3 w-3" /> طلب مسبق
-            </Chip>
+            </Badge>
           ) : null}
           {product.sellsFast ? (
-            <Chip tone="warning">
+            <Badge size="sm" tone="warning">
               <Flame className="h-3 w-3" /> ينفد بسرعة
-            </Chip>
+            </Badge>
           ) : null}
           {product.condition !== "new" ? (
-            <Chip tone="neutral">{CONDITION_LABELS[product.condition]}</Chip>
+            <Badge size="sm" tone="neutral">{CONDITION_LABELS[product.condition]}</Badge>
           ) : null}
           {product.tags.map((tag) => (
-            <Chip key={tag} tone="success">
+            <Badge key={tag} size="sm" tone="success">
               <ShieldCheck className="h-3 w-3" /> {TAG_LABELS[tag] ?? tag}
-            </Chip>
+            </Badge>
           ))}
         </div>
         <ProductTitle product={product} />
@@ -305,17 +308,15 @@ export function MarketProductPage() {
           <h2 className="text-sm font-black text-codiq-text">الخيارات</h2>
           <div className="flex flex-wrap gap-2">
             {product.variants.map((row) => (
-              <button
+              <Chip
+                on={row.id === variant?.id}
                 key={row.id}
-                type="button"
                 onClick={() => setVariantId(row.id)}
-                aria-pressed={row.id === variant?.id}
                 disabled={!row.isAvailable && !product.isPreorder}
-                className={`rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-40 ${row.id === variant?.id ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text"}`}
               >
                 <VariantLabel variant={row} />
                 {!row.isAvailable ? " · نفد" : ""}
-              </button>
+              </Chip>
             ))}
           </div>
         </section>
@@ -371,29 +372,22 @@ export function MarketProductPage() {
       <ReelsShelf productId={product.id} title="شاهده بالفيديو" testId="market-product-reels" />
 
       {product.description ? (
-        <section className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm">
+        <Card as="section" look="md" className="space-y-2">
           <h2 className="text-sm font-black text-codiq-text">الوصف</h2>
           <RichDescription
             text={product.description}
             className={`text-sm leading-7 text-codiq-text-secondary ${long && !expanded ? "line-clamp-5" : ""}`}
           />
           {long ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((value) => !value)}
-              className="text-xs font-bold text-codiq-accent"
-            >
+            <Button variant="text" type="button" onClick={() => setExpanded((value) => !value)}>
               {expanded ? "عرض أقل" : "عرض المزيد"}
-            </button>
+            </Button>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
       {product.specs.length ? (
-        <section
-          className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
-          data-testid="market-product-specs"
-        >
+        <Card as="section" look="md" className="space-y-2" data-testid="market-product-specs">
           <h2 className="text-sm font-black text-codiq-text">المواصفات</h2>
           <dl className="divide-y divide-codiq-border text-xs">
             {product.specs.map((spec) => (
@@ -403,7 +397,7 @@ export function MarketProductPage() {
               </div>
             ))}
           </dl>
-        </section>
+        </Card>
       ) : null}
 
       <ProductShelf testId="market-product-similar" title="منتجات مشابهة" url={similarUrl} />
@@ -436,23 +430,5 @@ export function MarketProductPage() {
         </ModalOverlay>
       ) : null}
     </div>
-  );
-}
-
-function Chip({
-  tone,
-  children,
-}: {
-  tone: "accent" | "warning" | "success" | "neutral";
-  children: React.ReactNode;
-}) {
-  const classes = {
-    accent: "bg-codiq-accent-soft text-codiq-accent-on-soft",
-    warning: "bg-codiq-warning-soft text-codiq-warning",
-    success: "bg-codiq-success-soft text-codiq-success",
-    neutral: "bg-codiq-neutral-soft text-codiq-text-secondary",
-  }[tone];
-  return (
-    <Badge size="sm" className={classes}>{children}</Badge>
   );
 }

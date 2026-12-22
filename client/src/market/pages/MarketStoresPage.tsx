@@ -9,14 +9,12 @@ import {
   CircleHelp,
   Crosshair,
   LoaderCircle,
-  Map as MapIcon,
-  Navigation,
   Search,
   Store,
 } from "lucide-react";
-import { Link } from "wouter";
 import { useMarketLocation } from "../market-location";
 import { marketStoresUrl, useMarketStores } from "../use-market-stores";
+import { MapDoors } from "../components/MapDoors";
 import type { MarketStoreSort } from "../market-types";
 import { StoreShelf } from "../components/StoreShelf";
 import { StoreListRow } from "../components/StoreCards";
@@ -30,6 +28,9 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 const SORTS: { value: Exclude<MarketStoreSort, "nearest">; label: string }[] = [
   { value: "recommended", label: "المقترحة" },
@@ -93,35 +94,22 @@ export function MarketStoresPage() {
     <div className="space-y-6" data-testid="market-stores">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-black text-codiq-text">المتاجر</h1>
-        <button
+        <Button
+          variant="text"
           type="button"
           onClick={() => setExplaining(true)}
-          className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
           data-testid="market-ranking-open"
         >
           <CircleHelp className="h-4 w-4" /> كيف نرتّب المتاجر؟
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link
-          href="/map"
-          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
-          data-testid="market-stores-map"
-        >
-          <MapIcon className="h-5 w-5 text-codiq-accent" /> خريطة المتاجر
-        </Link>
-        <Link
-          href="/route"
-          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
-          data-testid="market-stores-route"
-        >
-          <Navigation className="h-5 w-5 text-codiq-accent" /> على طريقك
-        </Link>
+        <MapDoors page="stores" />
         <FollowedStoresTile />
       </div>
 
-      <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+      <Card as="label" look="sm soft" className="flex items-center gap-2">
         <Search className="h-4 w-4 text-codiq-text-muted" />
         <input
           value={query}
@@ -130,7 +118,7 @@ export function MarketStoresPage() {
           className="w-full bg-transparent text-sm outline-none"
           data-testid="market-stores-search"
         />
-      </label>
+      </Card>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
         <FilterChip
@@ -184,7 +172,7 @@ export function MarketStoresPage() {
                 })}
               />
             ) : (
-              <div className="flex items-center justify-between gap-3 rounded-[22px] bg-codiq-surface p-4 shadow-sm">
+              <Card look="md" className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-bold text-codiq-text">متاجر قريبة منك</p>
                   <p className="text-[11px] text-codiq-text-muted">
@@ -195,11 +183,11 @@ export function MarketStoresPage() {
                         : "فعّل الموقع لنعرض المتاجر الأقرب إليك."}
                   </p>
                 </div>
-                <button
+                <Button
+                  size="xs"
                   type="button"
                   onClick={locate}
                   disabled={locating === "asking"}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-codiq-accent px-3 py-2 text-xs font-bold text-codiq-surface disabled:opacity-60"
                   data-testid="market-locate"
                 >
                   {locating === "asking" ? (
@@ -208,8 +196,8 @@ export function MarketStoresPage() {
                     <Crosshair className="h-4 w-4" />
                   )}{" "}
                   تشغيل الموقع
-                </button>
-              </div>
+                </Button>
+              </Card>
             )}
           </section>
           <StoreShelf
@@ -298,14 +286,8 @@ function FilterChip({
   testId: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      data-testid={testId}
-      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${active ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border bg-codiq-surface text-codiq-text-secondary"}`}
-    >
+    <Chip on={active} onClick={onClick} data-testid={testId}>
       {children}
-    </button>
+    </Chip>
   );
 }

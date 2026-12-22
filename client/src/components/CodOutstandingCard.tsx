@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { HandCoins } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { formatIqd } from "@/lib/price-label";
 import { t } from "@/i18n";
@@ -30,10 +31,7 @@ export function CodOutstandingCard({ storeSlug, href }: { storeSlug?: string; hr
 
   if (!totals || totals.outstandingIqd <= 0) return null;
   return (
-    <section
-      data-testid="home-cod-outstanding"
-      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" data-testid="home-cod-outstanding">
       <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
         <HandCoins className="h-4 w-4 text-codiq-accent" />
         {t("codOutstanding.title")}
@@ -56,6 +54,6 @@ export function CodOutstandingCard({ storeSlug, href }: { storeSlug?: string; hr
       >
         {t("codOutstanding.open")}
       </Button>
-    </section>
+    </Card>
   );
 }

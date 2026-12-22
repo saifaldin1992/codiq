@@ -16,6 +16,8 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 type Slot = {
   id: string;
@@ -129,9 +131,7 @@ export function MarketCampaignPage() {
               ))}
             </div>
           ) : (
-            <p className="rounded-[20px] bg-codiq-surface p-4 text-center text-xs text-codiq-text-muted">
-              لا منتجات في هذه الساعة.
-            </p>
+            <EmptyLine>لا منتجات في هذه الساعة.</EmptyLine>
           )
         ) : (
           <p
@@ -180,10 +180,7 @@ export function MarketCampaignPage() {
       ) : null}
 
       {page.days.length ? (
-        <section
-          className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
-          data-testid="market-campaign-days"
-        >
+        <Card as="section" look="md" className="space-y-2" data-testid="market-campaign-days">
           <h2 className="inline-flex items-center gap-1 text-base font-black text-codiq-text">
             <CalendarDays className="h-5 w-5 text-codiq-accent" /> جدول الأيام
           </h2>
@@ -209,7 +206,7 @@ export function MarketCampaignPage() {
               </li>
             ))}
           </ol>
-        </section>
+        </Card>
       ) : null}
 
       {page.stores.length ? (
@@ -290,9 +287,11 @@ function WheelCard() {
   }, []);
   if (!open) return null;
   return (
-    <Link
+    <Card
+      as={Link}
+      look="md"
       href="/wheel"
-      className="flex items-center justify-between rounded-[24px] bg-codiq-surface p-4 shadow-sm"
+      className="flex items-center justify-between"
       data-testid="market-home-wheel"
     >
       <span>
@@ -302,6 +301,6 @@ function WheelCard() {
         </span>
       </span>
       <Sparkles className="h-7 w-7 text-codiq-accent" />
-    </Link>
+    </Card>
   );
 }

@@ -21,6 +21,7 @@ import { Notice } from "@/components/ui/notice";
 import { BundleEditor } from "./bundle-editor";
 import { useStoreList } from "./use-store-list";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 function BundlesHeader({ onNew }: { onNew: (() => void) | null }) {
   return (
@@ -55,10 +56,7 @@ export function StoreBundlesManager({ storeSlug }: { storeSlug: string }) {
     return done;
   };
   return (
-    <section
-      data-testid="store-bundles"
-      className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-    >
+    <Card as="section" look="lg line" data-testid="store-bundles" className="space-y-4">
       <BundlesHeader onNew={editing === null ? () => setEditing("new") : null} />
       {failure ? (
         <Notice tone="danger">{failure}</Notice>
@@ -86,7 +84,7 @@ export function StoreBundlesManager({ storeSlug }: { storeSlug: string }) {
           />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 

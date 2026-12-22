@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontSta
 import { governorateLabel } from "@shared/geo/governorates";
 import { Address, DeliveryArea, errorMessage, storefrontApi } from "@/lib/storefront-api";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type Editing = { id: string | "new"; draft: AddressDraft; isDefault: boolean } | null;
 
@@ -178,13 +179,14 @@ export default function CustomerAddressesPage() {
       {failure ? <ErrorState message={failure} retry={() => void load()} /> : null}
 
       {editing ? (
-        <form
+        <Card
+          as="form"
+          look="lg line"
           data-testid="address-form"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
-          className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
         >
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-black text-codiq-text">
@@ -232,7 +234,7 @@ export default function CustomerAddressesPage() {
               إلغاء
             </Button>
           </div>
-        </form>
+        </Card>
       ) : null}
 
       {addresses === null && !failure ? <LoadingState label="جارٍ تحميل العناوين…" /> : null}
@@ -266,10 +268,7 @@ export default function CustomerAddressesPage() {
                   <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
                     {address.fullAddress}، {address.city}، {governorateLabel(address.governorate)}
                   </p>
-                  <p
-                    className="mt-1 text-xs font-bold text-codiq-text-secondary"
-                    dir="ltr"
-                  >
+                  <p className="mt-1 text-xs font-bold text-codiq-text-secondary" dir="ltr">
                     {address.phoneContactNormalized}
                   </p>
                 </div>
@@ -341,10 +340,7 @@ export default function CustomerAddressesPage() {
                 </div>
               </div>
               {confirmDelete === address.id ? (
-                <p
-                  role="alert"
-                  className="mt-3 flex items-center gap-2 text-xs text-codiq-danger"
-                >
+                <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-codiq-danger">
                   <CircleAlert className="h-4 w-4 shrink-0" />
                   يُحذف العنوان من حسابك ولا يمسّ طلباتك السابقة.
                 </p>

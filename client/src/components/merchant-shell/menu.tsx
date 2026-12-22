@@ -21,6 +21,7 @@ import { signOut } from "@/lib/sign-out";
 import { attentionForPath, useStoreAttention } from "@/lib/store-attention";
 import { useNavAvailability } from "./nav-availability";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export function MerchantMenu(props: {
   location: string;
@@ -96,14 +97,16 @@ function MenuFoot(props: { onSecurity: () => void; onLogout: () => void }) {
       <ProfileDrawer onSecurity={props.onSecurity} />
       <div className="mt-3 flex gap-2">
         <ThemeToggle />
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           type="button"
           onClick={props.onLogout}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text-secondary transition-colors hover:border-codiq-danger hover:text-codiq-danger"
+          className="flex-1 rounded-xl"
         >
           <LogOut className="h-4 w-4" />
           {t("shell.signOut.full")}
-        </button>
+        </Button>
       </div>
     </div>
   );

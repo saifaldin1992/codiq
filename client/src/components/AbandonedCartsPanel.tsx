@@ -22,7 +22,7 @@ import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -143,14 +143,10 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      {failure ? (
-        <Notice tone="danger" testId="abandoned-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="abandoned-notice">{notice}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger" testId="abandoned-error">{failure}</Notice> : null}
+      {notice ? <Notice tone="success" testId="abandoned-notice">{notice}</Notice> : null}
 
-      <PanelCard>
+      <Card look="xl">
         <SectionLabel icon={MailCheck} className="mb-2">
           رسائل الاسترداد (تُرسل عبر صندوق الإشعارات الموثوق)
         </SectionLabel>
@@ -166,9 +162,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
             متاحة لصلاحية عرض العملاء.
           </p>
         ) : null}
-        {settings === null && !settingsDenied && !failure ? (
-          <LoadingLine />
-        ) : null}
+        {settings === null && !settingsDenied && !failure ? <LoadingLine /> : null}
         {settings ? (
           <div className="space-y-4">
             {!settings.masterEnabled ? (
@@ -230,9 +224,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                   >
                     <option value="">بلا كوبون</option>
                     {coupons.map((coupon) => (
-                      <option key={coupon.id} value={coupon.id}>
-                        {coupon.code}
-                      </option>
+                      <option key={coupon.id} value={coupon.id}>{coupon.code}</option>
                     ))}
                   </SelectField>
                   <Button
@@ -259,9 +251,9 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
             </div>
           </div>
         ) : null}
-      </PanelCard>
+      </Card>
 
-      <PanelCard>
+      <Card look="xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <SectionLabel icon={ShoppingCart}>
@@ -324,10 +316,11 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
             ) : null}
             <div className="space-y-2">
               {panel.carts.map((cart) => (
-                <div
+                <Card
+                  look="sm line"
                   key={cart.id}
                   data-testid={`abandoned-cart-${cart.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
@@ -357,7 +350,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                         : "إحصائية فقط"}
                     </Badge>
                   )}
-                </div>
+                </Card>
               ))}
             </div>
             <LoadMoreButton
@@ -368,10 +361,8 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
             />
           </>
         ) : null}
-        {panel === null && !panelDenied && !failure ? (
-          <LoadingLine />
-        ) : null}
-      </PanelCard>
+        {panel === null && !panelDenied && !failure ? <LoadingLine /> : null}
+      </Card>
     </div>
   );
 }

@@ -16,8 +16,8 @@ import {
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { CustomerIdentityView } from "./CustomerIdentityView";
 import { TextField } from "@/components/ui/field";
-const BUTTON =
-  "inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong px-3 py-2 text-sm font-bold text-codiq-text hover:bg-codiq-surface-muted disabled:opacity-50";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
 const COLUMNS = [
   "phone",
   "internalId",
@@ -92,15 +92,16 @@ function CustomersTable({
               </td>
               <td className="px-2 py-2">
                 {row.internalId ? (
-                  <button
+                  <Button
+                    variant="text"
                     type="button"
                     data-testid="customer-open"
                     onClick={() => onOpen(row.internalId!)}
-                    className="font-mono text-xs text-codiq-accent underline"
+                    className="font-mono underline"
                     dir="ltr"
                   >
                     {row.internalId.slice(0, 8)}
-                  </button>
+                  </Button>
                 ) : (
                   <span className="text-xs text-codiq-text-muted">
                     {t("platformCustomers.noInternal")}
@@ -146,14 +147,14 @@ function SearchBar(props: {
         onChange={(event) => setDraft(event.target.value)}
         className="max-w-sm"
       />
-      <button type="submit" className={BUTTON}>
+      <Button variant="outline" size="sm" type="submit" className="rounded-xl">
         <Search className="h-4 w-4" aria-hidden="true" />
         {t("platformCustomers.searchButton")}
-      </button>
+      </Button>
       <a
         data-testid="customers-export"
         href={platformCustomersExportHref(query)}
-        className={BUTTON}
+        className={buttonLook({ variant: "outline", size: "sm", className: "rounded-xl" })}
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         {t("platformCustomers.export")}
@@ -170,10 +171,7 @@ export function PlatformCustomersPanel() {
   if (openId)
     return <CustomerIdentityView internalId={openId} onBack={() => setOpenId(null)} />;
   return (
-    <section
-      data-testid="platform-customers"
-      className="space-y-4 rounded-3xl border border-codiq-border bg-codiq-surface p-5"
-    >
+    <Card as="section" look="lg line" data-testid="platform-customers" className="space-y-4">
       <h2 className="text-lg font-bold text-codiq-text">{t("platformCustomers.title")}</h2>
       <p className="text-sm leading-7 text-codiq-text-muted">{t("platformCustomers.intro")}</p>
       <SearchBar query={query} draft={draft} setDraft={setDraft} onSearch={setQuery} />
@@ -196,6 +194,6 @@ export function PlatformCustomersPanel() {
           />
         </>
       ) : null}
-    </section>
+    </Card>
   );
 }

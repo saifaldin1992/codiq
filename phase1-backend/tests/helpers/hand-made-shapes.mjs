@@ -1,8 +1,13 @@
 /**
- * ق-381 — three shapes that were written by hand all over the client and are components now:
+ * ق-381, ق-382 — shapes that were written by hand all over the client and are components now:
  *   <Badge>      a rounded-full label on a soft colour
  *   <IconTile>   a soft square (or circle) holding one icon
  *   <TextField>, <SelectField>, <TextAreaField>   an outlined field
+ *   <Card>       a white box with large corners
+ *   <Button>, and <Chip> for one choice among a few; `buttonLook()` on a link that looks like one
+ * A row of a list and a picture one can press are buttons too, and keep their own look. What
+ * floats over the page (a menu, a sheet, a dialog: `shadow-lg` and up, or corners on one side) is
+ * not a card.
  * A look kept in a constant (`const input = "w-full rounded-xl border …"`), here or in the file it
  * is imported from, is read as if it were written on the tag: that is how most fields were copied.
  * A shape in the store's own colours (`--storefront-…`), one laid over a picture (`absolute`) and
@@ -33,12 +38,20 @@ function importedFile(from, spec, client) {
 const imports = (node, name) =>
   node.importClause?.namedBindings?.elements?.some((each) => each.name.text === name) ?? false;
 
+/** A constant's look: one string, some added together, a joined list, or `(on) => …`. */
+const written = (code) =>
+  /^\[[^]*\]\.join\(" "\)$/.test(code)
+    ? code.slice(1, code.lastIndexOf("]")).replace(/"\s*,\s*"?/g, " ")
+    : /^(?:["'`]|\([^)]*\)(?:: string)? =>)/.test(code)
+      ? code
+      : "";
+
 /** The text of the constant `name` as `file` sees it, following one import; "" when unknown. */
 function constant(file, name, client, hop = true) {
   let text = "";
   const visit = (node) => {
     if (ts.isVariableDeclaration(node) && node.name.getText() === name && node.initializer)
-      text ||= /^["'`]/.test(node.initializer.getText()) ? node.initializer.getText() : "";
+      text ||= written(node.initializer.getText());
     if (hop && ts.isImportDeclaration(node) && imports(node, name)) {
       const from = importedFile(file, node.moduleSpecifier.text, client);
       if (from) text ||= constant(from, name, client, false);
@@ -57,9 +70,45 @@ export function lookOf(file, attribute, client) {
   return [said, ...new Set(names.map((name) => constant(file, name, client)))].join(" ");
 }
 
+const CARD_TAG = /^(?:div|section|article|aside|form|li|ul|ol|details|fieldset|label|a|Link)$/;
+function isCard(tag, look) {
+  if (!CARD_TAG.test(tag) || !/(?<![:\w-])bg-codiq-surface(?![\w/-])/.test(look)) return false;
+  if (
+    /\bshadow-(?:lg|xl|2xl)\b|\bfixed\b|\bbg-codiq-accent(?!-)/.test(look) ||
+    !/(?<![:\w-])p[xy]?-/.test(look)
+  )
+    return false;
+  return /(?<![:\w-])rounded-(?:2xl|3xl|\[[23]\dpx\])/.test(look);
+}
+
+const PRESSED = /\?\s*["'`][^"'`]*\bbg-codiq-accent(?:-soft|-strong)?\b/;
+/** What a button may be besides a button: a row of a list, a picture, a card one can press. */
+const NOT_A_BUTTON = [
+  /\bsr-only\b|\bfixed\b|\bh-full\b|\baspect-|\boverflow-hidden\b|\bflex-col\b|\bitems-start\b/,
+  /\btext-(?:right|start|left)\b|\bjustify-between\b|\bhover:opacity-/,
+  /\bw-full items-center (?!justify-center)/,
+];
+const barePicture = (inside) =>
+  inside.length === 1 && /^<[A-Z]\w* className="h-/.test(inside[0].getText());
+function buttonOf(tag, look, inside) {
+  if (tag === "button" && !look && barePicture(inside)) return "<Button>"; // an icon with no look
+  if (!/^(?:button|a|Link)$/.test(tag) || !/[a-z]-/.test(look)) return null;
+  if (NOT_A_BUTTON.some((each) => each.test(look))) return null;
+  if (PRESSED.test(look) || /\baria-(?:pressed|checked):/.test(look))
+    return tag === "button" ? "<Chip>" : null;
+  if (tag === "button") return "<Button>";
+  const drawn = /\bbg-codiq-accent(?![\w-])/.test(look) || /(?<![:\w-])border(?![\w-])/.test(look);
+  return drawn && /\brounded-/.test(look) && /\b(?:py|h)-\d/.test(look) ? "buttonLook()" : null;
+}
+
 /** The component this tag is a hand-made copy of, or null. */
 function shapeOf(tag, look, element) {
+  const inside = ts.isJsxElement(element)
+    ? element.children.filter((child) => child.getText().trim())
+    : [];
   if (/--storefront-|\babsolute\b/.test(look)) return null;
+  if (isCard(tag, look)) return "<Card>";
+  if (/^(?:button|a|Link)$/.test(tag)) return buttonOf(tag, look, inside);
   if (FIELDS[tag]) {
     const outlined = /\bborder-codiq-/.test(look) && /\brounded-/.test(look);
     return outlined && !/cursor-pointer/.test(look) ? FIELDS[tag] : null;
@@ -71,9 +120,6 @@ function shapeOf(tag, look, element) {
     return "<Badge>";
   if (!SOFT.test(look)) return null;
   const square = /\bh-(8|9|1\d) w-\1\b/.test(look) && /place-items-|justify-center/.test(look);
-  const inside = ts.isJsxElement(element)
-    ? element.children.filter((child) => child.getText().trim())
-    : [];
   const icon = inside.length === 1 && ts.isJsxSelfClosingElement(inside[0]);
   return square && icon && /^<[A-Z][^>]* className="h-/.test(inside[0].getText())
     ? "<IconTile>"

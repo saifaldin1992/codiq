@@ -14,6 +14,9 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 function RegistrationPolicySection({ navigate }: { navigate: (path: string) => void }) {
   const [mode, setMode] = useState<"auto" | "manual" | null>(null);
@@ -50,7 +53,7 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
   }
 
   return (
-    <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+    <Card look="xl">
       <SectionLabel icon={UserCheck} className="mb-2">سياسة التسجيل الذاتي للتجار</SectionLabel>
       {failure ? (
         <Notice tone="danger" className="mb-3">
@@ -62,22 +65,12 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
       ) : null}
       {mode !== null ? (
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void switchMode("auto")}
-            className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "auto" ? "bg-codiq-accent text-codiq-on-fill" : "bg-codiq-canvas text-codiq-text-secondary"}`}
-          >
+          <Chip on={mode === "auto"} disabled={busy} onClick={() => void switchMode("auto")}>
             تفعيل تلقائي
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void switchMode("manual")}
-            className={`rounded-2xl px-5 py-3 text-sm font-bold transition ${mode === "manual" ? "bg-codiq-accent text-codiq-on-fill" : "bg-codiq-canvas text-codiq-text-secondary"}`}
-          >
+          </Chip>
+          <Chip on={mode === "manual"} disabled={busy} onClick={() => void switchMode("manual")}>
             بموافقتي أولاً
-          </button>
+          </Chip>
           <p className="text-xs leading-6 text-codiq-text-muted">
             {mode === "auto"
               ? "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية."
@@ -85,14 +78,15 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
           </p>
         </div>
       ) : null}
-      <button
+      <Button
+        variant="text"
         type="button"
         onClick={() => navigate("/platform/dashboard/merchants/registration-requests")}
-        className="mt-4 text-xs font-bold text-codiq-accent underline-offset-4 hover:underline"
+        className="mt-4 underline-offset-4"
       >
         فتح طابور طلبات التسجيل ←
-      </button>
-    </div>
+      </Button>
+    </Card>
   );
 }
 

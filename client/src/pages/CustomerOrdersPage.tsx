@@ -8,6 +8,7 @@ import { errorMessage, formatIqd, OrderListItem, storefrontApi } from "@/lib/sto
 import { useReorder } from "@/lib/use-reorder";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export default function CustomerOrdersPage() {
   const { slug, customer, loading: storefrontLoading } = useStorefront();
@@ -96,10 +97,7 @@ export default function CustomerOrdersPage() {
       ) : null}
       <div className="space-y-3">
         {orders.map((order) => (
-          <article
-            key={order.id}
-            className="rounded-[23px] border border-codiq-border bg-codiq-surface p-5 shadow-[0_10px_28px_rgba(37,67,108,.05)] transition hover:border-codiq-border-strong"
-          >
+          <Card as="article" key={order.id} className="transition hover:border-codiq-border-strong">
             {/* The row link stays a link, and the reorder action sits BESIDE it — a
         button nested inside an anchor would be an invalid, unusable control. */}
             <Link href={`/store/${slug}/account/orders/${order.id}`} className="block">
@@ -135,7 +133,7 @@ export default function CustomerOrdersPage() {
                 </strong>
               </div>
             </div>
-          </article>
+          </Card>
         ))}
       </div>
       {cursor ? (

@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { marketGet } from "../market-api";
 import { ModalOverlay } from "./ModalOverlay";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 type Ranking = {
   criteria: { code: string; title: string; weight: number }[];
@@ -34,14 +35,9 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
       >
         <div className="mb-3 flex items-center justify-between">
           <p className="text-base font-black text-codiq-text">كيف نرتّب المتاجر؟</p>
-          <button
-            type="button"
-            aria-label="إغلاق"
-            className="rounded-full p-2 text-codiq-text-muted"
-            onClick={onClose}
-          >
+          <Button variant="ghost" size="icon-sm" type="button" aria-label="إغلاق" onClick={onClose}>
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
         <p className="mb-4 text-sm leading-6 text-codiq-text-secondary">
           نحسب لكل متجر نتيجة من ١٠٠ من أدائه الفعلي مع الزبائن، ونرتّب بها. لا تُحسب النتيجة قبل أن

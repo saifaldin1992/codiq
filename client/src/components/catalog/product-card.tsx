@@ -20,6 +20,7 @@ import { PreviewLink } from "./preview-link";
 import type { ProductField } from "./list-filters";
 import { type Category, type Product, money } from "./shared";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 /** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
 function PublicationChip({ product }: { product: Product }) {
@@ -178,7 +179,7 @@ export function CatalogProductCard(props: {
 }) {
   const { product, base } = props;
   return (
-    <article className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm">
+    <Card as="article" look="sm">
       <ProductSummary product={product} base={base} shows={props.shows ?? showsAll} />
       {props.editing ? (
         <>
@@ -214,6 +215,6 @@ export function CatalogProductCard(props: {
           onChanged={props.onVariantsChanged}
         />
       ) : null}
-    </article>
+    </Card>
   );
 }

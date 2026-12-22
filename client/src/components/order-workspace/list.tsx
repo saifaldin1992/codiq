@@ -13,7 +13,7 @@ import {
   PackageOpen,
   RefreshCw,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonLook } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
@@ -48,6 +48,8 @@ import {
 import { BulkStatusSelect } from "./bulk-status-select";
 import { Badge } from "@/components/ui/badge";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 export function OrderList({
   scope,
@@ -98,8 +100,7 @@ export function OrderList({
 
   const load = useCallback(
     async (cursorMap?: Record<string, string>, append = false) => {
-      if (append) setLoadingMore(true);
-      else setLoading(true);
+      (append ? setLoadingMore : setLoading)(true);
       try {
         const statusKeys: readonly string[] =
           applied.status === "action-needed" ? ACTION_NEEDED_STATUSES : [applied.status];
@@ -284,7 +285,7 @@ export function OrderList({
       : null;
   return (
     <section className="space-y-5">
-      <div className="rounded-[26px] bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-6">
+      <Card>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold text-codiq-accent">
@@ -305,15 +306,13 @@ export function OrderList({
                 data-testid="orders-export-csv"
                 href={exportHref}
                 download
-                className="inline-flex items-center gap-1.5 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-accent transition hover:bg-codiq-canvas"
+                className={buttonLook({ variant: "outline-accent", size: "xs" })}
               >
                 <FileDown className="h-3.5 w-3.5" />
                 تصدير CSV
               </a>
             ) : null}
-            <Badge tone="neutral" size="lg">
-              {activeFilterLabel}
-            </Badge>
+            <Badge tone="neutral" size="lg">{activeFilterLabel}</Badge>
           </div>
         </div>
         <div
@@ -324,15 +323,14 @@ export function OrderList({
           {statusChips.map((chip) => {
             const active = applied.status === chip.value;
             return (
-              <button
+              <Chip
+                on={active}
                 key={chip.value || "all"}
-                type="button"
                 onClick={() => selectStatusChip(chip.value)}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${active ? "bg-codiq-accent text-codiq-on-fill shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
               >
                 {chip.label} {chipCount(board, chip.value, ACTION_NEEDED_STATUSES) ?? ""}
-              </button>
+              </Chip>
             );
           })}
         </div>
@@ -344,24 +342,16 @@ export function OrderList({
             aria-label="تصفية بالوسوم الداخلية"
           >
             <span className="text-[11px] font-bold text-codiq-text-muted">وسوم داخلية:</span>
-            <button
-              type="button"
-              onClick={() => selectTagChip("")}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === "" ? "bg-codiq-accent-strong text-codiq-on-fill" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft"}`}
-            >
-              بلا تصفية
-            </button>
+            <Chip on={tagFilter === ""} onClick={() => selectTagChip("")}>بلا تصفية</Chip>
             {availableTags.map((tag) => (
-              <button
+              <Chip
+                on={tagFilter === tag}
                 key={tag}
-                type="button"
                 data-testid={`order-tag-filter-${tag}`}
-                aria-pressed={tagFilter === tag}
                 onClick={() => selectTagChip(tag)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${tagFilter === tag ? "bg-codiq-accent-strong text-codiq-on-fill" : "bg-codiq-neutral-soft text-codiq-text-secondary hover:bg-codiq-border-strong"}`}
               >
                 {tag}
-              </button>
+              </Chip>
             ))}
           </div>
         ) : null}
@@ -516,9 +506,10 @@ export function OrderList({
               </p>
             )}
             {bulkSummary ? (
-              <div
+              <Card
+                look="sm line"
                 data-testid="orders-bulk-summary"
-                className="mt-3 rounded-2xl border border-codiq-border-strong bg-codiq-surface px-3.5 py-3 text-xs leading-6 text-codiq-text-secondary"
+                className="mt-3 text-xs leading-6 text-codiq-text-secondary"
               >
                 <p className="font-bold">
                   نُقل {bulkSummary.succeeded}، تعذّر {bulkSummary.failed} من أصل{" "}
@@ -536,7 +527,7 @@ export function OrderList({
                       ))}
                   </ul>
                 ) : null}
-              </div>
+              </Card>
             ) : null}
           </div>
         ) : null}
@@ -597,9 +588,7 @@ export function OrderList({
             >
               <option value="">كل الحالات</option>
               {Object.entries(statuses).map(([value, status]) => (
-                <option key={value} value={value}>
-                  {status.label}
-                </option>
+                <option key={value} value={value}>{status.label}</option>
               ))}
             </SelectField>
           </FilterField>
@@ -615,7 +604,7 @@ export function OrderList({
             </Button>
           </div>
         </form>
-      </div>
+      </Card>
       {failure ? (
         <Notice kind="error">
           <div className="flex flex-wrap items-center justify-between gap-3">

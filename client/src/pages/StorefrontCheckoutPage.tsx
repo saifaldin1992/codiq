@@ -52,6 +52,8 @@ import {
 import * as extras from "@/components/storefront/checkout-extras";
 import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
 const { newAttemptKey, REFRESH_AND_RETRY } = extras;
 
 const CASH: PublicPaymentMethod = { code: "cod", displayName: "الدفع عند الاستلام", kind: "cod" };
@@ -401,8 +403,7 @@ export default function StorefrontCheckoutPage() {
     }
   }
 
-  const card =
-    "rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6";
+  const card = "rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6";
   const heading = "font-black text-codiq-text";
   const canSubmit = guestMode
     ? Boolean(guestName.trim() && guestPhone.trim() && addressComplete && knownDelivery)
@@ -414,9 +415,7 @@ export default function StorefrontCheckoutPage() {
     <section className="space-y-6">
       <div>
         <p className="text-sm font-bold text-codiq-accent">إتمام الطلب</p>
-        <h1 className="mt-1 text-2xl font-black text-codiq-text sm:text-3xl">
-          تأكيد الطلب
-        </h1>
+        <h1 className="mt-1 text-2xl font-black text-codiq-text sm:text-3xl">تأكيد الطلب</h1>
         <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
           يحجز الخادم الكميات ويتحقق من السلة ورسوم التوصيل عند التأكيد.
         </p>
@@ -484,7 +483,7 @@ export default function StorefrontCheckoutPage() {
       >
         <div className="space-y-4">
           {guestMode ? (
-            <section className={card} data-testid="guest-checkout">
+            <Card as="section" look="lg line" data-testid="guest-checkout">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <UserRound className="h-5 w-5 text-codiq-accent" />
@@ -543,10 +542,10 @@ export default function StorefrontCheckoutPage() {
               <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
                 لا يلزم إنشاء حساب. بعد الطلب يمكنك اختيار كلمة مرور لحفظ طلباتك تحت رقمك.
               </p>
-            </section>
+            </Card>
           ) : null}
           {digitalOnly ? <extras.DigitalNoAddress className={card} /> : null}
-          <section className={card} hidden={digitalOnly}>
+          <Card as="section" look="lg line" hidden={digitalOnly}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-codiq-accent" />
@@ -623,8 +622,8 @@ export default function StorefrontCheckoutPage() {
                 لا يوجد عنوان محفوظ. اختر «عنوان جديد» لإضافة عنوان التسليم.
               </div>
             )}
-          </section>
-          <section className={card} data-testid="payment-method">
+          </Card>
+          <Card as="section" look="lg line" data-testid="payment-method">
             <div className="flex items-center gap-2">
               <Wallet className="h-5 w-5 text-codiq-accent" />
               <h2 className={heading}>طريقة الدفع</h2>
@@ -659,9 +658,7 @@ export default function StorefrontCheckoutPage() {
                       <Banknote className="h-5 w-5 text-codiq-success" />
                     ) : <Wallet className="h-5 w-5 text-codiq-accent" />}
                     <span className="min-w-0">
-                      <span className="block font-bold text-codiq-text">
-                        {entry.displayName}
-                      </span>
+                      <span className="block font-bold text-codiq-text">{entry.displayName}</span>
                       <span className="block text-xs text-codiq-text-muted">
                         {entry.kind === "cod"
                           ? "تدفع نقداً للمندوب عند التسليم."
@@ -679,9 +676,7 @@ export default function StorefrontCheckoutPage() {
               >
                 <p>حوّل المبلغ الإجمالي إلى {method.displayName}:</p>
                 {method.walletNumber ? (
-                  <p className="text-lg font-black tabular-nums" dir="ltr">
-                    {method.walletNumber}
-                  </p>
+                  <p className="text-lg font-black tabular-nums" dir="ltr">{method.walletNumber}</p>
                 ) : null}
                 {method.holderName ? (
                   <p>
@@ -696,8 +691,8 @@ export default function StorefrontCheckoutPage() {
                 </p>
               </div>
             ) : null}
-          </section>
-          <section className={card}>
+          </Card>
+          <Card as="section" look="lg line">
             <label htmlFor="checkout-note" className={heading}>
               ملاحظة للتوصيل{" "}
               <span className="text-xs font-bold text-codiq-text-muted">(اختياري)</span>
@@ -718,7 +713,7 @@ export default function StorefrontCheckoutPage() {
             <p className="mt-1 text-left text-[11px] text-codiq-text-muted" dir="ltr">
               {note.length}/500
             </p>
-          </section>
+          </Card>
         </div>
         <aside className="h-fit rounded-[26px] bg-codiq-brand-deep p-6 text-white shadow-lg">
           <div className="flex items-center gap-2">
@@ -753,14 +748,11 @@ export default function StorefrontCheckoutPage() {
                     ? "شحن مجاني"
                     : `خصم ${formatIqd.format(appliedCoupon.discountIqd)} د.ع`}
                 </span>
-                <button
-                  type="button"
+                <IconButton
+                  icon={X}
                   onClick={clearCoupon}
-                  aria-label="إزالة الكوبون"
-                  className="rounded-full p-1 hover:bg-white/20"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
+                  label="إزالة الكوبون"
+                />
               </div>
             ) : (
               <div className="mt-2 flex gap-2">

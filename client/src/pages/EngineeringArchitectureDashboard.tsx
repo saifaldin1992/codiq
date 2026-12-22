@@ -32,6 +32,9 @@ import {
 } from "@/lib/engineering-roadmap-data";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 type TimelineFilter = "all" | "product" | "readiness";
 
@@ -102,10 +105,7 @@ function ArchitectureMap({
   onLayerChange: (layer: ArchitectureLayer) => void;
 }) {
   return (
-    <section
-      aria-labelledby="architecture-map-title"
-      className="rounded-[28px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7"
-    >
+    <Card as="section" aria-labelledby="architecture-map-title">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold tracking-[0.12em] text-codiq-accent">
@@ -202,7 +202,7 @@ function ArchitectureMap({
           </div>
         </aside>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -295,14 +295,16 @@ export default function EngineeringArchitectureDashboard() {
               {engineeringFacts.blockedCurrent}
             </Badge>
           </div>
-          <button
+          <Button
+            variant="outline"
+            size="xs"
             type="button"
             onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text-secondary transition-colors hover:bg-codiq-canvas active:scale-[0.97]"
+            className="rounded-xl"
           >
             <ArrowLeft className="h-4 w-4" />{" "}
             <span className="hidden sm:inline">الصفحة الرئيسية</span>
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -350,7 +352,7 @@ export default function EngineeringArchitectureDashboard() {
         </section>
 
         <section className="mt-5 grid gap-4 lg:grid-cols-3" aria-label="حالة التشغيل الأساسية">
-          <article className="rounded-[23px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_10px_24px_rgba(31,55,98,0.045)]">
+          <Card as="article">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-codiq-text-muted">ضمان العزل</p>
@@ -363,8 +365,8 @@ export default function EngineeringArchitectureDashboard() {
             <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
               {engineeringFacts.invariant}
             </p>
-          </article>
-          <article className="rounded-[23px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_10px_24px_rgba(31,55,98,0.045)]">
+          </Card>
+          <Card as="article">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-codiq-text-muted">دليل التغيير</p>
@@ -375,8 +377,8 @@ export default function EngineeringArchitectureDashboard() {
             <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
               توجد وظيفة متصفح مرئية لكن غير حاجبة إلى حين إغلاق B-15.
             </p>
-          </article>
-          <article className="rounded-[23px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_10px_24px_rgba(31,55,98,0.045)]">
+          </Card>
+          <Card as="article">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-codiq-text-muted">قرار قبل التنفيذ</p>
@@ -387,16 +389,13 @@ export default function EngineeringArchitectureDashboard() {
             <p className="mt-3 text-xs leading-6 text-codiq-text-muted">
               أي مرحلة مستقبلية تحتاج نطاقاً معتمداً، اختبارات، وموافقة صريحة قبل الدمج.
             </p>
-          </article>
+          </Card>
         </section>
 
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.18fr)_minmax(360px,0.82fr)]">
           <ArchitectureMap activeLayer={activeLayer} onLayerChange={setActiveLayer} />
 
-          <section
-            aria-labelledby="gates-title"
-            className="rounded-[28px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7"
-          >
+          <Card as="section" aria-labelledby="gates-title">
             <p className="text-xs font-bold tracking-[0.12em] text-codiq-accent">
               حارس التنفيذ
             </p>
@@ -439,13 +438,10 @@ export default function EngineeringArchitectureDashboard() {
                 تلقائياً خارج النطاق.
               </p>
             </div>
-          </section>
+          </Card>
         </div>
 
-        <section
-          aria-labelledby="roadmap-title"
-          className="mt-5 rounded-[28px] border border-codiq-surface bg-codiq-surface p-5 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7"
-        >
+        <Card as="section" aria-labelledby="roadmap-title" className="mt-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-bold tracking-[0.12em] text-codiq-accent">
@@ -473,15 +469,12 @@ export default function EngineeringArchitectureDashboard() {
                       ? "12–17 · البناء"
                       : "18–26 · الجاهزية";
                 return (
-                  <button
+                  <Chip on={timelineFilter === filter}
                     key={filter}
-                    type="button"
                     onClick={() => setTimelineFilter(filter)}
-                    className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:flex-none ${timelineFilter === filter ? "bg-codiq-surface text-codiq-accent shadow-sm" : "text-codiq-text-muted hover:text-codiq-text-secondary"}`}
-                    aria-pressed={timelineFilter === filter}
                   >
                     {label}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>
@@ -518,31 +511,33 @@ export default function EngineeringArchitectureDashboard() {
                   {activeStage.emphasis}
                 </p>
               </div>
-              <button
+              <Button
+                variant="outline-accent"
+                size="sm"
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-codiq-accent-tint bg-codiq-surface px-4 py-2.5 text-xs font-bold text-codiq-accent transition-colors hover:bg-codiq-canvas active:scale-[0.97]"
+                className="rounded-xl"
               >
                 <CircleAlert className="h-4 w-4" /> قراءة القرار والضوابط{" "}
                 <ChevronLeft className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
-              <div className="rounded-2xl bg-codiq-surface p-4">
+              <Card look="sm soft">
                 <p className="text-xs font-bold text-codiq-warning">التحدي التقني</p>
                 <p className="mt-2 text-sm leading-6 text-codiq-text-secondary">
                   {activeStage.challenge}
                 </p>
-              </div>
-              <div className="rounded-2xl bg-codiq-surface p-4">
+              </Card>
+              <Card look="sm soft">
                 <p className="text-xs font-bold text-codiq-success">الضابط المقترح</p>
                 <p className="mt-2 text-sm leading-6 text-codiq-text-secondary">
                   {activeStage.safeguard}
                 </p>
-              </div>
+              </Card>
             </div>
           </div>
-        </section>
+        </Card>
       </main>
 
       {mobileOpen ? (
@@ -564,14 +559,15 @@ export default function EngineeringArchitectureDashboard() {
             </p>
             <h3 className="mt-1 text-lg font-bold text-codiq-text">{activeStage.title}</h3>
           </div>
-          <button
+          <Button
+            variant="tertiary"
+            size="icon-sm"
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="grid h-9 w-9 place-items-center rounded-xl bg-codiq-canvas text-codiq-text-secondary"
             aria-label="إغلاق"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
         <div className="mt-5 rounded-2xl bg-codiq-warning-soft p-4">
           <p className="text-xs font-bold text-codiq-warning">قرار المالك المطلوب أو شرط العبور</p>

@@ -14,6 +14,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type CampaignRow = {
   id: string;
@@ -48,8 +49,6 @@ type Deal = {
   slot: { title: string | null; startsAt: string };
   product: { name: string; priceIqd: number; store: { name: string } };
 };
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 const when = (iso: string) =>
   new Date(iso).toLocaleString("ar-IQ", {
     day: "numeric",
@@ -131,7 +130,7 @@ export function PlatformMarketCampaignsPanel() {
         />
       ) : (
         <>
-          <section className={card}>
+          <Card as="section" className="space-y-3">
             <h3 className="font-bold text-codiq-text">حملة جديدة</h3>
             <div className="grid gap-2 sm:grid-cols-2">
               <TextField
@@ -193,8 +192,8 @@ export function PlatformMarketCampaignsPanel() {
             >
               <Plus className="h-4 w-4" /> إنشاء
             </Button>
-          </section>
-          <section className={card}>
+          </Card>
+          <Card as="section" className="space-y-3">
             {!rows ? <LoadingSkeleton /> : rows.length === 0 ? (
               <p className="text-sm text-codiq-text-muted">لا حملات بعد.</p>
             ) : (
@@ -227,7 +226,7 @@ export function PlatformMarketCampaignsPanel() {
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
         </>
       )}
     </div>
@@ -285,14 +284,10 @@ function CampaignEditor({
     });
   return (
     <div className="space-y-4" data-testid="campaign-editor">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
-      >
+      <Button variant="text" type="button" onClick={onBack} className="text-sm">
         <ArrowRight className="h-4 w-4" /> كلّ الحملات
-      </button>
-      <section className={card}>
+      </Button>
+      <Card as="section" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-lg font-bold text-codiq-text">{c.title}</h3>
@@ -325,8 +320,8 @@ function CampaignEditor({
             {c.isPublished ? "إيقاف النشر" : "نشر"}
           </Button>
         </div>
-      </section>
-      <section className={card} data-testid="campaign-deals">
+      </Card>
+      <Card as="section" className="space-y-3" data-testid="campaign-deals">
         <h3 className="font-bold text-codiq-text">عروض بانتظار الموافقة</h3>
         {deals.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا عروض بانتظارك.</p>
@@ -381,8 +376,8 @@ function CampaignEditor({
             ))}
           </ul>
         )}
-      </section>
-      <section className={card} data-testid="campaign-slots">
+      </Card>
+      <Card as="section" className="space-y-3" data-testid="campaign-slots">
         <h3 className="font-bold text-codiq-text">ساعات «عرض الساعة»</h3>
         <ul className="divide-y divide-codiq-border">
           {detail.slots.map((row) => (
@@ -391,7 +386,8 @@ function CampaignEditor({
                 {row.title ?? "عرض"} — {when(row.startsAt)} إلى {when(row.endsAt)} · {row.approved}{" "}
                 معتمد · {row.pending} بانتظار
               </span>
-              <button
+              <Button
+                variant="text"
                 type="button"
                 aria-label="حذف الساعة"
                 onClick={() =>
@@ -406,7 +402,7 @@ function CampaignEditor({
                 className="text-codiq-danger"
               >
                 <Trash2 className="h-4 w-4" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -451,8 +447,8 @@ function CampaignEditor({
             إضافة
           </Button>
         </div>
-      </section>
-      <section className={card} data-testid="campaign-days">
+      </Card>
+      <Card as="section" className="space-y-3" data-testid="campaign-days">
         <h3 className="font-bold text-codiq-text">جدول الأيام</h3>
         {days.map((day, index) => (
           <div key={index} className="grid gap-2 sm:grid-cols-[160px_1fr_1fr_auto]">
@@ -486,14 +482,15 @@ function CampaignEditor({
               }
               placeholder="ملاحظة"
             />
-            <button
+            <Button
+              variant="text"
               type="button"
               aria-label="حذف اليوم"
               onClick={() => setDays(days.filter((_, at) => at !== index))}
               className="text-codiq-danger"
             >
               <Trash2 className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         ))}
         <div className="flex gap-2">
@@ -528,7 +525,7 @@ function CampaignEditor({
             حفظ الجدول
           </Button>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

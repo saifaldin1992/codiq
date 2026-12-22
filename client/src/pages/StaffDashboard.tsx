@@ -30,7 +30,7 @@ import {
   visibleStaffEntries,
 } from "@/config/staff-navigation";
 import { signOut } from "@/lib/sign-out";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 
@@ -140,7 +140,7 @@ export default function StaffDashboard() {
     content = screen.render(storeSlug, session.permissions);
   } else if (section === "") {
     content = (
-      <PanelCard className="max-w-[760px]">
+      <Card look="xl" className="max-w-[760px]">
         <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
@@ -155,11 +155,11 @@ export default function StaffDashboard() {
             </Badge>
           ))}
         </div>
-      </PanelCard>
+      </Card>
     );
   } else {
     content = (
-      <PanelCard className="max-w-[760px]">
+      <Card look="xl" className="max-w-[760px]">
         <p className="text-lg font-bold text-codiq-text">
           مساحة {activeEntry?.label ?? section} غير متاحة بعد
         </p>
@@ -167,7 +167,7 @@ export default function StaffDashboard() {
           هذه الوجهة إما لم تُبنَ بعد في المرحلة الحالية أو خارج صلاحيات عضويتك. الخادم يرفض أي طلب
           غير مخول بغض النظر عن الواجهة.
         </p>
-      </PanelCard>
+      </Card>
     );
   }
 

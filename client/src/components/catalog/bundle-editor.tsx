@@ -22,8 +22,6 @@ type DraftLine = {
 type Form = { name: string; description: string; price: string; isActive: boolean };
 
 const MAX_ITEMS = 10;
-const REMOVE =
-  "rounded-xl p-2 text-codiq-text-muted hover:bg-codiq-danger-soft hover:text-codiq-danger";
 
 function linesOf(bundle: StoreBundle | null): DraftLine[] {
   return (bundle?.items ?? []).map((item) => ({
@@ -79,14 +77,15 @@ function DraftLines({ lines, onLines }: { lines: DraftLine[]; onLines: (l: Draft
               onLines(lines.map((item) => (item === line ? next : item)));
             }}
           />
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             type="button"
             aria-label={t("bundles.remove")}
-            className={REMOVE}
             onClick={() => onLines(lines.filter((item) => item !== line))}
           >
             <Trash2 className="h-4 w-4" />
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

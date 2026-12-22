@@ -17,12 +17,9 @@ import {
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
-const CHIP_ON = "bg-codiq-accent text-codiq-on-fill shadow-sm";
-const CHIP_OFF =
-  "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover";
-const chip = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${on ? CHIP_ON : CHIP_OFF}`;
 const message = (error: unknown) =>
   error instanceof Error ? error.message : t("customers.groups.failed");
 
@@ -62,16 +59,14 @@ export function GroupsBar({ storeSlug, groups, selected, onSelect, onChanged }: 
       >
         <Tags className="h-4 w-4 text-codiq-text-muted" aria-hidden />
         {groups.map((group) => (
-          <button
+          <Chip
+            on={selected === group.id}
             key={group.id}
-            type="button"
             data-testid="customer-group-chip"
-            aria-pressed={selected === group.id}
             onClick={() => onSelect(selected === group.id ? "" : group.id)}
-            className={chip(selected === group.id)}
           >
             {group.name} · {group.memberCount}
-          </button>
+          </Chip>
         ))}
         <Button
           type="button"
@@ -124,7 +119,7 @@ function GroupsManager({ storeSlug, groups, onChanged }: ManagerProps) {
   }
 
   return (
-    <div className="space-y-2 rounded-2xl border border-codiq-border bg-codiq-surface p-3">
+    <Card look="sm line" className="space-y-2">
       <NewGroupForm
         busy={busy}
         onCreate={(name) => run(() => createGroup(storeSlug, name), t("customers.groups.created"))}
@@ -148,7 +143,7 @@ function GroupsManager({ storeSlug, groups, onChanged }: ManagerProps) {
           }
         />
       ))}
-    </div>
+    </Card>
   );
 }
 

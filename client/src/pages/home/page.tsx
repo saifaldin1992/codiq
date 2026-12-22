@@ -28,7 +28,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/Reveal";
 import { UpcomingPayments } from "./upcoming-payments";
-import { LayoutGrid, ArrowLeft, Check, Banknote, X } from "lucide-react";
+import { LayoutGrid, ArrowLeft, Check, Banknote } from "lucide-react";
 import { DeviceShowcase } from "@/components/landing/DeviceShowcase";
 import {
   type PublicPlan,
@@ -41,11 +41,13 @@ import {
   STEPS,
   STEP_NUMERALS,
 } from "./content";
+import { SelectedPlanBadge } from "./SelectedPlanBadge";
 import { CapabilityMarquee, StatCounter } from "./showcase";
 import { PricingSection } from "./pricing";
 import { FooterBottom } from "./footer-bottom";
 import { LandingFaq, MerchantVoices, ProblemSolution, SignupForm } from "./story-lazy";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -214,9 +216,9 @@ export default function Home() {
     if (index === 0) return <StorefrontPanel active={beats[0].revealed} />;
     if (index === 1) {
       return (
-        <div className="rounded-[28px] border border-codiq-neutral-soft bg-codiq-surface p-7 shadow-[0_14px_40px_rgba(31,55,98,0.05)]">
+        <Card look="xl" className="border-codiq-neutral-soft">
           <OrderRail active={beats[1].revealed} />
-        </div>
+        </Card>
       );
     }
     return <PermissionsPanel active={beats[2].revealed} />;
@@ -382,9 +384,7 @@ export default function Home() {
             <div className="mt-16 grid grid-cols-2 items-start gap-16">
               <div className="flex flex-col gap-[36vh] pb-[16vh] pt-[4vh]">
                 {STORY_BEATS.map((beat, index) => (
-                  <div key={beat.title} className="max-w-[440px]">
-                    {beatText(index)}
-                  </div>
+                  <div key={beat.title} className="max-w-[440px]">{beatText(index)}</div>
                 ))}
               </div>
               <div className="sticky self-start" style={{ insetBlockStart: "96px" }}>
@@ -438,7 +438,7 @@ export default function Home() {
 
       {/* 5 ---------------- proof band: real numbers + payment honesty, one card */}
       <section className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
-        <div className="grid gap-12 rounded-[32px] border border-codiq-border bg-codiq-surface px-7 py-10 shadow-[0_16px_44px_rgba(31,55,98,0.05)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-12 lg:py-14">
+        <Card look="xl" className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 py-10">
           <div>
             <Reveal>
               <h2 className="text-[1.6rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.1rem]">
@@ -512,7 +512,7 @@ export default function Home() {
 
             <UpcomingPayments />
           </div>
-        </div>
+        </Card>
       </section>
 
       <MerchantVoices />
@@ -553,13 +553,14 @@ export default function Home() {
                     {step.text}
                   </p>
                   {index === STEPS.length - 1 ? (
-                    <button
+                    <Button
+                      variant="text"
                       type="button"
                       onClick={() => scrollToSection("signup")}
-                      className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-codiq-accent-hover transition hover:text-codiq-accent"
+                      className="mt-3"
                     >
                       ابدأ الآن <ArrowLeft className="h-4 w-4" />
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </Reveal>
@@ -598,30 +599,17 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal delay={100} className="mt-10">
-            <div className="rounded-[28px] border border-codiq-border bg-codiq-surface p-8 shadow-[0_26px_64px_rgba(31,55,98,0.10)] sm:p-10">
+            <Card look="xl">
               <h3 className="text-xl font-bold tracking-[-0.03em] text-codiq-text">
                 سجّل تاجراً جديداً
               </h3>
               {selectedPlan ? (
-                <Badge data-testid="selected-plan-chip" tone="accent" size="lg" className="mt-4">
-                  الخطة المختارة: {selectedPlan.name}
-                  {/* The glyph stays 14px, but the hit area is 24×24 with a
-                      negative margin so the chip does not grow around it — a 16px
-                      target is unusable with a thumb. */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPlan(null)}
-                    aria-label="إلغاء اختيار الخطة"
-                    className="-my-1 -ms-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-codiq-accent-hover/80 transition hover:bg-white/70 hover:text-codiq-accent-hover"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </Badge>
+                <SelectedPlanBadge name={selectedPlan.name} onClear={() => setSelectedPlan(null)} />
               ) : null}
               <div className="mt-6">
                 <SignupForm defaultPlan={defaultPlan} selectedPlan={selectedPlan} />
               </div>
-            </div>
+            </Card>
           </Reveal>
         </div>
       </section>

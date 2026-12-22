@@ -163,6 +163,10 @@ try {
   await page.getByTestId("market-route-from-me").click();
   await page.getByTestId("market-route-from-set").waitFor();
   await page.getByTestId("market-route-hint").filter({ hasText: "الوجهة" }).waitFor();
+  // As a buyer does: bring the map up from behind the bottom bar, then tap it.
+  await page
+    .getByTestId("market-map")
+    .evaluate((map) => map.scrollIntoView({ block: "center", behavior: "instant" }));
   const box = await page.getByTestId("market-map").boundingBox();
   await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.3);
   await page.getByTestId("market-route-to-set").waitFor();

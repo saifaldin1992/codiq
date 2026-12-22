@@ -19,6 +19,9 @@ import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 type Coupon = {
   id: string;
@@ -45,8 +48,6 @@ type Held = {
   coupon: Coupon;
 };
 
-const tab = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
 const worth = (coupon: Coupon) =>
   coupon.kind === "percent"
     ? `خصم ${coupon.percentOff?.toLocaleString("ar-IQ")}%${coupon.maxDiscountIqd ? ` حتّى ${iqd(coupon.maxDiscountIqd)}` : ""}`
@@ -146,16 +147,14 @@ export function MarketCouponsPage() {
           ["used", "المستخدمة"],
           ["expired", "المنتهية"],
         ].map(([value, label]) => (
-          <button
+          <Chip
+            on={which === value}
             key={value}
-            type="button"
-            aria-pressed={which === value || (value === "active" && which === "active")}
             onClick={() => navigate(value === "offers" ? "/coupons" : `/coupons?tab=${value}`)}
-            className={tab(which === value)}
             data-testid={`market-coupons-tab-${value}`}
           >
             {label}
-          </button>
+          </Chip>
         ))}
       </div>
       {failure ? (
@@ -184,14 +183,14 @@ export function MarketCouponsPage() {
                         في كوبوناتك
                       </p>
                     ) : (
-                      <button
+                      <Button
+                        size="xs"
                         type="button"
                         onClick={() => void claim(coupon.code)}
-                        className="rounded-full bg-codiq-accent px-4 py-1.5 text-xs font-bold text-codiq-surface"
                         data-testid={`market-coupon-claim-${coupon.code}`}
                       >
                         احصل عليه
-                      </button>
+                      </Button>
                     )
                   }
                 />
@@ -206,10 +205,7 @@ export function MarketCouponsPage() {
                       key={coupon.id}
                       coupon={coupon}
                       action={
-                        <Link
-                          href="/points"
-                          className="text-[11px] font-bold text-codiq-accent"
-                        >
+                        <Link href="/points" className="text-[11px] font-bold text-codiq-accent">
                           {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة — من «نقاطي»
                         </Link>
                       }
@@ -310,14 +306,16 @@ export function MarketCouponPage() {
           {worth(coupon)}
           {coupon.minSubtotalIqd ? ` — لطلب من ${iqd(coupon.minSubtotalIqd)}` : ""}
         </p>
-        <button
+        <Button
+          variant="outline-accent"
+          size="sm"
           type="button"
           onClick={() => void copyAndNotify(coupon.code, "نُسخ الرمز.")}
-          className="mx-auto inline-flex items-center gap-1 rounded-full bg-codiq-surface px-4 py-1.5 font-mono text-sm font-black text-codiq-accent"
+          className="mx-auto font-mono bg-codiq-surface"
           dir="ltr"
         >
           <Copy className="h-4 w-4" /> {coupon.code}
-        </button>
+        </Button>
         <p className="text-xs opacity-90">صالح حتّى {until(coupon.endsAt)}</p>
       </section>
       {coupon.description ? (
@@ -326,10 +324,7 @@ export function MarketCouponPage() {
         </p>
       ) : null}
       {coupon.pointsCost > 0 ? (
-        <Link
-          href="/points"
-          className="block rounded-full bg-codiq-accent py-3 text-center text-sm font-bold text-codiq-surface"
-        >
+        <Link href="/points" className={buttonLook({ size: "lg" })}>
           استبدله بـ {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة
         </Link>
       ) : coupon.claimed ? (
@@ -337,14 +332,15 @@ export function MarketCouponPage() {
           في كوبوناتك — اختره عند إتمام الطلب
         </p>
       ) : (
-        <button
+        <Button
+          size="lg"
           type="button"
           onClick={() => void claim()}
-          className="w-full rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface"
+          className="w-full"
           data-testid="market-coupon-page-claim"
         >
           احصل عليه
-        </button>
+        </Button>
       )}
       {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
       <section className="space-y-2">
@@ -464,21 +460,21 @@ export function MarketPointsPage() {
               key={coupon.id}
               coupon={coupon}
               action={
-                <button
+                <Button
+                  size="xs"
                   type="button"
                   disabled={points.spendable < coupon.pointsCost}
                   onClick={() => void redeem(coupon)}
-                  className="rounded-full bg-codiq-accent px-4 py-1.5 text-xs font-bold text-codiq-surface disabled:opacity-50"
                   data-testid={`market-points-redeem-${coupon.code}`}
                 >
                   استبدل بـ {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة
-                </button>
+                </Button>
               }
             />
           ))}
         </section>
       ) : null}
-      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-2">
         <h2 className="text-sm font-black text-codiq-text">المستويات</h2>
         <ul className="grid grid-cols-2 gap-2">
           {points.tiers.map((tier) => (
@@ -493,11 +489,8 @@ export function MarketPointsPage() {
             </li>
           ))}
         </ul>
-      </section>
-      <section
-        className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-points-history"
-      >
+      </Card>
+      <Card as="section" look="md" className="space-y-2" data-testid="market-points-history">
         <h2 className="text-sm font-black text-codiq-text">سجلّ النقاط</h2>
         {points.history.length === 0 ? (
           <p className="text-xs text-codiq-text-muted">لا حركة بعد.</p>
@@ -521,7 +514,7 @@ export function MarketPointsPage() {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

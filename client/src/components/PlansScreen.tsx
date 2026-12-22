@@ -12,6 +12,9 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
+
+const WIDE = "max-w-[1030px]";
 
 const URL = "/api/platform/market/commission";
 
@@ -37,10 +40,7 @@ function CommissionForm({
   onSave: () => void;
 }) {
   return (
-    <section
-      data-testid="market-commission-card"
-      className="max-w-[1030px] rounded-[22px] bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" look="lg soft" className={WIDE} data-testid="market-commission-card">
       <h3 className="flex items-center gap-2 text-sm font-bold text-codiq-text">
         <Store className="h-4 w-4 text-codiq-accent" /> {t("marketCommission.title")}
       </h3>
@@ -67,10 +67,8 @@ function CommissionForm({
           {t("marketCommission.save")}
         </Button>
       </div>
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
-      ) : null}
-    </section>
+      {failure ? <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice> : null}
+    </Card>
   );
 }
 

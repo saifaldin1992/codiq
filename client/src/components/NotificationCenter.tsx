@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
 import { SelectField, TextAreaField } from "@/components/ui/field";
@@ -206,7 +206,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <PanelCard>
+      <Card look="xl">
         <SectionLabel icon={BellRing} className="mb-2">
           إشعارات المتجر (Outbox موثوق المعاملات)
         </SectionLabel>
@@ -220,9 +220,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
         {notice ? (
           <Notice tone="success" className="mb-4" testId="notif-notice">{notice}</Notice>
         ) : null}
-        {settings === null && !failure ? (
-          <LoadingLine />
-        ) : null}
+        {settings === null && !failure ? <LoadingLine /> : null}
         {settings ? (
           <div className="space-y-4">
             <label className="flex items-center justify-between rounded-2xl bg-codiq-surface-sunken px-4 py-3">
@@ -258,7 +256,11 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             </div>
             {/* CD-1b lives in configuration (phase 15 pins `preferences` to three
                 keys), so it renders as its own row rather than inside the grid. */}
-            <label className="flex items-center justify-between rounded-2xl bg-codiq-surface px-4 py-3 text-sm font-semibold text-codiq-text-secondary shadow-sm">
+            <Card
+              as="label"
+              look="sm soft"
+              className="flex items-center justify-between text-sm font-semibold text-codiq-text-secondary"
+            >
               <span>رسالة «مندوبك في الطريق» للزبون عند خروج الطلب للتوصيل</span>
               <input
                 data-testid="notif-courier-dispatch"
@@ -270,12 +272,12 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                   void save({ courierDispatch: { enabled: event.target.checked } })
                 }
               />
-            </label>
+            </Card>
             {/* MD-3: real columns rather than a block in `configuration`, because
                 the digest scanner filters on them in SQL. Off until he asks —
                 a daily email nobody wanted is how a shared sending domain earns
                 a spam reputation. */}
-            <div className="rounded-2xl bg-codiq-surface px-4 py-3 shadow-sm">
+            <Card look="sm soft">
               <label className="flex items-center justify-between text-sm font-semibold text-codiq-text-secondary">
                 <span>ملخص يومي لمتجرك على بريدك (مبيعات اليوم وطلبات تنتظرك)</span>
                 <input
@@ -303,14 +305,12 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                     fieldSize="sm"
                   >
                     {Array.from({ length: 24 }, (_, hour) => (
-                      <option key={hour} value={hour}>
-                        {String(hour).padStart(2, "0")}:00
-                      </option>
+                      <option key={hour} value={hour}>{String(hour).padStart(2, "0")}:00</option>
                     ))}
                   </SelectField>
                 </label>
               ) : null}
-            </div>
+            </Card>
             <p className="flex items-center gap-2 rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-xs font-semibold text-codiq-text-muted">
               <MailCheck className="h-4 w-4 text-codiq-accent" />
               {settings.emailProviderConfigured
@@ -335,7 +335,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             {/* WA-1 (ق-131/ق-139): قوالب واتساب. A sibling block in configuration
                 (never inside the pinned preferences trio). The wording is honest
                 by rule: manual prefilled links, never claimed as automation. */}
-            <div className="rounded-2xl bg-codiq-surface px-4 py-4 shadow-sm">
+            <Card look="sm soft">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-codiq-text">قوالب واتساب</p>
                 <Badge tone="neutral" size="lg">
@@ -392,12 +392,12 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                   القوالب
                 </Button>
               </div>
-            </div>
+            </Card>
           </div>
         ) : null}
-      </PanelCard>
+      </Card>
 
-      <PanelCard>
+      <Card look="xl">
         <div className="mb-5 flex items-center justify-between">
           <SectionLabel>سجل آخر الإشعارات</SectionLabel>
           <Button
@@ -425,19 +425,17 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
               className: "bg-codiq-neutral-soft text-codiq-text-muted",
             };
             return (
-              <div
+              <Card
+                look="sm line"
                 key={row.id}
                 data-testid={`notif-log-row-${row.id}`}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-codiq-text">
                     {EVENT_LABELS[row.eventType] ?? row.eventType}
                     {row.summary.orderNumber ? (
-                      <span
-                        className="mr-2 text-xs font-semibold text-codiq-accent"
-                        dir="ltr"
-                      >
+                      <span className="mr-2 text-xs font-semibold text-codiq-accent" dir="ltr">
                         {row.summary.orderNumber}
                       </span>
                     ) : null}
@@ -451,9 +449,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                     {row.recipientKind === "merchant" ? "إلى التاجر" : "إلى الزبون"} ·{" "}
                     {row.channel === "email" ? "بريد" : "SMS"}
                     {row.recipient ? (
-                      <span dir="ltr" className="mr-1">
-                        {row.recipient}
-                      </span>
+                      <span dir="ltr" className="mr-1">{row.recipient}</span>
                     ) : null}{" "}
                     · {dateTime.format(new Date(row.createdAt))}
                   </p>
@@ -474,11 +470,11 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                     {status.label}
                   </Badge>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
-      </PanelCard>
+      </Card>
     </div>
   );
 }

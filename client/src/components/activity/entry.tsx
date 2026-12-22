@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { t } from "@/i18n";
 import { ar, type MessageKey } from "@/i18n/ar";
+import { Button } from "@/components/ui/button";
 
 export interface AuditEvent {
   id: string;
@@ -114,15 +115,16 @@ export function ActivityEntry(props: {
           <span className="font-bold">{word("activity.action", event.action)}</span>{" "}
           {word("activity.entity", event.entityType)}{" "}
           {onFocus ? (
-            <button
+            <Button
+              variant="text"
               type="button"
               data-testid="activity-entity-link"
               title={t("activity.itemOnly")}
-              className="font-semibold text-codiq-accent underline-offset-2 hover:underline"
+              className="underline-offset-2"
               onClick={() => onFocus(event)}
             >
               «{event.entityLabel}»
-            </button>
+            </Button>
           ) : (
             <span>«{event.entityLabel}»</span>
           )}

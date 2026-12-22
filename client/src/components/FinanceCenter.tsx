@@ -25,6 +25,7 @@ import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 const api = dashboardApi;
 
@@ -44,7 +45,7 @@ function TotalsCards({ totals }: { totals: Totals }) {
   return (
     <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-2xl bg-codiq-surface px-4 py-3.5 shadow-sm">
+        <Card look="sm soft" key={card.label}>
           <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
           <p
             className="mt-1 text-lg font-bold text-codiq-text"
@@ -52,7 +53,7 @@ function TotalsCards({ totals }: { totals: Totals }) {
           >
             {card.value}
           </p>
-        </div>
+        </Card>
       ))}
     </div>
   );
@@ -240,15 +241,9 @@ export function FinanceCenter() {
           </Button>
         </div>
       </div>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="finance-notice">{notice}</Notice>
-      ) : null}
-      {report === null && !failure ? (
-        <LoadingLine />
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      {notice ? <Notice tone="success" testId="finance-notice">{notice}</Notice> : null}
+      {report === null && !failure ? <LoadingLine /> : null}
       {report ? (
         <>
           <TotalsCards totals={report.totals} />
@@ -259,10 +254,10 @@ export function FinanceCenter() {
               </p>
             ) : null}
             {report.merchants.map((merchant) => (
-              <div
+              <Card
+                look="sm"
                 key={merchant.merchantId}
                 data-testid={`finance-merchant-${merchant.email}`}
-                className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -420,7 +415,7 @@ export function FinanceCenter() {
                     />
                   </div>
                 ) : null}
-              </div>
+              </Card>
             ))}
           </div>
         </>

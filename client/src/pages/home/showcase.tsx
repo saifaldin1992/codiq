@@ -6,6 +6,7 @@ import { useReveal, useCountUp, delayStyle, useInViewport } from "@/lib/landing-
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { decimalMoney, money, LIVE_DASHBOARD_MENUS } from "./content";
+import { Button } from "@/components/ui/button";
 
 /**
  * One animated statistic. `value` is a verified fact; the counter only animates
@@ -75,16 +76,17 @@ export function CapabilityMarquee() {
         <p className="text-[13px] font-semibold text-codiq-text-muted">
           قوائم تعمل اليوم في لوحة التاجر — مولّدة من مصدر التنقل نفسه:
         </p>
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           type="button"
           data-testid="marquee-toggle"
           aria-pressed={!playing}
           onClick={() => setPlaying((current) => !current)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-codiq-border-strong bg-codiq-surface px-3 py-1.5 text-[12px] font-bold text-codiq-text-secondary transition hover:border-codiq-border-strong hover:text-codiq-accent"
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           {playing ? "إيقاف الحركة" : "تشغيل الحركة"}
-        </button>
+        </Button>
       </div>
       <div
         ref={ref}

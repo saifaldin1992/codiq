@@ -11,6 +11,7 @@ import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type QueueReel = {
   id: string;
@@ -27,8 +28,6 @@ const TABS = [
   ["approved", "منشورة"],
   ["rejected", "مرفوضة"],
 ] as const;
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 export function PlatformMarketReelsPanel() {
   const [status, setStatus] = useState<(typeof TABS)[number][0]>("pending");
@@ -99,7 +98,7 @@ export function PlatformMarketReelsPanel() {
         </p>
       ) : (
         reels.map((reel) => (
-          <section key={reel.id} className={card} data-testid="platform-reel-row">
+          <Card as="section" key={reel.id} className="space-y-3" data-testid="platform-reel-row">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-black text-codiq-text">{reel.store.name}</h3>
               <span className="text-xs text-codiq-text-muted">
@@ -176,7 +175,7 @@ export function PlatformMarketReelsPanel() {
                 maxLength={300}
               />
             ) : null}
-          </section>
+          </Card>
         ))
       )}
       <LoadMoreButton

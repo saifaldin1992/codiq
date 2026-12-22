@@ -16,6 +16,7 @@ import {
   formatDate,
 } from "./shared";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export const ORDER_COLUMNS = ["customer", "tags", "stage", "delivery", "total", "date"] as const;
 export type OrderColumn = (typeof ORDER_COLUMNS)[number];
@@ -34,9 +35,11 @@ export function OrderRow({
   navigate: (path: string) => void;
 }) {
   return (
-    <article
+    <Card
+      as="article"
+      look="md"
       data-testid="order-row"
-      className="rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm transition hover:border-codiq-border-strong sm:p-5"
+      className="transition hover:border-codiq-border-strong"
     >
       <div className="flex items-start gap-3">
         {scope.kind === "merchant" ? (
@@ -60,7 +63,7 @@ export function OrderRow({
           </div>
         </button>
       </div>
-    </article>
+    </Card>
   );
 }
 

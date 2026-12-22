@@ -22,6 +22,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { TextField } from "@/components/ui/field";
+import { Chip } from "@/components/ui/chip";
 
 type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
 
@@ -121,14 +122,13 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="شرائح العملاء">
         {SEGMENT_CHIPS.map((chip) => (
-          <button
+          <Chip
+            on={segment === chip.value}
             key={chip.value || "all"}
-            type="button"
             onClick={() => setSegment(chip.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${segment === chip.value ? "bg-codiq-accent text-codiq-on-fill shadow-sm" : "bg-codiq-neutral-soft text-codiq-text-muted hover:bg-codiq-accent-soft hover:text-codiq-accent-hover"}`}
           >
             {chip.label}
-          </button>
+          </Chip>
         ))}
       </div>
       <GroupsBar

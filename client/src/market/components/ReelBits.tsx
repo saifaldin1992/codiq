@@ -12,6 +12,8 @@ import { cartWrite } from "../market-cart";
 import { iqd, type MarketProductCard } from "../market-products";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export type MarketReel = {
   id: string;
@@ -62,7 +64,7 @@ function useReelAdd(product: MarketProductCard) {
 export function ReelProductCard({ product }: { product: MarketProductCard }) {
   const { state, failure, direct, add } = useReelAdd(product);
   return (
-    <div className="space-y-1 rounded-2xl bg-codiq-surface p-2 text-codiq-text">
+    <Card look="sm soft" className="space-y-1 text-codiq-text">
       <div className="flex items-center gap-3">
         <Link
           href={`/p/${product.id}`}
@@ -87,11 +89,11 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
             ) : null}
           </span>
         </Link>
-        <button
+        <Button
+          size="xs"
           type="button"
           onClick={() => void add()}
           disabled={state === "adding" || !product.isAvailable}
-          className="flex shrink-0 items-center gap-1 rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface disabled:opacity-60"
           data-testid="market-reel-add"
         >
           {state === "adding" ? (
@@ -100,7 +102,7 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
             <ShoppingCart className="h-3.5 w-3.5" />
           )}
           {!product.isAvailable ? "نفد" : direct ? "أضف إلى السلة" : "اختر"}
-        </button>
+        </Button>
       </div>
       {state === "added" ? (
         <p role="status" className="text-xs font-semibold" data-testid="market-reel-added">
@@ -113,7 +115,7 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
       {failure ? (
         <Notice tone="danger" size="sm">{failure}</Notice>
       ) : null}
-    </div>
+    </Card>
   );
 }
 

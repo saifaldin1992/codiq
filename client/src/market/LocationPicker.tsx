@@ -10,6 +10,7 @@ import type { MarketLocation } from "./market-location";
 import { normalizeArabicV1 as normalizeForSearch } from "@shared/search/arabic-normalize";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   current: MarketLocation | null;
@@ -88,27 +89,23 @@ export function LocationPicker({ current, onPick, onClose }: Props) {
       >
         <div className="mb-3 flex items-center justify-between">
           {governorate ? (
-            <button
+            <Button
+              variant="text"
               type="button"
-              className="flex items-center gap-1 text-sm font-bold text-codiq-accent"
+              className="text-sm"
               onClick={() => {
                 setGovernorateKey(null);
                 setQuery("");
               }}
             >
               <ChevronLeft className="h-4 w-4 rotate-180" /> المحافظات
-            </button>
+            </Button>
           ) : (
             <p className="text-base font-bold text-codiq-text">اختر محافظتك</p>
           )}
-          <button
-            type="button"
-            aria-label="إغلاق"
-            className="rounded-full p-2 text-codiq-text-muted hover:bg-codiq-surface-sunken"
-            onClick={onClose}
-          >
+          <Button variant="ghost" size="icon-sm" type="button" aria-label="إغلاق" onClick={onClose}>
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
         {governorate ? (
           <p className="mb-2 text-base font-bold text-codiq-text">

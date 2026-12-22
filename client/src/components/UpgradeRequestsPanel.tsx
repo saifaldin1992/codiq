@@ -15,6 +15,7 @@ import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/local
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type RequestRow = {
   id: string;
@@ -51,9 +52,10 @@ function RequestCard({
   // ق-272: approving a paid plan asks whether the first month's money is in hand.
   const [paid, setPaid] = useState(false);
   return (
-    <div
+    <Card
+      look="sm"
       data-testid={`upgrade-request-row-${request.id}`}
-      className={`rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm ${request.status === "pending" ? "" : "opacity-70"}`}
+      className={request.status === "pending" ? "" : "opacity-70"}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -113,7 +115,7 @@ function RequestCard({
           </div>
         ) : null}
       </div>
-    </div>
+    </Card>
   );
 }
 

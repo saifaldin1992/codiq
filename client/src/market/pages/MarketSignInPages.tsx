@@ -7,8 +7,10 @@ import { LegalConsentNote } from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { Phone } from "lucide-react";
 import { accountCall, setShopper, type Shopper } from "../market-shopper";
-import { Form, Problem, SubmitButton, SignInField, quiet, useSubmit } from "./sign-in-parts";
+import { Form, Problem, SubmitButton, SignInField, useSubmit } from "./sign-in-parts";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export { EmailConfirmBanner, MarketConfirmEmailPage } from "./MarketEmailConfirm";
 
@@ -58,22 +60,24 @@ function LoginForm({ onDone, go }: FormProps) {
       >
         دخول
       </SubmitButton>
-      <button
+      <Button
+        variant="text"
         type="button"
         onClick={() => go("forgot")}
-        className={quiet}
+        className="w-full"
         data-testid="market-sign-in-forgot"
       >
         نسيت كلمة المرور
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="outline-accent"
         type="button"
         onClick={() => go("register")}
-        className="w-full rounded-full border border-codiq-accent py-2.5 text-sm font-black text-codiq-accent"
+        className="w-full"
         data-testid="market-sign-in-to-register"
       >
         حساب جديد
-      </button>
+      </Button>
     </Form>
   );
 }
@@ -115,9 +119,9 @@ function RegisterForm({ onDone, go }: FormProps) {
         إنشاء الحساب
       </SubmitButton>
       <LegalConsentNote />
-      <button type="button" onClick={() => go("login")} className={quiet}>
+      <Button variant="text" type="button" onClick={() => go("login")} className="w-full">
         لديّ حساب — دخول
-      </button>
+      </Button>
     </Form>
   );
 }
@@ -127,9 +131,9 @@ function ForgotForm({ go }: FormProps) {
   const [sent, setSent] = useState(false);
   const { busy, failure, run } = useSubmit();
   const back = (
-    <button type="button" onClick={() => go("login")} className={quiet}>
+    <Button variant="text" type="button" onClick={() => go("login")} className="w-full">
       العودة إلى الدخول
-    </button>
+    </Button>
   );
   if (sent)
     return (
@@ -179,10 +183,7 @@ export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }
   const [title, subtitle] = TITLES[mode];
   const Shown = FORMS[mode];
   return (
-    <section
-      className="space-y-4 rounded-[26px] bg-codiq-surface p-5 shadow-sm"
-      data-testid="market-sign-in"
-    >
+    <Card as="section" look="lg soft" className="space-y-4" data-testid="market-sign-in">
       <div className="flex items-center gap-3">
         <IconTile icon={Phone} className="rounded-full" />
         <div>
@@ -191,6 +192,6 @@ export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }
         </div>
       </div>
       <Shown onDone={onDone} go={setMode} />
-    </section>
+    </Card>
   );
 }

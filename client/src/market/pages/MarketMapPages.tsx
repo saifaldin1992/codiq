@@ -30,6 +30,10 @@ import { LOCALE } from "@/lib/locale";
 import type { RouteResult } from "./market-map-types";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
 
 function useMapConfig() {
   const [config, setConfig] = useState<MapConfig | null>(null);
@@ -115,10 +119,11 @@ export function MarketMapPage() {
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-black text-codiq-text">خريطة المتاجر</h1>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="xs"
             type="button"
             onClick={() => setView(view === "map" ? "list" : "map")}
-            className="inline-flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text shadow-sm"
             data-testid="market-map-view"
           >
             {view === "map" ? (
@@ -130,10 +135,10 @@ export function MarketMapPage() {
                 <MapIcon className="h-4 w-4" /> خريطة
               </>
             )}
-          </button>
+          </Button>
           <Link
             href="/route"
-            className="inline-flex items-center gap-1 rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface"
+            className={buttonLook({ size: "xs" })}
             data-testid="market-map-to-route"
           >
             <Navigation className="h-4 w-4" /> على طريقك
@@ -191,10 +196,7 @@ export function MarketMapPage() {
         </p>
       ) : null}
       {view === "map" && selected ? (
-        <div
-          className="flex items-center gap-3 rounded-[22px] bg-codiq-surface p-3 shadow-sm"
-          data-testid="market-map-card"
-        >
+        <Card look="md" className="flex items-center gap-3" data-testid="market-map-card">
           {selected.logoUrl ? (
             <img loading="lazy" src={selected.logoUrl}
               alt="" className="h-12 w-12 rounded-2xl object-cover" />
@@ -221,15 +223,13 @@ export function MarketMapPage() {
           </div>
           <Link
             href={`/s/${encodeURIComponent(selected.slug)}`}
-            className="rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface"
+            className={buttonLook({ size: "xs" })}
             data-testid="market-map-card-open"
           >
             زيارة
           </Link>
-          <button type="button" onClick={() => setSelected(null)} aria-label="إغلاق">
-            <X className="h-4 w-4 text-codiq-text-muted" />
-          </button>
-        </div>
+          <IconButton icon={X} onClick={() => setSelected(null)} label="إغلاق" />
+        </Card>
       ) : null}
       {view === "list" ? (
         <div className="space-y-2" data-testid="market-map-list">
@@ -355,39 +355,37 @@ export function MarketRoutePage() {
       businessType: row.businessType,
       pickupEnabled: row.pickupEnabled,
     }));
-  const chip = (on: boolean) =>
-    `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
   const pointButtons = (which: "from" | "to") => (
     <div className="flex flex-wrap gap-2">
-      <button
-        type="button"
-        className={chip(picking === which)}
+      <Chip
+        on={picking === which}
         onClick={() => setPicking(which)}
         data-testid={`market-route-${which}-tap`}
       >
         اختر على الخريطة
-      </button>
-      <button
+      </Chip>
+      <Button
         type="button"
-        className={chip(false)}
+        variant="outline"
+        size="xs"
         onClick={() => void locate().then((point) => point && place(which, point))}
         data-testid={`market-route-${which}-me`}
       >
         {state === "asking" ? <LoaderCircle className="ml-1 inline h-3 w-3 animate-spin" /> : null}
         موقعي
-      </button>
+      </Button>
       {addresses.map((address) => (
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           key={address.id}
-          type="button"
-          className={chip(false)}
           onClick={() =>
             place(which, { lat: address.location!.latitude, lng: address.location!.longitude })
           }
           data-testid={`market-route-${which}-address`}
         >
           {address.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -403,7 +401,7 @@ export function MarketRoutePage() {
         خطّط مشوارك: حدّد من أين ستنطلق وإلى أين، ونعرض المتاجر القريبة من الخطّ بينهما بالترتيب
         الذي ستمرّ عليها.
       </p>
-      <section className="space-y-2 rounded-[22px] bg-codiq-surface p-3 shadow-sm">
+      <Card as="section" look="md" className="space-y-2 p-3">
         <p className="text-xs font-black text-codiq-text">
           أ — من{" "}
           {from ? (
@@ -433,19 +431,17 @@ export function MarketRoutePage() {
             بُعد المتجر عن طريقك حتى
           </span>
           {CORRIDORS.map((value) => (
-            <button
+            <Chip
+              on={corridor === value}
               key={value}
-              type="button"
-              className={chip(corridor === value)}
-              aria-pressed={corridor === value}
               onClick={() => setCorridor(value)}
               data-testid={`market-route-corridor-${value}`}
             >
               {metres(value)}
-            </button>
+            </Chip>
           ))}
         </div>
-      </section>
+      </Card>
       {picking ? (
         <p
           className="rounded-2xl bg-codiq-accent-soft px-3 py-2 text-xs font-bold text-codiq-accent-on-soft"
@@ -496,9 +492,9 @@ export function MarketRoutePage() {
             </div>
           ))}
           {!result.stores.length ? (
-            <button type="button" className={chip(false)} onClick={() => setCorridor(5)}>
+            <Button type="button" variant="outline" size="xs" onClick={() => setCorridor(5)}>
               وسّع البحث إلى ٥ كم
-            </button>
+            </Button>
           ) : null}
           {result.truncated ? (
             <p className="text-xs text-codiq-text-muted">

@@ -19,6 +19,7 @@ import { Invoice } from "./invoice";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 const TEXTS = [
   { key: "headerNote", max: 200, hint: "invoice.settings.headerHint" },
@@ -113,9 +114,9 @@ export function InvoiceCustomizer({ storeSlug }: { storeSlug: string }) {
         <p className="mb-2 text-xs font-bold text-codiq-text-muted">
           {t("invoice.settings.preview")}
         </p>
-        <div className="rounded-2xl bg-codiq-surface p-4 shadow-sm">
+        <Card look="sm soft">
           <Invoice sheet={sheet} order={sheet.orders[0]} />
-        </div>
+        </Card>
       </section>
     </div>
   );
@@ -131,8 +132,10 @@ type FormProps = {
 
 function ChoiceForm({ choice, busy, failure, onChange, onSave }: FormProps) {
   return (
-    <form
-      className="space-y-4 rounded-2xl border border-codiq-border bg-codiq-surface p-5"
+    <Card
+      as="form"
+      look="lg line"
+      className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSave();
@@ -178,6 +181,6 @@ function ChoiceForm({ choice, busy, failure, onChange, onSave }: FormProps) {
       <Button type="submit" disabled={busy} className="w-full rounded-xl">
         {t("invoice.settings.save")}
       </Button>
-    </form>
+    </Card>
   );
 }

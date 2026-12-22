@@ -33,6 +33,7 @@ import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 const ENTITY_FILTERS: Array<{ value: string; label: string }> = [
   { value: "", label: "كل الأنواع" },
@@ -116,9 +117,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
   }
 
   return (
-    <section
-      className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
-    >
+    <Card as="section" look="xl">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <IconTile icon={History} tone="neutral" />
@@ -154,15 +153,16 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
           className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold text-codiq-text"
         >
           {t("activity.focus", { label: focus.entityLabel })}
-          <button
+          <Button
+            variant="tertiary"
+            size="sm"
             type="button"
             data-testid="activity-focus-clear"
-            className="inline-flex items-center gap-1 rounded-full bg-codiq-neutral-soft px-2.5 py-1"
             onClick={() => setFocus(null)}
           >
             <X className="h-3 w-3" />
             {t("activity.showAll")}
-          </button>
+          </Button>
         </p>
       ) : null}
 
@@ -214,6 +214,6 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
           {loadingMore ? <LoaderCircle className="ml-2 h-4 w-4 animate-spin" /> : null}عرض المزيد
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }

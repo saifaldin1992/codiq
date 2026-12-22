@@ -24,6 +24,8 @@ import { MarketDigitalItems } from "@/components/digital/received-items";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { buttonLook } from "@/components/ui/button";
 
 export type OrderDetail = {
   id: string;
@@ -145,7 +147,7 @@ export function MarketOrderPage() {
       <Link href="/orders" className="text-xs font-bold text-codiq-accent">
         ← طلباتي
       </Link>
-      <section className="space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-black text-codiq-text">طلب #{order.orderNumber}</p>
           <Badge tone="accent" size="sm" data-testid="market-order-status">
@@ -187,11 +189,11 @@ export function MarketOrderPage() {
         <p className="text-xs text-codiq-text-muted">
           تاريخ الطلب: {new Date(order.createdAt).toLocaleString(LOCALE)}
         </p>
-      </section>
+      </Card>
       {afterSales.handoverCode ? (
         <HandoverCode code={afterSales.handoverCode} pickup={order.fulfilment === "pickup"} />
       ) : null}
-      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-2">
         <Link
           href={`/s/${encodeURIComponent(order.store.slug)}`}
           className="flex items-center gap-1 text-sm font-black text-codiq-text"
@@ -215,13 +217,13 @@ export function MarketOrderPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
       {order.onlinePayment ? (
         <OnlinePaymentCard payment={order.onlinePayment} deliveryFeeIqd={order.deliveryFeeIqd} />
       ) : null}
       <MarketDigitalItems orderId={order.id} />
       <OrderTotals order={order} />
-      <section className="space-y-1 rounded-[24px] bg-codiq-surface p-4 text-xs text-codiq-text-secondary shadow-sm">
+      <Card as="section" look="md" className="space-y-1 text-xs text-codiq-text-secondary">
         <p className="text-sm font-black text-codiq-text">
           {order.fulfilment === "pickup" ? "الاستلام من المتجر" : "التوصيل إلى"}
         </p>
@@ -248,7 +250,7 @@ export function MarketOrderPage() {
             {order.customerName} · {order.governorateName} — {order.shippingAddressLine1}
           </p>
         )}
-      </section>
+      </Card>
       {afterSales.canRate || afterSales.rating ? (
         afterSales.canRate ? (
           <RateOrder
@@ -261,10 +263,10 @@ export function MarketOrderPage() {
             onDone={() => void load()}
           />
         ) : (
-          <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+          <Card as="section" look="md" className="space-y-2">
             <p className="text-sm font-black text-codiq-text">تقييمك</p>
             <Stars value={afterSales.rating?.storeStars ?? 0} label="تقييم المتجر" />
-          </section>
+          </Card>
         )
       ) : null}
       <ReturnOrder orderId={order.id} state={afterSales} onDone={() => void load()} />
@@ -276,7 +278,7 @@ export function MarketOrderPage() {
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-3 text-sm font-bold text-codiq-text"
+          className={buttonLook({ variant: "outline", size: "lg" })}
         >
           <MessageCircle className="h-4 w-4" /> تواصل مع التاجر
         </a>

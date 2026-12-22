@@ -12,7 +12,6 @@ import {
   Plus,
   ShoppingBag,
   Store,
-  Trash2,
 } from "lucide-react";
 import { useShopper } from "../market-shopper";
 import { cartWrite, PROBLEM_TEXT, useMarketCart, type CartLine } from "../market-cart";
@@ -24,7 +23,10 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Button, buttonLook } from "@/components/ui/button";
+import { DeleteButton, IconButton } from "@/components/ui/icon-button";
 
 export function MarketCartPage() {
   const { status, shopper } = useShopper();
@@ -82,18 +84,19 @@ export function MarketCartPage() {
         <h1 className="text-xl font-black text-codiq-text">
           السلة ({cart.count.toLocaleString(LOCALE)})
         </h1>
-        <button
+        <Button
+          variant="text"
           type="button"
           onClick={async () => {
             const options = { confirmLabel: "إفراغ السلة", destructive: true };
             if (await askConfirm("سيتم حذف جميع المنتجات من سلتك. لا يمكن التراجع.", options))
               void run("clear", "/api/market/cart", { method: "DELETE" });
           }}
-          className="text-xs font-bold text-codiq-danger"
+          className="text-codiq-danger"
           data-testid="market-cart-clear"
         >
           إفراغ السلة
-        </button>
+        </Button>
       </div>
       {failure ? (
         <Notice tone="danger" size="sm" testId="market-cart-error">{failure}</Notice>
@@ -101,20 +104,24 @@ export function MarketCartPage() {
       {anyPriceMoved ? (
         <div className="flex items-center justify-between gap-2 rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">
           تغيّرت أسعار بعض المنتجات منذ أضفتها.
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             onClick={() => void run("accept", "/api/market/cart/accept-prices", { method: "POST" })}
-            className="shrink-0 rounded-full bg-codiq-surface px-3 py-1 font-bold"
+            className="bg-codiq-surface"
             data-testid="market-cart-accept-prices"
           >
             اعتمد الأسعار الجديدة
-          </button>
+          </Button>
         </div>
       ) : null}
       {cart.stores.map((group) => (
-        <section
+        <Card
+          as="section"
+          look="md"
           key={group.store.slug}
-          className="space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm"
+          className="space-y-3"
           data-testid={`market-cart-store-${group.store.slug}`}
         >
           <Link
@@ -156,7 +163,7 @@ export function MarketCartPage() {
           {group.ready ? (
             <Link
               href={`/checkout/${encodeURIComponent(group.store.slug)}`}
-              className="block w-full rounded-full bg-codiq-accent py-3 text-center text-sm font-black text-codiq-surface"
+              className={buttonLook({ size: "lg", className: "w-full" })}
               data-testid={`market-cart-checkout-${group.store.slug}`}
             >
               إتمام الشراء من {group.store.name}
@@ -166,7 +173,7 @@ export function MarketCartPage() {
               عدّل المنتجات المعلَّمة أعلاه لإتمام الشراء من هذا المتجر.
             </p>
           )}
-        </section>
+        </Card>
       ))}
       <Link href="/" className="block text-center text-xs font-bold text-codiq-accent">
         أضف المزيد
@@ -243,16 +250,13 @@ function Line({
         ) : null}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 rounded-full border border-codiq-border px-1">
-            <button
-              type="button"
-              aria-label="زيادة"
+            <IconButton
+              icon={Plus}
+              label="زيادة"
               disabled={busy || line.quantity >= max}
               onClick={() => onQuantity(line.quantity + 1)}
-              className="p-1.5 disabled:opacity-30"
               data-testid="market-cart-plus"
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </button>
+            />
             <span
               className="min-w-5 text-center text-sm font-bold"
               data-testid="market-cart-quantity"
@@ -263,25 +267,19 @@ function Line({
                 line.quantity.toLocaleString(LOCALE)
               )}
             </span>
-            <button
-              type="button"
-              aria-label="إنقاص"
+            <IconButton
+              icon={Minus}
+              label="إنقاص"
               disabled={busy || line.quantity <= 1}
               onClick={() => onQuantity(line.quantity - 1)}
-              className="p-1.5 disabled:opacity-30"
-            >
-              <Minus className="h-3.5 w-3.5" />
-            </button>
+            />
           </div>
-          <button
-            type="button"
-            aria-label="حذف المنتج"
+          <DeleteButton
+            label="حذف المنتج"
             onClick={onRemove}
             disabled={busy}
             data-testid="market-cart-remove"
-          >
-            <Trash2 className="h-4 w-4 text-codiq-danger" />
-          </button>
+          />
         </div>
       </div>
     </li>

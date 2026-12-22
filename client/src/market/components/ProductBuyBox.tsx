@@ -12,6 +12,8 @@ import { Link } from "wouter";
 import { CircleAlert, CircleCheck, LoaderCircle, Minus, Plus, ShoppingBag } from "lucide-react";
 import { iqd, type MarketProductDetail } from "../market-products";
 import { LOCALE } from "@/lib/locale";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 type BuyBoxProps = {
   product: MarketProductDetail;
@@ -25,11 +27,6 @@ type BuyBoxProps = {
   addFailure: string | null;
   signedIn: boolean;
 };
-
-const addButton =
-  "flex flex-1 items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 " +
-  "text-sm font-black text-codiq-surface disabled:bg-codiq-neutral-soft " +
-  "disabled:text-codiq-text-muted";
 const miniBar =
   "fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto w-full " +
   "max-w-[560px] px-4";
@@ -57,11 +54,12 @@ function useOnScreen(ref: RefObject<HTMLElement | null>) {
 function AddButton({ props, testId }: { props: BuyBoxProps; testId: string }) {
   const { product, adding } = props;
   return (
-    <button
+    <Button
+      size="lg"
       type="button"
       onClick={props.onAdd}
       disabled={!product.isAvailable || adding}
-      className={addButton}
+      className="flex-1 gap-1.5 px-2 text-sm has-[>svg]:px-2"
       data-testid={testId}
     >
       {adding ? (
@@ -72,7 +70,7 @@ function AddButton({ props, testId }: { props: BuyBoxProps; testId: string }) {
       {product.isAvailable
         ? `${product.isPreorder ? "احجز" : "أضف إلى السلة"} · ${iqd(props.unitPrice * props.quantity)}`
         : "غير متوفّر حالياً"}
-    </button>
+    </Button>
   );
 }
 
@@ -80,31 +78,33 @@ function QuantityStepper({ props }: { props: BuyBoxProps }) {
   const { quantity, onQuantity } = props;
   return (
     <div className="flex items-center gap-2 rounded-full border border-codiq-border px-1">
-      <button
+      <Button
+        variant="ghost"
+        size="icon-xs"
         type="button"
         aria-label="زيادة"
         disabled={quantity >= props.maxQuantity}
         onClick={() => onQuantity(quantity + 1)}
-        className="p-2 disabled:opacity-30"
         data-testid="market-product-plus"
       >
         <Plus className="h-4 w-4" />
-      </button>
+      </Button>
       <span
         className="min-w-6 text-center text-sm font-black"
         data-testid="market-product-quantity"
       >
         {quantity.toLocaleString(LOCALE)}
       </span>
-      <button
+      <Button
+        variant="ghost"
+        size="icon-xs"
         type="button"
         aria-label="إنقاص"
         disabled={quantity <= 1}
         onClick={() => onQuantity(quantity - 1)}
-        className="p-2 disabled:opacity-30"
       >
         <Minus className="h-4 w-4" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -158,17 +158,13 @@ export function ProductBuyBox(props: BuyBoxProps) {
   const boxOnScreen = useOnScreen(box);
   return (
     <>
-      <div
-        ref={box}
-        className="space-y-2 rounded-[24px] bg-codiq-surface p-3 shadow-sm"
-        data-testid="market-product-buy-box"
-      >
+      <Card look="md" ref={box} className="space-y-2 p-3" data-testid="market-product-buy-box">
         <div className="flex items-center gap-3">
           <QuantityStepper props={props} />
           <AddButton props={props} testId="market-product-add" />
         </div>
         <BuyBoxNotes props={props} />
-      </div>
+      </Card>
       {boxOnScreen ? null : (
         <div className={miniBar} data-testid="market-product-mini-bar">
           <div className="flex items-center gap-3 rounded-full bg-codiq-surface p-1.5 shadow-lg">

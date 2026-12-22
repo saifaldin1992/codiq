@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
+import { Card } from "@/components/ui/card";
 
 /**
  * PG-7 (ق-75) — business health.
@@ -66,13 +67,14 @@ function Figure({
       <p className="mt-1.5 text-2xl font-bold">{money.format(value)}</p>
       <p className="mt-1.5 text-[11px] leading-5 opacity-75">{hint}</p>
       {onOpen ? (
-        <button
+        <Button
+          variant="text"
           type="button"
           onClick={onOpen}
-          className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold underline underline-offset-4"
+          className="mt-2 underline underline-offset-4"
         >
           مَن هم؟ <ArrowLeft className="h-3 w-3" />
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -196,7 +198,7 @@ export function PlatformPulse() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-[20px] border border-codiq-border bg-codiq-surface p-5">
+        <Card look="lg line">
           <p className="flex items-center gap-1.5 text-[12px] font-semibold text-codiq-text-muted">
             <UserPlus className="h-3.5 w-3.5" />
             من التسجيل إلى أول طلب
@@ -211,8 +213,8 @@ export function PlatformPulse() {
                 : `${money.format(pulse.conversion.reachedFirstOrder)} من ${money.format(pulse.conversion.registered)} تاجراً سجّلوا خلال المدة وصلوا إلى أول طلب.`
               : ""}
           </p>
-        </div>
-        <div className="rounded-[20px] border border-codiq-border bg-codiq-surface p-5">
+        </Card>
+        <Card look="lg line">
           <p className="flex items-center gap-1.5 text-[12px] font-semibold text-codiq-text-muted">
             <TrendingUp className="h-3.5 w-3.5" />
             أسرع المتاجر نمواً
@@ -236,7 +238,7 @@ export function PlatformPulse() {
               ))}
             </ul>
           )}
-        </div>
+        </Card>
       </div>
 
       {cohort ? (
@@ -264,15 +266,17 @@ export function PlatformPulse() {
           ) : (
             <ul className="mt-3 space-y-1.5">
               {cohort.merchants.map((merchant) => (
-                <li
+                <Card
+                  as="li"
+                  look="sm soft"
                   key={merchant.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-codiq-surface px-3.5 py-2.5 text-[13px]"
+                  className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
                 >
                   <span className="font-bold text-codiq-text">{merchant.businessName}</span>
                   <span dir="ltr" className="text-[12px] text-codiq-text-muted">
                     {merchant.email}
                   </span>
-                </li>
+                </Card>
               ))}
             </ul>
           )}

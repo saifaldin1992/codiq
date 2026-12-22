@@ -54,6 +54,7 @@ import { t } from "@/i18n";
 import { useStoreAttention } from "@/lib/store-attention";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 function canonicalMerchantDashboardPath(location: string) {
   const scoped = location.match(/^\/merchant\/stores\/[^/]+\/dashboard(?:\/(.*))?\/?$/);
@@ -334,9 +335,7 @@ export default function MerchantDashboard() {
   if (gate === "checking") {
     return (
       <DashboardGate>
-        <p className="text-sm font-semibold text-codiq-text-secondary">
-          جارٍ التحقق من الجلسة…
-        </p>
+        <p className="text-sm font-semibold text-codiq-text-secondary">جارٍ التحقق من الجلسة…</p>
       </DashboardGate>
     );
   }
@@ -385,18 +384,16 @@ export default function MerchantDashboard() {
         }
       >
         {palette}
-        <section className="relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6 py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10">
+        <Card as="section" look="xl" className="relative mx-5 overflow-hidden sm:mx-8 lg:mx-10">
           <div className="relative z-10">
-            <p className="text-xs font-bold text-codiq-accent">
-              المنتجات ← المتجر الحالي
-            </p>
+            <p className="text-xs font-bold text-codiq-accent">المنتجات ← المتجر الحالي</p>
             <h1 className="mt-2 text-3xl font-bold text-codiq-text">{currentPage.label}</h1>
             <p className="mt-2 text-sm leading-7 text-codiq-text-secondary">
               إدارة فعلية مقيدة بمتجر جلسة التاجر، مع حماية API وقاعدة البيانات من أي عبور بين
               المتاجر.
             </p>
           </div>
-        </section>
+        </Card>
         <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
           <ProductCatalogManager storeSlug={storeSlug} mode={productMode} />
         </PageBoundary>
@@ -405,7 +402,7 @@ export default function MerchantDashboard() {
   return (
     <DashboardFrame {...frame} actions={actions}>
       {palette}
-      <section className="relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6 py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10">
+      <Card as="section" look="xl" className="relative mx-5 overflow-hidden sm:mx-8 lg:mx-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_28%,rgba(30,111,219,0.12),transparent_27%),radial-gradient(circle_at_78%_90%,rgba(111,106,255,0.08),transparent_23%)]" />
         <div className="relative z-10 flex max-w-3xl items-start gap-4">
           <IconTile icon={PageIcon} className="shadow-[0_8px_18px_rgba(30,111,219,0.11)]" />
@@ -424,7 +421,7 @@ export default function MerchantDashboard() {
           </div>
         </div>
         <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-      </section>
+      </Card>
       {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
       <MerchantAvailabilityBanner storeSlug={storeSlug} />
       <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
@@ -466,16 +463,16 @@ export default function MerchantDashboard() {
               <aside className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
                 <p className="text-sm font-bold text-codiq-text">حالة المساحة</p>
                 <div className="mt-4 space-y-3">
-                  <div className="rounded-2xl bg-codiq-surface px-3.5 py-3 shadow-sm">
+                  <Card look="sm soft">
                     <p className="text-[11px] font-semibold text-codiq-text-muted">السياق</p>
                     <p className="mt-1 text-sm font-bold text-codiq-text">{currentPage.group}</p>
-                  </div>
-                  <div className="rounded-2xl bg-codiq-surface px-3.5 py-3 shadow-sm">
+                  </Card>
+                  <Card look="sm soft">
                     <p className="text-[11px] font-semibold text-codiq-text-muted">الوصول</p>
                     <p className="mt-1 text-sm font-bold text-codiq-text-secondary">
                       {comingSoon ? "مجدولة" : "هيكل فقط"}
                     </p>
-                  </div>
+                  </Card>
                   <div className="rounded-2xl border border-dashed border-codiq-border-strong px-3.5 py-3 text-xs leading-6 text-codiq-text-muted">
                     {comingSoon
                       ? `الوجهة تُفتح فعلياً ضمن ${comingSoon.replace("قريباً — ", "")}.`

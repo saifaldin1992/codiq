@@ -14,6 +14,8 @@ import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 type Version = {
   id: string;
@@ -105,19 +107,14 @@ function LegalTabs({ kind, onPick }: { kind: LegalKind; onPick: (kind: LegalKind
   return (
     <nav className="flex flex-wrap gap-2">
       {LEGAL_PAGES.map((page) => (
-        <button
+        <Chip
+          on={kind === page.kind}
           key={page.kind}
-          type="button"
           onClick={() => page.kind !== kind && onPick(page.kind)}
           data-testid={`legal-tab-${page.slug}`}
-          className={`rounded-full px-4 py-2 text-sm font-bold ${
-            kind === page.kind
-              ? "bg-codiq-accent text-codiq-on-fill"
-              : "bg-codiq-surface text-codiq-text shadow-sm"
-          }`}
         >
           {page.label}
-        </button>
+        </Chip>
       ))}
     </nav>
   );
@@ -169,7 +166,7 @@ function LegalEditor(props: {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
-      <section className="space-y-3 rounded-3xl bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" look="lg soft" className="space-y-3">
         <EditorStatus current={doc.current} slug={page.slug} />
         <TextField
           value={title}
@@ -192,7 +189,7 @@ function LegalEditor(props: {
             setBody(doc.defaultText.body);
           }}
         />
-      </section>
+      </Card>
       <VersionList slug={page.slug} versions={doc.versions} />
     </div>
   );
@@ -200,10 +197,7 @@ function LegalEditor(props: {
 
 function VersionList({ slug, versions }: { slug: string; versions: Version[] }) {
   return (
-    <aside
-      className="rounded-3xl bg-codiq-surface p-5 shadow-sm"
-      data-testid="legal-versions"
-    >
+    <Card as="aside" look="lg soft" data-testid="legal-versions">
       <h2 className="text-sm font-bold text-codiq-text">النسخ المنشورة</h2>
       {versions.length ? (
         <ul className="mt-3 space-y-2 text-xs text-codiq-text-secondary">
@@ -227,7 +221,7 @@ function VersionList({ slug, versions }: { slug: string; versions: Version[] }) 
           لا نسخ بعد — يُعرض النص المبدئي.
         </p>
       )}
-    </aside>
+    </Card>
   );
 }
 

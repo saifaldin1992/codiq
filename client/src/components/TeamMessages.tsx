@@ -10,6 +10,7 @@ import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePlainThread } from "@/messaging/usePlainThread";
 import { Notice } from "@/components/ui/notice";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Member = { kind: string; id: string; name: string };
 type Line = { id: string; with: Member & { left: boolean }; unread: number };
@@ -153,8 +154,10 @@ export function TeamMessages(props: TeamRoute) {
       .catch((error: Error) => setFailure(error.message));
   const line = inbox?.directs.find((d) => d.id === openId) ?? null;
   return (
-    <section
-      className="grid gap-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 md:grid-cols-[220px_1fr]"
+    <Card
+      as="section"
+      look="lg line"
+      className="grid gap-4 md:grid-cols-[220px_1fr]"
       data-testid="team-messages"
     >
       <div className="space-y-2">
@@ -177,6 +180,6 @@ export function TeamMessages(props: TeamRoute) {
       {openId ? (
         <OpenLine key={openId} url={`${url}/${encodeURIComponent(openId)}`} line={line} />
       ) : null}
-    </section>
+    </Card>
   );
 }

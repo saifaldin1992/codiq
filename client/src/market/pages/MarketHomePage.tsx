@@ -10,8 +10,6 @@ import { Link } from "wouter";
 import {
   Building2,
   ChevronLeft,
-  Map as MapIcon,
-  Navigation,
   Percent,
   ShoppingBag,
   Sparkles,
@@ -32,6 +30,8 @@ import { StoreShelf } from "../components/StoreShelf";
 import { ReelsShelf } from "../components/ReelBits";
 import { MallLogos } from "../components/MallLogos";
 import { quietPosition, type LatLng } from "../market-geo";
+import { Card } from "@/components/ui/card";
+import { MapDoors } from "@/market/components/MapDoors";
 
 type Collection = {
   slug: string;
@@ -117,13 +117,15 @@ export function MarketHomePage() {
                 </div>
                 <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
                   {section.categories.map((category) => (
-                    <Link
+                    <Card
+                      as={Link}
+                      look="sm soft"
                       key={category.slug}
                       href={`/c/${category.slug}`}
-                      className="shrink-0 rounded-2xl bg-codiq-surface px-4 py-3 text-xs font-bold text-codiq-text shadow-sm"
+                      className="shrink-0 text-xs font-bold text-codiq-text"
                     >
                       {category.name}
-                    </Link>
+                    </Card>
                   ))}
                 </div>
               </section>
@@ -172,10 +174,12 @@ export function MarketHomePage() {
                 <h2 className="text-base font-black text-codiq-text">{section.title}</h2>
                 <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
                   {section.collections.map((collection) => (
-                    <Link
+                    <Card
+                      as={Link}
+                      look="md"
                       key={collection.slug}
                       href={`/collection/${collection.slug}`}
-                      className="w-[220px] shrink-0 space-y-1 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+                      className="w-[220px] shrink-0 space-y-1"
                       data-testid={`market-home-collection-${collection.slug}`}
                     >
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-codiq-accent-soft text-codiq-accent-on-soft">
@@ -194,7 +198,7 @@ export function MarketHomePage() {
                           : ""}
                         {collection.products.toLocaleString("ar-IQ")} منتج
                       </p>
-                    </Link>
+                    </Card>
                   ))}
                 </div>
               </section>
@@ -205,10 +209,12 @@ export function MarketHomePage() {
                 <h2 className="text-base font-black text-codiq-text">{section.title}</h2>
                 <div className="-mx-4 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
                   {section.malls.map((mall) => (
-                    <Link
+                    <Card
+                      as={Link}
+                      look="md"
                       key={mall.slug}
                       href={`/mall/${mall.slug}`}
-                      className="w-[200px] shrink-0 space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+                      className="w-[200px] shrink-0 space-y-2"
                     >
                       <p className="flex items-center gap-1 text-sm font-black text-codiq-text">
                         <Building2 className="h-4 w-4 text-codiq-accent" /> {mall.name}
@@ -217,7 +223,7 @@ export function MarketHomePage() {
                       <p className="text-[11px] text-codiq-text-muted">
                         {mall.stores.toLocaleString("ar-IQ")} متجر
                       </p>
-                    </Link>
+                    </Card>
                   ))}
                 </div>
               </section>
@@ -270,12 +276,14 @@ export function MarketHomePage() {
         />
       ) : null}
       {sections ? (
-        <Link
+        <Card
+          as={Link}
+          look="md"
           href="/categories"
-          className="flex items-center justify-between rounded-[22px] bg-codiq-surface p-4 text-sm font-bold text-codiq-text shadow-sm"
+          className="flex items-center justify-between text-sm font-bold text-codiq-text"
         >
           تصفّح كل الفئات <ChevronLeft className="h-4 w-4" />
-        </Link>
+        </Card>
       ) : null}
     </div>
   );
@@ -305,12 +313,14 @@ function Welcome() {
       </section>
       <ul className="grid grid-cols-2 gap-3">
         {promises.map(({ icon: Icon, text }) => (
-          <li
+          <Card
+            as="li"
+            look="sm soft"
             key={text}
-            className="flex items-center gap-2 rounded-2xl bg-codiq-surface p-3 text-xs font-semibold text-codiq-text-secondary shadow-sm"
+            className="flex items-center gap-2 text-xs font-semibold text-codiq-text-secondary"
           >
             <Icon className="h-5 w-5 shrink-0 text-codiq-accent" /> {text}
-          </li>
+          </Card>
         ))}
       </ul>
     </div>
@@ -347,20 +357,7 @@ function NearbyShelf() {
         />
       ) : null}
       <div className="grid grid-cols-2 gap-2">
-        <Link
-          href="/map"
-          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
-          data-testid="market-home-map"
-        >
-          <MapIcon className="h-5 w-5 text-codiq-accent" /> خريطة المتاجر
-        </Link>
-        <Link
-          href="/route"
-          className="flex items-center gap-2 rounded-[20px] bg-codiq-surface p-3 text-sm font-bold text-codiq-text shadow-sm"
-          data-testid="market-home-route"
-        >
-          <Navigation className="h-5 w-5 text-codiq-accent" /> على طريقك
-        </Link>
+        <MapDoors page="home" />
       </div>
     </section>
   );

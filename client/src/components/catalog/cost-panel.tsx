@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
@@ -128,9 +129,11 @@ export function ProductCostPanel({ base, productId }: { base: string; productId:
   const { variants, drafts, setDrafts, busy, message, save } = useVariantCosts(base, productId);
   if (!variants) return null;
   return (
-    <section
+    <Card
+      as="section"
+      look="sm line"
       data-testid={`cost-panel-${productId}`}
-      className="mt-3 space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
+      className="mt-3 space-y-3"
     >
       <div>
         <h4 className="text-sm font-bold text-codiq-text">{t("cost.panel.title")}</h4>
@@ -145,6 +148,6 @@ export function ProductCostPanel({ base, productId }: { base: string; productId:
         </Button>
         {message ? <p className="text-xs text-codiq-text-secondary">{message}</p> : null}
       </div>
-    </section>
+    </Card>
   );
 }

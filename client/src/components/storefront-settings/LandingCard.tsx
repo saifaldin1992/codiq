@@ -8,7 +8,8 @@ import { Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
-import { Card, useSection, type LandingMode, type Settings } from "./kit";
+import { SettingsCard, useSection, type LandingMode, type Settings } from "./kit";
+import { Chip } from "@/components/ui/chip";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
 const MODES: LandingMode[] = ["off", "all", "selected"];
@@ -18,18 +19,16 @@ function ModePicker({ shown, busy, choose }: PickerProps) {
     <>
       <div role="radiogroup" className="flex flex-wrap gap-2">
         {MODES.map((mode) => (
-          <button
+          <Chip
+            on={shown === mode}
             key={mode}
-            type="button"
             role="radio"
-            aria-checked={shown === mode}
             disabled={busy}
             data-testid={`landing-mode-${mode}`}
             onClick={() => choose(mode)}
-            className="rounded-full border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text-secondary aria-checked:border-codiq-accent aria-checked:bg-codiq-accent-soft aria-checked:text-codiq-accent"
           >
             {t(`landing.mode.${mode}`)}
-          </button>
+          </Chip>
         ))}
       </div>
       {shown === "selected" ? (
@@ -85,7 +84,7 @@ export function LandingCard({ settings, base, onSaved }: CardProps) {
     setPending(null);
   };
   return (
-    <Card
+    <SettingsCard
       icon={Megaphone}
       title={t("landing.settings.title")}
       hint={t("landing.settings.hint")}
@@ -96,6 +95,6 @@ export function LandingCard({ settings, base, onSaved }: CardProps) {
       {error ? (
         <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
       ) : null}
-    </Card>
+    </SettingsCard>
   );
 }

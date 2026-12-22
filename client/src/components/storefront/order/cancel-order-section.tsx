@@ -5,6 +5,7 @@ import { t } from "@/i18n";
 import { CustomerOrder, errorMessage, storefrontApi } from "@/lib/storefront-api";
 import { Notice } from "@/components/ui/notice";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 /**
  * PG-1: calling off an order the store has not started yet.
@@ -92,9 +93,11 @@ function CancelPanel({
   onBack: () => void;
 }) {
   return (
-    <section
+    <Card
+      as="section"
+      look="lg line"
       data-testid="cancel-order-panel"
-      className="rounded-[26px] border border-codiq-danger-border bg-codiq-surface p-5 sm:p-6"
+      className="border-codiq-danger-border"
     >
       <div className="flex items-center gap-2">
         <CircleX className="h-5 w-5 text-codiq-danger-hover" />
@@ -142,6 +145,6 @@ function CancelPanel({
           {error}
         </Notice>
       ) : null}
-    </section>
+    </Card>
   );
 }

@@ -23,6 +23,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { numberFormat as money } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
+import { Button } from "@/components/ui/button";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
@@ -87,11 +88,12 @@ const orderStatusLabels: Record<string, string> = {
 
 export function MerchantCommandPaletteButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="xs"
       type="button"
       data-testid="global-search-open"
       onClick={onOpen}
-      className="inline-flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm transition hover:border-codiq-border-strong hover:text-codiq-accent-hover"
     >
       <Search className="h-4 w-4 text-codiq-accent" />
       <span>بحث شامل</span>
@@ -101,7 +103,7 @@ export function MerchantCommandPaletteButton({ onOpen }: { onOpen: () => void })
       >
         Ctrl K
       </kbd>
-    </button>
+    </Button>
   );
 }
 
@@ -337,10 +339,7 @@ export function MerchantCommandPalette({
                         <span className="truncate font-semibold text-codiq-text">
                           {customer.fullName}
                         </span>
-                        <span
-                          className="truncate text-[11px] text-codiq-text-muted"
-                          dir="ltr"
-                        >
+                        <span className="truncate text-[11px] text-codiq-text-muted" dir="ltr">
                           {customer.phone ?? "—"}
                         </span>
                       </span>

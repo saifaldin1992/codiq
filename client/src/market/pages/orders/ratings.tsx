@@ -13,6 +13,8 @@ import { Stars } from "../../components/OrderAfterSales";
 import { MoreButton } from "../../components/MoreButton";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 // ── تقييماتي ─────────────────────────────────────────────────────────────────
 
@@ -59,16 +61,14 @@ export function MarketRatingsPage() {
             ["mine", "قيّمتها"],
           ] as const
         ).map(([value, label]) => (
-          <button
+          <Chip
+            on={tab === value}
             key={value}
-            type="button"
-            aria-pressed={tab === value}
             onClick={() => setTab(value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`}
             data-testid={`market-ratings-tab-${value}`}
           >
             {label}
-          </button>
+          </Chip>
         ))}
       </div>
       {!list.items ? (
@@ -85,9 +85,11 @@ export function MarketRatingsPage() {
         {tab === "pending"
           ? pending.items?.map((row) => (
               <li key={row.id}>
-                <Link
+                <Card
+                  as={Link}
+                  look="md"
                   href={`/orders/${row.id}`}
-                  className="block space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+                  className="block space-y-1.5"
                   data-testid={`market-pending-${row.id}`}
                 >
                   <div className="flex items-center justify-between">
@@ -105,14 +107,16 @@ export function MarketRatingsPage() {
                     طلب #{row.orderNumber} — التقييم متاح حتّى{" "}
                     {new Date(row.rateBy).toLocaleDateString(LOCALE)}
                   </p>
-                </Link>
+                </Card>
               </li>
             ))
           : mine.items?.map((row) => (
               <li key={row.id}>
-                <Link
+                <Card
+                  as={Link}
+                  look="md"
                   href={`/orders/${row.order.id}`}
-                  className="block space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+                  className="block space-y-1.5"
                   data-testid={`market-rated-${row.order.id}`}
                 >
                   <div className="flex items-center justify-between">
@@ -131,7 +135,7 @@ export function MarketRatingsPage() {
                     طلب #{row.order.orderNumber} —{" "}
                     {new Date(row.createdAt).toLocaleDateString(LOCALE)}
                   </p>
-                </Link>
+                </Card>
               </li>
             ))}
       </ul>

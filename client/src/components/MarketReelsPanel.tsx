@@ -17,6 +17,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Reel = {
   id: string;
@@ -34,8 +35,6 @@ const STATUS: Record<string, string> = {
   approved: "منشور",
   rejected: "مرفوض",
 };
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -136,9 +135,10 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
       {notice ? (
         <Notice tone="success" testId="merchant-reels-notice">{notice}</Notice>
       ) : null}
-      <form
+      <Card
+        as="form"
         ref={form}
-        className={card}
+        className="space-y-3"
         onSubmit={(event) => void upload(event)}
         data-testid="merchant-reels-form"
       >
@@ -201,8 +201,8 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
           )}{" "}
           رفع
         </Button>
-      </form>
-      <section className={card}>
+      </Card>
+      <Card as="section" className="space-y-3">
         <h2 className="text-base font-black text-codiq-text">فيديوهاتك</h2>
         {!reels ? <LoadingSkeleton /> : !reels.length ? (
           <p className="text-sm text-codiq-text-muted">لم ترفع فيديو بعد.</p>
@@ -270,7 +270,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
           onLoad={(after) => void load(after)}
           testId="merchant-reels-more"
         />
-      </section>
+      </Card>
     </div>
   );
 }

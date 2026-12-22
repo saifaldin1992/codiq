@@ -23,6 +23,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 type Review = {
   id: string;
@@ -114,7 +116,8 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={Star}>مراجعات منتجاتك</SectionLabel>
-        <Button aria-label={t("fieldName.refresh")}
+        <Button
+          aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"
           onClick={() => void load()}
@@ -139,17 +142,12 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
         <LoadingLine />
       ) : null}
       {reviews && reviews.length === 0 ? (
-        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
-          لا مراجعات بعد.
-        </p>
+        <EmptyLine>لا مراجعات بعد.</EmptyLine>
       ) : null}
 
       <ul className="space-y-2">
         {(reviews ?? []).map((review) => (
-          <li
-            key={review.id}
-            className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
-          >
+          <Card as="li" look="sm" key={review.id}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -265,7 +263,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
                 </div>
               </form>
             ) : null}
-          </li>
+          </Card>
         ))}
       </ul>
       <LoadMoreButton

@@ -9,6 +9,7 @@ import { Reveal } from "@/components/landing/Reveal";
 import { arHomeStory } from "@/i18n/ar-home-story";
 import { useLanding } from "@/lib/landing";
 import { numberFormat } from "@/lib/locale";
+import { Card } from "@/components/ui/card";
 
 /** The sections' own table (lazy, with them); keys checked against it like t()'s. */
 const t = (key: keyof typeof arHomeStory): string => arHomeStory[key];
@@ -31,7 +32,10 @@ export function ProblemSolution() {
       <div className="mt-10 grid gap-4">
         {PROBLEMS.map((n, index) => (
           <Reveal key={n} delay={index * 80}>
-            <div className="grid items-center gap-3 rounded-[22px] border border-codiq-border bg-codiq-surface p-5 sm:grid-cols-[1fr_auto_1fr] sm:gap-5">
+            <Card
+              look="lg line"
+              className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-5"
+            >
               <p className="text-[14px] leading-7 text-codiq-text-secondary">
                 <span className="mb-1 block text-[11px] font-bold text-codiq-text-muted">
                   {t("home.problems.problem")}
@@ -45,7 +49,7 @@ export function ProblemSolution() {
                 </span>
                 {t(`home.problems.${n}.solution`)}
               </p>
-            </div>
+            </Card>
           </Reveal>
         ))}
       </div>

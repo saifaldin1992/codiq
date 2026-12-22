@@ -6,6 +6,7 @@
 import { useLocation, useSearch } from "wouter";
 import { t } from "@/i18n";
 import type { MessageKey } from "@/i18n/ar";
+import { Chip } from "@/components/ui/chip";
 
 const CHIPS: Array<{ key: "discount" | "rating"; value: string; label: MessageKey }> = [
   { key: "discount", value: "any", label: "reels.filter.offers" },
@@ -37,20 +38,14 @@ export function ReelFilters() {
       {CHIPS.map((chip) => {
         const on = chosen[chip.key] === chip.value;
         return (
-          <button
+          <Chip
+            on={on}
             key={`${chip.key}-${chip.value}`}
-            type="button"
-            aria-pressed={on}
             onClick={() => toggle(chip.key, chip.value)}
             data-testid={`reels-filter-${chip.key}-${chip.value}`}
-            className={`rounded-full border px-3 py-1 text-xs font-bold ${
-              on
-                ? "border-codiq-accent bg-codiq-accent text-codiq-surface"
-                : "border-codiq-border bg-codiq-surface text-codiq-text-secondary"
-            }`}
           >
             {t(chip.label)}
-          </button>
+          </Chip>
         );
       })}
     </div>

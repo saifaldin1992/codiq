@@ -9,6 +9,9 @@ import { LayoutGrid, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+
+const testId = (code: string) => `merchant-service-${code}`;
 
 type Capability = {
   code: string;
@@ -81,7 +84,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
 
   return (
     <section className="space-y-5" data-testid="merchant-services">
-      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+      <Card look="xl">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
@@ -108,15 +111,11 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
         {failure ? (
           <Notice tone="danger" className="mt-4">{failure}</Notice>
         ) : null}
-      </div>
+      </Card>
       {services ? (
         <div className="grid gap-4 md:grid-cols-2">
           {services.map((service) => (
-            <div
-              key={service.code}
-              className="rounded-[24px] bg-codiq-surface p-5 shadow-sm"
-              data-testid={`merchant-service-${service.code}`}
-            >
+            <Card look="lg soft" key={service.code} data-testid={testId(service.code)}>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-codiq-text">{service.name}</h3>
                 <Badge size="sm" className={tone(service.state)}>
@@ -151,7 +150,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           ))}
         </div>
       ) : loading ? (

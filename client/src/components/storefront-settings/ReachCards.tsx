@@ -8,8 +8,9 @@ import { TRUST_BADGES, type TrustBadge } from "@shared/storefront/trust-badges";
 import { Switch } from "@/components/ui/switch";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
-import { Card, useSection, type Settings } from "./kit";
+import { SettingsCard, useSection, type Settings } from "./kit";
 import { LandingCard } from "./LandingCard";
+import { Chip } from "@/components/ui/chip";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
 
@@ -43,7 +44,7 @@ function SwitchCard({
   const say = (part: "title" | "hint" | "switch" | "on" | "off" | "savedOn" | "savedOff") =>
     t(`storefront.${words}.${part}`);
   return (
-    <Card icon={icon} title={say("title")} hint={say("hint")} testId={testId}>
+    <SettingsCard icon={icon} title={say("title")} hint={say("hint")} testId={testId}>
       <label className="flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
         <Switch
           data-testid={switchTestId}
@@ -57,7 +58,7 @@ function SwitchCard({
         {say(on ? "on" : "off")}
       </label>
       <Failure error={error} />
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -99,7 +100,7 @@ function TrustBadgesCard(props: CardProps) {
     void save({ trustBadges: next });
   };
   return (
-    <Card
+    <SettingsCard
       icon={ShieldCheck}
       title={t("storefront.trust.title")}
       hint={t("storefront.trust.hint")}
@@ -107,21 +108,19 @@ function TrustBadgesCard(props: CardProps) {
     >
       <div className="flex flex-wrap gap-2">
         {TRUST_BADGES.map((badge) => (
-          <button
+          <Chip
+            on={chosen.includes(badge)}
             key={badge}
-            type="button"
             disabled={busy}
-            aria-pressed={chosen.includes(badge)}
             data-testid={`trust-badge-${badge}`}
             onClick={() => toggle(badge)}
-            className="rounded-full border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text-secondary aria-pressed:border-codiq-accent aria-pressed:bg-codiq-accent-soft aria-pressed:text-codiq-accent"
           >
             {t(`trustBadge.${badge}`)}
-          </button>
+          </Chip>
         ))}
       </div>
       <Failure error={error} />
-    </Card>
+    </SettingsCard>
   );
 }
 

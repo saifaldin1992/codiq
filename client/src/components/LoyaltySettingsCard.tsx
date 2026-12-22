@@ -26,6 +26,7 @@ import {
   LOYALTY_POINT_VALUE_MIN as POINT_VALUE_MIN,
 } from "@shared/loyalty/bounds";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Loyalty = { enabled: boolean; earnPer1000: number; pointValueIqd: number };
 
@@ -113,7 +114,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
+      <Card look="lg line">
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-codiq-accent" />
           <h2 className="font-black text-codiq-text">برنامج النقاط</h2>
@@ -232,7 +233,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
         >
           {saving ? "جارٍ الحفظ…" : "حفظ"}
         </Button>
-      </div>
+      </Card>
     </div>
   );
 }

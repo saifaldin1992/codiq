@@ -243,14 +243,14 @@ export function MaintenanceTab({
           <p className="text-sm font-bold text-codiq-text">
             {live ? "النوافذ القادمة والجارية" : "كلّ النوافذ"}
           </p>
-          <button
+          <Button
+            variant="text"
             type="button"
             onClick={() => setLive((current) => !current)}
-            className="text-xs font-bold text-codiq-accent"
             data-testid="window-toggle-live"
           >
             {live ? "أظهر المنتهية والملغاة" : "القادمة والجارية فقط"}
-          </button>
+          </Button>
         </div>
         {!windows ? (
           <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>

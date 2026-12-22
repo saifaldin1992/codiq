@@ -46,6 +46,7 @@ import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 import { TextAreaField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export function OrderDetail({
   scope,
@@ -213,7 +214,7 @@ export function OrderDetail({
           </div>
         </Notice>
       ) : null}
-      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+      <Card look="xl">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <Button
@@ -356,12 +357,9 @@ export function OrderDetail({
             <p className="mt-1">لا تتيح لوحة مالك المنصة تغيير حالة الطلب أو إضافة حدث جديد.</p>
           </div>
         )}
-      </div>
+      </Card>
       {order.prescriptionStatus ? (
-        <section
-          data-testid="prescription-review-panel"
-          className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6"
-        >
+        <Card as="section" look="lg soft" data-testid="prescription-review-panel">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-codiq-highlight" />
@@ -415,7 +413,7 @@ export function OrderDetail({
               الوصفة الأخيرة مرفوضة — يمكن للزبون رفع وصفة بديلة من صفحة طلبه.
             </p>
           ) : null}
-        </section>
+        </Card>
       ) : null}
       {/* MD-1: notes + tags, merchant scope only — the platform mirror never sees them. */}
       {scope.kind === "merchant" ? (
@@ -435,7 +433,7 @@ export function OrderDetail({
       ) : null}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <div className="space-y-5">
-          <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6">
+          <Card as="section" look="lg soft">
             <h3 className="text-base font-bold text-codiq-text">بنود الطلب</h3>
             <div className="mt-4 divide-y divide-codiq-border">
               {order.items?.map((item) => (
@@ -498,11 +496,11 @@ export function OrderDetail({
               </div>
               <ReceivedRows order={order} />
             </div>
-          </section>
+          </Card>
           <StatusHistory events={order.statusEvents ?? []} />
         </div>
         <aside className="space-y-5">
-          <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
+          <Card as="section" look="lg soft">
             <h3 className="text-base font-bold text-codiq-text">بيانات المستلم</h3>
             <div className="mt-4 space-y-3 text-sm">
               <p>
@@ -582,8 +580,8 @@ export function OrderDetail({
                 </p>
               )}
             </div>
-          </section>
-          <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
+          </Card>
+          <Card as="section" look="lg soft">
             <h3 className="text-base font-bold text-codiq-text">بيانات تشغيلية</h3>
             <div className="mt-4 space-y-3 text-sm">
               <OrderFact label="حالة الدفع">{order.paymentStatus}</OrderFact>
@@ -595,7 +593,7 @@ export function OrderDetail({
                 </>
               ) : null}
             </div>
-          </section>
+          </Card>
         </aside>
       </div>
     </section>

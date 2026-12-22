@@ -8,6 +8,8 @@ import { AssistantTrial } from "./AssistantTrial";
 import { PlatformBroadcasts } from "./PlatformBroadcasts";
 import { PlatformDesk } from "./PlatformDesk";
 import { EscalationsQueue, ReportsQueue } from "./PlatformModeration";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 type Tab = "desk" | "broadcasts" | "reports" | "escalations" | "assistant";
 const TABS: { id: Tab; label: string; moderation: boolean }[] = [
@@ -30,22 +32,17 @@ export function PlatformMessagesPanel({
   const tabs = TABS.filter((tab) => (tab.moderation ? canModerate : canMessage));
   const [tab, setTab] = useState<Tab>(start ?? tabs[0]?.id ?? "desk");
   return (
-    <div
-      className="max-w-[900px] space-y-4 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-      data-testid="platform-messages"
-    >
+    <Card className="max-w-[900px] space-y-4" data-testid="platform-messages">
       <div className="flex flex-wrap gap-2">
         {tabs.map((entry) => (
-          <button
+          <Chip
+            on={tab === entry.id}
             key={entry.id}
-            type="button"
-            aria-pressed={tab === entry.id}
             onClick={() => setTab(entry.id)}
             data-testid={`platform-messages-tab-${entry.id}`}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
             {entry.label}
-          </button>
+          </Chip>
         ))}
       </div>
       {tab === "desk" ? <PlatformDesk /> : null}
@@ -53,6 +50,6 @@ export function PlatformMessagesPanel({
       {tab === "reports" ? <ReportsQueue /> : null}
       {tab === "escalations" ? <EscalationsQueue /> : null}
       {tab === "assistant" ? <AssistantTrial /> : null}
-    </div>
+    </Card>
   );
 }

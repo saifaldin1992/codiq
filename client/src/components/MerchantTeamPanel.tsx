@@ -17,6 +17,10 @@ import { askDelete } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+
+const EMPTY = { email: "", displayName: "", temporaryPassword: "" };
+const ROW = "flex flex-wrap items-center gap-3";
 
 export type Member = {
   id: string;
@@ -55,11 +59,7 @@ function RoleSelect(props: {
 }
 
 function ErrorLine({ text }: { text: string | null }) {
-  return text ? (
-    <Notice tone="danger" className="sm:col-span-2">
-      {text}
-    </Notice>
-  ) : null;
+  return text ? <Notice tone="danger" className="sm:col-span-2">{text}</Notice> : null;
 }
 
 async function call(path: string, init: RequestInit = {}) {
@@ -127,25 +127,23 @@ function MemberFields(props: {
 }
 
 function AddMemberForm({ onAdded }: { onAdded: () => void }) {
-  const [form, setForm] = useState({
-    email: "",
-    displayName: "",
-    temporaryPassword: "",
-    roleCode: "manager" as Member["roleCode"],
-  });
+  const [form, setForm] = useState({ ...EMPTY, roleCode: "manager" as Member["roleCode"] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [existing, setExisting] = useState<string | null>(null);
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
+  const added = () => {
+    setForm({ ...EMPTY, roleCode: form.roleCode });
+    onAdded();
+  };
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
       await call("", { method: "POST", body: JSON.stringify(form) });
-      setForm({ email: "", displayName: "", temporaryPassword: "", roleCode: form.roleCode });
-      onAdded();
+      added();
     } catch (failure) {
       if ((failure as { code?: string }).code === "STAFF_EMAIL_ALREADY_REGISTERED")
         setExisting(form.email);
@@ -158,17 +156,18 @@ function AddMemberForm({ onAdded }: { onAdded: () => void }) {
     setExisting(null);
     try {
       await invite(email, form.roleCode);
-      setForm({ email: "", displayName: "", temporaryPassword: "", roleCode: form.roleCode });
-      onAdded();
+      added();
     } catch (failure) {
       setError((failure as Error).message);
     }
   }
   return (
-    <form
+    <Card
+      as="form"
+      look="lg soft"
+      className="grid gap-3 sm:grid-cols-2"
       onSubmit={submit}
       data-testid="merchant-team-add"
-      className="grid gap-3 rounded-[22px] bg-codiq-surface p-5 shadow-sm sm:grid-cols-2"
     >
       <MemberFields form={form} set={set} />
       {existing ? (
@@ -180,7 +179,7 @@ function AddMemberForm({ onAdded }: { onAdded: () => void }) {
       ) : null}
       <ErrorLine text={error} />
       <AddButton busy={busy} />
-    </form>
+    </Card>
   );
 }
 
@@ -194,10 +193,7 @@ function MemberRow({ member, onChanged }: { member: Member; onChanged: (error?: 
   const patch = (body: object) =>
     act(`/${member.id}`, { method: "PATCH", body: JSON.stringify(body) });
   return (
-    <li
-      data-testid="merchant-team-member"
-      className="flex flex-wrap items-center gap-3 rounded-2xl bg-codiq-surface px-4 py-3 shadow-sm"
-    >
+    <Card as="li" look="sm soft" className={ROW} data-testid="merchant-team-member">
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold text-codiq-text">{member.displayName}</p>
         <p className="truncate text-xs text-codiq-text-muted">
@@ -241,7 +237,7 @@ function MemberRow({ member, onChanged }: { member: Member; onChanged: (error?: 
       >
         إزالة
       </Button>
-    </li>
+    </Card>
   );
 }
 

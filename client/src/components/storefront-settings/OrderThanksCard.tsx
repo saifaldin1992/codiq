@@ -7,7 +7,7 @@ import { HeartHandshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { arOrderThanks as t } from "@/i18n/ar-order-thanks";
 import { Notice } from "@/components/ui/notice";
-import { Card, useSection, type Settings } from "./kit";
+import { SettingsCard, useSection, type Settings } from "./kit";
 import { TextAreaField } from "@/components/ui/field";
 
 const MAX = 300;
@@ -18,7 +18,12 @@ export function OrderThanksCard({ settings, base, onSaved }: CardProps) {
   const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => setText(settings.orderThanksText ?? ""), [settings.orderThanksText]);
   return (
-    <Card icon={HeartHandshake} title={t.title} hint={t.hint} testId="storefront-order-thanks">
+    <SettingsCard
+      icon={HeartHandshake}
+      title={t.title}
+      hint={t.hint}
+      testId="storefront-order-thanks"
+    >
       <form
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -38,14 +43,10 @@ export function OrderThanksCard({ settings, base, onSaved }: CardProps) {
             className="font-normal"
           />
         </label>
-        <p className="text-xs text-codiq-text-muted">
-          {t.empty} · {text.length}/{MAX}
-        </p>
+        <p className="text-xs text-codiq-text-muted">{t.empty} · {text.length}/{MAX}</p>
         {error ? <Notice tone="danger" size="sm">{error}</Notice> : null}
-        <Button type="submit" data-testid="order-thanks-save" disabled={busy}>
-          {t.save}
-        </Button>
+        <Button type="submit" data-testid="order-thanks-save" disabled={busy}>{t.save}</Button>
       </form>
-    </Card>
+    </SettingsCard>
   );
 }

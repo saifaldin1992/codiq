@@ -15,6 +15,7 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type Level = "platform" | "plan" | "merchant" | "store" | "customer";
 type Setting = {
@@ -98,7 +99,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
 
   return (
     <section className="space-y-4" data-testid="merchant-config">
-      <div className="rounded-[26px] bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+      <Card look="xl">
         <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
           <SlidersHorizontal className="h-5 w-5 text-codiq-accent" />
           التهيئة
@@ -116,8 +117,8 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
             {notice.message}
           </Notice>
         ) : null}
-      </div>
-      <div className="rounded-[26px] bg-codiq-surface p-2 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-4">
+      </Card>
+      <Card look="md">
         {!settings ? (
           <p className="p-4 text-sm text-codiq-text-muted">جارٍ التحميل…</p>
         ) : (
@@ -235,7 +236,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
             ))}
           </ul>
         )}
-      </div>
+      </Card>
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Kind = "codes" | "content" | null;
 type Digital = {
@@ -111,14 +112,15 @@ function CodesStock({ panel }: { panel: ReturnType<typeof useDigital> }) {
                 <code dir="ltr" className="break-all font-mono">
                   {code.code}
                 </code>
-                <button
+                <Button
+                  variant="text"
                   type="button"
                   disabled={busy}
-                  className="shrink-0 text-codiq-danger"
+                  className="text-codiq-danger"
                   onClick={() => void panel.removeCode(code.id)}
                 >
                   {t("digital.remove")}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -168,9 +170,11 @@ export function ProductDigitalPanel({ base, productId }: { base: string; product
   }, [digital]);
   if (!digital) return null;
   return (
-    <section
+    <Card
+      as="section"
+      look="sm line"
       data-testid={`digital-panel-${productId}`}
-      className="mt-3 space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
+      className="mt-3 space-y-3"
     >
       <div>
         <h4 className="text-sm font-bold text-codiq-text">{t("digital.title")}</h4>
@@ -205,6 +209,6 @@ export function ProductDigitalPanel({ base, productId }: { base: string; product
         ) : null}
       </div>
       {digital.kind === "codes" ? <CodesStock panel={panel} /> : null}
-    </section>
+    </Card>
   );
 }

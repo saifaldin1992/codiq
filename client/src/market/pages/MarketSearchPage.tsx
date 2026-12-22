@@ -11,6 +11,9 @@ import { clearRecentSearches, readRecentSearches, rememberSearch } from "../mark
 import { ProductBrowser } from "../components/ProductBrowser";
 import { PhotoPickerButton } from "./MarketImageSearchPage";
 import { setPendingPhoto } from "../market-photo";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 
 type Suggestions = {
   products: { id: string; name: string }[];
@@ -74,7 +77,7 @@ export function MarketSearchPage() {
         role="search"
         className="relative"
       >
-        <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+        <Card as="label" look="sm soft" className="flex items-center gap-2">
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={draft}
@@ -87,9 +90,7 @@ export function MarketSearchPage() {
             data-testid="market-search-page-input"
           />
           {draft ? (
-            <button type="button" aria-label="مسح" onClick={() => setDraft("")}>
-              <X className="h-4 w-4 text-codiq-text-muted" />
-            </button>
+            <IconButton icon={X} label="مسح" onClick={() => setDraft("")} />
           ) : null}
           <PhotoPickerButton
             onPick={(file) => {
@@ -98,7 +99,7 @@ export function MarketSearchPage() {
             }}
             testId="market-search-page-photo"
           />
-        </label>
+        </Card>
         {suggestions &&
         (suggestions.products.length ||
           suggestions.stores.length ||
@@ -157,27 +158,28 @@ export function MarketSearchPage() {
             <section className="space-y-2" data-testid="market-recent-searches">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-black text-codiq-text">آخر بحثاتك</h2>
-                <button
+                <Button
+                  variant="text"
                   type="button"
                   onClick={() => {
                     clearRecentSearches();
                     setRecent([]);
                   }}
-                  className="text-xs font-bold text-codiq-accent"
                 >
                   مسح الكل
-                </button>
+                </Button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {recent.map((term) => (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="xs"
                     key={term}
                     type="button"
                     onClick={() => go(term)}
-                    className="inline-flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-1.5 text-xs text-codiq-text-secondary shadow-sm"
                   >
                     <Clock className="h-3 w-3" /> {term}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </section>
@@ -187,24 +189,27 @@ export function MarketSearchPage() {
               <h2 className="text-sm font-black text-codiq-text">عمليات بحث شائعة</h2>
               <div className="flex flex-wrap gap-2">
                 {popular.map((term) => (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="xs"
                     key={term}
                     type="button"
                     onClick={() => go(term)}
-                    className="inline-flex items-center gap-1 rounded-full bg-codiq-accent-soft px-3 py-1.5 text-xs font-semibold text-codiq-accent-on-soft"
                   >
                     <TrendingUp className="h-3 w-3" /> {term}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </section>
           ) : null}
-          <Link
+          <Card
+            as={Link}
+            look="md"
             href="/categories"
-            className="block rounded-[22px] bg-codiq-surface p-4 text-sm font-bold text-codiq-text shadow-sm"
+            className="block text-sm font-bold text-codiq-text"
           >
             تصفّح حسب الفئة
-          </Link>
+          </Card>
         </div>
       )}
     </div>

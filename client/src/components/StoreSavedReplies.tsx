@@ -3,12 +3,13 @@
  * listed, added and removed here, and offered in the composer of every conversation.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Failure, type SavedReply } from "@/messaging/MessageThread";
 import { jsonCall } from "@/messaging/http";
 import { LOCALE } from "@/lib/locale";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { DeleteButton } from "@/components/ui/icon-button";
 
 export function useSavedReplies(storeSlug: string) {
   const [replies, setReplies] = useState<SavedReply[]>([]);
@@ -51,13 +52,10 @@ function SavedReplyList({ saved }: { saved: ReturnType<typeof useSavedReplies> }
           <span className="text-xs">
             <b>{reply.title}</b> — {reply.body}
           </span>
-          <button
-            type="button"
-            aria-label={`احذف «${reply.title}»`}
+          <DeleteButton
+            label={`احذف «${reply.title}»`}
             onClick={() => saved.remove(reply.id)}
-          >
-            <Trash2 className="h-4 w-4 text-codiq-text-muted" />
-          </button>
+          />
         </li>
       ))}
     </ul>

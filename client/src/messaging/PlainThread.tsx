@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
 import { LOCALE } from "@/lib/locale";
 import { TextAreaField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 export type PlainMessage = {
   id: string;
@@ -51,15 +52,15 @@ function PlainComposer({
         aria-label={placeholder}
         data-testid={`${testId}-input`}
       />
-      <button
+      <Button
+        size="icon-sm"
         type="submit"
         disabled={!draft.trim() || busy}
         aria-label="إرسال"
-        className="rounded-xl bg-codiq-accent p-2.5 text-codiq-surface disabled:opacity-50"
         data-testid={`${testId}-send`}
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -14,6 +14,7 @@ import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Evidence = {
   code: string;
@@ -111,7 +112,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
     );
 
   return (
-    <section className="space-y-4 rounded-3xl bg-codiq-surface px-5 py-5 shadow-sm">
+    <Card as="section" look="lg soft" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-sm font-black text-codiq-accent-strong">
@@ -236,6 +237,6 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
           </Button>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }

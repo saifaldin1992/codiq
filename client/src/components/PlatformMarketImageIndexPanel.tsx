@@ -10,6 +10,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type Status = { model: string; indexed: number; pending: number };
 type Run = Status & { indexedNow: number; failed: number };
@@ -57,7 +58,7 @@ export function PlatformMarketImageIndexPanel() {
       {notice ? (
         <Notice tone="success" testId="image-index-notice">{notice}</Notice>
       ) : null}
-      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" className="space-y-3">
         <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">
           <ScanSearch className="h-5 w-5 text-codiq-accent" /> فهرس البحث بالصورة
         </h2>
@@ -108,7 +109,7 @@ export function PlatformMarketImageIndexPanel() {
             </span>
           ) : null}
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

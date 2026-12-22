@@ -9,6 +9,7 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
+import { Card } from "@/components/ui/card";
 
 type VariantInsight = {
   variantId: string;
@@ -91,9 +92,11 @@ export function ProductInsightsPanel({ base, productId }: { base: string; produc
   if (!insights) return null;
   const { rating } = insights;
   return (
-    <section
+    <Card
+      as="section"
+      look="sm line"
       data-testid={`insights-panel-${productId}`}
-      className="mt-3 space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
+      className="mt-3 space-y-3"
     >
       <div>
         <h4 className="text-sm font-bold text-codiq-text">{t("insights.title")}</h4>
@@ -120,6 +123,6 @@ export function ProductInsightsPanel({ base, productId }: { base: string; produc
         <h5 className="text-xs font-bold text-codiq-text">{t("insights.recent")}</h5>
         <RecentOrders orders={insights.recentOrders} />
       </div>
-    </section>
+    </Card>
   );
 }

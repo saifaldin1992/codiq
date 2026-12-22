@@ -7,7 +7,7 @@ import { ReceiptText } from "lucide-react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { count, formatWhen, ReviewedButton, useReviewQueue } from "./pos-review-queue";
 import { Notice } from "@/components/ui/notice";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 
@@ -49,7 +49,7 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
   if (forbidden) return null;
 
   return (
-    <PanelCard testId="pos-price-deviations">
+    <Card look="xl" data-testid="pos-price-deviations">
       <SectionLabel icon={ReceiptText} className="mb-2">الكاشير</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">أسعار تختلف عن الكتالوج</h2>
       {/* What the row IS, and the honest caveat: an offline sale is priced
@@ -87,7 +87,7 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
         </ul>
       )}
       <LoadMoreButton {...queue.more} testId="pos-price-deviations-more" />
-    </PanelCard>
+    </Card>
   );
 }
 

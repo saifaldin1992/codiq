@@ -21,14 +21,12 @@ import { useStoreList } from "./use-store-list";
 import { BrandMarketLink } from "./brand-market-link";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
   const storeBase = storeApiBase(storeSlug);
   const { rows: brands, failure, act } = useStoreList(storeBase, fetchBrands, t("brands.failed"));
   return (
-    <section
-      data-testid="store-brands"
-      className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-    >
+    <Card as="section" look="lg line" data-testid="store-brands" className="space-y-4">
       <div className="flex items-start gap-3">
         <IconTile icon={BadgeCheck} />
         <div>
@@ -62,7 +60,7 @@ export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
           />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 

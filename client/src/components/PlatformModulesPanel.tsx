@@ -10,6 +10,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type InstalledModule = {
   id: string;
@@ -62,10 +63,7 @@ export function PlatformModulesPanel() {
         الشيفرة لا من هنا
       </SectionLabel>
       {domains.map((domain) => (
-        <section
-          key={domain}
-          className="rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-        >
+        <Card as="section" key={domain}>
           <p className="mb-3 text-sm font-bold text-codiq-text">
             {DOMAIN_LABELS[domain] ?? domain}
           </p>
@@ -92,7 +90,7 @@ export function PlatformModulesPanel() {
                 </div>
               ))}
           </div>
-        </section>
+        </Card>
       ))}
       <DataCellsPanel />
     </div>

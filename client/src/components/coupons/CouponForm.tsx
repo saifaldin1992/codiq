@@ -9,6 +9,7 @@ import { type CouponKind, type Draft, COUPON_KINDS, Field, kindLabels } from "./
 import { CouponGroupField } from "./group-field";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type NumberField = "percentOff" | "amountOffIqd" | "minSubtotalIqd";
 type CapField = "maxUsesTotal" | "maxUsesPerCustomer";
@@ -31,10 +32,7 @@ export function CouponForm({
   onCancelEdit: () => void;
 }) {
   return (
-    <form
-      onSubmit={onSubmit}
-      className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
-    >
+    <Card as="form" look="xl" onSubmit={onSubmit} className="space-y-5">
       <div className="flex items-center gap-3">
         <IconTile icon={TicketPercent} />
         <div>
@@ -79,7 +77,7 @@ export function CouponForm({
           </Button>
         ) : null}
       </div>
-    </form>
+    </Card>
   );
 }
 

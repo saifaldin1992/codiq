@@ -49,6 +49,7 @@ import { NO_FILTERS, filtersQuery, type ProductField } from "./list-filters";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
@@ -402,10 +403,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         />
       ) : null}
       {mode === "add" ? (
-        <form
-          onSubmit={createProduct}
-          className="space-y-5 rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8"
-        >
+        <Card as="form" look="xl" onSubmit={createProduct} className="space-y-5">
           <div className="flex items-center gap-3">
             <IconTile icon={PackagePlus} />
             <div>
@@ -525,7 +523,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             )}
             إنشاء المنتج
           </Button>
-        </form>
+        </Card>
       ) : null}
       {mode === "inventory" && base ? (
         <div className="space-y-3">

@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from "react";
 import { FlaskConical, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const DISMISS_KEY = "codiq_demo_banner_dismissed";
 const DEMO_BANNER_TEXT = "نسخة تجريبية من Codiq — البيانات تُعاد كل ليلة، ولا تُرسل رسائل حقيقية";
@@ -64,7 +65,9 @@ export function DemoBanner() {
         <FlaskConical className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
         <span className="truncate sm:whitespace-normal">{DEMO_BANNER_TEXT}</span>
       </p>
-      <button
+      <Button
+        variant="ghost"
+        size="icon-xs"
         type="button"
         aria-label="إخفاء إشعار النسخة التجريبية"
         onClick={() => {
@@ -75,10 +78,9 @@ export function DemoBanner() {
             /* private mode: hide for this render only */
           }
         }}
-        className="shrink-0 rounded-lg p-1 text-codiq-accent transition-colors hover:bg-white/70 hover:text-codiq-accent-hover"
       >
         <X className="h-4 w-4" strokeWidth={2} />
-      </button>
+      </Button>
     </div>
   );
 }

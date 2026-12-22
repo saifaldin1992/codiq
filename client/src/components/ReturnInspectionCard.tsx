@@ -24,6 +24,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type PendingReturn = {
   id: string;
@@ -168,7 +169,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
   }
 
   return (
-    <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-6 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-7">
+    <Card as="section" look="xl">
       <div className="flex items-center gap-3">
         <IconTile icon={RotateCcw} tone="warning" />
         <div>
@@ -185,9 +186,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
       {failure ? (
         <Notice tone="danger" className="mt-3" testId="inventory-returns-error">{failure}</Notice>
       ) : null}
-      {rows === null && !failure ? (
-        <LoadingLine className="mt-4" />
-      ) : null}
+      {rows === null && !failure ? <LoadingLine className="mt-4" /> : null}
       {rows !== null && rows.length === 0 ? (
         <p
           data-testid="inventory-returns-empty"
@@ -218,9 +217,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         <>
                           {" "}
                           ·{" "}
-                          <span dir="ltr" className="inline-block font-mono">
-                            {row.sku}
-                          </span>
+                          <span dir="ltr" className="inline-block font-mono">{row.sku}</span>
                         </>
                       ) : null}
                       {row.returnedAt
@@ -254,9 +251,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                     <label className="block min-w-[200px] flex-1">
                       <span className="mb-1 block text-[11px] font-bold text-codiq-text-secondary">
                         سبب الإتلاف{" "}
-                        <span className="font-medium text-codiq-text-muted">
-                          (اختياري)
-                        </span>
+                        <span className="font-medium text-codiq-text-muted">(اختياري)</span>
                       </span>
                       <TextField
                         data-testid={`inventory-return-note-input-${row.id}`}
@@ -307,6 +302,6 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
         onLoad={(cursor) => void load(cursor)}
         testId="inventory-returns-more"
       />
-    </section>
+    </Card>
   );
 }

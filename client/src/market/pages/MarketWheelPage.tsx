@@ -19,6 +19,9 @@ import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -64,8 +67,6 @@ type Win = {
   code: string | null;
 };
 
-const tab = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
 const SEGMENT_TONES = [
   "var(--codiq-accent)",
   "var(--codiq-accent-soft)",
@@ -255,16 +256,14 @@ export function MarketWheelPage() {
           ["prizes", "الجوائز مالتك"],
           ["board", "الترتيب"],
         ].map(([value, label]) => (
-          <button
+          <Chip
+            on={which === value}
             key={value}
-            type="button"
-            aria-pressed={which === value}
             onClick={() => navigate(value === "wheel" ? "/wheel" : `/wheel?tab=${value}`)}
-            className={tab(which === value)}
             data-testid={`market-wheel-tab-${value}`}
           >
             {label}
-          </button>
+          </Chip>
         ))}
       </div>
       {which === "prizes" ? (
@@ -296,11 +295,12 @@ export function MarketWheelPage() {
               )}
             </p>
           ) : null}
-          <button
+          <Button
+            size="lg"
             type="button"
             disabled={spinning || Boolean(shopper && state && !state.spinsLeft)}
             onClick={() => void spin()}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3.5 text-base font-black text-codiq-surface disabled:opacity-50"
+            className="w-full"
             data-testid="market-wheel-spin"
           >
             {spinning ? (
@@ -309,13 +309,15 @@ export function MarketWheelPage() {
               <Sparkles className="h-5 w-5" />
             )}{" "}
             {shopper ? "لفّ العجلة" : "سجّل الدخول لتلعب"}
-          </button>
+          </Button>
           {failure ? (
             <Notice tone="danger" size="sm" testId="market-wheel-error">{failure}</Notice>
           ) : null}
           {result ? (
-            <section
-              className="space-y-2 rounded-[24px] bg-codiq-surface p-4 text-center shadow-sm"
+            <Card
+              as="section"
+              look="md"
+              className="space-y-2 text-center"
               data-testid="market-wheel-result"
             >
               {result.win ? <Gift className="mx-auto h-8 w-8 text-codiq-accent" /> : null}
@@ -330,25 +332,28 @@ export function MarketWheelPage() {
                 <div className="flex gap-2">
                   <Link
                     href="/wheel?tab=prizes"
-                    className="flex-1 rounded-full bg-codiq-accent py-2.5 text-sm font-bold text-codiq-surface"
+                    className={buttonLook({ className: "flex-1" })}
                     data-testid="market-wheel-claim-link"
                   >
                     استلم جائزتك
                   </Link>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     type="button"
                     onClick={() => void share()}
-                    className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-4 text-sm font-bold text-codiq-text"
                     data-testid="market-wheel-share"
                   >
                     <Share2 className="h-4 w-4" /> شارك
-                  </button>
+                  </Button>
                 </div>
               ) : null}
-            </section>
+            </Card>
           ) : null}
-          <section
-            className="space-y-1 rounded-[24px] bg-codiq-surface p-4 text-xs leading-6 text-codiq-text-secondary shadow-sm"
+          <Card
+            as="section"
+            look="md"
+            className="space-y-1 text-xs leading-6 text-codiq-text-secondary"
             data-testid="market-wheel-how"
           >
             <p className="text-sm font-black text-codiq-text">شلون تلعب؟</p>
@@ -361,7 +366,7 @@ export function MarketWheelPage() {
             </p>
             <p>استلم جائزتك خلال {page.wheel.claimDays.toLocaleString("ar-IQ")} أيّام من ربحها.</p>
             <Link href="/wheel/log" className="font-bold text-codiq-accent">سجلّ لفّاتي</Link>
-          </section>
+          </Card>
         </>
       )}
     </div>
@@ -406,16 +411,15 @@ function WheelPrizes() {
   }
   return (
     <div className="space-y-3" data-testid="market-wheel-prizes">
-      {failure ? (
-        <Notice tone="danger" size="sm">{failure}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
       {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
         <MarketEmptyState icon={Gift} title="ما ربحت جوائز بعد" body="لفّ العجلة، جائزتك قريبة." />
       ) : null}
       {list.items?.map((win) => (
-        <div
+        <Card
+          look="md"
           key={win.id}
-          className="space-y-1.5 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+          className="space-y-1.5"
           data-testid={`market-wheel-win-${win.id}`}
         >
           <div className="flex items-center justify-between">
@@ -427,9 +431,7 @@ function WheelPrizes() {
           {win.code ? (
             <p className="text-xs text-codiq-text-secondary">
               الكود:{" "}
-              <span dir="ltr" className="font-mono font-black">
-                {win.code}
-              </span>{" "}
+              <span dir="ltr" className="font-mono font-black">{win.code}</span>{" "}
               — موجود في{" "}
               <Link href="/coupons?tab=active" className="font-bold text-codiq-accent">
                 كوبوناتك
@@ -448,23 +450,21 @@ function WheelPrizes() {
                   onChange={(event) => setAddressId(event.target.value)}
                 >
                   {addresses.map((address) => (
-                    <option key={address.id} value={address.id}>
-                      {address.label}
-                    </option>
+                    <option key={address.id} value={address.id}>{address.label}</option>
                   ))}
                 </SelectField>
               ) : null}
-              <button
+              <Button
                 type="button"
                 onClick={() => void claim(win)}
-                className="w-full rounded-full bg-codiq-accent py-2.5 text-sm font-bold text-codiq-surface"
+                className="w-full"
                 data-testid={`market-wheel-claim-${win.id}`}
               >
                 استلم
-              </button>
+              </Button>
             </>
           ) : null}
-        </div>
+        </Card>
       ))}
       <MoreButton list={list} />
     </div>
@@ -541,9 +541,7 @@ export function MarketWheelLogPage() {
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-wheel-log">
-      <Link href="/wheel" className="text-xs font-bold text-codiq-accent">
-        ← العجلة
-      </Link>
+      <Link href="/wheel" className="text-xs font-bold text-codiq-accent">← العجلة</Link>
       <h1 className="text-xl font-black text-codiq-text">سجلّ لفّاتي</h1>
       {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
         <MarketEmptyState icon={Sparkles} title="لم تلفّ العجلة بعد" />

@@ -10,14 +10,12 @@ import { Notice } from "@/components/ui/notice";
 import { useProductSearch, type Product, type Variant } from "../order-workspace/product-filter";
 import type { Line } from "./model";
 import { TextField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 
 const PICK =
   "flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm " +
   "hover:bg-codiq-canvas";
-const REMOVE =
-  "self-end rounded-xl p-2 text-codiq-text-muted hover:bg-codiq-danger-soft " +
-  "hover:text-codiq-danger";
 
 function choices(product: Product): Variant[] {
   const usable = product.variants.filter((variant) => variant.isActive !== false);
@@ -85,6 +83,30 @@ function whole(text: string, max: number) {
   return Number.isFinite(value) ? Math.min(Math.max(value, 0), max) : 0;
 }
 
+function LineNumber(props: {
+  label: string;
+  testId: string;
+  value: number;
+  range: [min: number, max: number];
+  onChange: (value: number) => void;
+}) {
+  const [min, max] = props.range;
+  return (
+    <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
+      {props.label}
+      <TextField
+        type="number"
+        min={min}
+        max={max}
+        data-testid={props.testId}
+        className="w-28"
+        value={props.value}
+        onChange={(event) => props.onChange(Math.max(min, whole(event.target.value, max)))}
+      />
+    </label>
+  );
+}
+
 function LineRow({
   line,
   refused,
@@ -115,42 +137,30 @@ function LineRow({
         </p>
         {refused ? <Notice tone="danger" size="sm">{refused}</Notice> : null}
       </div>
-      <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
-        {t("manualOrder.quantity")}
-        <TextField
-          type="number"
-          min={1}
-          max={999}
-          data-testid="manual-order-quantity"
-          className="w-24"
-          value={line.quantity}
-          onChange={(event) =>
-            onChange({ ...line, quantity: Math.max(1, whole(event.target.value, 999)) })
-          }
-        />
-      </label>
-      <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
-        {t("manualOrder.discount")}
-        <TextField
-          type="number"
-          min={0}
-          max={lineTotal}
-          data-testid="manual-order-discount"
-          className="w-32"
-          value={line.discountIqd}
-          onChange={(event) =>
-            onChange({ ...line, discountIqd: whole(event.target.value, lineTotal) })
-          }
-        />
-      </label>
-      <button
+      <LineNumber
+        label={t("manualOrder.quantity")}
+        testId="manual-order-quantity"
+        value={line.quantity}
+        range={[1, 999]}
+        onChange={(quantity) => onChange({ ...line, quantity })}
+      />
+      <LineNumber
+        label={t("manualOrder.discount")}
+        testId="manual-order-discount"
+        value={line.discountIqd}
+        range={[0, lineTotal]}
+        onChange={(discountIqd) => onChange({ ...line, discountIqd })}
+      />
+      <Button
+        variant="ghost"
+        size="icon-sm"
         type="button"
         aria-label={t("manualOrder.remove")}
         onClick={onRemove}
-        className={REMOVE}
+        className="self-end"
       >
         <Trash2 className="h-4 w-4" />
-      </button>
+      </Button>
     </li>
   );
 }

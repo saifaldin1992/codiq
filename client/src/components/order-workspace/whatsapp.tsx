@@ -15,6 +15,7 @@ import {
 } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 /**
  * WA-1 (ق-131/ق-139) — «التواصل عبر واتساب». The server renders everything:
@@ -74,9 +75,9 @@ export function OrderWhatsappPanel({
 
   if (failure)
     return (
-      <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" look="lg soft">
         <Notice kind="error">{failure}</Notice>
-      </section>
+      </Card>
     );
   if (!panel) return null;
   const selected =
@@ -98,10 +99,7 @@ export function OrderWhatsappPanel({
   }
 
   return (
-    <section
-      data-testid="order-whatsapp-panel"
-      className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6"
-    >
+    <Card as="section" look="lg soft" data-testid="order-whatsapp-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquareText className="h-4 w-4 text-codiq-success" />
@@ -187,6 +185,6 @@ export function OrderWhatsappPanel({
           </ul>
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }

@@ -8,7 +8,8 @@ import {
   ReceiptText,
   RotateCcw,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { GuestPasswordCard } from "@/components/GuestPasswordCard";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
@@ -92,7 +93,7 @@ export default function CustomerOrderDetailPage() {
       <StorefrontDigitalItems storeSlug={storeSlug} orderId={order.id} />
       <CancelOrderSection slug={storeSlug} order={order} onCancelled={load} />
       <div className="grid gap-6 md:grid-cols-[1fr_300px]">
-        <div className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
+        <Card look="lg line">
           <div className="flex items-center gap-2">
             <ReceiptText className="h-5 w-5 text-codiq-accent" />
             <h2 className="font-black text-codiq-text">المنتجات</h2>
@@ -156,8 +157,8 @@ export default function CustomerOrderDetailPage() {
               <strong className="text-codiq-accent">{formatIqd.format(order.totalIqd)} د.ع</strong>
             </div>
           </div>
-        </div>
-        <aside className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6">
+        </Card>
+        <Card as="aside" look="lg line">
           <div className="flex items-center gap-2">
             <Clock3 className="h-5 w-5 text-codiq-accent" />
             <h2 className="font-black text-codiq-text">مسار الطلب</h2>
@@ -167,7 +168,7 @@ export default function CustomerOrderDetailPage() {
             يعرض هذا المسار حالة الطلب وتوقيتها فقط. لا يتضمن ملاحظات أو جهات تشغيل داخلية أو تفاصيل
             مخزون.
           </p>
-        </aside>
+        </Card>
       </div>
       {inlineNotice ? (
         <p
@@ -196,7 +197,7 @@ export default function CustomerOrderDetailPage() {
         {/* CD-1a: the public tracking page, shareable with whoever will receive the order. */}
         <Link
           href={`/store/${storeSlug}/track`}
-          className="inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong px-4 py-2 text-sm font-bold text-codiq-accent hover:bg-codiq-neutral-soft"
+          className={buttonLook({ variant: "outline-accent", size: "sm", className: "rounded-xl" })}
         >
           <PackageSearch className="h-4 w-4" />
           أين طلبي؟ تتبّع بدون تسجيل دخول

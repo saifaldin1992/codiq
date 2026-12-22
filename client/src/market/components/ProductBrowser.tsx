@@ -16,6 +16,8 @@ import { MoreButton } from "./MoreButton";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 type Sort =
   | "relevance"
@@ -109,10 +111,11 @@ export function ProductBrowser({
   return (
     <section className="space-y-3" data-testid={testId}>
       <div className="flex items-center justify-between gap-2">
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           type="button"
           onClick={() => setSheet(true)}
-          className="inline-flex items-center gap-1 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text"
           data-testid="market-filters-open"
         >
           <SlidersHorizontal className="h-4 w-4" /> الفلاتر{" "}
@@ -121,7 +124,7 @@ export function ProductBrowser({
               {active.toLocaleString("ar-IQ")}
             </span>
           ) : null}
-        </button>
+        </Button>
         <SelectField
           value={sort}
           onChange={(event) => setSort(event.target.value as Sort)}
@@ -151,13 +154,9 @@ export function ProductBrowser({
           body={active ? "جرّب إزالة بعض الفلاتر." : "جرّب كلمات أخرى أو تصفّح الفئات."}
           action={
             active ? (
-              <button
-                type="button"
-                onClick={() => setFilters(EMPTY)}
-                className="rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface"
-              >
+              <Button type="button" onClick={() => setFilters(EMPTY)}>
                 مسح الفلاتر
-              </button>
+              </Button>
             ) : undefined
           }
         />
@@ -220,14 +219,9 @@ function FilterSheet({
       >
         <div className="flex items-center justify-between">
           <p className="text-base font-black text-codiq-text">الفلاتر</p>
-          <button
-            type="button"
-            aria-label="إغلاق"
-            className="rounded-full p-2 text-codiq-text-muted"
-            onClick={onClose}
-          >
+          <Button variant="ghost" size="icon-sm" type="button" aria-label="إغلاق" onClick={onClose}>
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
         {sort === "best_selling" ? (
           <Group title="الفترة">
@@ -320,22 +314,19 @@ function FilterSheet({
           )}
         </Group>
         <div className="flex gap-2">
-          <button
+          <Button
+            size="lg"
             type="button"
             disabled={priceError !== null}
             onClick={() => onApply(draft)}
-            className="flex-1 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-50"
+            className="flex-1"
             data-testid="market-filter-apply"
           >
             تطبيق
-          </button>
-          <button
-            type="button"
-            onClick={() => onApply(EMPTY)}
-            className="rounded-full border border-codiq-border px-5 py-3 text-sm font-bold text-codiq-text"
-          >
+          </Button>
+          <Button variant="outline" size="lg" type="button" onClick={() => onApply(EMPTY)}>
             مسح
-          </button>
+          </Button>
         </div>
       </div>
     </ModalOverlay>
@@ -365,15 +356,13 @@ function Chips<T extends string>({
   return (
     <div className="flex flex-wrap gap-2" data-testid={testId}>
       {options.map((option) => (
-        <button
+        <Chip
+          on={value === option.value}
           key={option.value || "all"}
-          type="button"
           onClick={() => onPick(option.value)}
-          aria-pressed={value === option.value}
-          className={`rounded-full border px-3 py-1.5 text-xs font-bold ${value === option.value ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border text-codiq-text-secondary"}`}
         >
           {option.label}
-        </button>
+        </Chip>
       ))}
     </div>
   );

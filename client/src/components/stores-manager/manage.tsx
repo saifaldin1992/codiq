@@ -13,6 +13,7 @@ import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
   const [store, setStore] = useState<StoreSummary | null>(null);
@@ -90,7 +91,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
         <LoadingLine />
       ) : null}
       {store ? (
-        <div className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.055)] sm:p-8">
+        <Card look="xl">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <IconTile icon={StoreIcon} />
@@ -170,7 +171,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
 
           <StoreStatusPanel storeSlug={store.slug} />
           <StoreMaintenanceWindows storeSlug={store.slug} />
-        </div>
+        </Card>
       ) : null}
     </div>
   );

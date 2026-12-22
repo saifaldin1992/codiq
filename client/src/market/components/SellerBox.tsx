@@ -11,6 +11,7 @@ import { marketGet } from "../market-api";
 import { MessageStoreButton } from "../pages/MarketMessagesPages";
 import { LOCALE } from "@/lib/locale";
 import { t } from "@/i18n";
+import { Card } from "@/components/ui/card";
 
 type StorePage = {
   store: { whatsapp: string | null; phone: string | null };
@@ -54,7 +55,7 @@ export function SellerBox({ store }: { store: { slug: string; name: string; veri
   const digits = (value: string) => value.replace(/[^\d+]/g, "");
 
   return (
-    <section className="space-y-3 rounded-[22px] bg-codiq-surface p-4 shadow-sm">
+    <Card as="section" look="md" className="space-y-3">
       <Link
         href={`/s/${encodeURIComponent(store.slug)}`}
         className="flex items-center justify-between"
@@ -87,6 +88,6 @@ export function SellerBox({ store }: { store: { slug: string; name: string; veri
           </a>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }

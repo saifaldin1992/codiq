@@ -2,8 +2,6 @@
 import { ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
 
-export const primary =
-  "w-full rounded-full bg-codiq-accent py-3 text-sm font-black text-codiq-surface disabled:opacity-50";
 
 export { Problem } from "./sign-in-parts";
 

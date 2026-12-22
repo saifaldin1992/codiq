@@ -267,7 +267,7 @@ export function SignupForm({
         <Button
           data-testid="signup-submit"
           disabled={pending}
-          className="cq-cta w-full rounded-xl bg-codiq-accent py-6 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
+          className="cq-cta h-auto min-h-12 w-full whitespace-normal rounded-xl bg-codiq-accent py-3 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
         >
           {/* The default plan is the one `subscribeMerchantToDefaultPlan` really
               assigns (DEFAULT_PLAN_CODE), flagged `isDefault` by the plans API —

@@ -16,6 +16,7 @@ import {
   type VariantDraft,
 } from "./variant-draft";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 /**
  * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
@@ -179,21 +180,13 @@ function VariantInventoryForm({
 function VariantBadges({ variant }: { variant: ProductVariantRecord }) {
   return (
     <>
-      {variant.isDefault ? (
-        <Badge tone="accent" size="sm">
-          افتراضي
-        </Badge>
-      ) : null}
+      {variant.isDefault ? <Badge tone="accent" size="sm">افتراضي</Badge> : null}
       {!variant.isActive ? (
         <span className="rounded-full bg-codiq-canvas px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
           معطّل
         </span>
       ) : null}
-      {variant.isLowStock ? (
-        <Badge tone="danger" size="sm">
-          مخزون منخفض
-        </Badge>
-      ) : null}
+      {variant.isLowStock ? <Badge tone="danger" size="sm">مخزون منخفض</Badge> : null}
     </>
   );
 }
@@ -209,9 +202,7 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
       {optionEntries.length ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {optionEntries.map(([key, value]) => (
-            <Badge key={key} tone="neutral" size="sm">
-              {key}: {String(value)}
-            </Badge>
+            <Badge key={key} tone="neutral" size="sm">{key}: {String(value)}</Badge>
           ))}
         </div>
       ) : null}
@@ -543,7 +534,7 @@ export function VariantInventoryPanel({
     }
   }
   return (
-    <div className="rounded-[22px] border border-codiq-danger-border bg-codiq-surface p-5 shadow-sm">
+    <Card className="border-codiq-danger-border">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-bold text-codiq-text-secondary">{product.name}</p>
         <Badge tone="danger">تنبيه مخزون</Badge>
@@ -587,6 +578,6 @@ export function VariantInventoryPanel({
           </div>
         ))}
       </div>
-    </div>
+    </Card>
   );
 }

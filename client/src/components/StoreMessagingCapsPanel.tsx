@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Caps = {
   marketingDailyCap: number;
@@ -114,10 +115,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
     );
 
   return (
-    <section
-      className="mt-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
-      data-testid="store-messaging-caps"
-    >
+    <Card as="section" look="sm line" className="mt-3" data-testid="store-messaging-caps">
       <h3 className="flex items-center gap-2 text-sm font-black text-codiq-text">
         <Gauge className="h-4 w-4 text-codiq-accent" />
         سقوف الرسائل اليومية
@@ -172,6 +170,6 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
       >
         {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "حفظ السقوف"}
       </Button>
-    </section>
+    </Card>
   );
 }

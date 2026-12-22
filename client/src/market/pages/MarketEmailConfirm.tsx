@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { CircleCheck, MailCheck } from "lucide-react";
 import { accountCall, loadShopper, useShopper } from "../market-shopper";
-import { Problem, SubmitButton, Form, primary, quiet } from "./sign-in-parts";
+import { Problem, SubmitButton, Form } from "./sign-in-parts";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
 
 /** Shown wherever buying is near, until the link is opened. */
 export function EmailConfirmBanner() {
@@ -38,15 +40,15 @@ export function EmailConfirmBanner() {
         . افتحه من بريدك، ثم عد إلى هنا.
       </p>
       <Problem text={failure} />
-      <button
+      <Button
+        variant="text"
         type="button"
         onClick={() => void resend()}
         disabled={state !== "idle"}
-        className="text-xs font-bold text-codiq-accent disabled:opacity-60"
         data-testid="market-email-confirm-resend"
       >
         {state === "sent" ? "أُرسل رابط جديد" : "أعد إرسال الرابط"}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -61,7 +63,7 @@ function Confirmed() {
       >
         تمّ تأكيد بريدك — تستطيع الشراء الآن.
       </p>
-      <Link href="/account" className={`${primary} block`}>
+      <Link href="/account" className={buttonLook({ size: "lg", className: "w-full" })}>
         إلى حسابي
       </Link>
     </>
@@ -72,7 +74,7 @@ function DeadLink({ failure }: { failure: string | null }) {
   return (
     <>
       <Problem text={failure ?? "رابط التأكيد ناقص — افتحه كما وصلك في البريد."} />
-      <Link href="/account" className={quiet}>
+      <Link href="/account" className={buttonLook({ variant: "text" })}>
         اطلب رابطاً جديداً من صفحة حسابك
       </Link>
     </>
@@ -108,8 +110,10 @@ export function MarketConfirmEmailPage() {
     }
   };
   return (
-    <section
-      className="space-y-4 rounded-[26px] bg-codiq-surface p-5 text-center shadow-sm"
+    <Card
+      as="section"
+      look="lg soft"
+      className="space-y-4 text-center"
       data-testid="market-confirm-email"
     >
       {state === "done" ? <Confirmed /> : null}
@@ -123,6 +127,6 @@ export function MarketConfirmEmailPage() {
           </SubmitButton>
         </Form>
       ) : null}
-    </section>
+    </Card>
   );
 }

@@ -17,6 +17,8 @@ import type { Shopper } from "../market-shopper";
 import { LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
 
 export type PartnerLink = {
   name: string;
@@ -92,8 +94,10 @@ export function PartnerLinkCard() {
     }
   }
   return (
-    <section
-      className="flex items-center justify-between gap-3 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+    <Card
+      as="section"
+      look="md"
+      className="flex items-center justify-between gap-3"
       data-testid="market-partner-card"
     >
       <span className="flex items-center gap-2 text-sm">
@@ -101,10 +105,7 @@ export function PartnerLinkCard() {
         {link.linked ? (
           <span>
             <span className="block font-bold text-codiq-text">مربوط بـ{link.name}</span>
-            <span
-              className="text-[11px] text-codiq-text-muted"
-              data-testid="market-partner-synced"
-            >
+            <span className="text-[11px] text-codiq-text-muted" data-testid="market-partner-synced">
               آخر مزامنة{" "}
               {link.lastSyncedAt
                 ? new Date(link.lastSyncedAt).toLocaleString(LOCALE, { timeZone: "Asia/Baghdad" })
@@ -118,16 +119,17 @@ export function PartnerLinkCard() {
         )}
       </span>
       {link.linked ? (
-        <button
+        <Button
+          variant="text"
           type="button"
           onClick={() => void unlink()}
-          className="text-xs font-bold text-codiq-danger"
+          className="text-codiq-danger"
           data-testid="market-partner-unlink"
         >
           فكّ الربط
-        </button>
+        </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -206,11 +208,11 @@ export function PartnerPayButton({
       data-testid="market-partner-pay"
     >
       {!link || closed ? (
-        <button
+        <Button
           type="button"
           onClick={() => void create()}
           disabled={busy || !addressId}
-          className="w-full rounded-full bg-codiq-accent py-2.5 text-sm font-black text-codiq-surface disabled:opacity-50"
+          className="w-full"
           data-testid="market-partner-pay-create"
         >
           {busy ? (
@@ -219,14 +221,10 @@ export function PartnerPayButton({
             <Wallet className="ml-1 inline h-4 w-4" />
           )}{" "}
           ادفع عبر {partnerName}
-        </button>
+        </Button>
       ) : (
         <>
-          <a
-            href={link.deepLink}
-            className="flex items-center justify-center gap-2 rounded-full bg-codiq-accent py-2.5 text-sm font-black text-codiq-surface"
-            data-testid="market-partner-pay-open"
-          >
+          <a href={link.deepLink} className={buttonLook()} data-testid="market-partner-pay-open">
             <ExternalLink className="h-4 w-4" /> افتح {link.partner} وادفع {iqd(link.amountIqd)}
           </a>
           <p

@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { LOCALE } from "@/lib/locale";
 import { type Coupon, type CouponState, couponValueLabel, kindLabels, money } from "./shared";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 const STATE_TONE: Record<CouponState, string> = {
   active: "bg-codiq-success-soft text-codiq-success",
@@ -70,10 +71,7 @@ export function CouponCard({
   const danger = "border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft";
   const success = "border-codiq-success-border text-codiq-success hover:bg-codiq-success-soft";
   return (
-    <article
-      data-testid={`coupon-row-${coupon.code}`}
-      className="rounded-2xl border border-codiq-border bg-codiq-surface p-4 shadow-sm"
-    >
+    <Card as="article" look="sm" data-testid={`coupon-row-${coupon.code}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -116,6 +114,6 @@ export function CouponCard({
           </Button>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

@@ -4,7 +4,9 @@
  * start. The list screens used to end in a grey sentence each worded its own way.
  */
 import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type EmptyAction = { label: string; onClick: () => void };
 
@@ -42,5 +44,14 @@ export function EmptyState(props: {
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/** ق-382 — the short form, when a filter or a search simply matched nothing. */
+export function EmptyLine({ children }: { children: ReactNode }) {
+  return (
+    <Card as="p" look="sm soft" className="py-6 text-center text-sm text-codiq-text-muted">
+      {children}
+    </Card>
   );
 }

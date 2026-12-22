@@ -26,7 +26,6 @@ import {
   Star,
   ThumbsUp,
   Ticket,
-  Trash2,
   UserRound,
 } from "lucide-react";
 import {
@@ -45,10 +44,14 @@ import { Notice } from "@/components/ui/notice";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Address } from "./market-account-types";
-import { Back, primary, Problem } from "./account-parts";
+import { Back, Problem } from "./account-parts";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { DeleteButton } from "@/components/ui/icon-button";
 
 // ── sign-in: phone + password (MarketSignInPages.tsx) ─────────────────────────
 
@@ -71,7 +74,7 @@ export function MarketAccountPage() {
   const copy = () => copyAndNotify(shopper.publicId, "نُسخ معرّف الحساب.");
   return (
     <div className="space-y-4" data-testid="market-account">
-      <section className="flex items-center gap-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="flex items-center gap-3">
         {shopper.avatarUrl ? (
           <img
             loading="eager"
@@ -93,15 +96,16 @@ export function MarketAccountPage() {
             {displayPhone(shopper.phone)}
           </p>
         </div>
-        <button
+        <Button
+          variant="tertiary"
+          size="xs"
           type="button"
           onClick={() => void copy()}
-          className="inline-flex items-center gap-1 rounded-full bg-codiq-surface-sunken px-2.5 py-1 text-[11px] font-bold text-codiq-text-secondary"
           aria-label="نسخ معرّف الحساب"
         >
           <Copy className="h-3 w-3" /> {shopper.publicId}
-        </button>
-      </section>
+        </Button>
+      </Card>
       <EmailConfirmBanner />
       <PartnerLinkCard />
       <nav className="divide-y divide-codiq-border overflow-hidden rounded-[26px] bg-codiq-surface shadow-sm">
@@ -188,14 +192,16 @@ export function MarketAccountPage() {
         />
       </nav>
       <LegalLinks className="justify-center text-xs text-codiq-text-muted" />
-      <button
+      <Button
+        variant="outline"
+        size="lg"
         type="button"
         onClick={() => void signOut()}
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-3 text-sm font-bold text-codiq-danger"
+        className="w-full text-codiq-danger"
         data-testid="market-sign-out"
       >
         <LogOut className="h-4 w-4" /> تسجيل الخروج
-      </button>
+      </Button>
     </div>
   );
 }
@@ -324,7 +330,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
     <div className="space-y-4" data-testid="market-account-info">
       <Back href="/account" label="حسابي" />
       <h1 className="text-xl font-black text-codiq-text">بياناتي</h1>
-      <section className="flex items-center gap-4 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="flex items-center gap-4">
         {shopper.avatarUrl ? (
           <img
             loading="lazy"
@@ -346,17 +352,18 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
             />
           </label>
           {shopper.avatarUrl ? (
-            <button
+            <Button
+              variant="text"
               type="button"
               onClick={() => void removePicture()}
-              className="text-xs font-bold text-codiq-danger"
+              className="text-codiq-danger"
             >
               حذف
-            </button>
+            </Button>
           ) : null}
         </div>
-      </section>
-      <section className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+      </Card>
+      <Card as="section" look="md" className="space-y-3">
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
           الاسم
           <TextField
@@ -384,17 +391,16 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
                 ["female", "أنثى"],
               ] as const
             ).map(([value, label]) => (
-              <button
+              <Chip
+                on={draft.gender === value}
                 key={value}
-                type="button"
-                aria-pressed={draft.gender === value}
                 onClick={() =>
                   setDraft((now) => ({ ...now, gender: now.gender === value ? "" : value }))
                 }
-                className={`flex-1 rounded-full border py-2 text-sm ${draft.gender === value ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text"}`}
+                className="flex-1"
               >
                 {label}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
@@ -402,53 +408,49 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
           رقم الهاتف: <span dir="ltr">{displayPhone(shopper.phone)}</span> — رقم الدخول لا يتغيّر من
           هنا.
         </p>
-      </section>
-      <section
-        className="space-y-2 rounded-[26px] bg-codiq-surface p-4 shadow-sm"
-        data-testid="market-info-interests"
-      >
+      </Card>
+      <Card as="section" look="md" className="space-y-2" data-testid="market-info-interests">
         <p className="text-sm font-black text-codiq-text">اهتماماتي</p>
         <p className="text-xs text-codiq-text-muted">
           اختر الفئات التي تهمّك لتصلك عروض ومنتجات أنسب لك.
         </p>
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => (
-            <button
+            <Chip
+              on={draft.interests.includes(category.id)}
               key={category.id}
-              type="button"
-              aria-pressed={draft.interests.includes(category.id)}
               onClick={() => toggle(category.id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.interests.includes(category.id) ? "border-codiq-accent bg-codiq-accent text-codiq-surface" : "border-codiq-border text-codiq-text-secondary"}`}
             >
               {category.name}
-            </button>
+            </Chip>
           ))}
         </div>
         {draft.interests.length ? (
-          <button
+          <Button
+            variant="text"
             type="button"
             onClick={() => setDraft((now) => ({ ...now, interests: [] }))}
-            className="text-xs font-bold text-codiq-accent"
           >
             مسح التفضيلات
-          </button>
+          </Button>
         ) : null}
-      </section>
+      </Card>
       <Problem text={failure} />
       {saved ? (
         <Notice tone="success" size="sm" testId="market-info-saved">
           حُفظت بياناتك.
         </Notice>
       ) : null}
-      <button
+      <Button
+        size="lg"
         type="button"
         onClick={() => void save()}
         disabled={busy}
-        className={primary}
+        className="w-full"
         data-testid="market-info-save"
       >
         {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} حفظ
-      </button>
+      </Button>
     </div>
   );
 }
@@ -480,28 +482,30 @@ export function MarketAddressesPage() {
       <Back href="/account" label="حسابي" />
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-black text-codiq-text">العناوين</h1>
-        <button
+        <Button
+          size="xs"
           type="button"
           onClick={() => navigate("/account/addresses/new")}
-          className="inline-flex items-center gap-1 rounded-full bg-codiq-accent px-3 py-1.5 text-xs font-bold text-codiq-surface"
           data-testid="market-address-add"
         >
           <Plus className="h-4 w-4" /> عنوان جديد
-        </button>
+        </Button>
       </div>
       <Problem text={failure} />
       {addresses?.length === 0 ? (
-        <div className="rounded-[26px] bg-codiq-surface p-6 text-center shadow-sm">
+        <Card look="xl" className="text-center">
           <MapPin className="mx-auto h-8 w-8 text-codiq-accent" />
           <p className="mt-2 text-sm font-bold text-codiq-text">لا توجد عناوين محفوظة</p>
           <p className="text-xs text-codiq-text-muted">أضف عنواناً لتسريع عملية الطلب.</p>
-        </div>
+        </Card>
       ) : null}
       <ul className="space-y-3">
         {addresses?.map((address) => (
-          <li
+          <Card
+            as="li"
+            look="md"
             key={address.id}
-            className="space-y-2 rounded-[22px] bg-codiq-surface p-4 shadow-sm"
+            className="space-y-2"
             data-testid={`market-address-${address.id}`}
           >
             <div className="flex items-center justify-between">
@@ -518,18 +522,15 @@ export function MarketAddressesPage() {
                 >
                   تعديل
                 </Link>
-                <button
-                  type="button"
-                  aria-label="حذف"
+                <DeleteButton
+                  label="حذف"
                   onClick={async () => {
                     if (await askDelete(`حذف «${address.label}»؟ لا يمكن التراجع.`))
                       void act(
                         accountCall(`/api/market/me/addresses/${address.id}`, { method: "DELETE" })
                       );
                   }}
-                >
-                  <Trash2 className="h-4 w-4 text-codiq-danger" />
-                </button>
+                />
               </div>
             </div>
             <p className="text-xs text-codiq-text-secondary">
@@ -539,7 +540,8 @@ export function MarketAddressesPage() {
               {address.governorate.name} · {address.district.name} — {address.addressLine}
             </p>
             {!address.isDefault ? (
-              <button
+              <Button
+                variant="text"
                 type="button"
                 onClick={() =>
                   void act(
@@ -548,12 +550,11 @@ export function MarketAddressesPage() {
                     })
                   )
                 }
-                className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
               >
                 <Star className="h-3 w-3" /> اجعله الافتراضي
-              </button>
+              </Button>
             ) : null}
-          </li>
+          </Card>
         ))}
       </ul>
     </div>
@@ -681,18 +682,12 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
       <h1 className="text-xl font-black text-codiq-text">
         {editing ? "تعديل العنوان" : "عنوان جديد"}
       </h1>
-      <section className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-3">
         <div className="flex gap-2">
           {["البيت", "العمل", "بيت أهلي"].map((label) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={draft.label === label}
-              onClick={() => set({ label })}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${draft.label === label ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text-secondary"}`}
-            >
+            <Chip on={draft.label === label} key={label} onClick={() => set({ label })}>
               {label}
-            </button>
+            </Chip>
           ))}
         </div>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
@@ -779,13 +774,9 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           />
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={locate}
-            className="inline-flex items-center gap-1 rounded-full border border-codiq-border px-3 py-1.5 text-xs font-bold text-codiq-text"
-          >
+          <Button variant="outline" size="xs" type="button" onClick={locate}>
             <Crosshair className="h-4 w-4" /> حدّد موقعي على الخريطة
-          </button>
+          </Button>
           {draft.latitude !== null ? (
             <>
               <a
@@ -796,13 +787,14 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
               >
                 عرض الموقع
               </a>
-              <button
+              <Button
+                variant="text"
                 type="button"
                 onClick={() => set({ latitude: null, longitude: null })}
-                className="text-xs text-codiq-text-muted"
+                className="text-codiq-text-muted"
               >
                 إزالة
-              </button>
+              </Button>
             </>
           ) : (
             <span className="text-[11px] text-codiq-text-muted">اختياريّ، يساعد المندوب.</span>
@@ -816,18 +808,19 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           />{" "}
           العنوان الافتراضيّ
         </label>
-      </section>
+      </Card>
       <Problem text={failure} />
-      <button
+      <Button
+        size="lg"
         type="button"
         onClick={() => void save()}
         disabled={busy || !ready}
-        className={primary}
+        className="w-full"
         data-testid="market-address-save"
       >
         {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null}{" "}
         {editing ? "حفظ التعديل" : "حفظ العنوان"}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 import {
   StaffInvitationAnswer,
   storeFromLink,
@@ -162,10 +163,7 @@ export default function DashboardLogin({
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md">
-        <form
-          onSubmit={submit}
-          className="rounded-[28px] bg-codiq-surface p-7 shadow-[0_16px_44px_rgba(31,55,98,0.08)] sm:p-9"
-        >
+        <Card as="form" look="xl" onSubmit={submit}>
           <h1 className="text-2xl font-bold text-codiq-text">{copy.title}</h1>
           <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
             تُنشأ جلسة محمية تلقائياً بعد نجاح التحقق.
@@ -279,7 +277,7 @@ export default function DashboardLogin({
               </Button>
             </>
           ) : null}
-        </form>
+        </Card>
         <BrandLockup />
       </div>
     </main>

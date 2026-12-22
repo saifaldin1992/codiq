@@ -10,6 +10,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type Rating = "good" | "needs-improvement" | "poor";
 type VitalRow = {
@@ -91,10 +92,7 @@ export function VitalsPanel() {
   const [days, setDays] = useState<number>(7);
   const { rows, failed } = useVitals(days);
   return (
-    <section
-      data-testid="platform-vitals"
-      className="space-y-4 rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-    >
+    <Card as="section" look="lg line" data-testid="platform-vitals" className="space-y-4">
       <header className="flex items-start gap-3">
         <Gauge className="mt-1 h-5 w-5 text-codiq-accent" />
         <div className="flex-1">
@@ -125,6 +123,6 @@ export function VitalsPanel() {
       ) : rows ? (
         <VitalsTable rows={rows} />
       ) : null}
-    </section>
+    </Card>
   );
 }

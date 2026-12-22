@@ -12,6 +12,8 @@ import {
   useIsFavourite,
   useIsFollowing,
 } from "../market-favourites";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function FavouriteHeart({
   productId,
@@ -23,7 +25,9 @@ export function FavouriteHeart({
   const [, navigate] = useLocation();
   const on = useIsFavourite(productId);
   return (
-    <button
+    <Button
+      variant="outline"
+      size="icon-xs"
       type="button"
       aria-pressed={on}
       aria-label={on ? "إزالة من المفضّلة" : "إضافة إلى المفضّلة"}
@@ -33,13 +37,13 @@ export function FavouriteHeart({
         if (!(await shopperOrSignIn(navigate))) return;
         void toggleFavourite(productId, !on).catch(() => undefined);
       }}
-      className={`flex h-8 w-8 items-center justify-center rounded-full bg-codiq-surface shadow-sm ${className}`}
+      className={cn("border-0 bg-codiq-surface shadow-sm", className)}
       data-testid={`market-favourite-${productId}`}
     >
       <Heart
         className={`h-4 w-4 ${on ? "fill-codiq-danger text-codiq-danger" : "text-codiq-text-secondary"}`}
       />
-    </button>
+    </Button>
   );
 }
 
@@ -48,8 +52,10 @@ function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
   const on = useIsFollowing(storeSlug);
   const [busy, setBusy] = useState(false);
   return (
-    <button
+    <Button
       type="button"
+      size="xs"
+      variant={on ? "secondary" : "default"}
       aria-pressed={on}
       disabled={busy}
       onClick={async () => {
@@ -58,12 +64,11 @@ function FollowStoreButton({ storeSlug }: { storeSlug: string }) {
           await toggleFollow(storeSlug, !on).catch(() => undefined);
         setBusy(false);
       }}
-      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent-soft text-codiq-accent-on-soft" : "bg-codiq-accent text-codiq-surface"}`}
       data-testid="market-store-follow"
     >
       {on ? <UserCheck className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}{" "}
       {on ? "تتابعه" : "متابعة"}
-    </button>
+    </Button>
   );
 }
 

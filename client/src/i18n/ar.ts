@@ -63,6 +63,7 @@ import { arDomains } from "./ar-domains";
 import { arStatus } from "./ar-status";
 import { arSettingsNav } from "./ar-settings-nav";
 import { arPushBroadcast } from "./ar-push-broadcast";
+import { arMarketMap } from "./ar-market-map";
 import { arMarketingNav } from "./ar-marketing-nav";
 
 export const ar = {
@@ -126,6 +127,7 @@ export const ar = {
   ...arStatus,
   ...arSettingsNav,
   ...arPushBroadcast,
+  ...arMarketMap,
   ...arMarketingNav,
   "common.loading": "جارٍ التحميل…",
   "common.confirm": "تأكيد",

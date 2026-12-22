@@ -10,6 +10,8 @@ import type { MessageKey } from "@/i18n/ar";
 import { dayFormat, dateTimeFormat, numberFormat } from "@/lib/locale";
 import { customerIdentity, type CustomerIdentityDetail } from "@/lib/platform-customers";
 import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 const day = (value: string | null) =>
   value ? dayFormat.format(new Date(value)) : t("platformCustomers.none");
@@ -145,18 +147,11 @@ export function CustomerIdentityView({
     };
   }, [internalId]);
   return (
-    <section
-      data-testid="customer-identity"
-      className="space-y-5 rounded-3xl border border-codiq-border bg-codiq-surface p-5"
-    >
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
-      >
+    <Card as="section" look="lg line" data-testid="customer-identity" className="space-y-5">
+      <Button variant="text" type="button" onClick={onBack} className="text-sm">
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
         {t("platformCustomers.back")}
-      </button>
+      </Button>
       {failed ? (
         <p role="alert" className="text-sm text-codiq-danger">
           {t("platformCustomers.detail.failed")}
@@ -181,6 +176,6 @@ export function CustomerIdentityView({
           <Lookups lookups={detail.lookups} />
         </>
       ) : null}
-    </section>
+    </Card>
   );
 }

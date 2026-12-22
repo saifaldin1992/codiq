@@ -14,6 +14,7 @@ import { notifyDone } from "@/lib/notify";
 import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { formatWhen } from "@/components/pos-review-queue";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type Key = {
   id: string;
@@ -104,7 +105,7 @@ export function ApiKeysPanel({ storeSlug }: { storeSlug?: string }) {
     if (await revoke(entry.id)) notifyDone(t("apiKeys.revokedNow"));
   }
   return (
-    <section className="space-y-4 rounded-2xl bg-codiq-surface p-5" data-testid="api-keys">
+    <Card as="section" look="lg soft" className="space-y-4" data-testid="api-keys">
       <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
         <KeyRound className="h-5 w-5 text-codiq-accent" /> {t("apiKeys.title")}
       </h2>
@@ -127,6 +128,6 @@ export function ApiKeysPanel({ storeSlug }: { storeSlug?: string }) {
           <KeyRow key={entry.id} entry={entry} onRevoke={() => void cancel(entry)} />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

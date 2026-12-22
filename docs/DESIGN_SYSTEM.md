@@ -59,7 +59,10 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 - **الأساس:** `client/src/components/ui/` — `button` و`input` و`dialog` و`sheet` و`tabs` و`switch`
   و`notice` و`confirm-dialog` و`empty-state` و`skeleton` و`toast-host` وغيرها. استعملها قبل أن تكتب عنصراً جديداً.
 - **إطار اللوحة:** `components/dashboard-shell/` (القائمة والشريط العلويّ وقائمة الهاتف) لكلّ لوحة (ق-376).
-- **عنوان القسم وبطاقة الشاشة ورابط الماركت:** `<SectionLabel icon={…}>` و`<PanelCard>` و`<MarketButtonLink>` (ق-379).
+- **عنوان القسم ورابط الماركت:** `<SectionLabel icon={…}>` و`<MarketButtonLink>` (ق-379).
+- **البطاقة:** `<Card look="lg">`، والحافّة تُسمّى إن خالفت المقاس: `look="sm line"` (ق-382).
+- **الزرّ:** `<Button>`، و`variant="text"` لكلمة في سطر، و`className={buttonLook({…})}` لرابط يشبه الزرّ، و`<IconButton label>` و`<DeleteButton label>` لزرّ من أيقونة (ق-382).
+- **اختيار من قلّة:** `<Chip on={…}>`، ومع `role="tab"` أو `"radio"` يقول الحالة باسمها الصحيح، و`<ChipTabs>` لصفّ تبويبات (ق-382).
 - **الشارة ومربّع الأيقونة:** `<Badge tone="success">` و`<IconTile icon={…}>` (ق-381).
 - **الحقل المحدَّد بإطار:** `<TextField>` و`<SelectField>` و`<TextAreaField>`، و`fieldSize="sm"` داخل الصفوف (ق-381).
 - **سطر التحميل:** `<LoadingLine />` بجانب الأيقونة الدوّارة، و`<LoadingSkeleton>` للوحة كاملة (ق-377).

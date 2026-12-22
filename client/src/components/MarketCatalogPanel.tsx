@@ -5,13 +5,15 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { LoaderCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { DeleteButton } from "@/components/ui/icon-button";
 
 type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
 type Mapping = {
@@ -76,9 +78,7 @@ function CategorySelect({
         <optgroup key={root.id} label={root.name}>
           <option value={root.id}>{root.name} (عامّ)</option>
           {root.children.map((child) => (
-            <option key={child.id} value={child.id}>
-              {child.name}
-            </option>
+            <option key={child.id} value={child.id}>{child.name}</option>
           ))}
         </optgroup>
       ))}
@@ -151,14 +151,10 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[960px] space-y-5" data-testid="market-catalog-panel">
-      {failure ? (
-        <Notice tone="danger" testId="market-catalog-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-catalog-notice">{notice}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger" testId="market-catalog-error">{failure}</Notice> : null}
+      {notice ? <Notice tone="success" testId="market-catalog-notice">{notice}</Notice> : null}
 
-      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">ربط تصنيفاتك بفئات السوق</p>
         <p className="text-sm text-codiq-text-secondary">
           يبحث الزبون في السوق بفئات موحّدة لكل المتاجر. اربط كل تصنيف عندك بالفئة المناسبة، فتظهر
@@ -186,13 +182,11 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
 
-      <section className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm">
+      <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">منتجاتك في السوق</p>
-        {!rows ? (
-          <LoadingLine />
-        ) : null}
+        {!rows ? <LoadingLine /> : null}
         <ul className="divide-y divide-codiq-border">
           {rows?.map((row) => (
             <li key={row.id} className="py-3" data-testid={`market-catalog-row-${row.id}`}>
@@ -252,7 +246,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
             عرض المزيد
           </Button>
         ) : null}
-      </section>
+      </Card>
     </div>
   );
 }
@@ -457,13 +451,10 @@ function ProductEditor({
               placeholder="256GB"
               maxLength={120}
             />
-            <button
-              type="button"
-              aria-label="حذف"
+            <DeleteButton
+              label="حذف"
               onClick={() => set({ specs: draft.specs.filter((_, at) => at !== index) })}
-            >
-              <Trash2 className="h-4 w-4 text-codiq-danger" />
-            </button>
+            />
           </div>
         ))}
         {draft.specs.length < 30 ? (
@@ -526,13 +517,10 @@ function ProductEditor({
               />{" "}
               مفعّلة
             </label>
-            <button
-              type="button"
-              aria-label="حذف"
+            <DeleteButton
+              label="حذف"
               onClick={() => setAddons(addons.filter((_, at) => at !== index))}
-            >
-              <Trash2 className="h-4 w-4 text-codiq-danger" />
-            </button>
+            />
           </div>
         ))}
         {addons.length < 20 ? (

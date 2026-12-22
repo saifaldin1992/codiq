@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ArrowLeft, Check, Circle, PackageCheck, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
@@ -168,10 +169,12 @@ export function MerchantOnboarding({
           const label = LABELS[step.key];
           if (!label) return null;
           return (
-            <li
+            <Card
+              as="li"
+              look="sm soft"
               key={step.key}
               data-testid={`onboarding-step-${step.key}`}
-              className={`flex flex-wrap items-center gap-3 rounded-2xl px-3.5 py-3 ${step.done ? "bg-codiq-success-soft" : "bg-codiq-surface"}`}
+              className={`flex flex-wrap items-center gap-3 ${step.done ? "bg-codiq-success-soft" : ""}`}
             >
               <span
                 className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${step.done ? "bg-codiq-success text-codiq-on-fill" : "border border-codiq-border-strong text-codiq-text-muted"}`}
@@ -214,16 +217,13 @@ export function MerchantOnboarding({
                   <ArrowLeft className="mr-1 h-3 w-3" />
                 </Button>
               ) : null}
-            </li>
+            </Card>
           );
         })}
       </ol>
 
       {showPreview && state.preview ? (
-        <div
-          data-testid="onboarding-preview"
-          className="mt-4 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
-        >
+        <Card look="sm line" data-testid="onboarding-preview" className="mt-4">
           <p className="flex items-center gap-1.5 text-[12px] font-bold text-codiq-accent">
             <PackageCheck className="h-3.5 w-3.5" />
             هكذا يصلك الطلب
@@ -249,7 +249,7 @@ export function MerchantOnboarding({
           <p className="mt-3 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-[11px] leading-5 text-codiq-text-muted">
             هذا مثال معروض فقط — لم يُنشأ طلب، ولا يظهر في مبيعاتك ولا في سجلك المالي.
           </p>
-        </div>
+        </Card>
       ) : null}
     </section>
   );

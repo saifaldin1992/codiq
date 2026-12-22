@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ReceivedList } from "@/components/digital/received-items";
 import { type Scope, type OrderStatus, basePath, api, errorMessage } from "./shared";
 
@@ -61,10 +62,7 @@ export function OrderDigitalPanel({
   if (!view || (view.owed === 0 && view.items.length === 0)) return null;
   const closed = orderStatus === "cancelled" || orderStatus === "rejected";
   return (
-    <section
-      data-testid="order-digital-panel"
-      className="space-y-3 rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6"
-    >
+    <Card as="section" look="lg soft" data-testid="order-digital-panel" className="space-y-3">
       <h3 className="text-base font-bold text-codiq-text">{t("digital.order.title")}</h3>
       <p data-testid="order-digital-owed" className="text-sm text-codiq-text-secondary">
         {view.owed ? t("digital.order.owed", { count: view.owed }) : t("digital.order.done")}
@@ -85,6 +83,6 @@ export function OrderDigitalPanel({
       ) : null}
       {message ? <p className="text-xs font-bold text-codiq-text">{message}</p> : null}
       {view.items.length ? <ReceivedList items={view.items} /> : null}
-    </section>
+    </Card>
   );
 }

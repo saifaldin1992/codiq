@@ -17,6 +17,7 @@ import { LOCALE, dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type Movement = {
   id: string;
@@ -95,10 +96,7 @@ export function InventoryMovementsPanel({
   }, [loadPage, productId]);
 
   return (
-    <section
-      className="rounded-[26px] border border-codiq-border bg-codiq-surface p-5 sm:p-6"
-      data-testid="inventory-movements"
-    >
+    <Card as="section" look="lg line" data-testid="inventory-movements">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 font-black text-codiq-text">
@@ -199,6 +197,6 @@ export function InventoryMovementsPanel({
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تحميل المزيد"}
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }

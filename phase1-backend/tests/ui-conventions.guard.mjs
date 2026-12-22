@@ -30,7 +30,8 @@
  * or success-soft in bold is that line; one with its own border is a banner, and stays its own.
  *
  * **ق-381** — a badge, an icon tile and an outlined field are `<Badge>`, `<IconTile>` and
- * `<TextField>` / `<SelectField>` / `<TextAreaField>`; `helpers/hand-made-shapes.mjs` finds copies.
+ * `<TextField>` / `<SelectField>` / `<TextAreaField>`; since **ق-382** a card is `<Card>`, a button
+ * `<Button>` and a choice in a row `<Chip>`. `helpers/hand-made-shapes.mjs` finds copies.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -174,17 +175,12 @@ function silentLine(node) {
   return null;
 }
 
-/** ق-379 — three looks that were pasted from file to file; each has one component now. */
+/** ق-379 — looks that were pasted from file to file; each has one component now. */
 const LOOKS = [
   {
     use: "<SectionLabel>",
     tag: "p",
     look: "flex items-center gap-2 text-xs font-bold tracking-wide text-codiq-accent",
-  },
-  {
-    use: "<PanelCard>",
-    tag: "div",
-    look: "rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 sm:p-9",
   },
   {
     use: "<MarketButtonLink>",
@@ -228,7 +224,7 @@ const handMade = sourceFiles(CLIENT)
   );
 if (handMade.length) {
   console.error(
-    `ق-381: ${handMade.length} badge(s), icon tile(s) or field(s) written by hand:\n  ` +
+    `ق-381: ${handMade.length} shape(s) written by hand that are components:\n  ` +
       handMade.join("\n  ")
   );
   process.exitCode = 1;

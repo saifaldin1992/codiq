@@ -12,6 +12,8 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Row, Status } from "./platform-market-types";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 
 const TABS: { status: Status; label: string }[] = [
   { status: "pending", label: "بانتظار القرار" },
@@ -101,16 +103,14 @@ export function PlatformMarketPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           {TABS.map((tab) => (
-            <button
+            <Chip
+              on={status === tab.status}
               key={tab.status}
-              type="button"
               onClick={() => setStatus(tab.status)}
-              aria-pressed={status === tab.status}
               data-testid={`platform-market-tab-${tab.status}`}
-              className={`rounded-full px-3 py-1.5 text-sm font-bold ${status === tab.status ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
             >
               {tab.label}
-            </button>
+            </Chip>
           ))}
         </div>
         <Button
@@ -152,9 +152,11 @@ export function PlatformMarketPanel() {
       ) : null}
       <ul className="space-y-3">
         {rows?.map((row) => (
-          <li
+          <Card
+            as="li"
+            look="md"
             key={row.id}
-            className="space-y-3 rounded-[22px] border border-codiq-border bg-codiq-surface p-4 shadow-sm"
+            className="space-y-3"
             data-testid={`platform-market-row-${row.slug}`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -294,7 +296,7 @@ export function PlatformMarketPanel() {
                 </FlagButton>
               </div>
             ) : null}
-          </li>
+          </Card>
         ))}
       </ul>
       {cursor ? (
@@ -324,14 +326,8 @@ function FlagButton({
   testId: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      data-testid={testId}
-      className={`rounded-full border px-3 py-1.5 font-bold ${on ? "border-codiq-accent bg-codiq-accent-soft text-codiq-accent-on-soft" : "border-codiq-border text-codiq-text-secondary"}`}
-    >
+    <Chip on={on} onClick={onClick} data-testid={testId}>
       {children}
-    </button>
+    </Chip>
   );
 }

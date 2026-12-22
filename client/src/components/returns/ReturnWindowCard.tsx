@@ -9,10 +9,10 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 type Policy = { windowDays: number; maxWindowDays: number };
-const SAVE =
-  "rounded-xl bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-on-fill disabled:opacity-60";
 
 function useReturnWindow(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/returns`;
@@ -48,10 +48,7 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
   const { policy, setPolicy, busy, failure, save } = useReturnWindow(storeSlug);
   if (!policy) return null;
   return (
-    <section
-      data-testid="return-window-card"
-      className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
-    >
+    <Card as="section" look="sm" data-testid="return-window-card">
       <h2 className="text-sm font-bold text-codiq-text">{t("returns.window.title")}</h2>
       <p className="mb-3 text-xs leading-6 text-codiq-text-muted">
         {t("returns.window.body", { max: policy.maxWindowDays })}
@@ -76,13 +73,19 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
             className="w-28"
           />
         </label>
-        <button type="submit" disabled={busy} data-testid="return-window-save" className={SAVE}>
+        <Button
+          size="sm"
+          type="submit"
+          disabled={busy}
+          data-testid="return-window-save"
+          className="rounded-xl"
+        >
           {t("returns.window.save")}
-        </button>
+        </Button>
       </form>
       {failure ? (
         <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       ) : null}
-    </section>
+    </Card>
   );
 }

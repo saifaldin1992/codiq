@@ -8,6 +8,8 @@ import { MarketEmptyState } from "../MarketEmptyState";
 import { RatingSummary } from "../components/RatingSummary";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 type Review = Parameters<typeof ReviewItem>[0]["review"];
 
@@ -58,21 +60,22 @@ export function MarketStoreReviewsPage() {
       ) : null}
       {reviews?.length === 0 ? <MarketEmptyState icon={Star} title="لا توجد تقييمات بعد" /> : null}
       {reviews?.length ? (
-        <ul className="space-y-3 rounded-[26px] bg-codiq-surface p-4 shadow-sm">
+        <Card as="ul" look="md" className="space-y-3">
           {reviews.map((review) => (
             <ReviewItem key={review.id} review={review} />
           ))}
-        </ul>
+        </Card>
       ) : null}
       {cursor ? (
-        <button
+        <Button
+          variant="outline-accent"
           type="button"
           disabled={busy}
           onClick={() => void more()}
-          className="w-full rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-accent"
+          className="w-full"
         >
           {busy ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} عرض المزيد
-        </button>
+        </Button>
       ) : null}
     </div>
   );

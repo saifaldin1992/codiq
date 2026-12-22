@@ -24,6 +24,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 type MerchantRow = {
   id: string;
@@ -154,10 +156,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
   }, [merchants, search]);
 
   function statusBadge(merchant: MerchantRow) {
-    if (pendingIds.has(merchant.id))
-      return (
-        <Badge tone="warning">بانتظار الموافقة</Badge>
-      );
+    if (pendingIds.has(merchant.id)) return <Badge tone="warning">بانتظار الموافقة</Badge>;
     return merchant.isActive ? (
       <Badge tone="success">نشط</Badge>
     ) : (
@@ -191,27 +190,20 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
           className="pr-9 pl-3"
         />
       </div>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success">{notice}</Notice>
-      ) : null}
-      {merchants === null && !failure ? (
-        <LoadingLine />
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      {notice ? <Notice tone="success">{notice}</Notice> : null}
+      {merchants === null && !failure ? <LoadingLine /> : null}
       {merchants !== null && filtered.length === 0 ? (
-        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
-          لا يوجد تجار مطابقون.
-        </p>
+        <EmptyLine>لا يوجد تجار مطابقون.</EmptyLine>
       ) : null}
       <div className="space-y-2">
         {filtered.map((merchant) => {
           const pending = pendingIds.has(merchant.id);
           return (
-            <div
+            <Card
+              look="sm"
               key={merchant.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -348,7 +340,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                   </p>
                 </div>
               ) : null}
-            </div>
+            </Card>
           );
         })}
       </div>

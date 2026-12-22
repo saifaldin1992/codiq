@@ -14,6 +14,8 @@ import { MarketSignIn } from "./MarketAccountPages";
 import { LOCALE } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
 
 type Payment = {
   id: string;
@@ -81,7 +83,7 @@ export function MarketPayPage() {
   return (
     <div className="space-y-4" data-testid="market-pay">
       <h1 className="text-xl font-black text-codiq-text">الدفع الإلكترونيّ</h1>
-      <section className="space-y-2 rounded-[24px] bg-codiq-surface p-4 shadow-sm">
+      <Card as="section" look="md" className="space-y-2">
         <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
           <CreditCard className="h-5 w-5 text-codiq-accent" />{" "}
           {payment.order ? `طلب ${payment.order.orderNumber} من ${payment.order.storeName}` : "طلب"}
@@ -115,7 +117,7 @@ export function MarketPayPage() {
             <span className="text-codiq-text-secondary">{payment.statusLabel}</span>
           )}
         </p>
-      </section>
+      </Card>
       {open && payment.testProvider ? (
         <section
           className="space-y-3 rounded-[24px] border-2 border-dashed border-codiq-warning bg-codiq-warning-soft p-4"
@@ -125,24 +127,24 @@ export function MarketPayPage() {
             بوابة دفع تجريبيّة — لا تُسحب أيّ أموال. في الإنتاج تظهر هنا صفحة البنك.
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <button
+            <Button
               type="button"
               disabled={busy}
               onClick={() => void answer("approve")}
-              className="rounded-full bg-codiq-accent py-2.5 text-sm font-black text-codiq-surface"
               data-testid="market-pay-approve"
             >
               ادفع {iqd(payment.amountIqd)}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               disabled={busy}
               onClick={() => void answer("decline")}
-              className="rounded-full border border-codiq-danger py-2.5 text-sm font-bold text-codiq-danger"
+              className="text-codiq-danger border-codiq-danger"
               data-testid="market-pay-decline"
             >
               رفض البطاقة
-            </button>
+            </Button>
           </div>
         </section>
       ) : null}
@@ -154,7 +156,7 @@ export function MarketPayPage() {
       {payment.order ? (
         <Link
           href={`/orders/${payment.order.id}`}
-          className="block rounded-full border border-codiq-accent py-2.5 text-center text-sm font-bold text-codiq-accent"
+          className={buttonLook({ variant: "outline-accent" })}
           data-testid="market-pay-order"
         >
           عرض الطلب

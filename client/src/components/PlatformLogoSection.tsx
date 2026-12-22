@@ -5,6 +5,7 @@ import { invalidatePlatformBrand, usePlatformBrand } from "@/hooks/usePlatformBr
 import { ImageUp, Info, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 /**
  * P27-20 (ق-107) — the owner uploads his own logo and it changes everywhere.
@@ -54,10 +55,7 @@ export function PlatformLogoSection() {
   }
 
   return (
-    <section
-      className="rounded-[24px] border border-codiq-border bg-codiq-surface p-6"
-      data-testid="platform-logo-section"
-    >
+    <Card as="section" look="xl line" data-testid="platform-logo-section">
       <div className="flex items-start gap-4">
         <IconTile icon={ImageUp} />
         <div className="min-w-0 flex-1">
@@ -145,6 +143,6 @@ export function PlatformLogoSection() {
           </div>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { SLUG_HINT, slugPattern } from "./stores-manager/shared";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 type StoreSummary = { id: string; name: string; slug: string; isActive: boolean };
 type ApiError = { error?: { code?: string; message?: string } };
@@ -166,14 +167,15 @@ export function MerchantStoreSwitcher({
               role="alert"
             >
               {loadingError}
-              <button
+              <Button
+                variant="text"
                 type="button"
                 onClick={() => void loadStores()}
-                className="mt-2 flex items-center gap-1 font-bold underline"
+                className="mt-2 underline"
               >
                 <RotateCcw className="h-3 w-3" />
                 إعادة المحاولة
-              </button>
+              </Button>
             </div>
           ) : null}
           {!loading && !loadingError ? (
@@ -257,13 +259,9 @@ export function MerchantStoreSwitcher({
                   {formError}
                 </p>
               ) : null}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full rounded-lg bg-codiq-accent px-3 py-2 text-xs font-bold text-codiq-on-fill disabled:opacity-60"
-              >
+              <Button size="xs" type="submit" disabled={submitting} className="w-full rounded-lg">
                 {submitting ? "جارٍ إنشاء المتجر…" : "إنشاء المتجر"}
-              </button>
+              </Button>
             </form>
           ) : null}
           {status ? (

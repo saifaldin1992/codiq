@@ -4,6 +4,7 @@ import { BellOff, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 /**
  * PG-3 — the unsubscribe page.
@@ -89,7 +90,7 @@ export default function UnsubscribePage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-12">
-      <section className="w-full rounded-[28px] border border-codiq-border bg-codiq-surface p-7 shadow-sm sm:p-9">
+      <Card as="section" look="xl" className="w-full">
         {loading ? (
           <LoadingSkeleton label="جارٍ فتح الرابط…" />
         ) : error && !state ? (
@@ -159,7 +160,7 @@ export default function UnsubscribePage() {
             ) : null}
           </>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

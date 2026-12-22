@@ -7,6 +7,7 @@ import { t } from "@/i18n";
 import { numberFormat } from "@/lib/locale";
 import type { ReliabilityRecord } from "@/lib/customer-reliability";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 const TONE = {
   trusted: "bg-codiq-success-soft text-codiq-success",
@@ -29,10 +30,11 @@ export function ReliabilityCard({
     [t("reliability.returnedAfter"), record.returnedAfter],
   ];
   return (
-    <div
+    <Card
+      look="sm line"
       data-testid="reliability-card"
       data-level={record.level ?? "new"}
-      className="space-y-3 rounded-2xl border border-codiq-border bg-codiq-surface p-4"
+      className="space-y-3"
     >
       <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
         <ShieldCheck className="h-4 w-4 text-codiq-accent" aria-hidden />
@@ -65,6 +67,6 @@ export function ReliabilityCard({
         ))}
       </dl>
       <p className="text-[11px] leading-5 text-codiq-text-muted">{t("reliability.footnote")}</p>
-    </div>
+    </Card>
   );
 }

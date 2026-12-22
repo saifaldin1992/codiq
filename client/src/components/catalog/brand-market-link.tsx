@@ -85,13 +85,14 @@ export function BrandMarketLink({
         <span data-testid="brand-market-linked">
           {t("platformBrands.link.linked", { name: linked.name })}
         </span>
-        <button
+        <Button
+          variant="text"
           type="button"
-          className="font-bold text-codiq-text-muted underline"
+          className="underline text-codiq-text-muted"
           onClick={() => void link(null, t("platformBrands.link.undone"))}
         >
           {t("platformBrands.link.unlink")}
-        </button>
+        </Button>
       </p>
     );
   if (brand.suggestion)
@@ -112,13 +113,14 @@ export function BrandMarketLink({
   return searching ? (
     <BrandSearch storeBase={storeBase} link={link} />
   ) : (
-    <button
+    <Button
+      variant="text"
       type="button"
       data-testid="brand-market-choose"
-      className="mt-1 text-xs font-bold text-codiq-accent"
+      className="mt-1"
       onClick={() => setSearching(true)}
     >
       {t("platformBrands.link.choose")}
-    </button>
+    </Button>
   );
 }

@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 
 type Entitlement = { feature: string; label: string; limit: number; used: number };
@@ -81,7 +81,7 @@ export function SubscriptionPanel() {
 
   return (
     <div className="max-w-[860px] space-y-5">
-      <PanelCard>
+      <Card look="xl">
         <div className="mb-5 flex items-center justify-between">
           <SectionLabel icon={Gauge}>اشتراكك واستهلاكك الفعلي</SectionLabel>
           <Button
@@ -224,7 +224,7 @@ export function SubscriptionPanel() {
             </div>
           </>
         ) : null}
-      </PanelCard>
+      </Card>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { menuRowClass } from "./menu-row";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type StaffMenuEntry = {
   id: string;
@@ -112,20 +113,16 @@ export function SessionCheck({ children }: { children: ReactNode }) {
   );
 }
 
-const HERO = [
-  "relative mx-5 overflow-hidden rounded-[28px] border border-codiq-surface bg-codiq-surface px-6",
-  "py-6 shadow-[0_12px_36px_rgba(32,52,87,0.055)] sm:mx-8 sm:px-9 sm:py-7 lg:mx-10",
-].join(" ");
 
 export function StaffHero({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <section className={HERO}>
+    <Card as="section" look="xl" className="relative mx-5 overflow-hidden sm:mx-8 lg:mx-10">
       <p className="text-xs font-bold text-codiq-accent">{eyebrow}</p>
       <h1 className="mt-2 text-3xl font-bold text-codiq-text">{title}</h1>
       <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-secondary">
         {t("shell.staff.permissionsHint")}
       </p>
       <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-    </section>
+    </Card>
   );
 }

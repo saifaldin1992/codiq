@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { type Scope, type OrderStatus, basePath, api, errorMessage, Notice } from "./shared";
 import { MessageCustomerForm } from "../StoreMessagesWorkspace";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 /**
  * Marketplace M6 — the market side of one order: the finer delivery step the
@@ -103,10 +104,7 @@ export function OrderMarketPanel({
     }
   }
   return (
-    <section
-      className="space-y-4 rounded-[24px] bg-codiq-surface p-5 shadow-sm"
-      data-testid="order-market-panel"
-    >
+    <Card as="section" look="lg soft" className="space-y-4" data-testid="order-market-panel">
       <h3 className="text-base font-bold text-codiq-text">السوق</h3>
       <MessageCustomerForm storeSlug={scope.storeSlug} orderId={orderId} />
       {stageOpen ? (
@@ -185,6 +183,6 @@ export function OrderMarketPanel({
           ) : null}
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }

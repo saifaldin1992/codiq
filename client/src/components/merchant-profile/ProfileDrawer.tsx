@@ -10,6 +10,7 @@ import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { EditableField } from "./EditableField";
+import { Button } from "@/components/ui/button";
 
 type Profile = {
   ownerName: string | null;
@@ -116,15 +117,16 @@ function Identifiers({ profile, onSecurity }: { profile: Profile; onSecurity: ()
         </div>
       </dl>
       <p className="text-xs leading-6 text-codiq-text-muted">{t("profile.identifiersHint")}</p>
-      <button
+      <Button
+        variant="text"
         type="button"
         data-testid="profile-security"
         onClick={onSecurity}
-        className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-codiq-accent hover:underline"
+        className="mt-2"
       >
         <ShieldCheck className="h-4 w-4" />
         {t("profile.security")}
-      </button>
+      </Button>
     </>
   );
 }

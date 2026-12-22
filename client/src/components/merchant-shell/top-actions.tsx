@@ -14,6 +14,7 @@ import {
   type AttentionCounts,
 } from "@/lib/store-attention";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const QUICK = [
   { key: "product", path: "/merchant/dashboard/products/add" },
@@ -39,20 +40,22 @@ export function MerchantTopActions({ counts, go }: Props) {
   const total = attentionTotal(counts);
   return (
     <div className="relative flex items-center gap-2">
-      <button
+      <Button
+        variant="outline"
+        size="xs"
         type="button"
-        className={pill}
         aria-expanded={open === "create"}
         aria-label={t("shell.quick.title")}
         onClick={() => toggle("create")}
       >
         <Plus className="h-4 w-4" />
         <span className="hidden sm:inline">{t("shell.quick.title")}</span>
-      </button>
+      </Button>
       {counts ? (
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           type="button"
-          className={pill}
           aria-expanded={open === "attention"}
           data-testid="top-attention"
           aria-label={t("shell.attention.title")}
@@ -63,7 +66,7 @@ export function MerchantTopActions({ counts, go }: Props) {
           <Badge tone="neutral" size="sm" className="tabular-nums">
             {total}
           </Badge>
-        </button>
+        </Button>
       ) : null}
       <AllSectionsButton className={pill} go={go} />
       {open === "create" ? (

@@ -5,6 +5,7 @@
 import { ClipboardList } from "lucide-react";
 import { arOrderReturns as words } from "@/i18n/ar-order-returns";
 import { formatDate, labelForActor, statuses, type OrderEvent } from "./shared";
+import { Card } from "@/components/ui/card";
 
 const DOT =
   "relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full " +
@@ -16,7 +17,7 @@ const reasonWords = (code: string) =>
 
 export function StatusHistory({ events }: { events: OrderEvent[] }) {
   return (
-    <section className="rounded-[24px] bg-codiq-surface p-5 shadow-sm sm:p-6">
+    <Card as="section" look="lg soft">
       <h3 className="text-base font-bold text-codiq-text">{words.historyTitle}</h3>
       <div className="mt-5 space-y-0">
         {events.map((event, index) => (
@@ -57,6 +58,6 @@ export function StatusHistory({ events }: { events: OrderEvent[] }) {
           <p className="text-sm text-codiq-text-muted">{words.historyEmpty}</p>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }

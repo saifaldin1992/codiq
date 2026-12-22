@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 import { ProductPickerDialog } from "@/components/catalog/product-picker";
 import { t } from "@/i18n";
 
@@ -184,10 +185,7 @@ function CollectionCard(props: {
     void save(next);
   };
   return (
-    <li
-      data-testid="store-collection"
-      className="space-y-3 rounded-[22px] bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="li" look="lg soft" data-testid="store-collection" className="space-y-3">
       <CollectionHeader
         collection={collection}
         patch={patch}
@@ -212,7 +210,7 @@ function CollectionCard(props: {
         />
         <CampaignControls collection={collection} storeSlug={props.storeSlug} patch={patch} />
       </div>
-    </li>
+    </Card>
   );
 }
 

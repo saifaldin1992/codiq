@@ -13,6 +13,7 @@ import { notifyDone } from "@/lib/notify";
 import { formatWhen } from "@/components/pos-review-queue";
 import { Notice } from "@/components/ui/notice";
 import { TextAreaField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
 
 type Sent = {
   id: string;
@@ -141,7 +142,7 @@ function Composer({
 export function PushBroadcastPanel({ storeSlug }: { storeSlug?: string }) {
   const { overview, failure, send } = useBroadcasts(storeSlug ?? "");
   return (
-    <section className="space-y-4 rounded-2xl bg-codiq-surface p-5" data-testid="push-broadcast">
+    <Card as="section" look="lg soft" className="space-y-4" data-testid="push-broadcast">
       <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
         <BellRing className="h-5 w-5 text-codiq-accent" /> {t("pushBroadcast.title")}
       </h2>
@@ -160,6 +161,6 @@ export function PushBroadcastPanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       <h3 className="text-sm font-bold text-codiq-text">{t("pushBroadcast.history")}</h3>
       {overview ? <History broadcasts={overview.broadcasts} /> : null}
-    </section>
+    </Card>
   );
 }

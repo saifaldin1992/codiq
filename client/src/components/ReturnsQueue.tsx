@@ -23,6 +23,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { EmptyLine } from "@/components/ui/empty-state";
 
 type ReturnRequest = {
   id: string;
@@ -127,7 +129,8 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
     <div className="max-w-[1030px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={RotateCcw}>طلبات الإرجاع</SectionLabel>
-        <Button aria-label={t("fieldName.refresh")}
+        <Button
+          aria-label={t("fieldName.refresh")}
           variant="ghost"
           size="sm"
           onClick={() => void load()}
@@ -154,9 +157,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
         <LoadingLine />
       ) : null}
       {requests && requests.length === 0 ? (
-        <p className="rounded-2xl bg-codiq-surface px-4 py-6 text-center text-sm text-codiq-text-muted shadow-sm">
-          لا طلبات إرجاع.
-        </p>
+        <EmptyLine>لا طلبات إرجاع.</EmptyLine>
       ) : null}
 
       <ul className="space-y-2">
@@ -168,10 +169,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
           const left = daysLeft(item.reversalDeadline);
           const open = item.status === "requested";
           return (
-            <li
-              key={item.id}
-              className="rounded-2xl border border-codiq-border bg-codiq-surface px-4 py-3 shadow-sm"
-            >
+            <Card as="li" look="sm" key={item.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold text-codiq-text">
@@ -280,7 +278,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                   </div>
                 </form>
               ) : null}
-            </li>
+            </Card>
           );
         })}
       </ul>

@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { Database } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type DataCell = {
   code: string;
@@ -28,10 +29,7 @@ export function DataCellsPanel() {
   }, []);
   if (!cells?.length) return null;
   return (
-    <section
-      data-testid="platform-data-cells"
-      className="rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" data-testid="platform-data-cells">
       <p className="mb-1 flex items-center gap-2 text-sm font-bold text-codiq-text">
         <Database className="h-4 w-4 text-codiq-accent" /> بيئات البيانات
       </p>
@@ -63,6 +61,6 @@ export function DataCellsPanel() {
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

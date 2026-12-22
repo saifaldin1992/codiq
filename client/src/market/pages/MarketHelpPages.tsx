@@ -37,12 +37,9 @@ import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { TextAreaField, TextField } from "@/components/ui/field";
-
-const tabClass = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface text-codiq-text-secondary"}`;
-const card = "space-y-3 rounded-[24px] bg-codiq-surface p-4 shadow-sm";
-const primary =
-  "flex w-full items-center justify-center gap-2 rounded-full bg-codiq-accent py-3 text-sm font-bold text-codiq-surface disabled:opacity-60";
+import { Card } from "@/components/ui/card";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 const loading = (
   <LoadingLine className="text-center" />
 );
@@ -74,24 +71,20 @@ export function MarketFavouritesPage() {
     <div className="space-y-4" data-testid="market-favourites">
       <h1 className="text-xl font-black text-codiq-text">المفضّلة</h1>
       <div className="flex gap-2">
-        <button
-          type="button"
-          aria-pressed={tab === "products"}
+        <Chip
+          on={tab === "products"}
           onClick={() => navigate("/favourites")}
-          className={tabClass(tab === "products")}
           data-testid="market-favourites-tab-products"
         >
           المنتجات
-        </button>
-        <button
-          type="button"
-          aria-pressed={tab === "stores"}
+        </Chip>
+        <Chip
+          on={tab === "stores"}
           onClick={() => navigate("/favourites?tab=stores")}
-          className={tabClass(tab === "stores")}
           data-testid="market-favourites-tab-stores"
         >
           المتاجر
-        </button>
+        </Chip>
       </div>
       {!list.items ? loading : null}
       {list.items?.length === 0 ? (
@@ -204,14 +197,14 @@ export function MarketNotificationsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-black text-codiq-text">الإشعارات</h1>
         {unread ? (
-          <button
+          <Button
+            variant="text"
             type="button"
             onClick={() => void readAll()}
-            className="inline-flex items-center gap-1 text-xs font-bold text-codiq-accent"
             data-testid="market-notifications-read-all"
           >
             <CheckCheck className="h-4 w-4" /> تحديد الكلّ كمقروء
-          </button>
+          </Button>
         ) : null}
       </div>
       {!list.items ? loading : null}
@@ -341,7 +334,7 @@ export function MarketHelpPage() {
         }}
         role="search"
       >
-        <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface px-3 py-2.5 shadow-sm">
+        <Card as="label" look="sm soft" className="flex items-center gap-2">
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={query}
@@ -355,13 +348,13 @@ export function MarketHelpPage() {
             className="w-full bg-transparent text-sm outline-none"
             data-testid="market-help-search"
           />
-        </label>
+        </Card>
       </form>
       <Failure text={failure} />
       {!help ? (
         loading
       ) : help.query ? (
-        <section className={card} data-testid="market-help-results">
+        <Card as="section" look="md" className="space-y-3" data-testid="market-help-results">
           <p className="text-sm font-black text-codiq-text">نتائج «{help.query}»</p>
           {help.results.length ? (
             help.results.map((article) => <Answer key={article.id} article={article} />)
@@ -370,32 +363,34 @@ export function MarketHelpPage() {
               لم نجد إجابة. جرّب كلمات أخرى أو تواصل معنا.
             </p>
           )}
-        </section>
+        </Card>
       ) : (
         <>
           {help.quick.length ? (
-            <section className={card} data-testid="market-help-quick">
+            <Card as="section" look="md" className="space-y-3" data-testid="market-help-quick">
               <p className="text-sm font-black text-codiq-text">حلول سريعة</p>
               {help.quick.map((article) => (
                 <Answer key={article.id} article={article} />
               ))}
-            </section>
+            </Card>
           ) : null}
           {help.sections.map((section) => (
-            <section
+            <Card
+              as="section"
+              look="md"
               key={section.id}
-              className={card}
+              className="space-y-3"
               data-testid={`market-help-section-${section.slug}`}
             >
               <p className="text-sm font-black text-codiq-text">{section.title}</p>
               {section.articles.map((article) => (
                 <Answer key={article.id} article={article} />
               ))}
-            </section>
+            </Card>
           ))}
         </>
       )}
-      <section className={card} data-testid="market-help-contact">
+      <Card as="section" look="md" className="space-y-3" data-testid="market-help-contact">
         <p className="text-sm font-black text-codiq-text">ما زلت تحتاج مساعدة؟</p>
         {contacts?.hours ? (
           <p className="text-xs text-codiq-text-secondary">
@@ -405,7 +400,7 @@ export function MarketHelpPage() {
         <div className="grid gap-2">
           <Link
             href="/help/contact"
-            className="flex items-center justify-center gap-2 rounded-full bg-codiq-accent py-2.5 text-sm font-bold text-codiq-surface"
+            className={buttonLook()}
             data-testid="market-help-contact-form"
           >
             <Send className="h-4 w-4" /> راسلنا
@@ -415,7 +410,7 @@ export function MarketHelpPage() {
               href={`https://wa.me/${contacts.whatsapp.replace(/[^\d]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-full border border-codiq-border py-2.5 text-sm font-bold text-codiq-text"
+              className={buttonLook({ variant: "outline" })}
             >
               <MessageCircle className="h-4 w-4" /> واتساب
             </a>
@@ -424,32 +419,30 @@ export function MarketHelpPage() {
             <div className="flex gap-2">
               <a
                 href={`tel:${contacts.phone}`}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full border border-codiq-border py-2.5 text-sm font-bold text-codiq-text"
+                className={buttonLook({ variant: "outline", className: "flex-1" })}
               >
                 <Phone className="h-4 w-4" /> <span dir="ltr">{displayPhone(contacts.phone)}</span>
               </a>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 aria-label="نسخ الرقم"
                 onClick={() =>
                   void copyAndNotify(displayPhone(contacts.phone ?? ""), "نُسخ الرقم.")
                 }
-                className="rounded-full border border-codiq-border px-4 text-codiq-text"
               >
                 <Copy className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           ) : null}
           {contacts?.email ? (
-            <a
-              href={`mailto:${contacts.email}`}
-              className="flex items-center justify-center gap-2 rounded-full border border-codiq-border py-2.5 text-sm font-bold text-codiq-text"
-            >
+            <a href={`mailto:${contacts.email}`} className={buttonLook({ variant: "outline" })}>
               <Mail className="h-4 w-4" /> {contacts.email}
             </a>
           ) : null}
         </div>
-      </section>
+      </Card>
     </div>
   );
 }
@@ -518,19 +511,17 @@ export function MarketContactPage() {
         ← المساعدة
       </Link>
       <h1 className="text-xl font-black text-codiq-text">تواصل معنا</h1>
-      <section className={card}>
+      <Card as="section" look="md" className="space-y-3">
         <div className="flex flex-wrap gap-2">
           {kinds.map((entry) => (
-            <button
+            <Chip
+              on={kind === entry.code}
               key={entry.code}
-              type="button"
-              aria-pressed={kind === entry.code}
               onClick={() => setKind(entry.code)}
-              className={tabClass(kind === entry.code)}
               data-testid={`market-contact-kind-${entry.code}`}
             >
               {entry.label}
-            </button>
+            </Chip>
           ))}
         </div>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
@@ -572,16 +563,17 @@ export function MarketContactPage() {
             : `${body.trim().length.toLocaleString("ar-IQ")} / ٢٠٠٠`}
         </p>
         <Failure text={failure} />
-        <button
+        <Button
+          size="lg"
           type="submit"
           disabled={busy || body.trim().length < 10 || !name.trim()}
-          className={primary}
+          className="w-full"
           data-testid="market-contact-submit"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{" "}
           إرسال
-        </button>
-      </section>
+        </Button>
+      </Card>
     </form>
   );
 }
@@ -636,7 +628,7 @@ export function MarketFeedbackPage() {
   return (
     <div className="space-y-4" data-testid="market-feedback">
       <h1 className="text-xl font-black text-codiq-text">قيّم التطبيق</h1>
-      <section className={`${card} text-center`}>
+      <Card as="section" look="md" className="space-y-3 text-center">
         <p className="text-sm font-bold text-codiq-text">ما رأيك بتجربتك في السوق؟</p>
         <div className="flex justify-center">
           <Stars
@@ -652,20 +644,18 @@ export function MarketFeedbackPage() {
             {likes.map((like) => {
               const on = liked.includes(like.code);
               return (
-                <button
+                <Chip
+                  on={on}
                   key={like.code}
-                  type="button"
-                  aria-pressed={on}
                   onClick={() =>
                     setLiked(
                       on ? liked.filter((code) => code !== like.code) : [...liked, like.code]
                     )
                   }
-                  className={tabClass(on)}
                   data-testid={`market-feedback-like-${like.code}`}
                 >
                   {like.label}
-                </button>
+                </Chip>
               );
             })}
           </div>
@@ -681,16 +671,17 @@ export function MarketFeedbackPage() {
           />
         ) : null}
         <Failure text={failure} />
-        <button
+        <Button
+          size="lg"
           type="button"
           disabled={!stars || busy}
           onClick={() => void submit()}
-          className={primary}
+          className="w-full"
           data-testid="market-feedback-submit"
         >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} إرسال التقييم
-        </button>
-      </section>
+        </Button>
+      </Card>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { X } from "lucide-react";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { SelectField, TextField } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 
 export type Variant = {
   id: string;
@@ -73,14 +74,12 @@ function PickedProduct({
       <div className="flex gap-2">
         <span className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-codiq-accent-soft px-3 py-2 text-sm font-bold text-codiq-accent-hover">
           <span className="truncate">{product.name}</span>
-          <button
-            type="button"
+          <IconButton
+            icon={X}
             data-testid="orders-board-product-clear"
-            aria-label={t("orders.board.clearProduct")}
+            label={t("orders.board.clearProduct")}
             onClick={onClear}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          />
         </span>
         {variants.length ? (
           <SelectField

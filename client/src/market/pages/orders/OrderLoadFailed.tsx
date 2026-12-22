@@ -1,9 +1,7 @@
 import { Link } from "wouter";
 import { Package } from "lucide-react";
 import { MarketEmptyState } from "../../MarketEmptyState";
-
-const PILL =
-  "rounded-full bg-codiq-accent px-5 py-2.5 text-sm font-bold text-codiq-surface";
+import { Button, buttonLook } from "@/components/ui/button";
 
 /**
  * «Not found» only when the server said 404. A timeout on a weak connection used to say the
@@ -17,13 +15,13 @@ export function OrderLoadFailed(props: { text: string; missing: boolean; retry: 
       body={props.text}
       action={
         props.missing ? (
-          <Link href="/orders" className={PILL}>
+          <Link href="/orders" className={buttonLook()}>
             طلباتي
           </Link>
         ) : (
-          <button type="button" onClick={props.retry} className={PILL}>
+          <Button type="button" onClick={props.retry}>
             أعد المحاولة
-          </button>
+          </Button>
         )
       }
     />

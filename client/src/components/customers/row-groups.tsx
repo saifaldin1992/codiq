@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { changeMembers, type CustomerGroup, type GroupTag } from "@/lib/customer-groups";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 
 type Props = {
   storeSlug: string;
@@ -59,15 +60,12 @@ function GroupBadge(props: { tag: GroupTag; busy: boolean; onRemove: () => void 
   return (
     <Badge tone="accent" size="sm">
       {props.tag.name}
-      <button
-        type="button"
+      <IconButton
+        icon={X}
         disabled={props.busy}
         onClick={props.onRemove}
-        aria-label={t("customers.groups.removeFrom", { name: props.tag.name })}
-        className="rounded-full p-0.5 hover:bg-codiq-accent/10"
-      >
-        <X className="h-3 w-3" />
-      </button>
+        label={t("customers.groups.removeFrom", { name: props.tag.name })}
+      />
     </Badge>
   );
 }

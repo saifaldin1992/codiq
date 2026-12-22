@@ -28,6 +28,7 @@ import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 type PlanRow = {
   id: string;
@@ -141,10 +142,7 @@ function PlanCard({
   }
 
   return (
-    <div
-      data-testid={`plan-card-${plan.code}`}
-      className={`rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm ${plan.isActive ? "" : "opacity-60"}`}
-    >
+    <Card data-testid={`plan-card-${plan.code}`} className={plan.isActive ? "" : "opacity-60"}>
       <div className="mb-4 flex items-center justify-between">
         <div>
           <p className="text-base font-bold text-codiq-text">{plan.name}</p>
@@ -284,7 +282,7 @@ function PlanCard({
           {plan.subscribers.onOlderVersions} مشترك على إصدار أقدم — يحتفظون بشروطهم حتى التجديد
         </p>
       ) : null}
-    </div>
+    </Card>
   );
 }
 

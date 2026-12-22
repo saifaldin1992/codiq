@@ -10,6 +10,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 
 type PlanRow = { id: string; name: string; annualMonthsFree: number; isActive: boolean };
 
@@ -71,10 +72,7 @@ export function AnnualMonthsCard() {
   }, []);
 
   return (
-    <section
-      data-testid="annual-months-card"
-      className="max-w-[1030px] rounded-[22px] bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" look="lg soft" data-testid="annual-months-card" className="max-w-[1030px]">
       <h3 className="flex items-center gap-2 text-sm font-bold text-codiq-text">
         <CalendarRange className="h-4 w-4 text-codiq-accent" /> {t("annualMonths.title")}
       </h3>
@@ -87,6 +85,6 @@ export function AnnualMonthsCard() {
           <MonthsRow key={plan.id} plan={plan} />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

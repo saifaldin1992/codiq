@@ -11,6 +11,7 @@ import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
+import { Card } from "@/components/ui/card";
 import {
   DeliveryLog,
   NewWebhookForm,
@@ -95,7 +96,7 @@ export function WebhooksPanel({ storeSlug }: { storeSlug?: string }) {
   }
   const { overview } = hooks;
   return (
-    <section className="space-y-4 rounded-2xl bg-codiq-surface p-5" data-testid="webhooks">
+    <Card as="section" look="lg soft" className="space-y-4" data-testid="webhooks">
       <Intro />
       <NewWebhookForm events={overview?.events ?? []} add={add} />
       {secret ? <OneTimeSecret secret={secret} testId="webhook-secret" /> : null}
@@ -118,6 +119,6 @@ export function WebhooksPanel({ storeSlug }: { storeSlug?: string }) {
       </ul>
       <h3 className="font-bold text-codiq-text">{t("webhooks.log")}</h3>
       <DeliveryLog deliveries={overview?.deliveries ?? []} max={overview?.maxAttempts ?? 8} />
-    </section>
+    </Card>
   );
 }

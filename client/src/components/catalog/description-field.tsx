@@ -9,6 +9,7 @@ import { t } from "@/i18n";
 import { RichDescription } from "@/components/rich/description";
 import { applyMarkup, type MarkupKind } from "@/lib/rich-description";
 import { TextAreaField } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 const TOOLS = [
   ["heading", Heading, "description.heading"],
@@ -41,17 +42,18 @@ export function DescriptionField(props: {
         </span>
         <span className="flex gap-1">
           {TOOLS.map(([kind, Icon, label]) => (
-            <button
+            <Button
+              variant="outline"
+              size="icon-xs"
               key={kind}
               type="button"
               aria-label={t(label)}
               title={t(label)}
               data-testid={`description-${kind}`}
               onClick={() => mark(kind)}
-              className="grid h-7 w-7 place-items-center rounded-lg border border-codiq-border text-codiq-text-secondary hover:bg-codiq-accent-soft"
             >
               <Icon className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           ))}
         </span>
       </span>

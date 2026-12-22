@@ -7,6 +7,8 @@ import { t } from "@/i18n";
 import { copyAndNotify } from "@/lib/notify";
 import { storefrontRequest } from "@/lib/storefront-api";
 import { accountCall } from "@/market/market-shopper";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 type Received = { productName: string; kind: "code" | "content"; payload: string };
 
@@ -29,13 +31,15 @@ function Payload({ value }: { value: string }) {
 
 function CopyButton({ value }: { value: string }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="xs"
       type="button"
-      className="shrink-0 rounded-lg border border-codiq-border px-2 py-1 text-[11px] font-bold"
+      className="rounded-lg"
       onClick={() => void copyAndNotify(value, t("digital.copied"))}
     >
       {t("digital.copy")}
-    </button>
+    </Button>
   );
 }
 
@@ -72,16 +76,13 @@ function ReceivedSection({ load }: { load: () => Promise<{ items: Received[] }> 
   }, [load]);
   if (!items.length) return null;
   return (
-    <section
-      data-testid="digital-received"
-      className="space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm"
-    >
+    <Card as="section" data-testid="digital-received" className="space-y-3">
       <div>
         <h2 className="text-base font-black text-codiq-text">{t("digital.received")}</h2>
         <p className="mt-1 text-xs text-codiq-text-muted">{t("digital.receivedHint")}</p>
       </div>
       <ReceivedList items={items} />
-    </section>
+    </Card>
   );
 }
 

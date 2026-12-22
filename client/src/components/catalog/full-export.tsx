@@ -6,12 +6,14 @@ import { Archive, FileDown } from "lucide-react";
 import { arStoreExport as words } from "@/i18n/ar-store-export";
 import { FullRestorePanel } from "./full-restore";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
+import { buttonLook } from "@/components/ui/button";
 
 export function FullExportCard({ storeSlug }: { storeSlug: string }) {
   if (!window.location.pathname.startsWith("/merchant/")) return null;
   const href = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/export/full.zip`;
   return (
-    <section className="rounded-[26px] border border-codiq-surface bg-codiq-surface p-7 shadow-sm sm:p-9">
+    <Card as="section" look="xl">
       <div className="flex items-center gap-3">
         <IconTile icon={Archive} />
         <div>
@@ -24,12 +26,12 @@ export function FullExportCard({ storeSlug }: { storeSlug: string }) {
         data-testid="store-full-export"
         href={href}
         download
-        className="mt-5 inline-flex items-center gap-2 rounded-xl border border-codiq-border-strong bg-codiq-surface px-4 py-2.5 text-sm font-bold text-codiq-accent transition hover:bg-codiq-canvas"
+        className={buttonLook({ variant: "outline-accent", className: "mt-5 rounded-xl" })}
       >
         <FileDown className="h-4 w-4" aria-hidden />
         {words.download}
       </a>
       <FullRestorePanel storeSlug={storeSlug} />
-    </section>
+    </Card>
   );
 }

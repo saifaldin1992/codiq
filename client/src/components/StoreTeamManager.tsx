@@ -25,17 +25,17 @@ import {
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { Notice } from "@/components/ui/notice";
 import type { StorePermissionCode } from "@/config/navigation";
-import { copyAndNotify } from "@/lib/notify";
 import { useStoreRoles } from "@/lib/store-roles";
 import {
   MemberRoleSelect,
   StoreRolesManager,
   type TeamMembership as Membership,
 } from "@/components/team";
-import { PanelCard } from "@/components/ui/panel-card";
+import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { LoginLinkRow } from "./team/LoginLinkRow";
 
 export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.view": "عرض المنتجات",
@@ -230,7 +230,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           }}
         />
       ) : null}
-      <PanelCard>
+      <Card look="xl">
         <SectionLabel icon={UserPlus} className="mb-2">
           إنشاء موظف بكلمة مرور مؤقتة (D14-05)
         </SectionLabel>
@@ -287,9 +287,9 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
             onCancel={() => setLinkCandidate(null)}
           />
         ) : null}
-      </PanelCard>
+      </Card>
 
-      <PanelCard>
+      <Card look="xl">
         <div className="mb-5 flex items-center justify-between">
           <SectionLabel icon={UsersRound}>أعضاء الفريق</SectionLabel>
           <Button
@@ -302,37 +302,19 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           </Button>
         </div>
         {failure ? (
-          <Notice tone="danger" className="mb-4" testId="team-error">
-            {failure}
-          </Notice>
+          <Notice tone="danger" className="mb-4" testId="team-error">{failure}</Notice>
         ) : null}
         {/* الموظف يصل بدعوة لا من الصفحة التعريفية (قرار المالك — رابط
             /staff/login حُذف منها)، فهذه هي الدعوة: التاجر ينسخها ويرسلها
             لموظفه على واتساب مع بريده وكلمة المرور المؤقتة. */}
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-codiq-accent-soft px-4 py-3 text-xs font-semibold text-codiq-accent-on-soft">
-          <span>رابط دخول موظفيك:</span>
-          <code
-            dir="ltr"
-            className="rounded-lg bg-codiq-surface px-2 py-1 font-bold"
-          >{`${window.location.origin}/staff/login`}</code>
-          <button
-            type="button"
-            data-testid="team-copy-staff-link"
-            className="rounded-lg border border-codiq-accent-on-soft px-2 py-1 font-bold transition hover:bg-codiq-surface"
-            onClick={() =>
-              void copyAndNotify(
-                `${window.location.origin}/staff/login`,
-                "نُسخ رابط الدخول — أرسله لموظفك."
-              )
-            }
-          >
-            نسخ
-          </button>
-        </div>
+        <LoginLinkRow
+          path="/staff/login"
+          label="رابط دخول موظفيك:"
+          copied="نُسخ رابط الدخول — أرسله لموظفك."
+          testId="team-copy-staff-link"
+        />
         {notice ? (
-          <Notice tone="success" className="mb-4" testId="team-notice">
-            {notice}
-          </Notice>
+          <Notice tone="success" className="mb-4" testId="team-notice">{notice}</Notice>
         ) : null}
         <StoreRolesManager
           storeSlug={storeSlug}
@@ -351,10 +333,11 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         ) : null}
         <div className="space-y-3">
           {team?.map((membership) => (
-            <div
+            <Card
+              look="sm line"
               key={membership.id}
               data-testid={`team-row-${membership.staff.email}`}
-              className={`rounded-2xl border px-4 py-4 ${membership.isActive ? "border-codiq-border bg-codiq-surface" : "border-dashed border-codiq-danger-border bg-codiq-surface"}`}
+              className={membership.isActive ? "" : "border-dashed border-codiq-danger-border"}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -462,10 +445,10 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   }
                 />
               ) : null}
-            </div>
+            </Card>
           ))}
         </div>
-      </PanelCard>
+      </Card>
     </div>
   );
 }

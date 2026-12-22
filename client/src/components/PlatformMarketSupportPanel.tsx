@@ -13,6 +13,8 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { Card } from "@/components/ui/card";
+import { Chip, ChipTabs } from "@/components/ui/chip";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -21,8 +23,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "messages", label: "رسائل تواصل معنا" },
   { id: "feedback", label: "تقييم التطبيق" },
 ];
-const card =
-  "space-y-3 rounded-[24px] border border-codiq-border bg-codiq-surface p-5 shadow-sm";
 type Report = { ok: (message: string) => void; fail: (message: string) => void };
 
 export function PlatformMarketSupportPanel() {
@@ -39,26 +39,14 @@ export function PlatformMarketSupportPanel() {
       setNotice(null);
     },
   };
+  const choose = (next: typeof tab) => {
+    setTab(next);
+    setFailure(null);
+    setNotice(null);
+  };
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-support">
-      <div className="flex flex-wrap gap-2">
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            aria-pressed={tab === entry.id}
-            onClick={() => {
-              setTab(entry.id);
-              setFailure(null);
-              setNotice(null);
-            }}
-            data-testid={`market-support-tab-${entry.id}`}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${tab === entry.id ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
-          >
-            {entry.label}
-          </button>
-        ))}
-      </div>
+      <ChipTabs entries={TABS} chosen={tab} onChoose={choose} testId="market-support-tab" />
       {failure ? (
         <Notice tone="danger" testId="market-support-error">{failure}</Notice>
       ) : null}
@@ -139,7 +127,7 @@ function HelpTab({ report }: { report: Report }) {
     );
   return (
     <div className="space-y-4">
-      <section className={card} data-testid="market-support-contacts">
+      <Card as="section" className="space-y-3" data-testid="market-support-contacts">
         <h3 className="font-bold text-codiq-text">بيانات التواصل مع الدعم</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <TextField
@@ -183,10 +171,10 @@ function HelpTab({ report }: { report: Report }) {
         >
           حفظ
         </Button>
-      </section>
+      </Card>
 
       {draft ? (
-        <section className={card} data-testid="market-support-article-form">
+        <Card as="section" className="space-y-3" data-testid="market-support-article-form">
           <h3 className="font-bold text-codiq-text">{draft.id ? "تعديل سؤال" : "سؤال جديد"}</h3>
           <SelectField
             aria-label={t("fieldName.faqSection")}
@@ -271,13 +259,14 @@ function HelpTab({ report }: { report: Report }) {
               إلغاء
             </Button>
           </div>
-        </section>
+        </Card>
       ) : null}
 
       {sections.map((section) => (
-        <section
+        <Card
+          as="section"
           key={section.id}
-          className={card}
+          className="space-y-3"
           data-testid={`market-support-section-${section.slug}`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -343,7 +332,8 @@ function HelpTab({ report }: { report: Report }) {
                       .join(" — ")}
                   </p>
                 </button>
-                <button
+                <Button
+                  variant="text"
                   type="button"
                   aria-label="حذف السؤال"
                   onClick={() =>
@@ -358,14 +348,14 @@ function HelpTab({ report }: { report: Report }) {
                   className="text-codiq-danger"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       ))}
 
-      <section className={card}>
+      <Card as="section" className="space-y-3">
         <h3 className="font-bold text-codiq-text">قسم جديد</h3>
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <TextField
@@ -395,7 +385,7 @@ function HelpTab({ report }: { report: Report }) {
             إضافة
           </Button>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }
@@ -443,18 +433,12 @@ function MessagesTab({ report }: { report: Report }) {
     void load();
   }, [load]);
   return (
-    <section className={card} data-testid="market-support-messages">
+    <Card as="section" className="space-y-3" data-testid="market-support-messages">
       <div className="flex gap-2">
         {(["new", "handled"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={status === value}
-            onClick={() => setStatus(value)}
-            className={`rounded-full px-3 py-1 text-xs font-bold ${status === value ? "bg-codiq-accent text-codiq-surface" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
-          >
+          <Chip on={status === value} key={value} onClick={() => setStatus(value)}>
             {value === "new" ? "جديدة" : "تمّت معالجتها"}
-          </button>
+          </Chip>
         ))}
       </div>
       {!messages ? <LoadingSkeleton /> : messages.length === 0 ? (
@@ -515,7 +499,7 @@ function MessagesTab({ report }: { report: Report }) {
           المزيد
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -548,7 +532,7 @@ function FeedbackTab() {
     return <LoadingSkeleton />;
   const top = Math.max(1, ...data.distribution.map((row) => row.count));
   return (
-    <section className={card} data-testid="market-support-feedback">
+    <Card as="section" className="space-y-3" data-testid="market-support-feedback">
       <p className="text-2xl font-black text-codiq-text">
         {data.average === null ? "—" : data.average.toLocaleString("ar-IQ")}{" "}
         <Star className="inline h-5 w-5 fill-codiq-rating text-codiq-rating" />{" "}
@@ -584,6 +568,6 @@ function FeedbackTab() {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

@@ -36,4 +36,6 @@ export const arHome = {
   "dateRange.label": "نطاق التاريخ",
   "dateRange.from": "من",
   "dateRange.to": "إلى",
+  "home.selectedPlan": "الخطة المختارة: {name}",
+  "home.clearPlan": "إلغاء اختيار الخطة",
 } as const;
