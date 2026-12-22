@@ -1323,7 +1323,7 @@
   },
   "client/src/market/pages/MarketHomePage.tsx": {
    "longLines": 0,
-   "oversize": 57,
+   "oversize": 51,
    "longFunctions": 2
   },
   "client/src/market/pages/MarketImageSearchPage.tsx": {

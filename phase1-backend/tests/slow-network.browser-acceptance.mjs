@@ -32,7 +32,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const budget = JSON.parse(readFileSync(join(here, "web-vitals-budget.json"), "utf8"));
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const dbUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
-const { web, base } = startWebServer({ port: 3293, dbUrl });
+const { web, base } = startWebServer({ port: 3401, dbUrl });
 
 /** Installed before any page script: collects LCP and CLS as the browser reports them. */
 const OBSERVE = `
@@ -44,6 +44,18 @@ const OBSERVE = `
     for (const entry of list.getEntries())
       if (!entry.hadRecentInput) window.__vitals.cls += entry.value;
   }).observe({ type: "layout-shift", buffered: true });
+`;
+
+/**
+ * The stand-in font until ours arrives is the machine's own. CI's is DejaVu Sans, the widest, and
+ * there the market's name wrapped and pushed the page down (ق-384): every machine measures with it.
+ */
+const WIDE_FALLBACK = `
+  new MutationObserver((_, seen) => {
+    if (!document.documentElement) return;
+    document.documentElement.style.setProperty("--font-sans", '"Inter", "Rubik", "DejaVu Sans"');
+    seen.disconnect();
+  }).observe(document, { childList: true });
 `;
 
 /** What says the page is up, so the measurement waits for real content. */
@@ -64,6 +76,7 @@ try {
     const context = await browser.newContext({ ...devices["Pixel 5"] });
     const page = await context.newPage();
     await page.addInitScript(OBSERVE);
+    await page.addInitScript(WIDE_FALLBACK);
     const cdp = await context.newCDPSession(page);
     await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", {

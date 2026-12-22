@@ -65,7 +65,8 @@ export function MarketShell({ children }: { children: ReactNode }) {
       <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-codiq-canvas">
         <header className="sticky top-0 z-30 space-y-3 border-b border-codiq-border bg-codiq-surface px-4 pb-3 pt-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            {/* One line in any font: a name that wrapped made the page jump when ours arrived. */}
+            <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
               <Link
                 href="/"
                 className="text-lg font-black tracking-tight text-codiq-accent"
@@ -103,7 +104,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-codiq-accent" />
               <span className="truncate">
-                التوصيل إلى:{" "}
+                <span className={shopper ? "sr-only" : ""}>التوصيل إلى: </span>
                 {marketLocation
                   ? [marketLocation.governorateName, marketLocation.districtName]
                       .filter(Boolean)
