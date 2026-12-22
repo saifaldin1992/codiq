@@ -164,7 +164,7 @@ try {
   await prisma.staff.deleteMany({});
   // Phase 30: subscriptions carry append-only billing history (ق-269); TRUNCATE passes its triggers.
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE subscription_events, subscription_payments, merchant_subscriptions"
+    "TRUNCATE TABLE subscription_events, subscription_payment_corrections, subscription_payments, merchant_subscriptions"
   );
   await prisma.store.deleteMany({});
   await prisma.merchant.deleteMany({});

@@ -4,6 +4,11 @@ export const arHome = {
   "home.verify.body":
     "أكمل بيانات التواصل والعنوان في واجهة المتجر؛ يمنح فريق Codiq شارة التوثيق بعد مراجعتها.",
   "home.verify.action": "أكمل البيانات",
+  "homeBalance.youOwe": "عليك لـ Codiq",
+  "homeBalance.owesYou": "لك عند Codiq",
+  "homeBalance.withPlan": "منها الاشتراك: {amount} د.ع.",
+  "homeBalance.hint": "نقد التوصيل يصلك من شركة التوصيل مباشرة.",
+  "homeBalance.open": "افتح المحفظة",
   "home.kpi.title": "مقارنة بالفترة السابقة",
   "home.kpi.hint": "الفترة نفسها طولاً قبل المدى المختار مباشرة. الطلبات الإلكترونية فقط.",
   "home.kpi.realised": "مبيعات محقّقة",

@@ -9,9 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { MerchantWalletCard } from "@/components/MerchantWalletCard";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
+import { useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
-import type { Entry, Settlement, Totals } from "@/lib/merchant-finance-types";
+import type { Entry, Totals } from "@/lib/merchant-finance-types";
+import { PaymentsList } from "@/components/account/PaymentsList";
+import { SettlementRow } from "@/components/account/SettlementRow";
+import { accountText, type SettledPeriod } from "@/lib/account";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -31,7 +34,7 @@ const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   },
 };
 
-export function MerchantFinancePanel() {
+export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
   // Review batch 7, ت-١: Baghdad's month and days — a UTC boundary dropped the first three
   // hours of every Baghdad day from the report.
   const period = useMonthToDate();
@@ -48,7 +51,7 @@ export function MerchantFinancePanel() {
   const range = from && to ? `from=${dayStartIso(from)}&to=${dayEndIso(to)}` : null;
   const latest = useRef(0);
   const [loadingEntries, setLoadingEntries] = useState(false);
-  const [settlements, setSettlements] = useState<Settlement[] | null>(null);
+  const [settlements, setSettlements] = useState<SettledPeriod[] | null>(null);
   // 20-2: settlements were capped at 100 with no page 2, so a merchant in his
   // third year could not reach his first year's payouts — on the screen that
   // exists to prove what he was paid.
@@ -130,13 +133,13 @@ export function MerchantFinancePanel() {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <MerchantWalletCard />
+      <MerchantWalletCard storeSlug={storeSlug} />
       <FinancePeriod
         period={period}
         onRefresh={() => void load()}
         title={
           <SectionLabel icon={Banknote}>
-            مستحقاتك المالية — من السجل المحمي غير القابل للتعديل
+            {accountText("ledger")}
           </SectionLabel>
         }
       />
@@ -218,32 +221,13 @@ export function MerchantFinancePanel() {
             ) : null}
           </Card>
           <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
-            <p className="mb-3 text-sm font-bold text-codiq-text">التسويات المسجلة</p>
+            <p className="mb-3 text-sm font-bold text-codiq-text">{accountText("settlements")}</p>
             {settlements?.length === 0 ? (
-              <p className="text-xs text-codiq-text-muted">
-                لا توجد تسويات بعد؛ تسجلها إدارة المنصة عند تحويل المستحقات.
-              </p>
+              <p className="text-xs text-codiq-text-muted">{accountText("noSettlements")}</p>
             ) : null}
             <div className="space-y-1.5">
               {settlements?.map((settlement) => (
-                <p
-                  key={settlement.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-codiq-surface px-3 py-2 text-xs text-codiq-text-secondary shadow-sm"
-                >
-                  <span dir="ltr">
-                    {dateOnly(settlement.periodFrom)} → {dateOnly(settlement.periodTo)}
-                  </span>
-                  {/* Audit 17-ب: the money he RECEIVED leads the row — it used to print only the
-                     commission he lost. */}
-                  <span>
-                    <b data-testid="merchant-settlement-net" className="text-codiq-text">
-                      استلمت: {money.format(settlement.netPayoutIqd ?? 0)} د.ع
-                    </b>{" "}
-                    · طلبات: {settlement.ordersCount} · عمولة:{" "}
-                    {money.format(settlement.commissionIqd)} د.ع
-                    {settlement.note ? ` · ${settlement.note}` : ""}
-                  </span>
-                </p>
+                <SettlementRow key={settlement.id} row={settlement} viewer="merchant" />
               ))}
             </div>
             <LoadMoreButton
@@ -252,6 +236,10 @@ export function MerchantFinancePanel() {
               onLoad={(cursor) => void loadMoreSettlements(cursor)}
               testId="merchant-settlements-more"
             />
+          </div>
+          <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
+            <p className="mb-3 text-sm font-bold text-codiq-text">{accountText("payments")}</p>
+            <PaymentsList url="/api/merchant/finance/payments" viewer="merchant" />
           </div>
         </>
       ) : null}

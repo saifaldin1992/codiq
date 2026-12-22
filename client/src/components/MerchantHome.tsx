@@ -37,10 +37,12 @@ import { Button, buttonLook } from "@/components/ui/button";
 import { CodOutstandingCard } from "@/components/CodOutstandingCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
+import { HomeBalanceCard, HomeBalanceStrip, type HomeWallet } from "@/components/home/HomeBalance";
 import { PeriodIndicators } from "@/components/home/PeriodIndicators";
 import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
+import { paymentStatusLabel } from "@/lib/payment-status";
 import { shareStoreLink } from "@/lib/store-share";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -82,16 +84,7 @@ type Home = {
     products: { id: string; name: string; stockQuantity: number; lowStockThreshold: number }[];
   };
   /** null for staff: the wallet is the merchant's, across all his stores (audit 14-أ). */
-  wallet: {
-    pendingNetIqd: number;
-    pendingOrders: number;
-    lastSettlement: {
-      id: string;
-      periodTo: string;
-      netPayoutIqd: number;
-      createdAt: string;
-    } | null;
-  } | null;
+  wallet: HomeWallet | null;
   recentOrders: {
     id: string;
     orderNumber: string;
@@ -125,14 +118,6 @@ const PAYMENT_LABEL: Record<string, string> = {
   market_card: "بطاقة (السوق)",
   market_instalments: "أقساط (السوق)",
   market_partner: "التطبيق الشريك",
-};
-const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  unpaid: "غير مدفوع",
-  paid: "مدفوع",
-  awaiting_transfer: "بانتظار التحويل",
-  awaiting_payment: "بانتظار الدفع",
-  instalments: "بالأقساط",
-  refunded: "أُعيد المبلغ",
 };
 const PROMO_KEY = "codiq:merchant-home:promo:v1";
 
@@ -448,16 +433,7 @@ export function MerchantHome({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {home.wallet ? (
-            <div>
-              <p className="text-[11px] font-bold text-codiq-text-muted">
-                الرصيد (دينار عراقي)
-              </p>
-              <p className="text-lg font-black tabular-nums text-codiq-text">
-                {money(home.wallet.pendingNetIqd)}
-              </p>
-            </div>
-          ) : null}
+          {home.wallet ? <HomeBalanceStrip wallet={home.wallet} /> : null}
           <div className="flex items-center gap-2">
             <Button
               type="button"
@@ -827,7 +803,7 @@ export function MerchantHome({
                               {order.paymentStatus === "awaiting_transfer" ||
                               order.paymentStatus === "awaiting_payment" ? (
                                 <Badge tone="warning" size="sm" className="mr-1">
-                                  {PAYMENT_STATUS_LABEL[order.paymentStatus]}
+                                  {paymentStatusLabel(order.paymentStatus)}
                                 </Badge>
                               ) : null}
                             </td>
@@ -890,33 +866,12 @@ export function MerchantHome({
         </div>
 
         <aside className="space-y-4">
-          {home.wallet
-            ? ((wallet) => (
-                <Card as="section" data-testid="home-balance">
-                  <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-                    <Wallet className="h-4 w-4 text-codiq-accent" />
-                    الرصيد المتاح
-                  </p>
-                  <p className="mt-2 text-2xl font-black tabular-nums text-codiq-text">
-                    {money(wallet.pendingNetIqd)}
-                  </p>
-                  <p className="mt-1 text-[11px] text-codiq-text-muted">
-                    {wallet.pendingOrders
-                      ? `صافي ${number.format(wallet.pendingOrders)} طلب مكتمل لم يُسوَّ بعد.`
-                      : "لا مبالغ بانتظار التسوية."}
-                    {wallet.lastSettlement
-                      ? ` آخر تسوية: ${money(wallet.lastSettlement.netPayoutIqd)}.`
-                      : ""}
-                  </p>
-                  <Button type="button" variant="outline" size="sm"
-                    className="mt-3 w-full"
-                    onClick={() => navigate(dashboard("/orders/settlements"))}
-                  >
-                    مراجعة التسويات
-                  </Button>
-                </Card>
-              ))(home.wallet)
-            : null}
+          {home.wallet ? (
+            <HomeBalanceCard
+              wallet={home.wallet}
+              onOpen={() => navigate(dashboard("/orders/settlements"))}
+            />
+          ) : null}
           <CodOutstandingCard storeSlug={storeSlug} href={dashboard("/orders/delivery")} />
           <Card as="section" data-testid="home-address">
             <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">

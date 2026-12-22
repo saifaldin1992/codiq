@@ -57,6 +57,7 @@ export interface InstalmentLender {
     reference: string;
   }): Promise<{ planRef: string }>;
   confirmPlan(input: { planRef: string; code: string }): Promise<boolean>;
+  /** Both may be told twice — an answer can be lost — and the second time changes nothing. */
   cancelPlan(input: { planRef: string }): Promise<void>;
   /** After a return: the plan now covers `amountIqd` (0 closes it). */
   adjustPlan(input: { planRef: string; amountIqd: number }): Promise<void>;

@@ -38,6 +38,19 @@ assert.equal(time.baghdadDayOf(time.dayForDisplay("2026-11-01")), "2026-11-01");
 assert.match(time.baghdadToday(), /^\d{4}-\d{2}-\d{2}$/);
 assert.equal(time.baghdadMonthKey(), time.baghdadToday().slice(0, 7));
 
+// The shared formatters are built before main.tsx runs: they name the zone themselves.
+const locale = await import("../../client/src/lib/locale.ts");
+const late = new Date(time.fromBaghdadInput("2026-11-28T01:30")); // 22:30 UTC on the 27th
+const inBaghdad = { dateStyle: "medium", timeZone: "Asia/Baghdad" };
+assert.equal(
+  locale.dayFormat.format(late),
+  new Intl.DateTimeFormat(locale.LOCALE, inBaghdad).format(late)
+);
+assert.equal(
+  locale.dateTimeFormat.format(late),
+  new Intl.DateTimeFormat(locale.LOCALE, { ...inBaghdad, timeStyle: "short" }).format(late)
+);
+
 // 2 and 3. the rest of the client
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.resolve(HERE, "..", "..", "client", "src");

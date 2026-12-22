@@ -25,6 +25,7 @@ const STATUS_LABELS: Record<string, string> = {
   expired: "انتهت المهلة",
   cancelled: "ملغي",
   refunded: "مُسترد",
+  adjusting: "بانتظار التعديل",
   adjusted: "عُدّل بعد الإرجاع",
 };
 

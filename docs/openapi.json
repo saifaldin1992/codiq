@@ -4,7 +4,7 @@
     "title": "CODIQ — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 710 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 716 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -121,6 +121,9 @@
     },
     {
       "name": "merchant"
+    },
+    {
+      "name": "merchant-account"
     },
     {
       "name": "merchant-attention"
@@ -598,6 +601,7 @@
                   "INVALID_OVERRIDE_WINDOW",
                   "INVALID_OWNER_NAME",
                   "INVALID_PASSWORD",
+                  "INVALID_PAYMENT_DATE",
                   "INVALID_PERMISSION_CODE",
                   "INVALID_PHONE",
                   "INVALID_PIXEL_FORMAT",
@@ -702,7 +706,9 @@
                   "ORDER_VERSION_CONFLICT",
                   "OVERRIDE_NOT_FOUND",
                   "OVERRIDE_TARGET_REQUIRED",
+                  "OWNER_ONLY",
                   "OWNER_ONLY_FIELD",
+                  "PAID_DAYS_LEFT",
                   "PARTNER_ALREADY_LINKED",
                   "PARTNER_BODY_INVALID",
                   "PARTNER_NOT_LINKED",
@@ -717,12 +723,15 @@
                   "PASSWORD_CHANGE_REQUIRED",
                   "PASSWORD_UNCHANGED",
                   "PAYMENTS_OFF",
+                  "PAYMENT_ALREADY_CORRECTED",
                   "PAYMENT_AMOUNT_MISMATCH",
+                  "PAYMENT_LINK_IN_PROGRESS",
                   "PAYMENT_LINK_NOT_FOUND",
                   "PAYMENT_METHOD_NOT_SUPPORTED",
                   "PAYMENT_METHOD_UNAVAILABLE",
                   "PAYMENT_NOTIFICATION_EMPTY",
                   "PAYMENT_NOT_FOUND",
+                  "PAYMENT_NOT_LAST",
                   "PAYMENT_PROVIDER_UNAVAILABLE",
                   "PAYMENT_SIGNATURE_INVALID",
                   "PICKUP_NOT_AVAILABLE",
@@ -856,6 +865,7 @@
                   "STORE_SEPARATED_FROM_MARKET",
                   "STORE_SUSPENDED",
                   "STORE_TEMPORARILY_READ_ONLY",
+                  "SUBSCRIPTION_CHANGED",
                   "SUSPENSION_REASON_REQUIRED",
                   "TEAM_MEMBER_LEFT",
                   "TEAM_MEMBER_NOT_FOUND",
@@ -4319,6 +4329,7 @@
               "expired",
               "cancelled",
               "refunded",
+              "adjusting",
               "adjusted"
             ]
           },
@@ -6557,10 +6568,40 @@
       "platform.approveUpgradeRequestSchema": {
         "type": "object",
         "properties": {
+          "expectedSubscriptionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceptLostDays": {
+            "type": "boolean"
+          },
           "paymentReceived": {
             "type": "boolean"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "zaincash",
+              "asiahawala",
+              "fib",
+              "qicard",
+              "bank_transfer",
+              "other"
+            ]
           }
-        }
+        },
+        "required": [
+          "expectedSubscriptionId"
+        ]
       },
       "platform.assignMerchantSubscriptionSchema": {
         "type": "object",
@@ -6568,12 +6609,53 @@
           "planCode": {
             "type": "string"
           },
+          "expectedSubscriptionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceptLostDays": {
+            "type": "boolean"
+          },
           "paymentReceived": {
             "type": "boolean"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "zaincash",
+              "asiahawala",
+              "fib",
+              "qicard",
+              "bank_transfer",
+              "other"
+            ]
           }
         },
         "required": [
-          "planCode"
+          "planCode",
+          "expectedSubscriptionId"
+        ]
+      },
+      "platform.correctPaymentSchema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "platform.createManualMerchantSchema": {
@@ -6726,9 +6808,106 @@
           "action"
         ]
       },
+      "platform.planChangePreviewSchema": {
+        "type": "object",
+        "properties": {
+          "planCode": {
+            "type": "string"
+          },
+          "paymentReceived": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          }
+        },
+        "required": [
+          "planCode"
+        ]
+      },
+      "platform.recordMerchantPaymentSchema": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "zaincash",
+              "asiahawala",
+              "fib",
+              "qicard",
+              "bank_transfer",
+              "other"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "to_merchant",
+              "from_merchant"
+            ]
+          },
+          "amountIqd": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000000
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "requestId",
+          "method",
+          "direction",
+          "amountIqd"
+        ]
+      },
       "platform.recordSubscriptionPaymentSchema": {
         "type": "object",
         "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "zaincash",
+              "asiahawala",
+              "fib",
+              "qicard",
+              "bank_transfer",
+              "other"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
           "months": {
             "type": "integer",
             "minimum": 1,
@@ -6738,13 +6917,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100000000
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 300
           }
         },
         "required": [
+          "requestId",
           "months"
         ]
       },
@@ -31306,6 +31482,150 @@
         ]
       }
     },
+    "/merchant/finance/payments": {
+      "get": {
+        "operationId": "getMerchantFinancePayments",
+        "tags": [
+          "merchant-account"
+        ],
+        "summary": "GET /merchant/finance/payments",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.finance.view`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `STAFF_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "STAFF_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `MERCHANT_PERMISSION_DENIED` · `MERCHANT_SCOPE_DENIED` · `PASSWORD_CHANGE_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "MERCHANT_PERMISSION_DENIED",
+              "MERCHANT_SCOPE_DENIED",
+              "PASSWORD_CHANGE_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/http/routes/merchant-account.ts",
+        "x-codiq-permissions": [
+          "merchant.finance.view"
+        ],
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      }
+    },
     "/merchant/finance/report": {
       "get": {
         "operationId": "getMerchantFinanceReport",
@@ -31590,7 +31910,7 @@
       "get": {
         "operationId": "getMerchantFinanceWallet",
         "tags": [
-          "platform"
+          "merchant-account"
         ],
         "summary": "GET /merchant/finance/wallet",
         "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `merchant.finance.view`.",
@@ -31684,7 +32004,7 @@
           "merchant",
           "staff"
         ],
-        "x-codiq-source": "phase1-backend/src/http/routes/platform.ts",
+        "x-codiq-source": "phase1-backend/src/http/routes/merchant-account.ts",
         "x-codiq-permissions": [
           "merchant.finance.view"
         ],
@@ -54544,6 +54864,304 @@
         ]
       }
     },
+    "/platform/finance/payments/{merchantId}": {
+      "get": {
+        "operationId": "getPlatformFinancePaymentsByMerchantId",
+        "tags": [
+          "merchant-account"
+        ],
+        "summary": "GET /platform/finance/payments/{merchantId}",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `finance.view`.\n\n**قائمة**: تُجيب بمَغلَّف المرحلة 20-2 — `{ <resource>: T[], nextCursor, …facets }` مع مؤشر معتم واحد.",
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ListEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_LIMIT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_LIMIT"
+            ]
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `PLATFORM_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "PLATFORM_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED` · `SECOND_FACTOR_ENROLMENT_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "PLATFORM_PERMISSION_DENIED",
+              "SECOND_FACTOR_ENROLMENT_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/http/routes/merchant-account.ts",
+        "x-codiq-permissions": [
+          "finance.view"
+        ],
+        "x-codiq-list-envelope": true,
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformFinancePaymentsByMerchantId",
+        "tags": [
+          "merchant-account"
+        ],
+        "summary": "POST /platform/finance/payments/{merchantId}",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `finance.settle`.",
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `PLATFORM_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "PLATFORM_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED` · `SECOND_FACTOR_ENROLMENT_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "PLATFORM_PERMISSION_DENIED",
+              "SECOND_FACTOR_ENROLMENT_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `INVALID_PAYMENT_DATE` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "INVALID_PAYMENT_DATE",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/http/routes/merchant-account.ts",
+        "x-codiq-permissions": [
+          "finance.settle"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/platform.recordMerchantPaymentSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/platform/finance/report": {
       "get": {
         "operationId": "getPlatformFinanceReport",
@@ -58945,6 +59563,7 @@
                 "expired",
                 "cancelled",
                 "refunded",
+                "adjusting",
                 "adjusted"
               ]
             }
@@ -61003,6 +61622,20 @@
               "RESOURCE_NOT_FOUND"
             ]
           },
+          "409": {
+            "description": "`PAID_DAYS_LEFT` · `SUBSCRIPTION_CHANGED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PAID_DAYS_LEFT",
+              "SUBSCRIPTION_CHANGED"
+            ]
+          },
           "413": {
             "description": "`REQUEST_BODY_TOO_LARGE`",
             "content": {
@@ -61017,7 +61650,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -61027,7 +61660,6 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
-              "INVALID_INPUT",
               "VALIDATION_FAILED"
             ]
           },
@@ -61064,6 +61696,145 @@
             }
           }
         }
+      }
+    },
+    "/platform/merchants/{merchantId}/subscription/change-preview": {
+      "get": {
+        "operationId": "getPlatformMerchantsByMerchantIdSubscriptionChangePreview",
+        "tags": [
+          "subscription-billing"
+        ],
+        "summary": "GET /platform/merchants/{merchantId}/subscription/change-preview",
+        "description": "**الباب**: platform_owner أو platform_staff.\n\n**الصلاحية**: `plans.manage`.",
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "planCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentReceived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "preview": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`INVALID_SESSION` · `MISSING_SESSION` · `PLATFORM_ACCESS_REVOKED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_SESSION",
+              "MISSING_SESSION",
+              "PLATFORM_ACCESS_REVOKED"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED` · `SECOND_FACTOR_ENROLMENT_REQUIRED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "PLATFORM_PERMISSION_DENIED",
+              "SECOND_FACTOR_ENROLMENT_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner",
+          "platform_staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/http/routes/subscription-billing.ts",
+        "x-codiq-permissions": [
+          "plans.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
       }
     },
     "/platform/merchants/registration-requests": {
@@ -78535,6 +79306,19 @@
               "RESOURCE_NOT_FOUND"
             ]
           },
+          "409": {
+            "description": "`PAYMENT_LINK_IN_PROGRESS`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PAYMENT_LINK_IN_PROGRESS"
+            ]
+          },
           "413": {
             "description": "`REQUEST_BODY_TOO_LARGE`",
             "content": {
@@ -89152,7 +89936,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER` · `PARTNER_BODY_INVALID`",
+            "description": "`PARTNER_BODY_INVALID`",
             "content": {
               "application/json": {
                 "schema": {
@@ -89161,7 +89945,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER",
               "PARTNER_BODY_INVALID"
             ]
           },
@@ -89196,7 +89979,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`CART_EMPTY` · `INSTALMENT_AMOUNT_CHANGED` · `INVALID_DELIVERY_WINDOW` · `INVALID_INCIDENT` · `INVALID_INPUT` · `PARTNER_BODY_INVALID` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PRODUCT_SALE_WINDOW`",
+            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `PARTNER_BODY_INVALID` · `PRODUCT_SALE_WINDOW`",
             "content": {
               "application/json": {
                 "schema": {
@@ -89205,13 +89988,9 @@
               }
             },
             "x-codiq-error-codes": [
-              "CART_EMPTY",
-              "INSTALMENT_AMOUNT_CHANGED",
-              "INVALID_DELIVERY_WINDOW",
               "INVALID_INCIDENT",
               "INVALID_INPUT",
               "PARTNER_BODY_INVALID",
-              "PAYMENT_METHOD_NOT_SUPPORTED",
               "PRODUCT_SALE_WINDOW"
             ]
           },
@@ -89706,7 +90485,7 @@
             ]
           },
           "404": {
-            "description": "`RESOURCE_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "description": "`RESOURCE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -89715,8 +90494,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "RESOURCE_NOT_FOUND",
-              "STORE_NOT_FOUND"
+              "RESOURCE_NOT_FOUND"
             ]
           },
           "409": {
@@ -89789,6 +90567,167 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/platform.createReturnAdjustmentSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/finance/payments/{merchantId}/{paymentId}/correction": {
+      "post": {
+        "operationId": "postPlatformFinancePaymentsByMerchantIdByPaymentIdCorrection",
+        "tags": [
+          "merchant-account"
+        ],
+        "summary": "POST /platform/finance/payments/{merchantId}/{paymentId}/correction",
+        "description": "**الباب**: platform_owner.",
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`PAYMENT_ALREADY_CORRECTED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PAYMENT_ALREADY_CORRECTED"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner"
+        ],
+        "x-codiq-source": "phase1-backend/src/http/routes/merchant-account.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/platform.correctPaymentSchema"
               }
             }
           }
@@ -92588,7 +93527,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLATFORM_PERMISSION_DENIED` · `SECOND_FACTOR_ENROLMENT_REQUIRED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `OWNER_ONLY` · `PLATFORM_PERMISSION_DENIED` · `SECOND_FACTOR_ENROLMENT_REQUIRED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -92599,6 +93538,7 @@
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
+              "OWNER_ONLY",
               "PLATFORM_PERMISSION_DENIED",
               "SECOND_FACTOR_ENROLMENT_REQUIRED"
             ]
@@ -92643,7 +93583,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `INVALID_PAYMENT_DATE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -92653,6 +93593,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "INVALID_PAYMENT_DATE",
               "VALIDATION_FAILED"
             ]
           },
@@ -92685,6 +93626,168 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/platform.recordSubscriptionPaymentSchema"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/merchants/{merchantId}/subscription/payments/{paymentId}/correction": {
+      "post": {
+        "operationId": "postPlatformMerchantsByMerchantIdSubscriptionPaymentsByPaymentIdCorrection",
+        "tags": [
+          "subscription-billing"
+        ],
+        "summary": "POST /platform/merchants/{merchantId}/subscription/payments/{paymentId}/correction",
+        "description": "**الباب**: platform_owner.",
+        "parameters": [
+          {
+            "name": "merchantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`PAYMENT_ALREADY_CORRECTED` · `PAYMENT_NOT_LAST`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PAYMENT_ALREADY_CORRECTED",
+              "PAYMENT_NOT_LAST"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "platform_owner"
+        ],
+        "x-codiq-source": "phase1-backend/src/http/routes/subscription-billing.ts",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/platform.correctPaymentSchema"
               }
             }
           }
@@ -106936,6 +108039,14 @@
         "كلمة المرور غير صحيحة."
       ]
     },
+    "INVALID_PAYMENT_DATE": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "تاريخ الدفعة اليوم أو قبله."
+      ]
+    },
     "INVALID_PERMISSION_CODE": {
       "statuses": [
         422
@@ -107780,9 +108891,21 @@
         "رابط المتجر نصّ."
       ]
     },
+    "OWNER_ONLY": {
+      "statuses": [
+        403
+      ],
+      "messages": []
+    },
     "OWNER_ONLY_FIELD": {
       "statuses": [
         403
+      ],
+      "messages": []
+    },
+    "PAID_DAYS_LEFT": {
+      "statuses": [
+        409
       ],
       "messages": []
     },
@@ -107893,12 +109016,28 @@
         "كلمة المرور الجديدة مطابقة للحالية. اختر كلمة مختلفة."
       ]
     },
+    "PAYMENT_ALREADY_CORRECTED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "هذه الدفعة مُصحَّحة من قبل."
+      ]
+    },
     "PAYMENT_AMOUNT_MISMATCH": {
       "statuses": [
         422
       ],
       "messages": [
         "المبلغ في الإشعار لا يطابق الطلب."
+      ]
+    },
+    "PAYMENT_LINK_IN_PROGRESS": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "دفعتك السابقة لهذا المتجر قيد الإكمال — انتظر دقائق وستظهر في طلباتك."
       ]
     },
     "PAYMENT_LINK_NOT_FOUND": {
@@ -107933,6 +109072,14 @@
       "messages": [
         "عملية الدفع غير موجودة.",
         "لا توجد جلسة دفع بهذا المرجع."
+      ]
+    },
+    "PAYMENT_NOT_LAST": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "تُصحَّح آخر دفعة على الاشتراك الحالي. صحّح ما بعدها أولاً."
       ]
     },
     "PAYMENT_NOTIFICATION_EMPTY": {
@@ -108433,6 +109580,7 @@
         "الحساب غير موجود.",
         "الخطة المطلوبة غير متاحة.",
         "الخطة غير موجودة.",
+        "الدفعة غير موجودة.",
         "الدور غير موجود في هذا المتجر.",
         "الزبون غير موجود في هذا المتجر.",
         "السجل غير موجود.",
@@ -109053,6 +110201,14 @@
         "المتجر في صيانة قصيرة ولا يقبل التعديل الآن. حاول بعد قليل."
       ]
     },
+    "SUBSCRIPTION_CHANGED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "تغيّر اشتراك هذا التاجر قبل التأكيد. حدّث الصفحة وراجع النتيجة ثم أكّد."
+      ]
+    },
     "SUSPENSION_REASON_REQUIRED": {
       "statuses": [
         422
@@ -109449,8 +110605,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 709,
-    "operations": 710,
+    "routesInRoutingTable": 715,
+    "operations": 716,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

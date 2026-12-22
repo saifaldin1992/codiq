@@ -1,4 +1,13 @@
 {
+  "merchant-account.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/finance/wallet",
+        "reason": "AGGREGATE — one wallet: the open period's sums, the settled balance and the plan's due (ق-408). A single object; the entries, settlements and payments behind it are paged lists of their own."
+      }
+    ],
+    "missingStoreSlug": []
+  },
   "merchant-home.ts": {
     "unpaginated": [
       {
@@ -183,8 +192,8 @@
         "reason": "BOUNDED — the platform's plan catalogue, created by the owner one plan at a time. The management grid compares them side by side, so all of them must be present."
       },
       {
-        "route": "GET /merchant/finance/wallet",
-        "reason": "AGGREGATE — a balance folded from the append-only ledger, never a list of its entries."
+        "route": "GET /platform/finance/settlements/:merchantId/preview",
+        "reason": "AGGREGATE — one settlement as it would be written: the period's sums and the balance before and after it (ق-409). A single object; the settlements themselves are the paged list beside it."
       },
       {
         "route": "GET /platform/finance/report",

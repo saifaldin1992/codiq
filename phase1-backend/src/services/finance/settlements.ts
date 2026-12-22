@@ -11,6 +11,8 @@ import { domainEvents } from "../../events/domain-events.js";
 import { parseReportRange } from "./reports.js";
 import { ledgerClock } from "./ledger.js";
 import { settlementNumbers } from "./settlement-sums.js";
+import { merchantBalanceIqd, netPayout } from "./account.js";
+import { LEDGER_SUMS, signedLedgerTotals } from "./signed-totals.js";
 
 /**
  * 19-د — A SETTLEMENT PERIOD MAY NOT REACH INTO THE FUTURE.
@@ -128,7 +130,7 @@ async function draftSettlement(
     ? previous.periodTo
     : ((
         await tx.ledgerEntry.findFirst({
-          where: { store: { merchantId: merchant.id } },
+          where: { merchantId: merchant.id },
           orderBy: { createdAt: "asc" },
           select: { createdAt: true },
         })
@@ -145,55 +147,22 @@ async function draftSettlement(
   }
   // Summed in the database rather than read row by row: a busy merchant's
   // month is thousands of entries, and the preview runs on every form open.
-  // The one-type-adds rule, as two filters: completions add, every other type subtracts.
   // After the first, a period starts at the last one's end — an entry AT that instant was summed
   // there (`lte`), so here it opens after it, as the wallet does (review batch 2, م-١١).
   const createdAt = previous ? { gt: from, lte: to } : { gte: from, lte: to };
-  const period = { store: { merchantId: merchant.id }, createdAt };
-  const sum = {
-    subtotalIqd: true,
-    deliveryFeeIqd: true,
-    loyaltyDiscountIqd: true,
-    receivedByMerchantIqd: true,
-    commissionIqd: true,
-    platformDiscountIqd: true,
-  } as const;
-  const [added, subtracted] = await Promise.all([
-    tx.ledgerEntry.aggregate({
-      where: { ...period, entryType: "order_completed" },
-      _count: { _all: true },
-      _sum: sum,
-    }),
-    tx.ledgerEntry.aggregate({
-      where: { ...period, entryType: { not: "order_completed" } },
-      _count: { _all: true },
-      _sum: sum,
-    }),
-  ]);
-  const totals = {
-    completedOrders: added._count._all,
-    reversedOrders: subtracted._count._all,
-    subtotalIqd: (added._sum.subtotalIqd ?? 0) - (subtracted._sum.subtotalIqd ?? 0),
-    deliveryFeeIqd: (added._sum.deliveryFeeIqd ?? 0) - (subtracted._sum.deliveryFeeIqd ?? 0),
-    loyaltyDiscountIqd:
-      (added._sum.loyaltyDiscountIqd ?? 0) - (subtracted._sum.loyaltyDiscountIqd ?? 0),
-    // ج-1 (3): paid to the merchant directly; the platform never held it.
-    receivedByMerchantIqd:
-      (added._sum.receivedByMerchantIqd ?? 0) - (subtracted._sum.receivedByMerchantIqd ?? 0),
-    commissionIqd: (added._sum.commissionIqd ?? 0) - (subtracted._sum.commissionIqd ?? 0),
-    // Marketplace M8b: market coupons the PLATFORM paid in this period. Not a term of the payout
-    // (the store is paid as if the shopper had paid it): stated so the merchant sees why the
-    // payout is more than the cash his courier collected, and the owner what his coupons cost.
-    platformDiscountIqd:
-      (added._sum.platformDiscountIqd ?? 0) - (subtracted._sum.platformDiscountIqd ?? 0),
-  };
-  const deductions =
-    totals.loyaltyDiscountIqd + totals.receivedByMerchantIqd + totals.commissionIqd;
-  const netPayoutIqd = totals.subtotalIqd + totals.deliveryFeeIqd - deductions;
-  return { totals, netPayoutIqd };
+  const groups = await tx.ledgerEntry.groupBy({
+    by: ["entryType"],
+    where: { merchantId: merchant.id, createdAt },
+    _count: { _all: true },
+    _sum: LEDGER_SUMS,
+  });
+  const totals = signedLedgerTotals(groups);
+  // ق-409: the balance the account stands at — the last periods' nets less what was paid of them.
+  const openingBalanceIqd = await merchantBalanceIqd(tx, merchant.id);
+  return { totals, netPayoutIqd: netPayout(totals), openingBalanceIqd };
 }
 
-/** Audit 17-ب: what confirming this settlement would record and transfer — read only. */
+/** Audit 17-ب: what confirming this settlement would record — read only. */
 export async function previewSettlement(body: Record<string, unknown>) {
   if (typeof body.merchantId !== "string")
     throw new HttpError(422, "INVALID_INPUT", "merchantId مطلوب.");
@@ -204,10 +173,12 @@ export async function previewSettlement(body: Record<string, unknown>) {
     select: { id: true },
   });
   if (!merchant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "التاجر غير موجود.");
-  const { from, to, totals, netPayoutIqd } = await prisma.$transaction(async (tx) => {
-    const period = await lockedSettlementPeriod(tx, merchant.id, body);
-    return { ...period, ...(await draftSettlement(tx, merchant, period.from, period.to)) };
-  });
+  const { from, to, totals, netPayoutIqd, openingBalanceIqd } = await prisma.$transaction(
+    async (tx) => {
+      const period = await lockedSettlementPeriod(tx, merchant.id, body);
+      return { ...period, ...(await draftSettlement(tx, merchant, period.from, period.to)) };
+    }
+  );
   return {
     // `periodTo` is the CLAMPED instant: the confirm must send this exact value
     // back, so the write settles the same period the operator was shown.
@@ -221,6 +192,8 @@ export async function previewSettlement(body: Record<string, unknown>) {
     commissionIqd: totals.commissionIqd,
     platformDiscountIqd: totals.platformDiscountIqd,
     netPayoutIqd,
+    openingBalanceIqd,
+    closingBalanceIqd: openingBalanceIqd + netPayoutIqd,
   };
 }
 
@@ -240,8 +213,8 @@ export async function createSettlement(actor: PlatformActor, body: Record<string
     const { totals, netPayoutIqd } = await draftSettlement(tx, merchant, from, to);
     // Audit 17-ب: the operator confirms an AMOUNT, not a date range. If the
     // ledger moved between the preview he read and this write (a completion or
-    // a return landed in the period), the recorded payout would differ from
-    // the money he transferred — so it is refused and he previews again.
+    // a return landed in the period), the recorded amount would differ from
+    // the one he read — so it is refused and he previews again.
     if (
       typeof body.expectedNetPayoutIqd === "number" &&
       body.expectedNetPayoutIqd !== netPayoutIqd
@@ -249,7 +222,7 @@ export async function createSettlement(actor: PlatformActor, body: Record<string
       throw new HttpError(
         409,
         "SETTLEMENT_AMOUNT_CHANGED",
-        `تغيّر المبلغ المستحق منذ عرضه: صار ${netPayoutIqd} د.ع بدل ${body.expectedNetPayoutIqd} د.ع. راجع المبلغ الجديد ثم أكّد.`
+        `تغيّر صافي الفترة منذ عرضه: صار ${netPayoutIqd} د.ع بدل ${body.expectedNetPayoutIqd} د.ع. راجع المبلغ الجديد ثم أكّد.`
       );
     }
     const written = await tx.settlement.create({

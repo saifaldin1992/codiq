@@ -246,7 +246,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/domain": ({ storeSlug }) => <DomainPanel storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,
-  "/merchant/dashboard/orders/settlements": () => <MerchantFinancePanel />,
+  "/merchant/dashboard/orders/settlements": ({ storeSlug }) => (
+    <MerchantFinancePanel storeSlug={storeSlug} />
+  ),
   // ح-1: the password, then the optional second factor.
   "/merchant/dashboard/account/security": () => (
     <div className="space-y-5">

@@ -7,12 +7,14 @@
  *      merchant's dashboard still answers, and the merchant cannot switch the hold off;
  *   4. THE PASS writes the state and its reason, once, however often it runs;
  *   5. A PAYMENT brings the store back as it was, and extends from the due date or today,
- *      whichever is later;
+ *      once the grace is over, whichever is later (inside it: plan-change.integration.mjs);
  *   6. THE FREE PLAN takes no payment; the books are append-only.
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startJsonApp } from "./helpers/json-app.mjs";
+import { planChange } from "./helpers/plan-change.js";
 
 const testId = `billing-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -100,13 +102,24 @@ try {
       where: { merchantId, status: "active" },
       orderBy: { startedAt: "desc" },
     });
+  const movePlan = async (merchantId, body) =>
+    request(`/platform/merchants/${merchantId}/subscription`, {
+      method: "PUT",
+      token: ownerToken,
+      body: await planChange(prisma, merchantId, body),
+    });
+  const pay = (merchantId, body, token = ownerToken) =>
+    request(`/platform/merchants/${merchantId}/subscription/payments`, {
+      method: "POST",
+      token,
+      body: { requestId: randomUUID(), ...body },
+    });
   const shopperView = (store) => request(`/store/${store.slug}/products`);
 
   // ── 1. moved without paying ────────────────────────────────────────────────
-  const assignLate = await request(`/platform/merchants/${late.merchantId}/subscription`, {
-    method: "PUT",
-    token: ownerToken,
-    body: { planCode: "growth", paymentReceived: false },
+  const assignLate = await movePlan(late.merchantId, {
+    planCode: "growth",
+    paymentReceived: false,
   });
   assert.equal(assignLate.status, 200, JSON.stringify(assignLate.payload));
   let lateSub = await activeSub(late.merchantId);
@@ -147,10 +160,9 @@ try {
   assert.equal(lateNotices.payload.billing?.state, "past_due", "the dashboard banner hears it too");
 
   // ── 2. moved with the payment in hand ──────────────────────────────────────
-  const assignPaid = await request(`/platform/merchants/${paid.merchantId}/subscription`, {
-    method: "PUT",
-    token: ownerToken,
-    body: { planCode: "growth", paymentReceived: true },
+  const assignPaid = await movePlan(paid.merchantId, {
+    planCode: "growth",
+    paymentReceived: true,
   });
   assert.equal(assignPaid.status, 200, JSON.stringify(assignPaid.payload));
   const paidSub = await activeSub(paid.merchantId);
@@ -245,11 +257,7 @@ try {
   );
 
   // ── 5. the payment ─────────────────────────────────────────────────────────
-  const payment = await request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
-    method: "POST",
-    token: ownerToken,
-    body: { months: 2, note: "حوالة زين كاش" },
-  });
+  const payment = await pay(late.merchantId, { months: 2, note: "حوالة زين كاش" });
   assert.equal(payment.status, 201, JSON.stringify(payment.payload));
   lateSub = await activeSub(late.merchantId);
   assert.equal(lateSub.billingState, "current", "paid → current");
@@ -283,20 +291,12 @@ try {
   );
   // Paying early extends from the due date.
   const before = lateSub.paidThrough;
-  await request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
-    method: "POST",
-    token: ownerToken,
-    body: { months: 1 },
-  });
+  await pay(late.merchantId, { months: 1 });
   const after = (await activeSub(late.merchantId)).paidThrough;
   const extended = Math.round((after.valueOf() - before.valueOf()) / DAY);
   assert.ok(extended >= 28 && extended <= 31, `early payment adds to the due date (${extended})`);
   // ق-288: a whole year paid at once leaves out the plan's free months — two by default.
-  const year = await request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
-    method: "POST",
-    token: ownerToken,
-    body: { months: 12 },
-  });
+  const year = await pay(late.merchantId, { months: 12 });
   assert.equal(year.status, 201, JSON.stringify(year.payload));
   assert.equal(year.payload.payment.amountIqd, 400000, "a year of growth = ten months (ق-288)");
 
@@ -311,12 +311,7 @@ try {
     where: { id: subRow.id },
     data: { paidThrough: firstJan31, billingAnchorDay: 31 },
   });
-  const payOneMonth = () =>
-    request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
-      method: "POST",
-      token: ownerToken,
-      body: { months: 1 },
-    });
+  const payOneMonth = () => pay(late.merchantId, { months: 1 });
   await payOneMonth();
   const february = (await activeSub(late.merchantId)).paidThrough;
   assert.equal(february.getUTCMonth(), 1, "31 January + 1 month is in February");
@@ -330,30 +325,16 @@ try {
   );
 
   // ── 6. free plan, bad input, append-only ───────────────────────────────────
-  await request(`/platform/merchants/${paid.merchantId}/subscription`, {
-    method: "PUT",
-    token: ownerToken,
-    body: { planCode: "free", paymentReceived: false },
-  });
+  const toFree = await movePlan(paid.merchantId, { planCode: "free", acceptLostDays: true });
+  assert.equal(toFree.status, 200, JSON.stringify(toFree.payload));
   const freeSub = await activeSub(paid.merchantId);
   assert.equal(freeSub.paidThrough, null, "the free plan is not billed");
   assert.equal(freeSub.billingState, "current");
-  const freePay = await request(`/platform/merchants/${paid.merchantId}/subscription/payments`, {
-    method: "POST",
-    token: ownerToken,
-    body: { months: 1 },
-  });
+  const freePay = await pay(paid.merchantId, { months: 1 });
   assert.equal(freePay.status, 409, "no payment on the free plan");
-  const badMonths = await request(`/platform/merchants/${late.merchantId}/subscription/payments`, {
-    method: "POST",
-    token: ownerToken,
-    body: { months: 13 },
-  });
+  const badMonths = await pay(late.merchantId, { months: 13 });
   assert.equal(badMonths.status, 422, "twelve months at most");
-  const merchantTries = await request(
-    `/platform/merchants/${late.merchantId}/subscription/payments`,
-    { method: "POST", token: late.token, body: { months: 1 } }
-  );
+  const merchantTries = await pay(late.merchantId, { months: 1 }, late.token);
   assert.ok([401, 403].includes(merchantTries.status), "a merchant cannot record his own payment");
   await assert.rejects(
     prisma.$executeRawUnsafe(

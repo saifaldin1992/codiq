@@ -230,6 +230,8 @@ try {
       orderNumber: "P17-UI-0001",
       status: "new",
       customerName: "زبون قبول 17",
+      // ق-300: an order the market brought carries the market's commission.
+      viaMarket: true,
       subtotalIqd: 20000,
       deliveryFeeIqd: 4000,
       totalIqd: 24000,
@@ -244,7 +246,11 @@ try {
     const transition = await json(`/api/merchant/stores/${storeSlug}/orders/${order.id}/status`, {
       method: "POST",
       headers: { authorization: `Bearer ${tokenMerchant}` },
-      body: JSON.stringify({ toStatus, expectedVersion }),
+      body: JSON.stringify({
+        toStatus,
+        expectedVersion,
+        ...(toStatus === "out_for_delivery" ? { courierName: "ناقل قبول 17" } : {}),
+      }),
     });
     assert.equal(transition.response.status, 200, `${toStatus} must succeed`);
   }
@@ -260,7 +266,62 @@ try {
   await ownerPage.getByTestId("finance-settle-confirm").click();
   assert.equal((await settlePromise).status(), 201, "settlement must be recorded from the UI");
   await ownerPage.getByTestId("finance-notice").waitFor();
+
+  // ---------- ق-409: the period closed on the merchant's account; his payment evens it ----------
+  const { commissionIqd } = await prisma.settlement.findFirstOrThrow({
+    where: { merchantId: store.merchantId },
+  });
+  assert.ok(commissionIqd > 0, "the order booked a commission");
+  const merchantCard = ownerPage.getByTestId(`finance-merchant-${merchantEmail}`);
+  const owed = await merchantCard.getByTestId("finance-balance").innerText();
+  assert.match(owed, /^على التاجر/, owed);
+  await merchantCard.getByRole("spinbutton", { name: "المبلغ" }).fill(String(commissionIqd));
+  await merchantCard.getByTestId("account-payment-save").dblclick();
+  await merchantCard.getByTestId("account-payment").waitFor();
+  await merchantCard.getByTestId("finance-balance").waitFor({ state: "detached" });
+  assert.equal(
+    await prisma.merchantPayment.count({ where: { merchantId: store.merchantId } }),
+    1,
+    "two presses are one payment"
+  );
   await ownerPage.screenshot({ path: `${artifactsDir}/phase17-owner-finance.png`, fullPage: true });
+
+  // ---------- ق-410: a plan is changed after its outcome is read and confirmed ----------
+  await ownerPage.goto(`${base}/platform/dashboard/subscriptions`);
+  const planRow = ownerPage.getByTestId(`subscription-row-${merchantEmail}`);
+  await planRow.waitFor();
+  const planSelect = planRow.getByTestId("subscription-plan-select");
+  const planBefore = await planSelect.inputValue();
+  const paidPlans = await prisma.plan.findMany({
+    where: { isActive: true, monthlyPriceIqd: { gt: 0 }, code: { not: planBefore } },
+    orderBy: { monthlyPriceIqd: "asc" },
+  });
+  const planAfter = paidPlans[0];
+  const isPlanWrite = (response) =>
+    response.url().endsWith(`/merchants/${store.merchantId}/subscription`) &&
+    response.request().method() === "PUT";
+  let planWrites = 0;
+  ownerPage.on("response", (response) => (planWrites += isPlanWrite(response) ? 1 : 0));
+  await planSelect.selectOption(planAfter.code);
+  const question = ownerPage.getByTestId("confirm-dialog");
+  await question.getByText(planAfter.name).first().waitFor();
+  await ownerPage.screenshot({ path: `${artifactsDir}/phase17-plan-change.png` });
+  await question.getByTestId("confirm-cancel").click();
+  await question.waitFor({ state: "detached" });
+  assert.equal(planWrites, 0, "«إلغاء» changes nothing");
+  assert.equal(await planSelect.inputValue(), planBefore);
+  await planRow.getByRole("checkbox").check();
+  await planSelect.selectOption(planAfter.code);
+  const planPromise = ownerPage.waitForResponse(isPlanWrite);
+  await question.getByTestId("confirm-accept").click();
+  assert.equal((await planPromise).status(), 200, "the plan must change from the UI");
+  await ownerPage.getByTestId("subscription-notice").waitFor();
+  await planRow.getByTestId("subscription-payments").click();
+  await planRow.getByTestId("account-payment").nth(1).waitFor();
+  await ownerPage.screenshot({
+    path: `${artifactsDir}/phase17-owner-subscriptions.png`,
+    fullPage: true,
+  });
   await ownerContext.close();
 
   // ---------- merchant sees dues and the recorded settlement ----------
@@ -278,8 +339,27 @@ try {
   const entryLine = await merchantPage.getByTestId("merchant-finance-entry").first().innerText();
   assert.match(entryLine, /٪/, entryLine);
   assert.doesNotMatch(entryLine, /\([a-z_-]+\)/, entryLine);
+  // ق-408: what he owes is the plan and the commission; the cash at the door is his.
+  const wallet = merchantPage.getByTestId("merchant-wallet");
+  assert.match(await wallet.getByTestId("wallet-you-owe").innerText(), /عليك لـ Codiq/);
+  await merchantPage.getByTestId("settlement-row").waitFor();
+  await merchantPage.getByTestId("account-payment").nth(1).waitFor();
   await merchantPage.screenshot({
     path: `${artifactsDir}/phase17-merchant-finance.png`,
+    fullPage: true,
+  });
+  await wallet.getByRole("link").click();
+  const holdings = merchantPage.getByTestId("courier-holdings");
+  await holdings.getByText("ناقل قبول 17").waitFor();
+  assert.match(
+    await holdings.innerText(),
+    /٢٤٬٠٠٠/,
+    "the company holds the whole cash at the door"
+  );
+  await merchantPage.getByRole("heading", { name: "نقد التوصيل", level: 1 }).waitFor();
+  await merchantPage.locator("aside").getByText("نقد التوصيل").first().waitFor();
+  await merchantPage.screenshot({
+    path: `${artifactsDir}/phase17-delivery-cash.png`,
     fullPage: true,
   });
 
@@ -306,14 +386,20 @@ try {
           manualModePersisted: 200,
           pendingApprovedFromUI: 200,
           settlementFromUI: 201,
+          paymentFromUI: 1,
+          planChangeConfirmed: 200,
           merchantSeesLedgerEntry: true,
+          courierHoldsTheCash: true,
           hostRedirectedToStorefront: `/store/${storeSlug}`,
         },
         screenshots: [
           "phase17-landing-signup.png",
           "phase17-owner-registrations.png",
           "phase17-owner-finance.png",
+          "phase17-plan-change.png",
+          "phase17-owner-subscriptions.png",
           "phase17-merchant-finance.png",
+          "phase17-delivery-cash.png",
           "phase17-host-storefront.png",
         ].map((name) => `${artifactsDir}/${name}`),
       },

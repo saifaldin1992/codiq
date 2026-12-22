@@ -112,6 +112,11 @@ interface PlatformActorContext {
   permissions: Set<PlatformPermissionCode>;
 }
 
+/** The owner himself, as the actor a record names — for what no staff permission opens. */
+export async function requirePlatformOwnerActor(request: Request): Promise<PlatformActor> {
+  return { kind: "platform_owner", id: (await requirePlatformOwner(request)).subjectId };
+}
+
 /**
  * The live gate (the D14-07 mirror): a valid platform-staff session is not
  * enough — the row bound to it must still exist, be undeleted and be active on

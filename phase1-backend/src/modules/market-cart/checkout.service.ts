@@ -16,5 +16,5 @@
  * This file re-exports what its importers use (review batch 13 dropped the names nothing read).
  */
 export { goodsToCover, checkoutSummary } from "./checkout/summary.js";
-export { placeMarketOrder } from "./checkout/place.js";
+export { finishPlacing, placeMarketOrder } from "./checkout/place.js";
 export { shopperOrders, shopperOrder } from "./checkout/orders.js";

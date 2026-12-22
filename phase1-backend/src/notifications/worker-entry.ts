@@ -60,7 +60,9 @@ import { dealStartJob } from "../modules/push-notifications/deal-start.js";
 import { broadcastSweepJob } from "../modules/push-notifications/broadcast.js";
 import { webhookSweepJob } from "../modules/store-webhooks/dispatch.js";
 import { domainSweepJob } from "../modules/store-domains/service.js";
-import { lenderCancelSweep } from "../modules/market-payments/payments/lender-cancel.js";
+import { lenderSweep } from "../modules/market-payments/payments/lender-sync.js";
+import { partnerLinksSweep } from "../modules/market-partner/partner/complete.js";
+import { paymentsCatchUp } from "../modules/market-payments/payments/after-order.js";
 import { JOB_TICK_MS, startJobScheduler, type ScheduledJob } from "../jobs/scheduler.js";
 import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signal.js";
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
@@ -205,8 +207,13 @@ const JOBS: ScheduledJob[] = [
   { name: "webhook-delivery", everyMs: 0, run: () => webhookSweepJob() },
   // ق-334: connected domains still waiting for their records or their certificate.
   { name: "domain-check", everyMs: 0, run: () => domainSweepJob() },
-  // ق-348: plans let go here that the lender has not yet confirmed cancelled.
-  { name: "lender-cancel", everyMs: 0, run: () => lenderCancelSweep() },
+  // ق-411: payments whose order ended unheard, and approved plans left without an order — before
+  // the lender sweep, which carries what they owe.
+  { name: "payments-catch-up", everyMs: 0, run: () => paymentsCatchUp() },
+  // ق-348, ق-411: plans let go or returned here that the lender has not confirmed yet.
+  { name: "lender-cancel", everyMs: 0, run: () => lenderSweep() },
+  // ق-412: partner payments whose handling was cut off, finished with the order they had placed.
+  { name: "partner-links", everyMs: 0, run: () => partnerLinksSweep() },
   {
     name: "retention",
     everyMs: intervalFromEnv(

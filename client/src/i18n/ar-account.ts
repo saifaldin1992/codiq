@@ -1,0 +1,112 @@
+/**
+ * ق-408 → ق-410 — the account between a merchant and Codiq: his wallet, the settlements, the
+ * payments, and the outcome of a change of plan. Imported directly by the finance screens (they
+ * load lazily), so the entry bundle does not carry them.
+ */
+export const arAccount = {
+  amount: "{amount} د.ع",
+  minus: "− {amount} د.ع",
+
+  // «محفظتي»
+  wallet: "محفظتي",
+  youOwe: "عليك لـ Codiq",
+  owesYou: "لك عند Codiq",
+  youOweHint: "الاشتراك وعمولة طلبات السوق. لا شيء غيرهما.",
+  owesYouHint: "مبالغ دفعها زبائنك أونلاين أو كوبونات تحمّلتها Codiq، بعد العمولة.",
+  evenHint: "لا شيء عليك الآن.",
+  subscription: "اشتراك «{plan}»",
+  subscriptionPaid: "مدفوع حتى {date}",
+  subscriptionFree: "مجاني",
+  commission: "عمولة طلبات السوق",
+  opening: "باقٍ من قبل {date}",
+  openingYouOwe: "عليك {amount} د.ع",
+  openingOwesYou: "لك {amount} د.ع",
+  held: "دفعه الزبائن أونلاين",
+  coupons: "كوبونات تحمّلتها Codiq",
+  since: "العمولة من {from} حتى اليوم",
+  sinceStart: "العمولة من بداية نشاطك",
+  cashNote: "نقد التوصيل لك: تستلمه من شركة التوصيل مباشرة ولا يمرّ بـ Codiq.",
+  cashLink: "شاهد ما عند كل شركة",
+  loadFailed: "تعذر تحميل المحفظة.",
+
+  // التسويات
+  ledger: "حركة طلباتك — سجل لا يُعدَّل",
+  settlements: "التسويات",
+  noSettlements: "لا توجد تسويات بعد. تُسجَّل عند إغلاق كل فترة.",
+  settledLine: "{orders} طلب · عمولة {commission} د.ع",
+  accountOpening: "الرصيد قبلها",
+  accountNet: "صافي الفترة",
+  accountClosing: "الرصيد بعدها",
+  periodOwes: "على التاجر عن هذه الفترة",
+  periodOwed: "للتاجر عن هذه الفترة",
+  settledCoupons: "منها كوبونات تحمّلتها Codiq: {amount} د.ع",
+  heOwes: "على التاجر {amount} د.ع",
+  owesHim: "للتاجر {amount} د.ع",
+  even: "صفر",
+  settleSum:
+    "مبيعات {sales} + توصيل {delivery} − نقاط {points}{received} − عمولة {commission} · {orders} طلب",
+  settleCoupons: "منها {amount} د.ع كوبونات السوق: دفعها المتسوّقون أقلّ، وتتحمّلها المنصّة للتاجر.",
+  settleConfirm: "تأكيد التسوية",
+  settleThenPay: "التسوية تُغلق الفترة. والمبلغ المدفوع يُسجَّل من «الدفعات».",
+  settled: "سُجّلت تسوية «{merchant}» حتى {date}. الرصيد الآن: {balance}.",
+  reportOwes: "على التجار (صافي)",
+  reportOwed: "للتجار (صافي)",
+
+  // الدفعات
+  payments: "الدفعات",
+  noPayments: "لا توجد دفعات مسجّلة.",
+  fromYou: "دفعتَ لـ Codiq",
+  toYou: "دفعت لك Codiq",
+  fromMerchant: "دفع التاجر",
+  toMerchant: "دفعنا للتاجر",
+  forSubscription: "اشتراك {months} شهر",
+  forAccount: "حساب العمولة",
+  corrected: "مُصحَّحة، لا تُحتسب",
+  recordedBy: "سجّلها {name}",
+  reference: "رقم الحوالة {ref}",
+  record: "تسجيل دفعة",
+  recordButton: "سجّل الدفعة",
+  recorded: "سُجّلت الدفعة: {amount} د.ع.",
+  direction: "من دفع",
+  amountLabel: "المبلغ",
+  method: "طريقة الدفع",
+  paidOn: "تاريخ الدفع",
+  referenceLabel: "رقم الحوالة (اختياري)",
+  noteLabel: "ملاحظة (اختياري)",
+  correct: "تصحيح",
+  correctAsk: "ما الخطأ في هذه الدفعة؟",
+  correctDetail: "تبقى الدفعة في السجل مع سبب التصحيح، ويعود الرصيد كما كان قبلها.",
+  correctSubscriptionDetail:
+    "تبقى الدفعة في السجل مع سبب التصحيح، ويعود الاشتراك إلى تاريخه قبلها.",
+  correctedNotice: "صُحّحت الدفعة.",
+  cancel: "إلغاء",
+  failed: "خطأ غير متوقع.",
+
+  // تغيير الباقة
+  changeAsk: "تنقل «{merchant}» إلى خطة «{plan}»؟",
+  changeButton: "انقل الآن",
+  changeConverted: "له {remaining} يوماً مدفوعاً على «{from}»، تساوي {converted} يوماً على «{plan}».",
+  changeLost: "له {remaining} يوماً مدفوعاً على «{from}»، والخطة المجانية لا تحملها فتنتهي الآن.",
+  changeTrial: "تنتهي تجربته المجانية الآن بدل {date}.",
+  changePaid: "تُسجَّل دفعة شهر: {amount} د.ع.",
+  changeUntil: "يصبح مدفوعاً حتى {date}.",
+  changeDue: "الدفعة مستحقّة الآن، والمتجر يعمل أيام الإمهال السبعة.",
+  changeStillLate: "يبقى متأخّراً من {date} حتى تُسجَّل دفعة.",
+  changeFree: "الخطة المجانية لا تُدفع.",
+
+  // «نقد التوصيل»
+  holdings: "عند كل شركة الآن",
+  holdingsSince: "أقدمها من {date}",
+  holdingsNone: "لا نقد لك عند شركات التوصيل.",
+};
+
+/** The seven ways money moves between a merchant and Codiq; the server checks the same list. */
+export const arPaymentMethods = {
+  cash: "نقداً",
+  zaincash: "زين كاش",
+  asiahawala: "آسيا حوالة",
+  fib: "FIB",
+  qicard: "كي كارد",
+  bank_transfer: "حوالة مصرفية",
+  other: "طريقة أخرى",
+};

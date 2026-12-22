@@ -14,6 +14,7 @@
  *  5. identity boundaries: merchants are locked out of every owner surface and
  *     an anonymous caller cannot file requests.
  */
+import { planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 
 process.env.SESSION_JWT_SECRET =
@@ -54,7 +55,9 @@ async function deleteTestPlans() {
   await prisma.planUpgradeRequest.deleteMany({});
   // Phase 30: a paid plan's subscriptions carry append-only billing history (ق-269); a test
   // clears it with TRUNCATE, which the row triggers do not see — production never deletes it.
-  await prisma.$executeRawUnsafe("TRUNCATE TABLE subscription_events, subscription_payments");
+  await prisma.$executeRawUnsafe(
+    "TRUNCATE TABLE subscription_events, subscription_payment_corrections, subscription_payments"
+  );
   await prisma.merchantSubscription.deleteMany({ where: { plan: { code: TEST_PLAN_CODE } } });
   await prisma.plan.deleteMany({ where: { code: TEST_PLAN_CODE } });
 }
@@ -307,10 +310,12 @@ try {
   };
 
   // ---------- archive: public list + new assignments refuse it; existing subscriber unaffected ----------
-  const assignA = await request(`/platform/merchants/${merchantA.body.merchant.id}/subscription`, {
+  const idA = merchantA.body.merchant.id;
+  const idB = merchantB.body.merchant.id;
+  const assignA = await request(`/platform/merchants/${idA}/subscription`, {
     method: "PUT",
     headers: bearer(tokenOwner),
-    body: JSON.stringify({ planCode: TEST_PLAN_CODE }),
+    body: JSON.stringify(await planChange(prisma, idA, { planCode: TEST_PLAN_CODE })),
   });
   assert.equal(assignA.status, 200, JSON.stringify(assignA.body));
   assert.equal(assignA.body.plan.code, TEST_PLAN_CODE);
@@ -334,14 +339,11 @@ try {
     "the owner still sees the archived plan"
   );
 
-  const assignArchived = await request(
-    `/platform/merchants/${merchantB.body.merchant.id}/subscription`,
-    {
-      method: "PUT",
-      headers: bearer(tokenOwner),
-      body: JSON.stringify({ planCode: TEST_PLAN_CODE }),
-    }
-  );
+  const assignArchived = await request(`/platform/merchants/${idB}/subscription`, {
+    method: "PUT",
+    headers: bearer(tokenOwner),
+    body: JSON.stringify(await planChange(prisma, idB, { planCode: TEST_PLAN_CODE })),
+  });
   assert.equal(assignArchived.status, 404, "an archived plan must refuse NEW subscriptions");
 
   const merchantAView = await request("/merchant/subscription", {
@@ -460,6 +462,7 @@ try {
   const approved = await request(`/platform/upgrade-requests/${upgradeId}/approve`, {
     method: "POST",
     headers: bearer(tokenOwner),
+    body: JSON.stringify(await planChange(prisma, idB)),
   });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   assert.equal(approved.body.request.status, "approved");
@@ -475,6 +478,7 @@ try {
   const reApprove = await request(`/platform/upgrade-requests/${upgradeId}/approve`, {
     method: "POST",
     headers: bearer(tokenOwner),
+    body: JSON.stringify(await planChange(prisma, idB)),
   });
   assert.equal(reApprove.status, 409);
   assert.equal(reApprove.body.error.code, "ALREADY_DECIDED");
@@ -513,7 +517,11 @@ try {
   });
   const approveStale = await request(
     `/platform/upgrade-requests/${staleRequest.body.request.id}/approve`,
-    { method: "POST", headers: bearer(tokenOwner) }
+    {
+      method: "POST",
+      headers: bearer(tokenOwner),
+      body: JSON.stringify(await planChange(prisma, idB)),
+    }
   );
   assert.equal(approveStale.status, 409);
   assert.equal(approveStale.body.error.code, "PLAN_NOT_AVAILABLE");
@@ -531,11 +539,13 @@ try {
   });
   assert.equal(contested.status, 201, JSON.stringify(contested.body));
   const contestedId = contested.body.request.id;
+  const answer = JSON.stringify(await planChange(prisma, idB));
   const decisions = await Promise.all(
     ["approve", "reject"].map((verb) =>
       request(`/platform/upgrade-requests/${contestedId}/${verb}`, {
         method: "POST",
         headers: bearer(tokenOwner),
+        body: answer,
       })
     )
   );

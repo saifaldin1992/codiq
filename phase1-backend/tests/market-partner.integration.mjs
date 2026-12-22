@@ -10,8 +10,12 @@
  *       gone out of stock, an expired link — refused, and the partner told to
  *       return the money. A shopper cannot claim «paid by the partner» himself.
  *       Cancelling a partner-paid order asks the partner to refund.
+ *   ق-412 a report cut off half way — the server killed right after the order was written —
+ *       ends in that one order, by the partner's repeat or by the worker, and its money is
+ *       never sent back.
  */
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
@@ -37,14 +41,14 @@ const server = createApp().listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-function client() {
+function client(origin = base) {
   const jar = new Map();
   return async (path, { method = "GET", body, headers = {}, raw } = {}) => {
-    const response = await fetch(`${base}${path}`, {
+    const response = await fetch(`${origin}${path}`, {
       method,
       headers: {
         ...(body || raw ? { "content-type": "application/json" } : {}),
-        origin: base,
+        origin,
         ...(jar.size ? { cookie: [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ") } : {}),
         ...headers,
       },
@@ -70,9 +74,9 @@ const handoff = (fields, secret = SECRET) => {
   ).toString("base64url");
   return `${body}.${createHmac("sha256", secret).update(body).digest("hex")}`;
 };
-const report = (fields, secret = SECRET) => {
+const report = (fields, secret = SECRET, origin = base) => {
   const raw = JSON.stringify(fields);
-  return client()("/partner/payment-links/complete", {
+  return client(origin)("/partner/payment-links/complete", {
     method: "POST",
     raw,
     headers: { "x-codiq-signature": createHmac("sha256", secret).update(raw).digest("hex") },
@@ -83,8 +87,215 @@ const tokenOf = (deepLink) =>
     "token"
   );
 
+/** A second server on the same database, to be killed. */
+async function serverToKill() {
+  const script = `
+    const { createApp } = await import("./phase1-backend/src/http/app.ts");
+    const server = createApp().listen(0, () => console.log("PORT=" + server.address().port));
+  `;
+  const child = spawn(
+    process.execPath,
+    ["--import", "tsx", "--input-type=module", "--eval", script],
+    { env: process.env, stdio: ["ignore", "pipe", "inherit"] }
+  );
+  const port = await new Promise((resolve, reject) => {
+    let out = "";
+    child.once("exit", (code) => reject(new Error(`the second server exited: ${code}`)));
+    child.stdout.on("data", (chunk) => {
+      out += chunk;
+      const found = /PORT=(\d+)/.exec(out);
+      if (found) resolve(found[1]);
+    });
+  });
+  return { child, origin: `http://127.0.0.1:${port}` };
+}
+
+async function until(what, check) {
+  for (let waited = 0; waited < 20_000; waited += 50) {
+    const found = await check();
+    if (found) return found;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`waited too long for ${what}`);
+}
+
 const summary = {};
 const storeIds = [];
+const aged = (minutes) => new Date(Date.now() - minutes * 60_000);
+
+async function cutOffReports({ add, makeLink, livePartnerOrders, shopperId }) {
+  const { partnerLinksSweep } = await import("../src/modules/market-partner/partner/complete.ts");
+  const account = `acct-${testId}`;
+  const tokenRow = (id) => prisma.checkoutToken.findUniqueOrThrow({ where: { id } });
+  const ordersOf = async (link) =>
+    prisma.storeOrder.findMany({
+      where: {
+        storeId: storeIds[0],
+        paymentMethodCode: "market_partner",
+        createdAt: { gte: (await tokenRow(link.linkId)).createdAt },
+      },
+      include: { marketPayment: true },
+    });
+  const fieldsOf = (link, paymentRef) => ({
+    token: tokenOf(link.deepLink),
+    partnerAccountId: account,
+    amountIqd: link.amountIqd,
+    paymentRef,
+  });
+  const inCart = () =>
+    prisma.marketCartItem.count({ where: { cart: { shopperId }, storeId: storeIds[0] } });
+  const second = await serverToKill();
+
+  /**
+   * The server is killed at the moment that matters: the order is written and its payment is not.
+   * A lock that lets everyone read `market_payments` and no one write holds it exactly there.
+   */
+  const killAfterOrder = async (link, paymentRef, { child, origin }) => {
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRawUnsafe("LOCK TABLE market_payments IN EXCLUSIVE MODE");
+        const answer = report(fieldsOf(link, paymentRef), SECRET, origin).then(
+          () => "answered",
+          () => "cut"
+        );
+        await until("the order", async () => (await ordersOf(link)).length);
+        const gone = new Promise((resolve) => child.once("exit", resolve));
+        child.kill("SIGKILL");
+        await gone;
+        assert.equal(await answer, "cut", "the partner got no answer");
+      },
+      { timeout: 60_000 }
+    );
+    const [placed, ...more] = await ordersOf(link);
+    assert.deepEqual(
+      [more.length, placed.marketPayment, (await tokenRow(link.linkId)).status],
+      [0, null, "using"],
+      "an order, and nothing yet that says it was paid"
+    );
+    return placed;
+  };
+
+  // 1. The partner asks again: not known yet, then the same order — never «give it back».
+  await add(1);
+  const first = (await makeLink()).payload;
+  const placed = await killAfterOrder(first, `${testId}-cut-1`, second);
+  const early = (await report(fieldsOf(first, `${testId}-cut-1`))).payload;
+  assert.deepEqual([early.ok, early.refund, early.retryLater], [false, false, true]);
+  const other = (await report(fieldsOf(first, `${testId}-cut-other`))).payload;
+  assert.deepEqual([other.ok, other.refund, other.retryLater], [false, false, true]);
+  const refused = await makeLink();
+  assert.deepEqual(
+    [refused.status, refused.payload.error.code],
+    [409, "PAYMENT_LINK_IN_PROGRESS"],
+    "the same cart is not paid for twice while its payment is being finished"
+  );
+  await prisma.checkoutToken.update({
+    where: { id: first.linkId },
+    // The link's own time is over too: an order that stands is finished all the same.
+    data: { claimedAt: aged(3), expiresAt: aged(1) },
+  });
+  const repeats = await Promise.all(
+    [1, 2].map(() => report(fieldsOf(first, `${testId}-cut-1`)).then((r) => r.payload))
+  );
+  assert.ok(
+    repeats.some((answer) => answer.ok) && repeats.every((answer) => answer.refund !== true),
+    JSON.stringify(repeats)
+  );
+  const [finished, ...extra] = await ordersOf(first);
+  assert.deepEqual(
+    [
+      extra.length,
+      finished.id,
+      finished.status,
+      finished.marketPayment.status,
+      finished.marketPayment.providerRef,
+      (await tokenRow(first.linkId)).orderId,
+      await inCart(),
+      await prisma.orderHandoverCode.count({ where: { orderId: placed.id } }),
+    ],
+    [0, placed.id, "new", "paid", `${testId}-cut-1`, placed.id, 0, 1],
+    "one order, paid once, out of the cart, with its receipt code"
+  );
+  const late = (await report(fieldsOf(first, `${testId}-cut-other`))).payload;
+  assert.deepEqual(
+    [late.refund, late.reason, late.orderId],
+    [true, "LINK_USED", placed.id],
+    "the other payment goes back once the first has its order"
+  );
+
+  // 2. The partner never asks again: the worker finishes it.
+  await add(1);
+  const quiet = (await makeLink()).payload;
+  const quietOrder = await killAfterOrder(quiet, `${testId}-cut-2`, await serverToKill());
+  await partnerLinksSweep();
+  assert.equal((await tokenRow(quiet.linkId)).status, "using", "too soon for the worker");
+  await prisma.checkoutToken.update({
+    where: { id: quiet.linkId },
+    data: { claimedAt: aged(11) },
+  });
+  await Promise.all([partnerLinksSweep(), partnerLinksSweep()]);
+  const [swept, ...sweptExtra] = await ordersOf(quiet);
+  assert.deepEqual(
+    [sweptExtra.length, swept.id, swept.status, swept.marketPayment.status, await inCart()],
+    [0, quietOrder.id, "new", "paid", 0]
+  );
+
+  // 3. Cut off before the order: the repeat places it, once.
+  const cutBefore = async (link, paymentRef, claimedAt) =>
+    prisma.checkoutToken.update({
+      where: { id: link.linkId },
+      data: { status: "using", claimedAt, paymentRef },
+    });
+  await add(1);
+  const before = (await makeLink()).payload;
+  await cutBefore(before, `${testId}-cut-3`, aged(3));
+  assert.equal((await report(fieldsOf(before, `${testId}-cut-3`))).payload.ok, true);
+  assert.equal((await ordersOf(before)).length, 1);
+
+  // 4. …and never repeated: nothing was placed, so once the link's time is over it is closed, and
+  // the money goes back.
+  await add(1);
+  const lost = (await makeLink()).payload;
+  await cutBefore(lost, `${testId}-cut-4`, aged(11));
+  await prisma.checkoutToken.update({
+    where: { id: lost.linkId },
+    data: { expiresAt: aged(1) },
+  });
+  const live = await livePartnerOrders();
+  await partnerLinksSweep();
+  assert.deepEqual(
+    [(await tokenRow(lost.linkId)).refusal, await livePartnerOrders()],
+    ["INTERRUPTED", live]
+  );
+  assert.equal((await report(fieldsOf(lost, `${testId}-cut-4`))).payload.refund, true);
+
+  // 5. The store cancelled the order before the payment was finished: the money goes back.
+  const { placeMarketOrder } = await import("../src/modules/market-cart/checkout.service.ts");
+  const gone = (await makeLink()).payload;
+  await cutBefore(gone, `${testId}-cut-5`, aged(3));
+  const row = await tokenRow(gone.linkId);
+  const buyer = await prisma.shopper.findUniqueOrThrow({ where: { id: shopperId } });
+  const store = await prisma.store.findUniqueOrThrow({ where: { id: storeIds[0] } });
+  const { order } = await placeMarketOrder(
+    buyer,
+    store.slug,
+    {
+      addressId: row.addressId,
+      fulfilment: "delivery",
+      paymentMethodCode: "market_partner",
+    },
+    `partner-link-${row.id}`,
+    { paidByPartner: true }
+  );
+  await transitionOrderStatus(store.id, { kind: "merchant", id: store.merchantId }, order.id, {
+    toStatus: "cancelled",
+    expectedVersion: order.version,
+  });
+  const cancelled = (await report(fieldsOf(gone, `${testId}-cut-5`))).payload;
+  assert.deepEqual([cancelled.refund, cancelled.reason], [true, "ORDER_CANCELLED"]);
+  assert.equal(await prisma.marketPayment.count({ where: { orderId: order.id } }), 0);
+}
+
 try {
   const merchant = await registerMerchantDirect({
     ownerName: "تاجر",
@@ -405,8 +616,8 @@ try {
   );
   summary.paymentLink = true;
 
-  // Review batch 2, م-٨: the order is placed, then its payment row cannot be written (here: a
-  // reference the partner already used). The partner is told to refund — so no order may stand.
+  // ق-412: the same payment reported for a second link. It stays with the order it paid — sending
+  // it back would leave that order unpaid — and no second order stands on it.
   const livePartnerOrders = () =>
     prisma.storeOrder.count({
       where: {
@@ -424,12 +635,18 @@ try {
     amountIqd: clash.amountIqd,
     paymentRef: `${testId}-p-6`,
   });
-  assert.equal(clashed.payload.refund, true, JSON.stringify(clashed.payload));
-  assert.equal(await livePartnerOrders(), liveBefore, "told to refund, so the order is cancelled");
+  assert.deepEqual(
+    [clashed.payload.ok, clashed.payload.refund, clashed.payload.reason, clashed.payload.orderId],
+    [false, false, "PAYMENT_ALREADY_USED", order.id]
+  );
+  assert.equal(await livePartnerOrders(), liveBefore, "one payment, one order");
   await prisma.marketCartItem.deleteMany({
     where: { cart: { shopperId: entered.payload.shopper.id }, storeId: store.id },
   });
-  summary.refundMeansNoOrder = true;
+  summary.onePaymentOneOrder = true;
+
+  await cutOffReports({ add, makeLink, livePartnerOrders, shopperId: entered.payload.shopper.id });
+  summary.cutOff = true;
 
   // a shopper cannot say «the partner paid»
   await add(1);

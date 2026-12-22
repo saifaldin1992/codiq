@@ -1,150 +1,130 @@
 /**
- * MD-5 «محفظتي» (ق-70) — the one number a merchant opens this page for: what he
- * is owed right now, and when it will be paid.
+ * MD-5 «محفظتي» (ق-70, ق-408) — the number a merchant opens this page for: what he owes Codiq, or
+ * what Codiq holds for him.
  *
- * The window is printed on the card, never implied. «مستحقاتك» without a period
- * is a figure that will be misread — a merchant settled last week and a merchant
- * never settled would otherwise read the same sentence and mean different money.
- *
- * Nothing here is a promise about payment dates: `Settlement` carries no status
- * column, so this screen says what was recorded and stops. An invented «قيد
- * التحويل» would be a claim about money that nothing in the database backs (ق-10).
+ * The cash of his orders goes from the courier to him, so what he usually owes is the
+ * subscription and the commission of the orders the market brought. Each part is its own line, and
+ * they add up to the headline. The window of the commission is printed, never implied.
  */
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { Wallet } from "lucide-react";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
-import { receivedYouRow } from "./finance-received";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { accountText as say, failureText, iqd } from "@/lib/account";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { dayFormat, numberFormat } from "@/lib/locale";
 
-type Wallet = {
-  period: { from: string | null; to: string };
-  lastSettlement: { id: string; periodTo: string; netPayoutIqd: number; createdAt: string } | null;
-  pending: {
-    completedOrders: number;
-    reversedOrders: number;
-    subtotalIqd: number;
-    deliveryFeeIqd: number;
-    loyaltyDiscountIqd: number;
-    /** ج-1 (3): paid to him directly for a manual order; it leaves the payout. */
-    receivedByMerchantIqd?: number;
-    commissionIqd: number;
-    netPayoutIqd: number;
-  };
-  lifetime: { settledCount: number; settledNetIqd: number };
+type WalletView = {
+  period: { from: string | null };
+  pending: { commissionIqd: number; platformDiscountIqd: number; heldIqd: number };
+  subscription: {
+    planName: string;
+    monthlyPriceIqd: number;
+    paidThrough: string | null;
+    dueIqd: number;
+  } | null;
+  openingBalanceIqd: number;
+  dueToCodiqIqd: number;
+  dueToMerchantIqd: number;
 };
 
-const day = (value: string) =>
-  new Intl.DateTimeFormat(LOCALE, { year: "numeric", month: "long", day: "numeric" }).format(
-    new Date(value)
-  );
+const day = (value: string) => dayFormat.format(new Date(value));
 
-export function MerchantWalletCard() {
-  const [wallet, setWallet] = useState<Wallet | null>(null);
+/** Each part of the headline that is not zero; the subscription and the commission always. */
+function walletParts({ subscription, pending, openingBalanceIqd, period }: WalletView) {
+  const parts: { label: string; value: string }[] = [];
+  if (subscription) {
+    const { paidThrough, dueIqd, monthlyPriceIqd } = subscription;
+    let value = say("subscriptionFree");
+    if (dueIqd > 0) value = iqd(dueIqd);
+    else if (paidThrough) value = say("subscriptionPaid", { date: day(paidThrough) });
+    else if (monthlyPriceIqd > 0) value = iqd(0);
+    parts.push({ label: say("subscription", { plan: subscription.planName }), value });
+  }
+  parts.push({ label: say("commission"), value: iqd(pending.commissionIqd) });
+  if (openingBalanceIqd)
+    parts.push({
+      label: say("opening", { date: period.from ? day(period.from) : "" }),
+      value: say(openingBalanceIqd < 0 ? "openingYouOwe" : "openingOwesYou", {
+        amount: numberFormat.format(Math.abs(openingBalanceIqd)),
+      }),
+    });
+  if (pending.heldIqd) parts.push({ label: say("held"), value: iqd(pending.heldIqd) });
+  if (pending.platformDiscountIqd)
+    parts.push({ label: say("coupons"), value: iqd(pending.platformDiscountIqd) });
+  return parts;
+}
+
+function Headline({ label, amount, testId }: { label: string; amount: number; testId: string }) {
+  return (
+    <div data-testid={testId}>
+      <p className="text-[13px] font-semibold text-white/85">{label}</p>
+      <p className="mt-0.5 text-3xl font-black tabular-nums sm:text-4xl">{iqd(amount)}</p>
+    </div>
+  );
+}
+
+export function MerchantWalletCard({ storeSlug }: { storeSlug?: string }) {
+  const [wallet, setWallet] = useState<WalletView | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    void (async () => {
-      try {
-        const response = await fetch("/api/merchant/finance/wallet", {
-          credentials: "same-origin",
-        });
-        const body = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل المحفظة.");
-        if (alive) {
-          setWallet(body.wallet);
-          setFailure(null);
-        }
-      } catch (error) {
-        if (alive) setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      }
-    })();
+    dashboardApi<{ wallet: WalletView }>("/api/merchant/finance/wallet", {}, say("loadFailed"))
+      .then((body) => alive && setWallet(body.wallet))
+      .catch((error) => alive && setFailure(failureText(error)));
     return () => {
       alive = false;
     };
   }, []);
 
   if (failure) return <Notice tone="danger">{failure}</Notice>;
-  if (!wallet)
-    return (
-      <LoadingLine>جارٍ تحميل محفظتك…</LoadingLine>
-    );
+  if (!wallet) return <LoadingLine />;
 
-  const { pending, lastSettlement, lifetime } = wallet;
-  // A negative balance is possible and must read as itself: returns recorded
-  // after a settlement are carried into the NEXT one rather than rewriting a
-  // period that was already paid.
-  const owed = pending.netPayoutIqd;
+  const { dueToCodiqIqd, dueToMerchantIqd, period } = wallet;
+  let hint = say("evenHint");
+  if (dueToCodiqIqd > 0) hint = say("youOweHint");
+  else if (dueToMerchantIqd > 0) hint = say("owesYouHint");
 
   return (
-    <section className="rounded-3xl bg-gradient-to-l from-codiq-brand-deep to-codiq-brand-coin px-5 py-5 text-white shadow-sm sm:px-6 sm:py-6">
+    <section
+      data-testid="merchant-wallet"
+      className="rounded-3xl bg-gradient-to-l from-codiq-brand-deep to-codiq-brand-coin px-5 py-5 text-white shadow-sm sm:px-6 sm:py-6"
+    >
       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-white/80">
-        <Wallet className="h-4 w-4" /> محفظتي
+        <Wallet className="h-4 w-4" /> {say("wallet")}
       </p>
-      <p className="mt-2 text-3xl font-black tabular-nums sm:text-4xl">
-        {money.format(owed)} <span className="text-lg font-bold">د.ع</span>
-      </p>
-      <p className="mt-1 text-[13px] font-semibold text-white/85">
-        {owed < 0
-          ? "رصيد سالب: إرجاعات بعد آخر تسوية ستُخصم من التسوية القادمة."
-          : "مستحقاتك غير المسوّاة حتى الآن — هذا ما ستتضمنه تسويتك القادمة."}
-      </p>
-      <p className="mt-0.5 text-xs text-white/70">
-        {wallet.period.from
-          ? `عن الفترة منذ ${day(wallet.period.from)} حتى اليوم`
-          : "منذ بداية نشاطك على المنصة — لم تُسجَّل لك تسوية بعد"}
-      </p>
-
+      <div className="mt-2 flex flex-wrap gap-x-10 gap-y-3">
+        {dueToCodiqIqd > 0 || dueToMerchantIqd === 0 ? (
+          <Headline label={say("youOwe")} amount={dueToCodiqIqd} testId="wallet-you-owe" />
+        ) : null}
+        {dueToMerchantIqd > 0 ? (
+          <Headline label={say("owesYou")} amount={dueToMerchantIqd} testId="wallet-owes-you" />
+        ) : null}
+      </div>
+      <p className="mt-1 text-[13px] font-semibold text-white/85">{hint}</p>
       <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-        {[
-          { label: "مبيعات الفترة", value: `${money.format(pending.subtotalIqd)} د.ع` },
-          { label: "أجور التوصيل", value: `${money.format(pending.deliveryFeeIqd)} د.ع` },
-          // 19-د: shown only when it exists, because a merchant without a points
-          // programme must not read a line that is always zero — but when it
-          // does exist the parts have to add up to the headline, or the card is
-          // arithmetic the merchant cannot follow.
-          ...(pending.loyaltyDiscountIqd
-            ? [{ label: "خصم النقاط", value: `− ${money.format(pending.loyaltyDiscountIqd)} د.ع` }]
-            : []),
-          ...receivedYouRow(pending.receivedByMerchantIqd),
-          { label: "عمولة المنصة", value: `− ${money.format(pending.commissionIqd)} د.ع` },
-        ].map((part) => (
+        {walletParts(wallet).map((part) => (
           <div key={part.label} className="rounded-2xl bg-white/10 px-3.5 py-2.5">
             <p className="text-[11px] font-semibold text-white/70">{part.label}</p>
             <p className="mt-0.5 text-sm font-bold tabular-nums">{part.value}</p>
           </div>
         ))}
       </div>
-
-      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-white/15 pt-3 text-xs text-white/80">
-        <span>
-          طلبات مكتملة في الفترة:{" "}
-          <b className="font-bold tabular-nums">{money.format(pending.completedOrders)}</b>
-          {pending.reversedOrders > 0 ? (
-            <>
-              {" "}
-              · مُرجَعة:{" "}
-              <b className="font-bold tabular-nums">{money.format(pending.reversedOrders)}</b>
-            </>
+      <div className="mt-4 space-y-1 border-t border-white/15 pt-3 text-xs leading-6 text-white/80">
+        <p>{period.from ? say("since", { from: day(period.from) }) : say("sinceStart")}</p>
+        <p data-testid="wallet-cash-note">
+          {say("cashNote")}{" "}
+          {storeSlug ? (
+            <Link
+              href={`/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard/orders/delivery`}
+              className="font-bold text-white underline"
+            >
+              {say("cashLink")}
+            </Link>
           ) : null}
-        </span>
-        {lastSettlement ? (
-          <span>
-            آخر تسوية:{" "}
-            <b className="font-bold tabular-nums">
-              {money.format(lastSettlement.netPayoutIqd)} د.ع
-            </b>{" "}
-            بتاريخ {day(lastSettlement.createdAt)}
-          </span>
-        ) : null}
-        {lifetime.settledCount > 0 ? (
-          <span>
-            إجمالي ما استُلم:{" "}
-            <b className="font-bold tabular-nums">{money.format(lifetime.settledNetIqd)} د.ع</b> عبر{" "}
-            {money.format(lifetime.settledCount)} تسوية
-          </span>
-        ) : null}
+        </p>
       </div>
     </section>
   );

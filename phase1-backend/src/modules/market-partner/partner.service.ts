@@ -16,11 +16,13 @@
  * that amount. When the partner reports — signed — that it took the money, the
  * cart must be exactly what it was (same lines, same quantities, same prices)
  * and in stock; otherwise the link is refused and the partner told to return
- * the money. A used, refused or expired link never pays twice.
+ * the money. A used, refused or expired link never pays twice. A report cut off half way is
+ * finished by its repeat, or by the worker, with the order it had already placed (ق-412).
  */
 /**
  * The partner app — split by job into ./partner/*.ts (review batch 2, ت-٩).
  * This file re-exports what its importers use (review batch 13 dropped the names nothing read).
  */
 export { enterFromPartner, partnerLinkOf, unlinkPartner } from "./partner/sign-in.js";
-export { createPaymentLink, paymentLinkStatus, completePaymentLink } from "./partner/links.js";
+export { createPaymentLink, paymentLinkStatus } from "./partner/links.js";
+export { completePaymentLink } from "./partner/complete.js";

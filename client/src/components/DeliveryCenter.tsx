@@ -1,5 +1,5 @@
 /**
- * ق-246 — «التسليم»: the parcel after the shelf.
+ * ق-246, ق-408 — «نقد التوصيل»: the parcel after the shelf.
  * CODIQ is cash-on-delivery through courier companies. The courier takes the
  * parcel, collects the cash from the shopper, and pays the merchant back later,
  * in a lump, across many orders. This screen is the merchant's side of that
@@ -22,31 +22,12 @@ import { Notice } from "@/components/ui/notice";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
-import { CourierName, type CourierRow } from "@/components/delivery-courier";
+import { CourierName } from "@/components/delivery-courier";
+import { CourierHoldings } from "@/components/CourierHoldings";
+import type { DeliveryReport as Report } from "@/components/delivery-center-types";
+import { t } from "@/i18n";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
-
-type OutstandingRow = {
-  id: string;
-  orderNumber: string;
-  courierName: string;
-  trackingNumber: string | null;
-  handedOverAt: string;
-  codIqd: number;
-};
-type Report = {
-  window: { from: string; to: string; courier: string | null };
-  couriers: CourierRow[];
-  totals: {
-    handedOver: number;
-    delivered: number;
-    collectedIqd: number;
-    receivedIqd: number;
-    outstandingIqd: number;
-  };
-  outstandingTotal: number;
-  outstanding: OutstandingRow[];
-};
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init, "تعذر إتمام العملية.");
@@ -131,7 +112,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           <div>
             <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
               <Truck className="h-5 w-5 text-codiq-accent" />
-              التسليم ونقد الاستلام
+              {t("shell.deliveryCash")}
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
               لكلّ ناقل: ما خرج، ما وصل، ما حصّله من الزبائن، وما استلمته أنت منه. الفرق هو ما
@@ -196,6 +177,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
 
       {report ? (
         <>
+          <CourierHoldings rows={report.heldNow} />
           <div className="grid gap-3 sm:grid-cols-4">
             {[
               ["طرود خرجت", String(report.totals.handedOver)],

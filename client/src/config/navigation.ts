@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { t } from "@/i18n";
+import { merchantFinanceGroup } from "./merchant-finance-nav";
 import { merchantMarketingGroup } from "./merchant-marketing-nav";
 import { merchantSettingsGroup } from "./merchant-settings-nav";
 import { ownerCustomersGroup, ownerOrdersGroup } from "./owner-nav-groups";
@@ -342,33 +343,7 @@ export const merchantNavGroups: NavGroup[] = [
       },
     ],
   },
-  {
-    id: "finance",
-    label: "المالية",
-    icon: CreditCard,
-    entries: [
-      // ONE reports home. There were two «التقارير» in two different groups, and
-      // a merchant had to guess which of them held his numbers.
-      {
-        label: "التقارير",
-        path: "/merchant/dashboard/orders/reports",
-        status: "implemented",
-        capability: "data.analytics",
-      },
-      { label: "التسويات", path: "/merchant/dashboard/orders/settlements", status: "implemented" },
-      {
-        label: "شهرك في Codiq",
-        path: "/merchant/dashboard/marketing/monthly",
-        status: "implemented",
-        capability: "data.monthly_report",
-      },
-      {
-        label: "الاشتراك",
-        path: "/merchant/dashboard/settings/subscription",
-        status: "implemented",
-      },
-    ],
-  },
+  merchantFinanceGroup,
   merchantMarketingGroup,
   merchantSettingsGroup,
   {

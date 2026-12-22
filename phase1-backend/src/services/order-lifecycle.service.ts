@@ -1,4 +1,5 @@
 import { parseDeliveryFields } from "./delivery.service.js";
+import { doorChanges, merchantTakesIqd } from "./delivery/fields.js";
 import { fieldLabel, orderStatusLabel } from "./field-labels.js";
 import {
   awardPlatformPoints,
@@ -404,8 +405,8 @@ export async function transitionOrderStatus(
         prescriptionStatus: true,
         customerId: true,
         loyaltyDiscountIqd: true,
-        platformDiscountIqd: true, receivedIqd: true,
-        paymentStatus: true,
+        platformDiscountIqd: true,
+        paymentStatus: true, paymentMethodCode: true, totalIqd: true,
         fulfilment: true,
       },
     });
@@ -461,13 +462,7 @@ export async function transitionOrderStatus(
         version: { increment: 1 },
         statusUpdatedAt: new Date(),
         updatedByKind: actor.kind,
-        // ق-246: on the handover edge, a named courier is the handover itself.
-        ...(toStatus === "out_for_delivery" && delivery.courierName
-          ? { courierName: delivery.courierName, handedOverAt: new Date() }
-          : {}),
-        ...(toStatus === "out_for_delivery" && delivery.trackingNumber
-          ? { trackingNumber: delivery.trackingNumber }
-          : {}),
+        ...doorChanges(toStatus, current.paymentStatus, delivery),
       },
     });
     if (result.count !== 1)
@@ -536,7 +531,8 @@ export async function transitionOrderStatus(
         orderId,
         subtotalIqd: current.subtotalIqd - current.discountIqd,
         deliveryFeeIqd: current.deliveryFeeIqd,
-        loyaltyDiscountIqd: current.loyaltyDiscountIqd, receivedByMerchantIqd: current.receivedIqd,
+        loyaltyDiscountIqd: current.loyaltyDiscountIqd,
+        receivedByMerchantIqd: merchantTakesIqd(current),
         platformDiscountIqd: current.platformDiscountIqd, viaMarket: current.viaMarket,
       });
       // CD-5: points are decided in the SAME transaction as the money, on what

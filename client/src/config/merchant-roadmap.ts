@@ -13,14 +13,6 @@ import type { NavEntry } from "./navigation";
  * to a generic page.
  */
 export const merchantRoadmap: NavEntry[] = [
-  // ق-246: the manual precursor of 25أ — handovers, the courier manifest and
-  // the COD cash reconciliation. 25أ replaces the data source, not the screen.
-  {
-    label: "التسليم",
-    path: "/merchant/dashboard/orders/delivery",
-    status: "implemented",
-    capability: "delivery.handover",
-  },
   { label: "العروض", path: "/merchant/dashboard/marketing/offers", status: { phase: "25ب" } },
   { label: "الحملات", path: "/merchant/dashboard/marketing/campaigns", status: { phase: "25ب" } },
   {

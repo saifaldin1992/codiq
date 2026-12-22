@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.39.1",
+  "version": "1.40.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -94,6 +94,8 @@
     "trial:test": "tsx phase1-backend/tests/trial-expiry.integration.mjs",
     "baghdad-windows:test": "tsx phase1-backend/tests/baghdad-windows.integration.mjs",
     "billing:test": "tsx phase1-backend/tests/subscription-billing.integration.mjs",
+    "plan-change:test": "tsx phase1-backend/tests/plan-change.integration.mjs",
+    "merchant-account:test": "tsx phase1-backend/tests/merchant-account.integration.mjs",
     "merchant-team:test": "tsx phase1-backend/tests/merchant-team.integration.mjs",
     "customer-identity:test": "tsx phase1-backend/tests/customer-identity.integration.mjs",
     "store-collections:test": "tsx phase1-backend/tests/store-collections.integration.mjs",

@@ -7,17 +7,15 @@ import { marketCartView } from "../../market-cart/cart.service.js";
 import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { listedStoreTenant } from "../../market-stores/directory.service.js";
-import { checkoutSummary, placeMarketOrder } from "../../market-cart/checkout.service.js";
-import { logger } from "../../../logging/logger.js";
-import { cancelUnpaidOrder } from "../../market-payments/payments.service.js";
-import { requirePartner, hashToken, signatureOk } from "./config.js";
+import { checkoutSummary } from "../../market-cart/checkout.service.js";
+import { requirePartner, hashToken } from "./config.js";
 
 const LINK_TTL_MS = 15 * 60 * 1000;
 
 // ── F10: payment links ───────────────────────────────────────────────────────
 
 /** What the cart is: lines, quantities, prices, the address and the way it is received. */
-async function cartFingerprint(
+export async function cartFingerprint(
   shopperId: string,
   storeId: string,
   addressId: string,
@@ -71,6 +69,16 @@ export async function createPaymentLink(
       `اربط حسابك بـ${config.name} أوّلاً — ادخل السوق من داخل التطبيق.`
     );
   const store = await listedStoreTenant(storeSlug);
+  // A payment being handled for this store ends in its order first (ق-412): one cart, one payment.
+  const inHand = await prisma.checkoutToken.count({
+    where: { shopperId: shopper.id, storeId: store.id, status: "using" },
+  });
+  if (inHand)
+    throw new HttpError(
+      409,
+      "PAYMENT_LINK_IN_PROGRESS",
+      "دفعتك السابقة لهذا المتجر قيد الإكمال — انتظر دقائق وستظهر في طلباتك."
+    );
   const summary = await checkoutSummary(shopper, storeSlug, {
     addressId: input.addressId,
     fulfilment: input.fulfilment,
@@ -130,149 +138,4 @@ export async function paymentLinkStatus(shopperId: string, linkId: string) {
     return { link: { ...row, status: "expired" } };
   }
   return { link: row };
-}
-
-/**
- * The partner's signed report that it took the money for a link. Answers
- * `{ ok: true, orderId }` or `{ ok: false, refund: true, reason }` — in the
- * second case the partner must give the money back; nothing was placed.
- */
-export async function completePaymentLink(rawBody: Buffer, signature: string | undefined) {
-  const config = requirePartner();
-  if (!signatureOk(config.secret, rawBody, signature)) {
-    logger.warn("security.refused", { reason: "partner_payment_signature" });
-    throw new HttpError(401, "PARTNER_SIGNATURE_INVALID", "توقيع الطلب غير صحيح.");
-  }
-  let body: {
-    token?: unknown;
-    partnerAccountId?: unknown;
-    amountIqd?: unknown;
-    paymentRef?: unknown;
-  };
-  try {
-    body = JSON.parse(rawBody.toString("utf8"));
-  } catch {
-    throw new HttpError(400, "PARTNER_BODY_INVALID", "جسم الطلب غير صالح.");
-  }
-  if (
-    typeof body.token !== "string" ||
-    typeof body.partnerAccountId !== "string" ||
-    !Number.isInteger(body.amountIqd) ||
-    typeof body.paymentRef !== "string" ||
-    body.paymentRef.length > 120
-  ) {
-    throw new HttpError(422, "PARTNER_BODY_INVALID", "جسم الطلب ناقص.");
-  }
-  const row = await prisma.checkoutToken.findUnique({
-    where: { tokenHash: hashToken(body.token) },
-    include: { shopper: true, store: { select: { slug: true } } },
-  });
-  if (!row || row.partner !== config.id) return { ok: false, refund: true, reason: "LINK_UNKNOWN" };
-  if (row.status === "used") {
-    // The SAME report again — its first answer was lost — is paid, not refunded: «refund» means
-    // nothing was placed, and this order stands (review batch 2, ح-٢). Another payment goes back.
-    const paid =
-      row.orderId &&
-      (await prisma.marketPayment.findFirst({
-        where: { orderId: row.orderId, provider: config.id, providerRef: body.paymentRef },
-        select: { id: true },
-      }));
-    if (paid) return { ok: true, duplicate: true, orderId: row.orderId };
-    return { ok: false, refund: true, reason: "LINK_USED", orderId: row.orderId };
-  }
-  // Review 2026-11-21: a report already being handled (or one interrupted by a crash) is not
-  // «used» — the partner must not take it for paid. Retry later; long after the link's life it is
-  // refused.
-  if (row.status === "using") {
-    if (row.expiresAt.getTime() + 5 * 60 * 1000 > Date.now())
-      return { ok: false, refund: false, retryLater: true, reason: "LINK_IN_PROGRESS" };
-    await prisma.checkoutToken.updateMany({
-      where: { id: row.id, status: "using" },
-      data: { status: "refused", refusal: "INTERRUPTED" },
-    });
-    return { ok: false, refund: true, reason: "INTERRUPTED" };
-  }
-  if (row.status !== "issued")
-    return { ok: false, refund: true, reason: `LINK_${row.status.toUpperCase()}` };
-  const refuse = async (reason: string) => {
-    await prisma.checkoutToken.updateMany({
-      where: { id: row.id, status: { in: ["issued", "using"] } },
-      data: { status: "refused", refusal: reason },
-    });
-    return { ok: false, refund: true, reason };
-  };
-  // Single use, even against two reports at once: only one claims it.
-  const claimed = await prisma.checkoutToken.updateMany({
-    where: { id: row.id, status: "issued" },
-    data: { status: "using" },
-  });
-  if (claimed.count !== 1)
-    return { ok: false, refund: false, retryLater: true, reason: "LINK_IN_PROGRESS" };
-  if (row.expiresAt < new Date()) return refuse("LINK_EXPIRED");
-  const link = await prisma.shopperPartnerLink.findUnique({
-    where: { shopperId_partner: { shopperId: row.shopperId, partner: config.id } },
-  });
-  if (!link || link.partnerAccountId !== body.partnerAccountId) return refuse("ACCOUNT_MISMATCH");
-  if (body.amountIqd !== row.amountIqd) return refuse("AMOUNT_MISMATCH");
-  const cart = await cartFingerprint(row.shopperId, row.storeId, row.addressId, row.fulfilment);
-  if (!cart || cart.fingerprint !== row.cartFingerprint) return refuse("CART_CHANGED");
-  if (!cart.ready) return refuse("OUT_OF_STOCK");
-  let placedOrder: { id: string; storeId: string; version: number } | null = null;
-  try {
-    const placed = await placeMarketOrder(
-      {
-        id: row.shopper.id,
-        phoneNormalized: row.shopper.phoneNormalized,
-        fullName: row.shopper.fullName,
-      },
-      row.store.slug,
-      {
-        addressId: row.addressId,
-        fulfilment: row.fulfilment as "delivery" | "pickup",
-        paymentMethodCode: "market_partner",
-      },
-      `partner-link-${row.id}`,
-      { paidByPartner: true }
-    );
-    placedOrder = { ...placed.order, storeId: placed.order.storeId ?? row.storeId };
-    if (placed.order.totalIqd !== row.amountIqd) {
-      // The prices moved under the lock: the order stands cancelled and the partner returns the
-      // money.
-      logger.warn("payments.partner_amount_drift", { linkId: row.id });
-      await cancelUnpaidOrder(placedOrder, row.id, "تغيّر المبلغ عند الدفع من التطبيق الشريك.");
-      return refuse("AMOUNT_MISMATCH");
-    }
-    await prisma.$transaction([
-      prisma.checkoutToken.update({
-        where: { id: row.id },
-        data: { status: "used", usedAt: new Date(), orderId: placed.order.id },
-      }),
-      prisma.marketPayment.create({
-        data: {
-          shopperId: row.shopperId,
-          storeId: row.storeId,
-          orderId: placed.order.id,
-          method: "partner",
-          provider: config.id,
-          providerRef: body.paymentRef,
-          status: "paid",
-          amountIqd: row.amountIqd,
-          paidAt: new Date(),
-          expiresAt: new Date(),
-        },
-      }),
-    ]);
-    return { ok: true, orderId: placed.order.id, orderNumber: placed.order.orderNumber };
-  } catch (error) {
-    const code = error instanceof HttpError ? error.code : "CHECKOUT_FAILED";
-    if (!(error instanceof HttpError))
-      logger.warn("payments.partner_checkout_failed", {
-        linkId: row.id,
-        reason: (error as Error).message,
-      });
-    // Told to refund, so nothing may stand: an order placed before the failure (its payment row
-    // could not be written) stayed «paid» and was shipped unpaid (review batch 2, م-٨).
-    if (placedOrder) await cancelUnpaidOrder(placedOrder, row.id, "تعذّر تسجيل الدفع.");
-    return refuse(code);
-  }
 }

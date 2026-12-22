@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import type { PaymentMethod } from "@/lib/account";
+import { confirmPlanChange } from "@/lib/plan-change";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -46,12 +48,16 @@ function RequestCard({
   busy,
 }: {
   request: RequestRow;
-  onDecide: (id: string, action: "approve" | "reject", paymentReceived: boolean) => Promise<void>;
+  onDecide: (
+    request: RequestRow,
+    action: "approve" | "reject",
+    paid: PaymentMethod | null
+  ) => Promise<void>;
   busy: boolean;
 }) {
   const badge = STATUS_BADGES[request.status];
   // ق-272: approving a paid plan asks whether the first month's money is in hand.
-  const [paid, setPaid] = useState(false);
+  const [paid, setPaid] = useState<PaymentMethod | null>(null);
   return (
     <Card
       look="sm"
@@ -92,12 +98,12 @@ function RequestCard({
         {request.status === "pending" ? (
           <div className="flex items-center gap-2">
             {request.requestedPlan.monthlyPriceIqd > 0 ? (
-              <PaymentReceivedToggle checked={paid} onChange={setPaid} disabled={busy} />
+              <PaymentReceivedToggle paid={paid} onChange={setPaid} disabled={busy} />
             ) : null}
             <Button
               data-testid={`upgrade-approve-${request.id}`}
               disabled={busy}
-              onClick={() => void onDecide(request.id, "approve", paid)}
+              onClick={() => void onDecide(request, "approve", paid)}
               size="sm"
               className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
             >
@@ -106,7 +112,7 @@ function RequestCard({
             <Button
               data-testid={`upgrade-reject-${request.id}`}
               disabled={busy}
-              onClick={() => void onDecide(request.id, "reject", false)}
+              onClick={() => void onDecide(request, "reject", null)}
               size="sm"
               variant="outline"
               className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
@@ -160,14 +166,28 @@ export function UpgradeRequestsPanel() {
     void load();
   }, [load]);
 
-  async function decide(requestId: string, action: "approve" | "reject", paymentReceived: boolean) {
+  async function decide(
+    { id, merchant, requestedPlan }: RequestRow,
+    action: "approve" | "reject",
+    paid: PaymentMethod | null
+  ) {
     setBusy(true);
     setNotice(null);
     setFailure(null);
     try {
-      await api(`/api/platform/upgrade-requests/${requestId}/${action}`, {
+      const answer =
+        action === "reject"
+          ? {}
+          : await confirmPlanChange({
+              merchantId: merchant.id,
+              merchantName: merchant.businessName,
+              planCode: requestedPlan.code,
+              paid,
+            });
+      if (!answer) return;
+      await api(`/api/platform/upgrade-requests/${id}/${action}`, {
         method: "POST",
-        body: JSON.stringify(action === "approve" ? { paymentReceived } : {}),
+        body: JSON.stringify(answer),
       });
       setNotice(
         action === "approve"

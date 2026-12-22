@@ -6,6 +6,7 @@
  * auto-assigned on both merchant-creation paths, owner plan management works,
  * and a merchant without an active subscription is refused outright.
  */
+import { planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { createServer } from "node:http";
@@ -209,7 +210,7 @@ try {
     const result = await request(`/platform/merchants/${merchantId}/subscription`, {
       method: "PUT",
       headers: bearer(tokenOwner),
-      body: JSON.stringify({ planCode }),
+      body: JSON.stringify(await planChange(prisma, merchantId, { planCode })),
     });
     assert.equal(result.status, 200, JSON.stringify(result.body));
     return result.body;

@@ -15,9 +15,9 @@
 - `POST /market/partner/enter`
 - `POST /partner/payment-links/complete`
 
-## الجداول (5)
+## الجداول (4)
 
-`checkout_tokens`، `market_payments`، `partner_handoff_nonces`، `shopper_partner_links`، `shoppers`
+`checkout_tokens`، `partner_handoff_nonces`، `shopper_partner_links`، `shoppers`
 
 ## الاختبارات
 

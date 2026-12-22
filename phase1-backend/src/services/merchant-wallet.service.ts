@@ -1,157 +1,96 @@
 /**
- * MD-5 «محفظتي» (ق-70) — what the merchant is owed right now, and what his next
- * settlement will contain.
+ * MD-5 «محفظتي» (ق-70, ق-408) — what stands between a merchant and Codiq right now.
  *
- * This is a READ over the ledger that already exists. It writes nothing, adds no
- * table and no state that could disagree with the ledger — the ledger is
- * append-only and immutable by trigger, so the only honest wallet is one derived
- * from it on every request.
+ * This is a READ over records that already exist: the append-only ledger, the settlements, the
+ * payments and his subscription. It writes nothing and adds no state that could disagree with
+ * them.
  *
- * THE NUMBER THAT MATTERS IS «SINCE THE LAST SETTLEMENT», not «since the
- * beginning». A merchant who has been paid three times does not want his
- * lifetime total; he wants to know what the next payment will be. So the window
- * opens at the end of his most recent settlement period and runs to now, and the
- * screen says which date it starts from — a figure whose window is invisible is
- * a figure that will be misread.
+ * The cash of his orders never passes through Codiq, so what he usually sees here is what he owes:
+ * the subscription, and the commission of the orders the market brought. What Codiq holds for him
+ * — an order paid online, a market coupon — is stated beside it.
  *
- * Signs follow the ledger's own rule: `order_completed` adds, anything else
- * (`order_returned`, a manual adjustment) subtracts.
- *
- * That rule is currently implemented FOUR times across the codebase —
- * `totalsFromGroups` and `draftSettlement` in finance.service.ts, an inline
- * copy in analytics.service.ts, and `signedTotals` below — because none of them
- * is exported. They agree today, and the finance suite pins the wallet against a
- * settlement computed by a different one of them, so a divergence fails a test
- * rather than reaching a merchant. But four copies is three too many, and the
- * honest thing to record here is that this is a known duplication, not a shared
- * helper.
+ * THE WINDOW IS «SINCE THE LAST SETTLEMENT»: it opens at the end of his most recent settlement
+ * period and runs to now, and the screen says which date it starts from. What the settled periods
+ * left unpaid is the opening balance (ق-409).
  */
 import { prisma } from "../db/prisma.js";
+import { billingSummary } from "./entitlement/billing.js";
+import { merchantBalanceIqd, netPayout } from "./finance/account.js";
 import { settlementNumbers } from "./finance/settlement-sums.js";
-import { signedLedgerTotals } from "./finance/signed-totals.js";
+import { LEDGER_SUMS, signedLedgerTotals } from "./finance/signed-totals.js";
 
-interface MerchantWallet {
-  /** The window this balance covers — always shown, never implied. */
-  period: { from: Date | null; to: Date };
-  /** Null when he has never been settled: the window then runs from the start. */
-  /// `Settlement` records no status column, so none is reported here — an
-  /// invented «paid/unpaid» would be a claim about money that nothing backs.
-  lastSettlement: { id: string; periodTo: Date; netPayoutIqd: number; createdAt: Date } | null;
-  pending: {
-    completedOrders: number;
-    reversedOrders: number;
-    subtotalIqd: number;
-    deliveryFeeIqd: number;
-    commissionIqd: number;
-    /** 19-د: what points paid for. The courier never collected it, so it leaves the payout. */
-    loyaltyDiscountIqd: number;
-    /** ج-1 (3): what the merchant was paid directly — the platform never held it. */
-    receivedByMerchantIqd: number;
-    /** What the platform owes him: sales plus delivery, less points and its commission. */
-    netPayoutIqd: number;
+/** The active subscription's line: what it costs, until when it is paid, and what is due now. */
+async function subscriptionLine(merchantId: string, now: Date) {
+  const row = await prisma.merchantSubscription.findFirst({
+    where: { merchantId, status: "active" },
+    orderBy: { startedAt: "desc" },
+    select: { paidThrough: true, plan: { select: { name: true, monthlyPriceIqd: true } } },
+  });
+  if (!row) return null;
+  const billing = billingSummary(row, now);
+  return {
+    planName: row.plan.name,
+    monthlyPriceIqd: row.plan.monthlyPriceIqd,
+    ...billing,
+    dueIqd: billing.state === "current" ? 0 : row.plan.monthlyPriceIqd,
   };
-  lifetime: { settledCount: number; settledNetIqd: number };
 }
 
-/**
- * The payout formula, written ONCE. `Settlement` stores its components rather
- * than the total, so a wallet that computed the net differently from the
- * settlement would quietly disagree with the payment the merchant receives.
- *
- * 19-د — THE LOYALTY TERM IS NOT COSMETIC. The courier collects
- * `subtotal − coupon − points + delivery`. The ledger books `subtotal − coupon`
- * as the commissionable net, so without subtracting the points the platform
- * paid out money nobody ever paid in: goods 20,000, points 3,000, delivery
- * 3,000 collected 20,000 and this function used to answer 22,600. It is a
- * SUBTRACTION and not a smaller `subtotalIqd` on purpose — shrinking the
- * subtotal would move the commission base, and the owner decided on 2026-09-04
- * that it does not move: a coupon reduces the base («العمولة على المجموع بعد
- * الخصم», 20B-1 §8.4), redeemed points do not.
- *
- * ج-1 (3) adds the same kind of term: money the merchant was paid directly for a manual order
- * never passed through the platform, so it leaves the payout and not the commission base.
- */
-function netPayout(parts: {
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  loyaltyDiscountIqd: number | null;
-  receivedByMerchantIqd: number;
-  commissionIqd: number;
-}): number {
-  const deductions =
-    (parts.loyaltyDiscountIqd ?? 0) + parts.receivedByMerchantIqd + parts.commissionIqd;
-  return parts.subtotalIqd + parts.deliveryFeeIqd - deductions;
-}
-
-export async function merchantWallet(
-  merchantId: string,
-  now = new Date()
-): Promise<MerchantWallet> {
+export async function merchantWallet(merchantId: string, now = new Date()) {
   const lastSettlement = await prisma.settlement.findFirst({
     where: { merchantId },
     orderBy: [{ periodTo: "desc" }, { createdAt: "desc" }],
-    select: {
-      id: true,
-      periodTo: true,
-      subtotalIqd: true,
-      deliveryFeeIqd: true,
-      loyaltyDiscountIqd: true,
-      receivedByMerchantIqd: true,
-      commissionIqd: true,
-      createdAt: true,
-    },
+    select: { id: true, periodTo: true, netPayoutIqd: true, createdAt: true },
   });
-  // Strictly AFTER the settled period, so one order can never be paid twice.
+  // Strictly AFTER the settled period, so one order can never be counted twice.
   const from = lastSettlement?.periodTo ?? null;
 
-  const [groups, settledAggregate] = await Promise.all([
+  const [groups, settled, openingBalanceIqd, subscription] = await Promise.all([
     prisma.ledgerEntry.groupBy({
       by: ["entryType"],
-      where: { store: { merchantId }, createdAt: { ...(from ? { gt: from } : {}), lte: now } },
+      where: { merchantId, createdAt: { ...(from ? { gt: from } : {}), lte: now } },
       _count: { _all: true },
-      _sum: {
-        subtotalIqd: true,
-        deliveryFeeIqd: true,
-        loyaltyDiscountIqd: true,
-        receivedByMerchantIqd: true,
-        commissionIqd: true,
-      },
+      _sum: LEDGER_SUMS,
     }),
     prisma.settlement.aggregate({
       where: { merchantId },
       _count: { _all: true },
-      _sum: {
-        subtotalIqd: true,
-        deliveryFeeIqd: true,
-        loyaltyDiscountIqd: true,
-        receivedByMerchantIqd: true,
-        commissionIqd: true,
-      },
+      _sum: { netPayoutIqd: true },
     }),
+    merchantBalanceIqd(prisma, merchantId),
+    subscriptionLine(merchantId, now),
   ]);
 
   const totals = signedLedgerTotals(groups);
-  const settled = settlementNumbers(settledAggregate._sum);
+  const net = netPayout(totals);
+  const balanceIqd = openingBalanceIqd + net;
   return {
+    /** The window the pending parts cover — always shown, never implied. */
     period: { from, to: now },
+    /** Null when he has never been settled: the window then runs from the start. */
     lastSettlement: lastSettlement
       ? {
-          id: lastSettlement.id,
-          periodTo: lastSettlement.periodTo,
-          netPayoutIqd: netPayout(settlementNumbers(lastSettlement)),
-          createdAt: lastSettlement.createdAt,
+          ...settlementNumbers(lastSettlement),
+          netPayoutIqd: Number(lastSettlement.netPayoutIqd ?? 0),
         }
       : null,
-    pending: { ...totals, netPayoutIqd: netPayout(totals) },
-    lifetime: {
-      settledCount: settledAggregate._count._all,
-      settledNetIqd: netPayout({
-        subtotalIqd: settled.subtotalIqd ?? 0,
-        deliveryFeeIqd: settled.deliveryFeeIqd ?? 0,
-        loyaltyDiscountIqd: settled.loyaltyDiscountIqd ?? 0,
-        receivedByMerchantIqd: settled.receivedByMerchantIqd ?? 0,
-        commissionIqd: settled.commissionIqd ?? 0,
-      }),
+    pending: {
+      ...totals,
+      // What the shopper paid online and Codiq holds: the net without its other two parts.
+      heldIqd: net + totals.commissionIqd - totals.platformDiscountIqd,
+      netPayoutIqd: net,
     },
+    lifetime: {
+      settledCount: settled._count._all,
+      settledNetIqd: Number(settled._sum.netPayoutIqd ?? 0),
+    },
+    subscription,
+    /** ق-409: what the settled periods left between the two, after every payment since. */
+    openingBalanceIqd,
+    /** The account now. Above zero Codiq owes him; below zero he owes Codiq. */
+    balanceIqd,
+    /** The two figures of the screen: the subscription is paid on its own, never netted. */
+    dueToCodiqIqd: Math.max(0, -balanceIqd) + (subscription?.dueIqd ?? 0),
+    dueToMerchantIqd: Math.max(0, balanceIqd),
   };
 }

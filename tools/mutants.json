@@ -144,5 +144,105 @@
     "suites": [
       "phase20b1:test"
     ]
+  },
+  {
+    "id": "cash-is-the-merchants",
+    "why": "an order paid online is counted as cash that reached the merchant",
+    "file": "phase1-backend/src/services/delivery/fields.ts",
+    "find": "  return order.totalIqd - heldByPlatformIqd(order);",
+    "replace": "  return order.totalIqd;",
+    "suites": [
+      "merchant-received:test"
+    ]
+  },
+  {
+    "id": "payment-once",
+    "why": "a payment pressed twice is written twice",
+    "file": "phase1-backend/src/services/finance/merchant-payments.ts",
+    "find": "      repeated ??\n",
+    "replace": "      (repeated && null) ??\n",
+    "suites": [
+      "merchant-account:test"
+    ]
+  },
+  {
+    "id": "grace-payment",
+    "why": "a payment inside the grace week counts from its own day: the late days are free",
+    "file": "phase1-backend/src/services/entitlement/plan-change.ts",
+    "find": "!== \"suspended\" ? paidThrough : paidAt",
+    "replace": "=== \"current\" ? paidThrough : paidAt",
+    "suites": [
+      "plan-change:test"
+    ]
+  },
+  {
+    "id": "paid-days-lost",
+    "why": "a move to the free plan ends paid days without a word",
+    "file": "phase1-backend/src/services/entitlement/plan-change.ts",
+    "find": "if (outcome.lostDays > 0 && !change.acceptLostDays)",
+    "replace": "if (outcome.lostDays > 0 && change.acceptLostDays === false)",
+    "suites": [
+      "plan-change:test"
+    ]
+  },
+  {
+    "id": "plan-price-owner",
+    "why": "a staff member records a payment at a price of their own",
+    "file": "phase1-backend/src/services/entitlement/subscription-payments.ts",
+    "find": "if (amountIqd !== price && actor.kind !== \"platform_owner\")",
+    "replace": "if (amountIqd > price && actor.kind !== \"platform_owner\")",
+    "suites": [
+      "plan-change:test"
+    ]
+  },
+  {
+    "id": "partner-order-stands",
+    "why": "a partner payment is sent back while the order it paid for stands",
+    "file": "phase1-backend/src/modules/market-partner/partner/complete.ts",
+    "find": "  if (standing) return finishStanding(link, report.paymentRef, standing);\n",
+    "replace": "  if (standing && !standing) return finishStanding(link, report.paymentRef, standing);\n",
+    "suites": [
+      "market:partner"
+    ]
+  },
+  {
+    "id": "lender-told-lapsed",
+    "why": "a plan that lapses here stays open at the lender",
+    "file": "phase1-backend/src/modules/market-payments/payments/card.ts",
+    "find": "data: { status: \"expired\", ...owedToLender(now) },",
+    "replace": "data: { status: \"expired\" },",
+    "suites": [
+      "market:payments"
+    ]
+  },
+  {
+    "id": "lender-owed-first",
+    "why": "what the lender is owed is not written before the lender is asked",
+    "file": "phase1-backend/src/modules/market-payments/payments/lender-sync.ts",
+    "find": "      ...owedToLender(new Date(Date.now() + LEASE_MS)),\n",
+    "replace": "",
+    "suites": [
+      "market:payments"
+    ]
+  },
+  {
+    "id": "lender-last-try",
+    "why": "a lender that stays unreachable is given up on",
+    "file": "phase1-backend/src/modules/market-payments/payments/lender-sync.ts",
+    "find": "lenderCancelDueAt: new Date(Date.now() + nextGap(attempts)),",
+    "replace": "lenderCancelDueAt: attempts > 48 ? null : new Date(Date.now() + nextGap(attempts)),",
+    "suites": [
+      "market:payments"
+    ]
+  },
+  {
+    "id": "plan-keeps-its-order",
+    "why": "a plan cut off from the order it covers is dropped, and the order stands unpaid",
+    "file": "phase1-backend/src/modules/market-payments/payments/after-order.ts",
+    "find": "goodsOf(order) === plan.amountIqd",
+    "replace": "goodsOf(order) > plan.amountIqd",
+    "suites": [
+      "market:payments"
+    ]
   }
 ]

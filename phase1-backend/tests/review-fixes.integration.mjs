@@ -15,6 +15,7 @@
  *   6. Phase 30   — editing a plan publishes a version; the existing subscriber
  *                   keeps his terms until renewal; versions are immutable.
  */
+import { planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
@@ -204,7 +205,7 @@ try {
   const merchantHome = await call(`/merchant/stores/${store.slug}/dashboard/home`, { token });
   assert.equal(merchantHome.status, 200);
   assert.equal(
-    typeof merchantHome.payload.home.wallet?.pendingNetIqd,
+    typeof merchantHome.payload.home.wallet?.dueToCodiqIqd,
     "number",
     "the merchant still sees his balance"
   );
@@ -458,7 +459,7 @@ try {
       await call(`/platform/merchants/${merchantId}/subscription`, {
         method: "PUT",
         token: ownerToken,
-        body: { planCode: plan.code },
+        body: await planChange(prisma, merchantId, { planCode: plan.code }),
       })
     ).status,
     200

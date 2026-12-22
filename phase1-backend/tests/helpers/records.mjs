@@ -11,6 +11,7 @@ export const RECORDS = [
   "ledger_entries",
   "loyalty_entries",
   "market_payment_events",
+  "merchant_payments",
   "merchant_team_events",
   "order_status_events",
   "order_whatsapp_sends",
@@ -19,6 +20,7 @@ export const RECORDS = [
   "shopper_points_entries",
   "store_audit_events",
   "subscription_events",
+  "subscription_payment_corrections",
   "subscription_payments",
 ];
 

@@ -11,8 +11,9 @@ import {
   pageOf,
   encodeListCursor,
 } from "../list-page.js";
+import { openMerchantBalances } from "./account.js";
 import { settlementNumbers } from "./settlement-sums.js";
-import { signedLedgerTotals } from "./signed-totals.js";
+import { LEDGER_SUMS, signedLedgerTotals } from "./signed-totals.js";
 
 export function parseReportRange(query: Record<string, unknown>) {
   const parse = (value: unknown, fallback: Date) => {
@@ -56,7 +57,7 @@ const FINANCE_ENTRIES_KIND = "finance.report.entries";
 
 export async function merchantFinanceReport(merchantId: string, query: Record<string, unknown>) {
   const { from, to } = parseReportRange(query);
-  const where = { store: { merchantId }, createdAt: { gte: from, lte: to } };
+  const where = { merchantId, createdAt: { gte: from, lte: to } };
   // The totals are exact over the whole period; the entries are a PAGE of it. They used to stop
   // at the newest 200 with no way on, so a busy month showed its last days only.
   const limit = parseListLimit(query.limit, 200, 200);
@@ -88,13 +89,7 @@ export async function merchantFinanceReport(merchantId: string, query: Record<st
       by: ["entryType"],
       where,
       _count: { _all: true },
-      _sum: {
-        subtotalIqd: true,
-        deliveryFeeIqd: true,
-        loyaltyDiscountIqd: true,
-        receivedByMerchantIqd: true,
-        commissionIqd: true,
-      },
+      _sum: LEDGER_SUMS,
     }),
   ]);
   const { page: entries, nextCursor } = pageOf(rows, limit, (last) =>
@@ -130,57 +125,41 @@ export async function merchantSettlements(
   return { settlements: page.map(settlementNumbers), nextCursor };
 }
 
+/**
+ * The merchants with orders in the period, and — whatever the period — those whose account is not
+ * even (ق-409): a debt is not hidden because its merchant sold nothing this month.
+ */
 export async function platformFinanceReport(query: Record<string, unknown>) {
   const { from, to } = parseReportRange(query);
-  const groups = await prisma.ledgerEntry.groupBy({
-    by: ["storeId", "entryType"],
-    where: { createdAt: { gte: from, lte: to } },
-    _count: { _all: true },
-    _sum: {
-      subtotalIqd: true,
-      deliveryFeeIqd: true,
-      loyaltyDiscountIqd: true,
-      receivedByMerchantIqd: true,
-      commissionIqd: true,
-    },
+  const [groups, balances] = await Promise.all([
+    prisma.ledgerEntry.groupBy({
+      by: ["merchantId", "entryType"],
+      where: { createdAt: { gte: from, lte: to } },
+      _count: { _all: true },
+      _sum: LEDGER_SUMS,
+    }),
+    openMerchantBalances(prisma),
+  ]);
+  const byMerchant = new Map<string, typeof groups>();
+  for (const group of groups)
+    byMerchant.set(group.merchantId, [...(byMerchant.get(group.merchantId) ?? []), group]);
+  const merchants = await prisma.merchant.findMany({
+    where: { id: { in: [...Array.from(byMerchant.keys()), ...Array.from(balances.keys())] } },
+    select: { id: true, email: true, businessName: true },
   });
-  const stores = await prisma.store.findMany({
-    where: { id: { in: Array.from(new Set(groups.map((group) => group.storeId))) } },
-    select: {
-      id: true,
-      merchantId: true,
-      merchant: { select: { email: true, businessName: true } },
-    },
-  });
-  const storeById = new Map(stores.map((store) => [store.id, store]));
-  const byMerchant = new Map<
-    string,
-    { merchantId: string; email: string; businessName: string; groups: typeof groups }
-  >();
-  for (const group of groups) {
-    const store = storeById.get(group.storeId);
-    if (!store) continue;
-    if (!byMerchant.has(store.merchantId))
-      byMerchant.set(store.merchantId, {
-        merchantId: store.merchantId,
-        email: store.merchant.email,
-        businessName: store.merchant.businessName,
-        groups: [],
-      });
-    byMerchant.get(store.merchantId)!.groups.push(group);
-  }
   return {
     period: { from, to },
     totals: signedLedgerTotals(groups),
-    merchants: Array.from(byMerchant.values())
-      .map((row) => {
-        const totals = signedLedgerTotals(row.groups);
+    merchants: merchants
+      .map(({ id, ...merchant }) => {
+        const totals = signedLedgerTotals(byMerchant.get(id) ?? []);
         return {
-          merchantId: row.merchantId,
-          email: row.email,
-          businessName: row.businessName,
+          merchantId: id,
+          ...merchant,
           totals,
           deliveryToSubtotalBps: deliveryShareBps(totals),
+          /** The settled account: above zero Codiq owes him, below zero he owes Codiq. */
+          openingBalanceIqd: balances.get(id) ?? 0,
         };
       })
       .sort((a, b) => b.totals.commissionIqd - a.totals.commissionIqd),

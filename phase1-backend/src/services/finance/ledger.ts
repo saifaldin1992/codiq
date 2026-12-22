@@ -55,13 +55,6 @@ export async function ledgerClock(
   return mode === "write" ? now : new Date(now.valueOf() - 1);
 }
 
-/** `ledgerClock` for a write that knows only the store. */
-async function stampForStore(tx: DbClient, storeId: string): Promise<Date> {
-  const store = await tx.store.findUnique({ where: { id: storeId }, select: { merchantId: true } });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-  return ledgerClock(tx, store.merchantId, "write");
-}
-
 /**
  * 19-د: `loyaltyDiscountIqd` is REQUIRED, not optional with a zero default.
  *
@@ -79,7 +72,7 @@ async function stampForStore(tx: DbClient, storeId: string): Promise<Date> {
  *
  * SO THE ASYMMETRY BELOW IS THE FEATURE, NOT AN OVERSIGHT. `loyaltyDiscountIqd`
  * is stored beside the base and subtracted only in the PAYOUT readers
- * (`netPayout`, `draftSettlement`, `totalsFromGroups`, the analytics copy),
+ * (`netPayout` in finance/account.ts and the analytics copy),
  * never inside `commissionFor`. Folding it into `input.subtotalIqd` here is a
  * one-line change that looks like tidying, produces a correct-looking payout,
  * and MOVES REAL MONEY out of the platform's commission on every redemption.
@@ -93,7 +86,7 @@ export async function recordOrderCompletion(
     subtotalIqd: number;
     deliveryFeeIqd: number;
     loyaltyDiscountIqd: number;
-    /** ج-1 (3): paid to the merchant directly — a payout deduction, like the points. */
+    /** ق-408: what reached him without passing through Codiq (`merchantTakesIqd`). */
     receivedByMerchantIqd: number;
     platformDiscountIqd?: number;
     /** ق-300: the market brought the order — its rate, not the plan's. */
@@ -111,6 +104,7 @@ export async function recordOrderCompletion(
   await tx.ledgerEntry.create({
     data: {
       createdAt,
+      merchantId: store.merchantId,
       storeId: input.storeId,
       orderId: input.orderId,
       entryType: "order_completed",
@@ -134,6 +128,7 @@ export async function recordOrderCompletion(
  */
 function reversalOf(completion: LedgerEntry) {
   return {
+    merchantId: completion.merchantId,
     storeId: completion.storeId,
     orderId: completion.orderId,
     subtotalIqd: completion.subtotalIqd,
@@ -168,7 +163,7 @@ export async function recordOrderReturn(
   const now = input.now ?? new Date();
   const windowMs = RETURN_REVERSAL_WINDOW_DAYS * 24 * 60 * 60 * 1000;
   if (now.valueOf() - completion.createdAt.valueOf() > windowMs) return "outside_window";
-  const createdAt = await stampForStore(tx, completion.storeId);
+  const createdAt = await ledgerClock(tx, completion.merchantId, "write");
   await tx.ledgerEntry.create({
     data: {
       createdAt,
@@ -212,7 +207,7 @@ export async function createManualReturnAdjustment(
       throw new HttpError(422, "ORDER_NOT_RETURNED", "التسوية اليدوية متاحة للطلبات المرتجعة فقط.");
     const entry = await tx.ledgerEntry.create({
       data: {
-        createdAt: await stampForStore(tx, completion.storeId),
+        createdAt: await ledgerClock(tx, completion.merchantId, "write"),
         ...reversalOf(completion),
         entryType: "manual_adjustment",
         note: note ?? "manual_late_return_reversal",

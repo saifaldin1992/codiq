@@ -10,6 +10,8 @@ const SUMS = [
   "receivedByMerchantIqd",
   "commissionIqd",
   "netPayoutIqd",
+  "openingBalanceIqd",
+  "closingBalanceIqd",
 ] as const;
 
 type Sum = (typeof SUMS)[number];

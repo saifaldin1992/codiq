@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 274,
+  "longLines": 273,
   "oversizeFiles": 79,
-  "longFunctions": 407
+  "longFunctions": 405
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -103,7 +103,7 @@
   },
   "phase1-backend/src/http/routes/platform.ts": {
    "longLines": 0,
-   "oversize": 206,
+   "oversize": 199,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/pos.ts": {
@@ -278,11 +278,6 @@
   },
   "phase1-backend/src/modules/market-orders/routes.ts": {
    "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 1
-  },
-  "phase1-backend/src/modules/market-partner/partner/links.ts": {
-   "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
   },
@@ -541,11 +536,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "phase1-backend/src/services/merchant-wallet.service.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "phase1-backend/src/services/notification-settings.service.ts": {
    "longLines": 0,
    "oversize": 0,
@@ -558,7 +548,7 @@
   },
   "phase1-backend/src/services/order-lifecycle.service.ts": {
    "longLines": 4,
-   "oversize": 259,
+   "oversize": 255,
    "longFunctions": 3
   },
   "phase1-backend/src/services/order-print.service.ts": {
@@ -748,7 +738,7 @@
   },
   "client/src/components/DeliveryCenter.tsx": {
    "longLines": 0,
-   "oversize": 39,
+   "oversize": 22,
    "longFunctions": 1
   },
   "client/src/components/DeliveryRatesManager.tsx": {
@@ -763,7 +753,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 0,
-   "oversize": 116,
+   "oversize": 80,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {
@@ -848,7 +838,7 @@
   },
   "client/src/components/MerchantHome.tsx": {
    "longLines": 0,
-   "oversize": 665,
+   "oversize": 620,
    "longFunctions": 1
   },
   "client/src/components/MerchantMonthlyReport.tsx": {
@@ -877,7 +867,7 @@
    "longFunctions": 1
   },
   "client/src/components/MerchantWalletCard.tsx": {
-   "longLines": 1,
+   "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
   },
@@ -1218,7 +1208,7 @@
   },
   "client/src/config/navigation.ts": {
    "longLines": 1,
-   "oversize": 94,
+   "oversize": 69,
    "longFunctions": 0
   },
   "client/src/lib/password-strength.ts": {

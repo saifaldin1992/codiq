@@ -8,13 +8,18 @@ import { CreditCard } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { MerchantPayments, useOwnerDashboard } from "@/components/account/MerchantPayments";
+import { Button } from "@/components/ui/button";
+import { accountText, type PaymentMethod } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { confirmPlanChange } from "@/lib/plan-change";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
 import {
   BillingChip,
   PaymentReceivedToggle,
   RecordPaymentForm,
   type BillingState,
+  type SubscriptionPayment,
 } from "@/components/SubscriptionBilling";
 import { dayFormat } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -46,6 +51,114 @@ type PlanRow = {
 const api = dashboardApi;
 const MERCHANTS = "/api/platform/merchants?limit=50";
 
+type AssignPlan = (
+  merchant: MerchantRow,
+  planCode: string,
+  paid: PaymentMethod | null
+) => Promise<void>;
+
+/** The plan he is moved to, and whether its first month was paid (ق-272). */
+function PlanControls({
+  merchant,
+  plans,
+  busy,
+  onAssign,
+}: {
+  merchant: MerchantRow;
+  plans: PlanRow[];
+  busy: boolean;
+  onAssign: AssignPlan;
+}) {
+  const [paid, setPaid] = useState<PaymentMethod | null>(null);
+  return (
+    <>
+      <PaymentReceivedToggle paid={paid} disabled={busy} onChange={setPaid} />
+      <SelectField
+        aria-label={t("fieldName.merchantPlan", { name: merchant.email })}
+        data-testid="subscription-plan-select"
+        fieldSize="sm"
+        className="w-auto font-semibold"
+        value={merchant.plan?.code ?? ""}
+        disabled={busy}
+        onChange={(event) => void onAssign(merchant, event.target.value, paid)}
+      >
+        {merchant.plan ? null : <option value="">اختر خطة</option>}
+        {plans.map((plan) => (
+          <option key={plan.code} value={plan.code}>
+            {plan.name}
+          </option>
+        ))}
+      </SelectField>
+    </>
+  );
+}
+
+/** One merchant: his plan, what he has paid, and the payment that comes next. */
+function MerchantSubscriptionRow({
+  merchant,
+  plans,
+  busy,
+  onAssign,
+  onRecord,
+  onCorrected,
+}: {
+  merchant: MerchantRow;
+  plans: PlanRow[];
+  busy: boolean;
+  onAssign: AssignPlan;
+  onRecord: (input: SubscriptionPayment) => Promise<boolean>;
+  onCorrected: (message: string) => void;
+}) {
+  // ق-410: the owner opens a merchant's payments here to take back one written by mistake.
+  const isOwner = useOwnerDashboard();
+  const [paymentsOpen, setPaymentsOpen] = useState(false);
+  return (
+    <Card
+      look="sm"
+      data-testid={`subscription-row-${merchant.email}`}
+      className="flex flex-wrap items-center justify-between gap-3"
+    >
+      <div className="min-w-0">
+        <p className="truncate text-sm font-bold text-codiq-text">{merchant.businessName}</p>
+        <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
+          {merchant.email}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge tone="neutral">متاجر: {merchant.storeCount}</Badge>
+        <Badge tone="accent">{merchant.plan?.name ?? "بلا خطة"}</Badge>
+        {merchant.isTrial && merchant.subscriptionEndsAt ? (
+          <Badge data-testid="subscription-trial-badge" tone="warning">
+            تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}
+          </Badge>
+        ) : null}
+        <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
+        <PlanControls merchant={merchant} plans={plans} busy={busy} onAssign={onAssign} />
+        {merchant.paidThrough ? <RecordPaymentForm busy={busy} onRecord={onRecord} /> : null}
+        {isOwner ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            data-testid="subscription-payments"
+            aria-expanded={paymentsOpen}
+            onClick={() => setPaymentsOpen(!paymentsOpen)}
+          >
+            {accountText("payments")}
+          </Button>
+        ) : null}
+      </div>
+      {paymentsOpen ? (
+        <MerchantPayments
+          key={merchant.paidThrough ?? ""}
+          merchantId={merchant.id}
+          onChanged={onCorrected}
+        />
+      ) : null}
+    </Card>
+  );
+}
+
 export function SubscriptionsManager() {
   const [merchants, setMerchants] = useState<MerchantRow[] | null>(null);
   const [plans, setPlans] = useState<PlanRow[]>([]);
@@ -57,8 +170,6 @@ export function SubscriptionsManager() {
   // after an assignment fetches the pages already shown — the owner stays where he was.
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  // ق-272: per merchant, was the first month paid when he is moved to a paid plan.
-  const [paidNow, setPaidNow] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async (keep = 0) => {
     try {
@@ -91,21 +202,25 @@ export function SubscriptionsManager() {
     }
   }
 
-  async function assign(merchantId: string, planCode: string) {
+  async function assign(merchant: MerchantRow, planCode: string, paid: PaymentMethod | null) {
+    const merchantId = merchant.id;
     setBusy(true);
     setNotice(null);
     setFailure(null);
     try {
+      const merchantName = merchant.businessName;
+      const answer = await confirmPlanChange({
+        merchantId,
+        merchantName,
+        planCode,
+        paid,
+      });
+      if (!answer) return;
       await api(`/api/platform/merchants/${merchantId}/subscription`, {
         method: "PUT",
-        body: JSON.stringify({ planCode, paymentReceived: paidNow[merchantId] === true }),
+        body: JSON.stringify({ planCode, ...answer }),
       });
-      const paid = plans.find((plan) => plan.code === planCode)?.monthlyPriceIqd ?? 0;
-      setNotice(
-        paid === 0 || paidNow[merchantId]
-          ? "أُسند الاشتراك الجديد وأصبح نافذاً فوراً."
-          : "أُسند الاشتراك — الدفعة مستحقّة الآن وبدأ إمهال الأيّام السبعة."
-      );
+      setNotice("أُسند الاشتراك الجديد وأصبح نافذاً فوراً.");
       await load(merchants?.length ?? 0);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -114,7 +229,7 @@ export function SubscriptionsManager() {
     }
   }
 
-  async function recordPayment(merchantId: string, input: { months: number; note?: string }) {
+  async function recordPayment(merchantId: string, input: SubscriptionPayment) {
     setBusy(true);
     setNotice(null);
     setFailure(null);
@@ -125,8 +240,10 @@ export function SubscriptionsManager() {
       });
       setNotice("سُجّلت الدفعة — والمتجر يعمل للزبائن إن كان معلَّقاً.");
       await load(merchants?.length ?? 0);
+      return true;
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -140,72 +257,30 @@ export function SubscriptionsManager() {
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
       {notice ? (
-        <Notice tone="success" testId="subscription-notice">{notice}</Notice>
+        <Notice tone="success" testId="subscription-notice">
+          {notice}
+        </Notice>
       ) : null}
-      {merchants === null && !failure ? (
-        <LoadingLine />
-      ) : null}
+      {merchants === null && !failure ? <LoadingLine /> : null}
       {merchants?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا يوجد تجار بعد.</p>
       ) : null}
       <div className="space-y-2">
         {merchants?.map((merchant) => (
-          <Card
-            look="sm"
+          <MerchantSubscriptionRow
             key={merchant.id}
-            data-testid={`subscription-row-${merchant.email}`}
-            className="flex flex-wrap items-center justify-between gap-3"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-codiq-text">{merchant.businessName}</p>
-              <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
-                {merchant.email}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge tone="neutral">متاجر: {merchant.storeCount}</Badge>
-              <Badge tone="accent">{merchant.plan?.name ?? "بلا خطة"}</Badge>
-              {merchant.isTrial && merchant.subscriptionEndsAt ? (
-                <Badge data-testid="subscription-trial-badge" tone="warning">
-                  تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}
-                </Badge>
-              ) : null}
-              <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
-              <PaymentReceivedToggle
-                checked={paidNow[merchant.id] === true}
-                disabled={busy}
-                onChange={(value) =>
-                  setPaidNow((current) => ({ ...current, [merchant.id]: value }))
-                }
-              />
-              <SelectField
-                aria-label={t("fieldName.merchantPlan", { name: merchant.email })}
-                data-testid="subscription-plan-select"
-                fieldSize="sm"
-                className="w-auto font-semibold"
-                value={merchant.plan?.code ?? ""}
-                disabled={busy}
-                onChange={(event) => void assign(merchant.id, event.target.value)}
-              >
-                {merchant.plan ? null : <option value="">اختر خطة</option>}
-                {plans.map((plan) => (
-                  <option key={plan.code} value={plan.code}>
-                    {plan.name}
-                  </option>
-                ))}
-              </SelectField>
-              {merchant.paidThrough ? (
-                <RecordPaymentForm
-                  busy={busy}
-                  onRecord={(input) => recordPayment(merchant.id, input)}
-                />
-              ) : null}
-            </div>
-          </Card>
+            merchant={merchant}
+            plans={plans}
+            busy={busy}
+            onAssign={assign}
+            onRecord={(input) => recordPayment(merchant.id, input)}
+            onCorrected={(message) => {
+              setNotice(message);
+              void load(merchants.length);
+            }}
+          />
         ))}
       </div>
       <LoadMoreButton

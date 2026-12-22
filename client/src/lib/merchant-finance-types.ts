@@ -17,13 +17,3 @@ export type Entry = {
   store: { slug: string; name: string };
   order: { orderNumber: string };
 };
-export type Settlement = {
-  id: string;
-  periodFrom: string;
-  periodTo: string;
-  ordersCount: number;
-  commissionIqd: number;
-  netPayoutIqd: number | null;
-  note: string | null;
-  createdAt: string;
-};

@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**184 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**186 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -20,7 +20,7 @@
 | `capabilities` | `Capability` | 9 |  | `Service` |  |
 | `cart_items` | `CartItem` | 11 | ✓ | `Product`، `ProductVariant`، `ShoppingCart` |  |
 | `checkout_requests` | `CheckoutRequest` | 9 | ✓ | `Customer`، `Store`، `StoreOrder` |  |
-| `checkout_tokens` | `CheckoutToken` | 15 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M13b (F10) — a single-use payment link the partner app pays. |
+| `checkout_tokens` | `CheckoutToken` | 17 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M13b (F10) — a single-use payment link the partner app pays. |
 | `conversation_messages` | `ConversationMessage` | 9 |  | `Conversation` |  |
 | `conversation_participants` | `ConversationParticipant` | 9 |  | `Conversation` |  |
 | `conversation_ratings` | `ConversationRating` | 8 | ✓ | `Conversation`، `Store` | One per closing of a conversation: the customer's score and whether it was resolved. |
@@ -49,7 +49,7 @@
 | `incidents` | `Incident` | 13 |  |  | ق-250: an incident with its four states; `blocks` decides whether the affected capabilities close or merely say so. |
 | `inventory_movements` | `InventoryMovement` | 11 | ✓ | `Product`، `ProductVariant`، `Store` |  |
 | `inventory_reservations` | `InventoryReservation` | 20 | ✓ | `Product`، `ProductVariant`، `Store`، `StoreOrder` |  |
-| `ledger_entries` | `LedgerEntry` | 14 | ✓ | `Store`، `StoreOrder` |  |
+| `ledger_entries` | `LedgerEntry` | 15 | ✓ | `Merchant`، `Store`، `StoreOrder` |  |
 | `legal_documents` | `LegalDocument` | 7 |  |  |  |
 | `loyalty_entries` | `LoyaltyEntry` | 9 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-5: the points history. APPEND-ONLY (trigger `loyalty_entries_immutable`), and there is deliberately no balance column anywhere — the balance is the signed… |
 | `maintenance_windows` | `MaintenanceWindow` | 21 | ✓ | `Capability`، `Merchant`، `Service`، `Store` | ق-250: a maintenance window is LIVE when now() sits inside [startsAt, endsAt) and status = scheduled — computed at read time, never flipped by a worker. `sta… |
@@ -77,6 +77,7 @@
 | `market_settings` | `MarketSetting` | 3 |  |  | Marketplace M7: small owner-set values, e.g. the support contacts. |
 | `market_wheels` | `MarketWheel` | 14 |  |  | Marketplace M9: the prize wheel. |
 | `merchant_memberships` | `MerchantMembership` | 9 |  | `Merchant`، `Staff` | Phase 32 (ق-270, ق-276): a merchant-level member — manager (every store, full store permissions) or accountant (finance only). The owner is the merchant acco… |
+| `merchant_payments` | `MerchantPayment` | 14 |  | `Merchant`، `MerchantPayment`، `PlatformOwner`، `PlatformStaff` | ق-409: one payment between Codiq and a merchant on his account. Append-only; a mistake is returned by a row the other way (`correctsId`). |
 | `merchant_placements` | `MerchantPlacement` | 3 |  | `DataCell`، `Merchant` | ق-255 / ADR-007: a SEPARATED merchant's home cell — every store he has or creates lives there (`store_placements_guard`, `codiq_place_new_store`). No row: th… |
 | `merchant_recovery_codes` | `MerchantRecoveryCode` | 5 |  | `Merchant` | Phase 19: single-use ways past the second factor.  Mandatory, not a nicety: this platform has ONE owner and no support desk above him. A lost phone without t… |
 | `merchant_sessions` | `MerchantSession` | 9 | ✓ | `Merchant`، `Store` |  |
@@ -143,7 +144,7 @@
 | `return_requests` | `ReturnRequest` | 15 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-3: a shopper's return request and the merchant's answer.  This model NEVER touches money. Approving a request calls `transitionOrderStatus(..., "returned"… |
 | `service_dependencies` | `ServiceDependency` | 6 |  | `Service` | kind = service (target: another service code) \| external (target: a key the server checks — mail_provider …). |
 | `services` | `Service` | 8 |  |  | ق-249 — المرحلة 29: what the platform offers, as rows. A service groups capabilities; each carries a DEFAULT state the owner edits from his screen (available… |
-| `settlements` | `Settlement` | 16 |  | `Merchant`، `PlatformOwner`، `PlatformStaff` | ق-401: the sums of a period are bigint; `settlementRow` hands them on as numbers. |
+| `settlements` | `Settlement` | 18 |  | `Merchant`، `PlatformOwner`، `PlatformStaff` | ق-401: the sums of a period are bigint; `settlementRow` hands them on as numbers. |
 | `shipments` | `Shipment` | 11 | ✓ | `Store`، `StoreOrder` | Phase 33 (ق-278): a parcel as its own record. Today ONLY the `store_orders_shipment_mirror` trigger writes it — from the order's ق-246 columns, as sequence 1… |
 | `shopper_addresses` | `ShopperAddress` | 15 |  | `District`، `Governorate`، `Shopper` |  |
 | `shopper_coupons` | `ShopperCoupon` | 7 |  | `PlatformCoupon`، `Shopper`، `StoreOrder` | Marketplace M8b: «كوبوناتي» — a platform coupon a shopper holds; used once. |
@@ -185,7 +186,8 @@
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
 | `stores` | `Store` | 79 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
-| `subscription_payments` | `SubscriptionPayment` | 10 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |
+| `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
+| `subscription_payments` | `SubscriptionPayment` | 14 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |
 | `support_ticket_attachments` | `SupportTicketAttachment` | 7 |  | `SupportTicket` |  |
 | `support_ticket_comments` | `SupportTicketComment` | 6 |  | `SupportTicket` |  |
 | `support_tickets` | `SupportTicket` | 16 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M7b: a support ticket, opened from a delivered order. |

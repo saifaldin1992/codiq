@@ -242,9 +242,9 @@ export async function merchantHome(
     // The balance is the MERCHANT's, across his stores — one wallet, one payout.
     wallet: wallet
       ? {
-          pendingNetIqd: wallet.pending.netPayoutIqd,
-          pendingOrders: wallet.pending.completedOrders,
-          lastSettlement: wallet.lastSettlement,
+          dueToCodiqIqd: wallet.dueToCodiqIqd,
+          dueToMerchantIqd: wallet.dueToMerchantIqd,
+          subscriptionDueIqd: wallet.subscription?.dueIqd ?? 0,
         }
       : null,
     recentOrders,

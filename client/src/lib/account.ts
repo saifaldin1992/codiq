@@ -1,0 +1,59 @@
+/** ق-408, ق-409 — the words and the shapes of the account between a merchant and Codiq. */
+import { arAccount, arPaymentMethods } from "@/i18n/ar-account";
+import { numberFormat } from "@/lib/locale";
+
+export function accountText(key: keyof typeof arAccount, values: Record<string, string> = {}) {
+  return arAccount[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? "");
+}
+
+/** «12,000 د.ع»; a negative amount carries its sign the way the rest of the screen writes it. */
+export const iqd = (amount: number) =>
+  accountText(amount < 0 ? "minus" : "amount", { amount: numberFormat.format(Math.abs(amount)) });
+
+export type PaymentMethod = keyof typeof arPaymentMethods;
+export const PAYMENT_METHODS = Object.entries(arPaymentMethods) as [PaymentMethod, string][];
+
+export type PaymentLine = {
+  id: string;
+  kind: "account" | "subscription";
+  direction: "from_merchant" | "to_merchant";
+  amountIqd: number;
+  method: PaymentMethod;
+  paidAt: string;
+  months: number | null;
+  reference: string | null;
+  note: string | null;
+  recordedByLabel: string;
+  correctedAt: string | null;
+};
+
+/** ق-409: a closed period, with the balance before it and after it. */
+export type SettledPeriod = {
+  id: string;
+  periodFrom: string;
+  periodTo: string;
+  ordersCount: number;
+  commissionIqd: number;
+  platformDiscountIqd?: number;
+  netPayoutIqd: number | null;
+  openingBalanceIqd: number;
+  closingBalanceIqd: number;
+  note: string | null;
+};
+
+/** Who reads the account: the same number is «عليك» to the merchant and «على التاجر» to Codiq. */
+export type AccountViewer = "merchant" | "platform";
+const BALANCE = {
+  merchant: { owed: "openingYouOwe", owing: "openingOwesYou" },
+  platform: { owed: "heOwes", owing: "owesHim" },
+} as const;
+
+/** Whose the balance is. Above zero Codiq owes the merchant (ق-409). */
+export function balanceText(balanceIqd: number, viewer: AccountViewer = "platform") {
+  if (balanceIqd === 0) return accountText("even");
+  const amount = numberFormat.format(Math.abs(balanceIqd));
+  return accountText(BALANCE[viewer][balanceIqd < 0 ? "owed" : "owing"], { amount });
+}
+
+export const failureText = (error: unknown) =>
+  error instanceof Error ? error.message : accountText("failed");

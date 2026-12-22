@@ -13,13 +13,11 @@
  * list and the event history have something to read. `store.status` is never touched: the merchant
  * cannot switch the hold off, and when it lifts the store is exactly as he left it.
  *
- * Collection is manual until a gateway exists (25أ): the owner records each payment.
+ * Collection is manual until a gateway exists (25أ): the owner records each payment
+ * (subscription-payments.ts), and a change of plan carries the paid days over (plan-change.ts).
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
-import { HttpError } from "../../auth/auth.errors.js";
-import type { PlatformActor } from "../../auth/platform-permissions.js";
-import { recordPlatformAuditEvent, platformActorLabelFor } from "../platform-audit.service.js";
 import type { DbClient } from "../availability/states.js";
 
 export const BILLING_GRACE_DAYS = 7;
@@ -42,7 +40,7 @@ export function billingStateAt(paidThrough: Date | null, now: Date = new Date())
  * day the subscription is due on (ق-347): 28 February + 1 month is 31 March for a subscription due
  * on the 31st, not 28 March — the clamp is one month's, not every month's after it.
  */
-function addMonths(from: Date, months: number, anchorDay = from.getUTCDate()): Date {
+export function addMonths(from: Date, months: number, anchorDay = from.getUTCDate()): Date {
   const result = new Date(from);
   const day = anchorDay;
   result.setUTCDate(1);
@@ -82,59 +80,6 @@ export async function billingHoldForStore(
 }
 
 /**
- * Called by the single subscription write path for the row it just created (ق-272). The free plan
- * is not billed. A paid plan is either paid for a month on the spot, or due now with the grace
- * week running.
- */
-export async function startBilling(
-  tx: Prisma.TransactionClient,
-  subscription: { id: string; merchantId: string },
-  monthlyPriceIqd: number,
-  input: { paymentReceived: boolean; recordedByLabel: string }
-) {
-  if (monthlyPriceIqd <= 0) return;
-  const now = new Date();
-  if (input.paymentReceived) {
-    const paidThrough = addMonths(now, 1);
-    await tx.merchantSubscription.update({
-      where: { id: subscription.id },
-      data: { paidThrough, billingState: "current", billingAnchorDay: now.getUTCDate() },
-    });
-    await tx.subscriptionPayment.create({
-      data: {
-        subscriptionId: subscription.id,
-        merchantId: subscription.merchantId,
-        amountIqd: monthlyPriceIqd,
-        months: 1,
-        paidThroughBefore: null,
-        paidThroughAfter: paidThrough,
-        recordedByLabel: input.recordedByLabel,
-      },
-    });
-    return;
-  }
-  await tx.merchantSubscription.update({
-    where: { id: subscription.id },
-    data: {
-      paidThrough: now,
-      billingState: "past_due",
-      billingStateAt: now,
-      billingAnchorDay: now.getUTCDate(),
-    },
-  });
-  await tx.subscriptionEvent.create({
-    data: {
-      subscriptionId: subscription.id,
-      merchantId: subscription.merchantId,
-      fromState: "current",
-      toState: "past_due",
-      reason: "payment_due",
-    },
-  });
-  await queueBillingMail(tx, [subscription.id]);
-}
-
-/**
  * ق-275: the merchant's email for the state each subscription is now in (past_due or suspended).
  * Called inside the transaction that moved the state, so the two land together. One email per
  * state per due date: the dedupe key carries the date, and the store-less unique index (ق-185)
@@ -159,125 +104,43 @@ async function queueBillingMail(tx: Prisma.TransactionClient, subscriptionIds: s
     ON CONFLICT DO NOTHING`;
 }
 
-/** Locked: two payments recorded at once must both extend, not both start from the same date. */
-async function lockBilledSubscription(tx: Prisma.TransactionClient, merchantId: string) {
-  const locked = await tx.$queryRaw<Array<{ id: string }>>`
-    SELECT id FROM merchant_subscriptions
-    WHERE merchant_id = ${merchantId}::uuid AND status = 'active'
-    ORDER BY started_at DESC LIMIT 1 FOR UPDATE`;
-  if (locked.length === 0)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا اشتراك فعّالاً لهذا التاجر.");
-  const subscription = await tx.merchantSubscription.findUniqueOrThrow({
-    where: { id: locked[0].id },
-    select: {
-      id: true,
-      endsAt: true,
-      paidThrough: true,
-      billingState: true,
-      billingAnchorDay: true,
-      plan: { select: { code: true, monthlyPriceIqd: true, annualMonthsFree: true } },
-      merchant: { select: { businessName: true, email: true } },
-    },
-  });
-  if (subscription.plan.monthlyPriceIqd <= 0)
-    throw new HttpError(409, "PLAN_NOT_BILLED", "الخطة المجانية لا تُدفع — انقله إلى خطة مدفوعة.");
-  if (subscription.endsAt)
-    throw new HttpError(
-      409,
-      "PLAN_NOT_BILLED",
-      "التاجر في شهر التجربة — انقله إلى خطة مدفوعة أولاً ثمّ سجّل الدفعة."
-    );
-  return subscription;
-}
-
-/** Back to current, and the move recorded when he was late. */
-async function markPaid(
+/**
+ * ق-410 — the one way a subscription's date moves: a payment, its correction, a change of plan. The
+ * state is what the clock says of the new date, and a move between states leaves its event.
+ */
+export async function setPaidThrough(
   tx: Prisma.TransactionClient,
-  subscription: { id: string; billingState: string },
-  merchantId: string,
-  paidThrough: Date,
-  now: Date,
-  anchorDay: number
+  subscription: { id: string; merchantId: string; billingState: string },
+  move: {
+    paidThrough: Date;
+    anchorDay: number;
+    /** Left out when the clock alone moved the state: the event then says which part of it. */
+    reason?: "payment" | "payment_corrected";
+    now: Date;
+  }
 ) {
-  const wasLate = subscription.billingState !== "current";
+  const from = subscription.billingState;
+  const to = billingStateAt(move.paidThrough, move.now);
   await tx.merchantSubscription.update({
     where: { id: subscription.id },
     data: {
-      paidThrough,
-      billingState: "current",
-      billingAnchorDay: anchorDay,
-      ...(wasLate ? { billingStateAt: now } : {}),
+      paidThrough: move.paidThrough,
+      billingAnchorDay: move.anchorDay,
+      billingState: to,
+      ...(from === to ? {} : { billingStateAt: move.now }),
     },
   });
-  if (wasLate)
-    await tx.subscriptionEvent.create({
-      data: {
-        subscriptionId: subscription.id,
-        merchantId,
-        fromState: subscription.billingState,
-        toState: "current",
-        reason: "payment",
-      },
-    });
-}
-
-/**
- * ق-288: what `months` cost when the owner does not type the amount. Each whole year paid at once
- * leaves out the plan's free months («شهران مجّاناً» by default): 12 months of a 40,000 plan are
- * 400,000, not 480,000.
- */
-export function priceForMonths(
-  plan: { monthlyPriceIqd: number; annualMonthsFree: number },
-  months: number
-): number {
-  const freeMonths = Math.floor(months / 12) * plan.annualMonthsFree;
-  return plan.monthlyPriceIqd * (months - freeMonths);
-}
-
-/**
- * The owner records money received. It extends from the due date when paid early, and from today
- * when paid late — a merchant suspended for a month does not owe the month he could not sell in.
- */
-export async function recordSubscriptionPayment(
-  merchantId: string,
-  input: { months: number; amountIqd?: number; note?: string },
-  actor: PlatformActor
-) {
-  return prisma.$transaction(async (tx) => {
-    const subscription = await lockBilledSubscription(tx, merchantId);
-    const now = new Date();
-    const before = subscription.paidThrough;
-    // Early: from the due date, on its day of the month. Late: from today, which becomes the day.
-    const early = before !== null && before > now;
-    const anchorDay = early
-      ? (subscription.billingAnchorDay ?? before.getUTCDate())
-      : now.getUTCDate();
-    const after = addMonths(early ? before : now, input.months, anchorDay);
-    const amountIqd = input.amountIqd ?? priceForMonths(subscription.plan, input.months);
-    await markPaid(tx, subscription, merchantId, after, now, anchorDay);
-    const payment = await tx.subscriptionPayment.create({
-      data: {
-        subscriptionId: subscription.id,
-        merchantId,
-        amountIqd,
-        months: input.months,
-        paidThroughBefore: before,
-        paidThroughAfter: after,
-        recordedByLabel: await platformActorLabelFor(tx, actor),
-        note: input.note?.trim() || null,
-      },
-      select: { id: true, amountIqd: true, months: true, paidThroughAfter: true, createdAt: true },
-    });
-    await recordPlatformAuditEvent(tx, {
-      entityType: "subscription",
-      entityId: merchantId,
-      entityLabel: subscription.merchant.businessName || subscription.merchant.email,
-      action: "subscription_payment_recorded",
-      actor,
-      metadata: { planCode: subscription.plan.code, months: input.months, amountIqd },
-    });
-    return { payment, billing: billingSummary({ paidThrough: after }, now) };
+  if (from === to) return;
+  await tx.subscriptionEvent.create({
+    data: {
+      subscriptionId: subscription.id,
+      merchantId: subscription.merchantId,
+      fromState: from,
+      toState: to,
+      reason: move.reason ?? (to === "suspended" ? "grace_over" : "payment_due"),
+    },
   });
+  if (to !== "current") await queueBillingMail(tx, [subscription.id]);
 }
 
 /**

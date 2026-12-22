@@ -18,6 +18,7 @@
  * 10. ATTRIBUTION is honest: staff acts are recorded as staff acts;
  * 11. THE GENERIC ACCOUNT SURFACES (sessions, password) serve the fifth kind.
  */
+import { planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import crypto from "node:crypto";
@@ -1253,7 +1254,7 @@ try {
       await request(`/platform/merchants/${manualMerchantId}/subscription`, {
         method: "PUT",
         token: supToken,
-        body: { planCode: "pro" },
+        body: await planChange(prisma, manualMerchantId, { planCode: "pro" }),
       })
     ).status,
     200
@@ -1400,6 +1401,7 @@ try {
   const decided = await request(`/platform/upgrade-requests/${upgradeRequest.id}/approve`, {
     method: "POST",
     token: supToken,
+    body: await planChange(prisma, merchant.id),
   });
   assert.equal(decided.status, 200, JSON.stringify(decided.payload));
   bump();

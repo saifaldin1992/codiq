@@ -26,13 +26,23 @@ function matches(location: string, path: string, home: string) {
   return location === path || (path !== home && location.startsWith(`${path}/`));
 }
 
+/**
+ * The one group holding the current page: the entry whose path says the most about it. «نقد
+ * التوصيل» lives under `/orders/` and is the finance group's, not the orders'.
+ */
+function groupOfPage(groups: NavGroup[], location: string, home: string): string {
+  let best = { id: "", length: 0 };
+  for (const { id, entries } of groups)
+    for (const { path } of entries)
+      if (path.length > best.length && matches(location, path, home))
+        best = { id, length: path.length };
+  return best.id;
+}
+
 /** `?open=` names a group; otherwise the group holding the current page. */
-function firstOpenGroup(groups: NavGroup[], location: string, home: string): string {
+function firstOpenGroup(groups: NavGroup[], holding: string): string {
   const asked = new URLSearchParams(window.location.search).get("open");
-  if (asked && groups.some((group) => group.id === asked)) return asked;
-  const holds = (group: NavGroup) =>
-    group.entries.some((entry) => matches(location, entry.path, home));
-  return groups.find(holds)?.id ?? "";
+  return asked && groups.some((group) => group.id === asked) ? asked : holding;
 }
 
 export function NavGroups(
@@ -47,7 +57,8 @@ export function NavGroups(
   }
 ) {
   const { groups, home, location, onNavigate } = props;
-  const [open, setOpen] = useState(() => firstOpenGroup(groups, location, home.path));
+  const holding = groupOfPage(groups, location, home.path);
+  const [open, setOpen] = useState(() => firstOpenGroup(groups, holding));
   return (
     <nav aria-label={props.label} className="codiq-scroll flex-1 overflow-y-auto px-3 py-4">
       <NavRow
@@ -70,7 +81,7 @@ export function NavGroups(
             group={group}
             location={location}
             onNavigate={onNavigate}
-            holdsPage={group.entries.some((entry) => matches(location, entry.path, home.path))}
+            holdsPage={group.id === holding}
             mark={props.mark}
             groupMark={props.groupMark}
           />

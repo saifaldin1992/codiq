@@ -67,13 +67,12 @@ assert.deepEqual(
     `  expected: ${KNOWN.join(", ")}`,
     `  found:    ${actual.join(", ")}`,
     "",
-    "FOUR readers decide money from this list, and ALL treat anything that is not",
+    "THREE readers decide money from this list, and ALL treat anything that is not",
     "`order_completed` as a SUBTRACTION:",
     "",
-    "  phase1-backend/src/services/finance/signed-totals.ts     — the wallet (what the platform",
-    "                                                             OWES) and the finance reports",
+    "  phase1-backend/src/services/finance/signed-totals.ts     — the wallet, the settlements and",
+    "                                                             the finance reports",
     "  phase1-backend/src/services/analytics.service.ts         — the merchant's revenue",
-    "  phase1-backend/src/services/finance/settlements.ts       — what a settlement pays",
     "  phase1-backend/src/services/platform-overview.service.ts — the owner's GMV and commission",
     "",
     "So a new type subtracts by default, silently. Decide which side it belongs on,",
@@ -92,10 +91,9 @@ assert.deepEqual(
 const readers = [
   // ج-1 (2026-12): the wallet and the finance reports fold the ledger through ONE function,
   // `signedLedgerTotals` — the rule is guarded there, and both are held to calling it below.
+  // ق-408: the settlement folds it there too, so its number and the wallet's are one sum.
   "phase1-backend/src/services/finance/signed-totals.ts",
   "phase1-backend/src/services/analytics.service.ts",
-  // Review batch 2, ت-١٠: finance.service.ts was split; settlements keeps its own copy.
-  "phase1-backend/src/services/finance/settlements.ts",
   // Audit 17-أ: the owner's overview summed every type unsigned until 2026-11.
   // It expresses the rule as two aggregate filters rather than a ternary.
   "phase1-backend/src/services/platform-overview.service.ts",
@@ -120,6 +118,7 @@ for (const reader of readers) {
 for (const caller of [
   "phase1-backend/src/services/merchant-wallet.service.ts",
   "phase1-backend/src/services/finance/reports.ts",
+  "phase1-backend/src/services/finance/settlements.ts",
 ]) {
   assert.ok(
     readFileSync(path.join(root, caller), "utf8").includes("signedLedgerTotals("),

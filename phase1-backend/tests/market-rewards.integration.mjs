@@ -350,7 +350,7 @@ try {
     [36, "bronze"],
     "one point per 1,000 paid in money for goods (36,000)"
   );
-  // The settlement says what the platform pays: the payout exceeds the cash collected by this.
+  // The settlement says what the platform's coupons came to.
   const settleFrom = new Date(entry.createdAt.valueOf() - 60_000).toISOString();
   const settleTo = new Date(Date.now() + 60_000).toISOString();
   const settlePreview = (
@@ -368,8 +368,14 @@ try {
     settlePreview.subtotalIqd +
       settlePreview.deliveryFeeIqd -
       settlePreview.loyaltyDiscountIqd -
+      settlePreview.receivedByMerchantIqd -
       settlePreview.commissionIqd,
-    "…and it is not a term of the payout"
+    "…and it is not a term of the net"
+  );
+  assert.equal(
+    settlePreview.netPayoutIqd,
+    4000 - settlePreview.commissionIqd,
+    "ق-408: the coupon Codiq gave is what it owes him, less its commission"
   );
   summary.completion = true;
 

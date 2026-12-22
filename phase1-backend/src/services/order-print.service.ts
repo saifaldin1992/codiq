@@ -103,6 +103,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
         couponCode: true,
         customerNote: true,
         paymentStatus: true,
+        paymentMethodCode: true,
         receivedIqd: true,
         // ق-246: the waybill on the sheet is the courier's own reference.
         courierName: true,

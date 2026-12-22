@@ -117,13 +117,18 @@ function bases(source, literals) {
   return (name, at) => list.filter((row) => row.name === name && row.at < at).pop()?.text;
 }
 
-/** The `/api/…` paths the file REQUESTS: a literal handed straight to a call, query cut off. */
+/** A call that writes (`{ method: "POST" }` right after the path) reads no page. */
+const writes = (source, end) =>
+  /^,\s*\{\s*method:\s*"(?:POST|PUT|PATCH|DELETE)"/.test(source.slice(end, end + 80));
+
+/** The `/api/…` paths the file READS: a literal handed straight to a call, query cut off. */
 function calledPaths(source) {
   const literals = templates(source);
   const known = bases(source, literals);
   const out = new Set();
   for (const literal of literals) {
     if (!/[(,]\s*$/.test(source.slice(Math.max(0, literal.at - 40), literal.at))) continue;
+    if (writes(source, literal.at + literal.text.length + 2)) continue;
     let text = literal.text;
     const lead = /^\$\{(\w+)\}/.exec(text);
     const stands = lead ? known(lead[1], literal.at) : undefined;

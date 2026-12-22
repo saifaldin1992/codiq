@@ -95,19 +95,64 @@ export function windowFrom(query: Record<string, unknown>): {
 }
 
 /**
- * Review batch 4, م-٢ — the cash the courier collects at the door: what is STILL OWED, not the
- * order total. A card or partner order was paid before it left the shelf; an instalment plan
- * paid the goods and left the delivery fee to be paid in cash (M13a). Everything else — cash on
- * delivery, a transfer nobody has confirmed — is the whole total, less what the merchant was
- * already paid directly for a manual order (ج-1 (3)).
+ * ق-408 — whose hands the money of an order goes through. Codiq holds only what a market card, a
+ * lender or the partner app paid; everything else — the cash at the door, a transfer to the
+ * merchant's own account, what he took beforehand — reaches him and never passes through it. An
+ * instalment plan covers the goods and leaves the delivery fee to be paid in cash (M13a).
  */
-export function cashToCollectIqd(order: {
-  paymentStatus: string;
+interface OrderMoney {
+  paymentMethodCode: string;
   totalIqd: number;
   deliveryFeeIqd: number;
-  receivedIqd: number;
-}): number {
+}
+function heldByPlatformIqd(order: OrderMoney): number {
+  if (order.paymentMethodCode === "market_card" || order.paymentMethodCode === "market_partner")
+    return order.totalIqd;
+  if (order.paymentMethodCode === "market_instalments")
+    return order.totalIqd - order.deliveryFeeIqd;
+  return 0;
+}
+
+/** What the merchant ends up with directly once the order is delivered. */
+export function merchantTakesIqd(order: OrderMoney): number {
+  return order.totalIqd - heldByPlatformIqd(order);
+}
+
+/**
+ * The cash the door brings: his part of the order, less what he was already paid for it
+ * (ج-1 (3)). The courier's screen and the ledger both read this, before and after delivery.
+ */
+export function cashAtDoorIqd(order: OrderMoney & { receivedIqd: number }): number {
+  return merchantTakesIqd(order) - order.receivedIqd;
+}
+
+/** The cash STILL to be collected — nothing once the order is paid (review batch 4, م-٢). */
+export function cashToCollectIqd(
+  order: OrderMoney & { receivedIqd: number; paymentStatus: string }
+): number {
   if (order.paymentStatus === "paid" || order.paymentStatus === "refunded") return 0;
-  if (order.paymentStatus === "instalments") return order.deliveryFeeIqd;
-  return order.totalIqd - order.receivedIqd;
+  return cashAtDoorIqd(order);
+}
+
+/** What the door settles: what a gateway or a lender paid keeps its own word. */
+const SETTLED_AT_THE_DOOR = ["unpaid", "partially_paid", "awaiting_transfer"];
+
+/**
+ * What a step on the order's way writes beside its status. On the handover edge a named courier is
+ * the handover itself (ق-246); a delivered order is a paid order (ق-408).
+ */
+export function doorChanges(
+  toStatus: string,
+  paymentStatus: string,
+  delivery: ReturnType<typeof parseDeliveryFields>
+) {
+  if (toStatus === "completed" && SETTLED_AT_THE_DOOR.includes(paymentStatus))
+    return { paymentStatus: "paid" };
+  if (toStatus !== "out_for_delivery") return {};
+  return {
+    ...(delivery.courierName
+      ? { courierName: delivery.courierName, handedOverAt: new Date() }
+      : {}),
+    ...(delivery.trackingNumber ? { trackingNumber: delivery.trackingNumber } : {}),
+  };
 }

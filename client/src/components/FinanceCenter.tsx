@@ -12,13 +12,16 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
-import { netDue, receivedCard, receivedPart } from "./finance-received";
+import { netDue, receivedCard } from "./finance-received";
+import { MerchantPayments } from "@/components/account/MerchantPayments";
+import { SettleForm } from "@/components/account/SettleForm";
+import { SettlementRow } from "@/components/account/SettlementRow";
+import { accountText, balanceText, type SettledPeriod } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import type {
   Totals,
   MerchantRow,
   Report,
-  Settlement,
   SettlementPreview,
 } from "./finance-center-types";
 import { numberFormat as money } from "@/lib/locale";
@@ -30,6 +33,7 @@ import { Card } from "@/components/ui/card";
 const api = dashboardApi;
 
 function TotalsCards({ totals }: { totals: Totals }) {
+  const net = netDue(totals);
   const cards = [
     {
       label: "طلبات مكتملة (صافي)",
@@ -40,7 +44,10 @@ function TotalsCards({ totals }: { totals: Totals }) {
     { label: "نقاط ولاء مستردة", value: `${money.format(totals.loyaltyDiscountIqd)} د.ع` },
     receivedCard(totals.receivedByMerchantIqd),
     { label: "عمولات المنصة", value: `${money.format(totals.commissionIqd)} د.ع` },
-    { label: "المستحق للتجار (صافي)", value: `${money.format(netDue(totals))} د.ع` },
+    {
+      label: accountText(net < 0 ? "reportOwes" : "reportOwed"),
+      value: accountText("amount", { amount: money.format(Math.abs(net)) }),
+    },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -72,11 +79,12 @@ export function FinanceCenter() {
   // 20-2: a merchant's settlement history is a keyset page, not a fixed 100.
   const [history, setHistory] = useState<{
     merchant: MerchantRow;
-    rows: Settlement[];
+    rows: SettledPeriod[];
     nextCursor: string | null;
   } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [adjustOrderId, setAdjustOrderId] = useState("");
+  const [paymentsOf, setPaymentsOf] = useState<string | null>(null);
 
   const latest = useLatestOnly();
   const load = useCallback(async () => {
@@ -105,7 +113,7 @@ export function FinanceCenter() {
    * read a refusal.
    */
   async function settlementAnchor(merchant: MerchantRow): Promise<string | null> {
-    const result = await api<{ settlements: Settlement[] }>(
+    const result = await api<{ settlements: SettledPeriod[] }>(
       `/api/platform/finance/settlements/${merchant.merchantId}?limit=1`
     );
     return result.settlements[0]?.periodTo ?? null;
@@ -155,8 +163,14 @@ export function FinanceCenter() {
         }),
       });
       setNotice(
-        `سُجلت تسوية «${merchant.businessName}» بمبلغ ${money.format(preview.netPayoutIqd)} د.ع حتى ${dateOnly(preview.periodTo)} — سجل غير قابل للتعديل.`
+        accountText("settled", {
+          merchant: merchant.businessName,
+          date: dateOnly(preview.periodTo),
+          balance: balanceText(preview.closingBalanceIqd),
+        })
       );
+      setPaymentsOf(merchant.merchantId);
+      await load();
       setSettleFor(null);
       setPreview(null);
     } catch (error) {
@@ -171,7 +185,7 @@ export function FinanceCenter() {
     try {
       const query = new URLSearchParams({ limit: "50" });
       if (cursor) query.set("cursor", cursor);
-      const result = await api<{ settlements: Settlement[]; nextCursor: string | null }>(
+      const result = await api<{ settlements: SettledPeriod[]; nextCursor: string | null }>(
         `/api/platform/finance/settlements/${merchant.merchantId}?${query.toString()}`
       );
       setHistory((current) => ({
@@ -252,6 +266,11 @@ export function FinanceCenter() {
                     <Badge tone="accent">
                       عمولة: {money.format(merchant.totals.commissionIqd)} د.ع
                     </Badge>
+                    {merchant.openingBalanceIqd ? (
+                      <Badge tone="warning" data-testid="finance-balance">
+                        {balanceText(merchant.openingBalanceIqd)}
+                      </Badge>
+                    ) : null}
                     {/* 19-د: delivery is outside the commission base by design (ADR-006), so
                         a merchant can move his takings into it. The ratio is shown BESIDE
                         the commission — the two were reported on this screen without ever
@@ -274,6 +293,19 @@ export function FinanceCenter() {
                       التسويات
                     </Button>
                     <Button
+                      data-testid={`finance-payments-${merchant.email}`}
+                      size="sm"
+                      variant="outline"
+                      aria-expanded={paymentsOf === merchant.merchantId}
+                      onClick={() =>
+                        setPaymentsOf(
+                          paymentsOf === merchant.merchantId ? null : merchant.merchantId
+                        )
+                      }
+                    >
+                      {accountText("payments")}
+                    </Button>
+                    <Button
                       data-testid={`finance-settle-${merchant.email}`}
                       size="sm"
                       disabled={busy}
@@ -285,81 +317,25 @@ export function FinanceCenter() {
                   </div>
                 </div>
                 {settleFor?.merchantId === merchant.merchantId ? (
-                  <form
-                    className="mt-3 space-y-2 rounded-xl bg-codiq-surface-sunken p-3"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      void settle(
-                        merchant,
-                        String(new FormData(event.currentTarget).get("note") ?? "")
-                      );
+                  <SettleForm
+                    preview={preview}
+                    busy={busy}
+                    onSettle={(note) => void settle(merchant, note)}
+                    onCancel={() => {
+                      setSettleFor(null);
+                      setPreview(null);
                     }}
-                  >
-                    {preview ? (
-                      <div
-                        data-testid="finance-settle-preview"
-                        className="rounded-xl bg-codiq-surface px-4 py-3 shadow-sm"
-                      >
-                        <p className="text-[11px] font-semibold text-codiq-text-muted">
-                          المبلغ الذي ستحوّله للتاجر عن الفترة{" "}
-                          <span dir="ltr">
-                            {dateOnly(preview.periodFrom)} → {dateOnly(preview.periodTo)}
-                          </span>
-                        </p>
-                        <p
-                          data-testid="finance-settle-amount"
-                          className="mt-1 text-2xl font-black tabular-nums text-codiq-text"
-                        >
-                          {money.format(preview.netPayoutIqd)} د.ع
-                        </p>
-                        <p className="mt-1 text-[11px] leading-6 text-codiq-text-muted">
-                          مبيعات {money.format(preview.subtotalIqd)} + توصيل{" "}
-                          {money.format(preview.deliveryFeeIqd)} − نقاط{" "}
-                          {money.format(preview.loyaltyDiscountIqd)}
-                          {receivedPart(preview.receivedByMerchantIqd)} − عمولة{" "}
-                          {money.format(preview.commissionIqd)} ·{" "}
-                          {money.format(preview.ordersCount)} طلب
-                        </p>
-                        {preview.platformDiscountIqd ? (
-                          <p
-                            data-testid="finance-settle-platform-coupons"
-                            className="mt-1 text-[11px] leading-6 text-codiq-accent"
-                          >
-                            منها {money.format(preview.platformDiscountIqd)} د.ع كوبونات السوق:
-                            دفعها المتسوّقون أقلّ، وتتحمّلها المنصّة للتاجر.
-                          </p>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <LoadingLine className="text-xs">جارٍ حساب المبلغ…</LoadingLine>
-                    )}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Input
-                        name="note"
-                        placeholder="ملاحظة (مثال: حُوّلت عبر زين كاش)"
-                        className="h-9 flex-1"
-                      />
-                      <Button
-                        data-testid="finance-settle-confirm"
-                        size="sm"
-                        disabled={busy || !preview}
-                        className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
-                      >
-                        تأكيد التسوية
-                      </Button>
-                      <Button
-                        size="sm"
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          setSettleFor(null);
-                          setPreview(null);
-                        }}
-                      >
-                        إلغاء
-                      </Button>
-                    </div>
-                  </form>
+                  />
+                ) : null}
+                {paymentsOf === merchant.merchantId ? (
+                  <MerchantPayments
+                    merchantId={merchant.merchantId}
+                    balanceIqd={merchant.openingBalanceIqd}
+                    onChanged={(message) => {
+                      setNotice(message);
+                      void load();
+                    }}
+                  />
                 ) : null}
                 {history?.merchant.merchantId === merchant.merchantId ? (
                   <div className="mt-3 space-y-1.5 rounded-xl bg-codiq-surface-sunken p-3">
@@ -369,19 +345,7 @@ export function FinanceCenter() {
                       </p>
                     ) : null}
                     {history.rows.map((row) => (
-                      <p
-                        key={row.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-codiq-surface px-3 py-2 text-xs text-codiq-text-secondary shadow-sm"
-                      >
-                        <span dir="ltr">{dateOnly(row.periodFrom)} → {dateOnly(row.periodTo)}</span>
-                        <span>
-                          <b className="text-codiq-text">
-                            المحوَّل: {money.format(row.netPayoutIqd ?? 0)} د.ع
-                          </b>{" "}
-                          · طلبات: {row.ordersCount} · عمولة: {money.format(row.commissionIqd)} د.ع
-                          {row.note ? ` · ${row.note}` : ""}
-                        </span>
-                      </p>
+                      <SettlementRow key={row.id} row={row} viewer="platform" />
                     ))}
                     <LoadMoreButton
                       cursor={history.nextCursor}

@@ -13,6 +13,7 @@ export const ownerPaymentsQuerySchema = z.object({
       "expired",
       "cancelled",
       "refunded",
+      "adjusting",
       "adjusted",
     ])
     .optional(),

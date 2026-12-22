@@ -454,6 +454,10 @@
       "times": ["CustomerIdentity.createdAt", "Shopper.createdAt"]
     },
     {
+      "key": "services/finance/merchant-payments.ts#merchantPayments",
+      "times": ["MerchantPayment.createdAt", "SubscriptionPayment.createdAt"]
+    },
+    {
       "key": "services/platform-pulse.service.ts#pulseCohort",
       "times": [],
       "reason": "Ordered by the business name and the id: the cursor carries the name as text, exactly as it is stored."

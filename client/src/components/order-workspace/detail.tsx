@@ -32,7 +32,7 @@ import {
   statuses,
   PAYMENT_METHOD_LABEL,
 } from "./shared";
-import { OrderFact, OrderFactLabel } from "./fact";
+import { OrderFact, OrderFactLabel, PaymentStatusFact } from "./fact";
 import { PrescriptionFile } from "./prescription-file";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
@@ -569,7 +569,7 @@ export function OrderDetail({
           <Card as="section" look="lg soft">
             <h3 className="text-base font-bold text-codiq-text">بيانات تشغيلية</h3>
             <div className="mt-4 space-y-3 text-sm">
-              <OrderFact label="حالة الدفع">{order.paymentStatus}</OrderFact>
+              <PaymentStatusFact status={order.paymentStatus} />
               <OrderFact label="مصدر الطلب">{order.source}</OrderFact>
               {scope.kind === "platform" && order.store ? (
                 <>

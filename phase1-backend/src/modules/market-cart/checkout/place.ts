@@ -206,7 +206,9 @@ export async function placeMarketOrder(
       const won = await raceWon();
       if (won) return won;
     }
-    if (plan) await abandonInstalmentPlan(plan.id).catch(() => undefined);
+    // An order placed before the failure keeps its plan: the catch-up ties the two (ق-411).
+    const standing = plan && (await priorSucceededCheckout(store.id, customerId, idempotencyKey));
+    if (plan && !standing) await abandonInstalmentPlan(plan.id).catch(() => undefined);
     if (error instanceof HttpError && error.code === "CART_PRICE_CHANGED")
       await repriceMarketLines(shopper.id, store.id);
     throw error;
@@ -214,6 +216,20 @@ export async function placeMarketOrder(
 }
 
 type CardOrder = { id: string; totalIqd: number; orderNumber: string; version: number };
+
+/**
+ * What follows a placed order, for one whose placing was cut off after it (ق-412): the receipt
+ * code, and its lines out of the market cart. Doing it twice changes nothing.
+ */
+export async function finishPlacing(
+  shopperId: string,
+  storeId: string,
+  order: { id: string; items: { variantId: string | null }[] }
+) {
+  await ensureHandoverCode(order.id, storeId);
+  const cart = await prisma.marketCart.findUnique({ where: { shopperId }, select: { id: true } });
+  if (cart) await clearBought(cart.id, storeId, order.items);
+}
 
 async function clearBought(cartId: string, storeId: string, items: { variantId: string | null }[]) {
   const variantIds = items.map((item) => item.variantId).filter((id): id is string => Boolean(id));

@@ -5,7 +5,7 @@ export type Totals = {
   subtotalIqd: number;
   deliveryFeeIqd: number;
   loyaltyDiscountIqd: number;
-  /** ج-1 (3): paid to the merchant directly — the platform never held it. */
+  /** ق-408: what reached the merchant directly — the platform never held it. */
   receivedByMerchantIqd?: number;
   commissionIqd: number;
 };
@@ -15,24 +15,13 @@ export type MerchantRow = {
   businessName: string;
   totals: Totals;
   deliveryToSubtotalBps: number | null;
+  /** ق-409: the settled account. Above zero Codiq owes the merchant; below zero he owes. */
+  openingBalanceIqd: number;
 };
 export type Report = {
   period: { from: string; to: string };
   totals: Totals;
   merchants: MerchantRow[];
-};
-export type Settlement = {
-  id: string;
-  periodFrom: string;
-  periodTo: string;
-  ordersCount: number;
-  commissionIqd: number;
-  subtotalIqd: number;
-  deliveryFeeIqd: number;
-  loyaltyDiscountIqd: number | null;
-  netPayoutIqd: number | null;
-  note: string | null;
-  createdAt: string;
 };
 export type SettlementPreview = {
   periodFrom: string;
@@ -45,4 +34,6 @@ export type SettlementPreview = {
   commissionIqd: number;
   platformDiscountIqd?: number;
   netPayoutIqd: number;
+  openingBalanceIqd: number;
+  closingBalanceIqd: number;
 };

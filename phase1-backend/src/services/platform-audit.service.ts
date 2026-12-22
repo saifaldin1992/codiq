@@ -73,6 +73,10 @@ const PLATFORM_AUDIT_ACTIONS = [
   "merchant_resumed",
   "subscription_assigned",
   "subscription_payment_recorded",
+  // ق-409, ق-410: the merchant's account, and a payment written by mistake.
+  "subscription_payment_corrected",
+  "merchant_payment_recorded",
+  "merchant_payment_corrected",
   "plan_created",
   "plan_updated",
   "upgrade_request_decided",

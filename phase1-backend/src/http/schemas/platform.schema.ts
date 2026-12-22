@@ -31,6 +31,7 @@
  *     rejected a 600-character note would refuse what the platform accepts today.
  */
 import { z } from "zod";
+import { ACCOUNT_PAYMENT_METHODS } from "../../services/finance/payment-methods.js";
 import {
   PLAN_CODE_PATTERN,
   PLAN_FEATURE_CODES,
@@ -121,20 +122,45 @@ export const createPlanSchema = z.object({
   limits: planLimitsSchema.optional(),
 });
 
+/**
+ * ق-410: who changes a plan answers for the outcome he read — the subscription it was read for, and
+ * paid days that end with a move to the free plan.
+ */
+const planChangeAnswer = {
+  expectedSubscriptionId: z.uuid("expectedSubscriptionId مطلوب.").nullable(),
+  acceptLostDays: z.boolean("acceptLostDays صحّ أو خطأ.").optional(),
+  /** ق-272: the first month's money is in hand — absent means it is not, and it is due now. */
+  paymentReceived: z.boolean("paymentReceived صحّ أو خطأ.").optional(),
+  paymentMethod: z.enum(ACCOUNT_PAYMENT_METHODS, "طريقة الدفع غير معروفة.").optional(),
+};
+
 /** Moving a merchant onto a plan. Whether the plan EXISTS is still a 404 from the service. */
 export const assignMerchantSubscriptionSchema = z.object({
   planCode: z.string("planCode مطلوب."),
-  /** ق-272: the first month's money is in hand — absent means it is not, and it is due now. */
-  paymentReceived: z.boolean("paymentReceived صحّ أو خطأ.").optional(),
+  ...planChangeAnswer,
 });
 
-/** ق-272: approving an upgrade asks the same question as moving a merchant by hand. */
-export const approveUpgradeRequestSchema = z.object({
-  paymentReceived: z.boolean("paymentReceived صحّ أو خطأ.").optional(),
+/** The outcome of that move, read before it (ق-410). */
+export const planChangePreviewSchema = z.object({
+  planCode: z.string("planCode مطلوب."),
+  paymentReceived: z.enum(["true", "false"], "paymentReceived صحّ أو خطأ.").optional(),
 });
+
+/** ق-272: approving an upgrade asks the same questions as moving a merchant by hand. */
+export const approveUpgradeRequestSchema = z.object(planChangeAnswer);
+
+/** ق-409, ق-410: how a payment came, when, and the press of the button it was recorded by. */
+const paymentFields = {
+  requestId: z.uuid("requestId مطلوب."),
+  method: z.enum(ACCOUNT_PAYMENT_METHODS, "طريقة الدفع غير معروفة."),
+  paidAt: z.iso.datetime({ offset: true, error: "تاريخ الدفعة غير صالح." }).optional(),
+  note: z.string("الملاحظة نصّ.").max(300, "الملاحظة 300 حرف على الأكثر.").optional(),
+};
 
 /** Phase 30: a payment the owner received (manual collection until 25أ). */
 export const recordSubscriptionPaymentSchema = z.object({
+  ...paymentFields,
+  method: paymentFields.method.optional(),
   months: z
     .number("عدد الأشهر مطلوب.")
     .int("عدد الأشهر عددٌ صحيح.")
@@ -146,7 +172,27 @@ export const recordSubscriptionPaymentSchema = z.object({
     .min(0, "المبلغ لا يكون سالباً.")
     .max(100_000_000, "المبلغ أكبر من المعقول.")
     .optional(),
-  note: z.string("الملاحظة نصّ.").max(300, "الملاحظة 300 حرف على الأكثر.").optional(),
+});
+
+/** ق-409: a payment on the settlement account, one way or the other. */
+export const recordMerchantPaymentSchema = z.object({
+  ...paymentFields,
+  direction: z.enum(["to_merchant", "from_merchant"], "حدّد مَن دفع لمَن."),
+  amountIqd: z
+    .number("المبلغ رقم.")
+    .int("المبلغ بالدينار بلا كسور.")
+    .min(1, "المبلغ أكبر من صفر.")
+    .max(10_000_000_000, "المبلغ أكبر من المعقول."),
+  reference: z.string("رقم الحوالة نصّ.").max(120, "رقم الحوالة 120 حرفاً على الأكثر.").optional(),
+});
+
+/** A payment written by mistake: why. */
+export const correctPaymentSchema = z.object({
+  reason: z
+    .string("اكتب سبب التصحيح.")
+    .trim()
+    .min(3, "اكتب سبب التصحيح.")
+    .max(300, "السبب 300 حرف على الأكثر."),
 });
 
 /**

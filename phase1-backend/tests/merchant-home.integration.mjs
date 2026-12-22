@@ -25,9 +25,8 @@ process.env.CODIQ_VISIT_FLUSH_MS = "0";
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
 const { createTypedSession } = await import("../src/auth/identity.ts");
-const { baghdadDay, baghdadDayBounds, daysBefore } = await import(
-  "../src/services/store-traffic.service.ts"
-);
+const { baghdadDay, baghdadDayBounds, daysBefore } =
+  await import("../src/services/store-traffic.service.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
 const app = createApp();
@@ -272,7 +271,11 @@ try {
   );
   assert.equal(h.lowStock.count, 1, "an exact count from the generated column, not a page");
   assert.equal(h.lowStock.products[0].id, scarce.id);
-  assert.equal(typeof h.wallet.pendingNetIqd, "number");
+  assert.deepEqual(
+    Object.keys(h.wallet).sort(),
+    ["dueToCodiqIqd", "dueToMerchantIqd", "subscriptionDueIqd"],
+    "ق-408: what he owes and what is his"
+  );
   assert.equal(h.recentOrders.length, 3, "the latest orders exclude the till");
   assert.ok(h.recentOrders.every((row) => row.paymentMethodCode !== "cash"));
   summary.home = {

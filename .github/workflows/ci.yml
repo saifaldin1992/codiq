@@ -480,9 +480,9 @@ jobs:
       - name: "Integration — coupon campaign tag and usage per campaign (ع-6)"
         run: pnpm coupon-campaign:test
 
-      # ج-1 (3). Money paid to the merchant directly: the courier collects the rest, the payout
-      # subtracts it, the commission base does not move, and a return reverses it.
-      - name: "Integration — money paid to the merchant directly (ج-1)"
+      # ق-408, ج-1 (3). What reaches the merchant directly — beforehand or at the door — is on his
+      # wallet, the settlement and the cash screen as one number; a return reverses it.
+      - name: "Integration — ق-408: the cash at the door is the merchant's, on every screen"
         run: pnpm merchant-received:test
 
       # ج-1. The order a merchant enters by hand: the customer by phone, vacation allowed,
@@ -1011,6 +1011,12 @@ jobs:
 
       - name: "Integration — phase 30 paying for a plan: grace, hold, payment (ق-269, ق-272)"
         run: pnpm billing:test
+
+      - name: "Integration — ق-410: a change of plan keeps the paid days, and is confirmed once"
+        run: pnpm plan-change:test
+
+      - name: "Integration — ق-409: the merchant's balance and every payment between him and Codiq"
+        run: pnpm merchant-account:test
 
       - name: "Integration — phase 32 the merchant's team: manager and accountant (ق-270, ق-276)"
         run: pnpm merchant-team:test

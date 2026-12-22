@@ -48,3 +48,19 @@ VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '22222222-2222-4222-8222-2222222
 INSERT INTO delivery_rates (store_id, governorate, amount_iqd, is_enabled)
 VALUES ('22222222-2222-4222-8222-222222222222', 'Sulaymaniyah', 7000, TRUE),
        ('22222222-2222-4222-8222-222222222222', 'Wasit', 5000, FALSE);
+
+-- ق-408, ق-409 meet the books: a period settled and paid, and two orders after it — a sale, and a
+-- return of the settled one.
+INSERT INTO store_orders (id, store_id, order_number, status, payment_method_code, customer_name, total_iqd, subtotal_iqd, delivery_fee_iqd)
+VALUES ('55555555-5555-4555-8555-555555555556', '22222222-2222-4222-8222-222222222222', 'REH-1002', 'completed', 'cod', 'زبون التمرين', 33000, 30000, 3000);
+
+INSERT INTO platform_owners (id, email, password_hash, display_name)
+VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'rehearsal-owner@example.invalid', '$2b$12$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345678', 'مالك التمرين');
+
+INSERT INTO ledger_entries (id, store_id, order_id, entry_type, subtotal_iqd, delivery_fee_iqd, commission_iqd, commission_bps, plan_code, created_at)
+VALUES ('cccccccc-cccc-4ccc-8ccc-cccccccccc01', '22222222-2222-4222-8222-222222222222', '55555555-5555-4555-8555-555555555555', 'order_completed', 25000, 0, 500, 200, 'free', now() - interval '10 days'),
+       ('cccccccc-cccc-4ccc-8ccc-cccccccccc02', '22222222-2222-4222-8222-222222222222', '55555555-5555-4555-8555-555555555556', 'order_completed', 30000, 3000, 600, 200, 'free', now() - interval '2 days'),
+       ('cccccccc-cccc-4ccc-8ccc-cccccccccc03', '22222222-2222-4222-8222-222222222222', '55555555-5555-4555-8555-555555555555', 'order_returned', 25000, 0, 500, 200, 'free', now() - interval '1 day');
+
+INSERT INTO settlements (id, merchant_id, period_from, period_to, orders_count, subtotal_iqd, delivery_fee_iqd, commission_iqd, platform_owner_id)
+VALUES ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', '11111111-1111-4111-8111-111111111111', now() - interval '30 days', now() - interval '5 days', 1, 25000, 0, 500, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');

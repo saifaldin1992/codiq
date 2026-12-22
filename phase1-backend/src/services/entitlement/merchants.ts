@@ -17,7 +17,8 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { recordPlatformAuditEvent, platformActorLabelFor } from "../platform-audit.service.js";
 import { subscriptionSummary, merchantEntitlementsView } from "./subscribe.js";
 import { activePlanForMerchant } from "./plans.js";
-import { billingSummary, startBilling } from "./billing.js";
+import { billingSummary } from "./billing.js";
+import { replaceActiveSubscription, type PlanChange } from "./plan-change.js";
 
 /** The cursor's list kinds. One per list, so a cursor cannot cross lists. */
 const MERCHANTS_KIND = "platform.merchants";
@@ -83,32 +84,20 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
   return { merchants, nextCursor };
 }
 
-/** ق-272: was the first month's money in hand when the plan changed? */
-interface BillingStart {
-  paymentReceived: boolean;
-  recordedByLabel: string;
-}
-
-/**
- * The single write path for changing a merchant's active subscription; runs inside the caller's
- * transaction. Phase 30: a paid plan starts its billing here — paid for a month, or due now.
- */
-async function replaceActiveSubscription(
-  tx: Prisma.TransactionClient,
-  merchantId: string,
-  planId: string,
-  billing: BillingStart
-) {
-  await tx.merchantSubscription.updateMany({
-    where: { merchantId, status: "active" },
-    data: { status: "cancelled", endsAt: new Date() },
-  });
-  const created = await tx.merchantSubscription.create({
-    data: { merchantId, planId, status: "active" },
-    select: { id: true, merchantId: true, plan: { select: { monthlyPriceIqd: true } } },
-  });
-  await startBilling(tx, created, created.plan.monthlyPriceIqd, billing);
-}
+/** What the person who changes a plan confirmed (ق-410) — see plan-change.ts. */
+type PlanChangeAnswer = Pick<
+  PlanChange,
+  "expectedSubscriptionId" | "acceptLostDays" | "paymentMethod"
+>;
+const changeAnswer = ({
+  expectedSubscriptionId,
+  acceptLostDays,
+  paymentMethod,
+}: PlanChangeAnswer) => ({
+  paymentMethod,
+  expectedSubscriptionId,
+  acceptLostDays,
+});
 
 /**
  * Owner-driven manual assignment (billing automation arrives in phase 25).
@@ -118,11 +107,9 @@ async function replaceActiveSubscription(
  */
 export async function assignMerchantSubscription(
   merchantId: string,
-  body: Record<string, unknown>,
+  body: { planCode: string; paymentReceived?: boolean } & PlanChangeAnswer,
   actor?: PlatformActor
 ) {
-  if (typeof body.planCode !== "string")
-    throw new HttpError(422, "INVALID_INPUT", "planCode مطلوب.");
   const merchant = await prisma.merchant.findUnique({
     where: { id: merchantId },
     select: { id: true, businessName: true, email: true },
@@ -136,6 +123,7 @@ export async function assignMerchantSubscription(
     throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخطة المطلوبة غير متاحة.");
   await prisma.$transaction(async (tx) => {
     await replaceActiveSubscription(tx, merchantId, plan.id, {
+      ...changeAnswer(body),
       paymentReceived: body.paymentReceived === true,
       recordedByLabel: actor ? await platformActorLabelFor(tx, actor) : "النظام",
     });
@@ -148,7 +136,7 @@ export async function assignMerchantSubscription(
         actor,
         metadata: {
           merchantId,
-          planCode: body.planCode as string,
+          planCode: body.planCode,
           paymentReceived: body.paymentReceived === true,
         },
       });
@@ -259,7 +247,7 @@ async function applyApprovedPlan(
   tx: Prisma.TransactionClient,
   merchantId: string,
   planId: string,
-  billing: BillingStart
+  change: PlanChange
 ) {
   // Re-checked inside the transaction: an archive racing this approval must
   // not assign a just-archived plan.
@@ -274,14 +262,14 @@ async function applyApprovedPlan(
       "الخطة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب."
     );
   }
-  await replaceActiveSubscription(tx, merchantId, planId, billing);
+  await replaceActiveSubscription(tx, merchantId, planId, change);
 }
 
 export async function decideUpgradeRequest(
   requestId: string,
   actor: PlatformActor,
   action: "approve" | "reject",
-  options: { paymentReceived?: boolean } = {}
+  options: { paymentReceived?: boolean } & PlanChangeAnswer = {}
 ) {
   const request = await prisma.planUpgradeRequest.findUnique({
     where: { id: requestId },
@@ -307,6 +295,7 @@ export async function decideUpgradeRequest(
     if (claimed.count !== 1) throw new HttpError(409, "ALREADY_DECIDED", "هذا الطلب محسوم بالفعل.");
     if (action === "approve")
       await applyApprovedPlan(tx, request.merchantId, request.requestedPlan.id, {
+        ...changeAnswer(options),
         paymentReceived: options.paymentReceived === true,
         recordedByLabel: await platformActorLabelFor(tx, actor),
       });

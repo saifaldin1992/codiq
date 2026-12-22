@@ -180,7 +180,7 @@ try {
     const { rows: orders } = await after.query(
       `SELECT count(*)::int AS n FROM store_orders WHERE payment_method_code = 'cod'`
     );
-    assert.equal(orders[0].n, 1, "the seeded order is still there, still 'cod'");
+    assert.equal(orders[0].n, 2, "the seeded orders are still there, still 'cod'");
     summary.paymentMethodsAfter = methods;
     const { rows: rates } = await after.query(
       `SELECT governorate, amount_iqd, is_enabled FROM delivery_rates ORDER BY governorate`
@@ -194,6 +194,42 @@ try {
       ],
       "ق-403: a store that delivered to Sulaymaniyah goes on delivering to Halabja"
     );
+    const { rows: entries } = await after.query(
+      `SELECT entry_type, merchant_id::text, received_by_merchant_iqd FROM ledger_entries
+        ORDER BY created_at`
+    );
+    const merchant_id = "11111111-1111-4111-8111-111111111111";
+    assert.deepEqual(
+      entries,
+      [
+        { entry_type: "order_completed", merchant_id, received_by_merchant_iqd: 0 },
+        { entry_type: "order_completed", merchant_id, received_by_merchant_iqd: 33000 },
+        { entry_type: "order_returned", merchant_id, received_by_merchant_iqd: 0 },
+      ],
+      "ق-408: a settled order stays as it was settled, its return too; the sale after it is his cash"
+    );
+    const { rows: account } = await after.query(
+      `SELECT p.direction, p.amount_iqd::int, s.net_payout_iqd::int, s.closing_balance_iqd::int,
+              codiq_merchant_balance(s.merchant_id)::int AS balance
+         FROM settlements s JOIN merchant_payments p ON p.merchant_id = s.merchant_id`
+    );
+    assert.deepEqual(
+      account,
+      [
+        {
+          direction: "to_merchant",
+          amount_iqd: 24500,
+          net_payout_iqd: 24500,
+          closing_balance_iqd: 24500,
+          balance: 0,
+        },
+      ],
+      "ق-409: a settlement that was a transfer is written as one, and leaves nothing on the account"
+    );
+    const { rows: unpaid } = await after.query(
+      `SELECT count(*)::int AS n FROM store_orders WHERE status = 'completed' AND payment_status <> 'paid'`
+    );
+    assert.equal(unpaid[0].n, 0, "ق-408: a delivered order is a paid order");
   } finally {
     await after.end();
   }

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { t } from "@/i18n";
+import { paymentStatusLabel } from "@/lib/payment-status";
 
 /** The small label above a fact in the order side panel. */
 export function OrderFactLabel({ children, warning }: { children: ReactNode; warning?: boolean }) {
@@ -14,4 +16,9 @@ export function OrderFact({ label, children }: { label: string; children: ReactN
       <span className="mt-1 block font-semibold text-codiq-text-secondary">{children}</span>
     </p>
   );
+}
+
+/** «حالة الدفع» in the platform's own words, never the code the server keeps. */
+export function PaymentStatusFact({ status }: { status: string }) {
+  return <OrderFact label={t("orders.paymentStatus")}>{paymentStatusLabel(status)}</OrderFact>;
 }

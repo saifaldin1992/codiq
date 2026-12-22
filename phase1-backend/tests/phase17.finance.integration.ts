@@ -7,6 +7,7 @@
  * settlement snapshots, the full self-registration flow in both approval modes,
  * and host→store resolution for subdomains and custom domains.
  */
+import { planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { Client } from "pg";
@@ -209,7 +210,7 @@ try {
   const renewed = await request(`/platform/merchants/${merchantId}/subscription`, {
     method: "PUT",
     headers: bearer(tokenOwner),
-    body: JSON.stringify({ planCode: "free" }),
+    body: JSON.stringify(await planChange(prisma, merchantId, { planCode: "free" })),
   });
   assert.equal(renewed.status, 200, JSON.stringify(renewed.body));
   const orderB = await makeOrder(10000, 3000);
@@ -230,7 +231,7 @@ try {
       await request(`/platform/merchants/${merchantId}/subscription`, {
         method: "PUT",
         headers: bearer(tokenOwner),
-        body: JSON.stringify({ planCode: "free" }),
+        body: JSON.stringify(await planChange(prisma, merchantId, { planCode: "free" })),
       })
     ).status,
     200
@@ -412,8 +413,9 @@ try {
     walletBefore.pending.netPayoutIqd,
     walletBefore.pending.subtotalIqd +
       walletBefore.pending.deliveryFeeIqd -
+      walletBefore.pending.receivedByMerchantIqd -
       walletBefore.pending.commissionIqd,
-    "MD-5: the net is sales plus delivery less the platform's commission — computed from its parts, because Settlement stores no total"
+    "MD-5: the net is the orders less what already reached him and the commission — from its parts"
   );
   // The same entries the report just counted, seen through a different service.
   assert.equal(
@@ -423,9 +425,13 @@ try {
   );
   assert.equal(walletBefore.pending.reversedOrders, merchantReport.body.totals.reversedOrders);
   assert.equal(walletBefore.pending.commissionIqd, merchantReport.body.totals.commissionIqd);
+  // ق-408: the cash of these orders went to the merchant, so what is left of them is the commission.
+  assert.equal(walletBefore.pending.netPayoutIqd, -walletBefore.pending.commissionIqd);
+  assert.equal(walletBefore.dueToCodiqIqd, walletBefore.pending.commissionIqd);
+  assert.equal(walletBefore.dueToMerchantIqd, 0);
   assert.ok(
-    walletBefore.pending.netPayoutIqd > 0,
-    `MD-5: this fixture owes the merchant real money, so the agreement below is not 0 === 0 · ${walletBefore.pending.netPayoutIqd}`
+    walletBefore.pending.netPayoutIqd < 0,
+    `MD-5: this fixture owes real money, so the agreement below is not 0 === 0 · ${walletBefore.pending.netPayoutIqd}`
   );
 
   const settlement = await request("/platform/finance/settlements", {
@@ -452,7 +458,10 @@ try {
   // The settlement pays EXACTLY what the wallet showed: one formula, two screens.
   const walletSettled = settlement.body.settlement;
   const walletSettledNet =
-    walletSettled.subtotalIqd + walletSettled.deliveryFeeIqd - walletSettled.commissionIqd;
+    walletSettled.subtotalIqd +
+    walletSettled.deliveryFeeIqd -
+    walletSettled.receivedByMerchantIqd -
+    walletSettled.commissionIqd;
   assert.equal(
     walletSettledNet,
     walletBefore.pending.netPayoutIqd,

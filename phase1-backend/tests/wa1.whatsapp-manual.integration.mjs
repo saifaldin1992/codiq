@@ -232,7 +232,7 @@ try {
 
   // ---------- review batch 4, م-٣: «have the cash ready» says what is still owed ----------
   {
-    const prepaid = async (orderNumber, paymentStatus) =>
+    const prepaid = async (orderNumber, paymentStatus, paymentMethodCode) =>
       prisma.storeOrder.create({
         data: {
           storeId: storeA.id,
@@ -244,6 +244,7 @@ try {
           deliveryFeeIqd: 5000,
           totalIqd: 45000,
           paymentStatus,
+          paymentMethodCode,
         },
         select: { id: true },
       });
@@ -251,8 +252,10 @@ try {
       (await request(`${ordersA}/${order.id}/whatsapp`, { token: tokenA })).payload.templates.find(
         (template) => template.key === "courierDispatched"
       ).body;
-    const paidBody = await courierBody(await prepaid("WA1-PAID", "paid"));
-    const planBody = await courierBody(await prepaid("WA1-PLAN", "instalments"));
+    const paidBody = await courierBody(await prepaid("WA1-PAID", "paid", "market_card"));
+    const planBody = await courierBody(
+      await prepaid("WA1-PLAN", "instalments", "market_instalments")
+    );
     assert.ok(
       !paidBody.includes("تجهيز مبلغ") && !paidBody.includes("د.ع"),
       `a paid order is not asked for cash · ${paidBody}`

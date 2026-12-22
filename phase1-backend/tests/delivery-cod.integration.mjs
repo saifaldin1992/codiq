@@ -445,20 +445,38 @@ try {
   // ============================================================
   const prepaidCourier = "ناقل الدفع المسبق";
   const handedOverAt = new Date();
-  for (const [tag, paymentStatus] of [
-    ["1101", "paid"],
-    ["1102", "instalments"],
+  for (const [tag, paymentMethodCode, paymentStatus] of [
+    ["1101", "market_card", "paid"],
+    ["1102", "market_instalments", "instalments"],
     // Review batch 12: the line that zeroes a refunded order's cash could be removed with every
     // suite green — the courier would have collected the full price from a refunded shopper.
-    ["1103", "refunded"],
+    ["1103", "market_card", "refunded"],
   ]) {
     await order(storeA.id, tag, {
       status: "completed",
       courierName: prepaidCourier,
       handedOverAt,
+      paymentMethodCode,
       paymentStatus,
     });
   }
+  // ق-408: a delivered cash order says «paid», and what the door brought stays on the page.
+  const paidAtDoor = "ناقل النقد";
+  await order(storeA.id, "1104", {
+    status: "completed",
+    courierName: paidAtDoor,
+    handedOverAt,
+    paymentStatus: "paid",
+  });
+  const paidPage = await request(
+    `${ordersA}/cod-reconciliation?courier=${encodeURIComponent(paidAtDoor)}`,
+    { token: tokenA }
+  );
+  assert.deepEqual(
+    [paidPage.payload.totals.collectedIqd, paidPage.payload.outstanding.map((row) => row.codIqd)],
+    [45000, [45000]],
+    "ق-408: the courier owes the cash of a delivered order until the merchant marks it"
+  );
   const prepaidManifest = await request(
     `${ordersA}/manifest.csv?courier=${encodeURIComponent(prepaidCourier)}`,
     { token: tokenA }
@@ -494,6 +512,35 @@ try {
   );
   summary.prepaidCash =
     "paid → 0, instalments → delivery fee, in the manifest and the reconciliation";
+
+  // ق-408: what each company holds NOW, whatever the window on screen — a parcel of last season
+  // is still its debt; one the merchant marked received is not.
+  const slowCourier = "ناقل قديم";
+  const longAgo = new Date(Date.now() - 90 * 86_400_000);
+  const collected = { status: "completed", courierName: slowCourier, handedOverAt: longAgo };
+  await order(storeA.id, "1105", collected);
+  await order(storeA.id, "1106", {
+    ...collected,
+    handedOverAt,
+    receivedIqd: 15000,
+    receivedMethod: "zaincash",
+  });
+  await order(storeA.id, "1107", { ...collected, codCollectedAt: new Date() });
+  await order(storeA.id, "1108", { ...collected, status: "returned" });
+  const holding = await request(`${ordersA}/cod-reconciliation`, { token: tokenA });
+  const slow = holding.payload.heldNow.find((row) => row.courierName === slowCourier);
+  assert.deepEqual(
+    [slow.heldIqd, new Date(slow.since).valueOf()],
+    [45000 + 30000, longAgo.valueOf()],
+    "both parcels, less what he was already paid, since the oldest"
+  );
+  const windowed = holding.payload.couriers.find((row) => row.courierName === slowCourier);
+  assert.equal(windowed.outstandingIqd, 30000, "the window shows its own parcels only");
+  assert.ok(
+    holding.payload.heldNow.every((row) => row.heldIqd > 0),
+    "a company that holds nothing is not listed"
+  );
+  summary.heldNow = "per courier, all time, unmarked cash only";
 
   // ق-278: the shipment mirrors the order's four columns, row for row, so a reader moved onto
   // it reads the same courier, waybill, moments and therefore the same reconciliation.

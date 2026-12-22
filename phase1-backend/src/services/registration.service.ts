@@ -24,7 +24,7 @@ import {
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 import { DEFAULT_PLAN_CODE, subscribeMerchantToDefaultPlan } from "./entitlement.service.js";
-import { priceForMonths } from "./entitlement/billing.js";
+import { priceForMonths } from "./entitlement/subscription-payments.js";
 import { switchesFrom } from "./entitlement/plans.js";
 import { assertStoreSlugNotReserved, isReservedStoreSlug } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";

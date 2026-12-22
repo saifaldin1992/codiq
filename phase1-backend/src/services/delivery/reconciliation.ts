@@ -3,6 +3,7 @@
  * (review batch 4, ت-٥); delivery.service.ts re-exports what it always exported.
  */
 import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 import { keysetWhere } from "../list-page.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
@@ -10,7 +11,7 @@ import {
   MANIFEST_PAGE_SIZE,
   deliverySelect,
   COD_COLLECT_BATCH_LIMIT,
-  cashToCollectIqd,
+  cashAtDoorIqd,
 } from "./fields.js";
 
 interface CourierReconciliationRow {
@@ -19,7 +20,7 @@ interface CourierReconciliationRow {
   delivered: number;
   returned: number;
   inTransit: number;
-  /** Cash the courier collected from shoppers: Σ cashToCollectIqd over delivered orders. */
+  /** Cash the courier collected from shoppers: Σ cashAtDoorIqd over delivered orders. */
   collectedIqd: number;
   /** Of that, what the merchant has marked as received from the courier. */
   receivedIqd: number;
@@ -49,7 +50,7 @@ function foldOrder(
     status: string;
     totalIqd: number;
     deliveryFeeIqd: number;
-    paymentStatus: string;
+    paymentMethodCode: string;
     receivedIqd: number;
     version: number;
     courierName: string | null;
@@ -72,7 +73,7 @@ function foldOrder(
   row.handedOver += 1;
   if (order.status === "completed") {
     row.delivered += 1;
-    const cash = cashToCollectIqd(order);
+    const cash = cashAtDoorIqd(order);
     row.collectedIqd += cash;
     if (order.codCollectedAt) row.receivedIqd += cash;
     else if (cash > 0)
@@ -110,6 +111,45 @@ function sumCouriers(couriers: CourierReconciliationRow[]) {
 }
 
 /**
+ * ق-408: what each company holds of his money now, whenever the parcel went out. The cash is a sum
+ * of columns for one payment method, so the database adds and `cashAtDoorIqd` reads the total.
+ */
+async function heldByCouriers(storeId: string) {
+  const db = await dbForStore(storeId);
+  const groups = await db.storeOrder.groupBy({
+    by: ["courierName", "paymentMethodCode"],
+    where: {
+      storeId,
+      status: "completed",
+      handedOverAt: { not: null },
+      codCollectedAt: null,
+      courierName: { not: null },
+    },
+    _sum: { totalIqd: true, deliveryFeeIqd: true, receivedIqd: true },
+    _min: { handedOverAt: true },
+  });
+  const held = new Map<string, { courierName: string; heldIqd: number; since: Date }>();
+  for (const { courierName, paymentMethodCode, _sum, _min } of groups) {
+    const cash = cashAtDoorIqd({
+      paymentMethodCode,
+      totalIqd: _sum.totalIqd ?? 0,
+      deliveryFeeIqd: _sum.deliveryFeeIqd ?? 0,
+      receivedIqd: _sum.receivedIqd ?? 0,
+    });
+    if (cash <= 0) continue;
+    const row = held.get(courierName!) ?? {
+      courierName: courierName!,
+      heldIqd: 0,
+      since: _min.handedOverAt!,
+    };
+    row.heldIqd += cash;
+    if (_min.handedOverAt! < row.since) row.since = _min.handedOverAt!;
+    held.set(courierName!, row);
+  }
+  return Array.from(held.values()).sort((a, b) => b.heldIqd - a.heldIqd);
+}
+
+/**
  * Per courier, in the window: how many parcels went out, how many came back
  * delivered / returned / still in transit, and the cash position. A report
  * over a bounded window, not a list: it walks the window in pages and folds,
@@ -141,7 +181,7 @@ export async function codReconciliation(storeId: string, query: Record<string, u
         status: true,
         totalIqd: true,
         deliveryFeeIqd: true,
-        paymentStatus: true,
+        paymentMethodCode: true,
         receivedIqd: true,
         version: true,
         ...deliverySelect,
@@ -160,6 +200,7 @@ export async function codReconciliation(storeId: string, query: Record<string, u
     window: { from: from.toISOString(), to: to.toISOString(), courier },
     couriers,
     totals: sumCouriers(couriers),
+    heldNow: await heldByCouriers(storeId),
     // Newest handover first; the merchant ticks these off against the courier's
     // envelope. Capped at the 200 one «استلمتُ النقد» batch accepts — mark, refresh,
     // and the next 200 surface — with the true count beside it, so the screen

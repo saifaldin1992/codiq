@@ -17,6 +17,7 @@ model PlatformOwner {
   updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
   sessions               PlatformOwnerSession[]
   settlements            Settlement[]
+  merchantPayments       MerchantPayment[]
   decidedUpgradeRequests PlanUpgradeRequest[]
 
   /// Phase 19 (ق-123): TOTP second factor. `totpLastStep` is what makes a code
@@ -72,6 +73,8 @@ model Merchant {
   featureFlagRules           FeatureFlagRule[]
   maintenanceWindows         MaintenanceWindow[]
   subscriptionPayments       SubscriptionPayment[]
+  ledgerEntries              LedgerEntry[]
+  accountPayments            MerchantPayment[]
   subscriptionEvents         SubscriptionEvent[]
   settings                   MerchantSetting[]
   broadcasts                 PlatformBroadcastRecipient[]
@@ -182,22 +185,74 @@ model MerchantSubscription {
 
 /// Phase 30 (ق-272): one payment the owner recorded. Append-only.
 model SubscriptionPayment {
-  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  subscriptionId    String               @map("subscription_id") @db.Uuid
-  merchantId        String               @map("merchant_id") @db.Uuid
-  amountIqd         Int                  @map("amount_iqd")
+  id                String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriptionId    String                         @map("subscription_id") @db.Uuid
+  merchantId        String                         @map("merchant_id") @db.Uuid
+  amountIqd         Int                            @map("amount_iqd")
   months            Int
-  paidThroughBefore DateTime?            @map("paid_through_before") @db.Timestamptz(3)
-  paidThroughAfter  DateTime             @map("paid_through_after") @db.Timestamptz(3)
-  recordedByLabel   String               @map("recorded_by_label") @db.Text
-  note              String?              @db.Text
-  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  subscription      MerchantSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
-  merchant          Merchant             @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  paidThroughBefore DateTime?                      @map("paid_through_before") @db.Timestamptz(3)
+  paidThroughAfter  DateTime                       @map("paid_through_after") @db.Timestamptz(3)
+  recordedByLabel   String                         @map("recorded_by_label") @db.Text
+  note              String?                        @db.Text
+  /// ق-410: how the money came and when; `createdAt` is when it was written down.
+  method            String                         @default("other") @db.Text
+  paidAt            DateTime                       @default(now()) @map("paid_at") @db.Timestamptz(3)
+  /// ق-410: one press of the button — a repeat finds the first payment.
+  requestId         String?                        @map("request_id") @db.Uuid
+  /// ق-410: the due day this payment replaced, for a correction to put back.
+  anchorDayBefore   Int?                           @map("anchor_day_before") @db.SmallInt
+  createdAt         DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
+  subscription      MerchantSubscription           @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  merchant          Merchant                       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  correction        SubscriptionPaymentCorrection?
 
+  @@unique([merchantId, requestId], map: "subscription_payments_request_once")
   @@index([merchantId, createdAt(sort: Desc)], map: "subscription_payments_merchant_idx")
   @@index([subscriptionId], map: "subscription_payments_subscription_idx")
   @@map("subscription_payments")
+}
+
+/// ق-410: a payment recorded by mistake, and why. Append-only; one per payment.
+model SubscriptionPaymentCorrection {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paymentId       String              @unique(map: "subscription_payment_corrections_once") @map("payment_id") @db.Uuid
+  reason          String              @db.Text
+  recordedByLabel String              @map("recorded_by_label") @db.Text
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  payment         SubscriptionPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@map("subscription_payment_corrections")
+}
+
+/// ق-409: one payment between Codiq and a merchant on his account. Append-only; a mistake is
+/// returned by a row the other way (`correctsId`).
+model MerchantPayment {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId        String           @map("merchant_id") @db.Uuid
+  /// to_merchant | from_merchant
+  direction         String           @db.Text
+  amountIqd         BigInt           @map("amount_iqd")
+  method            String           @db.Text
+  paidAt            DateTime         @map("paid_at") @db.Timestamptz(3)
+  reference         String?          @db.Text
+  note              String?          @db.Text
+  requestId         String           @map("request_id") @db.Uuid
+  correctsId        String?          @unique(map: "merchant_payments_corrected_once") @map("corrects_id") @db.Uuid
+  platformOwnerId   String?          @map("platform_owner_id") @db.Uuid
+  recordedByStaffId String?          @map("recorded_by_staff_id") @db.Uuid
+  recordedByLabel   String           @map("recorded_by_label") @db.Text
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  merchant          Merchant         @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  corrects          MerchantPayment? @relation("MerchantPaymentCorrection", fields: [correctsId], references: [id], onDelete: Restrict)
+  correctedBy       MerchantPayment? @relation("MerchantPaymentCorrection")
+  platformOwner     PlatformOwner?   @relation(fields: [platformOwnerId], references: [id], onDelete: Restrict)
+  recordedByStaff   PlatformStaff?   @relation(fields: [recordedByStaffId], references: [id], onDelete: Restrict)
+
+  @@unique([merchantId, requestId], map: "merchant_payments_request_once")
+  @@index([merchantId, createdAt(sort: Desc), id(sort: Desc)], map: "merchant_payments_merchant_created_idx")
+  @@index([platformOwnerId], map: "merchant_payments_platform_owner_idx")
+  @@index([recordedByStaffId], map: "merchant_payments_recorded_by_staff_idx")
+  @@map("merchant_payments")
 }
 
 /// Phase 30 (ق-269): one change of billing state and why. Append-only.
@@ -1497,6 +1552,7 @@ model PlatformStaff {
   permissionOverrides    PlatformStaffPermissionOverride[]
   sessions               PlatformStaffSession[]
   settlements            Settlement[]                      @relation("SettlementSettledByStaff")
+  merchantPayments       MerchantPayment[]
   decidedUpgradeRequests PlanUpgradeRequest[]              @relation("UpgradeRequestDecidedByStaff")
 
   @@map("platform_staff")
@@ -1726,6 +1782,8 @@ model LedgerEntry {
   id                    String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId               String     @map("store_id") @db.Uuid
   orderId               String     @map("order_id") @db.Uuid
+  /// ق-408: whose money this is. Filled by a trigger from the store when a writer leaves it out.
+  merchantId            String     @default(dbgenerated()) @map("merchant_id") @db.Uuid
   entryType             String     @map("entry_type") @db.Text
   subtotalIqd           Int        @map("subtotal_iqd")
   deliveryFeeIqd        Int        @map("delivery_fee_iqd")
@@ -1737,7 +1795,8 @@ model LedgerEntry {
   /// Marketplace M8b: the platform coupon on this order — the platform's cost. NOT subtracted
   /// from the payout: the store is paid as if the shopper had paid it.
   platformDiscountIqd   Int        @default(0) @map("platform_discount_iqd")
-  /// ج-1 (3): paid to the merchant directly; a payout deduction, never the commission base.
+  /// ق-408: what reached the merchant without passing through Codiq — the cash at the door, a
+  /// transfer to him, what he took beforehand (ج-1). Never the commission base.
   receivedByMerchantIqd Int        @default(0) @map("received_by_merchant_iqd")
   commissionIqd         Int        @map("commission_iqd")
   commissionBps         Int        @map("commission_bps")
@@ -1746,7 +1805,9 @@ model LedgerEntry {
   createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   store                 Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
   order                 StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  merchant              Merchant   @relation(fields: [merchantId], references: [id], onDelete: Restrict)
 
+  @@index([merchantId, createdAt(sort: Desc), id], map: "ledger_entries_merchant_created_idx")
   @@index([storeId, createdAt(sort: Desc), id], map: "ledger_entries_store_created_idx")
   @@index([orderId], map: "ledger_entries_order_idx")
   @@index([entryType, createdAt], map: "ledger_entries_type_created_idx")
@@ -1776,8 +1837,12 @@ model Settlement {
   /// ج-1 (3): the period's money paid to the merchant directly — subtracted from the payout.
   receivedByMerchantIqd BigInt         @default(0) @map("received_by_merchant_iqd")
   /// Audit 17-ب: GENERATED in the database (subtotal + delivery − points − received − commission) —
-  /// the amount actually transferred. Never written by the application.
+  /// what the period comes to. Never written by the application.
   netPayoutIqd          BigInt?        @default(dbgenerated()) @map("net_payout_iqd")
+  /// ق-409: what the account stood at when the period closed — written by the database.
+  openingBalanceIqd     BigInt         @default(0) @map("opening_balance_iqd")
+  /// ق-409: GENERATED — opening balance + the period's net.
+  closingBalanceIqd     BigInt?        @default(dbgenerated()) @map("closing_balance_iqd")
   note                  String?        @db.Text
   createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   merchant              Merchant       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
@@ -3414,8 +3479,8 @@ model MarketPayment {
   refundedIqd          Int                  @default(0) @map("refunded_iqd")
   codeAttempts         Int                  @default(0) @map("code_attempts")
   expiresAt            DateTime             @map("expires_at") @db.Timestamptz(6)
-  /// ق-348: set while the lender still owes a cancellation it could not take; the sweep
-  /// retries. Its index is partial (WHERE NOT NULL) and lives only in migration
+  /// ق-348, ق-411: set while the lender has not confirmed what happened to the plan here — let go,
+  /// or returned («adjusting»); the sweep says it again. Its index is partial (WHERE NOT NULL) and lives only in migration
   /// 20261231980000 — Prisma cannot express a partial index.
   lenderCancelDueAt    DateTime?            @map("lender_cancel_due_at") @db.Timestamptz(6)
   lenderCancelAttempts Int                  @default(0) @map("lender_cancel_attempts")
@@ -3490,6 +3555,10 @@ model CheckoutToken {
   orderId         String?     @unique @map("order_id") @db.Uuid
   expiresAt       DateTime    @map("expires_at") @db.Timestamptz(6)
   usedAt          DateTime?   @map("used_at") @db.Timestamptz(6)
+  /// ق-412: since when, and for which payment, a report is being handled («using»). A handling that
+  /// was cut off is picked up again. Its partial index lives only in the migration.
+  claimedAt       DateTime?   @map("claimed_at") @db.Timestamptz(3)
+  paymentRef      String?     @map("payment_ref") @db.Text
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   shopper         Shopper     @relation(fields: [shopperId], references: [id], onDelete: Cascade)
   store           Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)

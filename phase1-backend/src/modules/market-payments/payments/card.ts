@@ -10,6 +10,7 @@ import { cancelUnpaidOrder } from "./cancel-unpaid.js";
 import { logger } from "../../../logging/logger.js";
 import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
 import { event } from "./events.js";
+import { owedToLender } from "./lender-sync.js";
 import { deliverOwed } from "../../../services/digital-delivery.js";
 
 export const CARD_WINDOW_MS = 30 * 60 * 1000;
@@ -213,10 +214,10 @@ export async function expireStalePayments(now = new Date()) {
     }
   }
   await retryOwedRefunds();
-  // Plans whose code was never entered simply lapse.
+  // Plans whose code was never entered lapse here, and the lender sweep tells the lender (ق-411).
   await prisma.marketPayment.updateMany({
     where: { method: "instalments", status: "code_sent", expiresAt: { lt: now } },
-    data: { status: "expired" },
+    data: { status: "expired", ...owedToLender(now) },
   });
   return stale.length;
 }

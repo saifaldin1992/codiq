@@ -30,7 +30,6 @@ import {
   platformFinanceReport,
   previewSettlement,
 } from "../../services/finance.service.js";
-import { merchantWallet } from "../../services/merchant-wallet.service.js";
 import { createManualMerchant } from "../../services/manual-provisioning.service.js";
 import { setMerchantSuspension } from "../../services/merchant-suspension.service.js";
 import { listPlatformStores } from "../../services/platform-directory.service.js";
@@ -55,6 +54,7 @@ import { platformPulse, pulseCohort } from "../../services/platform-pulse.servic
 import { parseOrThrow } from "../validate.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
 import { registerSubscriptionBillingRoutes } from "./subscription-billing.js";
+import { registerMerchantAccountRoutes } from "./merchant-account.js";
 import { requireMerchantContext } from "../../auth/merchant-context.js";
 import {
   approveUpgradeRequestSchema,
@@ -228,11 +228,13 @@ export function registerPlatformRoutes(app: Express) {
       // isActive via PATCH is the archive SIDE DOOR — refused for staff exactly
       // like the archive routes themselves. isRecommended joins them: moving
       // «توصية المنصة» onto a plan is the owner's commercial word, and it steers
-      // every visitor reading the public pricing grid.
+      // every visitor reading the public pricing grid. The price is his too (ق-410).
       // Read on the RAW body and BEFORE the schema, deliberately: a staff member
       // who sends `commissionBps` must be told it is the owner's field, not that
       // it was the wrong type. Answering the shape first would hide the boundary.
       refuseOwnerOnlyPlanFields(actor.kind, request.body, [
+        "monthlyPriceIqd",
+        "annualMonthsFree",
         "commissionBps",
         "isActive",
         "isRecommended",
@@ -281,9 +283,6 @@ export function registerPlatformRoutes(app: Express) {
       response.status(200).json(await merchantFinanceReport(merchantId, request.query));
     })
   );
-  // MD-5 «محفظتي» — a READ over the append-only ledger, never a stored balance.
-  // A stored one could disagree with the ledger, and the ledger is the record
-  // that cannot be edited.
   // MD-6: the badge is the OWNER's to grant and to revoke. The evidence beside
   // it is computed live, so a refusal can be explained to a merchant in figures
   // rather than in taste. Reading it rides merchants.manage; GRANTING stays
@@ -335,14 +334,8 @@ export function registerPlatformRoutes(app: Express) {
     })
   );
 
-  app.get(
-    "/merchant/finance/wallet",
-    asyncRoute(async (request, response) => {
-      // Phase 32: the owner, or his accountant (merchant.finance.view).
-      const { merchantId } = await requireMerchantContext(request, "merchant.finance.view");
-      response.status(200).json({ wallet: await merchantWallet(merchantId) });
-    })
-  );
+  // ق-409: his wallet, and every payment between him and Codiq.
+  registerMerchantAccountRoutes(app);
   app.get(
     "/merchant/finance/settlements",
     asyncRoute(async (request, response) => {

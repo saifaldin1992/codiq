@@ -570,8 +570,7 @@ try {
     "19-د: the entry describes the cash that was collected, not 3,000 IQD more"
   );
 
-  // The same rule seen through the service that actually pays: what the platform
-  // owes can never exceed what the couriers handed back, less its own commission.
+  // The same rule seen through the account between him and Codiq.
   const walletAtRedemption = await merchantWallet(merchant.payload.account.id);
   const collectedByCouriers = await prisma.storeOrder.aggregate({
     where: { storeId: store.id, status: "completed" },
@@ -583,14 +582,16 @@ try {
     "19-د: the wallet sees the redemption as its own line"
   );
   assert.equal(
+    walletAtRedemption.pending.receivedByMerchantIqd,
+    collectedByCouriers._sum.totalIqd,
+    "ق-408: what the couriers collected reached the merchant — no more, and no points among it"
+  );
+  assert.equal(
     walletAtRedemption.pending.netPayoutIqd,
-    (collectedByCouriers._sum.totalIqd ?? 0) - walletAtRedemption.pending.commissionIqd,
-    "19-د: the platform never owes more than the couriers collected, less its commission"
+    0 - walletAtRedemption.pending.commissionIqd,
+    "19-د: the platform owes him none of it; what is left between them is the commission"
   );
-  assert.ok(
-    walletAtRedemption.pending.netPayoutIqd > 0,
-    `19-د: …and this fixture owes real money, so that is not 0 === 0 · ${walletAtRedemption.pending.netPayoutIqd}`
-  );
+  assert.ok(collectedByCouriers._sum.totalIqd > 0, "19-د: …and real money was collected");
   summary.loyaltyReachesTheLedger = {
     collectedIqd: spentOrder.totalIqd,
     ledgerSubtotalIqd: spentLedger.subtotalIqd,
@@ -600,6 +601,7 @@ try {
       spentLedger.subtotalIqd +
       spentLedger.deliveryFeeIqd -
       spentLedger.loyaltyDiscountIqd -
+      spentLedger.receivedByMerchantIqd -
       spentLedger.commissionIqd,
   };
 

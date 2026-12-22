@@ -33,9 +33,10 @@ REVOKE INSERT, UPDATE, DELETE ON TABLE _prisma_migrations FROM codiq_app;
 -- `db-foundation.integration` holds the list of records and compares it with this one.
 REVOKE UPDATE, DELETE ON TABLE
   coupon_redemptions, customer_reliability_lookups, incident_updates, inventory_movements,
-  ledger_entries, loyalty_entries, market_payment_events, merchant_team_events,
-  order_status_events, order_whatsapp_sends, platform_audit_events, settlements,
-  shopper_points_entries, store_audit_events, subscription_events, subscription_payments
+  ledger_entries, loyalty_entries, market_payment_events, merchant_payments,
+  merchant_team_events, order_status_events, order_whatsapp_sends, platform_audit_events,
+  settlements, shopper_points_entries, store_audit_events, subscription_events,
+  subscription_payment_corrections, subscription_payments
 FROM codiq_app;
 -- Except the columns that name a customer, which are emptied when he is forgotten (ق-405). The
 -- trigger on each table takes NULL there and nothing else.

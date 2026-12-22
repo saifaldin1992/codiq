@@ -12,6 +12,7 @@
  *
  * Run: pnpm plan-switches:test
  */
+import { planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
 
@@ -83,7 +84,7 @@ try {
     const moved = await request(`/platform/merchants/${merchantId}/subscription`, {
       method: "PUT",
       token: owner,
-      body: { planCode, paymentReceived: true },
+      body: await planChange(prisma, merchantId, { planCode, paymentReceived: true }),
     });
     assert.equal(moved.status, 200, JSON.stringify(moved.payload));
   };

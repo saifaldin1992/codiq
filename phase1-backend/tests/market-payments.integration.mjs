@@ -29,8 +29,10 @@ const { transitionOrderStatus } = await import("../src/services/order-lifecycle.
 const { domainEvents } = await import("../src/events/domain-events.ts");
 const { cancelUnpaidOrder } =
   await import("../src/modules/market-payments/payments/cancel-unpaid.ts");
-const { fakeCodeForTests, cardGateway } =
+const { fakeCodeForTests, cardGateway, lender } =
   await import("../src/modules/market-payments/providers.ts");
+const { lenderSweep } = await import("../src/modules/market-payments/payments/lender-sync.ts");
+const { paymentsCatchUp } = await import("../src/modules/market-payments/payments/after-order.ts");
 await prisma.storefrontRateLimit.deleteMany({
   where: {
     OR: [
@@ -445,8 +447,67 @@ try {
     "the plan covers the goods; the 5,000 delivery is cash"
   );
   await accept(instOrder.id);
-  for (const step of ["preparation", "out_for_delivery", "completed", "returned"])
+  for (const step of ["preparation", "out_for_delivery", "completed"])
     await move(instOrder.id, step);
+  // ق-411: the lender cannot be reached while the goods come back. The plan waits as «بانتظار
+  // التعديل» on every screen, and is asked about again until the lender confirms.
+  const planNow = (id) => prisma.marketPayment.findUniqueOrThrow({ where: { id } });
+  const dueNow = (id) =>
+    prisma.marketPayment.update({
+      where: { id },
+      data: { lenderCancelDueAt: new Date(Date.now() - 1000) },
+    });
+  const providerA = lender("fake-instalments-a");
+  const real = { cancelPlan: providerA.cancelPlan, adjustPlan: providerA.adjustPlan };
+  const told = [];
+  providerA.adjustPlan = async (input) => {
+    told.push(input);
+    throw new Error("connection cut");
+  };
+  await move(instOrder.id, "returned");
+  const cut = await planNow(row.id);
+  assert.deepEqual(
+    [
+      cut.status,
+      cut.refundedIqd,
+      cut.lenderCancelAttempts,
+      (await order(instOrder.id)).paymentStatus,
+    ],
+    ["adjusting", 0, 1, "instalments"],
+    "not told yet, so not adjusted yet"
+  );
+  assert.ok(cut.lenderCancelDueAt > new Date(), "asked again soon");
+  const ownerSees = (query) =>
+    fetch(`${base}/platform/market/payments?limit=50${query}`, {
+      headers: { authorization: `Bearer ${ownerToken}` },
+    }).then((r) => r.json());
+  const waitingList = await ownerSees("&status=adjusting");
+  assert.deepEqual(
+    waitingList.payments.filter((entry) => entry.id === row.id).map((entry) => entry.statusLabel),
+    ["بانتظار التعديل"]
+  );
+  for (const attempts of [2, 3]) {
+    await dueNow(row.id);
+    await lenderSweep();
+    const still = await planNow(row.id);
+    assert.deepEqual([still.status, still.lenderCancelAttempts], ["adjusting", attempts]);
+  }
+  // …however long it takes: there is no last try.
+  await prisma.marketPayment.update({
+    where: { id: row.id },
+    data: { lenderCancelDueAt: new Date(Date.now() - 1000), lenderCancelAttempts: 60 },
+  });
+  await lenderSweep();
+  assert.ok((await planNow(row.id)).lenderCancelDueAt, "the sixty-first failure is still owed");
+  providerA.adjustPlan = async (input) => void told.push(input);
+  await dueNow(row.id);
+  // Two workers on the same tick tell the lender once.
+  told.length = 0;
+  await Promise.all([lenderSweep(), lenderSweep()]);
+  assert.deepEqual(told, [{ planRef: row.providerRef, amountIqd: 0 }]);
+  assert.equal((await planNow(row.id)).lenderCancelDueAt, null, "nothing is owed any more");
+  assert.equal((await order(instOrder.id)).paymentStatus, "refunded");
+  Object.assign(providerA, real);
   const adjusted = await prisma.marketPayment.findUniqueOrThrow({ where: { id: row.id } });
   assert.deepEqual(
     [adjusted.status, adjusted.refundedIqd],
@@ -478,6 +539,16 @@ try {
       )
     ).payload.error.code,
     "INSTALMENT_AMOUNT_CHANGED"
+  );
+  assert.deepEqual(
+    [
+      (await planNow(row2.id)).status,
+      await prisma.marketPaymentEvent.count({
+        where: { paymentId: row2.id, kind: "lender_cancelled" },
+      }),
+    ],
+    ["cancelled", 1],
+    "ق-411: the plan that no longer fits is cancelled at the lender too"
   );
 
   // no account at lender A (phone ending 0); too little capacity (ending 9)
@@ -511,12 +582,47 @@ try {
     "inst-3"
   );
   assert.equal(inst3.status, 201, JSON.stringify(inst3.payload));
+  // ق-411: the server stopped between the order and its plan. The worker ties the two again, once
+  // no checkout can still be running.
+  const inst3Id = inst3.payload.order.id;
+  const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60_000);
+  const cutBeforeAttach = (minutes) =>
+    prisma.$transaction([
+      prisma.marketPayment.update({
+        where: { id: row3.id },
+        data: { orderId: null, paidAt: minutesAgo(minutes) },
+      }),
+      prisma.storeOrder.update({
+        where: { id: inst3Id },
+        data: { createdAt: new Date(minutesAgo(minutes).valueOf() + 3000) },
+      }),
+    ]);
+  await cutBeforeAttach(5);
+  await paymentsCatchUp();
+  assert.equal((await planNow(row3.id)).orderId, null, "a checkout may still be running");
+  await cutBeforeAttach(30);
+  await paymentsCatchUp();
+  assert.deepEqual(
+    [(await planNow(row3.id)).orderId, (await planNow(row3.id)).status],
+    [inst3Id, "approved"],
+    "the order keeps the plan that pays for it"
+  );
   await move(inst3.payload.order.id, "cancelled");
   assert.equal(
     (await prisma.marketPayment.findUniqueOrThrow({ where: { id: row3.id } })).status,
     "cancelled",
     "a cancelled instalment order cancels its plan here too, not only at the lender"
   );
+  // ق-411: the order ended and nobody heard it — the server stopped right after. The worker does.
+  const cancelledAtLender = [];
+  providerA.cancelPlan = async ({ planRef }) => void cancelledAtLender.push(planRef);
+  await prisma.marketPayment.update({
+    where: { id: row3.id },
+    data: { status: "approved", paidAt: new Date() },
+  });
+  await paymentsCatchUp();
+  assert.equal((await planNow(row3.id)).status, "cancelled");
+  assert.deepEqual(cancelledAtLender.splice(0), [row3.providerRef]);
   // ح-١: the code approves the plan ONCE — a second order cannot ride the same plan.
   const svc = await import("../src/modules/market-payments/payments.service.ts");
   const me = { id: shopper.id, phoneNormalized: shopper.phone };
@@ -540,16 +646,81 @@ try {
     "cancelled",
     "a claimed plan whose order failed is let go"
   );
+  // ق-411: every plan let go here is cancelled at the lender — replaced by another choice, lapsed
+  // before its code, or approved for an order that was never placed.
+  {
+    cancelledAtLender.length = 0;
+    const startA = () =>
+      svc.startInstalmentPlan(me, store.id, 600_000, { lender: "fake-instalments-a", months: 6 });
+    const replaced = await planNow((await startA()).paymentId);
+    const lapsed = await planNow((await startA()).paymentId);
+    assert.equal((await planNow(replaced.id)).status, "cancelled");
+    assert.deepEqual(cancelledAtLender.splice(0), [replaced.providerRef], "replaced");
+    await prisma.marketPayment.update({
+      where: { id: lapsed.id },
+      data: { expiresAt: minutesAgo(1) },
+    });
+    await svc.expireStalePayments();
+    assert.equal((await planNow(lapsed.id)).status, "expired");
+    await lenderSweep();
+    assert.deepEqual(cancelledAtLender.splice(0), [lapsed.providerRef], "lapsed");
+    assert.equal((await planNow(lapsed.id)).lenderCancelDueAt, null);
+
+    const tooLate = await planNow((await startA()).paymentId);
+    await prisma.marketPayment.update({
+      where: { id: tooLate.id },
+      data: { expiresAt: minutesAgo(1) },
+    });
+    // What is owed is written before the lender is asked: a server that stops there still owes it.
+    let owedMeanwhile = null;
+    providerA.cancelPlan = async ({ planRef }) => {
+      owedMeanwhile = (await planNow(tooLate.id)).lenderCancelDueAt;
+      cancelledAtLender.push(planRef);
+    };
+    await assert.rejects(
+      svc.confirmInstalmentPlan(
+        me,
+        store.id,
+        tooLate.id,
+        fakeCodeForTests(tooLate.providerRef),
+        600_000
+      ),
+      (error) => error.code === "INSTALMENT_PLAN_EXPIRED"
+    );
+    assert.deepEqual(cancelledAtLender.splice(0), [tooLate.providerRef], "its code came too late");
+    assert.ok(owedMeanwhile, "written down before it is said");
+
+    const alone = await planNow((await startA()).paymentId);
+    await svc.confirmInstalmentPlan(
+      me,
+      store.id,
+      alone.id,
+      fakeCodeForTests(alone.providerRef),
+      600_000
+    );
+    await prisma.marketPayment.update({
+      where: { id: alone.id },
+      data: { paidAt: minutesAgo(30) },
+    });
+    // Payments switched off meanwhile: there is no one to tell, so the word stays owed.
+    process.env.CODIQ_PAYMENTS_PROVIDER = "";
+    await paymentsCatchUp();
+    const owed = await planNow(alone.id);
+    assert.deepEqual([owed.status, owed.orderId], ["cancelled", null], "no order, no plan");
+    assert.ok(owed.lenderCancelDueAt, "a lender that is not configured has not confirmed");
+    process.env.CODIQ_PAYMENTS_PROVIDER = "fake";
+    await dueNow(alone.id);
+    await lenderSweep();
+    assert.deepEqual(cancelledAtLender.splice(0), [alone.providerRef], "approved, never ordered");
+    providerA.cancelPlan = real.cancelPlan;
+  }
+  summary.lenderHearsEverything = true;
   // ق-348: the lender is down when the plan is let go. It used to be swallowed and the plan
   // stayed open at the lender for good; now it waits, marked, and the sweep cancels it later.
   {
-    const { lender } = await import("../src/modules/market-payments/providers.ts");
-    const { lenderCancelSweep } =
-      await import("../src/modules/market-payments/payments/lender-cancel.ts");
-    const lenderA = lender("fake-instalments-a");
-    const realCancel = lenderA.cancelPlan;
+    const realCancel = providerA.cancelPlan;
     const cancelled = [];
-    lenderA.cancelPlan = async () => {
+    providerA.cancelPlan = async () => {
       throw new Error("lender unreachable");
     };
     await fill(shopper.api, [[phone, 1]]);
@@ -574,16 +745,16 @@ try {
     assert.equal(waiting.lenderCancelAttempts, 1);
     const due = { lenderCancelDueAt: new Date(Date.now() - 1000) };
     await prisma.marketPayment.update({ where: { id: down.paymentId }, data: due });
-    await lenderCancelSweep();
+    await lenderSweep();
     const again = await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } });
     assert.equal(again.lenderCancelAttempts, 2, "the sweep tried again");
     assert.ok(again.lenderCancelDueAt > new Date(), "and put the next try in the future");
-    lenderA.cancelPlan = async (input) => {
+    providerA.cancelPlan = async (input) => {
       cancelled.push(input.planRef);
     };
     await prisma.marketPayment.update({ where: { id: down.paymentId }, data: due });
     // Two workers on the same tick: the claim lets only one of them ask the lender.
-    await Promise.all([lenderCancelSweep(), lenderCancelSweep()]);
+    await Promise.all([lenderSweep(), lenderSweep()]);
     const done = await prisma.marketPayment.findUniqueOrThrow({ where: { id: down.paymentId } });
     assert.equal(done.lenderCancelDueAt, null, "nothing is owed once the lender has cancelled");
     assert.deepEqual(cancelled, [downRef], "the lender was asked to cancel exactly this plan");
@@ -594,7 +765,7 @@ try {
       })
     ).map((row) => row.kind);
     assert.ok(kinds.includes("lender_cancel_failed") && kinds.includes("lender_cancelled"));
-    lenderA.cancelPlan = realCancel;
+    providerA.cancelPlan = realCancel;
   }
   // م-٥: a cancellation and a late notice at the same moment refund the card ONCE.
   await fill(shopper.api, [[phone, 1]]);

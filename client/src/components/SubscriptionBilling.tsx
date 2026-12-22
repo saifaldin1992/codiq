@@ -2,14 +2,19 @@
  * Phase 30 (ق-269, ق-272) — the owner's side of paying for a plan: where each merchant stands,
  * and the form that records money received. Collection is manual until a payment gateway (25أ).
  */
-import { useState } from "react";
+import {
+  PaidOnField,
+  paidAtOf,
+  PaymentForm,
+  PaymentMethodField,
+} from "@/components/account/RecordPayment";
+import type { PaymentMethod } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import { dayFormat } from "@/lib/locale";
 import { Badge } from "@/components/ui/badge";
 import { SelectField, TextField } from "@/components/ui/field";
 
 export type BillingState = "current" | "past_due" | "suspended";
-
 
 const CHIPS: Record<Exclude<BillingState, "current">, { label: string; className: string }> = {
   past_due: {
@@ -39,31 +44,40 @@ export function BillingChip({
     );
   const chip = CHIPS[state];
   return (
-    <Badge data-testid="billing-chip" className={chip.className}>{chip.label}</Badge>
+    <Badge data-testid="billing-chip" className={chip.className}>
+      {chip.label}
+    </Badge>
   );
 }
 
-/** ق-272: asked wherever a merchant is moved to a paid plan. */
+/** ق-272, ق-409: asked wherever a merchant is moved to a paid plan — and, once paid, how. */
 export function PaymentReceivedToggle({
-  checked,
+  paid,
   onChange,
   disabled,
 }: {
-  checked: boolean;
-  onChange: (value: boolean) => void;
+  paid: PaymentMethod | null;
+  onChange: (paid: PaymentMethod | null) => void;
   disabled?: boolean;
 }) {
-  return (
+  const received = (
     <label className="flex items-center gap-1.5 text-[11px] font-semibold text-codiq-text-secondary">
       <input
         type="checkbox"
         data-testid="payment-received"
-        checked={checked}
+        checked={paid !== null}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
+        onChange={(event) => onChange(event.target.checked ? "zaincash" : null)}
       />
       استلمت دفعة الشهر الأوّل
     </label>
+  );
+  if (!paid) return received;
+  return (
+    <>
+      {received}
+      <PaymentMethodField disabled={disabled} value={paid} onChange={onChange} />
+    </>
   );
 }
 
@@ -75,32 +89,44 @@ const MONTH_OPTIONS = [
   [12, "12 شهراً"],
 ] as const;
 
+export type SubscriptionPayment = {
+  requestId: string;
+  months: number;
+  method: PaymentMethod;
+  paidAt?: string;
+  note?: string;
+};
+
 /** Records money received; the store held for it comes back on the next request. */
 export function RecordPaymentForm({
   busy,
   onRecord,
 }: {
   busy: boolean;
-  onRecord: (input: { months: number; note?: string }) => Promise<void>;
+  /** Resolves true once the payment is written. */
+  onRecord: (input: SubscriptionPayment) => Promise<boolean>;
 }) {
-  const [months, setMonths] = useState(1);
-  const [note, setNote] = useState("");
+  const send = (fields: FormData, requestId: string) =>
+    onRecord({
+      requestId,
+      months: Number(fields.get("months")),
+      method: fields.get("method") as PaymentMethod,
+      paidAt: paidAtOf(String(fields.get("paidOn") ?? "")),
+      note: String(fields.get("note") ?? "").trim() || undefined,
+    });
   return (
-    <form
-      data-testid="record-payment"
+    <PaymentForm
+      testId="record-payment"
       className="flex flex-wrap items-center gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void onRecord({ months, note: note.trim() || undefined }).then(() => setNote(""));
-      }}
+      onSend={send}
     >
       <SelectField
+        name="months"
         aria-label="عدد الأشهر"
         fieldSize="sm"
         className="w-auto font-semibold"
-        value={months}
+        defaultValue={1}
         disabled={busy}
-        onChange={(event) => setMonths(Number(event.target.value))}
       >
         {MONTH_OPTIONS.map(([count, label]) => (
           <option key={count} value={count}>
@@ -108,19 +134,20 @@ export function RecordPaymentForm({
           </option>
         ))}
       </SelectField>
+      <PaymentMethodField disabled={busy} />
+      <PaidOnField disabled={busy} />
       <TextField
+        name="note"
         aria-label="ملاحظة الدفعة"
         placeholder="ملاحظة (اختياري)"
         maxLength={300}
         fieldSize="sm"
         className="w-36"
-        value={note}
         disabled={busy}
-        onChange={(event) => setNote(event.target.value)}
       />
       <Button type="submit" size="sm" disabled={busy} className="text-xs">
         تسجيل دفعة
       </Button>
-    </form>
+    </PaymentForm>
   );
 }

@@ -8,7 +8,7 @@ import { lender, type InstalmentLender } from "../providers.js";
 import { prisma } from "../../../db/prisma.js";
 import { type Shopper, event } from "./events.js";
 import { onlineOptions } from "./options.js";
-import { cancelAtLender } from "./lender-cancel.js";
+import { letPlanGo } from "./lender-sync.js";
 
 const PLAN_WINDOW_MS = 10 * 60 * 1000;
 
@@ -40,11 +40,12 @@ export async function startInstalmentPlan(
       `اختر مدّة من ${offer.minMonths} أشهر أو أكثر من المدد المعروضة.`
     );
   const provider = lender(input.lender) as InstalmentLender;
-  // One open plan per shopper and store: a new choice replaces the old one.
-  await prisma.marketPayment.updateMany({
+  // One open plan per shopper and store: a new choice replaces the old one, here and at its lender.
+  const open = await prisma.marketPayment.findMany({
     where: { shopperId: shopper.id, storeId, method: "instalments", status: "code_sent" },
-    data: { status: "cancelled" },
+    select: { id: true },
   });
+  for (const { id } of open) await letPlanGo(id, "code_sent", "cancelled", "plan_replaced");
   const id = randomUUID();
   const { planRef } = await provider.startPlan({
     phoneE164: shopper.phoneNormalized,
@@ -100,11 +101,11 @@ export async function confirmInstalmentPlan(
   if (!payment || payment.status !== "code_sent")
     throw new HttpError(422, "INSTALMENT_PLAN_REQUIRED", "اختر جهة التقسيط والمدّة من جديد.");
   if (payment.expiresAt < new Date()) {
-    await prisma.marketPayment.update({ where: { id: payment.id }, data: { status: "expired" } });
+    await letPlanGo(payment.id, "code_sent", "expired");
     throw new HttpError(422, "INSTALMENT_PLAN_EXPIRED", "انتهت مهلة الرمز — اطلبه من جديد.");
   }
   if (payment.amountIqd !== goodsIqd) {
-    await prisma.marketPayment.update({ where: { id: payment.id }, data: { status: "cancelled" } });
+    await letPlanGo(payment.id, "code_sent", "cancelled");
     throw new HttpError(
       422,
       "INSTALMENT_AMOUNT_CHANGED",
@@ -120,8 +121,7 @@ export async function confirmInstalmentPlan(
     select: { codeAttempts: true },
   });
   if (attempts.codeAttempts > MAX_CODE_ATTEMPTS) {
-    await prisma.marketPayment.update({ where: { id: payment.id }, data: { status: "cancelled" } });
-    await cancelAtLender(payment);
+    await letPlanGo(payment.id, "code_sent", "cancelled");
     throw new HttpError(429, "INSTALMENT_CODE_LOCKED", "محاولات كثيرة — اطلب رمزاً جديداً.");
   }
   if (
@@ -143,10 +143,10 @@ export async function confirmInstalmentPlan(
   return payment;
 }
 
-/** After the order exists: the approved plan belongs to it. */
+/** After the order exists: the approved plan belongs to it. A plan let go meanwhile does not. */
 export async function attachInstalmentPlan(paymentId: string, orderId: string) {
   await prisma.marketPayment.update({
-    where: { id: paymentId },
+    where: { id: paymentId, status: "approved" },
     data: { orderId, status: "approved", paidAt: new Date() },
   });
   await event(paymentId, "plan_approved", { detail: { orderId } });
@@ -156,11 +156,6 @@ export async function attachInstalmentPlan(paymentId: string, orderId: string) {
 export async function abandonInstalmentPlan(paymentId: string) {
   const payment = await prisma.marketPayment.findUnique({ where: { id: paymentId } });
   if (!payment || payment.orderId) return;
-  await prisma.marketPayment.update({
-    where: { id: paymentId },
-    data: { status: "cancelled", paidAt: null },
-  });
-  await event(paymentId, "plan_abandoned");
   // ق-348: a lender that cannot answer now is asked again by the sweep, not forgotten.
-  await cancelAtLender(payment);
+  await letPlanGo(paymentId, "approved", "cancelled", "plan_abandoned");
 }

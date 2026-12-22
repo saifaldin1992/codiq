@@ -5,7 +5,7 @@
 import { CSV_UTF8_BOM, csvLine, csvGuardedLine } from "../csv.js";
 import { prisma } from "../../db/prisma.js";
 import { keysetWhere } from "../list-page.js";
-import { windowFrom, MANIFEST_PAGE_SIZE, deliverySelect, cashToCollectIqd } from "./fields.js";
+import { windowFrom, MANIFEST_PAGE_SIZE, deliverySelect, cashAtDoorIqd } from "./fields.js";
 
 const MANIFEST_CSV_COLUMNS = [
   "order_number",
@@ -22,7 +22,7 @@ const MANIFEST_CSV_COLUMNS = [
   "customer_note",
 ] as const;
 
-/** One parcel's manifest row — the cash column is what is still owed (review batch 4, م-٢). */
+/** One parcel's manifest row — the cash column is what the door pays (review batch 4, م-٢). */
 function manifestLine(order: {
   orderNumber: string;
   status: string;
@@ -33,7 +33,7 @@ function manifestLine(order: {
   shippingAddressLine2: string | null;
   totalIqd: number;
   deliveryFeeIqd: number;
-  paymentStatus: string;
+  paymentMethodCode: string;
   receivedIqd: number;
   customerNote: string | null;
   courierName: string | null;
@@ -50,7 +50,7 @@ function manifestLine(order: {
     order.shippingGovernorate ?? "",
     order.shippingAddressLine1 ?? "",
     order.shippingAddressLine2 ?? "",
-    cashToCollectIqd(order),
+    cashAtDoorIqd(order),
     order.status,
     order.customerNote ?? "",
   ]);
@@ -100,7 +100,7 @@ export async function courierManifestCsv(
         shippingAddressLine2: true,
         totalIqd: true,
         deliveryFeeIqd: true,
-        paymentStatus: true,
+        paymentMethodCode: true,
         receivedIqd: true,
         customerNote: true,
         ...deliverySelect,

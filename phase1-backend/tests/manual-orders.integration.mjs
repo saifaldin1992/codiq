@@ -212,7 +212,14 @@ try {
   const entry = await prisma.ledgerEntry.findFirstOrThrow({
     where: { orderId: order.id, entryType: "order_completed" },
   });
-  assert.equal(entry.receivedByMerchantIqd, 5000);
+  const done = await prisma.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
+  assert.equal(done.receivedIqd, 5000, "what he took beforehand stays as he wrote it");
+  assert.equal(
+    entry.receivedByMerchantIqd,
+    done.totalIqd,
+    "ق-408: the rest reached him at the door"
+  );
+  assert.equal(done.paymentStatus, "paid", "ق-408: a delivered order is a paid order");
   assert.equal(entry.subtotalIqd, 22500, "the commission base is the sale less its discount");
   console.log(JSON.stringify({ suite: "manual-orders", status: "passed" }));
 } finally {

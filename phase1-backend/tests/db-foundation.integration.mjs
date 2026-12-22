@@ -77,6 +77,16 @@ const ATTEMPTS = {
     "coupon_id = NULL",
   ],
   market_payment_events: [`(payment_id, kind) VALUES ('${id}', 'probe')`, "kind = 'other'"],
+  merchant_payments: [
+    `(merchant_id, direction, amount_iqd, method, paid_at, request_id, platform_owner_id,
+       recorded_by_label)
+     VALUES ('${id}', 'to_merchant', 1000, 'cash', now(), '${id}', '${id}', 'probe')`,
+    "amount_iqd = 2000",
+  ],
+  subscription_payment_corrections: [
+    `(payment_id, reason, recorded_by_label) VALUES ('${id}', 'probe', 'probe')`,
+    "reason = 'other'",
+  ],
   merchant_team_events: [
     `(merchant_id, membership_id, action) VALUES ('${id}', '${id}', 'added')`,
     "action = 'removed'",
@@ -139,6 +149,7 @@ for (const [table, [insert, change, unlink]] of Object.entries(ATTEMPTS)) {
 const ACTOR = "an actor: the column beside it says which table he lives in";
 const SUBJECT = "the thing the row is about: the column beside it says which table it lives in";
 const PARTY = "one side of a conversation: a store, a shopper, an owner or a staff member";
+const PRESS = "the press of a button, minted by the screen: it names no row";
 const WITHOUT_KEY = new Map([
   ["availability_overrides.created_by_id", ACTOR],
   ["availability_overrides.revoked_by_id", ACTOR],
@@ -153,6 +164,7 @@ const WITHOUT_KEY = new Map([
   ["inventory_reservations.inspected_by_id", ACTOR],
   ["maintenance_windows.cancelled_by_id", ACTOR],
   ["maintenance_windows.created_by_id", ACTOR],
+  ["merchant_payments.request_id", PRESS],
   ["merchant_settings.updated_by_id", ACTOR],
   ["order_notes.author_id", ACTOR],
   ["order_prescriptions.reviewed_by_id", ACTOR],
@@ -172,6 +184,7 @@ const WITHOUT_KEY = new Map([
   ["store_push_broadcasts.created_by", ACTOR],
   ["store_webhook_deliveries.event_id", "the id the receiver reads, minted for the delivery"],
   ["store_webhooks.created_by", ACTOR],
+  ["subscription_payments.request_id", PRESS],
   ["support_ticket_comments.author_id", ACTOR],
   ["team_messages.author_id", PARTY],
   ["team_reads.member_id", PARTY],
