@@ -21,7 +21,7 @@
 | `client/src/hooks` | خطّافات React المشتركة | 5 | 253 | — | components، components/ui، market، pages |
 | `client/src/i18n` | كتالوج النصوص و`t()` — المرحلة 22 | 74 | 1929 | — | components، components/ui، config، dashboard، lib، market، pages |
 | `client/src/lib` | أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير | 64 | 4494 | components، components/ui، i18n، shared | client/src، components، components/ui، market، messaging، pages، phase1-backend/tests |
-| `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 89 | 13929 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
+| `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 89 | 13925 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
 | `client/src/messaging` | محادثة الرسائل المشتركة بين السوق ولوحة المتجر: الصفحة والبطاقات | 10 | 1149 | components/ui، lib | components، market، pages |
 | `client/src/pages` | الصفحات: لوحة التاجر ولوحة المالك وصفحة المتجر والكاشير — كلّ مسار صفحة | 51 | 11274 | components، components/ui، config، dashboard، hooks، i18n، lib، messaging، shared | client/src، components |
 

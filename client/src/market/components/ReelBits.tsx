@@ -192,7 +192,8 @@ export function ReelsShelf({
       .then((body) => setReels(body.reels))
       .catch(() => setReels([]));
   }, [url]);
-  if (!reels?.length) return null;
+  if (!reels) return <div hidden data-waiting="" />;
+  if (!reels.length) return null;
   const all = storeSlug ? `/reels?store=${encodeURIComponent(storeSlug)}` : "/reels";
   return (
     <section className="space-y-2" data-testid={testId}>

@@ -15,7 +15,8 @@ export function ProductShelf({
   action?: ReactNode;
   testId: string;
 }) {
-  const { items } = useMarketList<MarketProductCard>(url, "products");
+  const { items, failure } = useMarketList<MarketProductCard>(url, "products");
+  if (!items && !failure && url) return <div hidden data-waiting="" />;
   if (!items || items.length === 0) return null;
   return (
     <section className="space-y-2" data-testid={testId}>

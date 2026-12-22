@@ -1,6 +1,6 @@
 /**
  * A titled, sideways-scrolling row of stores from one directory query. Hidden when the query has
- * nothing.
+ * nothing. `data-waiting` until it is known: see MarketHomePage, where the rest waits for it.
  */
 import type { ReactNode } from "react";
 import { useMarketStores } from "../use-market-stores";
@@ -23,7 +23,7 @@ export function StoreShelf({
   const { stores, failure } = useMarketStores(url);
   if (failure || (stores && stores.length === 0)) return null;
   return (
-    <section className="space-y-2" data-testid={testId}>
+    <section className="space-y-2" data-testid={testId} data-waiting={stores ? undefined : ""}>
       <div className="flex items-end justify-between gap-2">
         <div>
           <h2 className="text-base font-black text-codiq-text">{title}</h2>

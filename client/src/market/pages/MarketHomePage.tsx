@@ -8,14 +8,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import {
-  Building2,
-  ChevronLeft,
-  Percent,
-  ShoppingBag,
-  Sparkles,
-  Store,
-  Truck,
-  Wallet,
+  Building2, ChevronLeft, Percent, ShoppingBag, Sparkles, Store, Truck, Wallet,
 } from "lucide-react";
 import { marketGet } from "../market-api";
 import { useShopper } from "../market-shopper";
@@ -86,8 +79,9 @@ export function MarketHomePage() {
     (section) => section.kind === "banners" && (section.banners?.length ?? 0) > 0
   );
 
+  // ق-383: a shelf shows once the one above it is known, so nothing already on screen jumps.
   return (
-    <div className="space-y-6" data-testid="market-home">
+    <div className="space-y-6 [&>[data-waiting]~*]:hidden" data-testid="market-home">
       <CampaignCards />
       {sections && !hasHero ? <Welcome /> : null}
       {failure ? <Welcome /> : null}
