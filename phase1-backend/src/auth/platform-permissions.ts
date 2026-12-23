@@ -7,6 +7,7 @@
  * trusted. One platform means there is no tenant boundary here — the staff row
  * IS the membership.
  */
+import { logContentChange } from "../services/content-change-log.js";
 import { touchSession } from "../services/session.service.js";
 import type { Request } from "express";
 import { prisma } from "../db/prisma.js";
@@ -204,10 +205,9 @@ export async function requirePlatformActor(
   const kind = readSessionClaims(bearerToken(request)).identityKind;
   if (kind === "platform_owner") {
     const claims = await requirePlatformOwner(request);
-    return {
-      actor: { kind: "platform_owner", id: claims.subjectId },
-      permissions: new Set(PLATFORM_PERMISSION_CODES),
-    };
+    const actor: PlatformActor = { kind: "platform_owner", id: claims.subjectId };
+    if (permission === "brand.manage") logContentChange(request, actor);
+    return { actor, permissions: new Set(PLATFORM_PERMISSION_CODES) };
   }
   if (kind === "platform_staff") {
     const context = await requirePlatformStaff(request);
@@ -218,10 +218,9 @@ export async function requirePlatformActor(
         `هذا الحساب لا يحمل صلاحية ${permission}.`
       );
     }
-    return {
-      actor: { kind: "platform_staff", id: context.staff.id },
-      permissions: context.permissions,
-    };
+    const actor: PlatformActor = { kind: "platform_staff", id: context.staff.id };
+    if (permission === "brand.manage") logContentChange(request, actor);
+    return { actor, permissions: context.permissions };
   }
   // PS-3: this door takes two kinds, so it names both rather than one.
   throw platformBoundary(kind);

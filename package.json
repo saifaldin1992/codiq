@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.42.1",
+  "version": "1.42.2",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -175,6 +175,7 @@
     "openapi:generate": "tsx phase1-backend/scripts/generate-openapi.mjs",
     "openapi:guard": "tsx phase1-backend/tests/openapi.guard.mjs",
     "md1:test": "tsx phase1-backend/tests/md1.integration.mjs",
+    "secrets:rotation": "tsx phase1-backend/tests/secrets-rotation.integration.mjs",
     "merchant-totp:test": "tsx phase1-backend/tests/merchant-totp.integration.mjs",
     "coupon-states:test": "tsx phase1-backend/tests/coupon-states.integration.mjs",
     "product-costs:test": "tsx phase1-backend/tests/product-costs.integration.mjs",

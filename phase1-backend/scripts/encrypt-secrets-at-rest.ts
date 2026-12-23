@@ -14,13 +14,14 @@
  *
  * It reports counts and never a secret, so it is safe in a deploy log.
  */
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../src/db/prisma.js";
 import {
   isSealed,
   openSecret,
   sealSecret,
   secretBoxStatus,
-  type SecretPurpose,
+  type StoredSecretPurpose,
 } from "../src/auth/secret-box.js";
 
 /**
@@ -42,7 +43,11 @@ interface Outcome {
  * A row is worth writing when it is plaintext, or when `--reseal` is on and the
  * envelope was written under a key that is not the current one.
  */
-function nextValue(purpose: SecretPurpose, stored: string, currentKeyId: string): string | null {
+function nextValue(
+  purpose: StoredSecretPurpose,
+  stored: string,
+  currentKeyId: string
+): string | null {
   if (!isSealed(stored)) return sealSecret(purpose, stored);
   if (!reseal) return null;
   const keyId = stored.split(".")[1];
@@ -52,30 +57,123 @@ function nextValue(purpose: SecretPurpose, stored: string, currentKeyId: string)
   return sealSecret(purpose, openSecret(purpose, stored));
 }
 
-async function sealColumn<Row extends { id: string }>(
-  column: string,
-  purpose: SecretPurpose,
-  load: () => Promise<(Row & { secret: string | null })[]>,
-  save: (id: string, value: string) => Promise<unknown>
-): Promise<Outcome> {
+interface Column {
+  column: string;
+  /** The next rows after `after`, by id. */
+  load: (
+    after: Prisma.UuidFilter,
+    take: number
+  ) => Promise<{ id: string; secret: string | null }[]>;
+  /** Writes only over the value that was read: a secret changed meanwhile is already on the key. */
+  save: (id: string, was: string, value: string) => Promise<unknown>;
+}
+
+const PAGE = 500;
+
+/**
+ * One column per purpose, and the type refuses a purpose without one.
+ *
+ * No `deletedAt: null` filter, deliberately: a soft-deleted row is still in the dump and its secret
+ * is exactly as readable as a live one.
+ */
+const COLUMNS: Record<StoredSecretPurpose, Column> = {
+  "platform-owner-totp": {
+    column: "platform_owners.totp_secret",
+    load: async (id, take) =>
+      (
+        await prisma.platformOwner.findMany({
+          where: { id, totpSecret: { not: null } },
+          select: { id: true, totpSecret: true },
+          orderBy: { id: "asc" },
+          take,
+        })
+      ).map((row) => ({ id: row.id, secret: row.totpSecret })),
+    save: (id, was, totpSecret) =>
+      prisma.platformOwner.updateMany({ where: { id, totpSecret: was }, data: { totpSecret } }),
+  },
+  "platform-staff-totp": {
+    column: "platform_staff.totp_secret",
+    load: async (id, take) =>
+      (
+        await prisma.platformStaff.findMany({
+          where: { id, totpSecret: { not: null } },
+          select: { id: true, totpSecret: true },
+          orderBy: { id: "asc" },
+          take,
+        })
+      ).map((row) => ({ id: row.id, secret: row.totpSecret })),
+    save: (id, was, totpSecret) =>
+      prisma.platformStaff.updateMany({ where: { id, totpSecret: was }, data: { totpSecret } }),
+  },
+  "merchant-totp": {
+    column: "merchants.totp_secret",
+    load: async (id, take) =>
+      (
+        await prisma.merchant.findMany({
+          where: { id, totpSecret: { not: null } },
+          select: { id: true, totpSecret: true },
+          orderBy: { id: "asc" },
+          take,
+        })
+      ).map((row) => ({ id: row.id, secret: row.totpSecret })),
+    save: (id, was, totpSecret) =>
+      prisma.merchant.updateMany({ where: { id, totpSecret: was }, data: { totpSecret } }),
+  },
+  "notification-api-key": {
+    column: "notification_settings.api_key",
+    load: async (id, take) =>
+      (
+        await prisma.notificationSettings.findMany({
+          where: { id, apiKey: { not: null } },
+          select: { id: true, apiKey: true },
+          orderBy: { id: "asc" },
+          take,
+        })
+      ).map((row) => ({ id: row.id, secret: row.apiKey })),
+    save: (id, was, apiKey) =>
+      prisma.notificationSettings.updateMany({ where: { id, apiKey: was }, data: { apiKey } }),
+  },
+  "webhook-signing-secret": {
+    column: "store_webhooks.secret_sealed",
+    load: async (id, take) =>
+      (
+        await prisma.storeWebhook.findMany({
+          where: { id },
+          select: { id: true, secretSealed: true },
+          orderBy: { id: "asc" },
+          take,
+        })
+      ).map((row) => ({ id: row.id, secret: row.secretSealed })),
+    save: (id, was, secretSealed) =>
+      prisma.storeWebhook.updateMany({ where: { id, secretSealed: was }, data: { secretSealed } }),
+  },
+};
+
+const FIRST = "00000000-0000-0000-0000-000000000000";
+
+async function sealColumn(purpose: StoredSecretPurpose, source: Column): Promise<Outcome> {
   const { keyId } = secretBoxStatus();
+  const { column } = source;
   const outcome: Outcome = { column, sealed: 0, resealed: 0, alreadySealed: 0, empty: 0 };
-  for (const row of await load()) {
-    if (!row.secret) {
-      outcome.empty += 1;
-      continue;
+  for (let after = FIRST; ;) {
+    const rows = await source.load({ gt: after }, PAGE);
+    for (const { id, secret } of rows) {
+      if (!secret) {
+        outcome.empty += 1;
+        continue;
+      }
+      const next = nextValue(purpose, secret, keyId);
+      if (!next) {
+        outcome.alreadySealed += 1;
+        continue;
+      }
+      await source.save(id, secret, next);
+      if (isSealed(secret)) outcome.resealed += 1;
+      else outcome.sealed += 1;
     }
-    const wasSealed = isSealed(row.secret);
-    const next = nextValue(purpose, row.secret, keyId);
-    if (!next) {
-      outcome.alreadySealed += 1;
-      continue;
-    }
-    await save(row.id, next);
-    if (wasSealed) outcome.resealed += 1;
-    else outcome.sealed += 1;
+    if (rows.length < PAGE) return outcome;
+    after = rows[rows.length - 1].id;
   }
-  return outcome;
 }
 
 async function main() {
@@ -92,49 +190,9 @@ async function main() {
     return;
   }
 
-  const outcomes = [
-    await sealColumn(
-      "platform_owners.totp_secret",
-      "platform-owner-totp",
-      async () =>
-        (
-          await prisma.platformOwner.findMany({
-            where: { totpSecret: { not: null } },
-            select: { id: true, totpSecret: true },
-          })
-        ).map((row) => ({ id: row.id, secret: row.totpSecret })),
-      (id, totpSecret) => prisma.platformOwner.update({ where: { id }, data: { totpSecret } })
-    ),
-    await sealColumn(
-      "platform_staff.totp_secret",
-      "platform-staff-totp",
-      // NO `deletedAt: null` filter, deliberately. A soft-deleted staff row is
-      // still in the dump and its secret is exactly as readable as a live one —
-      // and it is the account nobody is watching any more. PG-2's soft-delete
-      // rule is about what a USER may see; this is about what a stolen backup
-      // gives away.
-      async () =>
-        (
-          await prisma.platformStaff.findMany({
-            where: { totpSecret: { not: null } },
-            select: { id: true, totpSecret: true },
-          })
-        ).map((row) => ({ id: row.id, secret: row.totpSecret })),
-      (id, totpSecret) => prisma.platformStaff.update({ where: { id }, data: { totpSecret } })
-    ),
-    await sealColumn(
-      "notification_settings.api_key",
-      "notification-api-key",
-      async () =>
-        (
-          await prisma.notificationSettings.findMany({
-            where: { apiKey: { not: null } },
-            select: { id: true, apiKey: true },
-          })
-        ).map((row) => ({ id: row.id, secret: row.apiKey })),
-      (id, apiKey) => prisma.notificationSettings.update({ where: { id }, data: { apiKey } })
-    ),
-  ];
+  const outcomes: Outcome[] = [];
+  for (const [purpose, source] of Object.entries(COLUMNS))
+    outcomes.push(await sealColumn(purpose as StoredSecretPurpose, source));
 
   console.log(
     JSON.stringify(

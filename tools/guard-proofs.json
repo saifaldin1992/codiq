@@ -628,8 +628,8 @@
     "why": "a document states a migration count that is no longer true",
     "edit": {
       "file": "docs/PROJECT_STATE.md",
-      "find": "**٢٠٩ هجرة**",
-      "replace": "**١٨٣ هجرة**"
+      "find": "مع Prisma · **",
+      "replace": "مع Prisma · **١"
     },
     "expect": "PROJECT_STATE"
   },

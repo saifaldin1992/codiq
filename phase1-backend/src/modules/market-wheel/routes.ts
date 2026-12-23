@@ -4,12 +4,11 @@
  *   anyone   /market/wheel · /market/wheel/board
  *   shopper  /market/wheel/spin · /market/wheel/wins(/:winId/claim) · /market/wheel/spins
  *   owner    /platform/market/wheels(/:wheelId(/prizes|/report|/wins)) · /platform/market/wheel-prizes/:prizeId
- *            /platform/market/wheel-wins/:winId/status · /platform/market/wheel/support   (brand.manage)
+ *            /platform/market/wheel-wins/:winId/status · /platform/market/wheel/support   (the owner alone)
  */
 import type { Express } from "express";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
-import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import { normalizeIraqiMobile } from "../../auth/identity.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { optionalShopper, requireShopper } from "../market-account/shopper-auth.js";
@@ -37,6 +36,12 @@ import {
   wheelSchema,
   winStatusSchema,
 } from "./schema.js";
+
+/** Coupons and prizes are the platform's own money: nobody holds them for the owner. */
+const ownerActor = ({ subjectId }: { subjectId: string }) => ({
+  kind: "platform_owner" as const,
+  id: subjectId,
+});
 
 export function registerMarketWheelRoutes(app: Express) {
   app.get(
@@ -106,7 +111,7 @@ export function registerMarketWheelRoutes(app: Express) {
   app.get(
     "/platform/market/wheels",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
+      await requirePlatformOwner(request);
       response.status(200).json(await ownerWheels());
     })
   );
@@ -114,21 +119,25 @@ export function registerMarketWheelRoutes(app: Express) {
     "/platform/market/wheels",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(201)
-        .json(await saveWheel(null, parseOrThrow(wheelSchema, request.body ?? {})));
+        .json(await saveWheel(actor, null, parseOrThrow(wheelSchema, request.body ?? {})));
     })
   );
   app.put(
     "/platform/market/wheels/:wheelId",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(200)
         .json(
-          await saveWheel(request.params.wheelId, parseOrThrow(wheelSchema, request.body ?? {}))
+          await saveWheel(
+            actor,
+            request.params.wheelId,
+            parseOrThrow(wheelSchema, request.body ?? {})
+          )
         );
     })
   );
@@ -136,11 +145,15 @@ export function registerMarketWheelRoutes(app: Express) {
     "/platform/market/wheels/:wheelId/prizes",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(201)
         .json(
-          await addPrize(request.params.wheelId, parseOrThrow(prizeSchema, request.body ?? {}))
+          await addPrize(
+            actor,
+            request.params.wheelId,
+            parseOrThrow(prizeSchema, request.body ?? {})
+          )
         );
     })
   );
@@ -148,25 +161,29 @@ export function registerMarketWheelRoutes(app: Express) {
     "/platform/market/wheel-prizes/:prizeId",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(200)
         .json(
-          await updatePrize(request.params.prizeId, parseOrThrow(prizeSchema, request.body ?? {}))
+          await updatePrize(
+            actor,
+            request.params.prizeId,
+            parseOrThrow(prizeSchema, request.body ?? {})
+          )
         );
     })
   );
   app.get(
     "/platform/market/wheels/:wheelId/report",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
+      await requirePlatformOwner(request);
       response.status(200).json(await wheelReport(request.params.wheelId));
     })
   );
   app.get(
     "/platform/market/wheels/:wheelId/wins",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
+      await requirePlatformOwner(request);
       const query = parseOrThrow(queueQuerySchema, request.query ?? {});
       response
         .status(200)
@@ -177,11 +194,12 @@ export function registerMarketWheelRoutes(app: Express) {
     "/platform/market/wheel-wins/:winId/status",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(200)
         .json(
           await setWinStatus(
+            actor,
             request.params.winId,
             parseOrThrow(winStatusSchema, request.body ?? {})
           )
@@ -191,7 +209,7 @@ export function registerMarketWheelRoutes(app: Express) {
   app.get(
     "/platform/market/wheel/support",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
+      await requirePlatformOwner(request);
       const query = parseOrThrow(supportQuerySchema, request.query ?? {});
       response.status(200).json(await supportSpins(normalizeIraqiMobile(query.phone)));
     })

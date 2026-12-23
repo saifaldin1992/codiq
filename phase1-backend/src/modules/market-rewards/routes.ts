@@ -3,12 +3,11 @@
  *
  *   anyone    /market/coupons · /market/coupons/:code
  *   shopper   /market/coupons/:code/claim · /market/me/coupons · /market/me/points · /market/points/redeem
- *   owner     /platform/market/coupons(/:couponId(/stores)) · /platform/market/rewards/report   (brand.manage)
+ *   owner     /platform/market/coupons(/:couponId(/stores)) · /platform/market/rewards/report   (the owner alone)
  */
 import type { Express } from "express";
-import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
-import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import { optionalShopper, requireShopper } from "../market-account/shopper-auth.js";
 import {
   claimCoupon,
@@ -24,6 +23,12 @@ import {
   wallet,
 } from "./rewards.service.js";
 import { couponSchema, couponStoresSchema, redeemSchema } from "./schema.js";
+
+/** Coupons and prizes are the platform's own money: nobody holds them for the owner. */
+const ownerActor = ({ subjectId }: { subjectId: string }) => ({
+  kind: "platform_owner" as const,
+  id: subjectId,
+});
 
 export function registerMarketRewardsRoutes(app: Express) {
   app.get(
@@ -84,7 +89,7 @@ export function registerMarketRewardsRoutes(app: Express) {
   app.get(
     "/platform/market/coupons",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
+      await requirePlatformOwner(request);
       response.status(200).json(await ownerCoupons());
     })
   );
@@ -92,7 +97,7 @@ export function registerMarketRewardsRoutes(app: Express) {
     "/platform/market/coupons",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(201)
         .json(await createCoupon(actor, parseOrThrow(couponSchema, request.body ?? {})));
@@ -102,7 +107,7 @@ export function registerMarketRewardsRoutes(app: Express) {
     "/platform/market/coupons/:couponId",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(200)
         .json(
@@ -118,7 +123,7 @@ export function registerMarketRewardsRoutes(app: Express) {
     "/platform/market/coupons/:couponId/stores",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "brand.manage");
+      const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(200)
         .json(
@@ -133,7 +138,7 @@ export function registerMarketRewardsRoutes(app: Express) {
   app.get(
     "/platform/market/rewards/report",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
+      await requirePlatformOwner(request);
       response.status(200).json(await rewardsReport());
     })
   );

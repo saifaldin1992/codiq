@@ -107,16 +107,21 @@ import { logger } from "../logging/logger.js";
  * worker opens at send time, under a root (`CODIQ_ENCRYPTION_KEY`) that is not
  * the session secret and need not live in the same place as the database.
  */
-export type SecretPurpose =
+type LinkPurpose =
+  "password-reset-link" | "unsubscribe-link" | "email-confirm-link" | "email-change-link";
+
+/**
+ * What a column keeps for years. `pnpm secrets:encrypt` names a column for every one of these, so a
+ * rotation carries them all to the new key before the old one is withdrawn (ق-425).
+ */
+export type StoredSecretPurpose =
   | "platform-owner-totp"
   | "platform-staff-totp"
   | "merchant-totp"
   | "notification-api-key"
-  | "password-reset-link"
-  | "unsubscribe-link"
-  | "email-confirm-link"
-  | "email-change-link"
   | "webhook-signing-secret";
+
+export type SecretPurpose = StoredSecretPurpose | LinkPurpose;
 
 const FORMAT = "codiq1";
 const KEY_BYTES = 32;

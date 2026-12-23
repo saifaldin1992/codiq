@@ -837,6 +837,47 @@ try {
     assert.equal((await probe(code, supToken)).status, passStatus, `${code}: supervisor restored`);
   }
 
+  // ق-424: the market's coupons and its prize wheel are the platform's money — the owner's alone,
+  // whatever permissions a member of the team holds.
+  for (const path of ["/platform/market/coupons", "/platform/market/wheels"]) {
+    const refused = await request(path, { token: supToken });
+    assert.equal(refused.status, 403, `${path}: refused to a supervisor holding every code`);
+    assert.equal((await request(path, { token: ownerToken })).status, 200, `${path}: the owner`);
+  }
+  // … and what a member does change in the market's content is a line with his name.
+  const helpSection = await request("/platform/market/help/sections", {
+    method: "POST",
+    token: supToken,
+    body: { slug: `ps1-help-${Date.now()}`, title: "أسئلة الطلب", position: 0 },
+  });
+  assert.equal(helpSection.status, 201, JSON.stringify(helpSection.payload));
+  bump();
+  const memberLine = () =>
+    prisma.platformAuditEvent.findFirst({
+      where: { entityType: "market_content", actorKind: "platform_staff", actorId: supId },
+    });
+  let contentLine = await memberLine();
+  for (let tries = 0; !contentLine && tries < 50; tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    contentLine = await memberLine();
+  }
+  assert.equal(contentLine?.action, "market_content_changed", "the change is logged");
+  assert.deepEqual(contentLine.metadata, {
+    method: "POST",
+    path: "/platform/market/help/sections",
+  });
+  // A refused one changed nothing, so it is not.
+  const contentLines = () =>
+    prisma.platformAuditEvent.count({ where: { entityType: "market_content" } });
+  const linesBefore = await contentLines();
+  assert.equal(
+    (await request("/platform/market/help/sections", { method: "POST", token: supToken, body: {} }))
+      .status,
+    422
+  );
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(await contentLines(), linesBefore, "a refused change leaves no line");
+
   // Override hygiene: duplicates and unknown effects are refused with their own codes.
   const dupOverride = await request(`${teamUrl}/${accId}/overrides`, {
     method: "PUT",

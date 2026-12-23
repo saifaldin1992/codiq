@@ -633,6 +633,27 @@ try {
   assert.equal(await balance(), balanceBefore + 3, "the next order's spins are all there");
   summary.revoked = true;
 
+  // ── ق-424: every change the owner makes to a wheel is in the platform's log ─
+  const wheelLog = await prisma.platformAuditEvent.findMany({
+    where: { entityType: "market_wheel", entityId: wheel.id },
+    select: { action: true, metadata: true, actorKind: true },
+  });
+  const logged = (action, holds = () => true) =>
+    wheelLog.some(
+      (row) =>
+        row.action === action && row.actorKind === "platform_owner" && holds(row.metadata ?? {})
+    );
+  assert.ok(logged("market_wheel_saved"), "opening a wheel");
+  assert.ok(
+    logged("market_prize_saved", (entry) => entry.prizeId === pts.id && entry.points === 100),
+    "a prize, with what it gives"
+  );
+  assert.ok(
+    logged("market_win_decided", (entry) => entry.winId === giftWin.id),
+    "and what was decided about a win"
+  );
+  summary.logged = true;
+
   console.log(JSON.stringify({ suite: "market-wheel", ok: true, summary }, null, 2));
 } finally {
   await prisma.marketWheel

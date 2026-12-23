@@ -4,6 +4,9 @@
  */
 import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
+import type { Prisma } from "@prisma/client";
+import type { PlatformActor } from "../../../auth/platform-permissions.js";
+import { recordPlatformAuditEvent } from "../../../services/platform-audit.service.js";
 import { ERASED_NAME } from "../../../services/erased-name.js";
 import {
   parseListLimit,
@@ -41,6 +44,23 @@ type PrizeInput = {
   isActive: boolean;
 };
 
+/** A wheel gives away points, coupons and goods: every change to one is in the platform's log. */
+const audit = (
+  tx: Prisma.TransactionClient,
+  actor: PlatformActor,
+  wheel: { id: string; label: string },
+  action: "market_wheel_saved" | "market_prize_saved" | "market_win_decided",
+  metadata: Prisma.InputJsonObject
+) =>
+  recordPlatformAuditEvent(tx, {
+    entityType: "market_wheel",
+    entityId: wheel.id,
+    entityLabel: wheel.label,
+    action,
+    actor,
+    metadata,
+  });
+
 export async function ownerWheels() {
   const wheels = await prisma.marketWheel.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -50,16 +70,24 @@ export async function ownerWheels() {
   return { wheels };
 }
 
-export async function saveWheel(id: string | null, input: WheelInput) {
+export async function saveWheel(actor: PlatformActor, id: string | null, input: WheelInput) {
   const clash = await prisma.marketWheel.findFirst({
     where: { slug: input.slug, ...(id ? { id: { not: id } } : {}) },
     select: { id: true },
   });
   if (clash) throw new HttpError(409, "WHEEL_SLUG_TAKEN", "يوجد عجلة بهذا المعرّف.");
-  const wheel = id
-    ? await prisma.marketWheel.update({ where: { id }, data: input })
-    : await prisma.marketWheel.create({ data: input });
-  return { wheel };
+  return prisma.$transaction(async (tx) => {
+    const wheel = id
+      ? await tx.marketWheel.update({ where: { id }, data: input })
+      : await tx.marketWheel.create({ data: input });
+    const { isOpen, startsAt, endsAt } = wheel;
+    await audit(tx, actor, { id: wheel.id, label: wheel.title }, "market_wheel_saved", {
+      isOpen,
+      startsAt: startsAt.toISOString(),
+      endsAt: endsAt.toISOString(),
+    });
+    return { wheel };
+  });
 }
 
 function prizeData(input: PrizeInput) {
@@ -75,17 +103,33 @@ function prizeData(input: PrizeInput) {
   };
 }
 
-export async function addPrize(wheelId: string, input: PrizeInput) {
+const auditPrize = (
+  tx: Prisma.TransactionClient,
+  actor: PlatformActor,
+  prize: { id: string; wheelId: string; label: string },
+  data: ReturnType<typeof prizeData>
+) =>
+  audit(tx, actor, { id: prize.wheelId, label: prize.label }, "market_prize_saved", {
+    prizeId: prize.id,
+    ...data,
+  });
+
+export async function addPrize(actor: PlatformActor, wheelId: string, input: PrizeInput) {
   if (!(await prisma.marketWheel.findUnique({ where: { id: wheelId }, select: { id: true } })))
     throw new HttpError(404, "WHEEL_NOT_FOUND", "العجلة غير موجودة.");
-  return { prize: await prisma.wheelPrize.create({ data: { wheelId, ...prizeData(input) } }) };
+  const data = prizeData(input);
+  return prisma.$transaction(async (tx) => {
+    const prize = await tx.wheelPrize.create({ data: { wheelId, ...data } });
+    await auditPrize(tx, actor, prize, data);
+    return { prize };
+  });
 }
 
 /**
  * A prize already won keeps what it is: only its label, weight, stock (never below what was won),
  * place and switch change.
  */
-export async function updatePrize(prizeId: string, input: PrizeInput) {
+export async function updatePrize(actor: PlatformActor, prizeId: string, input: PrizeInput) {
   const prize = await prisma.wheelPrize.findUnique({ where: { id: prizeId } });
   if (!prize) throw new HttpError(404, "PRIZE_NOT_FOUND", "الجائزة غير موجودة.");
   const data = prizeData(input);
@@ -101,7 +145,11 @@ export async function updatePrize(prizeId: string, input: PrizeInput) {
   }
   if (data.stock !== null && data.stock < prize.wonCount)
     throw new HttpError(422, "PRIZE_STOCK_BELOW_WON", `رُبح منها ${prize.wonCount} بالفعل.`);
-  return { prize: await prisma.wheelPrize.update({ where: { id: prizeId }, data }) };
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.wheelPrize.update({ where: { id: prizeId }, data });
+    await auditPrize(tx, actor, updated, data);
+    return { prize: updated };
+  });
 }
 
 const QUEUE_KIND = "market-wheel-queue";
@@ -164,12 +212,13 @@ export async function winsQueue(
 }
 
 export async function setWinStatus(
+  actor: PlatformActor,
   winId: string,
   input: { status: "delivered" | "cancelled"; note?: string }
 ) {
   const win = await prisma.wheelWin.findUnique({
     where: { id: winId },
-    include: { prize: { select: { id: true, kind: true } } },
+    include: { prize: { select: { id: true, kind: true, label: true } } },
   });
   if (!win) throw new HttpError(404, "WIN_NOT_FOUND", "الجائزة غير موجودة.");
   if (input.status === "delivered" && win.status !== "shipping")
@@ -192,6 +241,8 @@ export async function setWinStatus(
     // A cancelled prize goes back into the wheel's stock.
     if (input.status === "cancelled")
       await tx.$executeRaw`UPDATE wheel_prizes SET won_count = won_count - 1 WHERE id = ${win.prize.id}::uuid AND won_count > 0`;
+    const wheel = { id: win.wheelId, label: win.prize.label };
+    await audit(tx, actor, wheel, "market_win_decided", { winId, status: input.status });
     return { win: updated };
   });
 }

@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 273,
   "oversizeFiles": 78,
-  "longFunctions": 403
+  "longFunctions": 402
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -138,7 +138,7 @@
   },
   "phase1-backend/src/http/routes/storefront.ts": {
    "longLines": 0,
-   "oversize": 197,
+   "oversize": 196,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/team.ts": {
@@ -968,7 +968,7 @@
   },
   "client/src/components/PlatformTeamManager.tsx": {
    "longLines": 1,
-   "oversize": 201,
+   "oversize": 187,
    "longFunctions": 3
   },
   "client/src/components/PosDevicesPanel.tsx": {
@@ -1533,11 +1533,6 @@
   },
   "phase1-backend/scripts/backup-database.ts": {
    "longLines": 2,
-   "oversize": 0,
-   "longFunctions": 1
-  },
-  "phase1-backend/scripts/encrypt-secrets-at-rest.ts": {
-   "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
   },

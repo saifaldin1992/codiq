@@ -23,6 +23,8 @@ import {
   ROLE_LABELS,
   type PlatformPermissionCode,
 } from "@/config/platform-permission-labels";
+import { arPlatformAudit } from "@/i18n/ar-platform-audit";
+import type { PlatformAuditAction } from "@shared/platform/audit-actions";
 import { dateTimeFormat as when } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -48,7 +50,7 @@ type AuditEvent = {
   entityType: string;
   entityId: string;
   entityLabel: string;
-  action: string;
+  action: PlatformAuditAction;
   actorKind: string;
   actorId: string | null;
   actorLabel: string;
@@ -60,23 +62,6 @@ const PERMISSION_CODES = Object.keys(PERMISSION_LABELS) as PlatformPermissionCod
 const ACTOR_LABELS: Record<string, string> = {
   platform_owner: "مالك المنصة",
   platform_staff: "طاقم المنصة",
-};
-
-/**
- * Known audit actions rendered in Arabic; anything the server adds later falls
- * back to its raw code rather than hiding the row — the log must stay complete.
- */
-const ACTION_LABELS: Record<string, string> = {
-  "staff.created": "أُنشئ عضو في الطاقم",
-  "staff.role_changed": "غُيّر الدور",
-  "staff.activated": "فُعّلت العضوية",
-  "staff.deactivated": "أُوقفت العضوية",
-  "staff.removed": "أُزيل من الطاقم",
-  "staff.overrides_changed": "حُدّثت استثناءات الصلاحيات",
-  "staff.totp_reset": "أُعيد ضبط المصادقة الثنائية",
-  "staff.totp_enrolled": "فُعّلت المصادقة الثنائية",
-  "settlement.created": "أُنشئت تسوية",
-  "upgrade_request.decided": "حُسم طلب ترقية",
 };
 
 const errorText = (error: unknown) =>
@@ -134,7 +119,7 @@ export function AuditTimeline() {
         {events?.map((event) => (
           <li key={event.id} className="rounded-2xl border border-codiq-border px-4 py-3">
             <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
-              <span>{ACTION_LABELS[event.action] ?? event.action}</span>
+              <span>{arPlatformAudit[event.action] ?? event.action}</span>
               <Badge tone="neutral" size="sm">{event.entityLabel || event.entityType}</Badge>
             </p>
             <p className="mt-1 text-xs text-codiq-text-muted">
