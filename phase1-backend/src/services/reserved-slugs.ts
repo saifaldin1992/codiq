@@ -1,8 +1,8 @@
 /**
  * 19-د (ATTACK-SURFACE) — the labels a merchant may not claim.
  *
- * THE ATTACK THIS CLOSES. `storeForHost` resolves a visitor's hostname by taking
- * its FIRST LABEL and matching it against `stores.default_subdomain`, and
+ * THE ATTACK THIS CLOSES. A visitor's hostname was resolved by taking its FIRST
+ * LABEL and matching it against `stores.default_subdomain`, and
  * `createStoreFoundation` copies the merchant's chosen slug into that column
  * verbatim. Deployment wires a wildcard `*.codiq.iq` at the app, and the SPA
  * redirects the root path of any non-app host to `/store/<slug>`. So a stranger
@@ -41,7 +41,7 @@
  *     through, so a future caller cannot forget;
  *   · a database trigger (`codiq_guard_reserved_store_slug`), which also covers
  *     the RENAME that no application path performs today but SQL always could.
- *   · plus `storeForHost`, which refuses to resolve a reserved label at all —
+ *   · plus `addressOf`, which refuses to resolve a reserved label at all —
  *     the belt to those braces, and the half that protects a database where a
  *     squat was already planted before this shipped.
  *

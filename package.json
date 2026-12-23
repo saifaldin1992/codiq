@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.47.7",
+  "version": "1.47.8",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -292,7 +292,7 @@
     "module:readmes:check": "node tools/module-readmes.mjs --check",
     "reference:docs": "node tools/reference-docs.mjs",
     "reference:docs:check": "node tools/reference-docs.mjs --check",
-    "server:words": "node phase1-backend/tests/server-words.guard.mjs",
+    "server:words": "node --import tsx phase1-backend/tests/server-words.guard.mjs",
     "error:codes": "node phase1-backend/tests/error-codes.guard.mjs",
     "coupon:lock": "tsx phase1-backend/tests/platform-coupon-lock.unit.mjs",
     "shape:exception": "node phase1-backend/tests/code-shape-exception.unit.mjs",
@@ -332,6 +332,7 @@
     "image:atomic": "tsx phase1-backend/tests/image-upload-atomic.integration.mjs",
     "delivery:test": "tsx phase1-backend/tests/delivery-cod.integration.mjs",
     "migrate:rehearsal": "tsx phase1-backend/tests/migration-rehearsal.integration.mjs",
+    "migrate:lock-wait": "node --import tsx phase1-backend/tests/migration-lock-wait.integration.mjs",
     "migrate:rollback": "node --import tsx phase1-backend/tests/migration-rollback.integration.mjs",
     "rollback:guard": "node phase1-backend/tests/migration-rollback.guard.mjs",
     "availability:unit": "tsx phase1-backend/tests/availability.unit.mjs",

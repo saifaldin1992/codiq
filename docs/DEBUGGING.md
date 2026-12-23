@@ -350,7 +350,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_FLAG_RULE` | 422 | enabled قيمة منطقيّة. | http/routes/platform-services.ts، services/feature-flags.service.ts |
 | `INVALID_FULFILMENT` | 422 | طريقة الاستلام غير معروفة. | services/storefront/checkout.ts |
 | `INVALID_FULL_NAME` | 400، 422 | اكتب اسمك الكامل. | auth/auth.service.ts، services/guest-checkout.service.ts، services/manual-provisioning.service.ts |
-| `INVALID_HOST` | 400 | host مطلوب. | services/registration.service.ts |
+| `INVALID_HOST` | 400 | host مطلوب. | services/store-host.service.ts |
 | `INVALID_IDEMPOTENCY_KEY` | 400 | مفتاح الطلب (Idempotency-Key) بين 16 و200 حرف. | services/storefront/shared.ts |
 | `INVALID_IDENTIFIER` | 400 | أحد المعرّفات في الطلب غير صالح. | http/malformed-identifier.ts |
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |

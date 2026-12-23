@@ -259,6 +259,9 @@ jobs:
       - name: Integration — the rollback guard and the old INSERT it relies on (ق-341)
         run: pnpm migrate:rollback
 
+      - name: "Integration — ق-461: a migration gives way to the sales it meets"
+        run: pnpm migrate:lock-wait
+
       - name: Typecheck frontend
         run: pnpm check
 

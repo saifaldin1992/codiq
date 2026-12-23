@@ -17,7 +17,7 @@ const ROLLBACK = new Error("rollback");
 // Rows of its own, so the test never depends on what other suites left: a merchant with a store
 // and an order — written and rolled back with each probe.
 const tag = `dbchecks${Date.now()}`;
-const [merchant, store, order, owner] = ["a1", "b1", "c1", "d1"].map(
+const [merchant, store, order, owner, other, theirs] = ["a1", "b1", "c1", "d1", "a2", "e2"].map(
   (end) => `00000000-0000-4000-8000-0000000001${end}`
 );
 const SETUP = [
@@ -29,6 +29,10 @@ const SETUP = [
      VALUES ('${order}', '${store}', '${tag}', 'new', 'probe', 0)`,
   `INSERT INTO platform_owners (id, email, password_hash, display_name)
      VALUES ('${owner}', '${tag}-owner@example.test', 'x', 'probe')`,
+  `INSERT INTO merchants (id, email, password_hash, business_name)
+     VALUES ('${other}', '${tag}-other@example.test', 'x', 'probe')`,
+  `INSERT INTO merchant_subscriptions (id, merchant_id, plan_id)
+     SELECT '${theirs}', '${other}', id FROM plans ORDER BY sort_order LIMIT 1`,
 ];
 
 /** Runs `sql` after SETUP in a rolled-back transaction: the database's refusal, or null. */
@@ -96,6 +100,27 @@ cases.push(
     "23505",
   ]
 );
+// ق-460: a customer has a name and a birthday that has come; a payment is on its own merchant's
+// subscription.
+const customer = (name, born) => `INSERT INTO customers (store_id, full_name, birth_date, is_guest)
+  VALUES ('${store}', ${name}, ${born}, true)`;
+const payment = (payer) => `INSERT INTO subscription_payments (subscription_id, merchant_id,
+    amount_iqd, months, paid_through_after, recorded_by_label)
+  VALUES ('${theirs}', '${payer}', 25000, 1, now() + interval '1 month', 'probe')`;
+cases.push(
+  ["a customer without a name", customer("''", "NULL"), "customers_has_a_name"],
+  ["a customer named in spaces", customer("E' \\t '", "NULL"), "customers_has_a_name"],
+  [
+    "a customer born in a year to come",
+    customer("'probe'", "DATE '2090-01-01'"),
+    "customers_birth_date_plausible",
+  ],
+  [
+    "a payment on another merchant's subscription",
+    payment(merchant),
+    "subscription_payments_subscription_fkey",
+  ]
+);
 // ق-401: what the code does write is taken — returned points can outweigh the period's new ones,
 // and a period's sums pass what one order may hold (2.1 billion).
 const settlement = (loyalty, subtotal) => `INSERT INTO settlements (merchant_id, platform_owner_id,
@@ -106,6 +131,9 @@ const settlement = (loyalty, subtotal) => `INSERT INTO settlements (merchant_id,
 const allowed = [
   ["a settlement whose returned points outweigh the new ones", settlement(-500, 0)],
   ["a settlement above what one order may hold", settlement(0, 3_000_000_000)],
+  ["a customer born today", customer("'probe'", "CURRENT_DATE")],
+  ["a customer who gave no birthday", customer("'probe'", "NULL")],
+  ["a payment on the merchant's own subscription", payment(other)],
 ];
 
 // An instalment payment needs a whole checkout to exist; where one does, it is tried too — the

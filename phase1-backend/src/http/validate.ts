@@ -23,6 +23,7 @@
  */
 import type { ZodType } from "zod";
 import { HttpError } from "../auth/auth.errors.js";
+import { sentenceFor } from "./validation-words.js";
 
 interface FieldIssue {
   /** Dotted path, e.g. `address.governorate` or `items.0.quantity`. */
@@ -49,8 +50,8 @@ function validationError(issues: FieldIssue[]): HttpError {
     "VALIDATION_FAILED",
     // The message names the FIRST offending field rather than concatenating all
     // of them: a wall of text is not more useful than a sentence, and the full
-    // list is in `fields` for any client that wants it.
-    first ? `${first.message} (${first.path})` : "المُدخلات غير صالحة.",
+    // list, with each path, is in `fields` for any client that wants it.
+    first?.message ?? "المُدخلات غير صالحة.",
     { fields: issues }
   );
 }
@@ -74,7 +75,7 @@ function issuesFrom(error: unknown): FieldIssue[] {
  * the schema would drift into decoration.
  */
 export function parseOrThrow<T>(schema: ZodType<T>, value: unknown): T {
-  const result = schema.safeParse(value);
+  const result = schema.safeParse(value, { error: sentenceFor });
   if (result.success) return result.data;
   throw validationError(issuesFrom(result.error));
 }

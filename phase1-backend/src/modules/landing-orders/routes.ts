@@ -16,7 +16,7 @@ import {
   resolveStorefrontStore,
   setCustomerSession,
 } from "../../http/shared.js";
-import { limitPerson, phoneKey } from "../../http/customer-limits.js";
+import { limitOrders, phoneKey } from "../../http/customer-limits.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { landingOrderSchema } from "./schema.js";
 import { landingVariant, placeLandingOrder } from "./service.js";
@@ -27,7 +27,7 @@ export function registerLandingOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const store = await resolveStorefrontStore(request.params.storeSlug);
-      await limitPerson(request, "checkout", `guest:${phoneKey(request.body?.phone)}`, 12);
+      await limitOrders(request, "checkout", `guest:${phoneKey(request.body?.phone)}`);
       const input = parseOrThrow(landingOrderSchema, request.body ?? {});
       // The product first: a product the template is off for creates no customer row.
       const variant = await landingVariant(store.id, input.variantId);

@@ -73,7 +73,7 @@ import {
   cachePublicStorefront,
 } from "../shared.js";
 
-import { limitPerson, limitSignIn, phoneKey } from "../customer-limits.js";
+import { limitOrders, limitPerson, limitSignIn, phoneKey } from "../customer-limits.js";
 import { clientIp } from "../client-ip.js";
 import { customerPreferencesView } from "../../services/config.service.js";
 // Phase 20B-1: prescription uploads reuse the product-image constraints (same
@@ -483,7 +483,7 @@ export function registerStorefrontRoutes(app: Express) {
       // The address's ceiling is deliberately loose (ق-417): an Iraqi mobile network puts a
       // neighbourhood behind one address, so this must never be the ceiling an
       // ordinary evening meets — it is the wall a script hits.
-      await limitPerson(request, "checkout", customer.id, 12);
+      await limitOrders(request, "checkout", customer.id);
       // ⚠ `address` reaches the service byte-identical: `checkoutFingerprint`
       // hashes the object as it arrived, so stripping an unrecognised key inside
       // it would turn a shopper's second tap on «تأكيد الطلب» into 409
@@ -513,7 +513,7 @@ export function registerStorefrontRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const store = await resolveStorefrontStore(request.params.storeSlug);
       // The same two budgets as the signed-in door (ق-196), the person's keyed on his phone.
-      await limitPerson(request, "checkout", `guest:${phoneKey(request.body?.phone)}`, 12);
+      await limitOrders(request, "checkout", `guest:${phoneKey(request.body?.phone)}`);
       const body = parseOrThrow(guestCheckoutSchema, request.body ?? {});
       const { customer, created } = await guestCustomerFor(store.id, body);
       // ق-232: a session — and the row itself — only for a row this request

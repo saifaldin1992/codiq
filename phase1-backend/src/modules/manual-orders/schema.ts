@@ -48,7 +48,7 @@ export const manualOrderSchema = z
       .min(1)
       .max(100)
       .refine((items) => new Set(items.map((item) => item.variantId)).size === items.length, {
-        message: "each variant once; raise its quantity instead",
+        message: "كلّ منتج مرّة واحدة في الطلب؛ زد كمّيّته بدل تكراره.",
       }),
     /** Decision (4): the governorate table's fee unless the merchant types another. */
     deliveryFeeIqd: z.number().int().min(0).max(MAX_DELIVERY_RATE_IQD).optional(),
@@ -63,7 +63,7 @@ export const manualOrderSchema = z
   })
   .strict()
   .refine((body) => body.fulfilment === "pickup" || body.address !== undefined, {
-    message: "a delivery needs an address",
+    message: "اكتب عنوان التوصيل، أو اختر «استلام من المتجر».",
     path: ["address"],
   });
 

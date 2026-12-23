@@ -21,7 +21,7 @@ export async function createStoreFoundation(
   }
   // 19-د: this function is the ONE place a slug and a subdomain are written, so
   // it is where the reserved-label rule is unavoidable rather than remembered.
-  // Both columns are checked: `default_subdomain` is what `storeForHost` matches
+  // Both columns are checked: `default_subdomain` is what `addressOf` matches
   // a hostname against, and nothing forces the two to stay equal forever.
   assertStoreSlugNotReserved(slug);
   assertStoreSlugNotReserved(defaultSubdomain);

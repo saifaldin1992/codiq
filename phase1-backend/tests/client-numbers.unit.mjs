@@ -66,7 +66,7 @@ const { t } = await import("../../client/src/i18n/index.ts");
 const { marketGet } = await import("../../client/src/market/market-api.ts");
 globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
 await assert.rejects(marketGet("/api/market/home"), (error) => {
-  assert.equal(error.message, t("net.offline"));
+  assert.equal(error.message, t("net.notArrived"));
   return true;
 });
 
@@ -95,7 +95,7 @@ await assert.rejects(accountCall("/api/market/orders/x"), (error) => error.statu
 globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
 await assert.rejects(accountCall("/api/market/orders/x"), (error) => {
   assert.notEqual(error.status, 404);
-  assert.equal(error.message, t("net.offline"));
+  assert.equal(error.message, t("net.notArrived"));
   return true;
 });
 

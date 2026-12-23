@@ -1005,11 +1005,16 @@ try {
     where: { id: storeId },
     select: { defaultSubdomain: true },
   }))!.defaultSubdomain;
+  const addressBefore = process.env.CODIQ_PUBLIC_BASE_URL;
+  process.env.CODIQ_PUBLIC_BASE_URL = "https://codiq.iq";
   const bySubdomain = await request(`/public/store-for-host?host=${subdomain}.codiq.iq`);
   assert.equal(bySubdomain.status, 200);
   assert.equal(bySubdomain.body.matchedBy, "default_subdomain");
   const unknownHost = await request("/public/store-for-host?host=nothing.example.com");
   assert.equal(unknownHost.status, 404);
+  // ق-462: a store's label is its address under the platform's name, and under no other.
+  const elsewhere = await request(`/public/store-for-host?host=${subdomain}.example.com`);
+  assert.equal(elsewhere.status, 404, "a store answers on the platform's name and its own domain");
 
   // =====================================================================
   // 19-د (ATTACK-SURFACE) — platform hostname takeover by slug squatting.
@@ -1109,7 +1114,7 @@ try {
   assert.equal(
     subdomainRenameCode,
     "23514",
-    "19-د: default_subdomain is the column storeForHost reads — it is guarded too"
+    "19-د: default_subdomain is the column a host is matched on — it is guarded too"
   );
 
   // (4) THE HOST LOOKUP refuses a reserved label outright. This is the half
@@ -1139,6 +1144,8 @@ try {
   );
   const apexHost = await request("/public/store-for-host?host=codiq.iq");
   assert.equal(apexHost.status, 404);
+  if (addressBefore === undefined) delete process.env.CODIQ_PUBLIC_BASE_URL;
+  else process.env.CODIQ_PUBLIC_BASE_URL = addressBefore;
   // The grandfathered row is left ALONE — not renamed, not deactivated.
   assert.equal(
     (await prisma.store.findUnique({

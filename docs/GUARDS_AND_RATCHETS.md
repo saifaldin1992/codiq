@@ -103,7 +103,7 @@
 | `order-money` | `pnpm order:money` | كلّ حدٍّ في معادلة الإجماليّ يظهر لمن يطابقه (ق-187) |
 | `storefront-config` | `pnpm storefront:guard` | كلّ حقلٍ في «واجهة المتجر» تُرسله شاشة التاجر، ويحمله المفتاح العامّ، ويرسمه مكوّنٌ في المتجر (ق-199) |
 | `template-residue` | `pnpm template:guard` | لا ملفَّ ولا مسارَ ولا سكربت التقاطٍ من القالب المولِّد في المنتج — مساراً كان أو محتوى (ق-217) |
-| `server-words` | `pnpm server:words` | كلّ رفض يكتبه الخادم جملة عربيّة |
+| `server-words` | `pnpm server:words` | كلّ رفض يكتبه الخادم جملة عربيّة، ومنها رفض شكل المدخلات لكلّ سبب (ق-458) |
 | `validation-adoption` | `pnpm validation:guard` | كلّ مسار كتابةٍ يمرّ بـzod — سقّاطة |
 
 ### المرايا — «نسختان لرقمٍ واحد»
@@ -174,7 +174,7 @@
 | `copy-tone` | `pnpm tone:test` | المنصّة تخاطب التاجر بالمذكَّر (ق-96) |
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |
 | `outcome-vocabulary` | `pnpm outcome:vocabulary` | كلّ سببٍ يكتبه العامل يقرؤه التاجر (ق-165) |
-| `migration-rollback` | `pnpm rollback:guard` | كلّ هجرة بعد `RELEASED` تُبقي الشيفرة المنشورة تعمل، فالتراجع بالـWorker آمن (ق-341) |
+| `migration-rollback` | `pnpm rollback:guard` | كلّ هجرة بعد `RELEASED` تُبقي الشيفرة المنشورة تعمل، فالتراجع بالـWorker آمن (ق-341)؛ وكلّ هجرة جديدة تبدأ بـ`SET lock_timeout` (ق-461) |
 | `perf-budget` | `pnpm perf:guard` | ميزانيّة أداء صفحة الهبوط (ق-137) |
 | `storefront-budget` | `pnpm perf:guard` | ما تجلبه صفحة المتجر فوق المدخل — صفحات النقرة الثانية تُحمَّل عند الطلب (ق-339)، وسقفٌ لأوّل صفحة من كلّ واجهة: اللوحات والكاشير والمتجر والسوق (ق-446) |
 | `sw-precache` | `pnpm sw:guard` | تخزين عامل الخدمة للكاشير بلا شبكة |

@@ -8,11 +8,8 @@ import {
   recordUnsubscribe,
   verifyUnsubscribeToken,
 } from "../../notifications/messaging-compliance.service.js";
-import {
-  publicPlans,
-  registerMerchantWithStore,
-  storeForHost,
-} from "../../services/registration.service.js";
+import { publicPlans, registerMerchantWithStore } from "../../services/registration.service.js";
+import { storeForHost } from "../../services/store-host.service.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { registerMerchantSchema } from "../schemas/registration.schema.js";
 import { parseOrThrow } from "../validate.js";

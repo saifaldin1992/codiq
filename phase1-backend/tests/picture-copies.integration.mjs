@@ -145,12 +145,14 @@ try {
   const bytes = Buffer.from(await before.arrayBuffer());
   const originals = new Map();
   for (const key of stored) originals.set(key, await read(bucket.bucket, key));
+  const elsewhere = restore().answer.pictureRestore.missing; // rows other suites left behind
   for (const key of stored) await lose(key);
   assert.notEqual((await fetch(`${base}${picturePath}`)).status, 200, "the picture is gone");
 
   const looked = restore();
   assert.equal(looked.code, 0, looked.said);
-  assert.equal(looked.answer.pictureRestore.missing, 5, "three sizes, the logo and the note");
+  const { missing } = looked.answer.pictureRestore;
+  assert.equal(missing - elsewhere, 5, "three sizes, the logo and the note");
   assert.equal(looked.answer.pictureRestore.haveACopy, 5);
   assert.deepEqual(await names(bucket.bucket), [], "looking writes nothing");
 
@@ -228,9 +230,9 @@ try {
     "the document itself waits for its answer"
   );
   assert.equal((await copyPictures()).copiedNow, 0, "not copied by the next run either");
-  assert.equal(restore().answer.pictureRestore.missing, 0, "and nothing looks for its copy");
+  assert.equal(restore().answer.pictureRestore.missing, elsewhere, "nothing looks for its copy");
   await lose(paper);
-  assert.equal(restore().answer.pictureRestore.missing, 0, "even when it is gone");
+  assert.equal(restore().answer.pictureRestore.missing, elsewhere, "even when it is gone");
 
   // ---------- 5. many at once ----------
   const many = Array.from({ length: 60 }, (_, n) => `products/${store.id}/many/${n}.webp`);

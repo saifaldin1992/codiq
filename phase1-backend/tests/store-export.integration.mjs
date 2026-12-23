@@ -514,6 +514,7 @@ try {
   const cOther = await prisma.storeBrand.create({ data: { storeId: c.id, name: "الرافدين" } });
   const hour = 60 * 60 * 1000;
   const today = Math.floor(Date.now() / 1000) * 1000;
+  const dayAfter = (days) => new Date(new Date(today).setUTCHours(0, 0, 0, 0) + days * 24 * hour);
   const of = (key, name, details) =>
     prisma.product.create({
       data: {
@@ -543,8 +544,8 @@ try {
   await of("PRE", "هاتف قادم", {
     brandId: cOther.id,
     isPreorder: true,
-    preorderReleaseOn: new Date("2027-03-01T00:00:00Z"),
-    preorderShipsBy: new Date("2027-03-10T00:00:00Z"),
+    preorderReleaseOn: dayAfter(60),
+    preorderShipsBy: dayAfter(69),
     preorderCap: 40,
   });
   await of("FILE", "كتاب رقمي", {

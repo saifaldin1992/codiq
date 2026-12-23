@@ -77,7 +77,7 @@ const { prisma, server, request } = await startTestApi(
 );
 const { lookups } = await import("../src/modules/store-domains/dns.ts");
 const { domainSweepJob } = await import("../src/modules/store-domains/service.ts");
-const { storeForHost } = await import("../src/services/registration.service.ts");
+const { storeForHost } = await import("../src/services/store-host.service.ts");
 
 // ── public DNS, as the test says it is ──
 const txt = new Map();

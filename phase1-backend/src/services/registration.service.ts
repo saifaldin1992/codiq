@@ -26,7 +26,7 @@ import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 import { DEFAULT_PLAN_CODE, subscribeMerchantToDefaultPlan } from "./entitlement.service.js";
 import { priceForMonths } from "./entitlement/subscription-payments.js";
 import { switchesFrom } from "./entitlement/plans.js";
-import { assertStoreSlugNotReserved, isReservedStoreSlug } from "./reserved-slugs.js";
+import { assertStoreSlugNotReserved } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { domainEvents } from "../events/domain-events.js";
 import { signupSurvey } from "./signup-survey.js";
@@ -250,44 +250,6 @@ export async function decideMerchantApproval(
     });
   });
   return { merchantId, approvalStatus: approve ? "approved" : "rejected" };
-}
-
-/** Host → store resolution for subdomains and custom domains (read-only, public). */
-export async function storeForHost(rawHost: unknown) {
-  if (typeof rawHost !== "string" || !rawHost.trim())
-    throw new HttpError(400, "INVALID_HOST", "host مطلوب.");
-  const host = rawHost.trim().toLowerCase().split(":")[0]!;
-  const byCustomDomain = await prisma.store.findFirst({
-    where: { customDomain: host, isActive: true },
-    select: { slug: true, name: true },
-  });
-  if (byCustomDomain)
-    return {
-      slug: byCustomDomain.slug,
-      name: byCustomDomain.name,
-      matchedBy: "custom_domain" as const,
-    };
-  const firstLabel = host.split(".")[0]!;
-  // 19-د: a reserved label never resolves to a store, whatever the table says.
-  //
-  // The slug validators refuse these at creation, but this line is the half that
-  // protects a database where a squat was planted BEFORE the rule shipped — and
-  // the trigger deliberately grandfathers such a row rather than renaming it
-  // behind its owner's back. Refusing here means the row keeps its name and
-  // stops being able to answer for `www.codiq.iq` or the apex.
-  if (firstLabel && host.includes(".") && !isReservedStoreSlug(firstLabel)) {
-    const bySubdomain = await prisma.store.findFirst({
-      where: { defaultSubdomain: firstLabel, isActive: true },
-      select: { slug: true, name: true },
-    });
-    if (bySubdomain)
-      return {
-        slug: bySubdomain.slug,
-        name: bySubdomain.name,
-        matchedBy: "default_subdomain" as const,
-      };
-  }
-  throw new HttpError(404, "STORE_NOT_FOUND", "لا يوجد متجر مرتبط بهذا النطاق.");
 }
 
 /**

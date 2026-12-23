@@ -441,7 +441,7 @@ try {
   const subdomain = (
     await prisma.store.findUnique({ where: { id: store.id }, select: { defaultSubdomain: true } })
   ).defaultSubdomain;
-  await merchantPage.goto(`${base}/?codiq_host=${subdomain}.codiq.iq`);
+  await merchantPage.goto(`${base}/?codiq_host=${subdomain}.${new URL(base).hostname}`);
   await merchantPage.waitForURL(`**/store/${storeSlug}`);
   await merchantPage.screenshot({
     path: `${artifactsDir}/phase17-host-storefront.png`,

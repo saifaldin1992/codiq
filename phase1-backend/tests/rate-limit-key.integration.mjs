@@ -225,7 +225,12 @@ try {
     /function limitPerson\([^)]*\) \{\s*await limitStorefrontWriteWithAddressCeiling\(request, scope, person, limit, ADDRESS_CEILING\);/,
     "ق-196: limitPerson consumes the address ceiling"
   );
-  const withCeiling = "(limitStorefrontWriteWithAddressCeiling|limitPerson)";
+  assert.match(
+    sourceOf("http/customer-limits.ts"),
+    /await limitStorefrontWriteWithAddressCeiling\(request, scope, person, own, ORDER_CEILING\);/,
+    "ق-459: limitOrders consumes its own ceiling"
+  );
+  const withCeiling = "(limitStorefrontWriteWithAddressCeiling|limitPerson|limitOrders)";
   for (const { file, scope } of mustCarryCeiling) {
     assert.ok(
       new RegExp(`${withCeiling}\\(\\s*request,\\s*"${scope}"`).test(sourceOf(file)),
@@ -256,6 +261,31 @@ try {
   assert.equal(ownerStatus, 429, `ق-350: ${ownerAttempts} guesses at the owner's door, no 429`);
   assert.equal(ownerAttempts, 31, "ق-350: the thirty-first guess is the first one refused");
   summary.ownerDoorHolds = { attemptsUntil429: ownerAttempts };
+
+  // ── 6. ق-459: orders have a ceiling of their own ──────────────────────────
+  //
+  // An order holds stock until the merchant answers it, so one address places 150 in ten
+  // minutes, whatever number each of them carries; browsing and signing up keep the wide one. The
+  // two forms a guest orders by are one budget.
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+  let orders = 0;
+  for (let attempt = 0; attempt < 170; attempt += 1) {
+    const answer = await request(
+      `/store/${store.slug}/checkout/${attempt % 2 ? "landing" : "guest"}`,
+      { method: "POST", body: { phone: `0770${String(1_000_000 + attempt)}` } }
+    );
+    if (answer.status === 429) break;
+    assert.equal(answer.status, 422, "an empty order is refused for what it lacks");
+    orders += 1;
+  }
+  assert.equal(orders, 150, `ق-459: one address placed ${orders} orders in ten minutes`);
+  const stillBrowsing = await request(`/store/${store.slug}/cart/items`, {
+    method: "POST",
+    headers: { cookie: `codiq_cart_${store.slug}=after-the-orders` },
+    body: { productId: product.id, variantId: variant.id, quantity: 1 },
+  });
+  assert.ok(stillBrowsing.status < 300, "the address still fills its cart");
+  summary.ordersHaveTheirOwnCeiling = { ordersFromOneAddress: orders };
   console.log(JSON.stringify({ suite: "rate-limit-key", status: "passed", summary }, null, 2));
 } finally {
   await new Promise((resolve) => server.close(resolve));

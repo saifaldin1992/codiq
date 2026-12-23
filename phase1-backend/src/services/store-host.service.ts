@@ -3,6 +3,7 @@
  * reserved labels, a loopback address, the Worker's workers.dev name) opens everything. A store's —
  * its connected domain, or its label under the platform's name — opens that store alone.
  */
+import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { isReservedStoreSlug } from "./reserved-slugs.js";
 
@@ -38,8 +39,11 @@ async function look(host: string, platform: string | null): Promise<Address> {
   return store ?? (platform ? null : "platform");
 }
 
+const nameIn = (hostHeader: string) =>
+  hostHeader.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+
 export async function addressOf(hostHeader: string | undefined): Promise<Address> {
-  const host = (hostHeader ?? "").trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  const host = nameIn(hostHeader ?? "");
   const platform = platformName();
   if (!host || host === platform || isLoopback(host) || host.endsWith(".workers.dev"))
     return "platform";
@@ -54,4 +58,22 @@ export async function addressOf(hostHeader: string | undefined): Promise<Address
 /** Forgets what an address was: called when a domain goes live or leaves its store. */
 export function forgetAddress(host: string) {
   known.delete(host);
+}
+
+/** ق-462: the store a name opens, for a page that asks — by the same rule, and while it is open. */
+export async function storeForHost(rawHost: unknown) {
+  if (typeof rawHost !== "string" || !rawHost.trim())
+    throw new HttpError(400, "INVALID_HOST", "host مطلوب.");
+  const address = await addressOf(rawHost);
+  const store =
+    address && address !== "platform"
+      ? await prisma.store.findFirst({
+          where: { slug: address.slug, isActive: true },
+          select: { slug: true, name: true, customDomain: true },
+        })
+      : null;
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "لا يوجد متجر مرتبط بهذا النطاق.");
+  const { slug, name, customDomain } = store;
+  const matchedBy = customDomain === nameIn(rawHost) ? "custom_domain" : "default_subdomain";
+  return { slug, name, matchedBy } as const;
 }

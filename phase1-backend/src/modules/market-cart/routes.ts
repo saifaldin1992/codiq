@@ -10,7 +10,7 @@ import {
 } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
-import { ADDRESS_CEILING, limitPerson } from "../../http/customer-limits.js";
+import { ADDRESS_CEILING, limitOrders } from "../../http/customer-limits.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
 import {
@@ -137,7 +137,7 @@ export function registerMarketCartRoutes(app: Express) {
       const { shopper } = await requireShopper(request);
       // The storefront checkout's budgets: each POST can try a coupon code, so the summary's
       // limit meant nothing without this (review batch 2, م-١٤).
-      await limitPerson(request, "market_checkout", shopper.id, 12);
+      await limitOrders(request, "market_checkout", shopper.id);
       const input = parseOrThrow(placeOrderSchema, request.body ?? {});
       const result = await placeMarketOrder(
         shopper,

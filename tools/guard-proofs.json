@@ -329,9 +329,18 @@
     "why": "a new migration drops a released table",
     "plant": {
       "file": "prisma/migrations/99991231000000_guard_proof/migration.sql",
-      "text": "DROP TABLE \"stores\";\n"
+      "text": "SET lock_timeout = '5s';\nDROP TABLE \"stores\";\n"
     },
     "expect": "drops table stores"
+  },
+  {
+    "guard": "rollback:guard",
+    "why": "a new migration waits for its table with the sales behind it",
+    "plant": {
+      "file": "prisma/migrations/99991231000000_guard_proof/migration.sql",
+      "text": "ALTER TABLE \"stores\" ADD COLUMN \"guard_proof\" integer;\n"
+    },
+    "expect": "its first statement is not SET lock_timeout"
   },
   {
     "guard": "ledger:sign",

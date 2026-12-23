@@ -20,11 +20,11 @@
  *
  * Run: pnpm phase1:db:migrate
  */
-import { spawn } from "node:child_process";
 import pg from "pg";
 import { APP_ROLE } from "../src/db/app-role.js";
 import { databaseHost, resolveCodiqMigrationDatabaseUrl } from "../src/db/database-url.js";
 import { applyAppRole } from "./apply-app-role.js";
+import { migratePatiently } from "./patient-migrate.js";
 
 const requested =
   process.env.CODIQ_POSTGRES_URL_UNPOOLED ??
@@ -100,42 +100,26 @@ async function preflightExtensionSchemas(url: string) {
 }
 await preflightExtensionSchemas(resolved);
 
-const child = spawn(
-  process.platform === "win32" ? "npx.cmd" : "npx",
-  ["prisma", "migrate", "deploy", "--schema", "prisma/schema.prisma"],
-  // Node 20.12+ refuses to start a `.cmd` without a shell (CVE-2024-27980),
-  // which is what `npx.cmd` is on Windows. The arguments are fixed strings,
-  // so the shell adds no surface here — it only lets the owner run this on
-  // his own machine.
-  {
-    stdio: "inherit",
-    env: { ...process.env, DATABASE_URL: resolved },
-    shell: process.platform === "win32",
-  }
-);
-child.on("close", (code) => {
-  if (code !== 0) process.exit(code ?? 1);
-  // ق-402: the server's role is granted again after every migration, so that a table this one
-  // created is covered from its first day.
-  applyAppRole(resolved, process.env.CODIQ_APP_DB_PASSWORD)
-    .then((outcome) => {
-      console.log(
-        outcome === "applied"
-          ? `[migrate] ${APP_ROLE}: grants and time limits applied`
-          : `[migrate] ${APP_ROLE} does not exist here — the server would connect as the owner`
-      );
-      process.exit(0);
-    })
-    .catch((error) => {
-      console.error(
-        `[migrate] could not grant ${APP_ROLE}: ${error instanceof Error ? error.message : String(error)}`
-      );
-      process.exit(1);
-    });
-});
-child.on("error", (error) => {
+const code = await migratePatiently(resolved, "prisma/schema.prisma").catch((error) => {
   console.error(
     `[migrate] could not start prisma: ${error instanceof Error ? error.message : String(error)}`
   );
-  process.exit(1);
+  return 1;
 });
+if (code !== 0) process.exit(code);
+// ق-402: the server's role is granted again after every migration, so that a table this one
+// created is covered from its first day.
+try {
+  const outcome = await applyAppRole(resolved, process.env.CODIQ_APP_DB_PASSWORD);
+  console.log(
+    outcome === "applied"
+      ? `[migrate] ${APP_ROLE}: grants and time limits applied`
+      : `[migrate] ${APP_ROLE} does not exist here — the server would connect as the owner`
+  );
+  process.exit(0);
+} catch (error) {
+  console.error(
+    `[migrate] could not grant ${APP_ROLE}: ${error instanceof Error ? error.message : String(error)}`
+  );
+  process.exit(1);
+}

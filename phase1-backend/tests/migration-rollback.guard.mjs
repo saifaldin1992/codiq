@@ -19,6 +19,10 @@
  * ROLLBACK_REVIEWED.json beside RELEASED), which a reviewer reads; the guard lists every acknowledged migration so the
  * release checklist knows exactly where a plain Worker rollback stops.
  *
+ * And a new migration does not keep the shop waiting (ق-461): its first statement is
+ * `SET lock_timeout = '5s';`, and it is one transaction, so a file that gave up its place in the
+ * queue left nothing behind and can run again (scripts/patient-migrate.ts).
+ *
  * Usage: node migration-rollback.guard.mjs [migrationsDir]
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -42,7 +46,11 @@ if (!folders.includes(released)) {
 const reviewedPath = join(dir, "ROLLBACK_REVIEWED.json");
 const reviewed = existsSync(reviewedPath) ? JSON.parse(readFileSync(reviewedPath, "utf8")) : {};
 
-const name = (raw) => raw.replace(/"/g, "").replace(/^public\./, "").toLowerCase();
+const name = (raw) =>
+  raw
+    .replace(/"/g, "")
+    .replace(/^public\./, "")
+    .toLowerCase();
 const newTables = new Set();
 const newColumns = new Set();
 const withDefault = new Set();
@@ -85,11 +93,21 @@ function hazards(statement) {
   return found;
 }
 
+/** The last migration written before ق-461; the ones after it say how long they wait. */
+const BEFORE_LIMITS = "20261231995200_q434_identity_answered_in_time";
+const impatient = [];
+
 for (const folder of folders.filter((f) => f > released)) {
   const file = join(dir, folder, "migration.sql");
   if (!existsSync(file)) continue;
   const raw = readFileSync(file, "utf8");
   const sql = raw.replace(/--[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  if (folder > BEFORE_LIMITS) {
+    if (!/^\s*set lock_timeout = '[1-9]s';/i.test(sql))
+      impatient.push(`${folder}: its first statement is not SET lock_timeout = '5s';`);
+    if (/^\s*(begin|commit|end)\s*;/im.test(sql.replace(/\$(\w*)\$[\s\S]*?\$\1\$/g, "")))
+      impatient.push(`${folder}: it opens or ends a transaction of its own`);
+  }
   const found = sql
     .split(/;\s*/)
     .map((s) => s.replace(/\s+/g, " ").trim())
@@ -101,6 +119,11 @@ for (const folder of folders.filter((f) => f > released)) {
   else findings.push({ folder, found });
 }
 
+if (impatient.length) {
+  console.error("migration-rollback FAILED — a sale could wait behind these:");
+  console.error(`  ${impatient.join("\n  ")}`);
+  process.exit(1);
+}
 if (findings.length) {
   console.error("migration-rollback FAILED — the released code would break on these:");
   for (const f of findings) console.error(`  ${f.folder}: ${f.found.join("; ")}`);

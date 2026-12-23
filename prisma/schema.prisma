@@ -178,6 +178,7 @@ model MerchantSubscription {
   events           SubscriptionEvent[]
   planVersion      PlanVersion           @relation(fields: [planVersionId, planId], references: [id, planId], onDelete: Restrict, map: "merchant_subscriptions_plan_version_fkey")
 
+  @@unique([id, merchantId], map: "merchant_subscriptions_id_merchant_unique")
   @@index([merchantId], map: "merchant_subscriptions_merchant_idx")
   @@index([planVersionId], map: "merchant_subscriptions_plan_version_idx")
   @@index([planId], map: "merchant_subscriptions_plan_idx")
@@ -206,7 +207,8 @@ model SubscriptionPayment {
   planVersionId     String?                        @map("plan_version_id") @db.Uuid
   periodFrom        DateTime?                      @map("period_from") @db.Timestamptz(3)
   createdAt         DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
-  subscription      MerchantSubscription           @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  /// ق-460: with its merchant, so a payment is never written on another merchant's subscription.
+  subscription      MerchantSubscription           @relation(fields: [subscriptionId, merchantId], references: [id, merchantId], onDelete: Restrict, map: "subscription_payments_subscription_fkey")
   merchant          Merchant                       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
   planVersion       PlanVersion?                   @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
   correction        SubscriptionPaymentCorrection?
