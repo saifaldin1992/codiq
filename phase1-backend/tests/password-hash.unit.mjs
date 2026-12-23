@@ -26,6 +26,8 @@
  *   4. THE POINT: the event loop stays responsive DURING a compare. A 1 ms
  *      timer scheduled before the compare must fire while the compare is still
  *      running. Under bcryptjs it cannot — the loop is busy — and this fails.
+ *   5. an e-mail address is at most 254 characters (RFC 5321), and a longer one is refused by its
+ *      length alone
  *
  * Run: pnpm password:hash
  */
@@ -36,9 +38,8 @@ process.env.SESSION_JWT_SECRET ??= "password-hash-unit-secret-not-for-production
 process.env.DATABASE_URL ??=
   "postgresql://guard:guard@password-hash-never-connects.invalid:5432/guard";
 
-const { createPasswordHash, verifyPassword, ABSENT_IDENTITY_HASH } = await import(
-  "../src/auth/identity.ts"
-);
+const { createPasswordHash, normalizeEmail, verifyPassword, ABSENT_IDENTITY_HASH } =
+  await import("../src/auth/identity.ts");
 
 const summary = {};
 
@@ -171,5 +172,14 @@ assert.ok(
 );
 summary.noTruncation =
   "a different password sharing the first 72 bytes is refused; ≤ 72-byte passwords keep the rollback-safe format";
+
+const label = "a".repeat(240);
+assert.equal(normalizeEmail(` Sara@${label}.iq `), `sara@${label}.iq`, "a long address is read");
+const asked = performance.now();
+assert.throws(() => normalizeEmail(`a@${"!.".repeat(30_000)}@`), { code: "INVALID_EMAIL" });
+assert.throws(() => normalizeEmail(`sara@${"a".repeat(260)}.iq`), { code: "INVALID_EMAIL" });
+const answeredInMs = performance.now() - asked;
+assert.ok(answeredInMs < 100, `a longer one is refused at once (${answeredInMs} ms)`);
+summary.emailLength = "254 characters at most";
 
 console.log(JSON.stringify({ suite: "password-hash", status: "passed", summary }, null, 2));

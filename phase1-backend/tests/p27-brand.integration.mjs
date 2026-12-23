@@ -224,7 +224,7 @@ async function main() {
     "the public endpoint now serves a URL for every surface to read"
   );
   const firstUrl = publicBrand.payload.logo.url;
-  const bytes = await request(firstUrl.replace(/^\/api/, "/api"));
+  const bytes = await request(firstUrl);
   assert.equal(
     bytes.status,
     200,

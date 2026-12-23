@@ -79,7 +79,7 @@ const { turns } = await import("../src/services/work/gate.ts");
     .map(String)
     .filter((name) => name.endsWith(".ts"));
   const loaders = sources.filter((name) =>
-    /^import (?!type).*from "sharp"|import\("sharp"\)/m.test(
+    /(?:^import (?!type).*from "sharp"|import\("sharp"\))/m.test(
       readFileSync(path.join(root, "src", name), "utf8")
     )
   );

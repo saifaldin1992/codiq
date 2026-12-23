@@ -36,10 +36,13 @@ export interface SessionClaims {
 /** One sentence for every session that cannot be used: sign in again. */
 const RELOGIN = "انتهت الجلسة — سجّل الدخول من جديد.";
 
+/** RFC 5321: the longest address there is. */
+const EMAIL_MAX_LENGTH = 254;
+
 export function normalizeEmail(value: unknown): string {
   if (typeof value !== "string") throw new HttpError(400, "INVALID_EMAIL", "البريد مطلوب.");
   const email = value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > EMAIL_MAX_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new HttpError(400, "INVALID_EMAIL", "صيغة البريد الإلكتروني غير صحيحة.");
   }
   return email;
