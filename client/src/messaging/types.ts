@@ -7,7 +7,8 @@ export type OrderCard = {
   orderNumber: string;
   statusLabel: string;
   deliveryStage: string | null;
-  handoverCode: string | null;
+  /** The receipt code waits on the order's own page; a card, which both sides read, has none. */
+  codeOnOrderPage?: boolean;
   totalIqd: number;
   canCancel: boolean;
 };

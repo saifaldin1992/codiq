@@ -16,6 +16,7 @@ import {
   delegateNameFor,
   invalidateLiveResetTokens,
 } from "./tokens.js";
+import { accountTakenBack } from "../account-taken-back.js";
 
 interface ResetConsumeResult {
   /** The door he signs in at next. He is NOT signed in here — see the header. */
@@ -132,6 +133,7 @@ export async function consumePasswordReset(input: {
     // Every OTHER outstanding link for this identity dies with the one just
     // spent: an earlier mail still sitting in the inbox must not remain a way in.
     await invalidateLiveResetTokens(tx, kind, row.subjectId, "reset_consumed", now, row.id);
+    await accountTakenBack(tx, kind, row.subjectId, now);
 
     // EVERY session, not «every other» — there is no current session here, he is
     // not signed in. A stolen session must not survive the recovery its owner

@@ -218,6 +218,13 @@ try {
       // into one. It is also the only type carrying a NEGATIVE priority and the
       // only one allowed a NULL store_id — see the migration for both.
       "auth.password_reset": "operational",
+      // ق-417: the account's own protection — a change of its address, its second factor. Storeless,
+      // and ahead of the shops' mail like the reset link.
+      "account.email_change": "operational",
+      "account.security_notice": "operational",
+      // ق-419: a working domain lost a DNS record, and a domain let go — his shop's address, to him.
+      "store.domain_failing": "operational",
+      "store.domain_released": "operational",
       // ق-250: the merchant is told a maintenance window was scheduled and that it ended. Operational —
       // it is about the platform he runs his shop on, and the second store must not send it twice
       // (storeless rows, like the two account types above). Drained AFTER order mail, before marketing.

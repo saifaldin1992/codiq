@@ -111,7 +111,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
       setNotice(
         suspended
           ? `أُوقف «${merchant.businessName}»: متاجره مغلقة أمام الزبائن وجلساته وجلسات موظفيه أُنهيت. سجلّاته المالية كما هي.`
-          : `رُفع الإيقاف عن «${merchant.businessName}» — متاجره مفتوحة من جديد.`
+          : `رُفع الإيقاف عن «${merchant.businessName}» — وعاد كلّ متجر كما كان قبله.`
       );
       setSuspendingId(null);
       setSuspendReason("");

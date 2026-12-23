@@ -14,10 +14,8 @@ import {
 import { clientIp } from "../../http/client-ip.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { endCurrentSession } from "../../services/session.service.js";
-import {
-  consumeStorefrontRateLimit,
-  refundStorefrontRateLimit,
-} from "../../services/storefront/rate-limit.js";
+import { ADDRESS_CEILING, limitByPhone, limitSignIn } from "../../http/customer-limits.js";
+import { consumeStorefrontRateLimit } from "../../services/storefront/rate-limit.js";
 import { storeImageConstraints } from "../../services/product-image-storage.service.js";
 import {
   clearShopperCookie,
@@ -65,17 +63,16 @@ async function guardAvatarUpload(request: Request) {
 
 export function registerMarketAccountRoutes(app: Express) {
   // ── sign-in ───────────────────────────────────────────────────────────────
-  // Sign-up: bounded per address so one machine cannot mint accounts by the thousand — and wide,
-  // because on Iraqi mobile networks a whole neighbourhood shares one address.
+  // Sign-up: eight tries for one phone, under the address's ceiling (ق-417).
   app.post(
     "/market/auth/register",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      await consumeStorefrontRateLimit({
+      await limitByPhone(request, {
         scope: "market_register",
-        rawKey: clientIp(request),
-        limit: 30,
-        windowMs: 10 * 60 * 1000,
+        place: "market",
+        phone: request.body?.phone,
+        limit: 8,
       });
       const input = parseOrThrow(registerSchema, request.body ?? {});
       const result = await registerShopper(input);
@@ -90,17 +87,15 @@ export function registerMarketAccountRoutes(app: Express) {
     })
   );
 
-  // The merchant door's rule: the budget slows guessing, so a correct sign-in gives its try back
-  // (one bucket per ADDRESS, and on Iraqi mobile networks many shoppers share one).
+  // The budget slows guessing, so a correct sign-in gives its try back.
   app.post(
     "/market/auth/login",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const rateKey = { scope: "market_login", rawKey: clientIp(request) };
-      await consumeStorefrontRateLimit({ ...rateKey, limit: 30, windowMs: 10 * 60 * 1000 });
+      const refund = await limitSignIn(request, "market_login", "market", request.body?.phone);
       const input = parseOrThrow(loginSchema, request.body ?? {});
       const result = await loginShopper(input);
-      await refundStorefrontRateLimit(rateKey);
+      await refund();
       setShopperCookie(response, result.token);
       response
         .status(200)
@@ -116,7 +111,7 @@ export function registerMarketAccountRoutes(app: Express) {
       await consumeStorefrontRateLimit({
         scope: "market_confirm_email",
         rawKey: clientIp(request),
-        limit: 30,
+        limit: ADDRESS_CEILING,
         windowMs: 10 * 60 * 1000,
       });
       const input = parseOrThrow(confirmEmailSchema, request.body ?? {});

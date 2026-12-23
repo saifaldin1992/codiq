@@ -57,7 +57,8 @@ const PEOPLE = Prisma.sql`
          i.id AS identity_id, s.id AS shopper_id,
          LEAST(i.created_at, s.created_at) AS first_seen
     FROM customer_identities i
-    FULL JOIN shoppers s ON s.phone_normalized = i.phone_normalized`;
+    FULL JOIN (SELECT id, phone_normalized, created_at FROM shoppers WHERE erased_at IS NULL) s
+           ON s.phone_normalized = i.phone_normalized`;
 
 /** Newest first, the row's own id breaking ties: the keyset a cursor resumes from. */
 async function directoryRows(filter: Prisma.Sql, limit: number, after: After) {

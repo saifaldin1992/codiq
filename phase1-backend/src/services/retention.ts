@@ -36,6 +36,8 @@ export const RETENTION_DAYS = {
    * keeps «why did my link not work» answerable.
    */
   shopperEmailConfirmations: 30,
+  /** ق-417: changes of sign-in address, counted from `created_at`; one lives a day. */
+  emailChangeRequests: 30,
   /**
    * Revoked or expired rows in ALL SIX session tables, counted from whichever of `revoked_at` /
    * `expires_at` came due.
@@ -60,6 +62,22 @@ export const RETENTION_DAYS = {
    * a sample past that is a number nobody can see.
    */
   webVitals: 90,
+  /**
+   * ق-420 `order_prescriptions` and their pictures, counted from the day the order ENDED
+   * (completed, returned, cancelled or rejected). The owner's plan: one year.
+   */
+  prescriptionImages: 365,
+  /** Pictures on a support ticket, counted from the day it was closed. The words stay. */
+  ticketAttachments: 365,
+  /** `market_contact_messages` that were answered, counted from `handled_at`. */
+  contactMessagesHandled: 365,
+  /**
+   * The number and the words in `order_whatsapp_sends`, and the number in
+   * `customer_reliability_lookups`: the columns are EMPTIED, the record of who did it stays.
+   */
+  phonesInRecords: 365,
+  /** `password_reset_tokens`, counted from `created_at`. A link lives an hour. */
+  passwordResetTokens: 30,
 } as const;
 
 /** The instant a row of `window` age becomes eligible, given the sweep's `now`. */
@@ -94,6 +112,9 @@ export function retentionCutoff(now: Date, days: number): Date {
  *                           name/SKU snapshots) rather than let history die
  *                           with its subject; deleting it on a timer undoes
  *                           that work deliberately.
+ *
+ * One exception, and it is not a timer: a customer who deletes his account takes his NAME out of
+ * the two that carry it (ق-420) — the row, its date and who did it stay.
  *
  * These five are ARCHIVED, never auto-deleted (owner decision 7). Archival is a
  * separate, exportable, reversible operation with a merchant-visible artefact —

@@ -7,6 +7,8 @@ import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
 import { courierDispatchedMessage } from "../courier-message.js";
 import { openSecret } from "../../auth/secret-box.js";
 import { MAINTENANCE_NOTICE_EVENTS, maintenanceMessage } from "../maintenance-message.js";
+import { ACCOUNT_EVENTS, accountMessage } from "../account-message.js";
+import { DOMAIN_EVENTS, domainMessage } from "../domain-message.js";
 import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { supportReplyTo, supportReplyToFromEnv } from "../notification-provider.js";
 import { storeSupportReplyTo } from "../../services/storefront-config.service.js";
@@ -188,6 +190,9 @@ export function renderMessage(row: {
         `\n\nإن لم تنشئ هذا الحساب، فتجاهل الرسالة — لن يُستعمل بريدك.`,
     };
   }
+  if (ACCOUNT_EVENTS.includes(row.eventType)) return accountMessage(row.eventType, payload);
+  if (DOMAIN_EVENTS.includes(row.eventType))
+    return domainMessage(row.eventType, storeName, payload, linkLine);
   // ق-250: a maintenance window that touches this merchant (scheduled, ended, cancelled).
   if ((MAINTENANCE_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return maintenanceMessage(row.eventType, payload);

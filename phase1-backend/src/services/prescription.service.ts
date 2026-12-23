@@ -134,7 +134,12 @@ async function latestPrescriptionRow(storeId: string, orderId: string) {
     where: { storeId, orderId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
-  if (!row) throw new HttpError(404, "RESOURCE_NOT_FOUND", "لم تُرفع وصفة لهذا الطلب بعد.");
+  if (!row)
+    throw new HttpError(
+      404,
+      "RESOURCE_NOT_FOUND",
+      "لا صورة وصفة لهذا الطلب: لم تُرفع بعد، أو حُذفت بعد سنة من انتهائه."
+    );
   return row;
 }
 

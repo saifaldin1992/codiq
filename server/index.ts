@@ -18,6 +18,7 @@ import { createApp as createCodiqApi } from "../phase1-backend/src/http/app.js";
 import { httpsOnly } from "../phase1-backend/src/http/https-only.js";
 import { correlationMiddleware } from "../phase1-backend/src/http/correlation.js";
 import { securityHeaders } from "../phase1-backend/src/http/security-headers.js";
+import { storeAddressPages } from "../phase1-backend/src/http/store-address.js";
 import { logger } from "../phase1-backend/src/logging/logger.js";
 import { testSwitchBootRefusal } from "../phase1-backend/src/config/session-weakness.js";
 import { initSentry } from "../phase1-backend/src/observability/sentry.js";
@@ -150,6 +151,8 @@ async function startServer() {
   // domain — went out with no CSP at all. It also covers `/sw.js`, whose own
   // response headers are the CSP the till's service worker runs under.
   app.use(securityHeaders());
+  // ق-419: a merchant's own address opens his store; every other page of it leads there.
+  app.use(storeAddressPages);
   /**
    * ق-241 — ARABIC TEXT COMPRESSES BY ABOUT NINE PARTS IN TEN, AND NOTHING WAS
    * COMPRESSING IT.

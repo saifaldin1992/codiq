@@ -22,12 +22,9 @@ import { HttpError } from "../auth/auth.errors.js";
 import { createPasswordHash, verifyPassword } from "../auth/identity.js";
 import { generateTotpSecret, totpEnrolmentUri, verifyTotp } from "../auth/totp.js";
 import { openSecret, sealSecret, type SecretPurpose } from "../auth/secret-box.js";
-import {
-  REAUTH_ATTEMPT_LIMIT,
-  REAUTH_WINDOW_MS,
-  consumeStorefrontRateLimit,
-  refundStorefrontRateLimit,
-} from "./storefront.service.js";
+import { mailAccountNotice } from "./account-notice.js";
+import { countedSecondFactor } from "./second-factor-attempts.js";
+import { proveOwnPassword } from "./own-password.js";
 
 interface TotpAccountRow {
   email: string;
@@ -120,10 +117,22 @@ async function status(store: AccountTotpStore, id: string): Promise<TotpStatus> 
   };
 }
 
+/**
+ * The current password, for turning the factor on or off (ق-417): a live session is what a borrowed
+ * laptop already has.
+ */
+const provePassword = (
+  store: AccountTotpStore,
+  id: string,
+  account: TotpAccountRow,
+  password: unknown
+) => proveOwnPassword({ kind: store.kind, id, passwordHash: account.passwordHash }, password);
+
 /** Step one: a secret and a QR. Nothing is enabled yet. */
 async function begin(
   store: AccountTotpStore,
-  id: string
+  id: string,
+  password: unknown
 ): Promise<{ secret: string; uri: string }> {
   const account = await accountOrThrow(store, id);
   if (account.totpEnabledAt) {
@@ -134,6 +143,7 @@ async function begin(
       "العامل الثاني مفعّل. عطّله أولاً إن أردت ربط تطبيق آخر."
     );
   }
+  await provePassword(store, id, account, password);
   const secret = generateTotpSecret();
   await store.saveSecret(id, sealSecret(store.purpose, secret));
   return { secret, uri: totpEnrolmentUri(secret, account.email) };
@@ -168,29 +178,18 @@ async function confirm(
   // Codes from an abandoned earlier enrolment go: they were minted against a
   // secret that is no longer the live one.
   await store.enable(id, hashes, now, BigInt(check.step!));
+  await mailAccountNotice(account.email, "second_factor_on");
   return { recoveryCodes: codes };
 }
 
-/**
- * Turning the factor off needs the CURRENT PASSWORD, not merely a live session:
- * otherwise a borrowed unlocked laptop removes the protection in two clicks.
- * 19-د: an attempt ceiling keyed on the account, placed BEFORE the compare.
- */
+/** Off, by the current password; the account's address is told. */
 async function disable(store: AccountTotpStore, id: string, password: unknown): Promise<void> {
   const account = await accountOrThrow(store, id);
   if (!account.totpEnabledAt)
     throw new HttpError(409, "TOTP_NOT_ENABLED", "العامل الثاني غير مفعّل.");
-  const reauthKey = { scope: "password_reverify", rawKey: `${store.kind}:${id}` };
-  await consumeStorefrontRateLimit({
-    ...reauthKey,
-    limit: REAUTH_ATTEMPT_LIMIT,
-    windowMs: REAUTH_WINDOW_MS,
-  });
-  if (!(await verifyPassword(password, account.passwordHash))) {
-    throw new HttpError(422, "INVALID_PASSWORD", "كلمة المرور غير صحيحة.");
-  }
-  await refundStorefrontRateLimit(reauthKey);
+  await provePassword(store, id, account, password);
   await store.disable(id);
+  await mailAccountNotice(account.email, "second_factor_off");
 }
 
 /**
@@ -231,7 +230,7 @@ async function verify(
 export function accountTotp(store: AccountTotpStore) {
   return {
     status: (id: string) => status(store, id),
-    begin: (id: string) => begin(store, id),
+    begin: (id: string, password: unknown) => begin(store, id, password),
     confirm: (id: string, code: unknown, now?: Date) => confirm(store, id, code, now),
     disable: (id: string, password: unknown) => disable(store, id, password),
     verify: (id: string, code: unknown, now?: Date) => verify(store, id, code, now),
@@ -247,14 +246,14 @@ export function accountTotp(store: AccountTotpStore) {
  * at zero, on the day it is needed.
  */
 export async function secondFactorIfEnabled(
-  account: { id: string; totpEnabledAt: Date | null },
+  account: { kind: string; id: string; email: string; totpEnabledAt: Date | null },
   code: unknown,
   verify: (id: string, code: unknown) => Promise<SecondFactorOutcome>
 ): Promise<{ usedRecoveryCode?: true }> {
   if (!account.totpEnabledAt) return {};
   if (code === undefined || code === null || code === "")
     throw new HttpError(401, "SECOND_FACTOR_REQUIRED", "أدخل رمز تطبيق المصادقة.");
-  const factor = await verify(account.id, code);
+  const factor = await countedSecondFactor(account, () => verify(account.id, code));
   if (!factor.ok)
     throw new HttpError(401, "INVALID_SECOND_FACTOR", "الرمز غير صحيح أو مستعمل مسبقاً.");
   return factor.usedRecoveryCode ? { usedRecoveryCode: true } : {};

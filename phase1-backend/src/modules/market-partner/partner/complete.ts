@@ -18,6 +18,7 @@ import { logger } from "../../../logging/logger.js";
 import { priorSucceededCheckout } from "../../../services/storefront.service.js";
 import { finishPlacing, placeMarketOrder } from "../../market-cart/checkout.service.js";
 import { cancelUnpaidOrder } from "../../market-payments/payments.service.js";
+import { phoneOf } from "../../market-account/shopper-auth.js";
 import { hashToken, requirePartner, signatureOk } from "./config.js";
 import { cartFingerprint } from "./links.js";
 
@@ -166,7 +167,7 @@ async function undo(link: Link, order: PlacedOrder, reason: string, note: string
 async function place(link: Link, paymentRef: string) {
   try {
     const { order } = await placeMarketOrder(
-      link.shopper,
+      { ...link.shopper, phoneNormalized: phoneOf(link.shopper) },
       link.store.slug,
       {
         addressId: link.addressId,

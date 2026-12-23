@@ -53,7 +53,7 @@ const storeIds = [];
 const summary = {};
 try {
   await waitFor(`${base}/api/health`);
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_contact_ip" } });
+  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_contact" } } });
   await prisma.marketAppFeedback.deleteMany({});
   const ownerEmail = `${runId}.owner@codiq.test`;
   const ownerPassword = "OwnerPass123!Strong";
@@ -290,7 +290,7 @@ try {
     })
     .catch(() => undefined);
   await prisma.storefrontRateLimit
-    .deleteMany({ where: { scope: "market_contact_ip" } })
+    .deleteMany({ where: { scope: { startsWith: "market_contact" } } })
     .catch(() => undefined);
   await browser?.close();
   await killTree(web);

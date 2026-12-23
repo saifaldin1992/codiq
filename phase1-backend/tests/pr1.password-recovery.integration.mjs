@@ -117,7 +117,10 @@ async function drainAndReadLink(recipient) {
     batchSize: 50,
     now: new Date(Date.now() + 5000),
   });
-  const sent = provider.sent.slice(before).filter((message) => message.to === recipient);
+  // The news that his second factor went on (ق-417) goes to the same address, and has no link.
+  const sent = provider.sent
+    .slice(before)
+    .filter((message) => message.to === recipient && message.body.includes("https://"));
   if (sent.length !== 1) {
     const state = await prisma.notificationOutbox.findMany({
       where: { recipient },
@@ -799,6 +802,7 @@ try {
   const begun = await request("/platform/security/totp/begin", {
     method: "POST",
     token: ownerSession,
+    body: { password: ownerPassword },
   });
   assert.equal(begun.status, 200, JSON.stringify(begun.payload));
   const secret = begun.payload.secret;

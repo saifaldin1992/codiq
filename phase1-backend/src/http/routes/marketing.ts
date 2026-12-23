@@ -73,15 +73,13 @@ import { paginationQuerySchema } from "../schemas/list.schema.js";
 import {
   asyncRoute,
   guestCartToken,
-  limitStorefrontWrite,
-  limitStorefrontWriteWithAddressCeiling,
   requireStorefrontCustomer,
   requireTrustedWriteOrigin,
   resolveStorefrontStore,
   cachePublicStorefront,
 } from "../shared.js";
 
-import { clientIp } from "../client-ip.js";
+import { limitPerson } from "../customer-limits.js";
 import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 export function registerMarketingRoutes(app: Express) {
   app.get(
@@ -162,13 +160,7 @@ export function registerMarketingRoutes(app: Express) {
       // 19-ج: the body is parsed AFTER the limiter, exactly where it was read
       // before, so a malformed preview still spends one of the thirty attempts.
       // Validating first would hand an unauthenticated caller a free probe.
-      await limitStorefrontWriteWithAddressCeiling(
-        request,
-        "coupon_preview",
-        customerId ?? guestCartToken(request) ?? clientIp(request),
-        30,
-        120
-      );
+      await limitPerson(request, "coupon_preview", customerId ?? guestCartToken(request), 30);
       const { couponCode } = parseOrThrow(couponPreviewSchema, request.body ?? {});
       const cart = await currentCart(store.id, { customerId, guestToken: guestCartToken(request) });
       // م-4: the coupon counts on what the bundles leave, as the checkout does.

@@ -14,6 +14,8 @@ export type Domain = {
   status: "pending_dns" | "pending_tls" | "active" | "failed";
   lastProblem: string | null;
   lastCheckedAt: string | null;
+  /** Since when one of a working domain's records is missing. */
+  failingSince: string | null;
 };
 
 export function ConnectForm({ connect }: { connect: (hostname: string) => Promise<boolean> }) {
@@ -99,10 +101,10 @@ export function DomainState({ domain }: { domain: Domain }) {
       </p>
       {domain.status === "active" ? (
         <p className="text-sm text-codiq-text-secondary">
-          {t("domains.live", { hostname: domain.hostname })}
+          {t("domains.live", { hostname: domain.hostname })} {t("domains.keep")}
         </p>
       ) : null}
-      {domain.lastProblem && domain.status !== "active" ? (
+      {domain.lastProblem && (domain.status !== "active" || domain.failingSince) ? (
         <p className="text-sm text-codiq-text-secondary" data-testid="domain-problem">
           {domain.lastProblem}
         </p>

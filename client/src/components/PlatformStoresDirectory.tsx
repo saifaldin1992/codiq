@@ -106,7 +106,7 @@ export function PlatformStoresDirectory() {
       setNotice(
         status === "suspended"
           ? `أُوقف «${store.name}» — زبائنه يقرؤون رسالة الإيقاف، وتاجره لا يستطيع رفعه.`
-          : `أُعيد «${store.name}» — المتجر مفتوح من جديد.`
+          : `رُفع إيقاف «${store.name}»، وعاد كما كان قبله: ${STATUS_PILL[result.status].label}.`
       );
       setSuspendingSlug(null);
       setSuspendMessage("");

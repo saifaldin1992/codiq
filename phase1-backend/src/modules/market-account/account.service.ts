@@ -3,6 +3,10 @@
  * the delivery addresses. Every read and write is scoped to the signed-in
  * shopper — an address id of someone else answers 404, the same as no address.
  */
+import {
+  assertEmailChangeCanStart,
+  requestEmailChange,
+} from "../../services/email-change.service.js";
 import { withDays } from "../../../../shared/storefront/delivery-days.js";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -16,6 +20,7 @@ import {
 import { marketCategoryExists } from "../market-catalog/categories.service.js";
 import { listedStoreTenant } from "../market-stores/directory.service.js";
 import { sendEmailConfirmation } from "./password-auth.js";
+import { phoneOf } from "./shopper-auth.js";
 import type { AddressInput, ProfileInput } from "./schema.js";
 
 const MAX_ADDRESSES = 20;
@@ -34,10 +39,11 @@ function phoneOrThrow(raw: string): string {
 
 type ShopperRow = {
   id: string;
-  phoneNormalized: string;
+  phoneNormalized: string | null;
   fullName: string | null;
   email: string | null;
   emailVerifiedAt: Date | null;
+  passwordHash: string | null;
   gender: string | null;
   interests: number[];
   avatarObjectKey: string | null;
@@ -49,11 +55,13 @@ export function shopperView(row: ShopperRow) {
     id: row.id,
     // A short id the shopper can read out to support. Not a secret, not a key.
     publicId: row.id.replace(/-/g, "").slice(0, 8).toUpperCase(),
-    phone: row.phoneNormalized,
+    phone: phoneOf(row),
     fullName: row.fullName,
     email: row.email,
     // False until the link in the mail is opened; buying waits for it.
     emailVerified: row.emailVerifiedAt !== null,
+    // None for an account the partner app opened (ق-420: deleting it asks for no password).
+    hasPassword: row.passwordHash !== null,
     gender: row.gender,
     interests: row.interests,
     avatarUrl: row.avatarObjectKey
@@ -72,7 +80,7 @@ export async function updateProfile(shopperId: string, input: ProfileInput) {
   }
   const current = await prisma.shopper.findUniqueOrThrow({
     where: { id: shopperId },
-    select: { email: true, passwordHash: true },
+    select: { email: true, emailVerifiedAt: true, passwordHash: true },
   });
   const email = input.email ? normalizeEmail(input.email) : null;
   // The address is how a password account recovers: it cannot be removed, only replaced.
@@ -87,19 +95,22 @@ export async function updateProfile(shopperId: string, input: ProfileInput) {
     if (holder)
       throw new HttpError(409, "SHOPPER_EMAIL_TAKEN", "هذا البريد مسجّل لحساب آخر في السوق.");
   }
+  // ق-417: a CONFIRMED address is replaced when its mailbox and the new one both confirm. One he
+  // never confirmed — mistyped, perhaps — is replaced at once, and the new one confirms itself.
+  const from = changedEmail && email && current.emailVerifiedAt ? current.email : null;
+  if (from) await assertEmailChangeCanStart("shopper", shopperId);
   const row = await prisma.$transaction(async (tx) => {
     const updated = await tx.shopper.update({
       where: { id: shopperId },
       data: {
         fullName: input.fullName,
-        email,
-        // A new address is unconfirmed until its own link is opened.
-        ...(changedEmail ? { emailVerifiedAt: null } : {}),
+        ...(changedEmail && !from ? { email, emailVerifiedAt: null } : {}),
         gender: input.gender,
         interests: input.interests,
       },
     });
-    if (changedEmail && email) await sendEmailConfirmation(shopperId, tx);
+    if (from) await requestEmailChange(tx, { kind: "shopper", id: shopperId, email: from }, email!);
+    else if (changedEmail && email) await sendEmailConfirmation(shopperId, tx);
     return updated;
   });
   return { shopper: shopperView(row) };

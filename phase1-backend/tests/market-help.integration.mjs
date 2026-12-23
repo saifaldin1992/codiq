@@ -448,7 +448,7 @@ try {
   summary.help = true;
 
   // ── 4. contact ───────────────────────────────────────────────────────────
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_contact_ip" } });
+  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_contact" } } });
   const visitor = client();
   assert.equal(
     (
@@ -522,9 +522,9 @@ try {
       })
     ).status,
     429,
-    "five an hour per address"
+    "five an hour for one phone"
   );
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_contact_ip" } });
+  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_contact" } } });
   summary.contact = true;
 
   // ── 5. feedback ──────────────────────────────────────────────────────────

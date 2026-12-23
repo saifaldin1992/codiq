@@ -12,6 +12,7 @@ import {
 } from "../../../services/list-page.js";
 import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
+import { ERASED_NAME } from "../../../services/erased-name.js";
 import { issueCoupon } from "../../market-rewards/rewards.service.js";
 import { openWheel } from "./play.js";
 
@@ -155,7 +156,8 @@ export async function claimWin(
 
 // ── the winners board and the log ──────────────────────────────────────────
 
-function maskedName(name: string | null, phone: string) {
+function maskedName(name: string | null, phone: string | null) {
+  if (phone === null) return ERASED_NAME;
   const first = name?.trim().split(/\s+/)[0];
   return `${first || "متسوّق"} ••${phone.slice(-2)}`;
 }
@@ -172,7 +174,7 @@ export async function leaderboard(shopperId: string | null, now = new Date()) {
       wins: number;
       rank: number;
       full_name: string | null;
-      phone_normalized: string;
+      phone_normalized: string | null;
     }[]
   >`
     SELECT w.shopper_id, w.wins, w.rank, s.full_name, s.phone_normalized FROM (

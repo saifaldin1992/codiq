@@ -9,18 +9,23 @@
  *                  so the store answers on a name that already has a certificate;
  *   failed       → seven days without the records; he removes it and starts again.
  *
- * One domain per store, behind the plan's «custom_domain» switch (ل-13).
+ * One domain per store, behind the plan's «custom_domain» switch (ل-13). Who holds a name, and how
+ * long he keeps it, is hold.ts (ق-419).
  */
 import { randomBytes } from "node:crypto";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForPlatformDesk, dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { assertPlanSwitch } from "../../services/entitlement/switches.js";
-import { createHostname, deleteHostname, isLive, readHostname, saasConfig } from "./cloudflare.js";
-import { dnsRecords, readDns } from "./dns.js";
+import { deleteHostname, ensureHostname, isLive, readHostname, saasConfig } from "./cloudflare.js";
+import { dnsRecords, readPointer, readProof } from "./dns.js";
+import { checkHeld, claim, note, RECORDS_WAIT_MS, type Db, type Row } from "./hold.js";
 import { cleanHostname, domainTarget } from "./hostname.js";
+import { forgetAddress } from "../../services/store-host.service.js";
 import { logger } from "../../logging/logger.js";
 
-const DNS_WAIT_MS = 7 * 24 * 60 * 60 * 1000;
+/** A live name is read again this often; a waiting one at every tick. */
+const LIVE_CHECK_MS = 6 * 60 * 60 * 1000;
+const WAITING_FOR_TLS = "ننتظر إصدار شهادة الأمان — عادةً دقائق.";
 const VIEW = {
   id: true,
   hostname: true,
@@ -31,10 +36,8 @@ const VIEW = {
   createdAt: true,
   verifiedAt: true,
   activatedAt: true,
+  failingSince: true,
 } as const;
-
-type Row = { id: string; storeId: string; hostname: string; token: string; status: string };
-type Db = Awaited<ReturnType<typeof dbForStoreWrite>>;
 
 function configured() {
   const target = domainTarget();
@@ -66,12 +69,6 @@ export async function connectDomain(
   const db = await dbForStoreWrite(store.id);
   if (await db.storeDomain.findUnique({ where: { storeId: store.id }, select: { id: true } }))
     throw new HttpError(409, "DOMAIN_EXISTS", "لمتجرك نطاق — احذفه أوّلاً لتضع غيره.");
-  // A name is one store's across the whole platform, so this one question looks past the store.
-  const everywhere = dbForPlatformDesk();
-  const taken =
-    (await everywhere.storeDomain.count({ where: { hostname: cleaned.hostname } })) +
-    (await everywhere.store.count({ where: { customDomain: cleaned.hostname } }));
-  if (taken > 0) throw new HttpError(409, "DOMAIN_TAKEN", "هذا النطاق مربوط بمتجر آخر.");
   await db.storeDomain.create({
     data: {
       storeId: store.id,
@@ -83,34 +80,27 @@ export async function connectDomain(
   return domainOverview(store);
 }
 
-async function setProblem(db: Db, id: string, problem: string | null, now: Date) {
-  await db.storeDomain.update({
-    where: { id },
-    data: { lastProblem: problem, lastCheckedAt: now },
-  });
-}
-
 async function proveDns(db: Db, row: Row, target: string, now: Date) {
-  const { proved, pointed } = await readDns(row.hostname, row.token, target);
-  if (!proved || !pointed) {
-    const missing = !proved ? "لم نجد سجلّ TXT بالقيمة الصحيحة" : `لم نجد CNAME يشير إلى ${target}`;
-    await setProblem(db, row.id, `${missing} — قد يتأخّر ظهور السجلّات حتى ساعات.`, now);
-    return false;
-  }
-  const made = await createHostname(row.hostname);
-  await db.storeDomain.update({
-    where: { id: row.id },
-    data: { status: "pending_tls", verifiedAt: now, cfHostnameId: made?.id ?? null },
-  });
-  return true;
+  const [proof, pointer] = await Promise.all([
+    readProof(row.hostname, row.token),
+    readPointer(row.hostname, target),
+  ]);
+  if (proof === "found" && pointer === "found") return claim(db, row, now);
+  const missing =
+    proof !== "found" ? "لم نجد سجلّ TXT بالقيمة الصحيحة" : `لم نجد CNAME يشير إلى ${target}`;
+  await note(db, row.id, `${missing} — قد يتأخّر ظهور السجلّات حتى ساعات.`, now);
+  return false;
 }
 
-async function awaitCertificate(db: Db, row: Row & { cfHostnameId: string | null }, now: Date) {
-  const hostname = row.cfHostnameId ? await readHostname(row.cfHostnameId) : null;
-  if (!isLive(hostname)) {
-    await setProblem(db, row.id, "ننتظر إصدار شهادة الأمان — عادةً دقائق.", now);
-    return;
+async function awaitCertificate(db: Db, id: string, now: Date) {
+  const row = await db.storeDomain.findUniqueOrThrow({ where: { id } });
+  if (!row.cfHostnameId) {
+    const made = await ensureHostname(row.hostname);
+    if (made)
+      await db.storeDomain.update({ where: { id: row.id }, data: { cfHostnameId: made.id } });
+    return note(db, row.id, WAITING_FOR_TLS, now);
   }
+  if (!isLive(await readHostname(row.cfHostnameId))) return note(db, row.id, WAITING_FOR_TLS, now);
   await db.$transaction([
     db.storeDomain.update({
       where: { id: row.id },
@@ -118,17 +108,18 @@ async function awaitCertificate(db: Db, row: Row & { cfHostnameId: string | null
     }),
     db.store.update({ where: { id: row.storeId }, data: { customDomain: row.hostname } }),
   ]);
+  forgetAddress(row.hostname);
 }
 
-/** One step forward if the world allows it; never backwards. */
+/** One look at a store's domain: forward if the world allows it, back only as hold.ts says. */
 async function advance(storeId: string, now: Date) {
   const target = configured();
   const db = await dbForStoreWrite(storeId);
   const row = await db.storeDomain.findUnique({ where: { storeId } });
-  if (!row || !target || row.status === "active" || row.status === "failed") return;
+  if (!row || !target || row.status === "failed") return;
   try {
     if (row.status === "pending_dns") {
-      if (now.getTime() - row.createdAt.getTime() > DNS_WAIT_MS) {
+      if (now.getTime() - row.createdAt.getTime() > RECORDS_WAIT_MS) {
         await db.storeDomain.update({
           where: { id: row.id },
           data: {
@@ -139,11 +130,12 @@ async function advance(storeId: string, now: Date) {
         return;
       }
       if (!(await proveDns(db, row, target, now))) return;
-    }
-    const fresh = await db.storeDomain.findUniqueOrThrow({ where: { id: row.id } });
-    await awaitCertificate(db, fresh, now);
+    } else if (!(await checkHeld(db, row, target, now)) || row.status === "active") return;
+    await awaitCertificate(db, row.id, now);
   } catch (error) {
-    await setProblem(db, row.id, `تعذّر الإكمال الآن: ${(error as Error).message}`, now);
+    const reason = (error as Error).message;
+    logger.warn("domain.check_failed", { storeId, reason });
+    await note(db, row.id, `تعذّر الإكمال الآن: ${reason}`, now);
   }
 }
 
@@ -174,18 +166,25 @@ export async function removeDomain(store: { id: string; slug: string }) {
     }),
     db.storeDomain.delete({ where: { id: row.id } }),
   ]);
+  forgetAddress(row.hostname);
   return domainOverview(store);
 }
 
-/** The worker's tick: every domain still waiting, least recently checked first. */
+/** The worker's tick: every domain still waiting, and the live ones due, longest unread first. */
 export async function domainSweepJob(now = new Date()) {
   if (!configured()) return { checked: 0 };
-  const waiting = await dbForPlatformDesk().storeDomain.findMany({
-    where: { status: { in: ["pending_dns", "pending_tls"] } },
+  const due = new Date(now.getTime() - LIVE_CHECK_MS);
+  const rows = await dbForPlatformDesk().storeDomain.findMany({
+    where: {
+      OR: [
+        { status: { in: ["pending_dns", "pending_tls"] } },
+        { status: "active", lastCheckedAt: { lt: due } },
+      ],
+    },
     select: { storeId: true },
     orderBy: { lastCheckedAt: { sort: "asc", nulls: "first" } },
     take: 100,
   });
-  for (const { storeId } of waiting) await advance(storeId, now);
-  return { checked: waiting.length };
+  for (const { storeId } of rows) await advance(storeId, now);
+  return { checked: rows.length };
 }

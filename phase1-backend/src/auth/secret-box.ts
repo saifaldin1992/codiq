@@ -115,6 +115,7 @@ export type SecretPurpose =
   | "password-reset-link"
   | "unsubscribe-link"
   | "email-confirm-link"
+  | "email-change-link"
   | "webhook-signing-secret";
 
 const FORMAT = "codiq1";

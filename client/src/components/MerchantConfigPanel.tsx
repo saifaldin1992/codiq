@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
+import { say } from "@/lib/protection";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +55,8 @@ export function MerchantConfigPanel({ storeSlug }: { storeSlug?: string }) {
 
 function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
   const [settings, setSettings] = useState<Setting[] | null>(null);
+  // ق-417: his own word covers all his stores, so one store's staff read it and do not change it.
+  const [everyStore, setEveryStore] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; failed: boolean } | null>(null);
@@ -61,7 +64,9 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
 
   const load = useCallback(async () => {
     try {
-      setSettings((await api<{ settings: Setting[] }>(base)).settings);
+      const view = await api<{ settings: Setting[]; everyStore: boolean }>(base);
+      setSettings(view.settings);
+      setEveryStore(view.everyStore);
     } catch (error) {
       setNotice({
         message: error instanceof Error ? error.message : "تعذر تحميل التهيئة.",
@@ -163,7 +168,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                     </p>
                   ) : null}
                 </div>
-                {setting.canOverride ? (
+                {setting.canOverride && everyStore ? (
                   <div className="flex flex-col gap-2">
                     <span className="text-[11px] font-bold text-codiq-text-secondary">
                       رأيك لكلّ متاجرك
@@ -228,7 +233,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                   </div>
                 ) : (
                   <p className="self-center text-[11px] leading-5 text-codiq-text-muted">
-                    يقرّره ما فوقك — لا رأيَ للتاجر هنا.
+                    {say(setting.canOverride ? "everyStoreOnly" : "decidedAbove")}
                   </p>
                 )}
               </li>

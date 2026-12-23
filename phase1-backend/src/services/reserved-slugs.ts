@@ -31,6 +31,9 @@
  * be called. A deny-list that swallows ordinary shop names is a deny-list the
  * next person quietly shortens. Every entry here is infrastructure vocabulary.
  *
+ * ق-416: THE PLATFORM'S OWN NAME, however it continues. `codiq` guards one label, and a domain is
+ * bought under another: every slug that begins with it is the platform's.
+ *
  * WHERE IT IS ENFORCED — four places, on purpose:
  *   · `registerMerchantWithStore` and `normalizedStoreSlug`, so the stranger and
  *     the merchant each meet a named Arabic refusal rather than a generic one;
@@ -73,6 +76,7 @@ export const RESERVED_STORE_SLUGS: ReadonlySet<string> = new Set([
   "billing",
   "docs",
   "blog",
+  "market",
   // 3 — names infrastructure answers to.
   "mail",
   "smtp",
@@ -96,8 +100,11 @@ export const RESERVED_STORE_SLUGS: ReadonlySet<string> = new Set([
   "localhost",
 ]);
 
+const PLATFORM_NAME = "codiq";
+
 export function isReservedStoreSlug(value: string): boolean {
-  return RESERVED_STORE_SLUGS.has(value.trim().toLowerCase());
+  const slug = value.trim().toLowerCase();
+  return slug.startsWith(PLATFORM_NAME) || RESERVED_STORE_SLUGS.has(slug);
 }
 
 /**

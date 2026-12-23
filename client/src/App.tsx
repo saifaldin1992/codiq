@@ -41,6 +41,7 @@ const StatusPage = lazy(() => import("./pages/StatusPage"));
    marketing page every visitor loads. */
 const PasswordResetRequest = lazy(() => import("./pages/PasswordResetRequest"));
 const PasswordResetConsume = lazy(() => import("./pages/PasswordResetConsume"));
+const ConfirmEmailChange = lazy(() => import("./pages/ConfirmEmailChange"));
 const EngineeringArchitectureDashboard = lazy(
   () => import("./pages/EngineeringArchitectureDashboard")
 );
@@ -142,6 +143,7 @@ function Router() {
           a different shop. */}
           <Route path={"/forgot-password"} component={PasswordResetRequest} />
           <Route path={"/reset-password"} component={PasswordResetConsume} />
+          <Route path={"/confirm-email-change"} component={ConfirmEmailChange} />
           <Route
             path={"/store/:storeSlug/account/forgot-password"}
             component={PasswordResetRequest}

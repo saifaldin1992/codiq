@@ -9,7 +9,7 @@
 import type { Express } from "express";
 import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../shared.js";
 import { parseOrThrow } from "../validate.js";
-import { disableTotpSchema, secondFactorSchema } from "../schemas/totp.schema.js";
+import { totpPasswordSchema, secondFactorSchema } from "../schemas/totp.schema.js";
 import { changeOwnerEmailSchema } from "../schemas/owner-account.schema.js";
 import {
   beginTotpEnrolment,
@@ -35,8 +35,9 @@ export function registerOwnerSecurityRoutes(app: Express) {
       const claims = await requirePlatformOwner(request);
       // The secret is returned in the clear here on purpose: it is the thing the
       // authenticator app must receive, and there is no other way to deliver it.
-      // It stays useless without the password that reached this route.
-      response.status(200).json(await beginTotpEnrolment(claims.subjectId));
+      // The current password reached this route (ق-417).
+      const { password } = parseOrThrow(totpPasswordSchema, request.body ?? {});
+      response.status(200).json(await beginTotpEnrolment(claims.subjectId, password));
     })
   );
 
@@ -56,7 +57,7 @@ export function registerOwnerSecurityRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const claims = await requirePlatformOwner(request);
-      const { password } = parseOrThrow(disableTotpSchema, request.body ?? {});
+      const { password } = parseOrThrow(totpPasswordSchema, request.body ?? {});
       await disableTotp(claims.subjectId, password);
       response.status(204).end();
     })
@@ -71,6 +72,8 @@ export function registerOwnerSecurityRoutes(app: Express) {
    * «any identity may change its email» would put a merchant's login address on
    * the same route with none of the notification work that act needs. That is a
    * later, larger phase; the owner's own address is what he asked for.
+   *
+   * ق-417: it answers what waits; the address itself changes when both mailboxes confirm.
    *
    * The 409 for an address already claimed by another identity is not written
    * here — the database trigger raises it and `http/errors.ts` already maps it.

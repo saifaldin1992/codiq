@@ -18,9 +18,11 @@ export async function registerTestShopper(
   phone,
   { confirmed = true, fullName = "متسوّق تجريبي", email = shopperEmailFor(phone) } = {}
 ) {
-  // Every suite signs up from 127.0.0.1: the per-address sign-up ceiling is the real one's, and a
-  // whole CI run is one address. Tests start each sign-up with that bucket empty.
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_register" } });
+  // Every suite signs up from 127.0.0.1: the sign-up budgets are the real ones, and a whole CI run
+  // is one address. Tests start each sign-up with those buckets empty.
+  await prisma.storefrontRateLimit.deleteMany({
+    where: { scope: { startsWith: "market_register" } },
+  });
   const made = await send("/market/auth/register", {
     method: "POST",
     body: { phone, fullName, email, password: SHOPPER_TEST_PASSWORD },

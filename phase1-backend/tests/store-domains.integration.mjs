@@ -3,14 +3,20 @@
  *
  *   1. Off until the platform owner sets the target, zone and token (503, said by name).
  *   2. Only a real name is accepted: not a number, not one label, not the platform's own host or
- *      anything under it. One domain per store; a name another store holds is refused.
+ *      anything under it. One domain per store. Asking reserves nothing (ق-419): a second store
+ *      may ask for the same name and is given records of its own.
  *   3. Records missing → it stays «ننتظر السجلّات» and says which one; Cloudflare is not asked.
  *   4. TXT and CNAME in place → Cloudflare is asked for the hostname (HTTP validation), and the
  *      domain waits for its certificate; the store does NOT answer on it yet.
  *   5. Certificate active → the domain is live and the store answers on it (storeForHost).
- *   6. Removal deletes the Cloudflare hostname and the store stops answering on the name.
- *   7. Seven days without records → «توقّف»; the worker's sweep moves waiting domains alone.
- *   8. A plan that locks «نطاق خاصّ» refuses the connection (PLAN_FEATURE_LOCKED).
+ *   6. One store holds a name: another that proves it waits while the holder's proof is there, and
+ *      takes it when the holder's proof has left the DNS.
+ *   7. A live name is read again: a resolver that does not answer decides nothing; a missing record
+ *      is mailed once with the record to put back, its return ends it, a week without it lets the
+ *      name go — with a mail, and password links back on the platform's address from the first day.
+ *   8. Removal deletes the Cloudflare hostname and the store stops answering on the name.
+ *   9. Seven days without records → «توقّف»; the worker's sweep moves waiting domains alone.
+ *  10. A plan that locks «نطاق خاصّ» refuses the connection (PLAN_FEATURE_LOCKED).
  *
  * Run: pnpm domains:test
  */
@@ -39,11 +45,20 @@ const cloudflare = http.createServer((request, response) => {
       response.end(JSON.stringify({ success: false, errors: [{ message: "internal error" }] }));
       return;
     }
+    const taken = [...hostnames.values()].map((one) => one.hostname);
+    if (request.method === "POST" && taken.includes(JSON.parse(body).hostname)) {
+      response.writeHead(409, { "content-type": "application/json" });
+      response.end(JSON.stringify({ success: false, errors: [{ message: "duplicate" }] }));
+      return;
+    }
     if (request.method === "POST") {
       result = { id: `cf-${hostnames.size + 1}`, ...JSON.parse(body), status: "pending" };
       result.ssl = { ...result.ssl, status: "pending_validation" };
       hostnames.set(result.id, result);
-    } else if (request.method === "GET") result = hostnames.get(id) ?? null;
+    } else if (request.method === "GET")
+      result = id.startsWith("?")
+        ? [...hostnames.values()].filter((one) => id === `?hostname=${one.hostname}`)
+        : (hostnames.get(id) ?? null);
     else if (request.method === "DELETE") hostnames.delete(id);
     response.writeHead(result || request.method === "DELETE" ? 200 : 404, {
       "content-type": "application/json",
@@ -120,9 +135,10 @@ try {
     { type: "CNAME", name: hostA, value: TARGET },
   ]);
   assert.equal((await connect(a, `www.${testId}.example`)).payload.error.code, "DOMAIN_EXISTS");
-  const taken = await connect(b, hostA);
-  assert.equal(taken.status, 409);
-  assert.equal(taken.payload.error.code, "DOMAIN_TAKEN");
+  const alsoAsked = await connect(b, hostA);
+  assert.equal(alsoAsked.status, 201, JSON.stringify(alsoAsked.payload));
+  const tokenB = alsoAsked.payload.domain.token;
+  assert.notEqual(tokenB, domain.token, "each store proves the name with a value of its own");
   const foreign = await request(`/merchant/stores/${A.slug}/domain`, { token: B.token });
   assert.notEqual(foreign.status, 200, "another merchant cannot read it");
 
@@ -167,9 +183,112 @@ try {
   assert.equal(found.slug, A.slug);
   assert.equal(found.matchedBy, "custom_domain");
 
-  // ── 6. removal ──
+  // ── 6. one holder ──
+  const problemOf = async (api) => (await api("/check", { method: "POST" })).payload.domain;
+  assert.match((await problemOf(b)).lastProblem, /TXT/, "B has proved nothing");
+  const challenge = `_codiq-challenge.${hostA}`;
+  const both = lookups.txt;
+  lookups.txt = (name) =>
+    name === challenge ? Promise.resolve([[domain.token], [tokenB]]) : both(name);
+  const waiting = await problemOf(b);
+  assert.equal(waiting.status, "pending_dns", "the holder's proof is still there");
+  assert.match(waiting.lastProblem, /متجر آخر/);
+  assert.equal((await storeForHost(hostA)).slug, A.slug);
+  lookups.txt = both;
+  const mailsTo = (store, eventType) =>
+    prisma.notificationOutbox.findMany({ where: { storeId: store.id, eventType } });
+  txt.set(challenge, tokenB); // the name changed hands: its DNS carries B's value alone
+  assert.equal((await problemOf(b)).status, "pending_tls");
+  assert.equal((await a("")).payload.domain.status, "failed", "A let it go");
+  await assert.rejects(storeForHost(hostA), "nobody answers on it before B's certificate");
+  assert.equal(hostnames.size, 1, "one hostname in the zone");
+  const [released] = await mailsTo(A, "store.domain_released");
+  assert.equal(released.payload.why, "moved");
+  const [cfB] = hostnames.values();
+  Object.assign(cfB, { status: "active", ssl: { ...cfB.ssl, status: "active" } });
+  assert.equal((await problemOf(b)).status, "active");
+  assert.equal((await storeForHost(hostA)).slug, B.slug);
+  await a("", { method: "DELETE" });
+
+  // An answer from Cloudflare that was lost: the hostname is there, and is taken up again.
+  await prisma.storeDomain.update({
+    where: { storeId: B.id },
+    data: { status: "pending_tls", cfHostnameId: null },
+  });
+  await problemOf(b);
+  assert.equal((await problemOf(b)).status, "active");
+  assert.equal(hostnames.size, 1);
+
+  // ── 7. a live name, read again ──
+  const { requestPasswordReset } = await import("../src/services/password-reset.service.ts");
+  const { openSecret } = await import("../src/auth/secret-box.ts");
+  Object.assign(process.env, {
+    CODIQ_PUBLIC_BASE_URL: "https://platform.example.test",
+    CODIQ_RESEND_API_KEY: "re_test_not_a_key",
+    CODIQ_MAIL_FROM: "Codiq <no-reply@platform.example.test>",
+  });
+  const shopperMail = `shopper-${testId}@example.test`;
+  const signedUp = await request(`/store/${B.slug}/account/register`, {
+    method: "POST",
+    body: { fullName: "زبون", phone: "07801234567", email: shopperMail, password: "Shopper!2026x" },
+  });
+  assert.equal(signedUp.status, 201, JSON.stringify(signedUp.payload));
+  const resetLink = async () => {
+    await prisma.passwordResetToken.deleteMany({ where: { storeId: B.id } });
+    await prisma.notificationOutbox.deleteMany({ where: { recipient: shopperMail } });
+    await requestPasswordReset({ kind: "customer", storeId: B.id, email: shopperMail });
+    const mail = await prisma.notificationOutbox.findFirstOrThrow({
+      where: { recipient: shopperMail, eventType: "auth.password_reset" },
+    });
+    return openSecret("password-reset-link", mail.payload.resetUrlSealed);
+  };
+  assert.ok((await resetLink()).startsWith(`https://${hostA}/store/`), "on his own domain");
+  const hour = 3600_000;
+  const at = (hours) => new Date(Date.now() + hours * hour);
+  const rowB = () => prisma.storeDomain.findUniqueOrThrow({ where: { storeId: B.id } });
+  const answering = lookups.txt;
+  lookups.txt = () => Promise.reject(Object.assign(new Error("SERVFAIL"), { code: "ESERVFAIL" }));
+  await domainSweepJob(at(7));
+  assert.equal((await rowB()).failingSince, null, "a resolver's silence decides nothing");
+  lookups.txt = answering;
+  txt.delete(challenge);
+  await domainSweepJob(at(8));
+  assert.equal((await rowB()).failingSince, null, "read an hour ago: not due yet");
+  await domainSweepJob(at(14));
+  assert.ok((await rowB()).failingSince, "the missing record is noticed");
+  await domainSweepJob(at(21));
+  const failing = await mailsTo(B, "store.domain_failing");
+  assert.equal(failing.length, 1, "told once");
+  assert.deepEqual(failing[0].payload.record, { type: "TXT", name: challenge, value: tokenB });
+  assert.equal((await storeForHost(hostA)).slug, B.slug, "a week to put it back");
+  assert.ok((await resetLink()).startsWith("https://platform.example.test/store/"));
+  txt.set(challenge, tokenB);
+  await domainSweepJob(at(28));
+  assert.equal((await rowB()).failingSince, null, "back in place");
+  // The CNAME hidden behind the merchant's own proxy: Cloudflare says the name is live, so it is.
+  cname.delete(hostA);
+  await domainSweepJob(at(35));
+  assert.equal((await rowB()).failingSince, null);
+  cfB.status = "moved";
+  await domainSweepJob(at(42));
+  assert.equal((await rowB()).status, "active");
+  await domainSweepJob(at(42 + 7 * 24 + 1));
+  assert.equal((await rowB()).status, "failed", "a week without its record");
+  await assert.rejects(storeForHost(hostA));
+  assert.equal(hostnames.size, 0, "the Cloudflare hostname is deleted");
+  assert.equal((await mailsTo(B, "store.domain_released"))[0].payload.why, "records");
+  await b("", { method: "DELETE" });
+
+  // ── 8. removal ──
   // ق-347: Cloudflare refusing the delete keeps the domain — forgetting it here would leave its
   // hostname in the zone, and nobody could connect that name again.
+  const again = await connect(a, hostA);
+  txt.set(challenge, again.payload.domain.token);
+  cname.set(hostA, TARGET);
+  await problemOf(a);
+  const [cfA] = hostnames.values();
+  Object.assign(cfA, { status: "active", ssl: { ...cfA.ssl, status: "active" } });
+  assert.equal((await problemOf(a)).status, "active");
   cloudflareDown.deletes = true;
   const refused = await a("", { method: "DELETE" });
   cloudflareDown.deletes = false;
@@ -184,7 +303,7 @@ try {
   await assert.rejects(storeForHost(hostA));
   assert.equal((await connect(b, hostA)).status, 201, "a freed name can be taken");
 
-  // ── 7. a week without records ──
+  // ── 9. a week without records ──
   await prisma.storeDomain.updateMany({
     where: { hostname: hostA },
     data: { createdAt: new Date(Date.now() - 8 * 24 * 3600_000) },
@@ -193,7 +312,7 @@ try {
   assert.equal(checked.payload.domain.status, "failed");
   assert.equal((await b("/check", { method: "POST" })).payload.domain.status, "failed");
 
-  // ── 8. a plan that locks the switch ──
+  // ── 10. a plan that locks the switch ──
   const owner = await platformOwnerToken(request, testId);
   const code = `${testId}-locked`;
   const plan = await request("/platform/plans", {

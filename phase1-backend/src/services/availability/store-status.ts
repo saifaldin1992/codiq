@@ -168,7 +168,40 @@ export async function setStoreStatusByMerchant(
   });
 }
 
-/** The platform's switch: suspend a single store, or lift the suspension back to `active`. */
+const BEFORE_SWITCH = {
+  status: true,
+  statusBeforeSuspension: true,
+  vacationMessage: true,
+  name: true,
+  slug: true,
+  merchant: { select: { isActive: true } },
+} satisfies Prisma.StoreSelect;
+
+/** What a lifted store goes back to; refused where the platform is not what stopped it. */
+function liftedState(
+  before: Prisma.StoreGetPayload<{ select: typeof BEFORE_SWITCH }>,
+  message: string | null | undefined
+) {
+  // Owner decision 2026-11-22: «active» lifts the platform's OWN suspension and nothing else — a
+  // store the merchant paused, closed or put in maintenance stays his decision.
+  if (before.status !== "suspended")
+    throw new HttpError(409, "STORE_NOT_SUSPENDED", "المتجر لم توقفه المنصّة — حالته قرار التاجر.");
+  if (!before.merchant.isActive)
+    throw new HttpError(
+      409,
+      "MERCHANT_STILL_SUSPENDED",
+      "تاجر هذا المتجر موقوف — ارفع إيقاف التاجر من شاشة التجار."
+    );
+  return {
+    status: before.statusBeforeSuspension ?? "active",
+    statusMessage: message ?? before.vacationMessage,
+  };
+}
+
+/**
+ * The platform's switch: suspend a single store, or lift its suspension. Lifted, it is what it was
+ * before (ق-416), its merchant's own message with it.
+ */
 export async function setStoreStatusByPlatform(
   actor: PlatformActor,
   storeId: string,
@@ -185,24 +218,19 @@ export async function setStoreStatusByPlatform(
   return prisma.$transaction(async (tx) => {
     const before = await tx.store.findUnique({
       where: { id: storeId },
-      select: { status: true, name: true, slug: true },
+      select: BEFORE_SWITCH,
     });
     if (!before) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر المطلوب غير موجود.");
-    // Owner decision 2026-11-22: «active» lifts the platform's OWN suspension and nothing else —
-    // a store the merchant paused, closed or put in maintenance stays his decision.
-    if (status === "active" && before.status !== "suspended")
-      throw new HttpError(
-        409,
-        "STORE_NOT_SUSPENDED",
-        "المتجر لم توقفه المنصّة — حالته قرار التاجر."
-      );
     const store = await tx.store.update({
       where: { id: storeId },
-      data: {
-        status,
-        maintenanceUntil: null,
-        ...(message !== undefined ? { statusMessage: message } : {}),
-      },
+      data:
+        status === "active"
+          ? liftedState(before, message)
+          : {
+              status,
+              suspendedWithMerchant: false,
+              ...(message !== undefined ? { statusMessage: message } : {}),
+            },
       select: { status: true, statusMessage: true, maintenanceUntil: true },
     });
     await recordPlatformAuditEvent(tx, {

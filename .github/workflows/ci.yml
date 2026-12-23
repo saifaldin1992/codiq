@@ -719,6 +719,18 @@ jobs:
       - name: Integration — merchant suspension (ق-225)
         run: pnpm suspension:test
 
+      - name: "Integration — ق-416: a store comes back from a suspension as it was"
+        run: pnpm suspension-states:test
+
+      - name: "Integration — ق-417: the account's protection, and sixty customers behind one address"
+        run: pnpm account-protection:test
+
+      - name: "Integration — ق-418: a market order's receipt code is its buyer's"
+        run: pnpm receipt-code:test
+
+      - name: "Integration — ق-420: a deleted account leaves no name in any column, and the totals stay"
+        run: pnpm customer-erasure:test
+
       - name: Integration — phase 20B-1 coupons and prescriptions
         run: pnpm phase20b1:test
 
@@ -1057,6 +1069,9 @@ jobs:
       - name: "Integration — D-39/D-46 retention windows and reservation expiry"
         run: pnpm retention:test
 
+      - name: "Integration — ق-420: what names a customer goes when its window closes"
+        run: pnpm personal-retention:test
+
       - name: "Integration — review batch 11: an index for every key a hard delete looks up"
         run: pnpm fk:index
 
@@ -1218,8 +1233,10 @@ jobs:
         run: pnpm mutation:anchors
       - name: "Integration — ق-332 public status page (verdicts only, incidents, public maintenance)"
         run: pnpm status:test
-      - name: "Integration — ق-334 store domains (TXT and CNAME, certificate first, plan switch)"
+      - name: "Integration — ق-334 and ق-419 store domains (proof first, one holder, read again, plan switch)"
         run: pnpm domains:test
+      - name: "Integration — ق-419 a merchant's own address opens his store and nothing else"
+        run: pnpm store-address:test
       - name: "Integration — 23: sixty shoppers on the last ten units (no oversell, no busy, no 500)"
         run: pnpm checkout:race
       - name: "Integration — ق-336 forty shoppers in forty stores at once (every order placed)"
@@ -1647,6 +1664,9 @@ jobs:
 
       - name: "Browser — «نطاقك الخاصّ»: records to copy, what is missing, live, remove"
         run: node --import tsx phase1-backend/tests/store-domains.browser-acceptance.mjs
+
+      - name: "Browser — «حذف حسابي»: in the market, in one store, and for a guest"
+        run: node --import tsx phase1-backend/tests/delete-account.browser-acceptance.mjs
 
       # 24-ج: the real backup and restore tools, end to end, into a fresh database — every table's
       # rows counted on both sides and the built server ready on the copy. pg_dump must be at

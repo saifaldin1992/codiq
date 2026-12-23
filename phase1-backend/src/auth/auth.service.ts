@@ -6,6 +6,7 @@ import { prisma } from "../db/prisma.js";
 import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
 import { subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
 import { answerStaffInvitation } from "./staff-invitation.js";
+import { merchantLanding } from "./merchant-landing.js";
 import { merchantSeatSession } from "./merchant-membership.js";
 import { staffSignIn } from "./staff-sign-in.js";
 import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "./auth.errors.js";
@@ -156,7 +157,11 @@ export async function loginPlatformOwner(input: {
   if (!owner || !owner.isActive || !passwordOk) {
     throw new HttpError(401, "INVALID_PLATFORM_OWNER_CREDENTIALS", "بيانات الدخول غير صحيحة.");
   }
-  const factor = await secondFactorIfEnabled(owner, input.totpCode, verifySecondFactor);
+  const factor = await secondFactorIfEnabled(
+    { ...owner, kind: "platform_owner" },
+    input.totpCode,
+    verifySecondFactor
+  );
   return {
     accessToken: await createTypedSession("platform_owner", owner.id),
     redirectTo: platformOwnerDashboardPath(),
@@ -220,9 +225,7 @@ export async function loginMerchant(input: {
       "طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً."
     );
   }
-  // A REJECTED merchant has all his stores deactivated, so this check must stay
-  // ABOVE the store resolution below. Reordering them would answer him with
-  // «no active store» instead of a plain 401 — telling a stranger that this
+  // A REJECTED merchant gets the plain 401 of a wrong password: a stranger is not told that this
   // account exists and was refused.
   if (merchant.approvalStatus === "rejected" || !merchant.isActive) {
     throw new HttpError(
@@ -232,41 +235,21 @@ export async function loginMerchant(input: {
     );
   }
   // ح-1: after every refusal above, so a pending or refused account is never asked for a code.
-  const factor = await secondFactorIfEnabled(merchant, input.totpCode, verifyMerchantSecondFactor);
-  // Only ACTIVE stores, ordered exactly as the phase-13 switcher orders them, so
-  // «the default store» and «the first row in the switcher» are the same store.
-  const stores = await prisma.store.findMany({
-    where: { merchantId: merchant.id, isActive: true },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, slug: true },
-  });
-  if (!stores.length) {
-    throw new HttpError(
-      403,
-      "MERCHANT_NO_ACTIVE_STORE",
-      "حسابك سليم، لكن لا يوجد متجر نشط مرتبط به حالياً. تواصل مع إدارة المنصة لإعادة تفعيل متجرك."
-    );
-  }
-  // More than one store: the session binds to the oldest and the dashboard opens
-  // with the switcher already open. Issuing a session with NO store is not an
-  // option — `createTypedSession`, `verifyTypedSession` and the NOT NULL
-  // `merchant_sessions.store_id` all require one, and the switcher's own routes
-  // sit behind a merchant session, so a store-less session could not even read
-  // the list of its stores.
-  const target = stores[0]!;
-  const dashboard = merchantStoreDashboardPath(target.slug);
+  const factor = await secondFactorIfEnabled(
+    { ...merchant, kind: "merchant" },
+    input.totpCode,
+    verifyMerchantSecondFactor
+  );
+  // The session names one store; which one, and the page, is `merchantLanding` (ق-416).
+  const landing = await merchantLanding(merchant.id);
   // ق-218: he signs in normally — the session is real — but every merchant
   // surface except «change my password» is refused while the credential is one a
   // platform actor chose for him, so the door he is sent to is that one.
   const mustChangePassword = Boolean(merchant.passwordSetByProvisionerAt);
   return {
-    accessToken: await createTypedSession("merchant", merchant.id, target.id),
-    redirectTo: mustChangePassword
-      ? "/merchant/dashboard/account/security"
-      : stores.length > 1
-        ? `${dashboard}?stores=switch`
-        : dashboard,
-    storeCount: stores.length,
+    accessToken: await createTypedSession("merchant", merchant.id, landing.storeId),
+    redirectTo: mustChangePassword ? "/merchant/dashboard/account/security" : landing.path,
+    storeCount: landing.storeCount,
     ...(mustChangePassword ? { mustChangePassword: true } : {}),
     ...factor,
   };

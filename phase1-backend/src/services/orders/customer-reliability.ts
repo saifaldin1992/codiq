@@ -97,3 +97,12 @@ export async function reliabilityForOrder(merchantId: string, phone: string | nu
   if (!phone || !(await reliabilityOpen(merchantId))) return null;
   return reliabilityOf(phone);
 }
+
+/** ق-420: numbers that are nobody's any more. The daily allowance keeps its count of look-ups. */
+export async function forgetPhoneRecord(tx: Prisma.TransactionClient, phones: string[]) {
+  await tx.$executeRaw`
+    DELETE FROM customer_identities WHERE phone_normalized = ANY(${phones}::text[])`;
+  await tx.$executeRaw`
+    UPDATE customer_reliability_lookups SET phone_normalized = NULL
+     WHERE phone_normalized = ANY(${phones}::text[])`;
+}

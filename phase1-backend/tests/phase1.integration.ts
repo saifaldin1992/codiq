@@ -322,8 +322,7 @@ async function run() {
       `P27-12: the loser of the RACE gets the merchant message too — ${JSON.stringify(refused[0].body)}`
     );
 
-    // A merchant whose stores are all deactivated gets a sentence he can act on
-    // rather than the bare 404 the old door gave him.
+    // A merchant whose stores are all stopped signs in to his account and his subscription.
     await prisma.store.updateMany({
       where: { merchant: { email: "merchant.phase1@codiq.test" } },
       data: { isActive: false },
@@ -335,11 +334,11 @@ async function run() {
         password: "merchant-phase1-password",
       }),
     });
-    assert.equal(noActiveStore.response.status, 403);
-    assert.equal(noActiveStore.body.error.code, "MERCHANT_NO_ACTIVE_STORE");
-    assert.ok(
-      noActiveStore.body.error.message.includes("تواصل"),
-      "P27-21: …and it tells him what to do next"
+    assert.equal(noActiveStore.response.status, 200);
+    assert.equal(
+      noActiveStore.body.redirectTo,
+      "/merchant/stores/store-a/dashboard/settings/subscription",
+      "ق-416: with every store stopped he still reaches his account and his subscription"
     );
     await prisma.store.updateMany({
       where: { merchant: { email: "merchant.phase1@codiq.test" } },

@@ -11,11 +11,10 @@
  *
  * THE CARDS ARE KEPT APART DELIBERATELY:
  *
- *   · `OwnerEmailCard` changes HIS OWN sign-in address. It re-authenticates,
- *     because changing the address a reset link would be sent to IS the account
- *     takeover, and a live session is exactly what a borrowed laptop already has.
- *     It sits beside the existing password card under «الأمان» — the two acts a
- *     man performs on his own identity, in one place.
+ *   · `OwnerEmailCard` (its own file) changes HIS OWN sign-in address. It
+ *     re-authenticates and waits for both mailboxes, because changing the address a
+ *     reset link would be sent to IS the account takeover. It sits beside the
+ *     existing password card under «الأمان».
  *
  *   · `PlatformContactCard` changes what the WORLD is told. Nothing about it is
  *     personal and nothing about it is secret, so it asks for no password and
@@ -27,11 +26,12 @@
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { AtSign, KeyRound, LoaderCircle, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
+import { KeyRound, LoaderCircle, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Notice } from "@/components/ui/notice";
+import { TotpStartForm } from "@/components/TotpStartForm";
 import { formatContactPhone } from "@/lib/platform-contact";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
@@ -185,7 +185,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
     void copyAndNotify(value, copied);
   }
 
-  async function begin() {
+  async function begin(password: string) {
     setBusy(true);
     setFailure(null);
     setDone(null);
@@ -193,6 +193,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
       setMaterial(
         await api<{ secret: string; uri: string }>(setup.begin, {
           method: "POST",
+          body: JSON.stringify({ password }),
         })
       );
     } catch (error) {
@@ -350,17 +351,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
         {notice ? <Done message={notice} testId={`${id}-notice`} /> : null}
       </div>
 
-      {status && !enabled && !material ? (
-        <Button
-          type="button"
-          onClick={() => void begin()}
-          disabled={busy}
-          data-testid={`${id}-begin`}
-          className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "ابدأ التفعيل"}
-        </Button>
-      ) : null}
+      {status && !enabled && !material ? <TotpStartForm id={id} busy={busy} start={begin} /> : null}
 
       {material ? (
         <>
@@ -523,112 +514,6 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
           </div>
         </form>
       ) : null}
-    </Card>
-  );
-}
-
-/** The owner's own sign-in email. Re-authenticated; the password is untouched. */
-export function OwnerEmailCard() {
-  const [current, setCurrent] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const result = await api<{ account: { email: string } }>("/api/platform/security/account");
-      setCurrent(result.account.email);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setFailure(null);
-    setDone(null);
-    try {
-      const result = await api<{ email: string }>("/api/platform/security/email", {
-        method: "POST",
-        body: JSON.stringify({ currentPassword: password, email }),
-      });
-      setCurrent(result.email);
-      setDone(`صار بريد دخولك ${ltr(result.email)} — كلمة المرور لم تتغير، وجلستك الحالية مستمرة.`);
-      setEmail("");
-      // Cleared on success only: retyping a password because the EMAIL was
-      // mistyped is a punishment for the wrong mistake.
-      setPassword("");
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Card look="xl" className="max-w-[680px]">
-      <SectionLabel icon={AtSign} className="mb-2">بريد الدخول</SectionLabel>
-      <h2 className="mb-1 text-xl font-bold text-codiq-text">تغيير بريدك الإلكتروني</h2>
-      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
-        هذا هو البريد الذي تدخل به إلى لوحة المالك. تغييره <strong>لا يغيّر كلمة مرورك</strong> ولا
-        يُخرجك من جلستك — لكنه يطلب كلمة مرورك الحالية، لأن من يملك تغيير بريدك يملك حسابك.
-      </p>
-
-      <div className="mb-6 rounded-2xl bg-codiq-surface-sunken px-4 py-3">
-        <p className={NOTE}>بريدك الحالي</p>
-        <p
-          className="mt-0.5 text-sm font-bold text-codiq-text"
-          dir="ltr"
-          data-testid="owner-current-email"
-        >
-          {current ?? "…"}
-        </p>
-      </div>
-
-      <form onSubmit={submit} className="space-y-5" noValidate>
-        <div className="space-y-1.5">
-          <label htmlFor="owner-new-email" className={LABEL}>البريد الجديد</label>
-          <Input
-            id="owner-new-email"
-            data-testid="owner-new-email"
-            type="email"
-            autoComplete="email"
-            dir="ltr"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="owner-email-password" className={LABEL}>كلمة مرورك الحالية</label>
-          <PasswordInput
-            id="owner-email-password"
-            data-testid="owner-email-password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </div>
-
-        {failure ? <Failure message={failure} testId="owner-email-error" /> : null}
-        {done ? <Done message={done} testId="owner-email-done" /> : null}
-
-        <Button
-          type="submit"
-          disabled={busy || email.trim().length === 0 || password.length === 0}
-          data-testid="owner-email-submit"
-          className="w-full py-6 text-base font-bold sm:w-auto sm:px-10"
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "تغيير البريد"}
-        </Button>
-      </form>
     </Card>
   );
 }

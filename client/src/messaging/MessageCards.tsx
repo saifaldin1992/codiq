@@ -5,6 +5,7 @@
 import { Link } from "wouter";
 import type { MessageCard, OrderCard, ThreadSide, TicketCard } from "./types";
 import { LOCALE } from "@/lib/locale";
+import { say } from "@/lib/protection";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 const linkClass = "inline-block text-xs font-bold text-codiq-accent underline";
@@ -21,10 +22,8 @@ function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
         {card.deliveryStage ? ` · ${card.deliveryStage}` : ""} ·{" "}
         {card.totalIqd.toLocaleString(LOCALE)} د.ع
       </p>
-      {linked && card.handoverCode ? (
-        <p className="text-xs text-codiq-text">
-          رمز الاستلام: <b dir="ltr">{card.handoverCode}</b>
-        </p>
+      {linked && card.codeOnOrderPage ? (
+        <p className="text-xs text-codiq-text">{say("codeOnOrderPage")}</p>
       ) : null}
       {linked ? (
         <Link href={href} className={linkClass}>

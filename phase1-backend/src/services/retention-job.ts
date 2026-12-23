@@ -33,6 +33,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { RETENTION_DAYS, retentionCutoff } from "./retention.js";
+import { PERSONAL_SWEEPS, type Sweep } from "./retention-personal.js";
 import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
 
@@ -46,13 +47,6 @@ interface RetentionResult {
   byTable: Record<string, number>;
   /** Tables whose sweep threw. Named, logged, and survived — never fatal. */
   failed: string[];
-}
-
-interface Sweep {
-  readonly table: string;
-  readonly retentionDays: number;
-  /** Deletes at most `limit` rows older than `cutoff`; returns how many went. */
-  deleteBatch(cutoff: Date, limit: number): Promise<number>;
 }
 
 /**
@@ -109,6 +103,14 @@ const SWEEPS: readonly Sweep[] = [
     deleteBatch: (cutoff, limit) => prisma.$executeRaw`
       DELETE FROM shopper_email_confirmations WHERE id IN (
         SELECT id FROM shopper_email_confirmations WHERE created_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
+  {
+    table: "email_change_requests",
+    retentionDays: RETENTION_DAYS.emailChangeRequests,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM email_change_requests WHERE id IN (
+        SELECT id FROM email_change_requests WHERE created_at <= ${cutoff} LIMIT ${limit}
       )`,
   },
   {
@@ -187,6 +189,7 @@ const SWEEPS: readonly Sweep[] = [
         LIMIT ${limit}
       )`,
   },
+  ...PERSONAL_SWEEPS,
   // ───────────────────────────────────────────────────────────────────────────
   // STOP. The next sweep you are about to add is probably one of the five
   // tables in `NEVER_AUTO_DELETED` (retention.ts) — ledger_entries,

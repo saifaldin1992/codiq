@@ -1,6 +1,7 @@
 /**
- * ق-255 / ق-256 (ADR-007) — what the database's separation rules say to the caller. Each trigger
- * raises a CODIQ_ marker; the error mapping turns it into a 409 with a sentence, never a 500.
+ * ق-255 / ق-256 (ADR-007) — what the database's separation rules say to the caller, and ق-420's
+ * «nothing new for a deleted account». Each trigger raises a CODIQ_ marker; the error mapping turns
+ * it into a 409 with a sentence, never a 500.
  * Written `code, status` side by side so the OpenAPI generator reads each into the catalogue.
  */
 type SeparationRefusal = { marker: string; code: string; status: 409; message: string };
@@ -29,5 +30,11 @@ export const SEPARATION_REFUSALS: readonly SeparationRefusal[] = [
     code: "DATA_CELL_NOT_ACTIVE",
     status: 409,
     message: "هذه البيئة ليست جاهزة لاستقبال متاجر.",
+  },
+  {
+    marker: "CODIQ_ACCOUNT_ERASED",
+    code: "ACCOUNT_ERASED",
+    status: 409,
+    message: "حُذف هذا الحساب.",
   },
 ];

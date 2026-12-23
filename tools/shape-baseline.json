@@ -8,12 +8,12 @@
  "totals": {
   "longLines": 273,
   "oversizeFiles": 78,
-  "longFunctions": 404
+  "longFunctions": 403
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
    "longLines": 0,
-   "oversize": 40,
+   "oversize": 23,
    "longFunctions": 1
   },
   "phase1-backend/src/auth/identity.ts": {
@@ -138,7 +138,7 @@
   },
   "phase1-backend/src/http/routes/storefront.ts": {
    "longLines": 0,
-   "oversize": 202,
+   "oversize": 197,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/team.ts": {
@@ -883,8 +883,8 @@
   },
   "client/src/components/OwnerAccountPanels.tsx": {
    "longLines": 0,
-   "oversize": 430,
-   "longFunctions": 3
+   "oversize": 323,
+   "longFunctions": 2
   },
   "client/src/components/OwnerHome.tsx": {
    "longLines": 0,
@@ -1268,7 +1268,7 @@
   },
   "client/src/market/pages/MarketAccountPages.tsx": {
    "longLines": 1,
-   "oversize": 508,
+   "oversize": 496,
    "longFunctions": 4
   },
   "client/src/market/pages/MarketCampaignPage.tsx": {

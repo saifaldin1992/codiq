@@ -151,6 +151,32 @@ assert.match(renewal.body, /يصبح سعر الشهر 60,000 د\.ع، وكان 
 assert.match(renewal.body, /عدد المنتجات: 1,200، وكان 500/);
 assert.match(renewal.body, /عمولة طلبات السوق: 2%، وكان 3\.5%/);
 assert.match(renewal.body, /الحزم: متاح، وكان غير متاح/);
+// ق-419: a store's own domain — the record to put back and until when, and why it was let go.
+const failing = render(
+  "store.domain_failing",
+  {
+    storeName: "متجر سارة",
+    hostname: "shop.sara.example",
+    settingsPath: "/merchant/dashboard/settings/domain",
+    record: { type: "TXT", name: "_codiq-challenge.shop.sara.example", value: "codiq-verify=x" },
+    until: "2026-12-20T22:30:00.000Z",
+  },
+  "merchant"
+);
+NOT_STOCK(failing, "a domain's missing record");
+for (const said of [/TXT/, /_codiq-challenge\.shop\.sara\.example/, /codiq-verify=x/, /2026-12-21/])
+  assert.match(failing.body, said);
+assert.match(failing.body, /https:\/\/codiq\.test\/merchant\/dashboard\/settings\/domain/);
+const letGo = (why) =>
+  render(
+    "store.domain_released",
+    { storeName: "متجر سارة", hostname: "shop.sara.example", storePath: "/store/sara", why },
+    "merchant"
+  );
+assert.match(letGo("records").body, /ناقصاً أسبوعاً/);
+assert.match(letGo("moved").body, /متجر آخر/);
+assert.match(letGo("moved").body, /https:\/\/codiq\.test\/store\/sara/);
+
 const samePrice = render("subscription.renewal_terms", { ...terms, priceAfter: 40000 }, "account");
 assert.match(samePrice.body, /يبقى سعر الشهر 40,000 د\.ع/);
 assert.match(

@@ -60,7 +60,6 @@ import {
   clearGuestCartCookie,
   customerCookieName,
   guestCartToken,
-  limitStorefrontWrite,
   limitStorefrontWriteWithAddressCeiling,
   limitUpload,
   uploadLimits,
@@ -74,6 +73,7 @@ import {
   cachePublicStorefront,
 } from "../shared.js";
 
+import { limitPerson, limitSignIn, phoneKey } from "../customer-limits.js";
 import { clientIp } from "../client-ip.js";
 import { customerPreferencesView } from "../../services/config.service.js";
 // Phase 20B-1: prescription uploads reuse the product-image constraints (same
@@ -229,7 +229,7 @@ export function registerStorefrontRoutes(app: Express) {
       await limitStorefrontWriteWithAddressCeiling(
         request,
         "cart_write",
-        customerId ?? guestCartToken(request) ?? clientIp(request),
+        customerId ?? guestCartToken(request),
         60,
         600
       );
@@ -258,7 +258,7 @@ export function registerStorefrontRoutes(app: Express) {
       await limitStorefrontWriteWithAddressCeiling(
         request,
         "cart_write",
-        customerId ?? guestCartToken(request) ?? clientIp(request),
+        customerId ?? guestCartToken(request),
         60,
         600
       );
@@ -287,7 +287,7 @@ export function registerStorefrontRoutes(app: Express) {
       await limitStorefrontWriteWithAddressCeiling(
         request,
         "cart_write",
-        customerId ?? guestCartToken(request) ?? clientIp(request),
+        customerId ?? guestCartToken(request),
         60,
         600
       );
@@ -304,7 +304,7 @@ export function registerStorefrontRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const store = await resolveStorefrontStore(request.params.storeSlug);
-      await limitStorefrontWrite(request, "customer_register", clientIp(request), 8);
+      await limitPerson(request, "customer_register", phoneKey(request.body?.phone), 8);
       const { fullName, phone, password, email } = parseOrThrow(
         registerCustomerSchema,
         request.body ?? {}
@@ -328,9 +328,10 @@ export function registerStorefrontRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const store = await resolveStorefrontStore(request.params.storeSlug);
-      await limitStorefrontWrite(request, "customer_login", clientIp(request), 12);
+      const refund = await limitSignIn(request, "customer_login", store.slug, request.body?.phone);
       const { phone, password } = parseOrThrow(loginCustomerSchema, request.body ?? {});
       const session = await loginCustomer({ storeSlug: store.slug, phone, password });
+      await refund();
       setCustomerSession(response, store.slug, session.accessToken);
       const claims = await verifyTypedSession(session.accessToken, "customer");
       const cart = await mergeGuestCartIntoCustomer(
@@ -479,10 +480,10 @@ export function registerStorefrontRoutes(app: Express) {
       // in fake COD orders cannot tell which ones to phone, which is the whole of
       // his working day.
       //
-      // Forty per address is deliberately loose: an Iraqi mobile network puts a
+      // The address's ceiling is deliberately loose (ق-417): an Iraqi mobile network puts a
       // neighbourhood behind one address, so this must never be the ceiling an
       // ordinary evening meets — it is the wall a script hits.
-      await limitStorefrontWriteWithAddressCeiling(request, "checkout", customer.id, 12, 40);
+      await limitPerson(request, "checkout", customer.id, 12);
       // ⚠ `address` reaches the service byte-identical: `checkoutFingerprint`
       // hashes the object as it arrived, so stripping an unrecognised key inside
       // it would turn a shopper's second tap on «تأكيد الطلب» into 409
@@ -511,15 +512,8 @@ export function registerStorefrontRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const store = await resolveStorefrontStore(request.params.storeSlug);
-      // The same twelve-and-forty ceiling as the signed-in door (ق-196), keyed on
-      // the guest's cart token — or on his address when he has no cart yet.
-      await limitStorefrontWriteWithAddressCeiling(
-        request,
-        "checkout",
-        `guest:${guestCartToken(request) ?? clientIp(request)}`,
-        12,
-        40
-      );
+      // The same two budgets as the signed-in door (ق-196), the person's keyed on his phone.
+      await limitPerson(request, "checkout", `guest:${phoneKey(request.body?.phone)}`, 12);
       const body = parseOrThrow(guestCheckoutSchema, request.body ?? {});
       const { customer, created } = await guestCustomerFor(store.id, body);
       // ق-232: a session — and the row itself — only for a row this request

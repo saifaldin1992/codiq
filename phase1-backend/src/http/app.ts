@@ -11,6 +11,7 @@ import { API_MOUNT_V1, isStorefrontPath } from "./api-version.js";
 import { correlationMiddleware } from "./correlation.js";
 import { errorHandler } from "./errors.js";
 import { securityHeaders } from "./security-headers.js";
+import { storeAddressApi } from "./store-address.js";
 import { searchEngine } from "../services/search/index.js";
 import { asyncRoute } from "./shared.js";
 
@@ -35,6 +36,8 @@ export function createApp() {
   // behind TLS.
   app.use(httpsOnly());
   app.use(securityHeaders());
+  // ق-419: on a merchant's own address, his store and nothing else.
+  app.use(storeAddressApi);
   /**
    * ق-230 — an authenticated answer is never cached, and the rule lives in ONE
    * place.

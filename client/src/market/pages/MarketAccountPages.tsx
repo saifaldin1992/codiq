@@ -4,6 +4,7 @@
  */
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { PartnerLinkCard } from "./MarketPartnerPages";
+import { DeleteMarketAccount } from "./DeleteMarketAccount";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
@@ -12,7 +13,6 @@ import {
   Crown,
   Sparkles,
   Clapperboard,
-  ChevronLeft,
   Copy,
   Crosshair,
   Heart,
@@ -44,10 +44,11 @@ import { Notice } from "@/components/ui/notice";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Address } from "./market-account-types";
-import { Back, Problem } from "./account-parts";
+import { Back, MenuLink, Problem } from "./account-parts";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { PendingEmailChange, usePendingEmailChange } from "@/components/PendingEmailChange";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -206,31 +207,6 @@ export function MarketAccountPage() {
   );
 }
 
-function MenuLink({
-  href,
-  icon: Icon,
-  label,
-  testId,
-}: {
-  href: string;
-  icon: typeof UserRound;
-  label: string;
-  testId: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-codiq-text"
-      data-testid={testId}
-    >
-      <span className="flex items-center gap-3">
-        <Icon className="h-5 w-5 text-codiq-accent" /> {label}
-      </span>
-      <ChevronLeft className="h-4 w-4 text-codiq-text-muted" />
-    </Link>
-  );
-}
-
 const useSignedIn = useShopper;
 
 // ── بياناتي ──────────────────────────────────────────────────────────────────
@@ -239,7 +215,12 @@ export function MarketAccountInfoPage() {
   const { status, shopper } = useSignedIn();
   if (status === "loading") return null;
   if (!shopper) return <MarketSignIn />;
-  return <AccountInfoForm key={shopper.id} shopper={shopper} />;
+  return (
+    <div className="space-y-4">
+      <AccountInfoForm key={shopper.id} shopper={shopper} />
+      <DeleteMarketAccount hasPassword={shopper.hasPassword} />
+    </div>
+  );
 }
 
 type CategoryNode = { id: number; slug: string; name: string; children: CategoryNode[] };
@@ -260,6 +241,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const change = usePendingEmailChange(accountCall, "/api/market/me/email-change");
   useEffect(() => {
     marketGet<{ categories: CategoryNode[] }>("/api/market/categories")
       .then((body) => setCategories(body.categories))
@@ -280,6 +262,9 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
         }),
       });
       setShopper(result.shopper);
+      // A confirmed address stays until both mailboxes agree: the field says what he has now.
+      setDraft((now) => ({ ...now, email: result.shopper.email ?? "" }));
+      await change.reload();
       setSaved(true);
     } catch (error) {
       setFailure((error as Error).message);
@@ -380,8 +365,10 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
             onChange={(event) => setDraft((now) => ({ ...now, email: event.target.value }))}
             type="email"
             dir="ltr"
+            data-testid="market-info-email"
           />
         </label>
+        <PendingEmailChange {...change} />
         <div className="space-y-1 text-xs font-bold text-codiq-text-secondary">
           الجنس
           <div className="flex gap-2">

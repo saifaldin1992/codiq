@@ -30,6 +30,7 @@ import {
 } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 import { verifyPlatformStaffSecondFactor } from "./platform-staff-totp.service.js";
+import { countedSecondFactor } from "./second-factor-attempts.js";
 
 const memberSelect = {
   id: true,
@@ -324,7 +325,10 @@ export async function loginPlatformStaff(input: {
     if (input.totpCode === undefined || input.totpCode === null || input.totpCode === "") {
       throw new HttpError(401, "SECOND_FACTOR_REQUIRED", "أدخل رمز تطبيق المصادقة.");
     }
-    if (!(await verifyPlatformStaffSecondFactor(staff.id, input.totpCode))) {
+    const factor = await countedSecondFactor({ ...staff, kind: "platform_staff" }, async () => ({
+      ok: await verifyPlatformStaffSecondFactor(staff.id, input.totpCode),
+    }));
+    if (!factor.ok) {
       throw new HttpError(401, "INVALID_SECOND_FACTOR", "الرمز غير صحيح أو مستعمل مسبقاً.");
     }
   }

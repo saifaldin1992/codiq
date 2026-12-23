@@ -113,6 +113,7 @@ async function directoryFilter(storeId: string, query: Record<string, unknown>) 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   return {
     storeId,
+    erasedAt: null, // ق-420: his orders stay in the order list, under «زبون محذوف»
     ...(segment === "new" ? { createdAt: { gte: thirtyDaysAgo } } : {}),
     ...(segment && segment !== "new" ? activityWhere(segment) : {}),
     ...(q ? { id: { in: await customerSearchIds(storeId, q) } } : {}),
@@ -213,7 +214,7 @@ export async function setCustomerActive(
 ): Promise<{ id: string; isActive: boolean }> {
   return prisma.$transaction(async (tx) => {
     const customer = await tx.customer.findFirst({
-      where: { id: customerId, storeId },
+      where: { id: customerId, storeId, erasedAt: null },
       select: { id: true, fullName: true, phone: true, isActive: true },
     });
     if (!customer)

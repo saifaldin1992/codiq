@@ -353,13 +353,15 @@ try {
       "UPDATE stores SET market_status = 'pending', market_status_at = now() WHERE id = $1",
       [third.id]
     );
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await mover.query("COMMIT");
-    await assert.rejects(
+    // Listened to before the commit that refuses it: the answer can come before the commit's own.
+    const refused = assert.rejects(
       listing,
       /CODIQ_STORE_SEPARATED/,
       "the listing saw the move and was refused"
     );
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await mover.query("COMMIT");
+    await refused;
   } finally {
     await mover.end();
     await lister.end();

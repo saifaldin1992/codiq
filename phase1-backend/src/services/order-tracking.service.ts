@@ -26,8 +26,8 @@ import { prisma } from "../db/prisma.js";
 
 /** Attempts per 10-minute window, per (store slug, phone). */
 export const ORDER_TRACK_RATE_LIMIT = 10;
-/** Per-IP ceiling for the unauthenticated tracking form (all phones combined). */
-export const ORDER_TRACK_IP_RATE_LIMIT = 60;
+/** Per-IP ceiling for the unauthenticated tracking form, all phones combined (wide: ق-417). */
+export const ORDER_TRACK_IP_RATE_LIMIT = 300;
 
 /** The exact, complete public projection. Exported for the cd1 assertions. */
 export const ORDER_TRACKING_KEYS = [

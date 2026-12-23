@@ -103,7 +103,11 @@ try {
   // ============================================================
   // 3. Enrolment is two steps.
   // ============================================================
-  const begun = await request("/platform/security/totp/begin", { method: "POST", token });
+  const begun = await request("/platform/security/totp/begin", {
+    method: "POST",
+    token,
+    body: { password },
+  });
   assert.equal(begun.status, 200, JSON.stringify(begun.payload));
   const secret = begun.payload.secret;
   assert.match(

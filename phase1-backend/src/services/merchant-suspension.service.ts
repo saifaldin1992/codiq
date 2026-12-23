@@ -28,7 +28,9 @@
  *    learn the platform noticed;
  *  · every store he owns goes inactive, so `resolveStorefrontStore` answers 404
  *    and the storefront, its products, its cart and its checkout vanish together
- *    rather than one screen at a time;
+ *    rather than one screen at a time. Lifting it gives each store the state it had before
+ *    (ق-416): one he had closed is still closed, and one the platform had stopped on its own
+ *    account is still stopped;
  *  · every live session goes with them — HIS, and every STAFF session inside his
  *    stores. ق-192's lesson applies with more force here: a decision that takes
  *    effect on the next login is not a decision, it is a delay of up to eight
@@ -56,6 +58,7 @@
  * platform team itself) are untouched: they still carry no permission code at
  * all, which is what makes them the owner's.
  */
+import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
@@ -75,6 +78,20 @@ interface MerchantSuspensionResult {
   storesAffected: number;
   sessionsRevoked: { merchant: number; staff: number };
 }
+
+/** Every store that is not stopped already; the database keeps what each one was (ق-416). */
+async function stopStores(tx: Prisma.TransactionClient, merchantId: string) {
+  const { count } = await tx.store.updateMany({
+    where: { merchantId, status: { not: "suspended" } },
+    data: { status: "suspended", suspendedWithMerchant: true },
+  });
+  return count;
+}
+
+/** The stores that stopped with him, each to what it was. */
+const returnStores = (tx: Prisma.TransactionClient, merchantId: string) => tx.$executeRaw`
+  UPDATE stores SET status = COALESCE(status_before_suspension, 'active')
+   WHERE merchant_id = ${merchantId}::uuid AND suspended_with_merchant`;
 
 export async function setMerchantSuspension(
   merchantId: string,
@@ -133,10 +150,9 @@ export async function setMerchantSuspension(
   const now = new Date();
   return prisma.$transaction(async (tx) => {
     await tx.merchant.update({ where: { id: merchantId }, data: { isActive: !suspended } });
-    const stores = await tx.store.updateMany({
-      where: { merchantId },
-      data: { isActive: !suspended },
-    });
+    const storesAffected = suspended
+      ? await stopStores(tx, merchantId)
+      : await returnStores(tx, merchantId);
 
     let merchantSessions = 0;
     let staffSessions = 0;
@@ -173,14 +189,14 @@ export async function setMerchantSuspension(
       entityLabel: merchant.businessName || merchant.email,
       action: suspended ? "merchant_suspended" : "merchant_resumed",
       actor,
-      metadata: { reason, storesAffected: stores.count },
+      metadata: { reason, storesAffected },
     });
 
     return {
       merchantId,
       suspended,
       changed: true,
-      storesAffected: stores.count,
+      storesAffected,
       sessionsRevoked: { merchant: merchantSessions, staff: staffSessions },
     };
   });

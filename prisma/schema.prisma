@@ -322,6 +322,10 @@ model Store {
   status                    String                    @default("active") @db.Text
   statusMessage             String?                   @map("status_message") @db.Text
   maintenanceUntil          DateTime?                 @map("maintenance_until") @db.Timestamptz(3)
+  /// ق-416: what a suspended store was, kept by the same trigger; and whether it was stopped with
+  /// its merchant, whose return brings it back, or by a decision of its own.
+  statusBeforeSuspension    String?                   @map("status_before_suspension") @db.Text
+  suspendedWithMerchant     Boolean                   @default(false) @map("suspended_with_merchant")
   /// ق-199: the storefront the merchant owns — identity, announcement strip,
   /// contact, social handles, written policies, guest checkout and the
   /// front-page sections. Every field here is edited from ONE screen
@@ -571,6 +575,8 @@ model Customer {
   isActive           Boolean               @default(true) @map("is_active")
   /// ق-316: optional, given by the customer; the merchant sees it and acts on it himself.
   birthDate          DateTime?             @map("birth_date") @db.Date
+  /// ق-420: he deleted his account. The row stays for his orders and holds nothing that names him.
+  erasedAt           DateTime?             @map("erased_at") @db.Timestamptz(6)
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   store              Store                 @relation(fields: [storeId], references: [id], onDelete: Restrict)
@@ -646,6 +652,42 @@ model PasswordResetToken {
   // Prisma cannot express a partial index, and an @@index here would generate a
   // second FULL index and create drift. Same rule as Merchant.phoneNormalized.
   @@map("password_reset_tokens")
+}
+
+/// ق-420: an account deleted by its owner, and what is still owed for it — `object_keys` to delete
+/// and the note kept outside the database — until `completed_at`. It holds ids and no names.
+model CustomerErasure {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectKind String    @map("subject_kind") @db.Text
+  subjectId   String    @map("subject_id") @db.Uuid
+  objectKeys  String[]  @default([]) @map("object_keys") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
+
+  // What is still owed has a PARTIAL index in the migration; Prisma cannot say it.
+  @@unique([subjectKind, subjectId], map: "customer_erasures_subject_key")
+  @@map("customer_erasures")
+}
+
+/// ق-417: a change of sign-in address, open until both mailboxes confirm it.
+model EmailChangeRequest {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identityKind       String    @map("identity_kind") @db.Text
+  subjectId          String    @map("subject_id") @db.Uuid
+  currentEmail       String    @map("current_email") @db.Text
+  newEmail           String    @map("new_email") @db.Text
+  currentTokenHash   String    @unique(map: "email_change_requests_current_token_key") @map("current_token_hash") @db.Text
+  newTokenHash       String    @unique(map: "email_change_requests_new_token_key") @map("new_token_hash") @db.Text
+  currentConfirmedAt DateTime? @map("current_confirmed_at") @db.Timestamptz(6)
+  newConfirmedAt     DateTime? @map("new_confirmed_at") @db.Timestamptz(6)
+  expiresAt          DateTime  @map("expires_at") @db.Timestamptz(6)
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(6)
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  // One open request per account is a PARTIAL unique index in the migration; Prisma cannot say it.
+  @@index([identityKind, subjectId, createdAt(sort: Desc)], map: "email_change_requests_subject_idx")
+  @@map("email_change_requests")
 }
 
 model PaymentMethod {
@@ -2794,7 +2836,9 @@ model MarketHomeSection {
 /// Marketplace M4: the market's shopper — one account across every store, signed in by phone.
 model Shopper {
   id                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phoneNormalized    String                     @unique @map("phone_normalized") @db.Text
+  /// Null only for an account its owner deleted (ق-420).
+  phoneNormalized    String?                    @unique @map("phone_normalized") @db.Text
+  erasedAt           DateTime?                  @map("erased_at") @db.Timestamptz(6)
   fullName           String?                    @map("full_name") @db.Text
   /// Unique when present (partial index): recovery mails a link to it.
   email              String?                    @db.Text
@@ -4319,7 +4363,8 @@ model StoreWebhookDelivery {
 model StoreDomain {
   id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId       String    @unique @map("store_id") @db.Uuid
-  hostname      String    @unique @db.Text
+  /// Asked for by any store; held by the one that proved it (store_domains_proven_key, partial).
+  hostname      String    @db.Text
   token         String    @db.Text
   status        String    @default("pending_dns") @db.Text
   cfHostnameId  String?   @map("cf_hostname_id") @db.Text
@@ -4329,9 +4374,12 @@ model StoreDomain {
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   verifiedAt    DateTime? @map("verified_at") @db.Timestamptz(6)
   activatedAt   DateTime? @map("activated_at") @db.Timestamptz(6)
+  /// ق-419: since when a held name's records are missing; empty while they are in place.
+  failingSince  DateTime? @map("failing_since") @db.Timestamptz(6)
   store         Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@index([lastCheckedAt], map: "store_domains_waiting_idx")
+  @@index([hostname], map: "store_domains_hostname_idx")
   @@map("store_domains")
 }
 

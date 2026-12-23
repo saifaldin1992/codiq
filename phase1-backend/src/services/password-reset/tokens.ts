@@ -57,14 +57,15 @@ export const RESET_TOKEN_TTL_MS = 45 * 60 * 1000;
  * person — and the per-IP bucket below bites the attacker long before the
  * address bucket protects him.
  *
- * PER IP (20 per hour). This one bounds the SWEEP: without it, one host walks a
+ * PER IP (100 per hour, ق-417: one mobile-network address is a neighbourhood). This one bounds the
+ * SWEEP: without it, one host walks a
  * list of candidate addresses at whatever rate it likes. It is deliberately not
  * the only bucket, because an address bucket alone is trivially defeated by a
  * botnet and an IP bucket alone lets one host pick one victim.
  */
 export const RESET_REQUEST_ADDRESS_LIMIT = 5;
 
-export const RESET_REQUEST_IP_LIMIT = 20;
+export const RESET_REQUEST_IP_LIMIT = 100;
 
 export const RESET_REQUEST_WINDOW_MS = 60 * 60 * 1000;
 
@@ -77,7 +78,7 @@ export const RESET_REQUEST_WINDOW_MS = 60 * 60 * 1000;
  * one character gets a brand-new bucket every single request. Keyed on the
  * token alone, this ceiling limits nothing but an honest person's retries.
  *
- * PER IP (30 per 10 minutes) is therefore the one doing the work. What it is
+ * PER IP (100 per 10 minutes) is therefore the one doing the work. What it is
  * protecting is not the token — guessing 256 bits is not a threat model — it is
  * the CPU: every consume runs `createPasswordHash`, a cost-12 bcrypt hash of
  * roughly a quarter second of work (on the threadpool since D-36 — it used to
@@ -93,7 +94,7 @@ export const RESET_REQUEST_WINDOW_MS = 60 * 60 * 1000;
  */
 export const RESET_CONSUME_TOKEN_LIMIT = 10;
 
-export const RESET_CONSUME_IP_LIMIT = 30;
+export const RESET_CONSUME_IP_LIMIT = 100;
 
 export const RESET_CONSUME_WINDOW_MS = 10 * 60 * 1000;
 
@@ -102,7 +103,7 @@ export const RESET_CONSUME_WINDOW_MS = 10 * 60 * 1000;
  * the migration makes mandatory whenever `invalidated_at` is set: an
  * invalidation nobody can explain is an incident nobody can read.
  */
-type InvalidationReason = "superseded" | "password_changed" | "reset_consumed";
+type InvalidationReason = "superseded" | "password_changed" | "reset_consumed" | "email_changed";
 
 /** The same digest the session tables use for their own token hashes. */
 export function sha256(value: string): string {

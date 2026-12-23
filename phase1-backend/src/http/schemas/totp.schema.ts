@@ -13,8 +13,8 @@ export const secondFactorSchema = z.object({
   code: z.string().trim().min(6).max(32),
 });
 
-export const disableTotpSchema = z.object({
-  // The current password, required to switch the factor off — see the service
+export const totpPasswordSchema = z.object({
+  // The current password, required to switch the factor on or off — see the service
   // for why a live session alone is not enough.
   password: z.string().min(1),
 });

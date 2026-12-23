@@ -1,9 +1,9 @@
 /**
  * Ideas study ح-1 — the merchant turns his own second factor on and off. The
  * owner's four steps (`/platform/security/totp*`), on the merchant's session:
- * status, a secret and QR that enable nothing, a working code that switches it
- * on (the ONLY time the recovery codes are readable), and the current password
- * to switch it off. Staff and members are not merchants and never reach these.
+ * status, the current password for a secret and QR that enable nothing, a working code that
+ * switches it on (the ONLY time the recovery codes are readable), and the password again to
+ * switch it off. Staff and members are not merchants and never reach these.
  */
 import type { Express, Request } from "express";
 import {
@@ -12,7 +12,7 @@ import {
   requireTrustedWriteOrigin,
 } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
-import { disableTotpSchema, secondFactorSchema } from "../../http/schemas/totp.schema.js";
+import { totpPasswordSchema, secondFactorSchema } from "../../http/schemas/totp.schema.js";
 import {
   beginMerchantTotp,
   confirmMerchantTotp,
@@ -35,7 +35,9 @@ export function registerMerchantSecurityRoutes(app: Express) {
     "/merchant/security/totp/begin",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      response.status(200).json(await beginMerchantTotp(await merchantOf(request)));
+      const merchantId = await merchantOf(request);
+      const { password } = parseOrThrow(totpPasswordSchema, request.body ?? {});
+      response.status(200).json(await beginMerchantTotp(merchantId, password));
     })
   );
   app.post(
@@ -52,7 +54,7 @@ export function registerMerchantSecurityRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const merchantId = await merchantOf(request);
-      const { password } = parseOrThrow(disableTotpSchema, request.body ?? {});
+      const { password } = parseOrThrow(totpPasswordSchema, request.body ?? {});
       await disableMerchantTotp(merchantId, password);
       response.status(204).end();
     })

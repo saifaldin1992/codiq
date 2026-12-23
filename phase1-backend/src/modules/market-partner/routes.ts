@@ -10,6 +10,7 @@
  */
 import type { Express } from "express";
 import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import { ADDRESS_CEILING } from "../../http/customer-limits.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -35,7 +36,7 @@ export function registerMarketPartnerRoutes(app: Express) {
       await consumeStorefrontRateLimit({
         scope: "market_partner_enter",
         rawKey: clientIp(request),
-        limit: 30,
+        limit: ADDRESS_CEILING,
         windowMs: 10 * 60 * 1000,
       });
       const input = parseOrThrow(partnerEnterSchema, request.body ?? {});

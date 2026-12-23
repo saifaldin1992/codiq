@@ -747,7 +747,8 @@ try {
   });
   assert.equal(customerMerchantArea.status, 403);
   let loginRateLimitStatus = null;
-  for (let attempt = 0; attempt < 12; attempt += 1) {
+  // ق-417: twelve wrong passwords for one phone; the thirteenth waits.
+  for (let attempt = 0; attempt < 13; attempt += 1) {
     const response = await request(`/store/${storeA.slug}/account/login`, {
       method: "POST",
       body: { phone: "+9647799999999", password: "InvalidPhase9Password123!" },

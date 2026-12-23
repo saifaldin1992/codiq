@@ -201,16 +201,16 @@ export async function limitStorefrontWrite(
  * generous ceiling — useful because it separates honest shoppers from each other
  * — and a second, much wider bucket keyed on the ADDRESS, which the caller
  * cannot change, is the wall a rotating script actually hits. Neither alone is
- * enough: the first is forgeable, the second is shared.
+ * enough: the first is forgeable, the second is shared. No key yet: the address alone (ق-417).
  */
 export async function limitStorefrontWriteWithAddressCeiling(
   request: Request,
   scope: string,
-  rawKey: string,
+  rawKey: string | undefined,
   limit: number,
   addressLimit: number
 ) {
-  await limitStorefrontWrite(request, scope, rawKey, limit);
+  if (rawKey !== undefined) await limitStorefrontWrite(request, scope, rawKey, limit);
   await consumeStorefrontRateLimit({
     scope: `${scope}_addr`,
     rawKey: `${request.params.storeSlug}:${clientIp(request)}`,

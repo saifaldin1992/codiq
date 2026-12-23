@@ -16,6 +16,10 @@ import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
+// ق-417: a confirmed address changes by two mails, so the platform must look able to send.
+process.env.CODIQ_SMTP_HOST ??= "smtp.invalid.test";
+process.env.CODIQ_SMTP_FROM ??= "codiq@example.test";
+process.env.CODIQ_PUBLIC_BASE_URL ??= "https://codiq.test";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
@@ -159,7 +163,9 @@ try {
     },
   });
   assert.equal(profile.status, 200, JSON.stringify(profile.payload));
-  assert.equal(profile.payload.shopper.email, "ali@example.com");
+  assert.equal(profile.payload.shopper.email, ok.payload.email, "it waits for both mailboxes");
+  const { pending } = (await a.request("/market/me/email-change")).payload;
+  assert.equal(pending.email, "ali@example.com", "ق-417");
   assert.deepEqual(profile.payload.shopper.interests, [phones.id]);
   summary.profile = true;
 

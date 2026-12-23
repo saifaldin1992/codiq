@@ -200,26 +200,18 @@ try {
   // check: exercising 48 real checkouts through four fixture customers would
   // prove the same sentence and cost a minute of CI for it.
   const { readFileSync } = await import("node:fs");
-  const routeSources = {
-    "routes/storefront.ts": readFileSync(
-      new URL("../src/http/routes/storefront.ts", import.meta.url),
-      "utf8"
-    ),
-    "routes/marketing.ts": readFileSync(
-      new URL("../src/http/routes/marketing.ts", import.meta.url),
-      "utf8"
-    ),
-  };
-  // Every scope whose caller-supplied key was the defect. `customer_register`
-  // and `customer_login` are absent on purpose: both are already keyed on the
-  // address itself, which the caller cannot change.
+  const sourceOf = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+  // Every scope whose key the caller supplies: a cart token, or a phone number (ق-417).
   const mustCarryCeiling = [
-    { file: "routes/storefront.ts", scope: "cart_write" },
-    { file: "routes/storefront.ts", scope: "checkout" },
-    { file: "routes/marketing.ts", scope: "coupon_preview" },
+    { file: "http/routes/storefront.ts", scope: "cart_write" },
+    { file: "http/routes/storefront.ts", scope: "checkout" },
+    { file: "http/routes/storefront.ts", scope: "customer_register" },
+    { file: "http/routes/marketing.ts", scope: "coupon_preview" },
+    { file: "modules/landing-orders/routes.ts", scope: "checkout" },
+    { file: "modules/market-cart/routes.ts", scope: "market_checkout" },
   ];
   const unguarded = mustCarryCeiling.filter(({ file, scope }) =>
-    new RegExp(`limitStorefrontWrite\\(\\s*request,\\s*"${scope}"`).test(routeSources[file])
+    new RegExp(`limitStorefrontWrite\\(\\s*request,\\s*"${scope}"`).test(sourceOf(file))
   );
   assert.deepEqual(
     unguarded,
@@ -227,11 +219,16 @@ try {
     `ق-196: ${unguarded.map((row) => `${row.file} → ${row.scope}`).join(", ")} fell back to the plain limiter, whose key the caller chooses. ` +
       `Registration allows eight accounts per address per ten minutes and each gets its own fresh per-caller budget, so without the address ceiling one address mints them without bound.`
   );
+  // `limitPerson` is the same pair of budgets under a shorter name: it is held to that here.
+  assert.match(
+    sourceOf("http/customer-limits.ts"),
+    /function limitPerson\([^)]*\) \{\s*await limitStorefrontWriteWithAddressCeiling\(request, scope, person, limit, ADDRESS_CEILING\);/,
+    "ق-196: limitPerson consumes the address ceiling"
+  );
+  const withCeiling = "(limitStorefrontWriteWithAddressCeiling|limitPerson)";
   for (const { file, scope } of mustCarryCeiling) {
     assert.ok(
-      new RegExp(`limitStorefrontWriteWithAddressCeiling\\(\\s*request,\\s*"${scope}"`).test(
-        routeSources[file]
-      ),
+      new RegExp(`${withCeiling}\\(\\s*request,\\s*"${scope}"`).test(sourceOf(file)),
       `ق-196: ${file} → ${scope} must consume the address ceiling`
     );
   }

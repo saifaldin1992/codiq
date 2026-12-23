@@ -5,12 +5,12 @@
 import type { Express } from "express";
 import {
   asyncRoute,
-  limitStorefrontWriteWithAddressCeiling,
   refundStorefrontWriteWithAddressCeiling,
   requireTrustedWriteOrigin,
 } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
+import { ADDRESS_CEILING, limitPerson } from "../../http/customer-limits.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
 import {
@@ -122,7 +122,7 @@ export function registerMarketCartRoutes(app: Express) {
         await consumeStorefrontRateLimit({
           scope: "market_coupon_preview_ip",
           rawKey: clientIp(request),
-          limit: 120,
+          limit: ADDRESS_CEILING,
           windowMs: 10 * 60 * 1000,
         });
       }
@@ -135,9 +135,9 @@ export function registerMarketCartRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { shopper } = await requireShopper(request);
-      // The storefront checkout's budget (12 per shopper, 40 per address): each POST can try a
-      // coupon code, so the summary's limit meant nothing without this (review batch 2, م-١٤).
-      await limitStorefrontWriteWithAddressCeiling(request, "market_checkout", shopper.id, 12, 40);
+      // The storefront checkout's budgets: each POST can try a coupon code, so the summary's
+      // limit meant nothing without this (review batch 2, م-١٤).
+      await limitPerson(request, "market_checkout", shopper.id, 12);
       const input = parseOrThrow(placeOrderSchema, request.body ?? {});
       const result = await placeMarketOrder(
         shopper,

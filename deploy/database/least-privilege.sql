@@ -38,10 +38,12 @@ REVOKE UPDATE, DELETE ON TABLE
   settlements, shopper_points_entries, store_audit_events, subscription_events,
   subscription_payment_corrections, subscription_payments
 FROM codiq_app;
--- Except the columns that name a customer, which are emptied when he is forgotten (ق-405). The
+-- Except the columns that name a customer, which are emptied when he is forgotten (ق-405, ق-420). The
 -- trigger on each table takes NULL there and nothing else.
 GRANT UPDATE (recipient_phone, message_body) ON TABLE order_whatsapp_sends TO codiq_app;
 GRANT UPDATE (phone_normalized) ON TABLE customer_reliability_lookups TO codiq_app;
+GRANT UPDATE (note) ON TABLE order_status_events TO codiq_app;
+GRANT UPDATE (entity_label, entity_secondary, metadata) ON TABLE store_audit_events TO codiq_app;
 
 -- A TIME LIMIT ON EVERYTHING. One slow statement, one lock nobody releases or one forgotten
 -- transaction would otherwise hold every other request behind it. On the role, so that it reaches

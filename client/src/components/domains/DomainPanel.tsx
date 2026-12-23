@@ -11,6 +11,7 @@ import { notifyDone } from "@/lib/notify";
 import { useDashboardResource } from "@/lib/use-dashboard-resource";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import { PlanGate } from "@/components/plans/PlanGate";
 import {
   ConnectForm,
   DomainState,
@@ -51,12 +52,13 @@ function Connected({
     if (await hooks.remove()) notifyDone(t("domains.removed"));
   }
   const waiting = domain.status === "pending_dns" || domain.status === "pending_tls";
+  const incomplete = domain.status === "pending_dns" || domain.failingSince !== null;
   return (
     <div className="space-y-3">
       <DomainState domain={domain} />
-      {domain.status === "pending_dns" ? <RecordsTable records={records} /> : null}
+      {incomplete ? <RecordsTable records={records} /> : null}
       <div className="flex flex-wrap items-center gap-2">
-        {waiting ? (
+        {waiting || incomplete ? (
           <Button type="button" onClick={() => void hooks.check()} data-testid="domain-check">
             {t("domains.check")}
           </Button>
@@ -88,7 +90,9 @@ export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
       {overview?.domain ? (
         <Connected domain={overview.domain} records={overview.records} hooks={hooks} />
       ) : overview?.configured ? (
-        <ConnectForm connect={async (hostname) => (await hooks.connect(hostname)) !== null} />
+        <PlanGate storeSlug={storeSlug} feature="custom_domain">
+          <ConnectForm connect={async (hostname) => (await hooks.connect(hostname)) !== null} />
+        </PlanGate>
       ) : null}
     </Card>
   );

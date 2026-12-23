@@ -12,7 +12,7 @@
 import type { Express } from "express";
 import { asyncRoute, cachePublicStorefront, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
-import { clientIp } from "../../http/client-ip.js";
+import { limitByPhone } from "../../http/customer-limits.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import { optionalShopper, requireShopper } from "../market-account/shopper-auth.js";
 import {
@@ -182,13 +182,19 @@ export function registerMarketHelpRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const shopper = await optionalShopper(request);
+      await limitByPhone(request, {
+        scope: "market_contact",
+        place: "market",
+        phone: request.body?.phone,
+        limit: 5,
+        windowMs: 60 * 60 * 1000,
+      });
       response
         .status(201)
         .json(
           await submitContactMessage(
             parseOrThrow(contactSchema, request.body ?? {}),
-            shopper?.id ?? null,
-            clientIp(request)
+            shopper?.id ?? null
           )
         );
     })

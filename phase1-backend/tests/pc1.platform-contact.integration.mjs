@@ -17,8 +17,8 @@
  *      grants the platform's own published channels.
  *   4. WHATSAPP FOLLOWS THE PHONE UNLESS IT IS SET. Proven the only way that
  *      means anything: change the phone afterwards and watch WhatsApp move.
- *   5. CHANGING THE OWNER'S EMAIL IS RE-AUTHENTICATED, LEAVES THE PASSWORD
- *      ALONE, AND LEAVES HIM SIGNED IN. The password hash is compared byte for
+ *   5. CHANGING THE OWNER'S EMAIL IS RE-AUTHENTICATED, WAITS FOR BOTH MAILBOXES
+ *      (ق-417), LEAVES THE PASSWORD ALONE, AND LEAVES HIM SIGNED IN. The password hash is compared byte for
  *      byte before and after, and the old password is used to sign in again
  *      under the NEW address — «و لا حاجة لتغيير كلمة السر», tested rather than
  *      promised.
@@ -29,6 +29,7 @@
  *      worth having — both addresses for an email change.
  */
 import assert from "node:assert/strict";
+import { confirmBothMailboxes } from "./helpers/email-change.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -38,6 +39,10 @@ const testId = `pc1-${Date.now()}`;
 process.env.SESSION_JWT_SECRET =
   process.env.SESSION_JWT_SECRET ?? "pc1-test-secret-only-not-for-production";
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
+// ق-417: a change of address mails both mailboxes, so the platform must look able to send.
+process.env.CODIQ_SMTP_HOST = "smtp.invalid.test";
+process.env.CODIQ_SMTP_FROM = "codiq@example.test";
+process.env.CODIQ_PUBLIC_BASE_URL = "https://pc1.example.test";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 process.env.DATABASE_URL = testDatabaseUrl;
@@ -610,8 +615,10 @@ try {
     body: { currentPassword: ownerPassword, email: newOwnerEmail },
   });
   assert.equal(changed.status, 200, JSON.stringify(changed.payload));
-  assert.equal(changed.payload.email, newOwnerEmail);
-  assert.equal(changed.payload.previousEmail, ownerEmail);
+  assert.equal(changed.payload.email, ownerEmail, "ق-417: it waits for both mailboxes");
+  assert.equal(changed.payload.pending.email, newOwnerEmail);
+  const agreed = await confirmBothMailboxes(request, prisma, ownerEmail, newOwnerEmail);
+  assert.deepEqual(agreed.payload, { state: "done", email: newOwnerEmail });
 
   // «و لا حاجة لتغيير كلمة السر» — the hash is byte-identical, and the old
   // password signs him in under the NEW address.

@@ -11,6 +11,7 @@ import {
   pageOf,
   encodeListCursor,
 } from "../../../services/list-page.js";
+import { ERASED_NAME } from "../../../services/erased-name.js";
 import { paymentsMode, lenders, monthlyFor } from "../providers.js";
 import { expireStalePayments } from "./card.js";
 
@@ -116,7 +117,9 @@ export async function paymentsForOwner(input: {
       paidAt: row.paidAt,
       store: row.store,
       order: row.order,
-      shopperPhone: `•••${row.shopper.phoneNormalized.slice(-4)}`,
+      shopperPhone: row.shopper.phoneNormalized
+        ? `•••${row.shopper.phoneNormalized.slice(-4)}`
+        : ERASED_NAME,
     })),
     nextCursor,
   };

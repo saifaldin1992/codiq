@@ -12,7 +12,8 @@ import {
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
-import { OwnerEmailCard, OwnerTotpCard } from "@/components/OwnerAccountPanels";
+import { OwnerTotpCard } from "@/components/OwnerAccountPanels";
+import { OwnerEmailCard } from "@/components/OwnerEmailCard";
 import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
 import { NavGroups } from "@/components/dashboard-shell/nav-groups";
 import { MenuIdentity } from "@/components/dashboard-shell/staff-parts";

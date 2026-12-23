@@ -14,6 +14,7 @@ export const arPrescription = {
   "prescription.rejected.title": "الوصفة مرفوضة — أعد الرفع",
   "prescription.rejected.detail":
     "رفض المتجر الوصفة المرفوعة. ارفع صورة أوضح أو وصفة صحيحة لمتابعة الطلب.",
+  "prescription.gone": "تعذّر عرض صورة الوصفة. تُحذف الصورة بعد سنة من انتهاء الطلب.",
   "prescription.uploaded": "الوصفة المرفوعة",
   "prescription.upload": "رفع الوصفة",
   "prescription.uploading": "جارٍ الرفع…",

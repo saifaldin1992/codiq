@@ -21,6 +21,7 @@ export const arDomains = {
   "domains.check": "تحقّق الآن",
   "domains.auto": "نتحقّق تلقائياً كلّ نصف ساعة.",
   "domains.live": "متجرك يفتح الآن على {hostname}.",
+  "domains.keep": "أبقِ السجلّين عند مزوّد نطاقك ما دام النطاق يعمل.",
   "domains.remove": "احذف النطاق",
   "domains.removeAsk": "فكّ {hostname} عن متجرك؟ سيعود متجرك إلى عنوانه على المنصّة فقط.",
   "domains.removed": "فُكّ النطاق.",

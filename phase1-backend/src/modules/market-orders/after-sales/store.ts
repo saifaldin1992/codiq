@@ -188,6 +188,11 @@ export async function confirmHandover(
   const steps: Array<{ from: string; order: Awaited<ReturnType<typeof transitionOrderStatus>> }> =
     [];
   const done = await prisma.$transaction(async (tx) => {
+    // First: the completion below reads it, and writes «without a code» when it is unused (ق-418).
+    await tx.orderHandoverCode.update({
+      where: { orderId: order.id },
+      data: { usedAt: new Date() },
+    });
     let version = order.version;
     let from = order.status;
     if (order.status === "preparation") {
@@ -210,10 +215,6 @@ export async function confirmHandover(
       tx
     );
     steps.push({ from, order: completed });
-    await tx.orderHandoverCode.update({
-      where: { orderId: order.id },
-      data: { usedAt: new Date() },
-    });
     await tx.storeOrder.update({
       where: { id: order.id },
       data: { deliveryStage: null, deliveryStageAt: null },

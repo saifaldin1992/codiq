@@ -2,7 +2,8 @@
  * Ideas study ح-1 — the merchant's OPTIONAL second factor, end to end:
  *
  *   1. off by default, and the sign-in answers what it always answered;
- *   2. enrolment is two steps — `begin` enables nothing, a wrong code enables nothing;
+ *   2. enrolment is two steps — `begin` asks for the password and enables nothing, a wrong code
+ *      enables nothing;
  *   3. on: the password alone is refused with SECOND_FACTOR_REQUIRED, a wrong code
  *      with INVALID_SECOND_FACTOR, and a right code signs in — once (no replay);
  *   4. a recovery code signs in once and says so; the count drops;
@@ -56,7 +57,11 @@ try {
   assert.equal(off.payload.totp.enabled, false, "ح-1: nobody is enrolled until he asks");
 
   // ── 2. two-step enrolment ────────────────────────────────────────────────
-  const begun = await request("/merchant/security/totp/begin", { method: "POST", token });
+  const begun = await request("/merchant/security/totp/begin", {
+    method: "POST",
+    token,
+    body: { password },
+  });
   assert.equal(begun.status, 200, JSON.stringify(begun.payload));
   const secret = begun.payload.secret;
   assert.match(begun.payload.uri, /^otpauth:\/\/totp\//);

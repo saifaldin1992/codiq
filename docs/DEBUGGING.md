@@ -52,9 +52,10 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm banners:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plan-change:test`، `pnpm plans:test`، `pnpm platform-customers:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plan-change:test`، `pnpm plans:test`، `pnpm platform-customers:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/api-keys` | — |
 | `modules/customer-birthday` | — |
+| `modules/customer-erasure` | `pnpm customer-erasure:test` |
 | `modules/customer-groups` | — |
 | `modules/customer-invoice` | — |
 | `modules/customer-reliability` | — |
@@ -62,6 +63,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
 | `modules/digital-products` | — |
+| `modules/email-change` | — |
 | `modules/invoice-settings` | — |
 | `modules/landing-orders` | `pnpm landing-orders:test` |
 | `modules/manual-orders` | `pnpm manual-orders:test` |
@@ -111,7 +113,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -120,7 +122,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
-| `services/password-reset` | `pnpm pr1:test` |
+| `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
@@ -128,10 +130,11 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (559)
+## ٥. فهرس رموز الأخطاء (566)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
+| `ACCOUNT_ERASED` | 409 | — | http/separation-refusals.ts |
 | `ACCOUNT_HAS_NO_PASSWORD` | 409 | لا توجد كلمة مرور لهذا الحساب بعد — عيّن كلمة مرورك الأولى من صفحة حسابك. | services/password.service.ts |
 | `ACCOUNT_HAS_PASSWORD` | 409 | هذا الحساب يملك كلمة مرور بالفعل. | auth/auth.service.ts |
 | `ADDON_NOT_FOUND` | 422 | إحدى الإضافات ليست من إضافات هذا المنتج. | modules/market-catalog/merchant.service.ts |
@@ -247,7 +250,6 @@ pnpm market:cart                               # اختبار واحد
 | `DOMAIN_INVALID` | 422 | — | modules/store-domains/service.ts |
 | `DOMAIN_NOT_FOUND` | 404 | لا نطاق مربوطاً بمتجرك. | modules/store-domains/service.ts |
 | `DOMAIN_PROVIDER_UNAVAILABLE` | 502 | تعذّر فكّ النطاق لدى مزوّد الشهادات الآن — بقي النطاق مربوطاً. جرّب بعد قليل. | modules/store-domains/service.ts |
-| `DOMAIN_TAKEN` | 409 | هذا النطاق مربوط بمتجر آخر. | modules/store-domains/service.ts |
 | `DOMAINS_NOT_CONFIGURED` | 503 | ربط النطاقات غير مفعّل على المنصّة بعد. | modules/store-domains/service.ts |
 | `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
 | `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon-admin.service.ts |
@@ -263,6 +265,8 @@ pnpm market:cart                               # اختبار واحد
 | `DUPLICATE_UPGRADE_REQUEST` | 409 | لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد. | http/errors.ts، services/entitlement/merchants.ts |
 | `DUPLICATE_VARIANT` | 422 | ذُكر المتغيّر نفسه أكثر من مرّة. | modules/product-costs/service.ts |
 | `DUPLICATE_VARIANT_SKU` | 409 | A variant with this SKU already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
+| `EMAIL_CHANGE_LINK_INVALID` | 400 | الرابط غير صالح أو انتهى. اطلب تغيير البريد من جديد من صفحة حسابك. | services/email-change.service.ts |
+| `EMAIL_CHANGE_NEEDS_MAIL` | 409 | تغيير البريد يحتاج رسالتي تأكيد، وإرسال البريد غير مفعّل على المنصة الآن. | services/email-change.service.ts |
 | `EMAIL_CONFIRM_LINK_INVALID` | 400 | رابط التأكيد غير صالح أو انتهى — اطلب رابطاً جديداً من صفحة حسابك. | modules/market-account/password-auth.ts |
 | `EMAIL_RESERVED_FOR_MERCHANT` | 409 | — | auth/auth.service.ts |
 | `EMAIL_RESERVED_FOR_PLATFORM_OWNER` | 409 | — | auth/auth.service.ts، http/errors.ts، services/manual-provisioning.service.ts و1 غيرها |
@@ -375,7 +379,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_OVERRIDE_WINDOW` | 422 | نهاية التجاوز بعد بدايته. | services/availability/overrides.ts |
 | `INVALID_OVERRIDES` | 400 | overrides يجب أن تكون مصفوفة بعنصر واحد على الأكثر لكل رمز صلاحية. | services/platform-staff.service.ts، services/staff.service.ts |
 | `INVALID_OWNER_NAME` | 422 | الاسم الشخصي يجب أن يتكون من حرفين على الأقل. | auth/contact-normalize.ts |
-| `INVALID_PASSWORD` | 422 | كلمة المرور الحالية غير صحيحة. | services/account-totp.ts، services/owner-account.service.ts، services/password.service.ts |
+| `INVALID_PASSWORD` | 422 | كلمة المرور الحالية غير صحيحة. | services/own-password.ts، services/owner-account.service.ts، services/password.service.ts |
 | `INVALID_PAYMENT_DATE` | 422 | تاريخ الدفعة اليوم أو قبله. | services/finance/merchant-payments.ts |
 | `INVALID_PERMISSION_CODE` | 422 | رمز الصلاحية ليس ضمن مصفوفة صلاحيات المنصة المعتمدة. | auth/platform-permissions.ts، auth/staff-permissions.ts |
 | `INVALID_PHONE` | 400، 422 | اكتب الرقم بصيغة 07XXXXXXXXX أو ‎+9647XXXXXXXXX. | auth/contact-normalize.ts، modules/customer-reliability/routes.ts، modules/market-account/account.service.ts و2 غيرها |
@@ -451,13 +455,15 @@ pnpm market:cart                               # اختبار واحد
 | `MERCHANT_INVITATION_EXPIRED` | 410 | — | auth/merchant-invitation.ts |
 | `MERCHANT_INVITATION_PENDING` | 409 | لم يقبل الدعوة بعد — هو وحده من يفعّل عضويّته بقبولها. | services/merchant-team.service.ts |
 | `MERCHANT_MEMBER_EXISTS` | 409 | هذا الشخص في فريقك الإداري أصلاً. | services/merchant-team-invitation.service.ts |
-| `MERCHANT_NO_ACTIVE_STORE` | 403 | حسابك سليم، لكن لا يوجد متجر نشط مرتبط به حالياً. تواصل مع إدارة المنصة لإعادة تفعيل متجرك. | auth/auth.service.ts |
+| `MERCHANT_NO_ACTIVE_STORE` | 403 | حسابك سليم، لكن لا متجر مرتبط به حالياً. تواصل مع إدارة المنصة. | auth/merchant-landing.ts |
 | `MERCHANT_NOT_FOUND` | 404 | لا تاجر بهذا البريد. | http/routes/platform-services.ts، services/target-exists.ts |
 | `MERCHANT_PENDING_APPROVAL` | 403 | طلب تسجيلك قيد مراجعة إدارة المنصة؛ ستصلك الموافقة قريباً. | auth/auth.service.ts |
 | `MERCHANT_PERMISSION_DENIED` | 403 | دورك في فريق التاجر لا يشمل هذا. | auth/merchant-context.ts |
 | `MERCHANT_PLACEMENT_SHARED` | 409 | — | http/separation-refusals.ts |
 | `MERCHANT_SCOPE_DENIED` | 403 | هذه الصفحة لصاحب المتجر وفريقه الإداري. | auth/merchant-context.ts |
+| `MERCHANT_STILL_SUSPENDED` | 409 | تاجر هذا المتجر موقوف — ارفع إيقاف التاجر من شاشة التجار. | services/availability/store-status.ts |
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
+| `MERCHANT_WIDE_SETTING_DENIED` | 403 | هذا الإعداد يسري على كلّ متاجر التاجر، فيغيّره التاجر نفسه أو مديره العام. | auth/permission-check.ts |
 | `MESSAGE_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/messaging/inbox.ts، modules/messaging/moderation.ts، modules/messaging/thread.ts |
 | `MISSING_MERCHANT_STORE_CONTEXT` | 500 | — | auth/identity.ts |
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
@@ -496,6 +502,7 @@ pnpm market:cart                               # اختبار واحد
 | `PARTNER_TOKEN_INVALID` | 401 | رابط الدخول غير صالح — افتح السوق من التطبيق مجدداً. | modules/market-partner/partner/sign-in.ts |
 | `PARTNER_TOKEN_USED` | 401 | استُعمل رابط الدخول هذا من قبل — افتح السوق من التطبيق مجدداً. | modules/market-partner/partner/sign-in.ts |
 | `PASSWORD_CHANGE_REQUIRED` | 403 | كلمة المرور الحالية اختارها التاجر عند إضافتك. غيّرها من «الأمان» لتتابع — بعدها لا يعرفها غيرك. | auth/merchant-context.ts، auth/merchant-password.ts، auth/staff-permissions.ts |
+| `PASSWORD_REQUIRED` | 422 | اكتب كلمة مرور حسابك لتأكيد الحذف. | modules/customer-erasure/routes.ts |
 | `PASSWORD_UNCHANGED` | 422 | كلمة المرور الجديدة مطابقة للحالية. اختر كلمة مختلفة. | services/password.service.ts |
 | `PAYMENT_ALREADY_CORRECTED` | 409 | هذه الدفعة مُصحَّحة من قبل. | services/entitlement/subscription-payments.ts، services/finance/merchant-payments.ts |
 | `PAYMENT_AMOUNT_MISMATCH` | 422 | المبلغ في الإشعار لا يطابق الطلب. | modules/market-payments/payments/card.ts |
@@ -516,6 +523,7 @@ pnpm market:cart                               # اختبار واحد
 | `PLAN_NOT_BILLED` | 409 | التاجر في شهر التجربة — انقله إلى خطة مدفوعة أولاً ثمّ سجّل الدفعة. | services/entitlement/subscription-payments.ts |
 | `PLAN_NOT_FOUND` | 404 | لا خطّة بهذا الرمز. | http/routes/platform-services.ts |
 | `PLATFORM_ACCESS_REVOKED` | 401 | أُوقف حساب طاقم المنصة هذا ولم تعد الجلسة صالحة للاستخدام. | auth/platform-permissions.ts |
+| `PLATFORM_ADDRESS_ONLY` | 404 | هذا العنوان يفتح متجره فقط. افتح هذه الصفحة على عنوان المنصّة. | http/store-address.ts |
 | `PLATFORM_BRAND_NOT_FOUND` | 404 | العلامة غير موجودة. | modules/platform-brands/service.ts |
 | `PLATFORM_BRAND_TAKEN` | 409 | توجد علامة بهذا الاسم أو العنوان. | modules/platform-brands/service.ts |
 | `PLATFORM_COUPON_ACCOUNT_ONLY` | 422 | كوبونات السوق لحسابات السوق فقط. | services/platform-rewards.service.ts |
@@ -591,6 +599,7 @@ pnpm market:cart                               # اختبار واحد
 | `SAVED_REPLY_NOT_FOUND` | 404 | الردّ الجاهز غير موجود. | modules/messaging/saved-replies.ts |
 | `SECOND_FACTOR_ENROLMENT_REQUIRED` | 403 | فعّل تطبيق المصادقة أولاً — الرمز الثنائي إلزامي لطاقم المنصة قبل الوصول لأي شاشة. | auth/platform-permissions.ts |
 | `SECOND_FACTOR_REQUIRED` | 401 | أدخل رمز تطبيق المصادقة. | services/account-totp.ts، services/platform-staff.service.ts |
+| `SECOND_FACTOR_STOPPED` | 429 | توقّف إدخال الرمز ساعة بعد عشر محاولات غير صحيحة. إن لم تكن أنت، فغيّر كلمة مرورك الآن. | services/second-factor-attempts.ts |
 | `SERVICE_NOT_FOUND` | 404 | الخدمة المطلوبة غير موجودة. | services/availability/catalogue.ts، services/availability/overrides.ts، services/maintenance.service.ts |
 | `SETTING_ABOVE_CEILING` | 422 | — | services/config.service.ts |
 | `SETTING_LEVEL_NOT_ALLOWED` | 422 | — | services/config.service.ts |

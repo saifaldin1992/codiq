@@ -19,9 +19,9 @@ export function saasConfig(environment: NodeJS.ProcessEnv = process.env) {
   return { zone, token, base: testBase || API };
 }
 
-type Hostname = { id: string; status: string; ssl?: { status?: string } };
+type Hostname = { id: string; hostname?: string; status: string; ssl?: { status?: string } };
 
-async function call(path: string, init: RequestInit = {}): Promise<Hostname | null> {
+async function call<T = Hostname>(path: string, init: RequestInit = {}): Promise<T | null> {
   const config = saasConfig();
   if (!config) throw new Error("Cloudflare for SaaS is not configured");
   const response = await fetch(`${config.base}/zones/${config.zone}${path}`, {
@@ -31,7 +31,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Hostname | nu
   });
   const body = (await response.json().catch(() => null)) as {
     success?: boolean;
-    result?: Hostname | null;
+    result?: T | null;
     errors?: { message?: string }[];
   } | null;
   if (!response.ok || !body?.success) {
@@ -41,11 +41,22 @@ async function call(path: string, init: RequestInit = {}): Promise<Hostname | nu
   return body.result ?? null;
 }
 
-export const createHostname = (hostname: string) =>
-  call("/custom_hostnames", {
-    method: "POST",
-    body: JSON.stringify({ hostname, ssl: { method: "http", type: "dv" } }),
-  });
+/** The zone's hostname for a name: a new one, or the one made by a call whose answer was lost. */
+export async function ensureHostname(hostname: string) {
+  try {
+    return await call("/custom_hostnames", {
+      method: "POST",
+      body: JSON.stringify({ hostname, ssl: { method: "http", type: "dv" } }),
+    });
+  } catch (error) {
+    if ((error as { status?: number }).status !== 409) throw error;
+    const query = `?hostname=${encodeURIComponent(hostname)}`;
+    const there = await call<Hostname[]>(`/custom_hostnames${query}`);
+    const same = there?.find((one) => one.hostname === hostname);
+    if (!same) throw error;
+    return same;
+  }
+}
 
 export const readHostname = (id: string) => call(`/custom_hostnames/${encodeURIComponent(id)}`);
 

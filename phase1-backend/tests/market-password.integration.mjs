@@ -7,7 +7,7 @@
  *   2. Sign-in: one refusal for «unknown phone» and «wrong password»; a disabled account is 403.
  *   3. Buying waits: checkout refuses an unconfirmed shopper before anything else.
  *   4. The link: confirms once; a reused, tampered or superseded link is a 400.
- *   5. Changing the email unconfirms it and mails the new address; removing it is refused.
+ *   5. A confirmed email changes when both mailboxes agree (ق-417); removing it is refused.
  *   6. Recovery: a reset link for a CONFIRMED address only, back to /market/account, the new
  *      password works and the old one does not.
  *   7. A store's customer row with the same phone is never claimed; the shopper gets his own row.
@@ -21,6 +21,7 @@ import {
   loginTestShopper,
   registerTestShopper,
 } from "./helpers/market-shopper.mjs";
+import { confirmBothMailboxes } from "./helpers/email-change.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 process.env.CODIQ_PUBLIC_BASE_URL ??= "https://codiq.test";
@@ -192,8 +193,9 @@ try {
   const emailA2 = `${testId}-a2@codiq.test`;
   const changed = await a.send("/market/me", { method: "PUT", body: profile(emailA2) });
   assert.equal(changed.status, 200, JSON.stringify(changed.payload));
-  assert.equal(changed.payload.shopper.emailVerified, false, "a new address is unconfirmed");
-  assert.ok(await lastMail("shopper.email_confirm", emailA2), "…and mailed");
+  assert.equal(changed.payload.shopper.email, emailA, "his address is still the confirmed one");
+  const agreed = await confirmBothMailboxes(a.send, prisma, emailA, emailA2);
+  assert.deepEqual(agreed.payload, { state: "done", email: emailA2 });
   const removed = await a.send("/market/me", { method: "PUT", body: profile(null) });
   assert.equal(removed.status, 422, "the recovery address cannot be removed");
   await prisma.shopper.update({ where: { id: made.shopper.id }, data: { emailVerifiedAt: null } });

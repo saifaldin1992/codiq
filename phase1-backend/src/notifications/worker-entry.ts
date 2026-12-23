@@ -61,6 +61,7 @@ import { dealStartJob } from "../modules/push-notifications/deal-start.js";
 import { broadcastSweepJob } from "../modules/push-notifications/broadcast.js";
 import { webhookSweepJob } from "../modules/store-webhooks/dispatch.js";
 import { domainSweepJob } from "../modules/store-domains/service.js";
+import { ERASURE_REPLAY_INTERVAL_MS, erasureJob } from "../modules/customer-erasure/job.js";
 import { lenderSweep } from "../modules/market-payments/payments/lender-sync.js";
 import { partnerLinksSweep } from "../modules/market-partner/partner/complete.js";
 import { paymentsCatchUp } from "../modules/market-payments/payments/after-order.js";
@@ -218,6 +219,8 @@ const JOBS: ScheduledJob[] = [
   { name: "lender-cancel", everyMs: 0, run: () => lenderSweep() },
   // ق-412: partner payments whose handling was cut off, finished with the order they had placed.
   { name: "partner-links", everyMs: 0, run: () => partnerLinksSweep() },
+  // ق-420: what a deleted account still owes, and whoever an older copy brought back.
+  { name: "erasure", everyMs: ERASURE_REPLAY_INTERVAL_MS, run: () => erasureJob() },
   {
     name: "retention",
     everyMs: intervalFromEnv(

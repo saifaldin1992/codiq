@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**186 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**188 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -29,17 +29,19 @@
 | `coupon_redemptions` | `CouponRedemption` | 8 | ✓ | `Coupon`، `Customer`، `Store`، `StoreOrder` |  |
 | `coupons` | `Coupon` | 22 | ✓ | `CustomerGroup`، `Store`، `StoreAuditEvent` |  |
 | `customer_addresses` | `CustomerAddress` | 11 | ✓ | `Customer`، `Store` |  |
+| `customer_erasures` | `CustomerErasure` | 6 |  |  | ق-420: an account deleted by its owner, and what is still owed for it — `object_keys` to delete and the note kept outside the database — until `completed_at`… |
 | `customer_group_members` | `CustomerGroupMember` | 4 | ✓ | `Customer`، `CustomerGroup` | Ideas study ت-2 — one customer in one group; both keys carry the store. |
 | `customer_groups` | `CustomerGroup` | 4 | ✓ | `Store` | Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …). |
 | `customer_identities` | `CustomerIdentity` | 3 |  |  | Phase 32 (ق-277): one row per normalised phone across the platform — the seed of a shopper identity that spans stores. Grants nothing; see the migration. |
 | `customer_reliability_lookups` | `CustomerReliabilityLookup` | 7 | ✓ | `Store` | ق-365 — every phone a merchant typed to see its platform-wide delivery record: the daily allowance is counted from these rows, and the owner can answer «who … |
 | `customer_sessions` | `CustomerSession` | 8 |  | `Customer` |  |
-| `customers` | `Customer` | 17 | ✓ | `CustomerIdentity`، `Shopper`، `Store` |  |
+| `customers` | `Customer` | 18 | ✓ | `CustomerIdentity`، `Shopper`، `Store` |  |
 | `data_cells` | `DataCell` | 9 |  |  | ق-254 / ADR-007: an environment store data can live in. One `shared` cell (the platform's own database) today; a `dedicated` one names the environment variab… |
 | `delivery_rates` | `DeliveryRate` | 9 | ✓ | `Governorate`، `Store` |  |
 | `digital_codes` | `DigitalCode` | 8 | ✓ | `Product`، `Store`، `StoreOrder` | Digital products: one uploaded code — `available`, or `delivered` with the order it went to. The product's single variant carries the codes as stock, so chec… |
 | `digital_deliveries` | `DigitalDelivery` | 8 | ✓ | `OrderItem`، `Store`، `StoreOrder` | Digital products: what a buyer received, as it was handed over (a code, or the content then). |
 | `districts` | `District` | 6 |  | `Governorate` | Marketplace M0: an area inside a governorate (القضاء / المنطقة). |
+| `email_change_requests` | `EmailChangeRequest` | 13 |  |  | ق-417: a change of sign-in address, open until both mailboxes confirm it. |
 | `feature_flag_rules` | `FeatureFlagRule` | 9 | ✓ | `FeatureFlag`، `Merchant`، `Plan`، `Store` |  |
 | `feature_flags` | `FeatureFlag` | 6 |  |  | A rollout switch, never an authorization: the resolver reads it LAST. |
 | `governorates` | `Governorate` | 4 |  |  | ق-403 — the nineteen governorates, in Arabic and Kurdish: the one table every key points at. `shared/geo/governorates.ts` is the same list for the screens; a… |
@@ -157,7 +159,7 @@
 | `shopper_partner_links` | `ShopperPartnerLink` | 6 |  | `Shopper` | Marketplace M13b (A2) — a partner app's account linked to a market shopper. |
 | `shopper_points_entries` | `ShopperPointsEntry` | 7 |  | `PlatformCoupon`، `Shopper`، `StoreOrder` | Marketplace M8b: the platform points ledger. Append-only; the balance is the sum. |
 | `shopper_sessions` | `ShopperSession` | 8 |  | `Shopper` |  |
-| `shoppers` | `Shopper` | 15 |  |  | Marketplace M4: the market's shopper — one account across every store, signed in by phone. |
+| `shoppers` | `Shopper` | 16 |  |  | Marketplace M4: the market's shopper — one account across every store, signed in by phone. |
 | `shopping_carts` | `ShoppingCart` | 14 | ✓ | `Customer`، `ShoppingCart`، `Store`، `StoreOrder` |  |
 | `staff` | `Staff` | 9 |  |  |  |
 | `staff_membership_permission_overrides` | `StaffMembershipPermissionOverride` | 6 |  | `StoreStaffMembership` |  |
@@ -169,7 +171,7 @@
 | `store_collection_products` | `StoreCollectionProduct` | 4 | ✓ | `Product`، `StoreCollection` | Phase 33 (ق-279): one product in one collection. Both references go through (id, store_id), so the database itself refuses an item that pairs two stores. |
 | `store_collections` | `StoreCollection` | 8 | ✓ | `Store` | Phase 33 (ق-279): a titled, ordered list of the store's products, curated by hand (ق-271). |
 | `store_couriers` | `StoreCourier` | 6 | ✓ | `Store` | Ideas study ج-10 — one of the store's own couriers. Orders keep the courier's name (ق-246); this list suggests it and puts the phone on the courier's statement. |
-| `store_domains` | `StoreDomain` | 12 | ✓ | `Store` | ق-334 (24-ب): the merchant's own domain, from TXT proof to an active certificate. |
+| `store_domains` | `StoreDomain` | 13 | ✓ | `Store` | ق-334 (24-ب): the merchant's own domain, from TXT proof to an active certificate. |
 | `store_identity_requests` | `StoreIdentityRequest` | 11 | ✓ | `PlatformOwner`، `Store` | Ideas study ل-6 (ق-289): a merchant's identity document, held only while it waits. The owner's decision deletes the image and the number; the kind, who decid… |
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
 | `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
@@ -184,7 +186,7 @@
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
 | `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
-| `stores` | `Store` | 79 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
+| `stores` | `Store` | 81 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
 | `subscription_payments` | `SubscriptionPayment` | 16 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |

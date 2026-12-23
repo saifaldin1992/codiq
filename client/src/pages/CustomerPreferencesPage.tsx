@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, storefrontApi, type CustomerPreferences } from "@/lib/storefront-api";
 import { BirthdayCard } from "@/components/storefront/birthday-card";
 import { StorePushCard } from "@/components/push/PushCard";
+import { DeleteStoreAccount } from "@/components/storefront/DeleteStoreAccount";
 
 const SOURCE_TEXT: Record<string, string> = {
   default: "الإعداد الافتراضيّ",
@@ -106,6 +107,7 @@ export default function CustomerPreferencesPage() {
         <BirthdayCard slug={slug} />
       </ul>
       <StorePushCard slug={slug} />
+      <DeleteStoreAccount />
     </section>
   );
 }

@@ -27,16 +27,23 @@ export function shopperToken(request: Request): string | null {
   return cookie ? decodeURIComponent(cookie) : null;
 }
 
+const sessionRequired = () =>
+  new HttpError(401, "SHOPPER_SESSION_REQUIRED", "سجّل الدخول برقم هاتفك للمتابعة.");
+
+/** The phone of an account that is in use. Only one its owner deleted has none (ق-420). */
+export function phoneOf(shopper: { phoneNormalized: string | null }): string {
+  if (shopper.phoneNormalized === null) throw sessionRequired();
+  return shopper.phoneNormalized;
+}
+
 export async function requireShopper(request: Request) {
   const token = shopperToken(request);
-  if (!token)
-    throw new HttpError(401, "SHOPPER_SESSION_REQUIRED", "سجّل الدخول برقم هاتفك للمتابعة.");
+  if (!token) throw sessionRequired();
   const claims = await verifyTypedSession(token, "shopper");
   const shopper = await prisma.shopper.findUnique({ where: { id: claims.subjectId } });
-  if (!shopper?.isActive)
-    throw new HttpError(401, "SHOPPER_SESSION_REQUIRED", "سجّل الدخول برقم هاتفك للمتابعة.");
+  if (!shopper?.isActive) throw sessionRequired();
   touchSession(claims, request);
-  return { shopper, claims };
+  return { shopper: { ...shopper, phoneNormalized: phoneOf(shopper) }, claims };
 }
 
 export function setShopperCookie(response: Response, token: string) {

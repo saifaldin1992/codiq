@@ -6,6 +6,7 @@ import {
 } from "../../services/merchant-onboarding.service.js";
 import type { Express } from "express";
 import { createTypedSession, verifyTypedSession } from "../../auth/identity.js";
+import { actsForEveryStore, assertActsForEveryStore } from "../../auth/permission-check.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import {
   listStoreCustomers,
@@ -327,9 +328,10 @@ export function registerMerchantRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/config",
     asyncRoute(async (request, response) => {
-      const { store } = await requireStoreActor(request, "settings.manage");
+      const { store, actor } = await requireStoreActor(request, "settings.manage");
       response.status(200).json({
         storeSlug: store.slug,
+        everyStore: actsForEveryStore(actor),
         settings: await merchantConfigView(store.merchantId, store.id),
       });
     })
@@ -339,6 +341,7 @@ export function registerMerchantRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "settings.manage");
+      assertActsForEveryStore(actor);
       const body = parseOrThrow(setSettingSchema, request.body ?? {});
       response.status(200).json({
         storeSlug: store.slug,

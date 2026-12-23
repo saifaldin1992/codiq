@@ -119,9 +119,10 @@ async function resolveIdentity(
  * has no session cookie (`codiq_customer_session_{slug}`, scoped by path) and no
  * reason to trust the form asking for his new password.
  *
- * So: the custom domain wins when the store has one, and otherwise the link is
- * the store's own path on the platform base. The SLUG is in the path either way,
- * which is the half that actually matters — the token itself is bound to one
+ * So: the custom domain wins when the store has one whose DNS records are in place
+ * (ق-419), and otherwise the link is the store's own path on the platform base. The
+ * SLUG is in the path either way, which is the half that actually matters — the token
+ * itself is bound to one
  * customer of one store, so a link opened at the wrong origin cannot reset the
  * wrong account; the origin decides whether he RECOGNISES the page.
  *
@@ -136,12 +137,13 @@ async function resetLinkFor(identity: ResolvedIdentity, token: string): Promise<
 
   const store = await prisma.store.findUnique({
     where: { id: identity.storeId! },
-    select: { slug: true, customDomain: true },
+    select: { slug: true, customDomain: true, domain: { select: { failingSince: true } } },
   });
   if (!store) return null;
   const path = `/store/${encodeURIComponent(store.slug)}/account/reset-password${query}`;
-  if (store.customDomain) return `https://${store.customDomain}${path}`;
-  return publicUrl(path);
+  const onHisDomain = store.customDomain ? `https://${store.customDomain}${path}` : null;
+  if (onHisDomain && !store.domain?.failingSince) return onHisDomain;
+  return publicUrl(path) ?? onHisDomain;
 }
 
 /** Can a reset link be built for this door at all? A property of the platform and the store. */

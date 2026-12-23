@@ -13,9 +13,9 @@
 - `DELETE /merchant/stores/:storeSlug/domain`
 - `POST /merchant/stores/:storeSlug/domain/check`
 
-## الجداول (2)
+## الجداول (3)
 
-`store_domains`، `stores`
+`notification_outbox`، `store_domains`، `stores`
 
 ## الاختبارات
 

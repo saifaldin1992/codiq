@@ -21,6 +21,7 @@
  * whoever else was signed in stayed signed in. That is not a partial success; it
  * is the failure he changed his password to prevent, reported to him as success.
  */
+import { accountTakenBack } from "./account-taken-back.js";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
@@ -167,6 +168,7 @@ export async function changeOwnPassword(
       "password_changed",
       now
     );
+    await accountTakenBack(tx, claims.identityKind, claims.subjectId, now);
     // Every other session goes. THIS one survives: logging him out of the device
     // he is holding, at the moment he did the right thing, teaches him not to do
     // it again — and he has just proven he holds the password.

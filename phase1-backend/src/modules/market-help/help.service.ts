@@ -6,7 +6,6 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { normalizeIraqiMobile } from "../../auth/identity.js";
-import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import {
   cursorDate,
   decodeListCursor,
@@ -202,15 +201,8 @@ export const CONTACT_KINDS = [
 
 export async function submitContactMessage(
   input: { kind: "suggestion" | "problem" | "question"; name: string; phone: string; body: string },
-  shopperId: string | null,
-  ip: string
+  shopperId: string | null
 ) {
-  await consumeStorefrontRateLimit({
-    scope: "market_contact_ip",
-    rawKey: ip,
-    limit: 5,
-    windowMs: 60 * 60 * 1000,
-  });
   let phone: string;
   try {
     phone = normalizeIraqiMobile(input.phone);

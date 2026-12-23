@@ -4,6 +4,7 @@
  */
 import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
+import { ERASED_NAME } from "../../../services/erased-name.js";
 import {
   parseListLimit,
   cursorDate,
@@ -151,7 +152,10 @@ export async function winsQueue(
   return {
     wins: page.map((row) => ({
       ...winView(row, now),
-      shopper: { name: row.shopper.fullName, phone: row.shopper.phoneNormalized },
+      shopper: {
+        name: row.shopper.phoneNormalized ? row.shopper.fullName : ERASED_NAME,
+        phone: row.shopper.phoneNormalized,
+      },
       note: row.note,
       address: addresses.find((address) => address.id === row.addressId) ?? null,
     })),

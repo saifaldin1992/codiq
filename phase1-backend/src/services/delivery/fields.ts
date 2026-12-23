@@ -150,6 +150,26 @@ export function cashToCollectIqd(
 /** What the door settles: what a gateway or a lender paid keeps its own word. */
 const SETTLED_AT_THE_DOOR = ["unpaid", "partially_paid", "awaiting_transfer"];
 
+const WITHOUT_CODE = "اكتمل بلا رمز استلام";
+
+/**
+ * ق-418: a market order's buyer holds a receipt code. Completing the order without it is allowed,
+ * and the order's log says so.
+ */
+export async function arrivalNote(
+  tx: Prisma.TransactionClient,
+  order: { id: string; storeId: string },
+  toStatus: string,
+  note: string | null
+) {
+  if (toStatus !== "completed") return note;
+  const unused = await tx.orderHandoverCode.count({
+    where: { orderId: order.id, storeId: order.storeId, usedAt: null },
+  });
+  if (!unused) return note;
+  return [WITHOUT_CODE, note].filter(Boolean).join(" — ").slice(0, 1000);
+}
+
 /**
  * What a step on the order's way writes beside its status. On the handover edge a named courier is
  * the handover itself (ق-246); a delivered order is a paid order (ق-408).

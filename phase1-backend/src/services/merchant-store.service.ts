@@ -107,7 +107,8 @@ export async function merchantStoreForSwitch(
     throw new HttpError(422, "INVALID_STORE_SLUG", "معرّف المتجر مطلوب.");
   }
   const store = await prisma.store.findFirst({
-    where: { merchantId, slug: storeSlug, isActive: true },
+    // A store he closed himself is opened again from inside it (ق-416).
+    where: { merchantId, slug: storeSlug, status: { not: "suspended" } },
     select: { id: true, name: true, slug: true, isActive: true },
   });
   if (!store) {

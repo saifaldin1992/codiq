@@ -60,6 +60,26 @@ export async function consumeStorefrontRateLimit(input: {
   limit: number;
   windowMs: number;
 }) {
+  if ((await countStorefrontAttempt(input)) > input.limit)
+    throw new HttpError(429, "RATE_LIMITED", "محاولات كثيرة. حاول مرة أخرى بعد قليل.");
+}
+
+/** Empties a bucket: the next attempt is the first (ق-417). */
+export async function clearStorefrontRateLimit(
+  input: { scope: string; rawKey: string },
+  db: Prisma.TransactionClient = prisma
+) {
+  await db.$executeRaw`
+    DELETE FROM storefront_rate_limits
+     WHERE scope = ${input.scope} AND key_hash = ${hash(input.rawKey)}`;
+}
+
+/** Counts one attempt and answers which one of its window it is. */
+export async function countStorefrontAttempt(input: {
+  scope: string;
+  rawKey: string;
+  windowMs: number;
+}): Promise<number> {
   const keyHash = hash(input.rawKey);
   const rows = await prisma.$queryRaw<Array<{ attempt_count: number }>>(Prisma.sql`
     INSERT INTO storefront_rate_limits (scope, key_hash, window_started_at, attempt_count, updated_at)
@@ -76,6 +96,5 @@ export async function consumeStorefrontRateLimit(input: {
         updated_at = NOW()
     RETURNING attempt_count
   `);
-  if ((rows[0]?.attempt_count ?? input.limit + 1) > input.limit)
-    throw new HttpError(429, "RATE_LIMITED", "محاولات كثيرة. حاول مرة أخرى بعد قليل.");
+  return rows[0]?.attempt_count ?? Number.POSITIVE_INFINITY;
 }

@@ -91,7 +91,7 @@ try {
   page.on("pageerror", (error) => errors.push(String(error)));
 
   // ── sign up, confirm ────────────────────────────────────────────────────────
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: "market_register" } });
+  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_register" } } });
   await page.goto(`${base}/market/account`);
   await page.getByTestId("market-sign-in-to-register").click();
   await page.getByTestId("market-register-name").fill("زينب");

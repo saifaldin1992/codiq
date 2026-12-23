@@ -1,5 +1,5 @@
 import { parseDeliveryFields } from "./delivery.service.js";
-import { doorChanges, merchantTakesIqd } from "./delivery/fields.js";
+import { arrivalNote, doorChanges, merchantTakesIqd } from "./delivery/fields.js";
 import { fieldLabel, orderStatusLabel } from "./field-labels.js";
 import {
   awardPlatformPoints,
@@ -479,7 +479,7 @@ export async function transitionOrderStatus(
         toStatus,
         actorKind: actor.kind,
         actorId: actor.id,
-        note,
+        note: await arrivalNote(tx, { id: orderId, storeId }, toStatus, note),
         reasonCode,
       },
     });

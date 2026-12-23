@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { FileHeart, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PrescriptionPicture } from "@/components/PrescriptionPicture";
 import { t } from "@/i18n";
 import { CustomerOrder, errorMessage, storefrontApi } from "@/lib/storefront-api";
 
@@ -90,8 +91,7 @@ export function PrescriptionSection({
       </div>
       <p className="mt-2 text-sm leading-6">{t(`prescription.${state}.detail`)}</p>
       {hasFile ? (
-        <img
-          loading="lazy"
+        <PrescriptionPicture
           src={storefrontApi.prescriptionUrl(slug, order.id)}
           alt={t("prescription.uploaded")}
           className="mt-4 max-h-64 rounded-2xl border border-white/60 object-contain"

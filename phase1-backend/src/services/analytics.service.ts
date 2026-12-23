@@ -286,10 +286,14 @@ export async function statusFunnel(storeId: string, query: Record<string, unknow
   };
 }
 
-/** Customer segments: new = 30 days; the activity counts are customer-activity.ts (ت-2). */
+/**
+ * Customer segments: new = 30 days; the activity counts are customer-activity.ts (ت-2). As in the
+ * directory, whoever deleted his account is not counted (ق-420).
+ */
 export async function customersSummary(storeId: string) {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const count = (where: object) => prisma.customer.count({ where: { storeId, ...where } });
+  const count = (where: object) =>
+    prisma.customer.count({ where: { storeId, erasedAt: null, ...where } });
   const [total, recent, active, atRisk, inactive, prospect] = await Promise.all([
     count({}),
     count({ createdAt: { gte: thirtyDaysAgo } }),

@@ -59,16 +59,7 @@ async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
 }
 type OrderRow = Awaited<ReturnType<typeof ordersIn>>[number];
 
-async function orderCard(scope: Scope, order: OrderRow): Promise<Draft> {
-  const { storeId } = scope;
-  const handover = CODE_VISIBLE.has(order.status)
-    ? await (
-        await dbForStore(storeId)
-      ).orderHandoverCode.findFirst({
-        where: { orderId: order.id, storeId, usedAt: null },
-        select: { code: true },
-      })
-    : null;
+function orderCard(scope: Scope, order: OrderRow): Draft {
   const statusLabel = ORDER_STATUS_LABELS_AR[order.status] ?? order.status;
   return {
     kind: "card",
@@ -83,7 +74,8 @@ async function orderCard(scope: Scope, order: OrderRow): Promise<Draft> {
         order.status === "out_for_delivery" && order.deliveryStage
           ? labelOf(DELIVERY_STAGES, order.deliveryStage)
           : null,
-      handoverCode: handover?.code ?? null,
+      // ق-418: both sides read this card, so it says where the code is, never what it is.
+      codeOnOrderPage: inMarket(scope) && CODE_VISIBLE.has(order.status),
       totalIqd: order.totalIqd,
       createdAt: order.createdAt.toISOString(),
       canCancel: order.status === "new",
@@ -95,7 +87,7 @@ async function orderCard(scope: Scope, order: OrderRow): Promise<Draft> {
 export async function myOrders(scope: Scope): Promise<Draft[]> {
   const orders = await ordersIn(scope);
   if (!orders.length) return [{ kind: "text", body: "لا طلبات لك عند هذا المتجر بعد." }];
-  const cards = await Promise.all(orders.map((order) => orderCard(scope, order)));
+  const cards = orders.map((order) => orderCard(scope, order));
   return [{ kind: "text", body: "هذه آخر طلباتك من هذا المتجر:" }, ...cards];
 }
 
@@ -110,7 +102,7 @@ export async function cancelHelp(scope: Scope): Promise<Draft[]> {
           "تجهيزه. إن كان عندك سبب مهمّ، اختر «أكلّم موظف المتجر».",
       },
     ];
-  const cards = await Promise.all(orders.map((order) => orderCard(scope, order)));
+  const cards = orders.map((order) => orderCard(scope, order));
   return [
     {
       kind: "text",
@@ -125,7 +117,7 @@ export async function problemHelp(scope: Scope): Promise<Draft[]> {
   if (!orders.length) return [{ kind: "text", body: "لا طلبات لك عند هذا المتجر بعد." }];
   if (!inMarket(scope)) {
     // The storefront has no tickets: its returns page, or the store itself, answers.
-    const cards = await Promise.all(orders.map((order) => orderCard(scope, order)));
+    const cards = orders.map((order) => orderCard(scope, order));
     return [
       {
         kind: "text",

@@ -324,5 +324,105 @@
     "suites": [
       "market:payments"
     ]
+  },
+  {
+    "id": "suspension-return",
+    "why": "lifting a merchant's suspension opens a store he had closed himself",
+    "file": "phase1-backend/src/services/merchant-suspension.service.ts",
+    "find": "COALESCE(status_before_suspension, 'active')",
+    "replace": "COALESCE('active', status_before_suspension)",
+    "suites": [
+      "suspension-states:test"
+    ]
+  },
+  {
+    "id": "second-factor-stop",
+    "why": "a second-factor code can be tried a thousand times",
+    "file": "phase1-backend/src/services/second-factor-attempts.ts",
+    "find": "SECOND_FACTOR_LIMIT = 10;",
+    "replace": "SECOND_FACTOR_LIMIT = 10_000;",
+    "suites": [
+      "account-protection:test"
+    ]
+  },
+  {
+    "id": "email-change-both-sides",
+    "why": "a sign-in address changes on the new mailbox's word alone",
+    "file": "phase1-backend/src/services/email-change.service.ts",
+    "find": "const waitingFor: Side | null = !agreed.currentConfirmedAt",
+    "replace": "const waitingFor: Side | null = false",
+    "suites": [
+      "account-protection:test"
+    ]
+  },
+  {
+    "id": "every-store-setting",
+    "why": "one store's staff changes a setting of all the merchant's stores",
+    "file": "phase1-backend/src/auth/permission-check.ts",
+    "find": "actor.kind === \"merchant\" || actor.merchantLevel === true",
+    "replace": "actor.kind !== \"platform\"",
+    "suites": [
+      "account-protection:test"
+    ]
+  },
+  {
+    "id": "receipt-code-unused",
+    "why": "an order completed without its receipt code leaves no word in the log",
+    "file": "phase1-backend/src/services/delivery/fields.ts",
+    "find": "if (!unused) return note;",
+    "replace": "if (unused) return note;",
+    "suites": [
+      "receipt-code:test"
+    ]
+  },
+  {
+    "id": "store-address-api",
+    "why": "a merchant's address answers for the whole platform",
+    "file": "phase1-backend/src/http/store-address.ts",
+    "find": "if (open || own) return next();",
+    "replace": "if (open || own || address) return next();",
+    "suites": [
+      "store-address:test"
+    ]
+  },
+  {
+    "id": "domain-proven-name",
+    "why": "a name moves to another store while its holder's proof is in the DNS",
+    "file": "phase1-backend/src/modules/store-domains/hold.ts",
+    "find": "!== \"missing\") return false;",
+    "replace": "=== \"missing\") return false;",
+    "suites": [
+      "domains:test"
+    ]
+  },
+  {
+    "id": "erasure-open-order",
+    "why": "an account is deleted while its order is on the way",
+    "file": "phase1-backend/src/modules/customer-erasure/open-items.ts",
+    "find": "'preparation', 'out_for_delivery'",
+    "replace": "'preparation'",
+    "suites": [
+      "customer-erasure:test"
+    ]
+  },
+  {
+    "id": "erasure-shared-phone",
+    "why": "deleting one store's customer empties the number another store keeps",
+    "file": "phase1-backend/src/modules/customer-erasure/forget-contacts.ts",
+    "find": "NOT EXISTS (SELECT 1 FROM customers c WHERE c.phone_normalized = p.phone)",
+    "replace": "EXISTS (SELECT 1 FROM customers c WHERE c.phone_normalized = p.phone)",
+    "suites": [
+      "customer-erasure:test"
+    ]
+  },
+  {
+    "id": "erasure-account-mail",
+    "why": "an account's mail outlives the account",
+    "file": "phase1-backend/src/modules/customer-erasure/forget-contacts.ts",
+    "find": "WHERE o.store_id IS NULL AND",
+    "replace": "WHERE o.store_id IS NOT NULL AND",
+    "suites": [
+      "customer-erasure:test"
+    ]
   }
 ]

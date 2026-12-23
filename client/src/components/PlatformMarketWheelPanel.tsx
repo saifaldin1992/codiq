@@ -46,7 +46,7 @@ type QueueWin = {
   statusLabel: string;
   status: string;
   prize: { label: string };
-  shopper: { name: string | null; phone: string };
+  shopper: { name: string | null; phone: string | null };
   address: {
     recipientName: string;
     phoneNormalized: string;
@@ -399,7 +399,7 @@ export function PlatformMarketWheelPanel() {
                       {win.prize.label} —{" "}
                       {win.address
                         ? `${win.address.recipientName}، ${win.address.district.nameAr}، ${win.address.addressLine}`
-                        : win.shopper.phone}
+                        : (win.shopper.phone ?? win.shopper.name)}
                     </span>
                     <span className="flex gap-2">
                       <Button

@@ -8,6 +8,9 @@
  * changed by a form is his to change forever. He also said, plainly, that his
  * PASSWORD must not change — so nothing here touches `passwordHash`.
  *
+ * ق-417: AND BOTH MAILBOXES CONFIRM. This door only asks; the address changes when the link sent to
+ * the old one and the link sent to the new one have both been opened (modules/email-change).
+ *
  * THE CURRENT PASSWORD IS REQUIRED. Changing the address a password-reset link
  * would be sent to IS the account takeover; a live session is not enough,
  * because a live session is what a borrowed unlocked laptop already has. This is
@@ -36,7 +39,7 @@ import {
 import { HttpError } from "../auth/auth.errors.js";
 import { normalizeEmail, verifyPassword } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
-import { recordPlatformAuditEvent } from "./platform-audit.service.js";
+import { assertEmailChangeCanStart, requestEmailChange } from "./email-change.service.js";
 
 interface OwnerAccountView {
   email: string;
@@ -53,8 +56,26 @@ export async function ownerAccount(ownerId: string): Promise<OwnerAccountView> {
 }
 
 interface ChangeOwnerEmailResult {
+  /** The address he signs in with — unchanged until both mailboxes confirm. */
   email: string;
-  previousEmail: string;
+  pending: Awaited<ReturnType<typeof requestEmailChange>>;
+}
+
+class AddressIsFree extends Error {}
+
+/**
+ * Asked of the database's own guard, by an update that is always rolled back: a change that cannot
+ * end mails nobody. The guard speaks again when both have confirmed.
+ */
+async function assertAddressFree(ownerId: string, email: string) {
+  await prisma
+    .$transaction(async (tx) => {
+      await tx.platformOwner.update({ where: { id: ownerId }, data: { email } });
+      throw new AddressIsFree();
+    })
+    .catch((error: unknown) => {
+      if (!(error instanceof AddressIsFree)) throw error;
+    });
 }
 
 export async function changeOwnerEmail(
@@ -93,21 +114,9 @@ export async function changeOwnerEmail(
     );
   }
 
-  await prisma.$transaction(async (tx) => {
-    // The `passwordHash` column is not in `data`, and that is the whole promise
-    // of this route: the owner keeps the password he already has.
-    await tx.platformOwner.update({ where: { id: ownerId }, data: { email } });
-    await recordPlatformAuditEvent(tx, {
-      entityType: "platform_account",
-      entityId: ownerId,
-      entityLabel: "حساب مالك المنصة",
-      action: "owner_email_changed",
-      actor: { kind: "platform_owner", id: ownerId },
-      // Both addresses: an audit line reading «غُيّر البريد» without saying from
-      // what is a line that cannot answer the question it was written for.
-      metadata: { from: owner.email, to: email },
-    });
-  });
-
-  return { email, previousEmail: owner.email };
+  await assertAddressFree(ownerId, email);
+  await assertEmailChangeCanStart("platform_owner", ownerId);
+  const account = { kind: "platform_owner", id: ownerId, email: owner.email } as const;
+  const pending = await prisma.$transaction((tx) => requestEmailChange(tx, account, email));
+  return { email: owner.email, pending };
 }

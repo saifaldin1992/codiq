@@ -97,6 +97,9 @@ export const UNITS = {
   "phase1-backend/src/modules/api-keys": "مفاتيح API للمتجر (ق-323)",
   "phase1-backend/src/modules/store-webhooks": "روابط Webhooks للمتجر (ق-331)",
   "phase1-backend/src/modules/platform-status": "صفحة حالة المنصّة العامّة (ق-332)",
+  "phase1-backend/src/modules/email-change": "تغيير بريد الدخول بتأكيد من البريدين (ق-417)",
+  "phase1-backend/src/modules/customer-erasure":
+    "حذف الزبون حسابه: يُمحى من هو ويبقى ما اشترى (ق-420)",
   "phase1-backend/src/modules/store-domains": "نطاق المتجر الخاصّ عبر Cloudflare for SaaS (ق-334)",
   "phase1-backend/src/modules/web-vitals": "سرعة الصفحات عند الزوّار الحقيقيّين، بلا هويّة (ق-327)",
   "phase1-backend/src/modules/store-export": "النسخة الكاملة من بيانات المتجر في ملفّ ZIP واحد",
