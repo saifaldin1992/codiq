@@ -10,6 +10,7 @@ import { FailedWithRetry } from "./failed-with-retry";
 import { OrderInternalPanel } from "./internal";
 import { ItemsCard } from "./items-card";
 import { OrderMarketPanel } from "./market";
+import { MessageCard } from "./message-card";
 import { MoveCard } from "./move-card";
 import { BackToOrders, OrderHead } from "./order-head";
 import { PrescriptionCard } from "./prescription-card";
@@ -89,15 +90,17 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
       </OrderHead>
       <PrescriptionCard order={order} scope={scope} onReviewed={load} onFailure={setFailure} />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
-        <ItemsCard order={order} />
+        <ItemsCard order={order} storeSlug={merchant?.storeSlug} />
         <RecipientCard order={order} />
       </div>
       {merchant ? (
         <>
           <OrderDigitalPanel scope={merchant} {...at} />
+          <MessageCard order={order} storeSlug={merchant.storeSlug} />
           <OrderMarketPanel
             scope={merchant}
             {...at}
+            viaMarket={order.viaMarket}
             fulfilment={order.fulfilment}
             onChanged={() => void load()}
           />

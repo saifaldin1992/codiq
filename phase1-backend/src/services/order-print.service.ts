@@ -18,9 +18,9 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import { dbForStore } from "../db/tenant-router.js";
 import { cashToCollectIqd } from "./delivery/fields.js";
 import { readInvoiceSettings } from "./invoice-settings.service.js";
+import { firstPictures, withPicture } from "./orders/line-pictures.js";
 
 /** A print run is a physical act; this bounds it before the browser does. */
 const PRINT_BATCH_LIMIT = 50;
@@ -54,19 +54,6 @@ export function parsePrintIds(raw: unknown): string[] {
       `الطباعة حتى ${PRINT_BATCH_LIMIT} طلباً في المرة.`
     );
   return ids;
-}
-
-/** ج-8: each printed product's first picture, read only when the invoice shows pictures. */
-async function firstImages(storeId: string, productIds: string[]) {
-  const db = await dbForStore(storeId);
-  const images = await db.productImage.findMany({
-    where: { storeId, productId: { in: productIds } },
-    select: { id: true, productId: true },
-    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-  });
-  const first = new Map<string, string>();
-  for (const image of images) if (!first.has(image.productId)) first.set(image.productId, image.id);
-  return first;
 }
 
 export async function orderPrintSheet(storeId: string, ids: string[]) {
@@ -141,10 +128,9 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
   // screen and the paper should come out in it.
   const byId = new Map(orders.map((order) => [order.id, order]));
   const ordered = ids.map((id) => byId.get(id)!);
-  const productIds = ordered.flatMap((order) => order.items.map((item) => item.productId));
-  const images = invoice.showImages
-    ? await firstImages(storeId, Array.from(new Set(productIds.filter((id) => id !== null))))
-    : new Map<string, string>();
+  // ج-8: read only when the invoice shows pictures.
+  const drawn = invoice.showImages ? ordered.flatMap((order) => order.items) : [];
+  const pictures = await firstPictures(storeId, drawn);
 
   const picking = new Map<string, PrintLine>();
   for (const order of ordered) {
@@ -177,10 +163,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
     orders: ordered.map((order) => ({
       ...order,
       codIqd: cashToCollectIqd(order),
-      items: order.items.map((item) => ({
-        ...item,
-        imageId: item.productId ? (images.get(item.productId) ?? null) : null,
-      })),
+      items: order.items.map((item) => withPicture(pictures, item)),
     })),
     invoice,
     picking: Array.from(picking.values()).sort(

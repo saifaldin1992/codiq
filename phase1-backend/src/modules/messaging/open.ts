@@ -5,6 +5,7 @@
  */
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
+import { BUYER_ACCOUNT, hasAccount } from "../../services/orders/buyer-account.js";
 import { listedStoreTenant } from "../market-stores/directory.service.js";
 import { conversationFor, type Author, type BuyerParty, type Party } from "./access.js";
 import { greeting } from "./assistant.js";
@@ -113,15 +114,15 @@ export async function storeStart(
     await dbForStore(storeId)
   ).storeOrder.findFirst({
     where: { id: input.orderId, storeId },
-    select: { id: true, customer: { select: { id: true, shopperId: true, isGuest: true } } },
+    select: { id: true, customer: { select: { id: true, ...BUYER_ACCOUNT } } },
   });
   if (!order?.customer) throw new HttpError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");
   const { customer } = order;
-  if (!customer.shopperId && customer.isGuest)
+  if (!hasAccount(customer))
     throw new HttpError(
       409,
       "CUSTOMER_HAS_NO_ACCOUNT",
-      "صاحب هذا الطلب اشترى زائراً بلا حساب، فلا يستطيع قراءة رسالة هنا. اتّصل به على رقمه."
+      "ليس لصاحب هذا الطلب حساب يقرأ به رسالة هنا. اتّصل به على رقمه."
     );
   const buyer: Buyer = customer.shopperId
     ? { shopperId: customer.shopperId }

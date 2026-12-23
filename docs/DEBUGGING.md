@@ -223,7 +223,7 @@ pnpm market:cart                               # اختبار واحد
 | `CUSTOMER_GROUP_IN_USE` | 409 | كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً. | modules/customer-groups/service.ts |
 | `CUSTOMER_GROUP_LIMIT` | 409 | — | modules/customer-groups/service.ts |
 | `CUSTOMER_GROUP_NAME_TAKEN` | 409 | توجد مجموعة بهذا الاسم في متجرك. | modules/customer-groups/service.ts |
-| `CUSTOMER_HAS_NO_ACCOUNT` | 409 | صاحب هذا الطلب اشترى زائراً بلا حساب، فلا يستطيع قراءة رسالة هنا. اتّصل به على رقمه. | modules/messaging/open.ts |
+| `CUSTOMER_HAS_NO_ACCOUNT` | 409 | ليس لصاحب هذا الطلب حساب يقرأ به رسالة هنا. اتّصل به على رقمه. | modules/messaging/open.ts |
 | `CUSTOMER_IDENTITY_NOT_FOUND` | 404 | لا زبون بهذا الرقم الداخليّ. | modules/platform-customers/service.ts |
 | `CUSTOMER_PHONE_TAKEN` | 409 | — | services/manual-provisioning.service.ts |
 | `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/customer-phone-holder.ts |

@@ -13,8 +13,10 @@
 import { Prisma } from "@prisma/client";
 import { dbForStore } from "../../db/tenant-router.js";
 import { orderForStore } from "../order-lifecycle.service.js";
+import { BUYER_ACCOUNT, hasAccount } from "./buyer-account.js";
 import { contactOf, currentMarks } from "./contact-marks.js";
 import { reliabilityForOrder } from "./customer-reliability.js";
+import { firstPictures, withPicture } from "./line-pictures.js";
 
 type DeliveryRecord = { orders: number; delivered: number; refused: number };
 
@@ -57,14 +59,15 @@ async function deliveryRecords(
   );
 }
 
-/** The phone an order was placed with, through its per-store customer row; null without one. */
-async function phoneOf(storeId: string, orderId: string) {
+/** Who placed an order, through his per-store customer row: his phone, and if he has an account. */
+async function buyerOf(storeId: string, orderId: string) {
   const db = await dbForStore(storeId);
   const order = await db.storeOrder.findFirst({
     where: { id: orderId, storeId },
-    select: { customer: { select: { phoneNormalized: true } } },
+    select: { customer: { select: { phoneNormalized: true, ...BUYER_ACCOUNT } } },
   });
-  return order?.customer?.phoneNormalized ?? null;
+  const buyer = order?.customer;
+  return { phone: buyer?.phoneNormalized ?? null, buyerHasAccount: !!buyer && hasAccount(buyer) };
 }
 
 /**
@@ -110,14 +113,17 @@ export async function withRecords<T extends { orders: { id: string }[] }>(id: st
  * lookup: the store did not choose the number.
  */
 export async function orderWithRecord(storeId: string, orderId: string, merchantId: string) {
-  const [order, phone] = await Promise.all([
+  const [order, { phone, buyerHasAccount }] = await Promise.all([
     orderForStore(storeId, orderId),
-    phoneOf(storeId, orderId),
+    buyerOf(storeId, orderId),
   ]);
-  const [deliveryRecord, reliability, contact] = await Promise.all([
+  const lines = order.items ?? [];
+  const [pictures, deliveryRecord, reliability, contact] = await Promise.all([
+    firstPictures(storeId, lines), // ق-481
     deliveryRecordOf(storeId, phone),
     reliabilityForOrder(merchantId, phone),
     contactOf(storeId, order), // ق-473
   ]);
-  return { ...order, deliveryRecord, reliability, contact };
+  const items = lines.map((line) => withPicture(pictures, line));
+  return { ...order, items, buyerHasAccount, deliveryRecord, reliability, contact };
 }

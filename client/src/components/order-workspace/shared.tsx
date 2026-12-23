@@ -49,6 +49,7 @@ export type OrderLine = LineDiscount & {
   unitPriceIqd: number;
   lineTotalIqd: number;
   addons?: { name: string; priceIqd: number }[];
+  imageId?: string | null; // ق-481: the product's first picture, on the order's page
 };
 
 type PrescriptionStatus = "pending_upload" | "pending_review" | "approved" | "rejected";
@@ -74,6 +75,7 @@ export type Order = OrderReceived & {
   status: OrderStatus;
   customerName: string;
   customerId: string | null;
+  buyerHasAccount?: boolean; // ق-481: he can read a message of the store's
   customerEmail: string | null;
   recipientPhone: string | null;
   customerNote: string | null;

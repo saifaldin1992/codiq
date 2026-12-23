@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 259,
   "oversizeFiles": 71,
-  "longFunctions": 392
+  "longFunctions": 391
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -573,7 +573,7 @@
   },
   "phase1-backend/src/services/pos.service.ts": {
    "longLines": 0,
-   "oversize": 177,
+   "oversize": 139,
    "longFunctions": 2
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
@@ -768,7 +768,7 @@
   },
   "client/src/components/MarketProfilePanel.tsx": {
    "longLines": 0,
-   "oversize": 198,
+   "oversize": 169,
    "longFunctions": 1
   },
   "client/src/components/MarketReelsPanel.tsx": {
@@ -878,7 +878,7 @@
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 2,
-   "oversize": 225,
+   "oversize": 221,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketCouponsPanel.tsx": {
@@ -908,12 +908,12 @@
   },
   "client/src/components/PlatformMarketSupportPanel.tsx": {
    "longLines": 1,
-   "oversize": 256,
+   "oversize": 247,
    "longFunctions": 3
   },
   "client/src/components/PlatformMarketWheelPanel.tsx": {
    "longLines": 0,
-   "oversize": 173,
+   "oversize": 160,
    "longFunctions": 1
   },
   "client/src/components/PlatformPulse.tsx": {
@@ -1043,8 +1043,8 @@
   },
   "client/src/components/VariantManager.tsx": {
    "longLines": 0,
-   "oversize": 246,
-   "longFunctions": 4
+   "oversize": 203,
+   "longFunctions": 3
   },
   "client/src/components/catalog/categories.tsx": {
    "longLines": 0,

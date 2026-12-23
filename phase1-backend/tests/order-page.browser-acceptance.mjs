@@ -6,6 +6,9 @@
  *   2. A line carries its colour and size, on the page and on the label; a product of one kind
  *      is named once. The place, the status and the source are in Arabic.
  *   3. «إلغاء الطلب» asks first: «لا» leaves the order as it is, and one press never cancels.
+ *   4. ق-481: a small picture beside each line that has one, «الخصم» only when there is one, and
+ *      «رسالة إلى الزبون» only when the buyer has an account to read it with; «السوق» is the
+ *      heading of a market order alone.
  *
  * Run: pnpm order-page:browser
  */
@@ -25,6 +28,10 @@ const { dbUrl, prisma } = await testDatabase();
 const { web, base } = startWebServer({ port: 3364, dbUrl });
 const SHIRT = "قميص قطن";
 const LAMP = "مصباح مكتب";
+const PICTURE = Buffer.from(
+  "89504e470d0a1a0a0000000d494844520000000200000002080600000072b60d240000000970485973000003e8000003e801b57b526b000000114944415408d763e0d10bfb0fc20c300600322c063d26facb460000000049454e44ae426082",
+  "hex"
+);
 
 let browser;
 try {
@@ -33,7 +40,23 @@ try {
     runId,
     phone: `+9647${String(Date.now()).slice(-9)}`,
   });
+  const shirt = await prisma.product.create({
+    data: { storeId: store.id, sku: `${runId}-s`, name: SHIRT, priceIqd: 25000, stockQuantity: 9 },
+  });
+  const pictureOf = (sortOrder) =>
+    prisma.productImage.create({
+      data: {
+        storeId: store.id,
+        productId: shirt.id,
+        objectKey: `${runId}/${sortOrder}`,
+        contentType: "image/webp",
+        byteSize: 10,
+        sortOrder,
+      },
+    });
+  const [, first] = [await pictureOf(2), await pictureOf(1)];
   const line = (productName, variantName, quantity, unitPriceIqd) => ({
+    ...(productName === SHIRT ? { productId: shirt.id } : {}),
     productName,
     variantName,
     sku: `${runId}-${productName.length}`,
@@ -59,12 +82,43 @@ try {
       statusEvents: { create: { storeId: store.id, toStatus: "new", actorKind: "customer" } },
     },
   });
+  const buyer = (data) =>
+    prisma.customer.create({ data: { storeId: store.id, fullName: "زينب كاظم", ...data } });
+  const another = (orderNumber, data) =>
+    prisma.storeOrder.create({
+      data: {
+        storeId: store.id,
+        orderNumber,
+        status: "new",
+        source: "storefront",
+        customerName: "زينب كاظم",
+        subtotalIqd: 15000,
+        totalIqd: 15000,
+        items: { create: [line(LAMP, LAMP, 1, 15000)] },
+        ...data,
+      },
+    });
+  const guests = await another("1025", { customerId: (await buyer({ isGuest: true })).id });
+  const members = await another("1026", {
+    customerId: (await buyer({ passwordHash: "x" })).id,
+    discountIqd: 2000,
+    totalIqd: 13000,
+  });
+  const market = await another("1027", {
+    customerId: (await buyer({ passwordHash: "x" })).id,
+    viaMarket: true,
+    status: "preparation",
+  });
   const now = () => prisma.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
 
   const opened = await phoneBrowser();
   browser = opened.browser;
   const page = await opened.phone("merchant");
   await signInMerchantOnPage(page, base, email, password);
+  // The bytes are the bucket's business; which picture is asked for is the page's.
+  await page.route("**/images/*", (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: PICTURE })
+  );
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/orders/${order.id}`);
   await page.getByTestId("order-items").waitFor();
   await page.getByTestId("order-whatsapp-panel").waitFor();
@@ -109,6 +163,32 @@ try {
   await page.getByRole("dialog").getByRole("button", { name: "إغلاق" }).click();
   if (process.env.SHOTS)
     await page.screenshot({ path: `${process.env.SHOTS}/order.png`, fullPage: true });
+
+  // ── 4. the picture, the discount and the message (ق-481) ─────────────────
+  const pictures = page.getByTestId("order-items").locator("img");
+  assert.equal(await pictures.count(), 1, "the line of a product with a picture shows it");
+  const source = await pictures.getAttribute("src");
+  assert.ok(source.endsWith(`/images/${first.id}?v=thumb`), source);
+  const discount = page.getByTestId("order-items").getByText("الخصم");
+  const message = page.getByRole("heading", { name: "رسالة إلى الزبون" });
+  const heading = page.getByRole("heading", { name: "السوق", exact: true });
+  const shown = async () => [await discount.count(), await message.count(), await heading.count()];
+  assert.deepEqual(await shown(), [0, 0, 0], "no discount, and nobody to read a message");
+  const open = async (id) => {
+    await page.goto(`${base}/merchant/stores/${runId}/dashboard/orders/${id}`);
+    await page.getByTestId("order-whatsapp-panel").waitFor();
+  };
+  await open(guests.id);
+  assert.deepEqual(await shown(), [0, 0, 0], "a guest has no account to read it with");
+  await open(members.id);
+  await message.waitFor();
+  assert.deepEqual(await shown(), [1, 1, 0], "the store's own order names no market");
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/member.png`, fullPage: true });
+  await open(market.id);
+  await heading.waitFor();
+  assert.deepEqual(await shown(), [0, 1, 1]);
+  await open(order.id);
 
   // ── 3. cancelling asks first ─────────────────────────────────────────────
   const cancel = page.getByTestId("order-moves").getByRole("button", { name: "إلغاء الطلب" });

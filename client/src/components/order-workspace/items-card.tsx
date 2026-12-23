@@ -3,16 +3,18 @@ import { t } from "@/i18n";
 import { Card } from "@/components/ui/card";
 import { lineName } from "@/lib/line-name";
 import { numberFormat } from "@/lib/locale";
+import { LinePicture } from "./line-picture";
 import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
 import { formatAmount, type Order, type OrderLine } from "./shared";
 
-export function ItemsCard({ order }: { order: Order }) {
+/** `storeSlug` is the merchant's own page; the platform's view of an order draws no pictures. */
+export function ItemsCard({ order, storeSlug }: { order: Order; storeSlug?: string }) {
   return (
     <Card as="section" look="lg soft" data-testid="order-items">
       <h3 className="text-base font-bold text-codiq-text">{t("orderPage.items")}</h3>
       <div className="mt-4 divide-y divide-codiq-border">
         {order.items?.map((item) => (
-          <Line key={item.id} item={item} />
+          <Line key={item.id} item={item} storeSlug={storeSlug} />
         ))}
         {!order.items?.length ? (
           <p className="py-3 text-sm text-codiq-text-muted">{t("orderPage.items.none")}</p>
@@ -23,11 +25,12 @@ export function ItemsCard({ order }: { order: Order }) {
   );
 }
 
-function Line({ item }: { item: OrderLine }) {
+function Line({ item, storeSlug }: { item: OrderLine; storeSlug?: string }) {
   const count = { quantity: numberFormat.format(item.quantity) };
   return (
-    <div className="flex items-start justify-between gap-3 py-3">
-      <div className="min-w-0">
+    <div className="flex items-start gap-3 py-3">
+      {storeSlug ? <LinePicture storeSlug={storeSlug} item={item} /> : null}
+      <div className="min-w-0 flex-1">
         <p className="font-semibold text-codiq-text" data-testid="order-line-name">
           {lineName(item.productName, item.variantName)}
         </p>
@@ -78,10 +81,12 @@ function Sums({ order }: { order: Order }) {
         label={t(order.fulfilment === "pickup" ? "orderPage.sum.pickup" : "orderPage.sum.delivery")}
         amount={formatAmount(order.deliveryFeeIqd)}
       />
-      <Sum
-        label={code ? t("orderPage.sum.coupon", { code }) : t("orderPage.sum.discount")}
-        amount={formatAmount(order.discountIqd)}
-      />
+      {order.discountIqd > 0 ? (
+        <Sum
+          label={code ? t("orderPage.sum.coupon", { code }) : t("orderPage.sum.discount")}
+          amount={formatAmount(order.discountIqd)}
+        />
+      ) : null}
       {order.loyaltyDiscountIqd > 0 ? (
         <Sum
           label={

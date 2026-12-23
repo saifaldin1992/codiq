@@ -241,6 +241,38 @@ try {
   );
   const strangerInbox = (await stranger.api.request(sm())).payload;
   assert.deepEqual([strangerInbox.conversations.length, strangerInbox.unreadCount], [1, 1]);
+  // ق-481: the order's page says who can read a message, by the rule that sends it.
+  const reads = async (id) =>
+    (await B.api.request(`/merchant/stores/${B.store.slug}/orders/${id}`)).payload.order
+      .buyerHasAccount;
+  assert.equal(await reads(freshOrder.id), true, "a market shopper has an account");
+  const { storeId } = await prisma.storeOrder.findUniqueOrThrow({ where: { id: freshOrder.id } });
+  const gone = { passwordHash: null, erasedAt: new Date(), isActive: false };
+  for (const [who, data, since] of [
+    ["guest", { isGuest: true }, {}],
+    ["erased", { passwordHash: "x" }, gone],
+  ]) {
+    const buyer = await prisma.customer.create({ data: { storeId, fullName: who, ...data } });
+    const { id } = await prisma.storeOrder.create({
+      data: {
+        storeId,
+        customerId: buyer.id,
+        orderNumber: `${who}-${Date.now()}`,
+        status: "new",
+        source: "storefront",
+        customerName: who,
+        subtotalIqd: 1000,
+        totalIqd: 1000,
+      },
+    });
+    await prisma.customer.update({ where: { id: buyer.id }, data: since });
+    assert.equal(await reads(id), false, who);
+    assert.deepEqual(
+      codeOf(await B.api.request(mm(B), { method: "POST", body: { orderId: id, body: "مرحبا" } })),
+      [409, "CUSTOMER_HAS_NO_ACCOUNT"],
+      who
+    );
+  }
   summary.storeStarts = true;
 
   // ── 6. blocking ──────────────────────────────────────────────────────────

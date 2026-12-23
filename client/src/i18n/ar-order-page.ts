@@ -46,6 +46,8 @@ export const arOrderPage = {
   "orderPage.sum.points": "خصم النقاط",
   "orderPage.sum.pointsSpent": "خصم النقاط — {points} نقطة",
   "orderPage.sum.total": "الإجمالي",
+  "orderPage.message": "رسالة إلى الزبون",
+  "orderPage.stage": "مرحلة التوصيل",
   "orderPage.recipient": "بيانات المستلم",
   "orderPage.recipient.name": "الاسم",
   "orderPage.recipient.phone": "الهاتف",

@@ -5,7 +5,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { type Scope, type OrderStatus, basePath, api, errorMessage, Notice } from "./shared";
-import { MessageCustomerForm } from "../StoreMessagesWorkspace";
+import { t } from "@/i18n";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
@@ -33,12 +33,14 @@ export function OrderMarketPanel({
   scope,
   orderId,
   orderStatus,
+  viaMarket,
   fulfilment,
   onChanged,
 }: {
   scope: Extract<Scope, { kind: "merchant" }>;
   orderId: string;
   orderStatus: OrderStatus;
+  viaMarket?: boolean;
   fulfilment?: string;
   onChanged: () => void;
 }) {
@@ -103,10 +105,12 @@ export function OrderMarketPanel({
       setBusy(false);
     }
   }
+  if (!stageOpen && !handoverOpen && !message && !view.cancelReason && !view.rating) return null;
   return (
     <Card as="section" look="lg soft" className="space-y-4" data-testid="order-market-panel">
-      <h3 className="text-base font-bold text-codiq-text">السوق</h3>
-      <MessageCustomerForm storeSlug={scope.storeSlug} orderId={orderId} />
+      <h3 className="text-base font-bold text-codiq-text">
+        {t(viaMarket ? "orderPage.source.market" : "orderPage.stage")}
+      </h3>
       {stageOpen ? (
         <label className="block space-y-1.5 text-sm">
           <span className="font-semibold text-codiq-text-secondary">
