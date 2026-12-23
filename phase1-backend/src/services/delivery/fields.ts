@@ -2,6 +2,7 @@
  * Delivery and cash on delivery — fields. Split verbatim from delivery.service.ts
  * (review batch 4, ت-٥); delivery.service.ts re-exports what it always exported.
  */
+import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { fieldLabel } from "../field-labels.js";
 
@@ -60,6 +61,7 @@ export const deliverySelect = {
   trackingNumber: true,
   handedOverAt: true,
   codCollectedAt: true,
+  codRefundedAt: true,
 } as const;
 
 export function windowFrom(query: Record<string, unknown>): {
@@ -105,11 +107,11 @@ interface OrderMoney {
   totalIqd: number;
   deliveryFeeIqd: number;
 }
+const PAID_ONLINE = ["market_card", "market_partner"];
+const PAID_BY_LENDER = "market_instalments";
 function heldByPlatformIqd(order: OrderMoney): number {
-  if (order.paymentMethodCode === "market_card" || order.paymentMethodCode === "market_partner")
-    return order.totalIqd;
-  if (order.paymentMethodCode === "market_instalments")
-    return order.totalIqd - order.deliveryFeeIqd;
+  if (PAID_ONLINE.includes(order.paymentMethodCode)) return order.totalIqd;
+  if (order.paymentMethodCode === PAID_BY_LENDER) return order.totalIqd - order.deliveryFeeIqd;
   return 0;
 }
 
@@ -124,6 +126,17 @@ export function merchantTakesIqd(order: OrderMoney): number {
  */
 export function cashAtDoorIqd(order: OrderMoney & { receivedIqd: number }): number {
   return merchantTakesIqd(order) - order.receivedIqd;
+}
+
+/** The orders `cashAtDoorIqd` is above zero for, asked of the database. */
+export function cashAtDoorWhere(columns: { totalIqd: Prisma.FieldRef<"StoreOrder", "Int"> }) {
+  return [
+    {
+      paymentMethodCode: { notIn: [...PAID_ONLINE, PAID_BY_LENDER] },
+      receivedIqd: { lt: columns.totalIqd },
+    },
+    { paymentMethodCode: PAID_BY_LENDER, deliveryFeeIqd: { gt: 0 } },
+  ] satisfies Prisma.StoreOrderWhereInput[];
 }
 
 /** The cash STILL to be collected — nothing once the order is paid (review batch 4, م-٢). */

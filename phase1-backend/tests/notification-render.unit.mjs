@@ -129,6 +129,30 @@ assert.match(render("maintenance.ended", window, "merchant").subject, /^انته
 // ق-275: the subscription mail never falls through to the low-stock fallback.
 assert.match(render("subscription.past_due", {}, "account").subject, /حلّ موعد دفع اشتراكك/);
 assert.match(render("subscription.suspended", {}, "account").body, /لوحة التحكم تعمل/);
+// ق-415: what the month costs, and the terms the next period begins with.
+const dueNow = render("subscription.past_due", { monthlyPriceIqd: 60000 }, "account").body;
+assert.match(dueNow, /سعر الشهر: 60,000 د\.ع/);
+const terms = { planName: "النمو", from: "2026-12-20T22:30:00.000Z", priceBefore: 40000 };
+const renewal = render(
+  "subscription.renewal_terms",
+  {
+    ...terms,
+    priceAfter: 60000,
+    changes: [
+      { label: "عدد المنتجات", unit: "count", from: 500, to: 1200 },
+      { label: "عمولة طلبات السوق", unit: "bps", from: 350, to: 200 },
+      { label: "الحزم", unit: "switch", from: 0, to: 1 },
+    ],
+  },
+  "account"
+);
+assert.match(renewal.subject, /2026-12-21/, "the day in Baghdad");
+assert.match(renewal.body, /يصبح سعر الشهر 60,000 د\.ع، وكان 40,000 د\.ع/);
+assert.match(renewal.body, /عدد المنتجات: 1,200، وكان 500/);
+assert.match(renewal.body, /عمولة طلبات السوق: 2%، وكان 3\.5%/);
+assert.match(renewal.body, /الحزم: متاح، وكان غير متاح/);
+const samePrice = render("subscription.renewal_terms", { ...terms, priceAfter: 40000 }, "account");
+assert.match(samePrice.body, /يبقى سعر الشهر 40,000 د\.ع/);
 assert.match(
   render("maintenance.ended", {}, "merchant").subject,
   /المنصّة/,

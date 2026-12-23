@@ -2,8 +2,10 @@
  * Phase 30 (ق-272), ق-410 — the money of a plan: recorded once, dated, and corrected when it was
  * written by mistake.
  *
- * The price is the plan's. Whoever may manage plans records «N months were paid» and the platform
- * says what they cost; an amount of one's own — a discount, a gift, a zero — is the owner's word.
+ * The price is the plan's: of the version the next period begins with, whose limits the payment
+ * brings with it (ق-415, terms.ts). Whoever may manage plans records «N months were paid» and the
+ * platform says what they cost; an amount of one's own — a discount, a gift, a zero — is the
+ * owner's word.
  */
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -15,6 +17,7 @@ import { UUID_PATTERN } from "../keyset-cursor.js";
 import { platformActorLabelFor, recordPlatformAuditEvent } from "../platform-audit.service.js";
 import { addMonths, billingSummary, setPaidThrough } from "./billing.js";
 import { paymentBase } from "./plan-change.js";
+import { subscriptionTerms } from "./terms.js";
 
 /** Locked: two payments recorded at once must both extend, not both start from the same date. */
 async function lockSubscription(tx: Prisma.TransactionClient, merchantId: string) {
@@ -34,14 +37,14 @@ async function lockSubscription(tx: Prisma.TransactionClient, merchantId: string
       paidThrough: true,
       billingState: true,
       billingAnchorDay: true,
-      plan: { select: { code: true, monthlyPriceIqd: true, annualMonthsFree: true } },
+      plan: { select: { code: true, annualMonthsFree: true } },
       merchant: { select: { businessName: true, email: true } },
     },
   });
 }
 
-function assertBilled(subscription: { endsAt: Date | null; plan: { monthlyPriceIqd: number } }) {
-  if (subscription.plan.monthlyPriceIqd <= 0)
+function assertBilled(subscription: { endsAt: Date | null }, monthlyPriceIqd: number) {
+  if (monthlyPriceIqd <= 0)
     throw new HttpError(409, "PLAN_NOT_BILLED", "الخطة المجانية لا تُدفع — انقله إلى خطة مدفوعة.");
   if (subscription.endsAt)
     throw new HttpError(
@@ -94,8 +97,9 @@ export async function recordSubscriptionPayment(
       select: PAYMENT,
     });
     if (repeated) return { payment: repeated, billing: billingSummary(subscription, now) };
-    assertBilled(subscription);
-    const price = priceForMonths(subscription.plan, input.months);
+    const { renewal } = await subscriptionTerms(tx, subscription.id, now);
+    assertBilled(subscription, renewal.monthlyPriceIqd);
+    const price = priceForMonths({ ...subscription.plan, ...renewal }, input.months);
     const amountIqd = input.amountIqd ?? price;
     if (amountIqd !== price && actor.kind !== "platform_owner")
       throw new HttpError(
@@ -123,6 +127,8 @@ export async function recordSubscriptionPayment(
         paidThroughBefore: before,
         paidThroughAfter: after,
         anchorDayBefore: subscription.billingAnchorDay,
+        planVersionId: renewal.id,
+        periodFrom: base,
         method: input.method ?? "other",
         paidAt,
         requestId: input.requestId,

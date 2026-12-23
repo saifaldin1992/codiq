@@ -9,6 +9,7 @@ export const arOrderReturns = {
   trackingPlaceholder: "اختياري",
   handedOver: "سُلِّم للناقل {at}",
   cashCollected: " · استُلم نقده {at}",
+  cashRefunded: " · رجع نقده للزبون {at}",
   saveDelivery: "حفظ بيانات التوصيل",
   bulkTarget: "الحالة الهدف للإجراء الجماعي",
   bulkPick: "اختر الحالة الهدف",

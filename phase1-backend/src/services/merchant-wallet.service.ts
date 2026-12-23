@@ -1,5 +1,5 @@
 /**
- * MD-5 «محفظتي» (ق-70, ق-408) — what stands between a merchant and Codiq right now.
+ * MD-5 «محفظتي» (ق-70, ق-408, ق-414) — what stands between a merchant and Codiq right now.
  *
  * This is a READ over records that already exist: the append-only ledger, the settlements, the
  * payments and his subscription. It writes nothing and adds no state that could disagree with
@@ -7,7 +7,7 @@
  *
  * The cash of his orders never passes through Codiq, so what he usually sees here is what he owes:
  * the subscription, and the commission of the orders the market brought. What Codiq holds for him
- * — an order paid online, a market coupon — is stated beside it.
+ * — an order paid online, a market coupon — is taken from it, and the screen states each part.
  *
  * THE WINDOW IS «SINCE THE LAST SETTLEMENT»: it opens at the end of his most recent settlement
  * period and runs to now, and the screen says which date it starts from. What the settled periods
@@ -15,24 +15,26 @@
  */
 import { prisma } from "../db/prisma.js";
 import { billingSummary } from "./entitlement/billing.js";
+import { subscriptionTerms } from "./entitlement/terms.js";
 import { merchantBalanceIqd, netPayout } from "./finance/account.js";
 import { settlementNumbers } from "./finance/settlement-sums.js";
 import { LEDGER_SUMS, signedLedgerTotals } from "./finance/signed-totals.js";
 
-/** The active subscription's line: what it costs, until when it is paid, and what is due now. */
+/** His subscription's line: what the next month costs, until when it is paid, what is due now. */
 async function subscriptionLine(merchantId: string, now: Date) {
   const row = await prisma.merchantSubscription.findFirst({
     where: { merchantId, status: "active" },
     orderBy: { startedAt: "desc" },
-    select: { paidThrough: true, plan: { select: { name: true, monthlyPriceIqd: true } } },
+    select: { id: true, paidThrough: true, plan: { select: { name: true } } },
   });
   if (!row) return null;
   const billing = billingSummary(row, now);
+  const { monthlyPriceIqd } = (await subscriptionTerms(prisma, row.id, now)).renewal;
   return {
     planName: row.plan.name,
-    monthlyPriceIqd: row.plan.monthlyPriceIqd,
+    monthlyPriceIqd,
     ...billing,
-    dueIqd: billing.state === "current" ? 0 : row.plan.monthlyPriceIqd,
+    dueIqd: billing.state === "current" ? 0 : monthlyPriceIqd,
   };
 }
 
@@ -64,6 +66,7 @@ export async function merchantWallet(merchantId: string, now = new Date()) {
   const totals = signedLedgerTotals(groups);
   const net = netPayout(totals);
   const balanceIqd = openingBalanceIqd + net;
+  const accountIqd = balanceIqd - (subscription?.dueIqd ?? 0);
   return {
     /** The window the pending parts cover — always shown, never implied. */
     period: { from, to: now },
@@ -87,10 +90,20 @@ export async function merchantWallet(merchantId: string, now = new Date()) {
     subscription,
     /** ق-409: what the settled periods left between the two, after every payment since. */
     openingBalanceIqd,
-    /** The account now. Above zero Codiq owes him; below zero he owes Codiq. */
+    /** His orders' account now. Above zero Codiq owes him; below zero he owes Codiq. */
     balanceIqd,
-    /** The two figures of the screen: the subscription is paid on its own, never netted. */
-    dueToCodiqIqd: Math.max(0, -balanceIqd) + (subscription?.dueIqd ?? 0),
-    dueToMerchantIqd: Math.max(0, balanceIqd),
+    /** ق-414: the one number, the subscription due in it. One of the two is always zero. */
+    dueToCodiqIqd: Math.max(0, -accountIqd),
+    dueToMerchantIqd: Math.max(0, accountIqd),
   };
 }
+
+type Wallet = Awaited<ReturnType<typeof merchantWallet>>;
+
+/** ق-414: the number alone and what it is made of — his home, and the desk that takes his money. */
+export const accountNow = (wallet: Wallet) => ({
+  dueToCodiqIqd: wallet.dueToCodiqIqd,
+  dueToMerchantIqd: wallet.dueToMerchantIqd,
+  subscriptionDueIqd: wallet.subscription?.dueIqd ?? 0,
+  balanceIqd: wallet.balanceIqd,
+});

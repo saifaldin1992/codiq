@@ -152,10 +152,6 @@
       {
         "route": "GET /merchant/stores/:storeSlug/orders/couriers",
         "reason": "BOUNDED — the datalist behind the courier field (ق-246): the store's own spellings in the last 90 days, most used first, take: 50 in the service. A suggestion list past fifty is noise, not a page."
-      },
-      {
-        "route": "GET /merchant/stores/:storeSlug/orders/cod-reconciliation",
-        "reason": "AGGREGATE — the COD cash report (ق-246): one row per courier (bounded by how many couriers a store uses) over a window capped at 62 days, folded server-side page by page. Its `outstanding` checklist is capped at COD_COLLECT_BATCH_LIMIT (200) — the size of one «استلمتُ النقد» batch — and carries outstandingTotal so the screen says «first 200 of N», never «all»."
       }
     ],
     "missingStoreSlug": [

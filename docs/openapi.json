@@ -6239,6 +6239,13 @@
           "orderIds": {
             "type": "array",
             "items": {}
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "received",
+              "refunded"
+            ]
           }
         },
         "required": [
@@ -54899,7 +54906,7 @@
         ],
         "responses": {
           "200": {
-            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
+            "description": "استجابة ناجحة.",
             "content": {
               "application/json": {
                 "schema": {
@@ -54909,7 +54916,10 @@
                     },
                     {
                       "type": "object",
-                      "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
+                      "properties": {
+                        "payments": {},
+                        "account": {}
+                      }
                     }
                   ]
                 }
@@ -107524,10 +107534,7 @@
       "statuses": [
         422
       ],
-      "messages": [
-        "أحد الطلبات المختارة غير صالح.",
-        "اختر طلباً واحداً على الأقل."
-      ]
+      "messages": []
     },
     "INVALID_COUPON_CODE": {
       "statuses": [

@@ -19,6 +19,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import type { DbClient } from "../availability/states.js";
+import { termsOf } from "./terms.js";
 
 export const BILLING_GRACE_DAYS = 7;
 const DAY_MS = 86_400_000;
@@ -87,6 +88,11 @@ export async function billingHoldForStore(
  */
 async function queueBillingMail(tx: Prisma.TransactionClient, subscriptionIds: string[]) {
   if (subscriptionIds.length === 0) return;
+  const terms = Array.from((await termsOf(tx, subscriptionIds)).values());
+  // The price his payment is recorded at (ق-415).
+  const prices = Object.fromEntries(
+    terms.map((row) => [row.subscriptionId, row.renewal.monthlyPriceIqd])
+  );
   await tx.$executeRaw`
     INSERT INTO notification_outbox
       (store_id, event_type, recipient_kind, channel, recipient, payload, dedupe_key, updated_at)
@@ -94,6 +100,7 @@ async function queueBillingMail(tx: Prisma.TransactionClient, subscriptionIds: s
            jsonb_build_object(
              'merchantId', m.id, 'businessName', m.business_name,
              'paidThrough', s.paid_through,
+             'monthlyPriceIqd', ${JSON.stringify(prices)}::jsonb -> s.id::text,
              'graceEndsAt', s.paid_through + ${BILLING_GRACE_DAYS}::int * interval '1 day'),
            'subscription_' || s.billing_state || ':' || s.id || ':'
              || floor(extract(epoch FROM s.paid_through))::bigint,

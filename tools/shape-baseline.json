@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 273,
-  "oversizeFiles": 79,
-  "longFunctions": 405
+  "oversizeFiles": 78,
+  "longFunctions": 404
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -466,11 +466,6 @@
    "oversize": 0,
    "longFunctions": 2
   },
-  "phase1-backend/src/services/entitlement/plans.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "phase1-backend/src/services/entitlement/usage.ts": {
    "longLines": 0,
    "oversize": 0,
@@ -738,7 +733,7 @@
   },
   "client/src/components/DeliveryCenter.tsx": {
    "longLines": 0,
-   "oversize": 22,
+   "oversize": 0,
    "longFunctions": 1
   },
   "client/src/components/DeliveryRatesManager.tsx": {

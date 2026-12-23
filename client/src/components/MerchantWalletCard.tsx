@@ -1,10 +1,10 @@
 /**
- * MD-5 «محفظتي» (ق-70, ق-408) — the number a merchant opens this page for: what he owes Codiq, or
- * what Codiq holds for him.
+ * MD-5 «محفظتي» (ق-70, ق-408, ق-414) — the number a merchant opens this page for: what he owes
+ * Codiq, or what Codiq holds for him.
  *
  * The cash of his orders goes from the courier to him, so what he usually owes is the
  * subscription and the commission of the orders the market brought. Each part is its own line, and
- * they add up to the headline. The window of the commission is printed, never implied.
+ * they add up to the one headline. The window of the commission is printed, never implied.
  */
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
@@ -85,7 +85,7 @@ export function MerchantWalletCard({ storeSlug }: { storeSlug?: string }) {
   const { dueToCodiqIqd, dueToMerchantIqd, period } = wallet;
   let hint = say("evenHint");
   if (dueToCodiqIqd > 0) hint = say("youOweHint");
-  else if (dueToMerchantIqd > 0) hint = say("owesYouHint");
+  if (dueToMerchantIqd > 0) hint = say("owesYouHint");
 
   return (
     <section
@@ -95,13 +95,12 @@ export function MerchantWalletCard({ storeSlug }: { storeSlug?: string }) {
       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-white/80">
         <Wallet className="h-4 w-4" /> {say("wallet")}
       </p>
-      <div className="mt-2 flex flex-wrap gap-x-10 gap-y-3">
-        {dueToCodiqIqd > 0 || dueToMerchantIqd === 0 ? (
-          <Headline label={say("youOwe")} amount={dueToCodiqIqd} testId="wallet-you-owe" />
-        ) : null}
+      <div className="mt-2">
         {dueToMerchantIqd > 0 ? (
           <Headline label={say("owesYou")} amount={dueToMerchantIqd} testId="wallet-owes-you" />
-        ) : null}
+        ) : (
+          <Headline label={say("youOwe")} amount={dueToCodiqIqd} testId="wallet-you-owe" />
+        )}
       </div>
       <p className="mt-1 text-[13px] font-semibold text-white/85">{hint}</p>
       <div className="mt-4 grid gap-2.5 sm:grid-cols-3">

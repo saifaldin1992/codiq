@@ -241,6 +241,7 @@ try {
       // due date. Operational: a marketing unsubscribe must not hide that his store will stop.
       "subscription.past_due": "operational",
       "subscription.suspended": "operational",
+      "subscription.renewal_terms": "operational",
     },
     "every event type in use carries an explicit kind"
   );

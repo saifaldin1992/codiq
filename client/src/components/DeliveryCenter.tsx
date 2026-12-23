@@ -1,75 +1,58 @@
 /**
- * ق-246, ق-408 — «نقد التوصيل»: the parcel after the shelf.
- * CODIQ is cash-on-delivery through courier companies. The courier takes the
- * parcel, collects the cash from the shopper, and pays the merchant back later,
- * in a lump, across many orders. This screen is the merchant's side of that
- * envelope: per courier and per window, what went out, what came back
- * delivered, what cash the courier collected, and what the merchant has marked
- * as received — the difference is the number he phones the courier about.
+ * ق-246, ق-408, ق-413 — «نقد التوصيل»: the parcel after the shelf.
+ * CODIQ is cash-on-delivery through courier companies. The courier takes the parcel, collects the
+ * cash from the shopper, and pays the merchant back later, in a lump, across many orders. This
+ * screen is the merchant's side of that envelope: what each company holds for him now, the orders
+ * behind it to tick off, and the movement of the parcels in the days he chooses.
  *
- * The manifest download is the courier's side: one CSV row per parcel handed
- * over in the window, with the cash to collect, in the shape courier systems
- * in Iraq ingest.
- *
- * Manual by design (the precursor of 25أ): the facts are typed by the merchant
- * at the «قيد التوصيل» click and reconciled here by hand. An integration later
- * replaces the source of the numbers, not this screen.
+ * Manual by design (the precursor of 25أ): the facts are typed by the merchant at the
+ * «قيد التوصيل» click and reconciled here by hand. An integration later replaces the source of the
+ * numbers, not this screen.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Banknote, FileDown, LoaderCircle, RefreshCw, Truck } from "lucide-react";
-import { Button, buttonLook } from "@/components/ui/button";
+import { RefreshCw, Truck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { SelectField } from "@/components/ui/field";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
+import { t } from "@/i18n";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { LOCALE } from "@/lib/locale";
-import { CourierName } from "@/components/delivery-courier";
-import { CourierHoldings } from "@/components/CourierHoldings";
-import type { DeliveryReport as Report } from "@/components/delivery-center-types";
-import { t } from "@/i18n";
-import { SelectField, TextField } from "@/components/ui/field";
-import { Card } from "@/components/ui/card";
+import { cashText as say } from "@/lib/delivery-cash";
+import { numberFormat } from "@/lib/locale";
+import { CourierHoldings } from "./delivery/CourierHoldings";
+import { CourierMovement, type MovementFilter } from "./delivery/CourierMovement";
+import { OutstandingCash } from "./delivery/OutstandingCash";
+import type { CashOutcome, DeliveryReport } from "./delivery/types";
 
-const api = <T,>(url: string, init?: RequestInit) =>
-  dashboardApi<T>(url, init, "تعذر إتمام العملية.");
+const api = <T,>(url: string, init?: RequestInit) => dashboardApi<T>(url, init, say("failed"));
 
-const iqd = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
+/** Whole Baghdad days (review batch 7, ت-١); the server takes instants. */
+function movementQuery({ from, to, courier }: MovementFilter) {
+  const params = new URLSearchParams({ from: dayStartIso(from), to: dayEndIso(to) });
+  if (courier) params.set("courier", courier);
+  return params.toString();
+}
 
-export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
-  const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders` : null;
-  const [from, setFrom] = useState(() => baghdadToday(-7));
-  const [to, setTo] = useState(() => baghdadToday());
-  const [courier, setCourier] = useState("");
+function useDeliveryReport(base: string | null, query: string) {
   const [couriers, setCouriers] = useState<string[]>([]);
-  const [report, setReport] = useState<Report | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [report, setReport] = useState<DeliveryReport | null>(null);
   const [loading, setLoading] = useState(false);
-  const [marking, setMarking] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-
-  // Review batch 7, ت-١: whole Baghdad days (it was the browser's zone); the server takes instants.
-  const query = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set("from", dayStartIso(from));
-    params.set("to", dayEndIso(to));
-    if (courier) params.set("courier", courier);
-    return params.toString();
-  }, [from, to, courier]);
-
   const load = useCallback(async () => {
     if (!base) return;
     setLoading(true);
     try {
       const [names, data] = await Promise.all([
         api<{ couriers: string[] }>(`${base}/couriers`),
-        api<Report>(`${base}/cod-reconciliation?${query}`),
+        api<DeliveryReport>(`${base}/cod-reconciliation?${query}`),
       ]);
       setCouriers(names.couriers);
       setReport(data);
-      setSelected(new Set());
       setFailure(null);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر تحميل بيانات التسليم.");
+      setFailure(error instanceof Error ? error.message : say("loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -77,33 +60,43 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+  return { couriers, report, loading, failure, setFailure, load };
+}
 
-  async function markReceived() {
-    if (!base || selected.size === 0) return;
+const MARKED = { received: "markedReceived", refunded: "markedRefunded" } as const;
+
+export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
+  const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders` : null;
+  const [filter, setFilter] = useState<MovementFilter>(() => ({
+    from: baghdadToday(-7),
+    to: baghdadToday(),
+    courier: "",
+  }));
+  const query = useMemo(() => movementQuery(filter), [filter]);
+  const { couriers, report, loading, failure, setFailure, load } = useDeliveryReport(base, query);
+  const [marking, setMarking] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function mark(orderIds: string[], outcome: CashOutcome) {
     setMarking(true);
     try {
       const result = await api<{ requested: number; marked: number }>(`${base}/cod-collected`, {
         method: "POST",
-        body: JSON.stringify({ orderIds: Array.from(selected) }),
+        body: JSON.stringify({ orderIds, outcome }),
       });
-      setMessage(`سُجِّل استلام النقد عن ${result.marked} من ${result.requested} طلباً.`);
+      setMessage(
+        say(MARKED[outcome], {
+          marked: numberFormat.format(result.marked),
+          requested: numberFormat.format(result.requested),
+        })
+      );
       await load();
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر تسجيل الاستلام.");
+      setFailure(error instanceof Error ? error.message : say("markFailed"));
     } finally {
       setMarking(false);
     }
   }
-
-  const manifestHref = base ? `${base}/manifest.csv?${query}` : "#";
-  const toggle = (id: string) =>
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  const allOutstanding = report?.outstanding ?? [];
 
   return (
     <section className="space-y-5" data-testid="delivery-center">
@@ -114,219 +107,66 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
               <Truck className="h-5 w-5 text-codiq-accent" />
               {t("shell.deliveryCash")}
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
-              لكلّ ناقل: ما خرج، ما وصل، ما حصّله من الزبائن، وما استلمته أنت منه. الفرق هو ما
-              تطالبه به.
-            </p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">{say("intro")}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={manifestHref}
-              className={buttonLook({ variant: "outline", size: "sm" })}
-              data-testid="manifest-download"
-            >
-              <FileDown className="h-4 w-4" />
-              بيان الشحنات (CSV)
-            </a>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void load()}
-              disabled={loading}
-            >
-              <RefreshCw className={`ml-1 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-              تحديث
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void load()}
+            disabled={loading}
+          >
+            <RefreshCw className={`ml-1 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            {say("refresh")}
+          </Button>
         </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
-              من
-            </span>
-            <TextField type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
-              إلى
-            </span>
-            <TextField type="date" value={to} onChange={(event) => setTo(event.target.value)} />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
-              الناقل
-            </span>
-            <SelectField value={courier} onChange={(event) => setCourier(event.target.value)}>
-              <option value="">كلّ الناقلين</option>
-              {couriers.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </SelectField>
-          </label>
-        </div>
+        <label className="mt-4 block sm:max-w-xs">
+          <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
+            {say("showCourier")}
+          </span>
+          <SelectField
+            value={filter.courier}
+            onChange={(event) => setFilter({ ...filter, courier: event.target.value })}
+          >
+            <option value="">{say("allCouriers")}</option>
+            {couriers.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </SelectField>
+        </label>
         {failure ? (
-          <Notice tone="danger" className="mt-4">{failure}</Notice>
+          <Notice tone="danger" className="mt-4">
+            {failure}
+          </Notice>
         ) : null}
         {message ? (
-          <Notice tone="success" className="mt-4" testId="delivery-notice">{message}</Notice>
+          <Notice tone="success" className="mt-4" testId="delivery-notice">
+            {message}
+          </Notice>
         ) : null}
       </Card>
 
       {report ? (
         <>
-          <CourierHoldings rows={report.heldNow} />
-          <div className="grid gap-3 sm:grid-cols-4">
-            {[
-              ["طرود خرجت", String(report.totals.handedOver)],
-              ["وصلت", String(report.totals.delivered)],
-              ["حصّله الناقلون", iqd(report.totals.collectedIqd)],
-              ["ما زال عندهم", iqd(report.totals.outstandingIqd)],
-            ].map(([label, value]) => (
-              <Card look="md" key={label}>
-                <p className="text-xs font-bold text-codiq-text-muted">{label}</p>
-                <p className="mt-1 text-lg font-bold text-codiq-text" dir="ltr">
-                  {value}
-                </p>
-              </Card>
-            ))}
-          </div>
-
-          <Card look="lg soft" className="overflow-x-auto">
-            <h3 className="mb-3 text-base font-bold text-codiq-text-secondary">
-              حسب الناقل
-            </h3>
-            {report.couriers.length ? (
-              <table className="w-full text-sm" data-testid="courier-table">
-                <thead>
-                  <tr className="text-right text-xs font-bold text-codiq-text-muted">
-                    <th className="py-2">الناقل</th>
-                    <th>خرج</th>
-                    <th>وصل</th>
-                    <th>عاد</th>
-                    <th>في الطريق</th>
-                    <th>حصّله</th>
-                    <th>استلمتُه</th>
-                    <th>الفرق</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.couriers.map((row) => (
-                    <tr key={row.courierName} className="border-t border-codiq-border">
-                      <td className="py-2 font-semibold text-codiq-text">
-                        <CourierName row={row} />
-                      </td>
-                      <td>{row.handedOver}</td>
-                      <td>{row.delivered}</td>
-                      <td>{row.returned}</td>
-                      <td>{row.inTransit}</td>
-                      <td dir="ltr">{iqd(row.collectedIqd)}</td>
-                      <td dir="ltr">{iqd(row.receivedIqd)}</td>
-                      <td
-                        dir="ltr"
-                        className={
-                          row.outstandingIqd > 0 ? "font-bold text-codiq-danger" : ""
-                        }
-                      >
-                        {iqd(row.outstandingIqd)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="text-sm text-codiq-text-muted">
-                لم يُسلَّم طردٌ لناقلٍ في هذه المدّة. يُسجَّل الناقل عند نقل الطلب إلى «قيد
-                التوصيل».
-              </p>
-            )}
-          </Card>
-
-          <Card look="lg soft">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2 text-base font-bold text-codiq-text-secondary">
-                <Banknote className="h-4 w-4 text-codiq-accent" />
-                نقدٌ لم تستلمه بعد ({report.outstandingTotal})
-              </h3>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!allOutstanding.length}
-                  onClick={() =>
-                    setSelected(
-                      selected.size === allOutstanding.length
-                        ? new Set()
-                        : new Set(allOutstanding.map((row) => row.id))
-                    )
-                  }
-                >
-                  {selected.size === allOutstanding.length && allOutstanding.length
-                    ? "إلغاء التحديد"
-                    : "تحديد الكلّ"}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  className="bg-codiq-accent hover:bg-codiq-accent-hover"
-                  disabled={marking || selected.size === 0}
-                  onClick={() => void markReceived()}
-                  data-testid="mark-received"
-                >
-                  {marking ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}استلمتُ
-                  النقد ({selected.size})
-                </Button>
-              </div>
-            </div>
-            {allOutstanding.length ? (
-              <ul className="mt-3 divide-y divide-codiq-border">
-                {allOutstanding.map((row) => (
-                  <li
-                    key={row.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm"
-                  >
-                    <label className="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(row.id)}
-                        onChange={() => toggle(row.id)}
-                        className="h-4 w-4"
-                      />
-                      <span className="font-semibold text-codiq-text">
-                        {row.orderNumber}
-                      </span>
-                      <span className="text-codiq-text-muted">
-                        {row.courierName}
-                        {row.trackingNumber ? ` · ${row.trackingNumber}` : ""}
-                      </span>
-                    </label>
-                    <span className="text-codiq-text-muted">
-                      {new Date(row.handedOverAt).toLocaleDateString(LOCALE)}
-                    </span>
-                    <span className="font-bold" dir="ltr">
-                      {iqd(row.codIqd)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-sm text-codiq-text-muted">
-                لا نقدَ معلّقاً في هذه المدّة.
-              </p>
-            )}
-            {report.outstandingTotal > allOutstanding.length ? (
-              <p className="mt-2 text-xs text-codiq-text-muted" data-testid="outstanding-truncated">
-                يُعرض أوّل {allOutstanding.length} من {report.outstandingTotal} — علّم ما استلمته
-                ثمّ حدّث لتظهر البقيّة.
-              </p>
-            ) : null}
-          </Card>
+          <CourierHoldings rows={report.heldNow} totalIqd={report.heldNowIqd} />
+          <OutstandingCash
+            key={report.outstanding.map((row) => row.id).join()}
+            rows={report.outstanding}
+            total={report.outstandingTotal}
+            busy={marking}
+            onMark={(orderIds, outcome) => void mark(orderIds, outcome)}
+          />
+          <CourierMovement
+            report={report}
+            filter={filter}
+            manifestHref={`${base}/manifest.csv?${query}`}
+            onFilter={setFilter}
+          />
         </>
       ) : loading ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : null}
     </section>
   );

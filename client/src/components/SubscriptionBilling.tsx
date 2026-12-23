@@ -8,7 +8,7 @@ import {
   PaymentForm,
   PaymentMethodField,
 } from "@/components/account/RecordPayment";
-import type { PaymentMethod } from "@/lib/account";
+import { accountText, iqd, type PaymentMethod } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import { dayFormat } from "@/lib/locale";
 import { Badge } from "@/components/ui/badge";
@@ -100,9 +100,12 @@ export type SubscriptionPayment = {
 /** Records money received; the store held for it comes back on the next request. */
 export function RecordPaymentForm({
   busy,
+  monthlyPriceIqd,
   onRecord,
 }: {
   busy: boolean;
+  /** ق-415: what a month of this payment costs. */
+  monthlyPriceIqd: number | null;
   /** Resolves true once the payment is written. */
   onRecord: (input: SubscriptionPayment) => Promise<boolean>;
 }) {
@@ -134,6 +137,11 @@ export function RecordPaymentForm({
           </option>
         ))}
       </SelectField>
+      {monthlyPriceIqd ? (
+        <span className="text-xs text-codiq-text-muted" data-testid="renewal-price">
+          {accountText("monthPrice", { price: iqd(monthlyPriceIqd) })}
+        </span>
+      ) : null}
       <PaymentMethodField disabled={busy} />
       <PaidOnField disabled={busy} />
       <TextField

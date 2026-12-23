@@ -48,6 +48,7 @@ import {
 } from "./trial-expiry-scanner.js";
 import { RESTOCK_SCAN_INTERVAL_MS, scanRestocks } from "./restock-scanner.js";
 import { advanceBillingStates, BILLING_SCAN_INTERVAL_MS } from "../services/entitlement/billing.js";
+import { queueRenewalNotices } from "../services/entitlement/renewal-notice.js";
 import { startOutboxWorker } from "./outbox-worker.js";
 import { logger } from "../logging/logger.js";
 import { HEALTH_WATCH_INTERVAL_MS, runHealthWatch } from "../services/platform-health.service.js";
@@ -135,7 +136,10 @@ const JOBS: ScheduledJob[] = [
   {
     name: "subscription-billing",
     everyMs: intervalFromEnv(process.env.CODIQ_BILLING_SCAN_INTERVAL_MS, BILLING_SCAN_INTERVAL_MS),
-    run: () => advanceBillingStates(),
+    run: async () => ({
+      ...(await advanceBillingStates()),
+      renewalNotices: await queueRenewalNotices(),
+    }),
   },
   // ق-250: maintenance windows start and end on the CLOCK at read time; this job only
   // stamps the ones that ended and mails «it is over». A missed pass changes nothing.

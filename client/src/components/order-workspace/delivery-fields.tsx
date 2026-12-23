@@ -68,6 +68,7 @@ export function DeliveryFields({
             {order.codCollectedAt
               ? words.cashCollected.replace("{at}", at(order.codCollectedAt))
               : ""}
+            {order.codRefundedAt ? words.cashRefunded.replace("{at}", at(order.codRefundedAt)) : ""}
           </span>
           <Button
             type="button"

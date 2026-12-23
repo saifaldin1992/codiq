@@ -17,6 +17,7 @@ import {
   publishPlanVersion,
 } from "./plans.js";
 import { DEFAULT_PLAN_CODE } from "./subscribe.js";
+import { versionInForce } from "./terms.js";
 
 // ---------- platform-owner operations ----------
 
@@ -24,8 +25,8 @@ const planInclude = { features: { select: { featureCode: true, limitValue: true 
 
 export async function listPlans() {
   const plans = await prisma.plan.findMany({ include: planInclude, orderBy: { sortOrder: "asc" } });
-  // Phase 30: per plan, its current version and how many ACTIVE subscriptions
-  // still run on an older one — what the owner must know before re-assigning.
+  // Phase 30: per plan, its current version and how many ACTIVE subscriptions still run on an
+  // older one: they move to it when they renew (ق-415).
   const counts = await prisma.$queryRaw<
     Array<{ plan_id: string; current_version: number | null; on_current: bigint; on_older: bigint }>
   >(Prisma.sql`
@@ -35,7 +36,7 @@ export async function listPlans() {
            count(s.id) FILTER (WHERE sv.version < (SELECT max(v.version) FROM plan_versions v WHERE v.plan_id = p.id)) AS on_older
       FROM plans p
       LEFT JOIN merchant_subscriptions s ON s.plan_id = p.id AND s.status = 'active'
-      LEFT JOIN plan_versions sv ON sv.id = s.plan_version_id
+      LEFT JOIN plan_versions sv ON sv.id = ${versionInForce(new Date())}
      GROUP BY p.id`);
   const byPlan = new Map(counts.map((row) => [row.plan_id, row]));
   return plans.map((plan) => {

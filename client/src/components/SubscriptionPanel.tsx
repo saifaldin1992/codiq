@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUpCircle, BadgeCheck, Gauge } from "lucide-react";
 import { PlanComparison, type ComparedPlan } from "@/components/PlanComparison";
 import { RefreshButton } from "@/components/RefreshButton";
+import { RenewalTerms, type Renewal } from "@/components/account/RenewalTerms";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
@@ -18,6 +19,7 @@ type Entitlement = { feature: string; label: string; limit: number; used: number
 type View = {
   plan: { code: string; name: string; monthlyPriceIqd: number; version?: number | null };
   subscription?: { endsAt: string | null; isTrial: boolean; daysLeft: number | null };
+  renewal: Renewal | null;
   entitlements: Entitlement[];
 };
 const dayFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long" });
@@ -137,6 +139,9 @@ export function SubscriptionPanel() {
                 إدارة المنصة.
               </p>
             </div>
+            {view.renewal ? (
+              <RenewalTerms renewal={view.renewal} priceNow={view.plan.monthlyPriceIqd} />
+            ) : null}
             <PlanComparison plans={plans} currentCode={view.plan.code} />
             {plans.some((plan) => plan.code !== view.plan.code) ? (
               <div className="mb-6 rounded-2xl border border-codiq-border bg-codiq-surface-sunken px-5 py-4">

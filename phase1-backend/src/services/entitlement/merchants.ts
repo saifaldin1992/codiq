@@ -19,6 +19,7 @@ import { subscriptionSummary, merchantEntitlementsView } from "./subscribe.js";
 import { activePlanForMerchant } from "./plans.js";
 import { billingSummary } from "./billing.js";
 import { replaceActiveSubscription, type PlanChange } from "./plan-change.js";
+import { termsOf } from "./terms.js";
 
 /** The cursor's list kinds. One per list, so a cursor cannot cross lists. */
 const MERCHANTS_KIND = "platform.merchants";
@@ -50,6 +51,7 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
         orderBy: { startedAt: "desc" },
         take: 1,
         select: {
+          id: true,
           plan: { select: { code: true, name: true } },
           startedAt: true,
           endsAt: true,
@@ -63,6 +65,10 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
   });
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(MERCHANTS_KIND, last.createdAt, last.id)
+  );
+  const terms = await termsOf(
+    prisma,
+    page.flatMap((merchant) => merchant.subscriptions.map((row) => row.id))
   );
   const merchants = page.map((merchant) => ({
     id: merchant.id,
@@ -80,6 +86,8 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
     // Phase 30: who is late, and until when each is paid.
     billingState: billingSummary(merchant.subscriptions[0] ?? null).state,
     paidThrough: merchant.subscriptions[0]?.paidThrough ?? null,
+    // ق-415: what a month costs in his next payment.
+    renewalPriceIqd: terms.get(merchant.subscriptions[0]?.id)?.renewal.monthlyPriceIqd ?? null,
   }));
   return { merchants, nextCursor };
 }

@@ -128,9 +128,10 @@ export const orderDeliverySchema = z.object({
 });
 
 /**
- * q-246: "I received the cash" for a batch of delivered orders. The service caps and validates the
- * ids.
+ * q-246: where the cash of a batch of delivered orders went: `received` by the merchant (the
+ * default), or `refunded` to the shopper. The service caps and validates the ids.
  */
 export const codCollectedSchema = z.object({
   orderIds: z.array(z.unknown()),
+  outcome: z.enum(["received", "refunded"]).optional(),
 });

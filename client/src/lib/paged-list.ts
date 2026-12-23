@@ -23,7 +23,9 @@ export async function fetchPage<T>(url: string, key: string, cursor?: string | n
   return {
     rows: (body[key] as T[] | undefined) ?? [],
     nextCursor: (body.nextCursor as string | null | undefined) ?? null,
-  } satisfies Page<T>;
+    /** The answer itself, for what a page carries beside its rows. */
+    body,
+  };
 }
 
 /** Page after page until at least `atLeast` rows are back (or the list ends). */

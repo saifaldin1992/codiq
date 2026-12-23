@@ -209,8 +209,7 @@ export const ar = {
   "sellerBox.whatsapp": "واتساب",
   "codOutstanding.title": "المبالغ المطلوبة من الناقلين",
   "codOutstanding.currency": "د.ع",
-  "codOutstanding.hint":
-    "نقد الدفع عند الاستلام الذي قبضه الناقلون خلال {days} يوماً ولم يصلك بعد (من أصل {collected} د.ع).",
+  "codOutstanding.hint": "كل النقد الذي قبضوه عن طلباتك ولم يصلك بعد، مهما كان تاريخه.",
   "codOutstanding.open": "مطابقة النقد",
   "market.followedStores": "متاجر أتابعها",
   "ratingSummary.title": "ما يقوله المشترون ({count} تقييم)",

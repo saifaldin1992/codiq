@@ -1,25 +1,28 @@
-/** ق-408 — the merchant's account on his home: what he owes Codiq, or what it holds for him. */
+/** ق-408, ق-414 — the merchant's account on his home: what he owes Codiq, or what is his. */
 import { Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
+import type { AccountNow } from "@/lib/account";
+export type { AccountNow };
 import { formatIqd } from "@/lib/price-label";
 
-export type HomeWallet = {
-  dueToCodiqIqd: number;
-  dueToMerchantIqd: number;
-  /** The part of what he owes that is the plan's. */
-  subscriptionDueIqd: number;
-};
-
 const amount = (value: number) => t("finance.amount", { amount: formatIqd.format(value) });
-const owesHim = (wallet: HomeWallet) => wallet.dueToCodiqIqd === 0 && wallet.dueToMerchantIqd > 0;
-const headline = (wallet: HomeWallet) =>
+const owesHim = (wallet: AccountNow) => wallet.dueToMerchantIqd > 0;
+const headline = (wallet: AccountNow) =>
   owesHim(wallet)
     ? { label: t("homeBalance.owesYou"), value: amount(wallet.dueToMerchantIqd) }
     : { label: t("homeBalance.youOwe"), value: amount(wallet.dueToCodiqIqd) };
 
-export function HomeBalanceStrip({ wallet }: { wallet: HomeWallet }) {
+/** How the plan came into the number, when any of it is due. */
+function planNote(wallet: AccountNow) {
+  if (wallet.subscriptionDueIqd === 0) return t("homeBalance.hint");
+  const values = { amount: formatIqd.format(wallet.subscriptionDueIqd) };
+  if (owesHim(wallet)) return t("homeBalance.afterPlan", values);
+  return t(wallet.balanceIqd > 0 ? "homeBalance.planLessYours" : "homeBalance.withPlan", values);
+}
+
+export function HomeBalanceStrip({ wallet }: { wallet: AccountNow }) {
   const { label, value } = headline(wallet);
   return (
     <div>
@@ -29,7 +32,7 @@ export function HomeBalanceStrip({ wallet }: { wallet: HomeWallet }) {
   );
 }
 
-export function HomeBalanceCard({ wallet, onOpen }: { wallet: HomeWallet; onOpen: () => void }) {
+export function HomeBalanceCard({ wallet, onOpen }: { wallet: AccountNow; onOpen: () => void }) {
   const { label, value } = headline(wallet);
   return (
     <Card as="section" data-testid="home-balance">
@@ -38,11 +41,7 @@ export function HomeBalanceCard({ wallet, onOpen }: { wallet: HomeWallet; onOpen
         {label}
       </p>
       <p className="mt-2 text-2xl font-black tabular-nums text-codiq-text">{value}</p>
-      <p className="mt-1 text-[11px] text-codiq-text-muted">
-        {wallet.subscriptionDueIqd > 0
-          ? t("homeBalance.withPlan", { amount: formatIqd.format(wallet.subscriptionDueIqd) })
-          : t("homeBalance.hint")}
-      </p>
+      <p className="mt-1 text-[11px] text-codiq-text-muted">{planNote(wallet)}</p>
       <Button type="button" variant="outline" size="sm" className="mt-3 w-full" onClick={onOpen}>
         {t("homeBalance.open")}
       </Button>

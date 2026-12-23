@@ -17,6 +17,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
+import { accountText, versionPublished } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -74,10 +75,9 @@ function PlanCard({
           }),
         }
       );
-      // Phase 30: a term change is a published version, not an edit in place.
       setNotice(
         saved.plan.publishedVersion
-          ? `نُشر الإصدار ${saved.plan.publishedVersion}. المشتركون الحاليون يحتفظون بشروطهم حتى التجديد؛ الجدد يشتركون بهذا الإصدار.`
+          ? versionPublished(saved.plan.publishedVersion)
           : "حُفظت الخطة."
       );
       await onSaved();
@@ -273,7 +273,7 @@ function PlanCard({
           data-testid={`plan-older-subscribers-${plan.code}`}
           className="mt-1 text-center text-[11px] font-semibold text-codiq-warning"
         >
-          {plan.subscribers.onOlderVersions} مشترك على إصدار أقدم — يحتفظون بشروطهم حتى التجديد
+          {accountText("olderVersions", { count: money.format(plan.subscribers.onOlderVersions) })}
         </p>
       ) : null}
     </Card>

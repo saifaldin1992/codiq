@@ -37,7 +37,7 @@ import { Button, buttonLook } from "@/components/ui/button";
 import { CodOutstandingCard } from "@/components/CodOutstandingCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MerchantOnboarding } from "@/components/MerchantOnboarding";
-import { HomeBalanceCard, HomeBalanceStrip, type HomeWallet } from "@/components/home/HomeBalance";
+import { HomeBalanceCard, HomeBalanceStrip, type AccountNow } from "@/components/home/HomeBalance";
 import { PeriodIndicators } from "@/components/home/PeriodIndicators";
 import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
@@ -84,7 +84,7 @@ type Home = {
     products: { id: string; name: string; stockQuantity: number; lowStockThreshold: number }[];
   };
   /** null for staff: the wallet is the merchant's, across all his stores (audit 14-أ). */
-  wallet: HomeWallet | null;
+  wallet: AccountNow | null;
   recentOrders: {
     id: string;
     orderNumber: string;

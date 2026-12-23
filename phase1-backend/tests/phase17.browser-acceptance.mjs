@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { planChange } from "./helpers/plan-change.js";
 
 const runId = `phase17-ui-${Date.now().toString(36)}`;
 const port = 3172;
@@ -358,10 +359,82 @@ try {
   );
   await merchantPage.getByRole("heading", { name: "نقد التوصيل", level: 1 }).waitFor();
   await merchantPage.locator("aside").getByText("نقد التوصيل").first().waitFor();
+
+  // ---------- ق-413: all the cash out there, and where a returned order's went ----------
+  const DAY = 86_400_000;
+  const delivered = (n, days, extra) =>
+    prisma.storeOrder.create({
+      data: {
+        storeId: store.id,
+        orderNumber: `P17-UI-100${n}`,
+        customerName: "زبون قبول 17",
+        status: "completed",
+        subtotalIqd: 10_000,
+        totalIqd: 10_000,
+        createdAt: new Date(Date.now() - days * DAY),
+        statusUpdatedAt: new Date(Date.now() - days * DAY),
+        ...extra,
+      },
+    });
+  await delivered(1, 70, {});
+  const sentBack = await json(`/api/merchant/stores/${storeSlug}/orders/${order.id}/status`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${tokenMerchant}` },
+    body: JSON.stringify({ toStatus: "returned", expectedVersion: 5, returnReason: "other" }),
+  });
+  assert.equal(sentBack.response.status, 200, JSON.stringify(sentBack.body));
+  await merchantPage.reload();
+  await holdings.getByText("بلا اسم شركة").waitFor();
+  const heldTotal = holdings.getByTestId("held-total");
+  assert.match(await heldTotal.innerText(), /٣٤٬٠٠٠/, "the old order and the returned one, both");
+  const cash = merchantPage.getByTestId("outstanding-cash");
+  await cash.getByRole("checkbox", { name: /P17-UI-0001/ }).check();
+  await cash.getByTestId("mark-refunded").click();
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase17-cash-refunded.png` });
+  await merchantPage.getByTestId("confirm-dialog").getByTestId("confirm-accept").click();
+  await heldTotal.filter({ hasText: "١٠٬٠٠٠" }).waitFor();
   await merchantPage.screenshot({
     path: `${artifactsDir}/phase17-delivery-cash.png`,
     fullPage: true,
   });
+
+  // ---------- ق-415: the price and the limits of his next period, before he pays ----------
+  const { id: ownerId } = await prisma.platformOwner.findFirstOrThrow({
+    where: { email: ownerEmail },
+  });
+  const ownerToken = await createTypedSession("platform_owner", ownerId);
+  const asOwner = async (path, method, body) => {
+    const answer = await json(`/api/platform${path}`, {
+      method,
+      headers: { authorization: `Bearer ${ownerToken}` },
+      body: JSON.stringify(body),
+    });
+    assert.ok(answer.response.ok, JSON.stringify(answer.body));
+    return answer.body;
+  };
+  const { plan: own } = await asOwner("/plans", "POST", {
+    code: storeSlug,
+    name: "خطة قبول 17",
+    monthlyPriceIqd: 40_000,
+    limits: { max_stores: 1, max_products: 500, max_monthly_orders: 100 },
+  });
+  const change = await planChange(prisma, store.merchantId, {
+    planCode: own.code,
+    paymentReceived: true,
+  });
+  await asOwner(`/merchants/${store.merchantId}/subscription`, "PUT", change);
+  await asOwner(`/plans/${own.id}`, "PATCH", {
+    monthlyPriceIqd: 60_000,
+    limits: { max_products: 900 },
+    isActive: false,
+  });
+  await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/subscription`);
+  assert.match(await merchantPage.getByTestId("subscription-plan").innerText(), /٤٠٬٠٠٠/);
+  const coming = await merchantPage.getByTestId("subscription-coming-terms").innerText();
+  assert.match(coming, /٦٠٬٠٠٠/, coming);
+  assert.match(coming, /عدد المنتجات: ٩٠٠، وهو الآن ٥٠٠/, coming);
+  await merchantPage.getByTestId("subscription-renewal").scrollIntoViewIfNeeded();
+  await merchantPage.screenshot({ path: `${artifactsDir}/phase17-renewal-terms.png` });
 
   // ---------- a store host lands in its storefront ----------
   const subdomain = (
@@ -390,6 +463,8 @@ try {
           planChangeConfirmed: 200,
           merchantSeesLedgerEntry: true,
           courierHoldsTheCash: true,
+          returnedCashMarkedFromUI: true,
+          renewalTermsShown: true,
           hostRedirectedToStorefront: `/store/${storeSlug}`,
         },
         screenshots: [
@@ -399,7 +474,9 @@ try {
           "phase17-plan-change.png",
           "phase17-owner-subscriptions.png",
           "phase17-merchant-finance.png",
+          "phase17-cash-refunded.png",
           "phase17-delivery-cash.png",
+          "phase17-renewal-terms.png",
           "phase17-host-storefront.png",
         ].map((name) => `${artifactsDir}/${name}`),
       },

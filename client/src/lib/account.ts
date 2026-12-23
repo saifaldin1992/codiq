@@ -1,10 +1,18 @@
-/** ق-408, ق-409 — the words and the shapes of the account between a merchant and Codiq. */
+/** ق-408, ق-409, ق-414 — the words and the shapes of the account between a merchant and Codiq. */
+import { RENEWAL_NOTICE_DAYS } from "@shared/plans/renewal";
 import { arAccount, arPaymentMethods } from "@/i18n/ar-account";
 import { numberFormat } from "@/lib/locale";
 
 export function accountText(key: keyof typeof arAccount, values: Record<string, string> = {}) {
   return arAccount[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? "");
 }
+
+/** ق-415: a change of terms is a new version, not an edit in place; who moves to it, and when. */
+export const versionPublished = (version: number) =>
+  accountText("versionPublished", {
+    version: String(version),
+    renewal: accountText("versionRenewal", { days: numberFormat.format(RENEWAL_NOTICE_DAYS) }),
+  });
 
 /** «12,000 د.ع»; a negative amount carries its sign the way the rest of the screen writes it. */
 export const iqd = (amount: number) =>
@@ -39,6 +47,15 @@ export type SettledPeriod = {
   openingBalanceIqd: number;
   closingBalanceIqd: number;
   note: string | null;
+};
+
+/** ق-414: the one number between a merchant and Codiq, and what it is made of. */
+export type AccountNow = {
+  dueToCodiqIqd: number;
+  dueToMerchantIqd: number;
+  subscriptionDueIqd: number;
+  /** His orders' account: above zero Codiq owes him. */
+  balanceIqd: number;
 };
 
 /** Who reads the account: the same number is «عليك» to the merchant and «على التاجر» to Codiq. */

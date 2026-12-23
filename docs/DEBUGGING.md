@@ -111,11 +111,11 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
-| `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
+| `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
 | `services/export` | `pnpm store-export:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
@@ -320,7 +320,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_CART_QUANTITY` | 422 | — | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/shared.ts |
 | `INVALID_CART_VERSION` | 400 | نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة. | services/storefront/shared.ts |
 | `INVALID_CATEGORY_PARENT` | 422 | التصنيف الأب المحدد غير صالح — لا يمكن أن يكون التصنيف تحت أحد تصنيفاته الفرعية. | http/errors.ts، modules/market-home/content.service.ts، services/product-catalog.service.ts |
-| `INVALID_COD_BATCH` | 422 | أحد الطلبات المختارة غير صالح. | services/delivery/reconciliation.ts |
+| `INVALID_COD_BATCH` | 422 | — | services/delivery/reconciliation.ts |
 | `INVALID_COUPON_CODE` | 400 | رمز الكوبون مطلوب. | services/coupon.service.ts |
 | `INVALID_COVER_IMAGE` | 422 | صورة الغلاف مطلوبة. | modules/market-stores/profile.service.ts |
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |

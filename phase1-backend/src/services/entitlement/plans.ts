@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { DEFAULT_PLAN_CODE } from "./subscribe.js";
+import { subscriptionTerms, type PlanTerms } from "./terms.js";
 
 export type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -85,24 +86,20 @@ interface PlanSummary {
 }
 
 /**
- * Phase 30 — terms come from the subscription's PINNED version, not the plan
- * row. The plan row (and plan_features) is the latest published terms, which is
- * what the catalogue sells; a merchant who subscribed earlier keeps what he
- * subscribed under until renewal.
+ * Phase 30, ق-415 — terms come from the version the running period was paid under, not the plan
+ * row. The plan row (and plan_features) is the latest published terms, which is what the catalogue
+ * sells; a merchant who subscribed earlier keeps his until he renews.
  */
 function versionSummary(
   plan: { id: string; code: string; name: string },
-  version: { version: number; monthlyPriceIqd: number; commissionBps: number; limits: unknown }
+  version: PlanTerms
 ): PlanSummary {
   const limits = Object.fromEntries(PLAN_FEATURE_CODES.map((code) => [code, 0])) as Record<
     PlanFeatureCode,
     number
   >;
-  const stored = (
-    version.limits && typeof version.limits === "object" ? version.limits : {}
-  ) as Record<string, unknown>;
   for (const code of PLAN_FEATURE_CODES) {
-    if (Number.isInteger(stored[code])) limits[code] = stored[code] as number;
+    if (Number.isInteger(version.limits[code])) limits[code] = version.limits[code];
   }
   return {
     id: plan.id,
@@ -111,7 +108,7 @@ function versionSummary(
     monthlyPriceIqd: version.monthlyPriceIqd,
     commissionBps: version.commissionBps,
     limits,
-    switches: switchesFrom(stored),
+    switches: switchesFrom(version.limits),
     version: version.version,
   };
 }
@@ -186,19 +183,18 @@ export function planSummary(plan: {
 
 export async function activePlanForMerchant(
   client: DbClient,
-  merchantId: string
+  merchantId: string,
+  now: Date = new Date()
 ): Promise<PlanSummary> {
   const subscription = await client.merchantSubscription.findFirst({
-    where: { merchantId, status: "active", OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
+    where: { merchantId, status: "active", OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
     orderBy: { startedAt: "desc" },
-    select: {
-      plan: { select: { id: true, code: true, name: true } },
-      planVersion: {
-        select: { version: true, monthlyPriceIqd: true, commissionBps: true, limits: true },
-      },
-    },
+    select: { id: true, plan: { select: { id: true, code: true, name: true } } },
   });
-  if (subscription) return versionSummary(subscription.plan, subscription.planVersion);
+  if (subscription) {
+    const { current } = await subscriptionTerms(client, subscription.id, now);
+    return versionSummary(subscription.plan, current);
+  }
 
   /**
    * ق-239 — A READ MUST NOT DEPEND ON A SWEEPER HAVING RUN.
@@ -222,7 +218,7 @@ export async function activePlanForMerchant(
    * a deliberate act by the one person entitled to make it.
    */
   const lapsed = await client.merchantSubscription.findFirst({
-    where: { merchantId, status: "active", endsAt: { lte: new Date() } },
+    where: { merchantId, status: "active", endsAt: { lte: now } },
     orderBy: { startedAt: "desc" },
     select: { id: true },
   });

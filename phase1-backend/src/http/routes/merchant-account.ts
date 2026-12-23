@@ -13,7 +13,7 @@ import {
   merchantPayments,
   recordMerchantPayment,
 } from "../../services/finance/merchant-payments.js";
-import { merchantWallet } from "../../services/merchant-wallet.service.js";
+import { accountNow, merchantWallet } from "../../services/merchant-wallet.service.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
 import { correctPaymentSchema, recordMerchantPaymentSchema } from "../schemas/platform.schema.js";
 import { asyncRoute, requireTrustedWriteOrigin } from "../shared.js";
@@ -41,7 +41,10 @@ export function registerMerchantAccountRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "finance.view");
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response.status(200).json(await merchantPayments(request.params.merchantId, limit, cursor));
+      const { merchantId } = request.params;
+      const list = await merchantPayments(merchantId, limit, cursor);
+      // ق-414: what stands between them now, beside the payments that made it.
+      response.status(200).json({ ...list, account: accountNow(await merchantWallet(merchantId)) });
     })
   );
   app.post(

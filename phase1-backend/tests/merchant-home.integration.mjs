@@ -273,8 +273,8 @@ try {
   assert.equal(h.lowStock.products[0].id, scarce.id);
   assert.deepEqual(
     Object.keys(h.wallet).sort(),
-    ["dueToCodiqIqd", "dueToMerchantIqd", "subscriptionDueIqd"],
-    "ق-408: what he owes and what is his"
+    ["balanceIqd", "dueToCodiqIqd", "dueToMerchantIqd", "subscriptionDueIqd"],
+    "ق-408, ق-414: one number, and what it is made of"
   );
   assert.equal(h.recentOrders.length, 3, "the latest orders exclude the till");
   assert.ok(h.recentOrders.every((row) => row.paymentMethodCode !== "cash"));

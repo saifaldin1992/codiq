@@ -39,6 +39,7 @@ type MerchantRow = {
   isTrial?: boolean;
   billingState?: BillingState;
   paidThrough?: string | null;
+  renewalPriceIqd: number | null;
 };
 type PlanRow = {
   id: string;
@@ -134,7 +135,13 @@ function MerchantSubscriptionRow({
         ) : null}
         <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
         <PlanControls merchant={merchant} plans={plans} busy={busy} onAssign={onAssign} />
-        {merchant.paidThrough ? <RecordPaymentForm busy={busy} onRecord={onRecord} /> : null}
+        {merchant.paidThrough ? (
+          <RecordPaymentForm
+            busy={busy}
+            monthlyPriceIqd={merchant.renewalPriceIqd}
+            onRecord={onRecord}
+          />
+        ) : null}
         {isOwner ? (
           <Button
             type="button"

@@ -485,6 +485,9 @@ jobs:
       - name: "Integration — ق-408: the cash at the door is the merchant's, on every screen"
         run: pnpm merchant-received:test
 
+      - name: "Integration — ق-413: a courier's cash is out until the merchant says where it went"
+        run: pnpm courier-cash:test
+
       # ج-1. The order a merchant enters by hand: the customer by phone, vacation allowed,
       # money received, a discount per line, the fee from the table — then an ordinary order.
       - name: "Integration — the order entered by hand (ج-1)"
@@ -1014,6 +1017,9 @@ jobs:
 
       - name: "Integration — ق-410: a change of plan keeps the paid days, and is confirmed once"
         run: pnpm plan-change:test
+
+      - name: "Integration — ق-415: a renewal's price and limits are one version, said beforehand"
+        run: pnpm renewal-terms:test
 
       - name: "Integration — ق-409: the merchant's balance and every payment between him and Codiq"
         run: pnpm merchant-account:test

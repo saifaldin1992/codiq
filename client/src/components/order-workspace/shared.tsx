@@ -61,6 +61,7 @@ export type Order = OrderReceived & {
   reliability?: ReliabilityRecord | null; // ق-365: across the platform, top plan only
   handedOverAt: string | null;
   codCollectedAt: string | null;
+  codRefundedAt?: string | null; // ق-413: a returned order's cash went back to the shopper
   id: string;
   storeId: string;
   orderNumber: string;

@@ -1,6 +1,7 @@
 /**
- * ق-409 — every payment between a merchant and Codiq, newest first: the merchant and the owner
- * read the same list. A corrected payment stays in it and says so.
+ * ق-409, ق-414 — every payment between a merchant and Codiq, newest first: he and the owner read
+ * the same list. A corrected payment stays in it and says so. Codiq's side reads the account
+ * as it is now above it.
  */
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -10,8 +11,10 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import {
   accountText as say,
+  balanceText,
   failureText,
   iqd,
+  type AccountNow,
   type AccountViewer,
   type PaymentLine,
 } from "@/lib/account";
@@ -77,6 +80,27 @@ function PaymentRow({
   );
 }
 
+/** The number a payment answers, with the plan in it; and how a net payment is written down. */
+function AccountLine({ account }: { account: AccountNow }) {
+  const { dueToCodiqIqd, dueToMerchantIqd, subscriptionDueIqd, balanceIqd } = account;
+  return (
+    <div className="text-xs text-codiq-text-secondary" data-testid="account-now">
+      <p className="font-bold text-codiq-text">
+        {say("accountNow", { balance: balanceText(dueToMerchantIqd - dueToCodiqIqd) })}
+      </p>
+      {subscriptionDueIqd > 0 && balanceIqd !== 0 ? (
+        <p>
+          {say("accountPlan", {
+            plan: numberFormat.format(subscriptionDueIqd),
+            orders: balanceText(balanceIqd),
+          })}{" "}
+          {balanceIqd > 0 ? say("accountNetPaid") : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function PaymentsList({
   url,
   viewer,
@@ -88,6 +112,7 @@ export function PaymentsList({
   onCorrect?: (row: PaymentLine) => void;
 }) {
   const [rows, setRows] = useState<PaymentLine[] | null>(null);
+  const [account, setAccount] = useState<AccountNow | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -98,6 +123,7 @@ export function PaymentsList({
       try {
         const page = await fetchPage<PaymentLine>(url, "payments", after);
         setRows((current) => (after ? [...(current ?? []), ...page.rows] : page.rows));
+        setAccount((page.body.account as AccountNow | undefined) ?? null);
         setCursor(page.nextCursor);
         setFailure(null);
       } catch (error) {
@@ -116,6 +142,7 @@ export function PaymentsList({
   if (!rows) return <LoadingLine className="text-xs" />;
   return (
     <div className="space-y-1.5" data-testid="account-payments">
+      {account ? <AccountLine account={account} /> : null}
       {rows.length === 0 ? (
         <p className="text-xs text-codiq-text-muted">{say("noPayments")}</p>
       ) : null}

@@ -9,7 +9,10 @@
  *   4. A MISTAKE IS CORRECTED BY A ROW: the first stays, the owner alone corrects, once;
  *   5. the records refuse a change and a delete, and a settlement keeps its two balances;
  *   6. the merchant and the owner read one list, both kinds of payment in it, page by page;
- *   7. another merchant's account is never in it.
+ *   7. another merchant's account is never in it;
+ *   8. ONE NUMBER (ق-414): the subscription due and the commission, less the market coupons Codiq
+ *      bears and what it holds. A return takes back the same numbers, and what is left in his
+ *      favour opens the next period as a debt does.
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -294,6 +297,92 @@ try {
   const other = await request("/merchant/finance/payments", { token: b.token });
   assert.deepEqual(other.payload.payments, []);
   assert.equal((await b.wallet()).balanceIqd, 0);
+
+  // ── 8. one number ──────────────────────────────────────────────────────────
+  const c = await merchant("c", 3);
+  const parts = async () => {
+    const { pending, balanceIqd, subscription, dueToCodiqIqd, dueToMerchantIqd } = await c.wallet();
+    return {
+      commission: pending.commissionIqd,
+      coupons: pending.platformDiscountIqd,
+      account: balanceIqd,
+      plan: subscription.dueIqd,
+      heOwes: dueToCodiqIqd,
+      owedToHim: dueToMerchantIqd,
+    };
+  };
+  // A market coupon in a shopper's wallet: 5,000 off, and Codiq bears it.
+  const shopper = await prisma.shopper.create({
+    data: { phoneNormalized: `+96478${digits}9`, fullName: "متسوق" },
+  });
+  const coupon = await prisma.platformCoupon.create({
+    data: {
+      code: `ACC${digits}`,
+      title: "خصم السوق",
+      kind: "fixed",
+      amountOffIqd: 5_000,
+      startsAt: new Date(start),
+      endsAt: new Date(Date.now() + 86_400_000),
+      wallet: { create: [{ shopperId: shopper.id, source: "claimed" }] },
+    },
+    select: { wallet: { select: { id: true } } },
+  });
+  const makeMarketOrder = storeOrderMaker(prisma, c.id, `${testId}-market`);
+  const marketOrder = async () => {
+    const order = await makeMarketOrder({
+      status: "out_for_delivery",
+      viaMarket: true,
+      paymentMethodCode: "cod",
+      subtotalIqd: 30_000,
+      deliveryFeeIqd: 3_000,
+      platformDiscountIqd: 5_000,
+      platformCouponWalletId: coupon.wallet[0].id,
+      totalIqd: 28_000,
+    });
+    const step = (toStatus, expectedVersion) =>
+      request(`/merchant/stores/${c.slug}/orders/${order.id}/status`, {
+        method: "POST",
+        token: c.token,
+        body: { toStatus, expectedVersion, returnReason: "other" },
+      });
+    assert.equal((await step("completed", order.version)).status, 200);
+    return () => step("returned", order.version + 1);
+  };
+  const even = { commission: 0, coupons: 0, account: 0, plan: 0, heOwes: 0, owedToHim: 0 };
+  assert.deepEqual(await parts(), even);
+  const giveBack = await marketOrder();
+  const oneOrder = { ...even, commission: 900, coupons: 5_000, account: 4_100, owedToHim: 4_100 };
+  assert.deepEqual(await parts(), oneOrder, "3% of 30,000 is his to pay, and the coupon is his");
+  assert.equal((await giveBack()).status, 200);
+  assert.deepEqual(await parts(), even, "a return takes back the same numbers");
+  await marketOrder();
+  await request(`/platform/merchants/${c.merchantId}/subscription`, {
+    method: "PUT",
+    token: owner,
+    body: await planChange(prisma, c.merchantId, { planCode: "growth", paymentReceived: false }),
+  });
+  assert.deepEqual(
+    await parts(),
+    { ...oneOrder, plan: 40_000, heOwes: 35_900, owedToHim: 0 },
+    "the plan is due: 40,000 and 900, less 5,000"
+  );
+  const home = await request(`/merchant/stores/${c.slug}/dashboard/home`, { token: c.token });
+  const desk = await request(paymentsAt(c.merchantId), { token: accountantToken });
+  const now = {
+    dueToCodiqIqd: 35_900,
+    dueToMerchantIqd: 0,
+    subscriptionDueIqd: 40_000,
+    balanceIqd: 4_100,
+  };
+  assert.deepEqual(home.payload.home.wallet, now, "his home reads it");
+  assert.deepEqual(desk.payload.account, now, "…and so does whoever records his payment");
+  const closed = await settle(c.merchantId, start);
+  assert.deepEqual(closed.balances, [0, 4_100, 4_100]);
+  assert.deepEqual(
+    await parts(),
+    { ...even, account: 4_100, plan: 40_000, heOwes: 35_900 },
+    "the period is closed, and what was his opens the next"
+  );
 
   console.log(JSON.stringify({ suite: "merchant-account", status: "passed" }));
 } finally {

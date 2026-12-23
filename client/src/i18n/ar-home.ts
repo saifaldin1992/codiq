@@ -7,6 +7,8 @@ export const arHome = {
   "homeBalance.youOwe": "عليك لـ Codiq",
   "homeBalance.owesYou": "لك عند Codiq",
   "homeBalance.withPlan": "منها الاشتراك: {amount} د.ع.",
+  "homeBalance.planLessYours": "الاشتراك {amount} د.ع، مطروحاً منه ما لك عند Codiq.",
+  "homeBalance.afterPlan": "بعد طرح الاشتراك: {amount} د.ع.",
   "homeBalance.hint": "نقد التوصيل يصلك من شركة التوصيل مباشرة.",
   "homeBalance.open": "افتح المحفظة",
   "home.kpi.title": "مقارنة بالفترة السابقة",

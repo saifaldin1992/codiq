@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.40.0",
+  "version": "1.41.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -95,6 +95,7 @@
     "baghdad-windows:test": "tsx phase1-backend/tests/baghdad-windows.integration.mjs",
     "billing:test": "tsx phase1-backend/tests/subscription-billing.integration.mjs",
     "plan-change:test": "tsx phase1-backend/tests/plan-change.integration.mjs",
+    "renewal-terms:test": "tsx phase1-backend/tests/renewal-terms.integration.mjs",
     "merchant-account:test": "tsx phase1-backend/tests/merchant-account.integration.mjs",
     "merchant-team:test": "tsx phase1-backend/tests/merchant-team.integration.mjs",
     "customer-identity:test": "tsx phase1-backend/tests/customer-identity.integration.mjs",
@@ -321,6 +322,7 @@
     "customer:block": "tsx phase1-backend/tests/customer-block.integration.mjs",
     "customer:activity": "tsx phase1-backend/tests/customer-activity.integration.mjs",
     "coupon-campaign:test": "tsx phase1-backend/tests/coupon-campaign.integration.mjs",
+    "courier-cash:test": "tsx phase1-backend/tests/courier-cash.integration.mjs",
     "merchant-received:test": "tsx phase1-backend/tests/merchant-received.integration.mjs",
     "manual-orders:test": "tsx phase1-backend/tests/manual-orders.integration.mjs",
     "landing-orders:test": "tsx phase1-backend/tests/landing-orders.integration.mjs",

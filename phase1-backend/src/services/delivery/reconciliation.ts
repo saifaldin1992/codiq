@@ -2,8 +2,8 @@
  * Delivery and cash on delivery — reconciliation. Split verbatim from delivery.service.ts
  * (review batch 4, ت-٥); delivery.service.ts re-exports what it always exported.
  */
-import { prisma } from "../../db/prisma.js";
-import { dbForStore } from "../../db/tenant-router.js";
+import type { Prisma, PrismaClient } from "@prisma/client";
+import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { keysetWhere } from "../list-page.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
@@ -12,6 +12,7 @@ import {
   deliverySelect,
   COD_COLLECT_BATCH_LIMIT,
   cashAtDoorIqd,
+  cashAtDoorWhere,
 } from "./fields.js";
 
 interface CourierReconciliationRow {
@@ -20,45 +21,38 @@ interface CourierReconciliationRow {
   delivered: number;
   returned: number;
   inTransit: number;
-  /** Cash the courier collected from shoppers: Σ cashAtDoorIqd over delivered orders. */
+  /** Cash the courier collected and did not give back: Σ cashAtDoorIqd over what was delivered. */
   collectedIqd: number;
   /** Of that, what the merchant has marked as received from the courier. */
   receivedIqd: number;
-  /** collectedIqd − receivedIqd — the number the merchant phones the courier about. */
+  /** collectedIqd − receivedIqd: what this window's parcels still owe him. */
   outstandingIqd: number;
 }
 
-type OutstandingParcel = {
-  id: string;
-  orderNumber: string;
-  courierName: string;
-  trackingNumber: string | null;
-  handedOverAt: Date;
-  totalIqd: number;
-  /** The cash this parcel brings back — what the merchant ticks off. */
-  codIqd: number;
-  version: number;
-};
+const PARCEL = {
+  id: true,
+  orderNumber: true,
+  status: true,
+  totalIqd: true,
+  deliveryFeeIqd: true,
+  paymentMethodCode: true,
+  receivedIqd: true,
+  version: true,
+  ...deliverySelect,
+} satisfies Prisma.StoreOrderSelect;
 
-/** One handed-over parcel, folded into its courier's row (and the outstanding list). */
-function foldOrder(
-  byCourier: Map<string, CourierReconciliationRow>,
-  outstanding: OutstandingParcel[],
-  order: {
-    id: string;
-    orderNumber: string;
-    status: string;
-    totalIqd: number;
-    deliveryFeeIqd: number;
-    paymentMethodCode: string;
-    receivedIqd: number;
-    version: number;
-    courierName: string | null;
-    trackingNumber: string | null;
-    handedOverAt: Date | null;
-    codCollectedAt: Date | null;
-  }
-) {
+/** ق-413: the ledger's word that the order was delivered, which a return does not take back. */
+const WAS_DELIVERED = { entryType: "order_completed" } as const;
+const MOVED_PARCEL = {
+  ...PARCEL,
+  ledgerEntries: { where: WAS_DELIVERED, select: { id: true }, take: 1 },
+} satisfies Prisma.StoreOrderSelect;
+type MovedParcel = Prisma.StoreOrderGetPayload<{ select: typeof MOVED_PARCEL }>;
+
+const WAY = { completed: "delivered", returned: "returned" } as const;
+
+/** One handed-over parcel, folded into its courier's row. */
+function foldOrder(byCourier: Map<string, CourierReconciliationRow>, order: MovedParcel) {
   const name = order.courierName ?? "—";
   const row = byCourier.get(name) ?? {
     courierName: name,
@@ -71,26 +65,12 @@ function foldOrder(
     outstandingIqd: 0,
   };
   row.handedOver += 1;
-  if (order.status === "completed") {
-    row.delivered += 1;
+  row[WAY[order.status as keyof typeof WAY] ?? "inTransit"] += 1;
+  const paidAtDoor = order.status === "completed" || order.ledgerEntries.length > 0;
+  if (paidAtDoor && !order.codRefundedAt) {
     const cash = cashAtDoorIqd(order);
     row.collectedIqd += cash;
     if (order.codCollectedAt) row.receivedIqd += cash;
-    else if (cash > 0)
-      outstanding.push({
-        id: order.id,
-        orderNumber: order.orderNumber,
-        courierName: name,
-        trackingNumber: order.trackingNumber,
-        handedOverAt: order.handedOverAt!,
-        totalIqd: order.totalIqd,
-        codIqd: cash,
-        version: order.version,
-      });
-  } else if (order.status === "returned") {
-    row.returned += 1;
-  } else {
-    row.inTransit += 1;
   }
   row.outstandingIqd = row.collectedIqd - row.receivedIqd;
   byCourier.set(name, row);
@@ -111,24 +91,49 @@ function sumCouriers(couriers: CourierReconciliationRow[]) {
 }
 
 /**
- * ق-408: what each company holds of his money now, whenever the parcel went out. The cash is a sum
- * of columns for one payment method, so the database adds and `cashAtDoorIqd` reads the total.
+ * ق-413 — the orders whose cash is still with whoever delivered them: delivered (a return after it
+ * does not take the money back), cash paid at the door, and no word yet from the merchant. It has
+ * no window: a parcel of last season is still a debt. A sale at the till and a pick-up at the store
+ * put the cash straight in his hands.
  */
-async function heldByCouriers(storeId: string) {
-  const db = await dbForStore(storeId);
+function cashOutThere(db: PrismaClient, storeId: string): Prisma.StoreOrderWhereInput {
+  return {
+    storeId,
+    source: { not: "pos" },
+    fulfilment: { not: "pickup" },
+    codCollectedAt: null,
+    codRefundedAt: null,
+    AND: [
+      {
+        OR: [
+          { status: "completed" },
+          { status: "returned", ledgerEntries: { some: WAS_DELIVERED } },
+        ],
+      },
+      { OR: cashAtDoorWhere(db.storeOrder.fields) },
+    ],
+  };
+}
+
+const oldest = (dates: (Date | null)[]) =>
+  new Date(Math.min(...dates.flatMap((date) => (date ? [date.valueOf()] : []))));
+
+/**
+ * ق-408: what each company holds of his money now. The cash is a sum of columns for one payment
+ * method, so the database adds and `cashAtDoorIqd` reads the total. A null name is the line of the
+ * orders nobody wrote a courier on (ق-413).
+ */
+async function heldByCouriers(db: PrismaClient, storeId: string) {
   const groups = await db.storeOrder.groupBy({
     by: ["courierName", "paymentMethodCode"],
-    where: {
-      storeId,
-      status: "completed",
-      handedOverAt: { not: null },
-      codCollectedAt: null,
-      courierName: { not: null },
-    },
+    where: cashOutThere(db, storeId),
     _sum: { totalIqd: true, deliveryFeeIqd: true, receivedIqd: true },
-    _min: { handedOverAt: true },
+    _min: { handedOverAt: true, statusUpdatedAt: true },
   });
-  const held = new Map<string, { courierName: string; heldIqd: number; since: Date }>();
+  const held = new Map<
+    string | null,
+    { courierName: string | null; heldIqd: number; since: Date }
+  >();
   for (const { courierName, paymentMethodCode, _sum, _min } of groups) {
     const cash = cashAtDoorIqd({
       paymentMethodCode,
@@ -136,32 +141,62 @@ async function heldByCouriers(storeId: string) {
       deliveryFeeIqd: _sum.deliveryFeeIqd ?? 0,
       receivedIqd: _sum.receivedIqd ?? 0,
     });
-    if (cash <= 0) continue;
-    const row = held.get(courierName!) ?? {
-      courierName: courierName!,
-      heldIqd: 0,
-      since: _min.handedOverAt!,
-    };
-    row.heldIqd += cash;
-    if (_min.handedOverAt! < row.since) row.since = _min.handedOverAt!;
-    held.set(courierName!, row);
+    const row = held.get(courierName);
+    held.set(courierName, {
+      courierName,
+      heldIqd: cash + (row?.heldIqd ?? 0),
+      since: oldest([row?.since ?? null, _min.handedOverAt ?? _min.statusUpdatedAt]),
+    });
   }
   return Array.from(held.values()).sort((a, b) => b.heldIqd - a.heldIqd);
 }
 
 /**
- * Per courier, in the window: how many parcels went out, how many came back
- * delivered / returned / still in transit, and the cash position. A report
- * over a bounded window, not a list: it walks the window in pages and folds,
- * so a store with thousands of parcels a month still gets one answer.
+ * The orders behind that number, for the merchant to tick off against the courier's envelope:
+ * newest first, capped at the 200 one mark accepts — mark, refresh, and the next 200 surface —
+ * with the true count beside them, so the screen never implies this is all there is.
  */
-export async function codReconciliation(storeId: string, query: Record<string, unknown>) {
-  const { from, to, courier } = windowFrom(query);
+async function outstandingParcels(db: PrismaClient, storeId: string, courier: string | null) {
+  const where = {
+    ...cashOutThere(db, storeId),
+    ...(courier ? { courierName: courier } : {}),
+  };
+  const [outstandingTotal, rows] = await Promise.all([
+    db.storeOrder.count({ where }),
+    db.storeOrder.findMany({
+      where,
+      orderBy: [{ statusUpdatedAt: "desc" }, { id: "desc" }],
+      take: COD_COLLECT_BATCH_LIMIT,
+      select: { ...PARCEL, statusUpdatedAt: true },
+    }),
+  ]);
+  return {
+    outstandingTotal,
+    outstanding: rows.map((row) => ({
+      id: row.id,
+      orderNumber: row.orderNumber,
+      courierName: row.courierName,
+      trackingNumber: row.trackingNumber,
+      /** When it left; without a courier's name, when it was delivered. */
+      handedOverAt: row.handedOverAt ?? row.statusUpdatedAt,
+      totalIqd: row.totalIqd,
+      codIqd: cashAtDoorIqd(row),
+      returned: row.status === "returned",
+      version: row.version,
+    })),
+  };
+}
+
+/** Per courier: how many of the window's parcels went where, and their cash. */
+async function movement(
+  db: PrismaClient,
+  storeId: string,
+  { from, to, courier }: ReturnType<typeof windowFrom>
+) {
   const byCourier = new Map<string, CourierReconciliationRow>();
-  const outstanding: OutstandingParcel[] = [];
   let cursor: { handedOverAt: Date; id: string } | undefined;
   for (;;) {
-    const page = await prisma.storeOrder.findMany({
+    const page = await db.storeOrder.findMany({
       where: {
         storeId,
         handedOverAt: { gte: from, lte: to },
@@ -174,73 +209,79 @@ export async function codReconciliation(storeId: string, query: Record<string, u
       },
       orderBy: [{ handedOverAt: "desc" }, { id: "desc" }],
       take: MANIFEST_PAGE_SIZE,
-      select: {
-        id: true,
-        orderNumber: true,
-        createdAt: true,
-        status: true,
-        totalIqd: true,
-        deliveryFeeIqd: true,
-        paymentMethodCode: true,
-        receivedIqd: true,
-        version: true,
-        ...deliverySelect,
-      },
+      select: MOVED_PARCEL,
     });
-    for (const order of page) foldOrder(byCourier, outstanding, order);
+    for (const order of page) foldOrder(byCourier, order);
     if (page.length < MANIFEST_PAGE_SIZE) break;
     const last = page[page.length - 1]!;
     cursor = { handedOverAt: last.handedOverAt!, id: last.id };
   }
-  const couriers = Array.from(byCourier.values()).sort(
+  return Array.from(byCourier.values()).sort(
     (a, b) =>
       b.outstandingIqd - a.outstandingIqd || a.courierName.localeCompare(b.courierName, "ar")
   );
-  return {
-    window: { from: from.toISOString(), to: to.toISOString(), courier },
-    couriers,
-    totals: sumCouriers(couriers),
-    heldNow: await heldByCouriers(storeId),
-    // Newest handover first; the merchant ticks these off against the courier's
-    // envelope. Capped at the 200 one «استلمتُ النقد» batch accepts — mark, refresh,
-    // and the next 200 surface — with the true count beside it, so the screen
-    // never implies this is all there is.
-    outstandingTotal: outstanding.length,
-    outstanding: outstanding
-      .sort((a, b) => b.handedOverAt.getTime() - a.handedOverAt.getTime())
-      .slice(0, COD_COLLECT_BATCH_LIMIT),
-  };
 }
 
 /**
- * «استلمتُ النقد»: the merchant's own act, on delivered orders only, once. The
- * write is idempotent and partial by design — a batch that names an order
- * already marked, or one that never completed, simply does not count it, and
- * the answer says how many it did mark so the screen can say the rest.
+ * Two answers on one screen. What the couriers hold for him now, and the orders behind it, have no
+ * window. The movement — how many parcels went out, came back delivered or returned, or are still
+ * in transit, and their cash — is a report over a bounded window: it walks the window in pages and
+ * folds, so a store with thousands of parcels a month still gets one answer.
  */
-export async function markCodCollected(storeId: string, body: Record<string, unknown>) {
-  const raw = Array.isArray(body.orderIds) ? body.orderIds : null;
-  if (!raw || raw.length === 0)
-    throw new HttpError(422, "INVALID_COD_BATCH", "اختر طلباً واحداً على الأقل.");
+export async function codReconciliation(storeId: string, query: Record<string, unknown>) {
+  const window = windowFrom(query);
+  const db = await dbForStore(storeId);
+  const [couriers, heldNow, parcels] = await Promise.all([
+    movement(db, storeId, window),
+    heldByCouriers(db, storeId),
+    outstandingParcels(db, storeId, window.courier),
+  ]);
+  return {
+    window: {
+      from: window.from.toISOString(),
+      to: window.to.toISOString(),
+      courier: window.courier,
+    },
+    couriers,
+    totals: sumCouriers(couriers),
+    heldNow,
+    heldNowIqd: heldNow.reduce((sum, row) => sum + row.heldIqd, 0),
+    ...parcels,
+  };
+}
+
+/** Where the cash went, in the merchant's word: to him, or back to the shopper. */
+const OUTCOMES = {
+  received: { of: {}, mark: () => ({ codCollectedAt: new Date() }) },
+  refunded: { of: { status: "returned" }, mark: () => ({ codRefundedAt: new Date() }) },
+} as const;
+
+const invalidBatch = (message: string) => new HttpError(422, "INVALID_COD_BATCH", message);
+
+/**
+ * «استلمت النقد» or «رجع للزبون»: the merchant's own act, once per order. The write is idempotent
+ * and partial by design — a batch that names an order already marked, or one that brought no cash,
+ * simply does not count it, and the answer says how many it did mark so the screen can say the
+ * rest. Only a returned order's cash can have gone back to the shopper.
+ */
+export async function markCodCollected(
+  storeId: string,
+  body: { orderIds: unknown[]; outcome?: keyof typeof OUTCOMES }
+) {
+  const raw = body.orderIds;
+  if (raw.length === 0) throw invalidBatch("اختر طلباً واحداً على الأقل.");
   if (raw.length > COD_COLLECT_BATCH_LIMIT)
-    throw new HttpError(422, "INVALID_COD_BATCH", `حتى ${COD_COLLECT_BATCH_LIMIT} طلباً في المرة.`);
+    throw invalidBatch(`حتى ${COD_COLLECT_BATCH_LIMIT} طلباً في المرة.`);
   const orderIds = raw.map((id) => {
     if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id))
-      throw new HttpError(422, "INVALID_COD_BATCH", "أحد الطلبات المختارة غير صالح.");
+      throw invalidBatch("أحد الطلبات المختارة غير صالح.");
     return id;
   });
-  const result = await prisma.storeOrder.updateMany({
-    // Tenant, delivered, handed over, and not yet marked — the CHECK below the
-    // table says the third one too, but a predicate that names its own rule is
-    // one a reader does not have to go and find.
-    where: {
-      id: { in: orderIds },
-      storeId,
-      status: "completed",
-      handedOverAt: { not: null },
-      codCollectedAt: null,
-    },
-    data: { codCollectedAt: new Date() },
+  const outcome = OUTCOMES[body.outcome ?? "received"];
+  const db = await dbForStoreWrite(storeId);
+  const result = await db.storeOrder.updateMany({
+    where: { ...cashOutThere(db, storeId), ...outcome.of, id: { in: orderIds } },
+    data: outcome.mark(),
   });
   return { requested: orderIds.length, marked: result.count };
 }

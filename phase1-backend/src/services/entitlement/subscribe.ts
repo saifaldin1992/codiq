@@ -14,6 +14,8 @@ import {
 } from "./plans.js";
 import { merchantUsage } from "./usage.js";
 import { effectiveLimit } from "./platform-cap.js";
+import { termsChanges } from "./renewal-notice.js";
+import { comingTerms, subscriptionTerms } from "./terms.js";
 
 /**
  * The plan auto-assigned to every new merchant; archiving it is refused (DEFAULT_PLAN_PROTECTED).
@@ -112,13 +114,34 @@ export function subscriptionSummary(
   return { endsAt, isTrial, daysLeft, afterTrialPlanCode: DEFAULT_PLAN_CODE };
 }
 
+/**
+ * ق-415: what the next payment costs, and the first day the price or the limits will be others.
+ * Null where nothing is due: the free plan, the free month.
+ */
+async function renewalView(row: { id: string; paidThrough: Date | null } | null) {
+  if (!row?.paidThrough) return null;
+  const terms = await subscriptionTerms(prisma, row.id);
+  const coming = comingTerms(terms);
+  return {
+    dueAt: row.paidThrough,
+    monthlyPriceIqd: terms.renewal.monthlyPriceIqd,
+    coming: coming && {
+      from: coming.from,
+      /** Already paid for: it begins on its day with nothing more to pay. */
+      paid: coming.paid,
+      monthlyPriceIqd: coming.terms.monthlyPriceIqd,
+      changes: termsChanges(terms.current, coming.terms),
+    },
+  };
+}
+
 export async function merchantEntitlementsView(merchantId: string) {
   const plan = await activePlanForMerchant(prisma, merchantId);
   const usage = await merchantUsage(prisma, merchantId);
   const row = await prisma.merchantSubscription.findFirst({
     where: { merchantId, status: "active", OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
     orderBy: { startedAt: "desc" },
-    select: { endsAt: true, paidThrough: true, plan: { select: { code: true } } },
+    select: { id: true, endsAt: true, paidThrough: true, plan: { select: { code: true } } },
   });
   return {
     plan: {
@@ -132,6 +155,7 @@ export async function merchantEntitlementsView(merchantId: string) {
     subscription: subscriptionSummary(row),
     // Phase 30: paid until when, and whether he is late (ق-269).
     billing: billingSummary(row),
+    renewal: await renewalView(row),
     entitlements: await Promise.all(
       PLAN_FEATURE_CODES.map(async (code) => ({
         feature: code,

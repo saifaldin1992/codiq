@@ -1,7 +1,7 @@
 /**
- * ق-408 → ق-410 — the account between a merchant and Codiq: his wallet, the settlements, the
- * payments, and the outcome of a change of plan. Imported directly by the finance screens (they
- * load lazily), so the entry bundle does not carry them.
+ * ق-408 → ق-415 — the account between a merchant and Codiq: his wallet, the settlements, the
+ * payments, the renewal, and the outcome of a change of plan. Imported directly by the finance
+ * screens (they load lazily), so the entry bundle does not carry them.
  */
 export const arAccount = {
   amount: "{amount} د.ع",
@@ -11,8 +11,9 @@ export const arAccount = {
   wallet: "محفظتي",
   youOwe: "عليك لـ Codiq",
   owesYou: "لك عند Codiq",
-  youOweHint: "الاشتراك وعمولة طلبات السوق. لا شيء غيرهما.",
-  owesYouHint: "مبالغ دفعها زبائنك أونلاين أو كوبونات تحمّلتها Codiq، بعد العمولة.",
+  youOweHint: "الاشتراك وعمولة طلبات السوق، مطروحاً منهما ما لك عند Codiq.",
+  owesYouHint:
+    "أونلاين من زبائنك أو كوبونات تحمّلتها Codiq، بعد العمولة والاشتراك. ينتقل للفترة القادمة.",
   evenHint: "لا شيء عليك الآن.",
   subscription: "اشتراك «{plan}»",
   subscriptionPaid: "مدفوع حتى {date}",
@@ -73,6 +74,9 @@ export const arAccount = {
   paidOn: "تاريخ الدفع",
   referenceLabel: "رقم الحوالة (اختياري)",
   noteLabel: "ملاحظة (اختياري)",
+  accountNow: "الحساب الآن: {balance}",
+  accountPlan: "منه اشتراك مستحقّ {plan} د.ع، وحساب الطلبات: {orders}.",
+  accountNetPaid: "إن دفع الصافي: سجّل دفعة الاشتراك كاملة، ثم «دفعنا للتاجر» بما طُرح منها.",
   correct: "تصحيح",
   correctAsk: "ما الخطأ في هذه الدفعة؟",
   correctDetail: "تبقى الدفعة في السجل مع سبب التصحيح، ويعود الرصيد كما كان قبلها.",
@@ -81,6 +85,20 @@ export const arAccount = {
   correctedNotice: "صُحّحت الدفعة.",
   cancel: "إلغاء",
   failed: "خطأ غير متوقع.",
+
+  // التجديد
+  nextPayment: "موعد الدفع {date} · {price} للشهر",
+  coming: "من يوم {date}، مع التجديد، يتغيّر اشتراكك. وحتى ذلك اليوم يبقى كما هو:",
+  comingPaid: "دفعتَ الفترة القادمة، ومن يوم {date} يتغيّر اشتراكك. وحتى ذلك اليوم يبقى كما هو:",
+  termsPrice: "سعر الشهر {to}، وهو الآن {from}.",
+  termsChange: "{label}: {to}، وهو الآن {from}.",
+  termsOpen: "متاح",
+  termsShut: "غير متاح",
+  monthPrice: "سعر الشهر {price}",
+  versionPublished: "نُشر الإصدار {version}، وبه يشترك الجدد. {renewal}",
+  versionRenewal:
+    "والمشترك الحالي يصله بريد به وينتقل إليه عند تجديده، إن كان بعد {days} أيام أو أكثر.",
+  olderVersions: "{count} مشترك على إصدار أقدم، ينتقلون إلى الحالي عند التجديد.",
 
   // تغيير الباقة
   changeAsk: "تنقل «{merchant}» إلى خطة «{plan}»؟",
@@ -93,11 +111,6 @@ export const arAccount = {
   changeDue: "الدفعة مستحقّة الآن، والمتجر يعمل أيام الإمهال السبعة.",
   changeStillLate: "يبقى متأخّراً من {date} حتى تُسجَّل دفعة.",
   changeFree: "الخطة المجانية لا تُدفع.",
-
-  // «نقد التوصيل»
-  holdings: "عند كل شركة الآن",
-  holdingsSince: "أقدمها من {date}",
-  holdingsNone: "لا نقد لك عند شركات التوصيل.",
 };
 
 /** The seven ways money moves between a merchant and Codiq; the server checks the same list. */

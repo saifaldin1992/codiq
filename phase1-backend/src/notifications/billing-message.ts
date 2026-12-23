@@ -1,11 +1,17 @@
 /**
  * ق-275 — the merchant's subscription mail. Calm and short: what happened, what his shoppers
  * see, what still works, and the one thing to do. Never alarming — he is late, not in trouble —
- * and never vague about the date, because the date is the whole message.
+ * and never vague about the date, because the date is the whole message. ق-415: before a renewal on
+ * new terms, the price and the limits it begins with.
  */
+import type { TermsChange } from "../services/entitlement/renewal-notice.js";
 import { baghdadDay } from "../services/store-traffic.service.js";
 
-export const BILLING_NOTICE_EVENTS = ["subscription.past_due", "subscription.suspended"] as const;
+export const BILLING_NOTICE_EVENTS = [
+  "subscription.past_due",
+  "subscription.suspended",
+  "subscription.renewal_terms",
+] as const;
 
 /** The day in Baghdad (ق-347) — the merchant's calendar, not the server's. */
 function day(value: unknown): string {
@@ -13,11 +19,42 @@ function day(value: unknown): string {
   return date && !Number.isNaN(date.valueOf()) ? baghdadDay(date) : "";
 }
 
+const iqd = (value: unknown) => `${Number(value).toLocaleString("en-US")} د.ع`;
+
+const VALUE: Record<TermsChange["unit"], (value: number) => string> = {
+  count: (value) => value.toLocaleString("en-US"),
+  bps: (value) => `${value / 100}%`,
+  switch: (value) => (value ? "متاح" : "غير متاح"),
+};
+
+function renewalTermsMessage(payload: Record<string, unknown>) {
+  const from = day(payload.from);
+  const changes = (Array.isArray(payload.changes) ? payload.changes : []) as TermsChange[];
+  const before = Number(payload.priceBefore);
+  const price =
+    before === Number(payload.priceAfter)
+      ? `يبقى سعر الشهر ${iqd(before)}.`
+      : `يصبح سعر الشهر ${iqd(payload.priceAfter)}، وكان ${iqd(before)}.`;
+  const rows = changes.map(
+    ({ label, unit, from: was, to }) =>
+      `\n- ${label}: ${VALUE[unit](to)}، وكان ${VALUE[unit](was)}.`
+  );
+  return {
+    subject: `تجديد اشتراكك في Codiq يوم ${from}`,
+    body:
+      `يتجدّد اشتراكك في خطة «${String(payload.planName ?? "")}» يوم ${from}.` +
+      `\n\nمن ذلك اليوم ${price}` +
+      (rows.length ? `\n\nويتغيّر معه:${rows.join("")}` : "") +
+      `\n\nحتى ذلك اليوم يبقى سعرك وحدودك كما هي، وإن دفعت قبله.`,
+  };
+}
+
 export function billingMessage(
   eventType: string,
   payload: Record<string, unknown>,
   canReply: boolean
 ) {
+  if (eventType === "subscription.renewal_terms") return renewalTermsMessage(payload);
   const contact = canReply
     ? `للتسديد، راسلنا بالرد على هذه الرسالة أو تواصل مع إدارة المنصّة.`
     : `للتسديد، تواصل مع إدارة المنصّة.`;
@@ -34,10 +71,13 @@ export function billingMessage(
   }
   const graceEnds = day(payload.graceEndsAt);
   const due = day(payload.paidThrough);
+  // Absent in a mail queued before the price was in it.
+  const price = payload.monthlyPriceIqd ? `\nسعر الشهر: ${iqd(payload.monthlyPriceIqd)}.` : "";
   return {
     subject: `حلّ موعد دفع اشتراكك في Codiq`,
     body:
       `حلّ موعد دفع اشتراكك في Codiq${due ? ` (${due})` : ""}.` +
+      price +
       `\n\nيبقى متجرك يعمل ويستقبل الطلبات كالمعتاد حتى ${graceEnds}.` +
       `\nإن لم تُسجَّل الدفعة حتى ذلك اليوم، يظهر متجرك للزبائن «في صيانة» إلى أن تُسدَّد، ` +
       `وتبقى لوحة التحكم وبياناتك كما هي.` +

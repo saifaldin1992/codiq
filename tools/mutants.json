@@ -196,6 +196,86 @@
     ]
   },
   {
+    "id": "courier-returned-cash",
+    "why": "the cash of an order returned after delivery leaves the courier's line by itself",
+    "file": "phase1-backend/src/services/delivery/reconciliation.ts",
+    "find": "          { status: \"returned\", ledgerEntries: { some: WAS_DELIVERED } },\n",
+    "replace": "",
+    "suites": [
+      "courier-cash:test"
+    ]
+  },
+  {
+    "id": "courier-refund-any",
+    "why": "the cash of a delivered order can be marked as gone back to the shopper",
+    "file": "phase1-backend/src/services/delivery/reconciliation.ts",
+    "find": "refunded: { of: { status: \"returned\" },",
+    "replace": "refunded: { of: {},",
+    "suites": [
+      "courier-cash:test"
+    ]
+  },
+  {
+    "id": "one-account",
+    "why": "the subscription due is left out of the one number",
+    "file": "phase1-backend/src/services/merchant-wallet.service.ts",
+    "find": "balanceIqd - (subscription?.dueIqd ?? 0)",
+    "replace": "balanceIqd",
+    "suites": [
+      "merchant-account:test"
+    ]
+  },
+  {
+    "id": "renewal-price",
+    "why": "a renewal is priced from the terms of the period that ends",
+    "file": "phase1-backend/src/services/entitlement/subscription-payments.ts",
+    "find": "const { renewal } = await subscriptionTerms",
+    "replace": "const { current: renewal } = await subscriptionTerms",
+    "suites": [
+      "renewal-terms:test"
+    ]
+  },
+  {
+    "id": "renewal-early-terms",
+    "why": "paying early changes the running period's limits",
+    "file": "phase1-backend/src/services/entitlement/terms.ts",
+    "find": "AND p.period_from <= ${now} ${LAST_FIRST}",
+    "replace": "${LAST_FIRST}",
+    "suites": [
+      "renewal-terms:test"
+    ]
+  },
+  {
+    "id": "renewal-corrected",
+    "why": "a payment taken back still moves the terms",
+    "file": "phase1-backend/src/services/entitlement/terms.ts",
+    "find": "AND NOT EXISTS (SELECT 1 FROM subscription_payment_corrections c WHERE c.payment_id = p.id)",
+    "replace": "",
+    "suites": [
+      "renewal-terms:test"
+    ]
+  },
+  {
+    "id": "renewal-notice-days",
+    "why": "a price published the day before is asked for the day after",
+    "file": "shared/plans/renewal.ts",
+    "find": "RENEWAL_NOTICE_DAYS = 7",
+    "replace": "RENEWAL_NOTICE_DAYS = 0",
+    "suites": [
+      "renewal-terms:test"
+    ]
+  },
+  {
+    "id": "renewal-paid-value",
+    "why": "paid days are worth today's price, whatever they were paid under",
+    "file": "phase1-backend/src/services/entitlement/plan-change.ts",
+    "find": "if (!periodFrom || !planVersion) continue;",
+    "replace": "continue;",
+    "suites": [
+      "renewal-terms:test"
+    ]
+  },
+  {
     "id": "partner-order-stands",
     "why": "a partner payment is sent back while the order it paid for stands",
     "file": "phase1-backend/src/modules/market-partner/partner/complete.ts",

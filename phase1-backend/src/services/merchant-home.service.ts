@@ -21,7 +21,7 @@ import { fieldLabel } from "./field-labels.js";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { NON_CONSUMING_STATUSES, topProducts } from "./analytics.service.js";
-import { merchantWallet } from "./merchant-wallet.service.js";
+import { accountNow, merchantWallet } from "./merchant-wallet.service.js";
 import {
   baghdadDay,
   baghdadDayBounds,
@@ -240,13 +240,7 @@ export async function merchantHome(
     mostViewed: viewed,
     lowStock: { count: lowStockCount, products: lowStockProducts },
     // The balance is the MERCHANT's, across his stores — one wallet, one payout.
-    wallet: wallet
-      ? {
-          dueToCodiqIqd: wallet.dueToCodiqIqd,
-          dueToMerchantIqd: wallet.dueToMerchantIqd,
-          subscriptionDueIqd: wallet.subscription?.dueIqd ?? 0,
-        }
-      : null,
+    wallet: wallet ? accountNow(wallet) : null,
     recentOrders,
   };
 }

@@ -146,6 +146,7 @@ model PlanVersion {
   createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   plan            Plan                   @relation(fields: [planId], references: [id], onDelete: Cascade)
   subscriptions   MerchantSubscription[]
+  payments        SubscriptionPayment[]
 
   @@unique([planId, version], map: "plan_versions_plan_version_key")
   @@unique([id, planId], map: "plan_versions_id_plan_key")
@@ -201,14 +202,19 @@ model SubscriptionPayment {
   requestId         String?                        @map("request_id") @db.Uuid
   /// ق-410: the due day this payment replaced, for a correction to put back.
   anchorDayBefore   Int?                           @map("anchor_day_before") @db.SmallInt
+  /// ق-415: the published terms this payment bought, and the day they begin. Both or neither.
+  planVersionId     String?                        @map("plan_version_id") @db.Uuid
+  periodFrom        DateTime?                      @map("period_from") @db.Timestamptz(3)
   createdAt         DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
   subscription      MerchantSubscription           @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
   merchant          Merchant                       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  planVersion       PlanVersion?                   @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
   correction        SubscriptionPaymentCorrection?
 
   @@unique([merchantId, requestId], map: "subscription_payments_request_once")
   @@index([merchantId, createdAt(sort: Desc)], map: "subscription_payments_merchant_idx")
   @@index([subscriptionId], map: "subscription_payments_subscription_idx")
+  @@index([planVersionId], map: "subscription_payments_plan_version_idx")
   @@map("subscription_payments")
 }
 
@@ -1122,10 +1128,12 @@ model StoreOrder {
   loyaltyEntries     LoyaltyEntry[]
   /// ق-246: who took the parcel, its waybill, when it left, and when its cash
   /// came back from the courier. All four NULL until the merchant records them.
+  /// ق-413: `codRefundedAt` — the courier gave a returned order's cash back to the shopper instead.
   courierName        String?         @map("courier_name") @db.Text
   trackingNumber     String?         @map("tracking_number") @db.Text
   handedOverAt       DateTime?       @map("handed_over_at") @db.Timestamptz(3)
   codCollectedAt     DateTime?       @map("cod_collected_at") @db.Timestamptz(3)
+  codRefundedAt      DateTime?       @map("cod_refunded_at") @db.Timestamptz(3)
   /// Phase 33 (ق-278): the four columns above, mirrored by trigger as shipment 1.
   shipments          Shipment[]
 
