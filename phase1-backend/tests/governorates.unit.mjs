@@ -33,7 +33,8 @@
  * Run: pnpm governorates:test
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   GOVERNORATES,
@@ -149,5 +150,18 @@ assert.ok(
 );
 summary.oneList =
   "the seed reads the shared list; no private copy survives in the merchant screen or the bootstrap";
+
+// ============================================================
+// 7. No screen writes their number by hand: it is the list's own length, or it is not said.
+// ============================================================
+const client = fileURLToPath(new URL("../../client/src", import.meta.url));
+const written = /(?:1[89]|[١][٨٩])\s*محافظ|(?:ثماني|تسع)ة? عشرة?|(?:التسع|الثماني)ة? عشرة?/;
+for (const name of readdirSync(client, { recursive: true }).map(String))
+  if (/\.tsx?$/.test(name))
+    assert.ok(!written.test(readFileSync(join(client, name), "utf8")), `client/src/${name}`);
+const numbers = readFileSync(join(client, "pages", "home", "proof-numbers.tsx"), "utf8");
+assert.match(numbers, /value=\{GOVERNORATE_KEYS\.length\}/, "the home page counts the list");
+assert.ok(!/value=\{\d/.test(numbers), "…and types none of its numbers");
+summary.counted = "the home page's number is the length of the list";
 
 console.log(JSON.stringify({ suite: "governorates", status: "passed", summary }, null, 2));

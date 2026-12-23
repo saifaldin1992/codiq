@@ -36,13 +36,13 @@ import {
   STORY_BEATS,
   STOREFRONT_CAPABILITIES,
   PILLARS,
-  PERCENT_SIGN,
   TRUST_FACTS,
   STEPS,
   STEP_NUMERALS,
 } from "./content";
 import { SelectedPlanBadge } from "./SelectedPlanBadge";
-import { CapabilityMarquee, StatCounter } from "./showcase";
+import { ProofNumbers } from "./proof-numbers";
+import { CapabilityMarquee } from "./showcase";
 import { PricingSection } from "./pricing";
 import { FooterBottom } from "./footer-bottom";
 import { LandingFaq, MerchantVoices, ProblemSolution, SignupForm } from "./story-lazy";
@@ -373,7 +373,9 @@ export default function Home() {
             <div className="mt-16 grid grid-cols-2 items-start gap-16">
               <div className="flex flex-col gap-[36vh] pb-[16vh] pt-[4vh]">
                 {STORY_BEATS.map((beat, index) => (
-                  <div key={beat.title} className="max-w-[440px]">{beatText(index)}</div>
+                  <div key={beat.title} className="max-w-[440px]">
+                    {beatText(index)}
+                  </div>
                 ))}
               </div>
               <div className="sticky self-start" style={{ insetBlockStart: "96px" }}>
@@ -434,33 +436,7 @@ export default function Home() {
                 أرقام من داخل المنصة، لا من إعلان.
               </h2>
             </Reveal>
-            <div className="mt-9 grid grid-cols-2 gap-x-6 gap-y-8">
-              {/* Tamyiz again, by hand because these three counts are compile-time
-                  constants rather than payload values: 18 and 11 take مفرد منصوب
-                  («محافظةً», «صلاحيةً») and 8 takes جمع قلة («حالات»). */}
-              <StatCounter
-                delay={0}
-                value={18}
-                label="محافظةً عراقيةً مهيأةً لأسعار التوصيل في كل متجر جديد"
-              />
-              <StatCounter
-                delay={90}
-                value={8}
-                label="حالات في دورة حياة الطلب بانتقالات يفرضها الخادم"
-              />
-              <StatCounter
-                delay={180}
-                value={11}
-                label="صلاحيةً دقيقةً تُمنح أو تُمنع لكل موظف على حدة"
-              />
-              <StatCounter
-                delay={270}
-                value={lowestCommission}
-                suffix={PERCENT_SIGN}
-                decimals={lowestCommission !== null && !Number.isInteger(lowestCommission) ? 1 : 0}
-                label="أقل عمولة معلنة على الطلبات المكتملة — تُقرأ الآن من خطط المنصة"
-              />
-            </div>
+            <ProofNumbers lowestCommission={lowestCommission} />
             <ul className="mt-9 grid gap-3 border-t border-codiq-neutral-soft pt-7">
               {TRUST_FACTS.slice(0, 2).map((fact, index) => (
                 <Reveal

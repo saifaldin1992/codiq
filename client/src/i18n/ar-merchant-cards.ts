@@ -20,7 +20,7 @@ export const arMerchantCards = {
   "shopSetting.search.savedOff": "لن يظهر متجرك في نتائج البحث.",
   "delivery.applyAll.label": "سعر واحد لكلّ المحافظات",
   "delivery.applyAll.button": "طبّق على كلّ المحافظات",
-  "delivery.applyAll.hint": "يغيّر السعر في المحافظات التسع عشرة، ولا يغيّر أيّها مفعّل.",
+  "delivery.applyAll.hint": "يغيّر السعر في كلّ المحافظات، ولا يغيّر أيّها مفعّل.",
   "delivery.applyAll.done": "صار سعر التوصيل {amount} د.ع في كلّ المحافظات.",
   "shopSetting.trust.title": "شارات الثقة",
   "shopSetting.trust.hint": "وعود يراها الزبون في شريط أسفل كلّ صفحة. اختر ما يصدق على متجرك فقط.",
