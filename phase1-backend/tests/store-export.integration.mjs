@@ -10,12 +10,16 @@
  *   6. The product pictures are inside (images/ + images.csv), and «استعادة من نسخة» brings the
  *      missing products and their pictures back: previewed first, added once, never twice, and
  *      a file that is not an intact Codiq copy is refused whole.
+ *   7. ق-429: the copy is whole — delivery rates, collections, costs, bundles, addresses, order
+ *      history, the team and the rest are inside, each with its rows — and the delivery rates and
+ *      the collections come back with a restore.
+ *   8. ق-428: nothing of a copy is left on the server's disk once its request ends.
  *
  * Run: pnpm store-export:test
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
@@ -31,7 +35,21 @@ const { prisma, server, base, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "store-export-test-secret-only-not-for-production"
 );
 const clearLimits = () => prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-const { zipFiles } = await import("../src/services/export/zip.ts");
+const { writeZip } = await import("../src/services/export/zip.ts");
+const scratch = mkdtempSync(path.join(tmpdir(), "store-export-"));
+// A temporary directory of this run alone: what is left in it is what this run left.
+process.env.TMPDIR = scratch;
+const work = path.join(tmpdir(), "codiq-work");
+const onDisk = () => (existsSync(work) ? readdirSync(work) : []);
+let made = 0;
+/** A ZIP of a few small files, as the copy's own writer makes one. */
+async function zipOf(files) {
+  const at = path.join(scratch, `made-${(made += 1)}.zip`);
+  await writeZip(at, async (zip) => {
+    for (const [name, data] of Object.entries(files)) await zip.add(name, Buffer.from(data));
+  });
+  return readFileSync(at);
+}
 
 async function upload(path, token, field, bytes, name, type) {
   await clearLimits();
@@ -83,6 +101,9 @@ try {
   const b = await storeOf("b", 8);
   await prisma.deliveryRate.create({
     data: { storeId: a.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
+  });
+  await prisma.deliveryRate.create({
+    data: { storeId: b.id, governorate: "Baghdad", amountIqd: 9000 },
   });
   const product = await prisma.product.create({
     data: {
@@ -173,28 +194,148 @@ try {
     data: { returnWindowDays: 10, lateAfterDaysOther: 6 },
   });
 
+  // ق-429: a row of each other thing the store keeps.
+  const customer = await prisma.customer.findFirstOrThrow({ where: { storeId: a.id } });
+  await prisma.variantCost.create({
+    data: { storeId: a.id, variantId: variant.id, costIqd: 6500 },
+  });
+  await prisma.productVariant.update({
+    where: { id: variant.id },
+    data: { swatch: "#cc2200", quantityNote: "حبتان في العلبة" },
+  });
+  const brand = await prisma.storeBrand.create({ data: { storeId: a.id, name: "دجلة" } });
+  await prisma.product.update({
+    where: { id: product.id },
+    data: { brandId: brand.id, tags: ["original"] },
+  });
+  await prisma.productAddon.create({
+    data: { storeId: a.id, productId: product.id, name: "تغليف هدية", priceIqd: 1500 },
+  });
+  await prisma.storeCollection.create({
+    data: {
+      storeId: a.id,
+      title: "وصل حديثاً",
+      showInMenu: true,
+      items: { create: { productId: product.id, position: 0 } },
+    },
+  });
+  await prisma.productBundle.create({
+    data: {
+      storeId: a.id,
+      name: "باقة الصيف",
+      priceIqd: 18000,
+      items: { create: { variantId: variant.id, quantity: 2, position: 0 } },
+    },
+  });
+  await prisma.customerAddress.create({
+    data: {
+      storeId: a.id,
+      customerId: customer.id,
+      recipientName: "مستلم آخر",
+      fullAddress: "المنصور، شارع ١٤ رمضان",
+      city: "بغداد",
+      governorate: "Baghdad",
+      phoneContactNormalized: customer.phoneNormalized,
+    },
+  });
+  await prisma.customerGroup.create({
+    data: {
+      storeId: a.id,
+      name: "زبائن الجملة",
+      members: { create: { customerId: customer.id } },
+    },
+  });
+  await prisma.wishlistItem.create({
+    data: {
+      storeId: a.id,
+      customerId: customer.id,
+      productId: product.id,
+      variantId: variant.id,
+    },
+  });
+  await prisma.orderNote.create({
+    data: {
+      storeId: a.id,
+      orderId: order.id,
+      authorKind: "merchant",
+      authorId: a.id,
+      body: "يتّصل قبل الوصول",
+    },
+  });
+  await prisma.storeCourier.create({
+    data: { storeId: a.id, name: "مندوب الكرخ", governorates: ["Baghdad"] },
+  });
+  await prisma.storeOpeningHour.create({
+    data: {
+      storeId: a.id,
+      weekday: 6,
+      opensAt: new Date("1970-01-01T09:00:00Z"),
+      closesAt: new Date("1970-01-01T22:30:00Z"),
+    },
+  });
+  await prisma.storeSavedReply.create({
+    data: { storeId: a.id, title: "ترحيب", body: "أهلاً، كيف نساعدك؟" },
+  });
+  const banner = await upload(
+    `/merchant/stores/${a.slug}/banners`,
+    a.token,
+    "image",
+    TINY_PNG,
+    "banner.png",
+    "image/png"
+  );
+  assert.equal(banner.status, 201, JSON.stringify(banner.payload));
+
   // ---------- 1. the owner's ZIP ----------
   const zip = await download(a.slug, a.token);
   assert.equal(zip.status, 200, zip.bytes.toString().slice(0, 300));
   assert.equal(zip.type, "application/zip");
   assert.match(zip.disposition, /attachment; filename="codiq-.*\.zip"/);
-  const dir = mkdtempSync(path.join(tmpdir(), "store-export-"));
+  const dir = scratch;
   writeFileSync(path.join(dir, "copy.zip"), zip.bytes);
   execFileSync("unzip", ["-tq", "copy.zip"], { cwd: dir }); // every CRC checks out
   execFileSync("unzip", ["-q", "copy.zip", "-d", "out"], { cwd: dir });
   const out = path.join(dir, "out");
   assert.deepEqual(readdirSync(out).sort(), [
     "README.txt",
+    "banners.csv",
+    "brands.csv",
+    "bundles.csv",
     "categories.csv",
+    "collection_products.csv",
+    "collections.csv",
     "coupons.csv",
+    "couriers.csv",
+    "customer_addresses.csv",
+    "customer_groups.csv",
     "customers.csv",
+    "delivery_rates.csv",
     "images",
     "images.csv",
+    "inventory_movements.csv",
     "ledger.csv",
+    "loyalty.csv",
+    "opening_hours.csv",
+    "order_details.csv",
+    "order_history.csv",
+    "order_notes.csv",
+    "order_ratings.csv",
     "orders.csv",
+    "payment_methods.csv",
+    "product_addons.csv",
+    "product_details.csv",
     "products.csv",
+    "reels.csv",
+    "returns.csv",
     "reviews.csv",
+    "roles.csv",
+    "saved_replies.csv",
     "settings.json",
+    "shipments.csv",
+    "store.csv",
+    "team.csv",
+    "variant_details.csv",
+    "wishlist.csv",
   ]);
   const read = (name) => readFileSync(path.join(out, name), "utf8").replace(/^\uFEFF/, "");
   const rows = (name) => read(name).trim().split("\r\n");
@@ -216,7 +357,44 @@ try {
   assert.ok(read("orders.csv").includes(order.orderNumber));
   assert.ok(read("products.csv").includes(`${testId}-P`));
   assert.equal(rows("reviews.csv").length, 1, "the header, no reviews yet");
-  assert.ok(read("README.txt").includes("customers.csv"));
+  const about = read("README.txt").split("\r\nوليس في النسخة")[0];
+  for (const name of readdirSync(out).filter((name) => /\.(csv|json)$/.test(name)))
+    assert.ok(about.includes(name), `the read-me says what ${name} is`);
+
+  // ---------- 7. the rest of the store ----------
+  const sku = `${testId}-P`;
+  assert.deepEqual(rows("delivery_rates.csv")[1], "Baghdad,3000,true,,");
+  assert.deepEqual(rows("variant_details.csv")[1].split(",").slice(0, 5), [
+    sku,
+    variant.sku,
+    "6500",
+    "#cc2200",
+    "حبتان في العلبة",
+  ]);
+  assert.ok(rows("product_details.csv")[1].startsWith(`${sku},دجلة,original,`));
+  assert.deepEqual(rows("brands.csv").slice(1), ["دجلة"]);
+  assert.deepEqual(rows("product_addons.csv")[1], `${sku},تغليف هدية,1500,true,0`);
+  assert.deepEqual(rows("collections.csv")[1], "وصل حديثاً,true,true");
+  assert.deepEqual(rows("collection_products.csv")[1], `وصل حديثاً,${sku}`);
+  assert.deepEqual(rows("bundles.csv")[1], `باقة الصيف,,18000,true,${variant.sku},2`);
+  assert.ok(rows("inventory_movements.csv").length > 1, "the sale's own movement");
+  assert.ok(rows("customer_addresses.csv")[1].startsWith("'=HYPERLINK(1),"), "defused here too");
+  assert.ok(read("customer_addresses.csv").includes("المنصور، شارع ١٤ رمضان"));
+  assert.ok(rows("customer_groups.csv")[1].startsWith("زبائن الجملة,'=HYPERLINK(1),"));
+  assert.ok(rows("wishlist.csv")[1].includes(`,${sku},${variant.sku},`));
+  assert.ok(rows("order_details.csv")[1].startsWith(`${order.orderNumber},`));
+  const moves = rows("order_history.csv").slice(1);
+  assert.deepEqual(
+    moves.slice(-4).map((row) => row.split(",")[3]),
+    ["processing", "preparation", "out_for_delivery", "completed"]
+  );
+  assert.ok(read("order_notes.csv").includes("يتّصل قبل الوصول"));
+  assert.deepEqual(rows("couriers.csv")[1], "مندوب الكرخ,,Baghdad");
+  assert.deepEqual(rows("opening_hours.csv")[1], "6,09:00,22:30");
+  assert.deepEqual(rows("saved_replies.csv")[1], "ترحيب,أهلاً، كيف نساعدك؟");
+  assert.ok(rows("store.csv").includes(`slug,${a.slug}`));
+  assert.ok(rows("banners.csv")[1].startsWith("images/banner-1."));
+  assert.ok(existsSync(path.join(out, rows("banners.csv")[1].split(",")[0])));
   // ---------- 6. the pictures, and restoring from the copy ----------
   assert.deepEqual(rows("images.csv"), ["product_sku,file", `${testId}-P,images/1.webp`]);
   const picture = readFileSync(path.join(out, "images", "1.webp"));
@@ -230,10 +408,11 @@ try {
   );
   assert.deepEqual(
     [preview.payload.newCategories, preview.payload.newCoupons, preview.payload.settings],
-    [2, 1, ["storefront", "orders"]],
+    [2, 1, ["storefront", "orders", "delivery"]],
     "ق-321: the preview names the categories, the coupons and the settings that would change " +
       "(the invoice and loyalty sections already say what store B says)"
   );
+  assert.equal(preview.payload.newCollections, 1, "ق-429: and the collections");
   const inB = () =>
     prisma.product.findMany({ where: { storeId: b.id }, include: { images: true } });
   assert.equal((await inB()).length, 0, "the preview wrote nothing");
@@ -260,10 +439,19 @@ try {
     "ق-321: the store's settings are the copy's again"
   );
   assert.notEqual(bStore.name, "متجر أ", "…but never its name or identity");
+  assert.deepEqual([restored.payload.createdCategories, restored.payload.createdCoupons], [2, 1]);
+  assert.equal(restored.payload.createdCollections, 1);
+  const bCollection = await prisma.storeCollection.findFirstOrThrow({
+    where: { storeId: b.id },
+    include: { items: true },
+  });
   assert.deepEqual(
-    [restored.payload.createdCategories, restored.payload.createdCoupons],
-    [2, 1]
+    [bCollection.title, bCollection.showInMenu, bCollection.items.map((item) => item.productId)],
+    ["وصل حديثاً", true, [copy.id]],
+    "ق-429: the collection is back, with B's own copy of its product"
   );
+  const bRate = await prisma.deliveryRate.findFirstOrThrow({ where: { storeId: b.id } });
+  assert.deepEqual([bRate.amountIqd, bRate.isEnabled], [3000, true], "ق-429: the copy's price");
   // Again: everything is already there, so nothing is added twice.
   const again = await restore(b.slug, b.token, zip.bytes, false);
   assert.equal(again.status, 201, JSON.stringify(again.payload));
@@ -272,31 +460,27 @@ try {
     [0, 1, 0]
   );
   assert.deepEqual(
-    [again.payload.createdCategories, again.payload.createdCoupons],
-    [0, 0],
+    [
+      again.payload.createdCategories,
+      again.payload.createdCoupons,
+      again.payload.createdCollections,
+    ],
+    [0, 0, 0],
     "ق-321: categories and coupons the store has are left as they are"
   );
   assert.equal((await inB())[0].images.length, 1);
   // Not a copy, not a ZIP, or a ZIP whose bytes were changed: refused, nothing written.
-  const notCopy = await restore(
-    b.slug,
-    b.token,
-    zipFiles([{ name: "x.txt", data: Buffer.from("x") }])
-  );
+  const notCopy = await restore(b.slug, b.token, await zipOf({ "x.txt": "x" }));
   assert.equal(notCopy.payload?.error?.code, "RESTORE_NOT_A_COPY");
   // A copy whose product rows are broken: the whole restore is refused, rows named.
   const brokenRows = await restore(
     b.slug,
     b.token,
-    zipFiles([
-      {
-        name: "products.csv",
-        data: Buffer.from(
-          "product_sku,product_name,variant_sku,price_iqd\r\n" +
-            `${testId}-BAD,منتج,${testId}-BAD-1,not-a-price\r\n`
-        ),
-      },
-    ])
+    await zipOf({
+      "products.csv":
+        "product_sku,product_name,variant_sku,price_iqd\r\n" +
+        `${testId}-BAD,منتج,${testId}-BAD-1,not-a-price\r\n`,
+    })
   );
   assert.equal(brokenRows.status, 422, JSON.stringify(brokenRows.payload));
   assert.equal(brokenRows.payload.error.code, "CSV_VALIDATION_FAILED");
@@ -348,6 +532,9 @@ try {
   assert.ok([403, 404].includes(asStranger.status), String(asStranger.status));
   const strangerRestore = await restore(a.slug, b.token, zip.bytes, true);
   assert.ok([403, 404].includes(strangerRestore.status), String(strangerRestore.status));
+
+  // ---------- 8. nothing left on the disk ----------
+  assert.deepEqual(onDisk(), [], "every copy's file is gone");
 
   console.log("store-export: ok");
 } finally {

@@ -3,8 +3,10 @@
  *
  * Every request — storefront, dashboards, API, every merchant's host name — is
  * forwarded unchanged (Host and CF-Connecting-IP included) to one of
- * `INSTANCES` container instances. The container is the ordinary Node server
- * from the repository Dockerfile; nothing in the app knows it runs here.
+ * `INSTANCES` container instances — except a picture or a hashed file somebody
+ * near the visitor already asked for, which is answered here (near-visitor.ts).
+ * The container is the ordinary Node server from the repository Dockerfile;
+ * nothing in the app knows it runs here.
  *
  * Secrets live as Worker secrets (`wrangler secret put`) and are handed to the
  * container as environment variables at start. Only names on PASSTHROUGH cross
@@ -12,6 +14,7 @@
  */
 import { Container, getContainer, getRandom } from "@cloudflare/containers";
 import { forContainer } from "./forward";
+import { nearVisitor } from "./near-visitor";
 
 /** Every variable the app reads (see .env.example). */
 const PASSTHROUGH = [
@@ -144,9 +147,13 @@ function instanceCount(env: Env): number {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const instance = await getRandom(env.PLATFORM, instanceCount(env));
-    return instance.fetch(forContainer(request));
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const fromServer = async () => {
+      const instance = await getRandom(env.PLATFORM, instanceCount(env));
+      return instance.fetch(forContainer(request));
+    };
+    // ق-430: a picture already seen from here is answered here.
+    return nearVisitor(request, caches.default, fromServer, (work) => ctx.waitUntil(work));
   },
 
   /**

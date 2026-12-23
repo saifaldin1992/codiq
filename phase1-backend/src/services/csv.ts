@@ -117,3 +117,6 @@ export function csvGuardedLine(
 
 /** The BOM every export writes first so Excel renders Arabic UTF-8 correctly. */
 export const CSV_UTF8_BOM = "\uFEFF";
+
+/** Where a sheet's rows go. Waited for: a slow reader slows the export, never fills the memory. */
+export type RowWriter = (chunk: string) => void | Promise<void>;

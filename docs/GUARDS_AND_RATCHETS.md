@@ -143,6 +143,7 @@
 | `ledger-sign` | `pnpm ledger:sign` | قاعدة إشارة الدفتر — والّلغم تحتها |
 | `merchant-screens` | `pnpm screens:guard` | كلّ عنصرٍ «implemented» في قائمة التاجر يفتح شاشةً حقيقيّة من `client/src/dashboard/merchant-screens.tsx` — لا طريقاً مسدوداً إلى «قريباً» |
 | `backup-recovery` | `pnpm backup:guard` | أدوات التعافي من الكارثة (٢٤-ج) |
+| `store-copy-coverage` | `pnpm store-copy:coverage` | كلّ جدول لمتجر له ورقة في نسخته الكاملة، أو اسم في قائمة المتروك مع سببه (ق-429) |
 | `public-bytes-cache` | `pnpm imagecache:guard` | كلّ مسارٍ عامّ يبثّ بايتاتٍ مخزَّنة يسمّي سياسة تخزين (ق-238) |
 | `public-read-cache` | `pnpm readcache:guard` | كلّ قراءةٍ عامّة (GET تحت `/market` و`/public` و`/legal` و`/store/:storeSlug`) تسمّي سياسة تخزين أو تقرأ هويّة (نصيحة الفيديو #27) |
 | `worker-timers` | `pnpm workertimers:guard` | مؤقّتٌ دوريٌّ واحدٌ في الباكيند، وهو نبضة المجدول (ق-239) |

@@ -36,47 +36,9 @@
  * PUBLIC object. Publishing a shop's — or a home's — exact location beside a
  * perfume bottle is not a thing to leave to chance.
  */
-import type { Metadata, Sharp, SharpOptions } from "sharp";
+import type { Metadata, Sharp } from "sharp";
 import { HttpError } from "../auth/auth.errors.js";
-import { logger } from "../logging/logger.js";
-
-/**
- * ق-238 — LOADED AT FIRST USE, NOT AT BOOT.
- *
- * sharp carries a NATIVE binary. Imported at the top of this module it would be
- * pulled in by the route table, which means a deploy whose platform binary
- * failed to install does not lose image uploads — it loses the whole server:
- * the merchant's door, every storefront, checkout. `config.ts` already refuses
- * exactly this trade in another place and says why in one line — a boot refusal
- * on a live platform is a self-inflicted outage.
- *
- * Deferred here, that same deploy answers 503 on ONE route and sells normally on
- * every other. The cost is a millisecond on the first upload after a restart.
- */
-// Spelled out rather than `typeof import("sharp")`: that is the MODULE namespace,
-// which is not callable, while the default export is. Naming the one call shape
-// this file uses also means a sharp upgrade that changes the rest of its surface
-// cannot quietly change what we depend on.
-type SharpFactory = (input: Buffer, options?: SharpOptions) => Sharp;
-let sharpFactory: SharpFactory | null = null;
-
-async function loadSharp(): Promise<SharpFactory> {
-  if (sharpFactory) return sharpFactory;
-  try {
-    sharpFactory = (await import("sharp")).default as unknown as SharpFactory;
-    return sharpFactory;
-  } catch (error) {
-    // 503, not 500: the request is fine and the merchant did nothing wrong —
-    // this deployment cannot process images at all, which is an operator's
-    // problem and needs to be visible as one.
-    logger.error("image.sharp_unavailable", { component: "image-variants", err: error });
-    throw new HttpError(
-      503,
-      "IMAGE_PROCESSING_UNAVAILABLE",
-      "تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل."
-    );
-  }
-}
+import { withSharp } from "./image-engine.js";
 
 /**
  * Bumped only when the SET changes — never when a quality knob moves. Rows carry it so a reader
@@ -145,13 +107,11 @@ export interface RenderedImageSet {
 export const MAX_INPUT_PIXELS = 100_000_000;
 const SHARP_INPUT = { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS } as const;
 
-export async function renderProductImageVariants(source: Buffer): Promise<RenderedImageSet> {
-  const sharp = await loadSharp();
-  let base: Sharp;
+/** What the header says, upright: refused here, before any pixel is inflated. */
+async function measured(image: Sharp) {
   let meta: Metadata;
   try {
-    base = sharp(source, SHARP_INPUT).rotate();
-    meta = await base.metadata();
+    meta = await image.metadata();
   } catch {
     // The magic-byte check upstream already said this is a JPEG/PNG/WebP, so a
     // decode failure here means the bytes past that header are not an image —
@@ -163,63 +123,69 @@ export async function renderProductImageVariants(source: Buffer): Promise<Render
   // picture is turned a quarter — otherwise the stored width/height lie and the
   // grid reserves the wrong box.
   const turned = typeof meta.orientation === "number" && meta.orientation >= 5;
-  const sourceWidth = (turned ? meta.height : meta.width) ?? 0;
-  const sourceHeight = (turned ? meta.width : meta.height) ?? 0;
-  if (sourceWidth <= 0 || sourceHeight <= 0) {
+  const width = (turned ? meta.height : meta.width) ?? 0;
+  const height = (turned ? meta.width : meta.height) ?? 0;
+  if (width <= 0 || height <= 0) {
     throw new HttpError(
       422,
       "INVALID_PRODUCT_IMAGE",
       "تعذّرت قراءة أبعاد الصورة. جرّب صورةً أخرى."
     );
   }
-  if (sourceWidth * sourceHeight > MAX_INPUT_PIXELS) {
+  if (width * height > MAX_INPUT_PIXELS) {
     throw new HttpError(
       422,
       "INVALID_PRODUCT_IMAGE",
       "أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها."
     );
   }
+  return { width, height };
+}
 
-  // THE DECODE FAILS HERE, NOT ABOVE — and that cost a 500 before it was found.
-  //
-  // `metadata()` reads the HEADER. A file whose IHDR is perfect and whose pixel
-  // data is corrupt sails past it and dies in `toBuffer`, where libpng actually
-  // inflates the bytes. Wrapping only the metadata call therefore protected
-  // exactly the case that never happens in the wild — a file with a broken
-  // header is usually a file that is not an image at all — and left the real
-  // one (a truncated upload over a dropped mobile connection, the commonest
-  // failure there is here) escaping as an INTERNAL_ERROR.
-  //
-  // The suite found it: `phase7` carries a hand-built PNG whose IDAT checksum is
-  // literally four zero bytes. It passed every check for as long as it existed,
-  // because nothing in the platform had ever decoded an uploaded image.
-  const variants: RenderedVariant[] = [];
-  try {
-    for (const variant of VARIANT_NAMES) {
-      const spec = IMAGE_VARIANTS[variant];
-      const body = await sharp(source, SHARP_INPUT)
-        .rotate()
-        .resize({ width: spec.width, withoutEnlargement: true })
-        .webp({ quality: spec.quality })
-        .toBuffer();
-      variants.push({ variant, body, contentType: "image/webp", byteSize: body.byteLength });
+/** `source`: the bytes, or the path of the uploaded file — read from the disk, never held whole. */
+export function renderProductImageVariants(source: Buffer | string): Promise<RenderedImageSet> {
+  return withSharp(async (sharp) => {
+    const open = () => sharp(source, SHARP_INPUT).rotate();
+    const { width, height } = await measured(open());
+    // THE DECODE FAILS HERE, NOT ABOVE — and that cost a 500 before it was found.
+    //
+    // `metadata()` reads the HEADER. A file whose IHDR is perfect and whose pixel
+    // data is corrupt sails past it and dies in `toBuffer`, where libpng actually
+    // inflates the bytes: a truncated upload over a dropped mobile connection, the
+    // commonest failure there is here, must be a 422 and not an INTERNAL_ERROR.
+    //
+    // ق-428: the source is decoded ONCE, to the largest size; the two smaller ones are made from
+    // those pixels.
+    const variants: RenderedVariant[] = [];
+    try {
+      const { data, info } = await open()
+        .resize({ width: IMAGE_VARIANTS.full.width, withoutEnlargement: true })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const raw = { width: info.width, height: info.height, channels: info.channels };
+      for (const variant of VARIANT_NAMES) {
+        const spec = IMAGE_VARIANTS[variant];
+        const body = await sharp(data, { raw })
+          .resize({ width: spec.width, withoutEnlargement: true })
+          .webp({ quality: spec.quality })
+          .toBuffer();
+        variants.push({ variant, body, contentType: "image/webp", byteSize: body.byteLength });
+      }
+    } catch {
+      throw new HttpError(
+        422,
+        "INVALID_PRODUCT_IMAGE",
+        "تعذّرت قراءة الصورة — قد يكون الملفّ ناقصاً. أعد رفعها."
+      );
     }
-  } catch {
-    throw new HttpError(
-      422,
-      "INVALID_PRODUCT_IMAGE",
-      "تعذّرت قراءة الصورة — قد يكون الملفّ ناقصاً. أعد رفعها."
-    );
-  }
-
-  const fullWidth = Math.min(sourceWidth, IMAGE_VARIANTS.full.width);
-  const scale = fullWidth / sourceWidth;
-  return {
-    variants,
-    width: fullWidth,
-    height: Math.max(1, Math.round(sourceHeight * scale)),
-    totalBytes: variants.reduce((sum, rendered) => sum + rendered.byteSize, 0),
-  };
+    const fullWidth = Math.min(width, IMAGE_VARIANTS.full.width);
+    return {
+      variants,
+      width: fullWidth,
+      height: Math.max(1, Math.round(height * (fullWidth / width))),
+      totalBytes: variants.reduce((sum, rendered) => sum + rendered.byteSize, 0),
+    };
+  });
 }
 
 /**
@@ -228,16 +194,17 @@ export async function renderProductImageVariants(source: Buffer): Promise<Render
  * EXIF — its GPS among it — went out with them. Re-encoded in the same format, upright, with
  * no metadata (sharp writes none unless asked), as the product variants already are.
  */
-export async function stripImageMetadata(bytes: Buffer, contentType: string): Promise<Buffer> {
-  const sharp = await loadSharp();
-  const image = sharp(bytes, { failOn: "error" }).rotate();
-  try {
-    if (contentType === "image/jpeg")
-      return await image.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-    if (contentType === "image/png") return await image.png().toBuffer();
-    return await image.webp({ quality: 90 }).toBuffer();
-  } catch {
-    // Right magic bytes, broken body: the shopper's mistake (422), not the server's (500).
-    throw new HttpError(422, "INVALID_IMAGE", "تعذّرت قراءة الصورة. جرّب صورةً أخرى.");
-  }
+export function stripImageMetadata(source: Buffer | string, contentType: string): Promise<Buffer> {
+  return withSharp(async (sharp) => {
+    const image = sharp(source, { failOn: "error" }).rotate();
+    try {
+      if (contentType === "image/jpeg")
+        return await image.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+      if (contentType === "image/png") return await image.png().toBuffer();
+      return await image.webp({ quality: 90 }).toBuffer();
+    } catch {
+      // Right magic bytes, broken body: the shopper's mistake (422), not the server's (500).
+      throw new HttpError(422, "INVALID_IMAGE", "تعذّرت قراءة الصورة. جرّب صورةً أخرى.");
+    }
+  });
 }

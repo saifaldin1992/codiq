@@ -54,6 +54,7 @@ import {
   updateProductSchema,
   updateVariantSchema,
 } from "../schemas/catalog.schema.js";
+import { largeUpload, sendRows, uploadedRoute } from "../large-uploads.js";
 import { parseOrThrow } from "../validate.js";
 import {
   asyncRoute,
@@ -63,9 +64,9 @@ import {
   requireTrustedWriteOrigin,
 } from "../shared.js";
 
-const productImageUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: uploadLimits({ fileSize: productImageConstraints.maxBytes, files: 8 }),
+const productImageUpload = largeUpload({
+  fileSize: productImageConstraints.maxBytes,
+  files: 8,
   fileFilter: (_request, file, callback) =>
     callback(null, productImageConstraints.allowedContentTypes.has(file.mimetype)),
 });
@@ -313,7 +314,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
       (request) => guardCatalogUpload(request, "catalog.products.update", "product_image_upload"),
       productImageUpload.array("images", 8)
     ),
-    asyncRoute(async (request, response) => {
+    uploadedRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
       const files = (request.files ?? []) as Express.Multer.File[];
@@ -411,8 +412,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
         "Content-Disposition",
         `attachment; filename="products-${store.slug}.csv"`
       );
-      await exportProductsCsv(store.id, (chunk) => response.write(chunk));
-      response.end();
+      await sendRows(response, (write) => exportProductsCsv(store.id, write));
     })
   );
 }

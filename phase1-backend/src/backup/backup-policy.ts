@@ -67,6 +67,23 @@ export const BACKUP_POLICY = {
   objectPrefix: "db-backups/",
 
   /**
+   * ق-431 — the second copy of the pictures. A copy lives under `copies` by the picture's own
+   * address, and a note under `gone` says since when the picture itself is no longer there: the
+   * copy outlives it by `retentionDays`, exactly as long as a database dump that names it.
+   */
+  pictures: {
+    copies: "pictures/",
+    gone: "pictures-gone/",
+    atOnce: 8,
+    /** A run leaves what it could not finish to the next one, and never holds up a deploy. */
+    minutesPerRun: 20,
+    /** More than this many gone in one run, and than this share: a person looks. */
+    goneInOneRun: { count: 20, share: 0.1 },
+    /** Past this share gone, it is the bucket that is lost: no copy is deleted at all. */
+    lostShare: 0.5,
+  },
+
+  /**
    * Plaintext bytes per AEAD frame. 4 MiB keeps peak memory flat regardless of
    * database size (the dump is never held whole) while keeping per-frame
    * overhead — 12-byte IV, 16-byte tag, 4-byte length — at roughly 8 parts per

@@ -1,19 +1,21 @@
 /**
  * Decision ق-321 — the store's settings travel in the copy (settings.json) and come back with
- * «استعادة من نسخة»: the storefront's look and words, the order thresholds and return window,
- * the invoice, the loyalty numbers. Each section passes the very schema its own screen uses and
- * is saved through the same service, so a hand-edited file can carry nothing a screen could not
- * save. A section that fails is named and left alone; the others still go in. The store's name,
- * domain, plan, state and identity are never in the file — they are not settings, they are who
- * the store is.
+ * «استعادة من نسخة»: the storefront's look and words, the order thresholds and return window, the
+ * invoice, the loyalty numbers and (ق-429) the delivery rates. Each section passes the very schema
+ * its own screen uses and is saved through the same service, so a hand-edited file can carry
+ * nothing a screen could not save. A section that fails is named and left alone; the others still
+ * go in. The store's name, domain, plan, state and identity are never in the file — they are not
+ * settings, they are who the store is.
  */
 import { z } from "zod";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { invoiceSettingsSchema } from "../../http/schemas/invoice-settings.schema.js";
 import { loyaltySettingsSchema } from "../../http/schemas/loyalty.schema.js";
+import { updateDeliveryRateSchema } from "../../http/schemas/orders.schema.js";
 import { updateStorefrontSettingsSchema } from "../../http/schemas/storefront-config.schema.js";
 import { assertCapabilityAvailable } from "../availability.service.js";
+import { listDeliveryRates, updateDeliveryRate } from "../delivery-rates.service.js";
 import { RETURN_REVERSAL_WINDOW_DAYS } from "../finance/ledger.js";
 import { readInvoiceSettings, saveInvoiceSettings } from "../invoice-settings.service.js";
 import { updateLoyaltySettings } from "../loyalty.service.js";
@@ -32,6 +34,30 @@ const ordersSchema = z
     returnWindowDays: days(RETURN_REVERSAL_WINDOW_DAYS),
   })
   .strict();
+
+/** ق-429 — a price per governorate; the service holds each to the platform's ceiling. */
+const deliverySchema = z
+  .object({
+    rates: z.array(updateDeliveryRateSchema.extend({ governorate: z.string().max(80) })).max(40),
+  })
+  .strict();
+
+async function saveDeliveryRates(storeId: string, value: z.infer<typeof deliverySchema>) {
+  for (const { governorate, ...rate } of value.rates)
+    await updateDeliveryRate(storeId, governorate, rate);
+}
+
+async function deliverySection(storeId: string) {
+  const rates = await listDeliveryRates(storeId);
+  return {
+    rates: rates.map(({ governorate, amountIqd, isEnabled, minDays, maxDays }) => ({
+      governorate,
+      amountIqd,
+      isEnabled,
+      days: minDays === null || maxDays === null ? null : { min: minDays, max: maxDays },
+    })),
+  };
+}
 
 type Store = { id: string; merchantId: string };
 type Section = {
@@ -56,6 +82,7 @@ const SECTIONS: Section[] = [
     capability: "offers.loyalty",
     apply: updateLoyaltySettings,
   },
+  { name: "delivery", schema: deliverySchema, apply: saveDeliveryRates },
 ];
 
 export async function exportSettingsJson(storeId: string) {
@@ -94,6 +121,7 @@ export async function exportSettingsJson(storeId: string) {
       earnPer1000: loyaltyEarnPer1000,
       pointValueIqd: loyaltyPointValueIqd,
     },
+    delivery: await deliverySection(storeId),
   };
   return Buffer.from(JSON.stringify(file, null, 2), "utf8");
 }

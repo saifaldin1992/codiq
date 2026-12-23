@@ -24,6 +24,7 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { CSV_UTF8_BOM, csvGuardedLine, csvLine, csvUnguardField, parseCsv } from "./csv.js";
+import type { RowWriter } from "./csv.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { normalizeName } from "./product-catalog.service.js";
 import { orderExportFilter } from "./orders/export-filter.js";
@@ -648,9 +649,8 @@ const EXPORT_PAGE_SIZE = 200;
  * row per variant (default first), cursor-paged so a large catalog never loads
  * at once. The output round-trips through the importer unchanged.
  */
-export async function exportProductsCsv(storeId: string, write: (chunk: string) => void) {
-  write(CSV_UTF8_BOM);
-  write(csvLine(PRODUCT_CSV_COLUMNS));
+export async function exportProductsCsv(storeId: string, write: RowWriter) {
+  await write(CSV_UTF8_BOM + csvLine(PRODUCT_CSV_COLUMNS));
   const categories = await prisma.productCategory.findMany({
     where: { storeId, ...LIVE },
     select: { id: true, name: true, parentCategoryId: true },
@@ -689,7 +689,7 @@ export async function exportProductsCsv(storeId: string, write: (chunk: string) 
           variant.options && typeof variant.options === "object" && !Array.isArray(variant.options)
             ? (variant.options as Record<string, unknown>)
             : {};
-        write(
+        await write(
           csvGuardedLine([
             product.sku,
             product.name,
@@ -752,12 +752,11 @@ const ORDER_CSV_COLUMNS = [
 export async function exportOrdersCsv(
   storeId: string,
   query: Record<string, unknown>,
-  write: (chunk: string) => void
+  write: RowWriter
 ) {
   // Review batch 10: the list's own filters — see services/orders/export-filter.ts.
   const filter = await orderExportFilter(storeId, query);
-  write(CSV_UTF8_BOM);
-  write(csvLine(ORDER_CSV_COLUMNS));
+  await write(CSV_UTF8_BOM + csvLine(ORDER_CSV_COLUMNS));
   let cursor: { createdAt: Date; id: string } | undefined;
   for (;;) {
     const where: Prisma.StoreOrderWhereInput = {
@@ -831,7 +830,7 @@ export async function exportOrdersCsv(
     });
     for (const order of page) {
       for (const item of order.items) {
-        write(
+        await write(
           csvGuardedLine([
             order.orderNumber,
             order.status,

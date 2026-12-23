@@ -218,7 +218,8 @@ export async function uploadBackup(
   client: S3Client,
   config: BackupStorageConfig,
   key: string,
-  spooled: SpooledCiphertext
+  spooled: SpooledCiphertext,
+  metadata: Record<string, string> = {}
 ): Promise<void> {
   await client.send(
     new PutObjectCommand({
@@ -227,7 +228,7 @@ export async function uploadBackup(
       Body: createReadStream(spooled.file),
       ContentLength: spooled.bytes,
       ContentType: "application/octet-stream",
-      Metadata: { [CHECKSUM_METADATA_KEY]: spooled.sha256 },
+      Metadata: { ...metadata, [CHECKSUM_METADATA_KEY]: spooled.sha256 },
     })
   );
 }
@@ -298,6 +299,7 @@ export async function deleteBackup(
 interface FetchedBackup {
   readonly body: AsyncIterable<Uint8Array>;
   readonly expectedSha256: string | null;
+  readonly metadata: Record<string, string>;
 }
 
 export async function fetchBackup(
@@ -310,5 +312,6 @@ export async function fetchBackup(
   return {
     body: response.Body as unknown as Readable,
     expectedSha256: response.Metadata?.[CHECKSUM_METADATA_KEY] ?? null,
+    metadata: response.Metadata ?? {},
   };
 }

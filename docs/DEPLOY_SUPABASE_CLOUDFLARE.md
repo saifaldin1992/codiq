@@ -39,7 +39,8 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 ### R2 — التخزين
 أنشئ **حاويتين منفصلتين** ومفتاحَي API منفصلين:
 - `…-images` لصور المنتجات ← `PRODUCT_S3_*` (endpoint: `https://<account-id>.r2.cloudflarestorage.com`، region: `auto`)
-- `…-backups` للنسخ الاحتياطيّة ← `CODIQ_BACKUP_S3_*` — مفتاح لا يصل إليه الخادم أبداً.
+- `…-backups` للنسخ الاحتياطيّة ← `CODIQ_BACKUP_S3_*` — مفتاح لا يصل إليه الخادم أبداً. فيها تفريغ القاعدة والنسخة الثانية
+  للصور (ق-431)، وكلاهما معمّى. لا تضع عليها قاعدة حذف تلقائيّ (Lifecycle): مدّة كلّ نسخة تقرّرها الشيفرة.
 
 ### Workers + Containers
 - يتطلّب خطّة **Workers Paid**.
@@ -59,8 +60,10 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 3. **نطاقات التجّار الخاصّة** (`shop.merchant.com`): **Cloudflare for SaaS → Custom Hostnames**، والـfallback origin هو الـWorker.
    Cloudflare يصدر الشهادة لكلّ نطاق تلقائياً. المنصّة تحلّ المتجر من الـHost (`storeForHost`).
 4. `CODIQ_TRUSTED_EDGE=cloudflare` مضبوط في `wrangler.jsonc`: عنوان الزائر يُقرأ من `CF-Connecting-IP`، وعليه تُبنى حدود المعدّل.
-5. **التخزين المؤقّت:** قراءات المتجر العامّة ترسل `s-maxage=60` (و`30` لإعدادات المتجر). فعّل في Cloudflare **Cache Rule**:
-   «Eligible for cache» على `/api/store/*` مع احترام `Cache-Control` من الأصل. بدونها لا يخزّن Cloudflare ردود JSON.
+5. **الصور قريبة من الزائر (ق-430):** لا إعداد لها في اللوحة. الـWorker نفسه يحفظ يوماً، في أقرب مركز للزائر، كلّ ما يقول
+   عنه الخادم `public, …, immutable` (صور المنتجات والبنرات والشعارات وملفّات الموقع المبصومة)، فلا تمرّ الصورة بالخادم
+   مرّتين. **لا تنشئ Cache Rule**: الـWorker يعمل قبلها فلا أثر لها على ردوده. ولا يعمل الحفظ على عنوان `*.workers.dev`،
+   فيُتحقَّق منه على النطاق: الطلب الثاني لصورة يعود بلا `x-request-id`.
 
 ### دخول السوق
 برقم الهاتف وكلمة مرور (ق-٢٦١)، ولا مزوّد رسائل مطلوب. لكنّ **البريد شرطٌ للشراء**: رابط تأكيد البريد ورابط استعادة
@@ -105,7 +108,7 @@ Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم *
 | Secret | `CLOUDFLARE_API_TOKEN` | توكن بصلاحيّات Workers Scripts + Containers + Account |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |
 | Secret | `CODIQ_BACKUP_ENCRYPTION_KEY` | مفتاح النسخ — **احفظ نسخة خارج GitHub**؛ بدونه لا استعادة |
-| Secret | `CODIQ_BACKUP_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للنسخ |
+| Secret | `CODIQ_BACKUP_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للنسخ: القاعدة والصور |
 | Secret (التجريبيّة فقط) | `CODIQ_ALLOW_TEST_SWITCHES` | `true` فقط إن أردت على التجريبيّة مفتاح اختبار (`CODIQ_PAYMENTS_PROVIDER=fake` مثلاً): الخادم **يرفض الإقلاع** بمفتاح اختبار في الإنتاج بدونه. لا تضعه في `production` أبداً |
 | Variable | `CODIQ_PUBLIC_BASE_URL` | `https://example.com` — لفحص ما بعد النشر |
 | Variable | `PG_MAJOR` | إصدار Postgres في Supabase (افتراضيّ `17`) |

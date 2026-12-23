@@ -5,25 +5,23 @@
  * the whole store.
  */
 import type { Express, Request } from "express";
-import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { isOwnerInPerson } from "../../auth/api-key-actor.js";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
-import { fullStoreExport } from "../../services/export/full-export.js";
+import { largeUpload, sendFile, uploadedRoute } from "../../http/large-uploads.js";
+import { copyTurn, fullStoreExport } from "../../services/export/full-export.js";
 import { RESTORE_UPLOAD_BYTES, restoreStoreCopy } from "../../services/export/restore.js";
+import { withWorkFile } from "../../services/work/files.js";
 import {
   asyncRoute,
   authenticatedUpload,
   limitUpload,
   requireTrustedWriteOrigin,
-  uploadLimits,
 } from "../../http/shared.js";
+import { savedRepliesSheet } from "../messaging/saved-replies.js";
 
-const copyUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: uploadLimits({ fileSize: RESTORE_UPLOAD_BYTES, files: 1 }),
-});
+const copyUpload = largeUpload({ fileSize: RESTORE_UPLOAD_BYTES, files: 1 });
 
 /** The owner of the store and nobody else — the copy is his, and restore writes his catalog. */
 async function requireOwner(request: Request) {
@@ -40,15 +38,17 @@ export function registerStoreExportRoutes(app: Express) {
       const store = await requireOwner(request);
       await assertCapabilityAvailable("data.csv", store);
       await limitUpload("store_full_export", store.id);
-      const zip = await fullStoreExport(store.id);
-      const day = new Date().toISOString().slice(0, 10);
-      response.setHeader("Content-Type", "application/zip");
-      response.setHeader("Cache-Control", "private, no-store");
-      response.setHeader(
-        "Content-Disposition",
-        `attachment; filename="codiq-${store.slug}-${day}.zip"`
-      );
-      response.status(200).send(zip);
+      await withWorkFile(async (path) => {
+        await copyTurn(() => fullStoreExport(store.id, path, [savedRepliesSheet]));
+        const day = new Date().toISOString().slice(0, 10);
+        response.setHeader("Content-Type", "application/zip");
+        response.setHeader("Cache-Control", "private, no-store");
+        response.setHeader(
+          "Content-Disposition",
+          `attachment; filename="codiq-${store.slug}-${day}.zip"`
+        );
+        await sendFile(response, path);
+      });
     })
   );
   // ح-6: «استعادة من نسخة» — the missing products and their pictures back from his own copy.
@@ -60,14 +60,15 @@ export function registerStoreExportRoutes(app: Express) {
       await assertCapabilityAvailable("data.csv", store);
       await limitUpload("store_restore", store.id);
     }, copyUpload.single("file")),
-    asyncRoute(async (request, response) => {
+    uploadedRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const store = await requireOwner(request);
       await assertCapabilityAvailable("data.csv", store);
-      if (!request.file?.buffer?.length)
+      const copy = request.file;
+      if (!copy?.size)
         throw new HttpError(422, "RESTORE_FILE_REQUIRED", "أرفق ملف النسخة (ZIP) في الحقل «file».");
       const dryRun = request.query.dryRun === "true";
-      const result = await restoreStoreCopy(store, request.file.buffer, dryRun);
+      const result = await copyTurn(() => restoreStoreCopy(store, copy.path, dryRun));
       if ("rejected" in result)
         throw new HttpError(
           422,

@@ -21,8 +21,9 @@
  * cache these. Its default cache set is keyed on FILE EXTENSION, and every one
  * of these URLs is extension-less under `/api` — so it answers DYNAMIC and goes
  * to origin without even looking. The header is necessary and insufficient; the
- * Cache Rule is the other half, and it lives in a dashboard this file cannot
- * see. What this file CAN hold is the half that lives in the repository.
+ * other half is the Worker, which keeps near the visitor exactly what this
+ * header calls `public … immutable` (ق-430, deploy/cloudflare/src/near-visitor.ts,
+ * held by `pnpm cloudflare:near`).
  *
  * SCOPE. Public byte routes only. An authenticated one must NOT be listed with
  * a cache policy of its own — ق-230 stamps `no-store` on every answer carrying

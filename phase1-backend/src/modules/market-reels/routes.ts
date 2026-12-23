@@ -6,15 +6,14 @@
  *   merchant  /merchant/stores/:storeSlug/market-reels(/:reelId(/video))   (catalog.products.update)
  *   owner     /platform/market/reels(/:reelId(/decision|/video))           (brand.manage)
  */
-import multer from "multer";
 import type { Express, Request, Response } from "express";
 import {
   asyncRoute,
   authenticatedUpload,
   limitUpload,
   requireTrustedWriteOrigin,
-  uploadLimits,
 } from "../../http/shared.js";
+import { largeUpload, uploadedRoute } from "../../http/large-uploads.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
@@ -45,10 +44,7 @@ import {
 
 // The video and an optional poster. The ceiling is the video's; the poster is
 // held to the image ceiling by its own validator when it is stored.
-const reelUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: uploadLimits({ fileSize: REEL_MAX_BYTES, files: 2 }),
-});
+const reelUpload = largeUpload({ fileSize: REEL_MAX_BYTES, files: 2 });
 
 async function guardReelUpload(request: Request) {
   requireTrustedWriteOrigin(request);
@@ -175,7 +171,7 @@ export function registerMarketReelsRoutes(app: Express) {
         { name: "poster", maxCount: 1 },
       ])
     ),
-    asyncRoute(async (request, response) => {
+    uploadedRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
       const files = (request.files ?? {}) as Record<string, Express.Multer.File[]>;

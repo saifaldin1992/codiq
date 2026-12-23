@@ -10,7 +10,7 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { reliabilityOf } from "../../services/orders/customer-reliability.js";
-import { CSV_UTF8_BOM, csvGuardedLine } from "../../services/csv.js";
+import { CSV_UTF8_BOM, csvGuardedLine, type RowWriter } from "../../services/csv.js";
 import {
   cursorDate,
   decodeListCursor,
@@ -112,12 +112,12 @@ export async function customerDirectory(query: string | undefined, rawCursor: un
 export async function exportCustomerDirectory(
   query: string | undefined,
   begin: () => void,
-  write: (chunk: string) => void
+  write: RowWriter
 ) {
   const filter = searchFilter(query); // a bad search is a 422, before the file begins
   begin();
-  write(CSV_UTF8_BOM);
-  write(
+  await write(CSV_UTF8_BOM);
+  await write(
     csvGuardedLine([
       "الهاتف",
       "الرقم الداخلي",
@@ -132,7 +132,7 @@ export async function exportCustomerDirectory(
   for (let written = 0; written < EXPORT_CAP; written += EXPORT_BATCH) {
     const rows = await directoryRows(filter, EXPORT_BATCH, after);
     for (const row of rows.map(shaped))
-      write(
+      await write(
         csvGuardedLine([
           row.phone,
           row.internalId,

@@ -23,8 +23,8 @@
  * `IMAGE_EMBEDDING_MODEL` names this version so a better one can replace it
  * product by product.
  */
-import sharp from "sharp";
 import { HttpError } from "../auth/auth.errors.js";
+import { withSharp } from "./image-engine.js";
 
 export const IMAGE_EMBEDDING_MODEL = "codiq-visual-v1";
 export const IMAGE_EMBEDDING_DIMENSIONS = 256;
@@ -50,23 +50,30 @@ function hsv(r: number, g: number, b: number) {
   return { h, s: max === 0 ? 0 : delta / max, v: max };
 }
 
-/** The 256 numbers for one picture. Refuses what sharp cannot decode (422). */
+/** The picture reduced to what the fingerprint reads. Refuses what sharp cannot decode (422). */
+function smallPixels(input: Buffer) {
+  return withSharp(async (sharp) => {
+    try {
+      const base = sharp(input, { failOn: "error", limitInputPixels: 40_000_000 })
+        .rotate()
+        .flatten({ background: "#ffffff" });
+      return {
+        raw: await base.clone().resize(SIDE, SIDE, { fit: "fill" }).removeAlpha().raw().toBuffer(),
+        hashPixels: await base.clone().resize(9, 8, { fit: "fill" }).greyscale().raw().toBuffer(),
+      };
+    } catch {
+      throw new HttpError(
+        422,
+        "IMAGE_UNREADABLE",
+        "تعذّرت قراءة الصورة. جرّب صورة JPG أو PNG أو WebP."
+      );
+    }
+  });
+}
+
+/** The 256 numbers for one picture. */
 export async function embedImage(input: Buffer): Promise<number[]> {
-  let raw: Buffer;
-  let hashPixels: Buffer;
-  try {
-    const base = sharp(input, { failOn: "error", limitInputPixels: 40_000_000 })
-      .rotate()
-      .flatten({ background: "#ffffff" });
-    raw = await base.clone().resize(SIDE, SIDE, { fit: "fill" }).removeAlpha().raw().toBuffer();
-    hashPixels = await base.clone().resize(9, 8, { fit: "fill" }).greyscale().raw().toBuffer();
-  } catch {
-    throw new HttpError(
-      422,
-      "IMAGE_UNREADABLE",
-      "تعذّرت قراءة الصورة. جرّب صورة JPG أو PNG أو WebP."
-    );
-  }
+  const { raw, hashPixels } = await smallPixels(input);
   const pixel = (x: number, y: number) => {
     const i = (y * SIDE + x) * 3;
     return [raw[i] / 255, raw[i + 1] / 255, raw[i + 2] / 255] as const;

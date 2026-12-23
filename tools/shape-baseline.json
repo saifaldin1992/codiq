@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 273,
   "oversizeFiles": 78,
-  "longFunctions": 402
+  "longFunctions": 401
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -83,7 +83,7 @@
   },
   "phase1-backend/src/http/routes/orders.ts": {
    "longLines": 0,
-   "oversize": 209,
+   "oversize": 208,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/owner-security.ts": {
@@ -443,7 +443,7 @@
   },
   "phase1-backend/src/services/config.service.ts": {
    "longLines": 4,
-   "oversize": 145,
+   "oversize": 28,
    "longFunctions": 0
   },
   "phase1-backend/src/services/coupon.service.ts": {
@@ -453,7 +453,7 @@
   },
   "phase1-backend/src/services/csv-transfer.service.ts": {
    "longLines": 2,
-   "oversize": 448,
+   "oversize": 447,
    "longFunctions": 6
   },
   "phase1-backend/src/services/csv.ts": {
@@ -487,11 +487,6 @@
    "longFunctions": 1
   },
   "phase1-backend/src/services/image-embedding.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
-  "phase1-backend/src/services/image-variants.service.ts": {
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
@@ -593,7 +588,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 3,
-   "oversize": 653,
+   "oversize": 578,
    "longFunctions": 3
   },
   "phase1-backend/src/services/recommendation.service.ts": {
@@ -873,7 +868,7 @@
   },
   "client/src/components/NotificationCenter.tsx": {
    "longLines": 2,
-   "oversize": 160,
+   "oversize": 98,
    "longFunctions": 1
   },
   "client/src/components/OrderPrintSheet.tsx": {

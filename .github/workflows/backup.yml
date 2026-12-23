@@ -80,3 +80,22 @@ jobs:
           CODIQ_BACKUP_S3_SECRET_ACCESS_KEY: ${{ secrets.CODIQ_BACKUP_S3_SECRET_ACCESS_KEY }}
           CODIQ_BACKUP_S3_FORCE_PATH_STYLE: "true"
         run: pnpm backup:run
+
+      # ق-431: the pictures' second copy, in the same separate bucket. It runs even when the dump
+      # failed: one lost backup must not cost the other.
+      - name: Copy the new pictures, encrypted
+        if: ${{ !cancelled() }}
+        env:
+          PRODUCT_S3_ENDPOINT: ${{ secrets.PRODUCT_S3_ENDPOINT }}
+          PRODUCT_S3_REGION: auto
+          PRODUCT_S3_BUCKET: ${{ secrets.PRODUCT_S3_BUCKET }}
+          PRODUCT_S3_ACCESS_KEY_ID: ${{ secrets.PRODUCT_S3_ACCESS_KEY_ID }}
+          PRODUCT_S3_SECRET_ACCESS_KEY: ${{ secrets.PRODUCT_S3_SECRET_ACCESS_KEY }}
+          CODIQ_BACKUP_ENCRYPTION_KEY: ${{ secrets.CODIQ_BACKUP_ENCRYPTION_KEY }}
+          CODIQ_BACKUP_S3_ENDPOINT: ${{ secrets.CODIQ_BACKUP_S3_ENDPOINT }}
+          CODIQ_BACKUP_S3_REGION: auto
+          CODIQ_BACKUP_S3_BUCKET: ${{ secrets.CODIQ_BACKUP_S3_BUCKET }}
+          CODIQ_BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.CODIQ_BACKUP_S3_ACCESS_KEY_ID }}
+          CODIQ_BACKUP_S3_SECRET_ACCESS_KEY: ${{ secrets.CODIQ_BACKUP_S3_SECRET_ACCESS_KEY }}
+          CODIQ_BACKUP_S3_FORCE_PATH_STYLE: "true"
+        run: pnpm backup:images

@@ -9,6 +9,7 @@
  */
 import type { Express } from "express";
 import { asyncRoute, requirePlatformOwner } from "../../http/shared.js";
+import { sendRows } from "../../http/large-uploads.js";
 import { parseOrThrow } from "../../http/validate.js";
 import {
   customerDirectorySchema,
@@ -35,16 +36,12 @@ export function registerPlatformCustomersRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       await requirePlatformOwner(request);
       const { q } = parseOrThrow(customerExportSchema, request.query);
-      await exportCustomerDirectory(
-        q,
-        () => {
-          response.setHeader("Content-Type", "text/csv; charset=utf-8");
-          response.setHeader("Content-Disposition", 'attachment; filename="codiq-customers.csv"');
-          response.setHeader("Cache-Control", "no-store");
-        },
-        (chunk) => response.write(chunk)
-      );
-      response.end();
+      const begin = () => {
+        response.setHeader("Content-Type", "text/csv; charset=utf-8");
+        response.setHeader("Content-Disposition", 'attachment; filename="codiq-customers.csv"');
+        response.setHeader("Cache-Control", "no-store");
+      };
+      await sendRows(response, (write) => exportCustomerDirectory(q, begin, write));
     })
   );
   app.get(

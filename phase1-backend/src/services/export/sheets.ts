@@ -6,10 +6,9 @@
  * page by page, oldest first. Each sheet pages on its own (store_id, created_at, id) index.
  */
 import { dbForStore } from "../../db/tenant-router.js";
-import { CSV_UTF8_BOM, csvGuardedLine, csvLine } from "../csv.js";
+import { CSV_UTF8_BOM, csvGuardedLine, csvLine, type RowWriter } from "../csv.js";
 import { keysetWhere } from "../list-page.js";
 
-type Write = (chunk: string) => void;
 type Row = { id: string; createdAt: Date };
 type Cursor = { value: string; id: string } | undefined;
 const PAGE = 500;
@@ -17,7 +16,7 @@ const PAGE = 500;
 /** Reads a store's rows a page at a time, handing each page to `emit`. */
 async function walk<T extends Row>(
   read: (cursor: Cursor) => Promise<T[]>,
-  emit: (page: T[]) => Promise<void> | void
+  emit: (page: T[]) => Promise<void>
 ) {
   let cursor: Cursor;
   for (;;) {
@@ -87,9 +86,9 @@ async function customerTotals(db: Db, storeId: string, ids: string[]) {
   };
 }
 
-export async function exportCustomersCsv(storeId: string, write: Write) {
+export async function exportCustomersCsv(storeId: string, write: RowWriter) {
   const db = await dbForStore(storeId);
-  write(CSV_UTF8_BOM + csvLine(CUSTOMER_HEADER));
+  await write(CSV_UTF8_BOM + csvLine(CUSTOMER_HEADER));
   const select = {
     id: true,
     createdAt: true,
@@ -114,7 +113,7 @@ export async function exportCustomersCsv(storeId: string, write: Write) {
         page.map((row) => row.id)
       );
       for (const row of page)
-        write(
+        await write(
           csvGuardedLine([
             row.fullName,
             row.phone,
@@ -130,9 +129,9 @@ export async function exportCustomersCsv(storeId: string, write: Write) {
   );
 }
 
-export async function exportLedgerCsv(storeId: string, write: Write) {
+export async function exportLedgerCsv(storeId: string, write: RowWriter) {
   const db = await dbForStore(storeId);
-  write(CSV_UTF8_BOM + csvLine(LEDGER_HEADER));
+  await write(CSV_UTF8_BOM + csvLine(LEDGER_HEADER));
   await walk(
     (cursor) =>
       db.ledgerEntry.findMany({
@@ -141,9 +140,9 @@ export async function exportLedgerCsv(storeId: string, write: Write) {
         take: PAGE,
         include: { order: { select: { orderNumber: true } } },
       }),
-    (page) => {
+    async (page) => {
       for (const row of page)
-        write(
+        await write(
           csvGuardedLine([
             row.createdAt.toISOString(),
             row.order.orderNumber,
@@ -163,9 +162,9 @@ export async function exportLedgerCsv(storeId: string, write: Write) {
   );
 }
 
-export async function exportReviewsCsv(storeId: string, write: Write) {
+export async function exportReviewsCsv(storeId: string, write: RowWriter) {
   const db = await dbForStore(storeId);
-  write(CSV_UTF8_BOM + csvLine(REVIEW_HEADER));
+  await write(CSV_UTF8_BOM + csvLine(REVIEW_HEADER));
   await walk(
     (cursor) =>
       db.productReview.findMany({
@@ -177,9 +176,9 @@ export async function exportReviewsCsv(storeId: string, write: Write) {
           customer: { select: { fullName: true } },
         },
       }),
-    (page) => {
+    async (page) => {
       for (const row of page)
-        write(
+        await write(
           csvGuardedLine([
             row.createdAt.toISOString(),
             row.product.name,

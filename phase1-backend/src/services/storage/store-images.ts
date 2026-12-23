@@ -6,6 +6,7 @@
 import { stripImageMetadata } from "../image-variants.service.js";
 import { randomUUID } from "node:crypto";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { uploadSource } from "../work/files.js";
 import { validateStoreImage } from "./validate.js";
 import { s3Config, client, getProductImageBytes, deleteStoredObjects } from "./bucket.js";
 
@@ -15,7 +16,7 @@ import { s3Config, client, getProductImageBytes, deleteStoredObjects } from "./b
  */
 async function putStoreImageUnder(prefix: string, file: Express.Multer.File) {
   const detected = validateStoreImage(file);
-  const body = await stripImageMetadata(file.buffer, detected.contentType);
+  const body = await stripImageMetadata(uploadSource(file), detected.contentType);
   const config = s3Config();
   const objectKey = `${prefix}/${randomUUID()}.${detected.extension}`;
   await client(config).send(

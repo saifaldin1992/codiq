@@ -298,6 +298,24 @@
       "index": "ledger_entries_store_created_idx"
     },
     {
+      "key": "services/export/sheet-walk.ts#eachOrderPage",
+      "model": "StoreOrder",
+      "column": "created_at",
+      "index": "store_orders_store_created_id_idx"
+    },
+    {
+      "key": "services/export/sheet-walk.ts#eachCustomerPage",
+      "model": "Customer",
+      "column": "created_at",
+      "index": "customers_store_created_id_idx"
+    },
+    {
+      "key": "services/export/catalog-sheets.ts#movementRows",
+      "model": "InventoryMovement",
+      "column": "created_at",
+      "index": "inventory_movements_store_created_id_idx"
+    },
+    {
       "key": "services/export/sheets.ts#exportReviewsCsv",
       "model": "ProductReview",
       "column": "created_at",

@@ -2,7 +2,7 @@
  * Delivery and cash on delivery — manifest. Split verbatim from delivery.service.ts
  * (review batch 4, ت-٥); delivery.service.ts re-exports what it always exported.
  */
-import { CSV_UTF8_BOM, csvLine, csvGuardedLine } from "../csv.js";
+import { CSV_UTF8_BOM, csvLine, csvGuardedLine, type RowWriter } from "../csv.js";
 import { prisma } from "../../db/prisma.js";
 import { keysetWhere } from "../list-page.js";
 import { windowFrom, MANIFEST_PAGE_SIZE, deliverySelect, cashAtDoorIqd } from "./fields.js";
@@ -67,11 +67,10 @@ function manifestLine(order: {
 export async function courierManifestCsv(
   storeId: string,
   query: Record<string, unknown>,
-  write: (chunk: string) => void
+  write: RowWriter
 ): Promise<{ rows: number }> {
   const { from, to, courier } = windowFrom(query);
-  write(CSV_UTF8_BOM);
-  write(csvLine(MANIFEST_CSV_COLUMNS));
+  await write(CSV_UTF8_BOM + csvLine(MANIFEST_CSV_COLUMNS));
   let rows = 0;
   let cursor: { handedOverAt: Date; id: string } | undefined;
   for (;;) {
@@ -108,7 +107,7 @@ export async function courierManifestCsv(
     });
     for (const order of page) {
       rows += 1;
-      write(manifestLine(order));
+      await write(manifestLine(order));
     }
     if (page.length < MANIFEST_PAGE_SIZE) break;
     const last = page[page.length - 1]!;

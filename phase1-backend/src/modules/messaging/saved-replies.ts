@@ -12,11 +12,27 @@ import {
   pageOf,
   parseListLimit,
 } from "../../services/list-page.js";
+import type { CopySheet } from "../../services/export/sheet-walk.js";
 import { isUuid } from "./access.js";
 
 const MAX_PER_STORE = 50;
 const KIND = "saved-replies";
 const SELECT = { id: true, title: true, body: true, createdAt: true, updatedAt: true } as const;
+
+/** ق-429 — the replies in the store's full copy; at most fifty, so one read. */
+export const savedRepliesSheet: CopySheet = {
+  file: "saved_replies.csv",
+  about: "الردود المحفوظة للمحادثات",
+  header: ["title", "body"],
+  rows: async ({ db, storeId, line }) => {
+    const rows = await db.storeSavedReply.findMany({
+      where: { storeId },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: SELECT,
+    });
+    for (const row of rows) await line([row.title, row.body]);
+  },
+};
 
 export async function listSavedReplies(
   storeId: string,

@@ -697,5 +697,14 @@
       "text": "export const t = {\n  out_for_delivery: [\"completed\", \"returned\"],\n};\n"
     },
     "expect": "client/src/guard-proof.ts holds its own copy"
+  },
+  {
+    "guard": "store-copy:coverage",
+    "why": "a sheet of the store's full copy that no table is written against",
+    "plant": {
+      "file": "phase1-backend/src/services/export/guard-proof.ts",
+      "text": "export const sheet = { file: \"guard_proof.csv\" };\n"
+    },
+    "expect": "guard_proof.csv"
   }
 ]

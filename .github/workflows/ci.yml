@@ -200,6 +200,9 @@ jobs:
       - name: "Unit — the Worker tells the container the scheme the visitor used (ق-252)"
         run: pnpm cloudflare:forward
 
+      - name: "Unit — a picture goes through the server once, and nothing private is kept near (ق-430)"
+        run: pnpm cloudflare:near
+
       - name: "Guard — store data does not bypass the tenant router in more places than before (ق-254)"
         run: pnpm tenant:routing
 
@@ -217,6 +220,9 @@ jobs:
 
       - name: "Unit — where the backups go, and a half-configured destination refused (review batch 15)"
         run: pnpm backup:storage
+
+      - name: "Guard — every table of a store is in its full copy, or left out by name (ق-429)"
+        run: pnpm store-copy:coverage
 
       - name: "Unit — the structured logger's defences (review batch 15)"
         run: pnpm logger:unit
@@ -540,6 +546,10 @@ jobs:
         run: pnpm digital-codes:test
       - name: "Integration — mail: tried for a day, arrives once, «أعد الإرسال»"
         run: pnpm mail:retry
+      - name: "Integration — heavy work takes turns, on the disk, with flat memory (ق-428)"
+        run: pnpm heavy:work
+      - name: "Integration — a deleted picture comes back from its second copy (ق-431)"
+        run: pnpm backup:pictures
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

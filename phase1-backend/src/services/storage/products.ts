@@ -12,6 +12,7 @@ import {
   PRODUCT_IMAGE_VARIANT_SET,
   type ImageVariantName,
 } from "../image-variants.service.js";
+import { uploadSource } from "../work/files.js";
 import { validateProductImage } from "./validate.js";
 import { s3Config, client, deleteStoredObjects } from "./bucket.js";
 
@@ -25,7 +26,7 @@ import { s3Config, client, deleteStoredObjects } from "./bucket.js";
  */
 export async function renderProductImage(file: Express.Multer.File): Promise<RenderedImageSet> {
   validateProductImage(file);
-  return renderProductImageVariants(file.buffer);
+  return renderProductImageVariants(uploadSource(file));
 }
 
 /**

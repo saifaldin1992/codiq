@@ -66,6 +66,7 @@ import { parseOrThrow } from "../validate.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 import { encodeListCursor, keysetWhere, pageOf, readListCursor } from "../../services/list-page.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
+import { sendRows } from "../large-uploads.js";
 import {
   asyncRoute,
   bearerToken,
@@ -289,8 +290,7 @@ export function registerOrderRoutes(app: Express) {
       response.setHeader("Content-Type", "text/csv; charset=utf-8");
       await assertCapabilityAvailable("data.csv", store);
       response.setHeader("Content-Disposition", `attachment; filename="orders-${store.slug}.csv"`);
-      await exportOrdersCsv(store.id, request.query, (chunk) => response.write(chunk));
-      response.end();
+      await sendRows(response, (write) => exportOrdersCsv(store.id, request.query, write));
     })
   );
   // MD-2: the print sheet is READ-ONLY and needs `orders.view` -- printing a
@@ -318,8 +318,7 @@ export function registerOrderRoutes(app: Express) {
         "Content-Disposition",
         `attachment; filename="manifest-${store.slug}.csv"`
       );
-      await courierManifestCsv(store.id, request.query, (chunk) => response.write(chunk));
-      response.end();
+      await sendRows(response, (write) => courierManifestCsv(store.id, request.query, write));
     })
   );
   app.get(

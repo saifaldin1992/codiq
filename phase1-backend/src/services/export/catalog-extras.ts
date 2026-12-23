@@ -4,14 +4,24 @@
  * category whose name the store still has, or a coupon whose code it still has, is left as it
  * is. Each goes in through the same service the merchant's own screen uses, so every rule it
  * keeps still holds. A coupon's customer group is not carried: groups are customer data.
+ * ق-429: and the collections, each with those of its products the store has, in their order.
  */
+import { ZodError } from "zod";
 import { HttpError } from "../../auth/auth.errors.js";
+import { createStoreCollectionSchema } from "../../http/schemas/store-collections.schema.js";
 import { dbForStore } from "../../db/tenant-router.js";
 import { normalizeCouponCode } from "../coupon.service.js";
 import { createCoupon } from "../coupon-admin.service.js";
 import { CSV_UTF8_BOM, csvGuardedLine, csvLine, csvUnguardField, parseCsv } from "../csv.js";
 import { createCategory, normalizeName } from "../product-catalog.service.js";
 import { LIVE } from "../soft-delete/constants.js";
+import {
+  createStoreCollection,
+  listStoreCollections,
+  MAX_PRODUCTS_PER_COLLECTION,
+  setCollectionProducts,
+  updateStoreCollection,
+} from "../store-collections.service.js";
 
 const CATEGORY_HEADER = ["name", "parent_name"];
 const COUPON_HEADER = [
@@ -165,6 +175,61 @@ export async function restoreCoupons(storeId: string, data: Buffer | undefined, 
       // rest still go in.
       if (!(error instanceof HttpError)) throw error;
       failed.push(row.code!);
+    }
+  }
+  return { created, failed };
+}
+
+/** The copy's collections the store has none of by that title, with their products' SKUs. */
+async function missingCollections(storeId: string, sheets: CollectionSheets) {
+  const { collections } = await listStoreCollections(storeId);
+  const have = new Set(collections.map((row) => row.title));
+  const skus = new Map<string, string[]>();
+  for (const row of records(sheets.products, "collection"))
+    skus.set(row.collection!, [...(skus.get(row.collection!) ?? []), row.product_sku ?? ""]);
+  return records(sheets.collections, "title")
+    .filter((row) => row.title?.trim() && !have.has(row.title))
+    .map((row) => ({
+      title: row.title!,
+      isActive: row.is_active === "true",
+      showInMenu: row.show_in_menu === "true",
+      skus: skus.get(row.title!) ?? [],
+    }));
+}
+
+type CollectionSheets = { collections: Buffer | undefined; products: Buffer | undefined };
+
+/** After the products are back: a collection names them by SKU. */
+export async function restoreCollections(
+  storeId: string,
+  sheets: CollectionSheets,
+  dryRun: boolean
+) {
+  const missing = await missingCollections(storeId, sheets);
+  if (dryRun) return { created: missing.length, failed: [] as string[] };
+  const db = await dbForStore(storeId);
+  let created = 0;
+  const failed: string[] = [];
+  for (const row of missing) {
+    try {
+      const { title } = createStoreCollectionSchema.parse(row);
+      const { id } = await createStoreCollection(storeId, { title });
+      const wanted = row.skus.slice(0, MAX_PRODUCTS_PER_COLLECTION);
+      const live = await db.product.findMany({
+        where: { storeId, ...LIVE, sku: { in: wanted } },
+        select: { id: true, sku: true },
+      });
+      const idOf = new Map(live.map((product) => [product.sku, product.id]));
+      const ids = wanted.flatMap((sku) => idOf.get(sku) ?? []);
+      await setCollectionProducts(storeId, id, Array.from(new Set(ids)));
+      const { isActive, showInMenu } = row;
+      await updateStoreCollection(storeId, id, { isActive, showInMenu });
+      created += 1;
+    } catch (error) {
+      // One the rules refuse (the store's ceiling, a title in the wrong shape) is named; the
+      // rest still go in.
+      if (!(error instanceof HttpError) && !(error instanceof ZodError)) throw error;
+      failed.push(row.title);
     }
   }
   return { created, failed };

@@ -1,67 +1,97 @@
 /**
  * Ideas study ح-6 (ق-122's open question, «أين بياناتي إن غادرت؟») — everything the store owns,
- * in one ZIP: products, orders, customers, the finance ledger and the reviews, each the CSV a
- * spreadsheet opens, the product pictures (images.ts), and a read-me saying what each file is.
- * Products and their pictures come back through «استعادة» (restore.ts) — and, since ق-321, the
- * categories, the coupons and the store's settings with them.
+ * in one ZIP: each kind of thing the CSV a spreadsheet opens, the pictures (images.ts), and a
+ * read-me saying what each file is and what is not here. Products and their pictures come back
+ * through «استعادة» (restore.ts) — and, since ق-321, the categories, the coupons and the store's
+ * settings with them; since ق-429 the delivery rates and the collections.
+ *
+ * ق-429: the copy is whole. `tests/store-copy-coverage.guard.mjs` holds every table that belongs
+ * to a store to a sheet here, or to a written reason why it stays out.
  */
 import { prisma } from "../../db/prisma.js";
 import { exportOrdersCsv, exportProductsCsv } from "../csv-transfer.service.js";
+import { turns } from "../work/gate.js";
+import { CATALOG_SHEETS } from "./catalog-sheets.js";
 import { exportCategoriesCsv, exportCouponsCsv } from "./catalog-extras.js";
+import { CUSTOMER_SHEETS } from "./customer-sheets.js";
 import { exportImages } from "./images.js";
+import { ORDER_SHEETS } from "./order-sheets.js";
 import { exportSettingsJson } from "./settings-copy.js";
+import { writeSheet, type CopySheet } from "./sheet-walk.js";
 import { exportCustomersCsv, exportLedgerCsv, exportReviewsCsv } from "./sheets.js";
-import { zipFiles } from "./zip.js";
+import { STORE_SHEETS } from "./store-sheets.js";
+import { writeZip } from "./zip.js";
 
-type Write = (chunk: string) => void;
+/** ق-428: a copy is packed or read back one at a time; the next one waits its turn. */
+export const copyTurn = turns({
+  atOnce: 1,
+  waiting: 5,
+  busy: "الخادم يجهّز نسخ متاجر أخرى الآن. حاول بعد دقائق.",
+});
 
-async function sheet(fill: (write: Write) => Promise<void>) {
-  const parts: string[] = [];
-  await fill((chunk) => parts.push(chunk));
-  return Buffer.from(parts.join(""), "utf8");
-}
+const FIRST: [file: string, about: string][] = [
+  ["products.csv", "المنتجات ومتغيّراتها (يُعاد استيرادها من «استيراد وتصدير»)"],
+  ["orders.csv", "الطلبات كلّها بأسطرها ومبالغها"],
+  ["customers.csv", "الزبائن: الاسم والهاتف والبريد وعدد الطلبات ومجموع المكتمل منها"],
+  ["ledger.csv", "دفتر القيود الماليّة: كلّ طلب مكتمل وعمولته"],
+  ["reviews.csv", "المراجعات وتقييماتها، المخفيّ منها والمسحوب"],
+  ["images/", "صور المنتجات بأكبر حجم محفوظ، والشعار والغلاف والبنرات"],
+  ["images.csv", "أيّ صورة لأيّ منتج (بالـ SKU) وبأيّ ترتيب"],
+  ["banners.csv", "البنرات: أين يظهر كلّ واحد ورابطه"],
+  ["categories.csv", "التصنيفات وآباؤها"],
+  ["coupons.csv", "الكوبونات بشروطها (بلا عدد مرّات استعمالها)"],
+  ["settings.json", "إعدادات المتجر: الواجهة والنصوص والفاتورة والولاء ومدد الطلبات والإرجاع"],
+];
 
-function readMe(store: { name: string }, at: Date, omitted: number) {
+function readMe(store: { name: string }, at: Date, sheets: CopySheet[], omitted: number) {
+  const files = [...FIRST, ...sheets.map(({ file, about }) => [file, about] as const)];
+  const width = Math.max(...files.map(([file]) => file.length)) + 2;
   return [
     `نسخة كاملة من بيانات متجر «${store.name}» — أُخذت في ${at.toISOString()}`,
     "",
-    "products.csv   المنتجات ومتغيّراتها (يُعاد استيرادها من «استيراد وتصدير»)",
-    "orders.csv     الطلبات كلّها بأسطرها ومبالغها",
-    "customers.csv  الزبائن: الاسم والهاتف والبريد وعدد الطلبات ومجموع المكتمل منها",
-    "ledger.csv     دفتر القيود الماليّة: كلّ طلب مكتمل وعمولته",
-    "reviews.csv    المراجعات وتقييماتها، المخفيّ منها والمسحوب",
-    "images/        صور المنتجات بأكبر حجم محفوظ",
-    "images.csv     أيّ صورة لأيّ منتج (بالـ SKU) وبأيّ ترتيب",
-    "categories.csv التصنيفات وآباؤها",
-    "coupons.csv    الكوبونات بشروطها (بلا عدد مرّات استعمالها)",
-    "settings.json  إعدادات المتجر: الواجهة والنصوص والفاتورة والولاء ومدد الطلبات والإرجاع",
+    ...files.map(([file, about]) => file.padEnd(width) + about),
     "",
     "الملفّات بترميز UTF-8 وتُفتح في Excel أو Google Sheets.",
     "«استعادة من نسخة» في «استيراد وتصدير» تعيد من هذا الملفّ نفسه المنتجات الناقصة وصورها،",
-    "والتصنيفات والكوبونات الناقصة، وإعدادات المتجر. الطلبات والزبائن لا تُستعاد.",
-    ...(omitted ? [`${omitted} صورة لم تدخل النسخة لأنّ حجمها تجاوز الحدّ.`] : []),
+    "والتصنيفات والكوبونات والمجموعات الناقصة، وأسعار التوصيل وإعدادات المتجر.",
+    "الطلبات والزبائن وما يخصّهم لا تُستعاد: هي هنا للقراءة.",
+    "",
+    "وليس في النسخة: كلمات السرّ ومفاتيح الربط، والمحادثات، والوصفات الطبّيّة، والرموز الرقميّة،",
+    "ومقاطع الفيديو. تجدها في لوحة متجرك.",
+    ...(omitted ? ["", `${omitted} صورة لم تدخل النسخة لأنّ حجمها تجاوز الحدّ أو لم تُقرأ.`] : []),
     "",
   ].join("\r\n");
 }
 
-export async function fullStoreExport(storeId: string, at = new Date()) {
+/** Writes the copy to `path`. `more`: sheets of tables only their own module may read. */
+export async function fullStoreExport(
+  storeId: string,
+  path: string,
+  more: CopySheet[] = [],
+  at = new Date()
+) {
   const store = await prisma.store.findUniqueOrThrow({
     where: { id: storeId },
     select: { id: true, name: true },
   });
-  const images = await exportImages(store.id);
-  const files = [
-    { name: "products.csv", data: await sheet((w) => exportProductsCsv(store.id, w)) },
-    { name: "orders.csv", data: await sheet((w) => exportOrdersCsv(store.id, {}, w)) },
-    { name: "customers.csv", data: await sheet((w) => exportCustomersCsv(store.id, w)) },
-    { name: "ledger.csv", data: await sheet((w) => exportLedgerCsv(store.id, w)) },
-    { name: "reviews.csv", data: await sheet((w) => exportReviewsCsv(store.id, w)) },
-    { name: "images.csv", data: images.manifest },
-    { name: "categories.csv", data: await exportCategoriesCsv(store.id) },
-    { name: "coupons.csv", data: await exportCouponsCsv(store.id) },
-    { name: "settings.json", data: await exportSettingsJson(store.id) },
-    ...images.files,
-    { name: "README.txt", data: Buffer.from(`\uFEFF${readMe(store, at, images.omitted)}`, "utf8") },
-  ];
-  return zipFiles(files, at);
+  const sheets = [...CATALOG_SHEETS, ...ORDER_SHEETS, ...CUSTOMER_SHEETS, ...STORE_SHEETS, ...more];
+  await writeZip(
+    path,
+    async (zip) => {
+      await zip.rows("products.csv", (write) => exportProductsCsv(store.id, write));
+      await zip.rows("orders.csv", (write) => exportOrdersCsv(store.id, {}, write));
+      await zip.rows("customers.csv", (write) => exportCustomersCsv(store.id, write));
+      await zip.rows("ledger.csv", (write) => exportLedgerCsv(store.id, write));
+      await zip.rows("reviews.csv", (write) => exportReviewsCsv(store.id, write));
+      await zip.add("categories.csv", await exportCategoriesCsv(store.id));
+      await zip.add("coupons.csv", await exportCouponsCsv(store.id));
+      await zip.add("settings.json", await exportSettingsJson(store.id));
+      for (const sheet of sheets)
+        await zip.rows(sheet.file, (write) => writeSheet(sheet, store.id, write));
+      const { omitted } = await exportImages(store.id, zip);
+      const text = `\uFEFF${readMe(store, at, sheets, omitted)}`;
+      await zip.add("README.txt", Buffer.from(text, "utf8"));
+    },
+    at
+  );
 }

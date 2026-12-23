@@ -1,8 +1,9 @@
 /**
  * Ideas study ح-6 — «استعادة من نسخة»: the owner uploads the ZIP the full copy gave him, sees what
  * it would add (the server's dry run), and only then restores. Restore only adds what the store
- * is missing — products and their pictures, and since ق-321 categories and coupons — sets the
- * store's settings back to the copy's, and never writes orders, customers or the ledger.
+ * is missing — products and their pictures, since ق-321 categories and coupons, since ق-429
+ * collections — sets the store's settings and delivery rates back to the copy's, and never writes
+ * orders, customers or the ledger.
  */
 import { useState } from "react";
 import { ArchiveRestore, LoaderCircle } from "lucide-react";
@@ -12,7 +13,12 @@ import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
 
 type RowError = { row: number; column: string; message: string };
-type Extras = { couponsFailed?: string[]; settings?: string[]; settingsRefused?: string[] };
+type Extras = {
+  couponsFailed?: string[];
+  collectionsFailed?: string[];
+  settings?: string[];
+  settingsRefused?: string[];
+};
 type Plan = Extras & {
   newProducts: number;
   newVariants: number;
@@ -20,6 +26,7 @@ type Plan = Extras & {
   images: number;
   newCategories?: number;
   newCoupons?: number;
+  newCollections?: number;
   errors: RowError[];
 };
 type Done = Extras & {
@@ -28,6 +35,7 @@ type Done = Extras & {
   imagesFailed: string[];
   createdCategories?: number;
   createdCoupons?: number;
+  createdCollections?: number;
 };
 
 const SETTING_NAMES: Record<string, string> = {
@@ -35,12 +43,19 @@ const SETTING_NAMES: Record<string, string> = {
   orders: words.settingOrders,
   invoice: words.settingInvoice,
   loyalty: words.settingLoyalty,
+  delivery: words.settingDelivery,
 };
 const settingNames = (list: string[] = []) =>
   list.map((name) => SETTING_NAMES[name] ?? name).join(words.listSeparator);
 const hasWork = (plan: Plan) =>
-  plan.newProducts + plan.images + (plan.newCategories ?? 0) + (plan.newCoupons ?? 0) > 0 ||
-  Boolean(plan.settings?.length);
+  [
+    plan.newProducts,
+    plan.images,
+    plan.newCategories,
+    plan.newCoupons,
+    plan.newCollections,
+    plan.settings?.length,
+  ].some(Boolean);
 
 /** ق-321: what restore does besides products — the counts, and the settings it sets or refuses. */
 function ExtrasLines({
@@ -67,6 +82,13 @@ function ExtrasLines({
         <p className="text-codiq-danger-hover">
           {fill(words.restoreFailedCoupons, {
             codes: extras.couponsFailed.join(words.listSeparator),
+          })}
+        </p>
+      ) : null}
+      {extras.collectionsFailed?.length ? (
+        <p className="text-codiq-danger-hover">
+          {fill(words.restoreFailedCollections, {
+            titles: extras.collectionsFailed.join(words.listSeparator),
           })}
         </p>
       ) : null}
@@ -129,6 +151,7 @@ function PlanLine({ plan }: { plan: Plan }) {
         counts={fill(words.restoreExtras, {
           categories: plan.newCategories ?? 0,
           coupons: plan.newCoupons ?? 0,
+          collections: plan.newCollections ?? 0,
         })}
         settingsText={words.restoreSettings}
       />
@@ -147,6 +170,7 @@ function DoneLine({ done }: { done: Done }) {
         counts={fill(words.restoreDoneExtras, {
           categories: done.createdCategories ?? 0,
           coupons: done.createdCoupons ?? 0,
+          collections: done.createdCollections ?? 0,
         })}
         settingsText={words.restoreDoneSettings}
       />

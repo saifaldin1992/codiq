@@ -838,6 +838,7 @@
                   "SECOND_FACTOR_ENROLMENT_REQUIRED",
                   "SECOND_FACTOR_REQUIRED",
                   "SECOND_FACTOR_STOPPED",
+                  "SERVER_BUSY",
                   "SERVICE_NOT_FOUND",
                   "SETTING_ABOVE_CEILING",
                   "SETTING_LEVEL_NOT_ALLOWED",
@@ -35047,20 +35048,6 @@
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
-          "422": {
-            "description": "`INVALID_MAINTENANCE_WINDOW` · `INVALID_OVERRIDE_WINDOW`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_MAINTENANCE_WINDOW",
-              "INVALID_OVERRIDE_WINDOW"
-            ]
-          },
           "423": {
             "description": "`CAPABILITY_UNAVAILABLE`",
             "content": {
@@ -38301,11 +38288,8 @@
               "RESOURCE_NOT_FOUND"
             ]
           },
-          "413": {
-            "$ref": "#/components/responses/BodyTooLarge"
-          },
-          "422": {
-            "description": "`INVALID_INCIDENT` · `RESTORE_BAD_ZIP`",
+          "409": {
+            "description": "`ORDER_VERSION_CONFLICT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -38314,8 +38298,25 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INCIDENT",
-              "RESTORE_BAD_ZIP"
+              "ORDER_VERSION_CONFLICT"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_ORDER_TRANSITION` · `ORDER_PAYMENT_PENDING` · `PRESCRIPTION_NOT_APPROVED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_ORDER_TRANSITION",
+              "ORDER_PAYMENT_PENDING",
+              "PRESCRIPTION_NOT_APPROVED"
             ]
           },
           "423": {
@@ -38346,6 +38347,19 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "`SERVER_BUSY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SERVER_BUSY"
+            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -46231,20 +46245,6 @@
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
-          "422": {
-            "description": "`INVALID_MAINTENANCE_WINDOW` · `INVALID_OVERRIDE_WINDOW`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_MAINTENANCE_WINDOW",
-              "INVALID_OVERRIDE_WINDOW"
-            ]
-          },
           "423": {
             "description": "`CAPABILITY_UNAVAILABLE`",
             "content": {
@@ -46348,20 +46348,6 @@
           },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
-          },
-          "422": {
-            "description": "`INVALID_MAINTENANCE_WINDOW` · `INVALID_OVERRIDE_WINDOW`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_MAINTENANCE_WINDOW",
-              "INVALID_OVERRIDE_WINDOW"
-            ]
           },
           "423": {
             "description": "`CAPABILITY_UNAVAILABLE`",
@@ -54967,7 +54953,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`INVALID_CUSTOMER_SEARCH` · `INVALID_MAINTENANCE_WINDOW` · `INVALID_OVERRIDE_WINDOW`",
+            "description": "`INVALID_CUSTOMER_SEARCH`",
             "content": {
               "application/json": {
                 "schema": {
@@ -54976,9 +54962,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_CUSTOMER_SEARCH",
-              "INVALID_MAINTENANCE_WINDOW",
-              "INVALID_OVERRIDE_WINDOW"
+              "INVALID_CUSTOMER_SEARCH"
             ]
           },
           "500": {
@@ -82394,7 +82378,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`IMAGE_REQUIRED` · `IMAGE_TYPE_NOT_ALLOWED` · `IMAGE_UNREADABLE` · `INVALID_INCIDENT`",
+            "description": "`IMAGE_REQUIRED` · `IMAGE_TYPE_NOT_ALLOWED` · `INVALID_INCIDENT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -82405,7 +82389,6 @@
             "x-codiq-error-codes": [
               "IMAGE_REQUIRED",
               "IMAGE_TYPE_NOT_ALLOWED",
-              "IMAGE_UNREADABLE",
               "INVALID_INCIDENT"
             ]
           },
@@ -85646,7 +85629,7 @@
             ]
           },
           "404": {
-            "description": "`RESOURCE_NOT_FOUND` · `STORE_NOT_FOUND`",
+            "description": "`RESOURCE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -85655,15 +85638,14 @@
               }
             },
             "x-codiq-error-codes": [
-              "RESOURCE_NOT_FOUND",
-              "STORE_NOT_FOUND"
+              "RESOURCE_NOT_FOUND"
             ]
           },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`CSV_EMPTY` · `CSV_PARSE_ERROR` · `CSV_TOO_LARGE` · `CSV_VALIDATION_FAILED` · `INVALID_INCIDENT` · `RESTORE_FILE_REQUIRED` · `RESTORE_TOO_LARGE`",
+            "description": "`CSV_VALIDATION_FAILED` · `INVALID_INCIDENT` · `RESTORE_FILE_REQUIRED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -85672,13 +85654,9 @@
               }
             },
             "x-codiq-error-codes": [
-              "CSV_EMPTY",
-              "CSV_PARSE_ERROR",
-              "CSV_TOO_LARGE",
               "CSV_VALIDATION_FAILED",
               "INVALID_INCIDENT",
-              "RESTORE_FILE_REQUIRED",
-              "RESTORE_TOO_LARGE"
+              "RESTORE_FILE_REQUIRED"
             ]
           },
           "423": {
@@ -85709,6 +85687,19 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "description": "`SERVER_BUSY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "SERVER_BUSY"
+            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -110964,6 +110955,12 @@
       "messages": [
         "توقّف إدخال الرمز ساعة بعد عشر محاولات غير صحيحة. إن لم تكن أنت، فغيّر كلمة مرورك الآن."
       ]
+    },
+    "SERVER_BUSY": {
+      "statuses": [
+        503
+      ],
+      "messages": []
     },
     "SERVICE_NOT_FOUND": {
       "statuses": [

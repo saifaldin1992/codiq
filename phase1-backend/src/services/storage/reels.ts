@@ -6,6 +6,7 @@
 import { randomUUID } from "node:crypto";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { HttpError } from "../../auth/auth.errors.js";
+import { readWorkFile, uploadHead, uploadSource } from "../work/files.js";
 import { s3Config, client } from "./bucket.js";
 
 // ── Marketplace M10: short videos ──────────────────────────────────────────
@@ -62,7 +63,7 @@ function detectReelVideo(buffer: Buffer): { contentType: string; extension: stri
 export async function putReelVideo(storeId: string, file: Express.Multer.File) {
   if (file.size > REEL_MAX_BYTES)
     throw new HttpError(413, "REEL_TOO_LARGE", "المقطع أكبر من ٣٠ ميغابايت.");
-  const detected = detectReelVideo(file.buffer);
+  const detected = detectReelVideo(uploadHead(file));
   if (!detected)
     throw new HttpError(
       422,
@@ -71,11 +72,13 @@ export async function putReelVideo(storeId: string, file: Express.Multer.File) {
     );
   const config = s3Config();
   const objectKey = `market/reels/${storeId}/${randomUUID()}.${detected.extension}`;
+  const source = uploadSource(file);
   await client(config).send(
     new PutObjectCommand({
       Bucket: config.bucket,
       Key: objectKey,
-      Body: file.buffer,
+      // ق-428: straight from the disk, never held whole.
+      Body: typeof source === "string" ? readWorkFile(source) : source,
       ContentType: detected.contentType,
       ContentLength: file.size,
     })

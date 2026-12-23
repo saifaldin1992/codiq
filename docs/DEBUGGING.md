@@ -130,8 +130,9 @@ pnpm market:cart                               # اختبار واحد
 | `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
+| `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (573)
+## ٥. فهرس رموز الأخطاء (574)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -297,7 +298,7 @@ pnpm market:cart                               # اختبار واحد
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/merchant-context.ts، auth/platform-permissions.ts و1 غيرها |
 | `IDENTITY_REQUEST_PENDING` | 409 | طلبك قيد المراجعة بالفعل. | modules/store-identity/service.ts |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
-| `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-variants.service.ts |
+| `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل. | services/image-engine.ts |
 | `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts، modules/platform-brands/service.ts و2 غيرها |
 | `IMAGE_STORAGE_NOT_CONFIGURED` | 503 | تخزين الصور غير مهيأ على هذه البيئة. | services/platform-brand.service.ts، services/storage/bucket.ts |
 | `IMAGE_TYPE_NOT_ALLOWED` | 422 | الصورة يجب أن تكون JPG أو PNG أو WebP. | modules/market-visual/routes.ts |
@@ -607,6 +608,7 @@ pnpm market:cart                               # اختبار واحد
 | `SECOND_FACTOR_ENROLMENT_REQUIRED` | 403 | فعّل تطبيق المصادقة أولاً — الرمز الثنائي إلزامي لطاقم المنصة قبل الوصول لأي شاشة. | auth/platform-permissions.ts |
 | `SECOND_FACTOR_REQUIRED` | 401 | أدخل رمز تطبيق المصادقة. | services/account-totp.ts، services/platform-staff.service.ts |
 | `SECOND_FACTOR_STOPPED` | 429 | توقّف إدخال الرمز ساعة بعد عشر محاولات غير صحيحة. إن لم تكن أنت، فغيّر كلمة مرورك الآن. | services/second-factor-attempts.ts |
+| `SERVER_BUSY` | 503 | — | services/work/gate.ts |
 | `SERVICE_NOT_FOUND` | 404 | الخدمة المطلوبة غير موجودة. | services/availability/catalogue.ts، services/availability/overrides.ts، services/maintenance.service.ts |
 | `SETTING_ABOVE_CEILING` | 422 | — | services/config.service.ts |
 | `SETTING_LEVEL_NOT_ALLOWED` | 422 | — | services/config.service.ts |

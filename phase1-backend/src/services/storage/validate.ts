@@ -4,6 +4,7 @@
  * product-image-storage.service.ts re-exports what it always exported.
  */
 import { HttpError } from "../../auth/auth.errors.js";
+import { uploadHead } from "../work/files.js";
 import {
   allowedContentTypes,
   MAX_IMAGE_BYTES,
@@ -50,7 +51,7 @@ function validateImageWithin(
     );
   }
   // THE MIME TYPE IS THE BROWSER'S CLAIM; THIS IS THE FILE'S OWN WORD.
-  const detected = detectedImageType(file.buffer);
+  const detected = detectedImageType(uploadHead(file));
   if (!detected || detected.contentType !== file.mimetype) {
     throw new HttpError(
       422,
