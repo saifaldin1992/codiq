@@ -8,17 +8,21 @@
  * has 30 days to be verified (`identity-sweep.ts` hides it from the market after them); the
  * approval that comes later brings it back by itself.
  */
+import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
 import { dbForPlatformDesk, dbForStoreWrite } from "../../db/tenant-router.js";
-import { logger } from "../../logging/logger.js";
 import {
   deleteMarketImageObjects,
   getStoreLogoBytes,
   putMarketImage,
 } from "../../services/product-image-storage.service.js";
 import { recordPlatformAuditEvent } from "../../services/platform-audit.service.js";
+import { DOCUMENT_GONE, removeDocument } from "./document.js";
 import type { IdentityDecisionInput, IdentitySubmitInput } from "./schema.js";
+
+/** The kind of a store the owner verified himself. */
+const WITHOUT_DOCUMENT = "without_document";
 
 /** How long a listed store may stay in the market before its identity is verified. */
 const IDENTITY_GRACE_DAYS = 30;
@@ -101,15 +105,57 @@ export async function identityDocument(requestId: string) {
   return { contentType: row.contentType, bytes: await getStoreLogoBytes(row.objectKey) };
 }
 
-type DecisionRow = {
-  id: string;
-  storeId: string;
-  documentKind: string;
-  objectKey: string | null;
-  store: { name: string; slug: string; marketHiddenUnverified: boolean };
-};
+type StoreNamed = { name: string; slug: string };
 
-async function readPending(requestId: string): Promise<DecisionRow> {
+/** Verifies the store, once, and brings it back to the market if the sweep hid it (ق-289). */
+async function verifyStore(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  documentKind: string,
+  ownerId: string
+) {
+  const now = new Date();
+  const { count } = await tx.store.updateMany({
+    where: { id: storeId, identityVerifiedAt: null },
+    data: {
+      identityVerifiedAt: now,
+      identityVerifiedByOwnerId: ownerId,
+      identityDocumentKind: documentKind,
+    },
+  });
+  if (count === 0) throw new HttpError(409, "IDENTITY_ALREADY_VERIFIED", "المتجر موثَّق بالفعل.");
+  const back = await tx.store.updateMany({
+    where: { id: storeId, marketHiddenUnverified: true },
+    data: {
+      marketStatus: "listed",
+      marketStatusAt: now,
+      marketStatusNote: null,
+      marketHiddenUnverified: false,
+    },
+  });
+  return { backToMarket: back.count > 0 };
+}
+
+const recordDecision = (
+  tx: Prisma.TransactionClient,
+  store: StoreNamed & { id: string },
+  ownerId: string,
+  facts: Prisma.InputJsonObject
+) =>
+  recordPlatformAuditEvent(tx, {
+    entityType: "store",
+    entityId: store.id,
+    entityLabel: `${store.name} (${store.slug})`,
+    action: "store_status_changed",
+    actor: { kind: "platform_owner", id: ownerId },
+    metadata: { scope: "identity_verification", ...facts },
+  });
+
+export async function decideIdentity(
+  requestId: string,
+  input: IdentityDecisionInput,
+  ownerId: string
+) {
   const row = await dbForPlatformDesk().storeIdentityRequest.findFirst({
     where: { id: requestId, status: "pending" },
     select: {
@@ -117,77 +163,71 @@ async function readPending(requestId: string): Promise<DecisionRow> {
       storeId: true,
       documentKind: true,
       objectKey: true,
-      store: { select: { name: true, slug: true, marketHiddenUnverified: true } },
+      store: { select: { id: true, name: true, slug: true } },
     },
   });
-  return row ?? notFound();
-}
-
-/** Approval verifies the store (and brings it back to the market if the sweep hid it). */
-function approvalWrites(row: DecisionRow, ownerId: string, now: Date) {
-  return {
-    identityVerifiedAt: now,
-    identityVerifiedByOwnerId: ownerId,
-    identityDocumentKind: row.documentKind,
-    ...(row.store.marketHiddenUnverified
-      ? {
-          marketStatus: "listed",
-          marketStatusAt: now,
-          marketStatusNote: null,
-          marketHiddenUnverified: false,
-        }
-      : {}),
-  };
-}
-
-export async function decideIdentity(
-  requestId: string,
-  input: IdentityDecisionInput,
-  ownerId: string
-) {
-  const row = await readPending(requestId);
-  const now = new Date();
+  if (!row) return notFound();
   const approved = input.decision === "approve";
+  const status = approved ? "approved" : "rejected";
+  const note = input.note ?? null;
   await prisma.$transaction(async (tx) => {
     // the status test in the WHERE: two decisions at once cannot both win
     const moved = await tx.storeIdentityRequest.updateMany({
       where: { id: row.id, status: "pending" },
       data: {
-        status: approved ? "approved" : "rejected",
-        decisionNote: input.note ?? null,
-        decidedAt: now,
+        ...DOCUMENT_GONE,
+        status,
+        decisionNote: note,
+        decidedAt: new Date(),
         decidedByOwnerId: ownerId,
-        // seen, then deleted (ق-289): the document leaves with the decision
-        documentNumber: null,
-        objectKey: null,
-        contentType: null,
       },
     });
     if (moved.count === 0) notFound();
-    const store = { id: row.storeId };
-    if (approved) await tx.store.update({ where: store, data: approvalWrites(row, ownerId, now) });
-    await recordPlatformAuditEvent(tx, {
-      entityType: "store",
-      entityId: row.storeId,
-      entityLabel: `${row.store.name} (${row.store.slug})`,
-      action: "store_status_changed",
-      actor: { kind: "platform_owner", id: ownerId },
-      metadata: {
-        scope: "identity_verification",
-        decision: input.decision,
-        documentKind: row.documentKind,
-        note: input.note ?? null,
-        backToMarket: approved && row.store.marketHiddenUnverified,
-      },
+    const { backToMarket } = approved
+      ? await verifyStore(tx, row.storeId, row.documentKind, ownerId)
+      : { backToMarket: false };
+    await recordDecision(tx, row.store, ownerId, {
+      decision: input.decision,
+      documentKind: row.documentKind,
+      note,
+      backToMarket,
     });
   });
-  if (row.objectKey)
-    await deleteMarketImageObjects([row.objectKey]).catch((error: unknown) =>
-      // the row no longer names it; the key is logged so the object can be removed by hand
-      logger.error("identity.document_delete_failed", {
-        objectKey: row.objectKey,
-        error: error instanceof Error ? error.message : String(error),
-      })
-    );
-  return { requestId: row.id, status: approved ? "approved" : "rejected" };
+  await removeDocument(row.objectKey);
+  return { requestId: row.id, status };
+}
+
+/**
+ * ق-434 — the owner verifies a store he knows, with or without a request of its merchant. One that
+ * waits is settled with it, and its document goes; the platform's log says there was none.
+ */
+export async function verifyWithoutDocument(storeId: string, ownerId: string) {
+  const store = await prisma.store.findUnique({
+    where: { id: storeId },
+    select: { id: true, name: true, slug: true },
+  });
+  if (!store) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المتجر غير موجود.");
+  const objectKeys = await prisma.$transaction(async (tx) => {
+    const waiting = await tx.$queryRaw<{ object_key: string }[]>`
+      SELECT object_key FROM store_identity_requests
+       WHERE store_id = ${storeId}::uuid AND status = 'pending' FOR UPDATE`;
+    await tx.storeIdentityRequest.updateMany({
+      where: { storeId, status: "pending" },
+      data: {
+        ...DOCUMENT_GONE,
+        status: "approved",
+        decidedAt: new Date(),
+        decidedByOwnerId: ownerId,
+      },
+    });
+    const { backToMarket } = await verifyStore(tx, storeId, WITHOUT_DOCUMENT, ownerId);
+    await recordDecision(tx, store, ownerId, {
+      decision: "approve",
+      documentKind: WITHOUT_DOCUMENT,
+      backToMarket,
+    });
+    return waiting.map((row) => row.object_key);
+  });
+  for (const objectKey of objectKeys) await removeDocument(objectKey);
+  return { storeId, status: "approved" };
 }

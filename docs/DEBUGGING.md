@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plan-change:test`، `pnpm plans:test`، `pnpm platform-customers:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/api-keys` | — |
 | `modules/customer-birthday` | — |
 | `modules/customer-erasure` | `pnpm customer-erasure:test` |
@@ -114,7 +114,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -295,7 +295,7 @@ pnpm market:cart                               # اختبار واحد
 | `HELP_SECTION_NOT_EMPTY` | 409 | انقل أسئلة القسم أو احذفها أولاً. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_FOUND` | 404، 422 | القسم غير موجود. | modules/market-help/help.service.ts |
 | `IDEMPOTENCY_KEY_REUSED` | 409 | استُعمل مفتاح هذا الطلب لطلب مختلف. | modules/manual-orders/service.ts، modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
-| `IDENTITY_ALREADY_VERIFIED` | 409 | متجرك موثَّق بالفعل. | modules/store-identity/service.ts |
+| `IDENTITY_ALREADY_VERIFIED` | 409 | المتجر موثَّق بالفعل. | modules/store-identity/service.ts |
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/merchant-context.ts، auth/platform-permissions.ts و1 غيرها |
 | `IDENTITY_REQUEST_PENDING` | 409 | طلبك قيد المراجعة بالفعل. | modules/store-identity/service.ts |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |

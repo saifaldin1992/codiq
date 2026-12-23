@@ -40,3 +40,4 @@ export const identityQueueSchema = z.object({
 });
 
 export const identityRequestParamsSchema = z.object({ requestId: z.string().uuid() });
+export const identityStoreParamsSchema = z.object({ storeId: z.string().uuid() });

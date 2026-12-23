@@ -125,6 +125,18 @@ export const SETTINGS = [
     levels: ["platform"],
   },
   {
+    code: "identity.review_days",
+    label: "مهلة مراجعة وثيقة التوثيق (بالأيام)",
+    description:
+      "كم يوماً تنتظر وثيقة التاجر قرارك. يصلك تذكير قبل نهايتها بأسبوع، وبعدها يُغلق الطلب وحده وتُحذف الوثيقة، وللتاجر أن يرسلها من جديد.",
+    type: "integer",
+    rule: "cap",
+    default: 30,
+    levels: ["platform"],
+    min: 3,
+    max: 365,
+  },
+  {
     code: "marketing.opt_in",
     label: "الرسائل التسويقيّة للزبون",
     description:

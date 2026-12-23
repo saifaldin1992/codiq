@@ -6,6 +6,7 @@
  *   owner      GET  /platform/identity?filter=pending|unverified|verified
  *              GET  /platform/identity/requests/:requestId/document  (only while it waits)
  *              POST /platform/identity/requests/:requestId/decision
+ *              POST /platform/identity/stores/:storeId/verify         (no document, ق-434)
  *
  * The owner, not his staff: ق-289 says the owner sees the documents, and only he does.
  */
@@ -27,9 +28,16 @@ import {
   identityDecisionSchema,
   identityQueueSchema,
   identityRequestParamsSchema,
+  identityStoreParamsSchema,
   identitySubmitSchema,
 } from "./schema.js";
-import { decideIdentity, identityDocument, storeIdentity, submitIdentity } from "./service.js";
+import {
+  decideIdentity,
+  identityDocument,
+  storeIdentity,
+  submitIdentity,
+  verifyWithoutDocument,
+} from "./service.js";
 
 const documentUpload = multer({
   storage: multer.memoryStorage(),
@@ -92,6 +100,15 @@ export function registerStoreIdentityRoutes(app: Express) {
       const { requestId } = parseOrThrow(identityRequestParamsSchema, request.params);
       const input = parseOrThrow(identityDecisionSchema, request.body ?? {});
       response.status(200).json(await decideIdentity(requestId, input, owner.subjectId));
+    })
+  );
+  app.post(
+    "/platform/identity/stores/:storeId/verify",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const owner = await requirePlatformOwner(request);
+      const { storeId } = parseOrThrow(identityStoreParamsSchema, request.params);
+      response.status(200).json(await verifyWithoutDocument(storeId, owner.subjectId));
     })
   );
 }

@@ -17,7 +17,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { startTestApi } from "./helpers/json-app.mjs";
-import { platformOwnerToken } from "./helpers/platform-owner.mjs";
+import { platformOwnerToken, supervisorToken } from "./helpers/platform-owner.mjs";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 
 const DAY = 86_400_000;
@@ -27,21 +27,10 @@ process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 const { server, request, prisma } = await startTestApi(
   "plan-change-test-secret-only-not-for-production"
 );
-const { createTypedSession } = await import("../src/auth/identity.ts");
 
 try {
   const owner = await platformOwnerToken(request, testId);
-  const supervisor = await prisma.platformStaff.create({
-    data: {
-      email: `${testId}.supervisor@codiq.test`,
-      passwordHash: "unused",
-      displayName: "supervisor",
-      roleCode: "supervisor",
-      totpSecret: "unused-in-this-suite",
-      totpEnabledAt: new Date(),
-    },
-  });
-  const staff = await createTypedSession("platform_staff", supervisor.id);
+  const staff = await supervisorToken(prisma, testId);
   const price = async (code) =>
     (await prisma.plan.findUniqueOrThrow({ where: { code } })).monthlyPriceIqd;
   const [growth, pro] = [await price("growth"), await price("pro")];

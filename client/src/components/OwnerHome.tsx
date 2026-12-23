@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Clock,
   ServerCog,
+  ShieldCheck,
   Store,
   TrendingDown,
   TrendingUp,
@@ -53,6 +54,11 @@ const AWAITING_LABEL: Record<string, { label: string; hint: string; icon: typeof
     label: "طلبات ترقية خطة",
     hint: "تاجر طلب خطة أعلى وينتظر اعتمادها.",
     icon: TrendingUp,
+  },
+  identity_requests: {
+    label: "وثائق توثيق تنتظر قرارك",
+    hint: "تاجر أرسل وثيقته لتوثيق متجره.",
+    icon: ShieldCheck,
   },
 };
 

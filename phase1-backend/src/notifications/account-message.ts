@@ -1,11 +1,18 @@
 /**
  * ق-417 — the mails about an account's own protection: the two links of a change of address, and
  * the news of its second factor. Each says what happened, and what to do if it was not him.
+ * ق-434: and what waits for the owner's own decision.
  */
 import { openSecret } from "../auth/secret-box.js";
 import { ACCOUNT_NOTICE_EVENT, type AccountNotice } from "../services/account-notice.js";
+import { baghdadDay } from "../services/store-traffic.service.js";
+import { publicUrl } from "./messaging-compliance.service.js";
 
-export const ACCOUNT_EVENTS: readonly string[] = [ACCOUNT_NOTICE_EVENT, "account.email_change"];
+export const ACCOUNT_EVENTS: readonly string[] = [
+  ACCOUNT_NOTICE_EVENT,
+  "account.email_change",
+  "identity.waiting",
+];
 
 const NOTICES: Record<AccountNotice, { subject: string; body: string }> = {
   second_factor_stopped: {
@@ -29,8 +36,23 @@ const NOTICES: Record<AccountNotice, { subject: string; body: string }> = {
   },
 };
 
+function identityWaiting(payload: Record<string, unknown>) {
+  const day = (value: unknown) => baghdadDay(new Date(String(value)));
+  const link = publicUrl(String(payload.path ?? ""));
+  return {
+    subject: "وثائق متاجر تنتظر قرارك في Codiq",
+    body:
+      `عدد المتاجر التي أرسلت وثيقة التوثيق وتنتظر قرارك: ${String(payload.waiting ?? "")}.` +
+      ` أقدمها أُرسلت في ${day(payload.sentAt)}.` +
+      `\n\nإن لم تُراجَع قبل ${day(payload.closesAt)}، يُغلق طلبها وحده وتُحذف وثيقتها،` +
+      " وللتاجر أن يرسلها من جديد." +
+      (link ? `\n\nراجعها من هنا: ${link}` : ""),
+  };
+}
+
 export function accountMessage(eventType: string, payload: Record<string, unknown>) {
   if (eventType === ACCOUNT_NOTICE_EVENT) return NOTICES[payload.notice as AccountNotice];
+  if (eventType === "identity.waiting") return identityWaiting(payload);
   const link = openSecret("email-change-link", String(payload.linkSealed ?? ""));
   const newEmail = String(payload.newEmail ?? "");
   const valid = `\n\nالرابط صالح ${String(payload.hours ?? 24)} ساعة.`;

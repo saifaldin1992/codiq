@@ -14,12 +14,14 @@ import {
   documentKindLabel,
   fetchIdentityQueue,
   identityDocumentUrl,
+  verifyStoreMyself,
   type IdentityFilter,
   type IdentityStore,
   type PendingIdentity,
 } from "@/lib/store-identity";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { askConfirm } from "@/components/ui/confirm-dialog";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 
@@ -183,11 +185,55 @@ function FilterTabs({
   );
 }
 
-function StoreRow({ store }: { store: IdentityStore }) {
+/** ق-434: the owner knows the store and verifies it himself. */
+function VerifyButton({ store, onVerified }: { store: IdentityStore; onVerified: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  async function verify() {
+    const sure = await askConfirm(t("identity.owner.verifyAsk", { store: store.name }), {
+      confirmLabel: t("identity.owner.verify"),
+      detail: t("identity.owner.verifyDetail"),
+    });
+    if (!sure) return;
+    setBusy(true);
+    setFailure(null);
+    try {
+      await verifyStoreMyself(store.id);
+      notifyDone(t("identity.owner.verifiedNow"));
+      onVerified();
+    } catch (error) {
+      setFailure(failed(error));
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <li data-testid={`identity-store-${store.slug}`} className="py-3 text-sm">
-      <p className="font-bold text-codiq-text">{store.name}</p>
-      <p className="text-xs text-codiq-text-muted">{storeLine(store)}</p>
+    <div className="flex shrink-0 flex-col items-end gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        data-testid={`identity-verify-${store.slug}`}
+        disabled={busy}
+        onClick={() => void verify()}
+      >
+        {t("identity.owner.verify")}
+      </Button>
+      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+    </div>
+  );
+}
+
+function StoreRow({ store, onVerified }: { store: IdentityStore; onVerified: () => void }) {
+  return (
+    <li
+      data-testid={`identity-store-${store.slug}`}
+      className="flex items-center justify-between gap-3 py-3 text-sm"
+    >
+      <div className="min-w-0">
+        <p className="font-bold text-codiq-text">{store.name}</p>
+        <p className="text-xs text-codiq-text-muted">{storeLine(store)}</p>
+      </div>
+      {store.identityVerifiedAt ? null : <VerifyButton store={store} onVerified={onVerified} />}
     </li>
   );
 }
@@ -219,7 +265,9 @@ export function PlatformIdentityPanel() {
           ? requests.map((entry) => (
               <RequestCard key={entry.id} entry={entry} onDecided={() => void load(null)} />
             ))
-          : stores.map((store) => <StoreRow key={store.id} store={store} />)}
+          : stores.map((store) => (
+              <StoreRow key={store.id} store={store} onVerified={() => void load(null)} />
+            ))}
       </ul>
       {next ? (
         <Button variant="outline" onClick={() => void load(next)}>

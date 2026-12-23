@@ -23,6 +23,7 @@
  */
 import { baghdadDay, baghdadDayBounds } from "./store-traffic.service.js";
 import { prisma } from "../db/prisma.js";
+import { dbForPlatformDesk } from "../db/tenant-router.js";
 
 interface PlatformOverview {
   /** Rows that are waiting on a decision by the owner, each with somewhere to go. */
@@ -60,6 +61,7 @@ export async function platformOverview(
   const [
     pendingRegistrations,
     pendingUpgrades,
+    pendingIdentities,
     merchants,
     activeMerchants,
     stores,
@@ -70,6 +72,7 @@ export async function platformOverview(
   ] = await Promise.all([
     prisma.merchant.count({ where: { approvalStatus: "pending" } }),
     prisma.planUpgradeRequest.count({ where: { status: "pending" } }),
+    dbForPlatformDesk().storeIdentityRequest.count({ where: { status: "pending" } }),
     prisma.merchant.count(),
     prisma.merchant.count({ where: { isActive: true, approvalStatus: "approved" } }),
     prisma.store.count(),
@@ -92,6 +95,11 @@ export async function platformOverview(
         key: "upgrade_requests",
         count: pendingUpgrades,
         href: "/platform/dashboard/upgrade-requests",
+      },
+      {
+        key: "identity_requests",
+        count: pendingIdentities,
+        href: "/platform/dashboard/identity",
       },
     ],
     scale: { merchants, activeMerchants, stores, activeStores },

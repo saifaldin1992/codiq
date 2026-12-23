@@ -346,6 +346,22 @@ try {
   await merchant.reload();
   await merchant.getByTestId("identity-standing").getByText("موثَّق الهويّة").waitFor();
   assert.equal(await merchant.getByTestId("identity-send").count(), 0, "no form once verified");
+  // ق-434: the owner verifies a store he knows himself, once he has said yes
+  await prisma.store.update({
+    where: { id: store.id },
+    data: {
+      identityVerifiedAt: null,
+      identityVerifiedByOwnerId: null,
+      identityDocumentKind: null,
+    },
+  });
+  await owner.getByTestId("identity-filter-unverified").click();
+  await owner.getByTestId(`identity-verify-${store.slug}`).click();
+  await owner.getByTestId("confirm-dialog").getByText("بلا وثيقة؟").waitFor();
+  await owner.getByTestId("confirm-accept").click();
+  await owner.getByTestId(`identity-store-${store.slug}`).waitFor({ state: "detached" });
+  await merchant.reload();
+  await merchant.getByTestId("identity-standing").getByText("(بلا وثيقة)").waitFor();
   summary.identity = true;
 
   // ── ك-3: the owner adds a brand with a logo; the store links its own to it; the market page ──

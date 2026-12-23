@@ -6,17 +6,18 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (5)
+## المسارات (6)
 
 - `GET /merchant/stores/:storeSlug/identity`
 - `POST /merchant/stores/:storeSlug/identity`
 - `GET /platform/identity`
 - `POST /platform/identity/requests/:requestId/decision`
 - `GET /platform/identity/requests/:requestId/document`
+- `POST /platform/identity/stores/:storeId/verify`
 
-## الجداول (2)
+## الجداول (4)
 
-`store_identity_requests`، `stores`
+`notification_outbox`، `platform_owners`، `store_identity_requests`، `stores`
 
 ## الاختبارات
 

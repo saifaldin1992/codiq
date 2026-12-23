@@ -20,6 +20,22 @@ export async function platformOwnerToken(request, testId) {
   return signed.payload.accessToken;
 }
 
+/** The platform-staff role that holds every permission code: who is refused beside the owner. */
+export async function supervisorToken(prisma, testId) {
+  const { createTypedSession } = await import("../../src/auth/identity.ts");
+  const supervisor = await prisma.platformStaff.create({
+    data: {
+      email: `${testId}.supervisor@codiq.test`,
+      passwordHash: "unused",
+      displayName: "supervisor",
+      roleCode: "supervisor",
+      totpSecret: "unused-in-this-suite",
+      totpEnabledAt: new Date(),
+    },
+  });
+  return createTypedSession("platform_staff", supervisor.id);
+}
+
 export async function uploadPng({ base, prisma }, path, token, fields = {}) {
   const form = new FormData();
   for (const [name, value] of Object.entries(fields)) form.append(name, value);

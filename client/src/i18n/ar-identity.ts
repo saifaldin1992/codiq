@@ -17,6 +17,7 @@ export const arIdentity = {
   "identity.kind.national_id": "البطاقة الوطنيّة",
   "identity.kind.business_certificate": "إجازة ممارسة المهنة",
   "identity.kind.commercial_register": "السجلّ التجاريّ",
+  "identity.kind.without_document": "بلا وثيقة",
   "identity.number": "رقم الوثيقة (إن وُجد)",
   "identity.image": "صورة واضحة للوثيقة",
   "identity.privacy":
@@ -28,7 +29,7 @@ export const arIdentity = {
   // The owner's screen.
   "identity.owner.title": "توثيق المتاجر",
   "identity.owner.intro":
-    "الطلبات بانتظارك (الأقدم أوّلاً)، والمتاجر غير الموثَّقة وموعد خروجها من السوق، والموثَّقة. الصورة تُحذف عند قرارك.",
+    "الطلبات بانتظارك (الأقدم أوّلاً)، والمتاجر غير الموثَّقة وموعد خروجها من السوق، والموثَّقة. الصورة تُحذف عند قرارك. والمتجر الذي تعرفه توثّقه بنفسك بلا وثيقة.",
   "identity.filter.pending": "بانتظار المراجعة",
   "identity.filter.unverified": "غير موثَّقة",
   "identity.filter.verified": "موثَّقة",
@@ -47,5 +48,10 @@ export const arIdentity = {
   "identity.owner.approved": "وُثّق المتجر وحُذفت الوثيقة.",
   "identity.owner.rejected": "رُفض الطلب وحُذفت الوثيقة.",
   "identity.owner.more": "المزيد",
+  "identity.owner.verify": "وثّقه",
+  "identity.owner.verifyAsk": "توثيق «{store}» بلا وثيقة؟",
+  "identity.owner.verifyDetail":
+    "يصير المتجر موثَّق الهويّة، ويعود إلى السوق إن كان مخفيّاً لعدم التوثيق. وإن كان له طلب ينتظر، يُقبل وتُحذف وثيقته. ويُكتب في سجلّ المنصّة أنّك وثّقته بلا وثيقة.",
+  "identity.owner.verifiedNow": "وُثّق المتجر.",
   "identity.owner.document": "وثيقة {store}",
 };

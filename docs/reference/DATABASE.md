@@ -172,7 +172,7 @@
 | `store_collections` | `StoreCollection` | 8 | ✓ | `Store` | Phase 33 (ق-279): a titled, ordered list of the store's products, curated by hand (ق-271). |
 | `store_couriers` | `StoreCourier` | 6 | ✓ | `Store` | Ideas study ج-10 — one of the store's own couriers. Orders keep the courier's name (ق-246); this list suggests it and puts the phone on the courier's statement. |
 | `store_domains` | `StoreDomain` | 13 | ✓ | `Store` | ق-334 (24-ب): the merchant's own domain, from TXT proof to an active certificate. |
-| `store_identity_requests` | `StoreIdentityRequest` | 11 | ✓ | `PlatformOwner`، `Store` | Ideas study ل-6 (ق-289): a merchant's identity document, held only while it waits. The owner's decision deletes the image and the number; the kind, who decid… |
+| `store_identity_requests` | `StoreIdentityRequest` | 12 | ✓ | `PlatformOwner`، `Store` | Ideas study ل-6 (ق-289): a merchant's identity document, held only while it waits. The owner's decision deletes the image and the number; the kind, who decid… |
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
 | `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |

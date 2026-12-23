@@ -9,13 +9,17 @@
  *      tells the merchant why. The trace stays: the kind, who decided, when — in the audit log.
  *   5. Approval verifies the store and brings it back to the market by itself; the pass leaves a
  *      verified store alone.
+ *   6. ق-434: a request nobody answered is closed on its thirtieth day by itself — the owner was
+ *      told a week before, the document is deleted, the merchant reads why and may send again.
+ *   7. ق-434: the owner, and only the owner, verifies a store he knows with no document, whether
+ *      or not a request waits; the platform's log says so.
  *
  * Run: pnpm identity:test
  */
 import assert from "node:assert/strict";
 import { HeadObjectCommand } from "@aws-sdk/client-s3";
 import { startMotoBucket } from "./helpers/moto-bucket.mjs";
-import { platformOwnerToken, uploadPng } from "./helpers/platform-owner.mjs";
+import { platformOwnerToken, supervisorToken, uploadPng } from "./helpers/platform-owner.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `idv${Date.now().toString(36)}`;
@@ -27,7 +31,10 @@ const api = await startTestApi(
 );
 const { prisma, server, base, request } = api;
 const { hideUnverifiedStores } = await import("../src/modules/store-identity/sweep.ts");
+const { answerInTime } = await import("../src/modules/store-identity/waiting.ts");
+const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const DAY = 24 * 60 * 60 * 1000;
+const startedAt = new Date();
 
 const created = [];
 try {
@@ -175,6 +182,99 @@ try {
   const traced = audits.filter((event) => event.metadata.scope === "identity_verification");
   assert.deepEqual(traced.map((event) => event.metadata.decision).sort(), ["approve", "reject"]);
   assert.ok(traced.every((event) => event.actorKind === "platform_owner"));
+
+  // ---------- 6. nobody answered: told, then closed by itself ----------
+  const other = await merchantWithOneStore(request, prisma, {
+    testId,
+    tag: "b",
+    phone: `+96478${String(Date.now()).slice(-8)}`,
+    password: "StoreIdentity!2026",
+  });
+  created.push(other.id);
+  const otherPath = `/merchant/stores/${other.slug}/identity`;
+  const send = async () => {
+    const reply = await uploadPng(api, otherPath, other.token, {
+      documentKind: "national_id",
+      documentNumber: "200112345678",
+    });
+    assert.equal(reply.status, 201, JSON.stringify(reply.payload));
+    return prisma.storeIdentityRequest.findUniqueOrThrow({
+      where: { id: reply.payload.request.id },
+    });
+  };
+  const inBucket = ({ objectKey: Key }) =>
+    moto.s3.send(new HeadObjectCommand({ Bucket: moto.bucket, Key })).then(
+      () => true,
+      () => false
+    );
+  const afterDays = (days) => new Date(Date.now() + days * DAY);
+  const reminders = () =>
+    prisma.notificationOutbox.findMany({
+      where: { eventType: "identity.waiting", createdAt: { gte: startedAt } },
+    });
+  const waiting = await send();
+  const home = async () =>
+    (await request("/platform/overview", { token: owner })).payload.overview.awaiting.find(
+      (entry) => entry.key === "identity_requests"
+    );
+  assert.ok((await home()).count >= 1, "the owner's home says one waits");
+  await answerInTime(afterDays(22));
+  assert.equal((await reminders()).length, 0, "not yet");
+  await answerInTime(afterDays(24));
+  await answerInTime(afterDays(29));
+  const owners = await prisma.platformOwner.count({ where: { isActive: true } });
+  const told = await reminders();
+  assert.equal(told.length, owners, "each owner once");
+  assert.match(renderMessage(told[0]).body, /تنتظر قرارك: [1-9]/);
+  assert.equal(
+    (await prisma.storeIdentityRequest.findUniqueOrThrow({ where: { id: waiting.id } })).status,
+    "pending",
+    "still his on the twenty-ninth day"
+  );
+  assert.equal(await inBucket(waiting), true);
+  await answerInTime(afterDays(31));
+  const closed = await prisma.storeIdentityRequest.findUniqueOrThrow({ where: { id: waiting.id } });
+  assert.deepEqual(
+    [closed.status, closed.objectKey, closed.documentNumber, closed.decidedByOwnerId],
+    ["rejected", null, null, null]
+  );
+  assert.equal(await inBucket(waiting), false, "the photo is gone");
+  const shown = (await request(otherPath, { token: other.token })).payload.identity.latestRequest;
+  assert.match(shown.decisionNote, /لم تُراجَع الوثيقة خلال 30 يوماً/);
+
+  // ---------- 7. he may send again; the owner verifies him without it ----------
+  const second = await send();
+  await prisma.store.update({
+    where: { id: other.id },
+    data: {
+      marketStatus: "delisted",
+      marketStatusAt: new Date(),
+      marketListedAt: new Date(),
+      marketHiddenUnverified: true,
+    },
+  });
+  const verifyPath = `/platform/identity/stores/${other.id}/verify`;
+  const supervisor = await supervisorToken(prisma, testId);
+  for (const token of [other.token, supervisor]) {
+    const refusedHand = await request(verifyPath, { method: "POST", token });
+    assert.ok([401, 403].includes(refusedHand.status), `only the owner: ${refusedHand.status}`);
+  }
+  const byHand = await request(verifyPath, { method: "POST", token: owner });
+  assert.equal(byHand.status, 200, JSON.stringify(byHand.payload));
+  row = await prisma.store.findUniqueOrThrow({ where: { id: other.id } });
+  assert.deepEqual(
+    [row.marketStatus, row.marketHiddenUnverified, row.identityDocumentKind],
+    ["listed", false, "without_document"]
+  );
+  assert.ok(row.identityVerifiedAt && row.identityVerifiedByOwnerId);
+  const settled = await prisma.storeIdentityRequest.findUniqueOrThrow({ where: { id: second.id } });
+  assert.deepEqual([settled.status, settled.objectKey], ["approved", null]);
+  assert.equal(await inBucket(second), false, "its document went with it");
+  const [line] = await prisma.platformAuditEvent.findMany({ where: { entityId: other.id } });
+  assert.equal(line.metadata.documentKind, "without_document");
+  assert.equal(line.actorId, row.identityVerifiedByOwnerId);
+  const twice = await request(verifyPath, { method: "POST", token: owner });
+  assert.equal(twice.payload.error.code, "IDENTITY_ALREADY_VERIFIED");
 
   console.log(JSON.stringify({ suite: "store-identity", status: "passed" }));
 } finally {

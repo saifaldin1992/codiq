@@ -12,12 +12,15 @@ export const DOCUMENT_KINDS = [
 ] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
-export const documentKindLabel = (kind: DocumentKind | null) =>
+/** ق-434: the owner verified the store himself; no document was sent. */
+type VerifiedKind = DocumentKind | "without_document";
+
+export const documentKindLabel = (kind: VerifiedKind | null) =>
   kind ? t(`identity.kind.${kind}`) : "—";
 
 export type StoreIdentity = {
   identityVerifiedAt: string | null;
-  identityDocumentKind: DocumentKind | null;
+  identityDocumentKind: VerifiedKind | null;
   identityDueAt: string | null;
   marketStatus: string;
   marketHiddenUnverified: boolean;
@@ -55,7 +58,7 @@ export type IdentityStore = {
   identityDueAt: string | null;
   marketHiddenUnverified: boolean;
   identityVerifiedAt: string | null;
-  identityDocumentKind: DocumentKind | null;
+  identityDocumentKind: VerifiedKind | null;
   identityVerifiedByOwner: { displayName: string } | null;
 };
 
@@ -97,4 +100,9 @@ export function decideIdentity(requestId: string, decision: "approve" | "reject"
     method: "POST",
     body: JSON.stringify({ decision, ...(note.trim() ? { note: note.trim() } : {}) }),
   });
+}
+
+export function verifyStoreMyself(storeId: string) {
+  const url = `/api/platform/identity/stores/${encodeURIComponent(storeId)}/verify`;
+  return dashboardApi<{ status: string }>(url, { method: "POST" });
 }

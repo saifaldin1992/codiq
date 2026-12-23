@@ -70,6 +70,7 @@ import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signa
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
 import { recomputeProductStats } from "../modules/market-catalog/stats.service.js";
 import { hideUnverifiedStores } from "../modules/store-identity/sweep.js";
+import { answerInTime } from "../modules/store-identity/waiting.js";
 
 // A garbage interval env value would make setInterval(fn, NaN) fire near
 // continuously — fall back to the default instead.
@@ -187,11 +188,12 @@ const JOBS: ScheduledJob[] = [
     everyMs: intervalFromEnv(process.env.CODIQ_MARKET_METRICS_INTERVAL_MS, 60 * 60 * 1000),
     run: async () => ({ ...(await recomputeMarketMetrics()), ...(await recomputeProductStats()) }),
   },
-  // ل-6 (ق-289): a listed store unverified past its 30 days leaves the market. Idempotent.
+  // ل-6 (ق-289): a listed store unverified past its 30 days leaves the market; ق-434: a document
+  // nobody looked at is closed in time. Idempotent.
   {
     name: "identity-sweep",
     everyMs: intervalFromEnv(process.env.CODIQ_IDENTITY_SWEEP_INTERVAL_MS, 60 * 60 * 1000),
-    run: () => hideUnverifiedStores(),
+    run: async () => ({ ...(await hideUnverifiedStores()), ...(await answerInTime()) }),
   },
   // Messaging (spec §٥): enqueues only; the outbox worker's operational caps still apply.
   {

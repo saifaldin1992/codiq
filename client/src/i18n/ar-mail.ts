@@ -21,6 +21,7 @@ export const arMailEvents: Record<string, string> = {
   "auth.password_reset": "استعادة كلمة السرّ",
   "account.email_change": "تغيير بريد الدخول",
   "account.security_notice": "تنبيه حماية الحساب",
+  "identity.waiting": "وثائق متاجر تنتظر المالك",
   "shopper.email_confirm": "تأكيد بريد متسوّق",
   "trial.ending": "التجربة تنتهي",
   "subscription.past_due": "اشتراك مستحقّ",

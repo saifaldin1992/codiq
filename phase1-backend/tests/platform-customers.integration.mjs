@@ -16,7 +16,7 @@
  * Run: pnpm platform-customers:test
  */
 import assert from "node:assert/strict";
-import { platformOwnerToken } from "./helpers/platform-owner.mjs";
+import { platformOwnerToken, supervisorToken } from "./helpers/platform-owner.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `pcu${Date.now().toString(36)}`;
@@ -26,7 +26,6 @@ const { startTestApi } = await import("./helpers/json-app.mjs");
 const { prisma, server, base, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "platform-customers-test-secret-only-not-for-production"
 );
-const { createTypedSession } = await import("../src/auth/identity.ts");
 const codeOf = (result) => [result.status, result.payload?.error?.code];
 const shopperIds = [];
 
@@ -88,17 +87,7 @@ try {
 
   // 1. The owner alone.
   const merchantToken = a.token;
-  const staff = await prisma.platformStaff.create({
-    data: {
-      email: `${testId}.supervisor@codiq.test`,
-      passwordHash: "unused",
-      displayName: "supervisor",
-      roleCode: "supervisor",
-      totpSecret: "unused-in-this-suite",
-      totpEnabledAt: new Date(),
-    },
-  });
-  const staffToken = await createTypedSession("platform_staff", staff.id);
+  const staffToken = await supervisorToken(prisma, testId);
   for (const token of [undefined, merchantToken, staffToken]) {
     for (const path of [
       "/platform/customers",
