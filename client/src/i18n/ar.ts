@@ -47,6 +47,7 @@ import { arNet } from "./ar-net";
 import { arNotFound } from "./ar-not-found";
 import { arOnboarding } from "./ar-onboarding";
 import { arOrderForm } from "./ar-order-form";
+import { arOrderPage } from "./ar-order-page";
 import { arOrders } from "./ar-orders";
 import { arOwnerNav } from "./ar-owner-nav";
 import { arOwnerPlans } from "./ar-owner-plans";
@@ -126,6 +127,7 @@ export const ar = {
   ...arNotFound,
   ...arOnboarding,
   ...arOrderForm,
+  ...arOrderPage,
   ...arOrders,
   ...arOwnerNav,
   ...arOwnerPlans,

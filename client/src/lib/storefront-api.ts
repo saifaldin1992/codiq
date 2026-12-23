@@ -231,6 +231,7 @@ export type CustomerOrder = OrderListItem & {
   items: Array<{
     id: string;
     productName: string;
+    variantName?: string | null;
     sku: string;
     quantity: number;
     unitPriceIqd: number;

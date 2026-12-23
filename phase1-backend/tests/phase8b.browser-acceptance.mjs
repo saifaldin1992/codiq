@@ -599,7 +599,7 @@ try {
   await merchantPage.goto(
     `${base}/merchant/stores/${storeA.slug}/dashboard/orders/${deliveryOrder.id}`
   );
-  assert.equal(await merchantPage.getByRole("button", { name: "نقل إلى «ملغاة»" }).count(), 0);
+  assert.equal(await merchantPage.getByRole("button", { name: "إلغاء الطلب" }).count(), 0);
   const forbiddenDeliveryCancel = await merchantPage.evaluate(
     async ({ slug, orderId }) => {
       const response = await fetch(`/api/merchant/stores/${slug}/orders/${orderId}/status`, {

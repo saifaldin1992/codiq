@@ -173,7 +173,7 @@ assert.deepEqual(
 //    nothing that displayed it.
 const RENDERERS = [
   {
-    file: "client/src/components/order-workspace/detail.tsx",
+    file: "client/src/components/order-workspace/items-card.tsx",
     what: "the merchant's order detail",
   },
   { file: "client/src/components/order-print/documents.tsx", what: "the printed sheet" },

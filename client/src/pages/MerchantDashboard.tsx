@@ -68,7 +68,7 @@ function merchantPathForStore(path: string, storeSlug?: string) {
   return `/merchant/stores/${storeSlug}/dashboard${path.slice("/merchant/dashboard".length)}`;
 }
 
-/** Opened for one amount: their head is small on a phone (ق-457). */
+/** Opened for one amount: their head is small on a phone (ق-457), as an order's is (ق-471). */
 const MONEY_PAGES = new Set([
   dashboardPath,
   `${dashboardPath}/orders/delivery`,
@@ -391,7 +391,7 @@ export default function MerchantDashboard() {
         detail={pageMeta.detail}
         icon={PageIcon}
         background={HEAD_LIGHT}
-        small={MONEY_PAGES.has(resolvedLocation)}
+        small={orderMode !== null || MONEY_PAGES.has(resolvedLocation)}
       />
       {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
       <MerchantAvailabilityBanner storeSlug={storeSlug} />

@@ -1631,6 +1631,11 @@ jobs:
       - name: "Browser — ordering on a phone without surprises (ق-464)"
         run: pnpm checkout-flow:browser
 
+      # ق-471. The merchant's page of an order on a phone: call and print in the first view, the
+      # colour and size on the page and the label, and a question before an order is cancelled.
+      - name: "Browser acceptance — the merchant's page of an order (ق-471)"
+        run: pnpm order-page:browser
+
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser
 

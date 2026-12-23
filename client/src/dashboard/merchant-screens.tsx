@@ -299,6 +299,6 @@ export function orderGroupPresentation(label: string) {
   return {
     icon: ClipboardList,
     eyebrow: "سير الطلبات",
-    detail: "إدارة طلبات متجر الجلسة بحدود وصول صارمة وسجل حالة قابل للتدقيق.",
+    detail: "طلبات متجرك من وصولها حتى التسليم، وكلّ خطوة منها محفوظة بوقتها.",
   };
 }

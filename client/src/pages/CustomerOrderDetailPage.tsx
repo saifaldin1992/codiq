@@ -25,6 +25,7 @@ import { StorefrontDigitalItems } from "@/components/digital/received-items";
 import { RequestReturnPanel } from "@/components/storefront/request-return-panel";
 import { CancelOrderSection } from "@/components/storefront/order/cancel-order-section";
 import { t } from "@/i18n";
+import { lineName } from "@/lib/line-name";
 import { iqd } from "@/lib/locale";
 
 export default function CustomerOrderDetailPage() {
@@ -106,7 +107,9 @@ export default function CustomerOrderDetailPage() {
             {order.items.map((item) => (
               <div key={item.id} className="flex justify-between gap-4 py-4 first:pt-0">
                 <div>
-                  <p className="font-black text-codiq-text-secondary">{item.productName}</p>
+                  <p className="font-black text-codiq-text-secondary">
+                    {lineName(item.productName, item.variantName)}
+                  </p>
                   <p className="mt-1 text-xs text-codiq-text-muted">
                     {item.quantity} × {iqd(item.unitPriceIqd)}
                   </p>

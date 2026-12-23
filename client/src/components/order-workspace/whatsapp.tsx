@@ -147,7 +147,7 @@ export function OrderWhatsappPanel({
                 {panel.recipientPhone}
               </span>
             </p>
-            <p className="whitespace-pre-wrap">{selected?.body}</p>
+            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{selected?.body}</p>
           </div>
           {selected?.waUrl ? (
             <a

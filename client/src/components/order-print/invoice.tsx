@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import type { InvoiceChoice } from "@/lib/invoice-settings";
+import { lineName } from "@/lib/line-name";
 import { numberFormat as money } from "@/lib/locale";
 import {
   Address,
@@ -108,10 +109,7 @@ function InvoiceItems({ storeSlug, order, choice, storefront }: ItemsProps) {
                 <span className="flex items-center gap-2">
                   {src ? <ItemPicture src={src} /> : null}
                   <span>
-                    {item.productName}
-                    {item.variantName ? (
-                      <span className="text-codiq-text-secondary"> — {item.variantName}</span>
-                    ) : null}
+                    {lineName(item.productName, item.variantName)}
                     {choice.showSku && item.sku ? (
                       <span className="block text-[10px] font-normal text-codiq-text-secondary">
                         SKU <Ltr>{item.sku}</Ltr>

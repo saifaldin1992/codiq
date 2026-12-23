@@ -138,11 +138,7 @@ export function piecesPhrase(count: number): string {
   return `${money.format(count)} قطعة`;
 }
 
-export function lineLabel(productName: string, variantName: string): string {
-  return variantName && variantName !== productName
-    ? `${productName} — ${variantName}`
-    : productName;
-}
+export { lineName as lineLabel } from "@/lib/line-name";
 
 export const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
 

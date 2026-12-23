@@ -21,6 +21,8 @@ const ConfirmView = lazy(loadView);
 type Options = {
   /** The button that says yes; «تأكيد» unless the act has a better name. */
   confirmLabel?: string;
+  /** The button that says no; «إلغاء» unless the question itself is about cancelling. */
+  cancelLabel?: string;
   /** A delete or another act that cannot be taken back: the button is red. */
   destructive?: boolean;
   /** A second line under the question. */

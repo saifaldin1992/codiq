@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import type { InvoiceChoice } from "@/lib/invoice-settings";
+import { lineName } from "@/lib/line-name";
 import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 import { governorateLabel } from "@shared/geo/governorates";
 /**
@@ -115,6 +116,7 @@ export function Address({ order }: { order: PrintOrder }) {
 }
 
 export function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
+  const pieces = order.items.reduce((count, item) => count + item.quantity, 0);
   return (
     <article className={SHEET}>
       <Header sheet={sheet} />
@@ -138,11 +140,27 @@ export function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
           ملاحظة الزبون: {order.customerNote}
         </p>
       ) : null}
+      <LabelItems items={order.items} />
       <p className="mt-2 text-[11px] text-codiq-text-secondary">
-        {order.items.reduce((count, item) => count + item.quantity, 0)} قطعة ·{" "}
-        {stamp(order.createdAt)}
+        عدد القطع: {money.format(pieces)} · {stamp(order.createdAt)}
       </p>
     </article>
+  );
+}
+
+/** ق-471: what is in the parcel, each line with its colour and size. */
+function LabelItems({ items }: { items: Item[] }) {
+  return (
+    <ul
+      className="mt-2.5 space-y-0.5 text-[13px] font-semibold leading-6"
+      data-testid="label-items"
+    >
+      {items.map((item) => (
+        <li key={item.id}>
+          {money.format(item.quantity)} × {lineName(item.productName, item.variantName)}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -215,10 +233,7 @@ export function PickingList({ sheet }: { sheet: Sheet }) {
                 <span className="inline-block h-4 w-4 border border-codiq-text" />
               </td>
               <td className="py-2 text-start font-semibold">
-                {line.productName}
-                {line.variantName ? (
-                  <span className="text-codiq-text-secondary"> — {line.variantName}</span>
-                ) : null}
+                {lineName(line.productName, line.variantName)}
               </td>
               <td className="py-2 text-start text-[11px] text-codiq-text-secondary">
                 {line.sku ? <Ltr>{line.sku}</Ltr> : "—"}

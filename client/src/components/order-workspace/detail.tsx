@@ -1,77 +1,37 @@
 /**
- * The orders workspace — detail. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
- * OrderWorkspace.tsx re-exports what it always exported.
+ * One order on a page. ق-471: what he acts on comes first — the number, where it stands, the
+ * call, the papers and the next step — then what was bought and for whom, then everything else.
  */
-import { FailedWithRetry } from "./failed-with-retry";
-import { useState, useCallback, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  ArrowRight,
-  Clock3,
-  LoaderCircle,
-  CheckCircle2,
-  ShieldAlert,
-  XCircle,
-} from "lucide-react";
-import {
-  type Scope,
-  type DetailMode,
-  type Order,
-  type OrderStatus,
-  api,
-  basePath,
-  errorMessage,
-  ApiError,
-  LoadingCard,
-  Notice,
-  transitions,
-  StatusBadge,
-  prescriptionBadges,
-  formatDate,
-  formatAmount,
-  statuses,
-  PAYMENT_METHOD_LABEL,
-} from "./shared";
-import { OrderAddress, OrderFact, OrderFactLabel, PaymentStatusFact } from "./fact";
-import { PrescriptionFile } from "./prescription-file";
-import { OrderMarketPanel } from "./market";
-import { OrderInternalPanel } from "./internal";
+import { useCallback, useEffect, useState } from "react";
+import { AboutCard } from "./about-card";
 import { OrderDigitalPanel } from "./digital";
-import { OrderWhatsappPanel } from "./whatsapp";
-import { DeliveryRecordChip } from "./delivery-record";
-import { useCourierSuggestions } from "./courier-suggestions";
-import { DeliveryFields } from "./delivery-fields";
-import { ReturnButton } from "./return-reason";
+import { FailedWithRetry } from "./failed-with-retry";
+import { OrderInternalPanel } from "./internal";
+import { ItemsCard } from "./items-card";
+import { OrderMarketPanel } from "./market";
+import { MoveCard } from "./move-card";
+import { BackToOrders, OrderHead } from "./order-head";
+import { PrescriptionCard } from "./prescription-card";
+import { RecipientCard } from "./recipient-card";
 import { StatusHistory } from "./status-history";
-import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
-import { LineAmount, PlatformCouponRow, ReceivedRows } from "./money-extras";
-import { TextAreaField } from "@/components/ui/field";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { OrderWhatsappPanel } from "./whatsapp";
+import { api, ApiError, basePath, errorMessage, LoadingCard, Notice } from "./shared";
+import type { DetailMode, Order, Scope } from "./shared";
+import { t } from "@/i18n";
 
-export function OrderDetail({
-  scope,
-  mode,
-  navigate,
-}: {
-  scope: Scope;
-  mode: DetailMode;
-  navigate: (path: string) => void;
-}) {
+type Props = { scope: Scope; mode: DetailMode; navigate: (path: string) => void };
+
+/** Someone else moved it meanwhile: the page reads it again, and says so. */
+const STALE = ["ORDER_VERSION_CONFLICT", "INVALID_ORDER_TRANSITION"];
+
+function useOrder(scope: Scope, orderId: string) {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<string | null>(null);
-  const [note, setNote] = useState("");
-  // ق-246: the handover facts, typed beside «قيد التوصيل» — when the courier is known.
-  const [courierName, setCourierName] = useState("");
-  const [trackingNumber, setTrackingNumber] = useState("");
-  const [pendingDelivery, setPendingDelivery] = useState(false);
-  const [pendingStatus, setPendingStatus] = useState<OrderStatus | null>(null);
-  const [pendingReview, setPendingReview] = useState<"approved" | "rejected" | null>(null);
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await api<{ order: Order }>(`${basePath(scope)}/${mode.orderId}`);
+      const result = await api<{ order: Order }>(`${basePath(scope)}/${orderId}`);
       setOrder(result.order);
       setFailure(null);
     } catch (error) {
@@ -80,489 +40,69 @@ export function OrderDetail({
     } finally {
       setLoading(false);
     }
-  }, [mode.orderId, scope]);
+  }, [orderId, scope]);
   useEffect(() => {
     void load();
   }, [load]);
+  const write = useCallback(
+    async (send: () => Promise<{ order: Order }>) => {
+      try {
+        const result = await send();
+        setOrder((current) => ({ ...current, ...result.order }));
+        setFailure(null);
+        return true;
+      } catch (error) {
+        if (error instanceof ApiError && STALE.includes(error.code)) await load();
+        setFailure(errorMessage(error));
+        return false;
+      }
+    },
+    [load]
+  );
+  return { order, loading, failure, setFailure, load, write };
+}
 
-  async function reviewPrescription(decision: "approved" | "rejected") {
-    if (scope.kind !== "merchant" || !order) return;
-    setPendingReview(decision);
-    try {
-      await api(`${basePath(scope)}/${order.id}/prescription/review`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ decision }),
-      });
-      await load();
-    } catch (error) {
-      setFailure(errorMessage(error));
-    } finally {
-      setPendingReview(null);
-    }
-  }
-
-  // ق-246: a later correction (courier's name, a late waybill); refused before handover.
-  async function saveDelivery() {
-    if (scope.kind !== "merchant" || !order) return;
-    setPendingDelivery(true);
-    try {
-      const result = await api<{ order: Order }>(`${basePath(scope)}/${order.id}/delivery`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          courierName: courierName.trim() || null,
-          trackingNumber: trackingNumber.trim() || null,
-          expectedVersion: order.version,
-        }),
-      });
-      setOrder((current) => (current ? { ...current, ...result.order } : current));
-      setFailure(null);
-    } catch (error) {
-      const message = errorMessage(error);
-      if (error instanceof ApiError && error.code === "ORDER_VERSION_CONFLICT") await load();
-      setFailure(message);
-    } finally {
-      setPendingDelivery(false);
-    }
-  }
-  const courierSuggestions = useCourierSuggestions(scope, order, setCourierName); // ج-10, ع-5
-  useEffect(() => {
-    if (!order) return;
-    setCourierName(order.courierName ?? "");
-    setTrackingNumber(order.trackingNumber ?? "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the fields, not every new object
-  }, [order?.id, order?.courierName, order?.trackingNumber]);
-
-  async function changeStatus(toStatus: OrderStatus, returnReason?: string) {
-    if (scope.kind !== "merchant" || !order) return;
-    setPendingStatus(toStatus);
-    try {
-      const result = await api<{ order: Order }>(`${basePath(scope)}/${order.id}/status`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          toStatus,
-          expectedVersion: order.version,
-          note: note.trim() || undefined,
-          returnReason,
-          // ق-246: only the handover edge carries the courier; every other click sends nothing.
-          ...(toStatus === "out_for_delivery"
-            ? {
-                courierName: courierName.trim() || undefined,
-                trackingNumber: trackingNumber.trim() || undefined,
-              }
-            : {}),
-        }),
-      });
-      setOrder(result.order);
-      setNote("");
-      setFailure(null);
-    } catch (error) {
-      const message = errorMessage(error);
-      if (
-        error instanceof ApiError &&
-        (error.code === "ORDER_VERSION_CONFLICT" || error.code === "INVALID_ORDER_TRANSITION")
-      )
-        await load();
-      setFailure(message);
-    } finally {
-      setPendingStatus(null);
-    }
-  }
-
-  if (loading) return <LoadingCard text="جارٍ تحميل تفاصيل الطلب…" />;
+export function OrderDetail({ scope, mode, navigate }: Props) {
+  const { order, loading, failure, setFailure, load, write } = useOrder(scope, mode.orderId);
+  const onBack = () => navigate(mode.backPath);
+  if (loading) return <LoadingCard text={t("orderPage.loading")} />;
   if (!order)
     return (
       <section className="space-y-4">
-        <Notice kind="error">{failure ?? "تعذر تحميل الطلب."}</Notice>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => navigate(mode.backPath)}
-        >
-          <ArrowRight className="ml-2 h-4 w-4" />
-          العودة إلى الطلبات
-        </Button>
+        <Notice kind="error">{failure ?? t("orderPage.failed")}</Notice>
+        <BackToOrders onBack={onBack} />
       </section>
     );
-  const allowedTransitions = scope.kind === "merchant" ? transitions[order.status] : [];
-  // Phase 20B-1: the server refuses new→processing until the prescription is
-  // approved (422 PRESCRIPTION_NOT_APPROVED); the button mirrors that with a
-  // disabled state and an explicit reason.
-  const prescriptionGateBlocked =
-    order.status === "new" && !!order.prescriptionStatus && order.prescriptionStatus !== "approved";
-  const prescriptionHasFile =
-    order.prescriptionStatus === "pending_review" ||
-    order.prescriptionStatus === "approved" ||
-    order.prescriptionStatus === "rejected";
+  const merchant = scope.kind === "merchant" ? scope : null;
+  const at = { orderId: order.id, orderStatus: order.status };
   return (
     <section className="space-y-5">
-      <FailedWithRetry words={failure} label="تحديث الحالة" onRetry={() => void load()} />
-      <Card look="xl">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(mode.backPath)}
-              className="-mr-2 mb-3 text-codiq-text-secondary"
-            >
-              <ArrowRight className="ml-1 h-4 w-4" />
-              العودة إلى الطلبات
-            </Button>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-2xl font-bold text-codiq-text">{order.orderNumber}</h2>
-              <StatusBadge status={order.status} />
-              <DeliveryRecordChip record={order.deliveryRecord} />
-              {order.prescriptionStatus ? (
-                <Badge
-                  data-testid="order-prescription-badge"
-                  className={prescriptionBadges[order.prescriptionStatus].className}
-                >
-                  {prescriptionBadges[order.prescriptionStatus].label}
-                </Badge>
-              ) : null}
-            </div>
-            <p className="mt-2 text-sm text-codiq-text-muted">
-              أنشئ في {formatDate(order.createdAt)} · الإصدار التشغيلي {order.version}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-codiq-canvas px-4 py-3 text-left">
-            <p className="text-[11px] font-bold text-codiq-text-muted">إجمالي الطلب</p>
-            <p className="mt-1 font-bold text-codiq-text">{formatAmount(order.totalIqd)}</p>
-          </div>
-        </div>
-        {order.reliability ? ( // ق-365: across the platform, for the top plan
-          <div className="mt-6">
-            <ReliabilityCard record={order.reliability} />
-          </div>
-        ) : null}
-        {scope.kind === "merchant" ? (
-          <div className="mt-6 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
-            <div className="flex items-center gap-2">
-              <Clock3 className="h-4 w-4 text-codiq-accent" />
-              <h3 className="text-sm font-bold text-codiq-text-secondary">تحديث حالة الطلب</h3>
-            </div>
-            {allowedTransitions.length ? (
-              <>
-                <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-                  تظهر الإجراءات المسموح بها لحالة الطلب الحالية فقط. يُمنع النقر المتكرر أثناء
-                  الحفظ.
-                </p>
-                {allowedTransitions.includes("out_for_delivery") ||
-                (order.handedOverAt &&
-                  order.status !== "cancelled" &&
-                  order.status !== "rejected") ? (
-                  <DeliveryFields
-                    {...{ courierName, setCourierName, trackingNumber, setTrackingNumber }}
-                    {...{ courierSuggestions, order, pendingDelivery }}
-                    onSave={() => void saveDelivery()}
-                  />
-                ) : null}
-                <label className="mt-4 block">
-                  <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-                    ملاحظة اختيارية
-                  </span>
-                  <TextAreaField
-                    value={note}
-                    onChange={(event) => setNote(event.target.value)}
-                    maxLength={1000}
-                    rows={2}
-                    placeholder="تظهر في سجل الحالة."
-                  />
-                </label>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {allowedTransitions.map((target) => {
-                    const blockedByPrescription =
-                      target === "processing" && prescriptionGateBlocked;
-                    if (target === "returned")
-                      // ق-365: a reason from the list first
-                      return (
-                        <ReturnButton
-                          key={target}
-                          from={order.status}
-                          busy={pendingStatus !== null}
-                          label={statuses[target].label}
-                          onReturn={(reason) => void changeStatus(target, reason)}
-                        />
-                      );
-                    return (
-                      <Button
-                        key={target}
-                        type="button"
-                        disabled={pendingStatus !== null || blockedByPrescription}
-                        title={
-                          blockedByPrescription
-                            ? "لا يمكن بدء المعالجة قبل اعتماد الوصفة الطبية."
-                            : undefined
-                        }
-                        onClick={() => void changeStatus(target)}
-                        className={`${target === "cancelled" || target === "rejected" ? "bg-codiq-danger hover:bg-codiq-danger-hover" : "bg-codiq-accent hover:bg-codiq-accent-hover"}`}
-                      >
-                        {pendingStatus === target ? (
-                          <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-                        ) : null}
-                        نقل إلى «{statuses[target].label}»
-                      </Button>
-                    );
-                  })}
-                </div>
-                {prescriptionGateBlocked ? (
-                  <p
-                    data-testid="prescription-gate-reason"
-                    className="mt-3 rounded-xl bg-codiq-warning-soft px-3 py-2 text-xs leading-6 text-codiq-warning"
-                  >
-                    «قيد المعالجة» معطّل:{" "}
-                    {order.prescriptionStatus === "pending_upload"
-                      ? "بانتظار رفع الزبون للوصفة الطبية."
-                      : order.prescriptionStatus === "pending_review"
-                        ? "الوصفة مرفوعة وتحتاج اعتمادك أدناه."
-                        : "الوصفة مرفوضة وبانتظار رفع بديل من الزبون."}{" "}
-                    الإلغاء أو الرفض متاحان دون اعتماد.
-                  </p>
-                ) : null}
-              </>
-            ) : (
-              <Notice kind="info">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4" />
-                  هذه حالة نهائية؛ لا توجد انتقالات إضافية.
-                </div>
-              </Notice>
-            )}
-          </div>
-        ) : (
-          <div className="mt-6 rounded-[20px] border border-codiq-border-strong bg-codiq-canvas p-4 text-sm leading-7 text-codiq-text-secondary">
-            <div className="flex items-center gap-2 font-bold">
-              <ShieldAlert className="h-4 w-4" />
-              إشراف للقراءة فقط
-            </div>
-            <p className="mt-1">لا تتيح لوحة مالك المنصة تغيير حالة الطلب أو إضافة حدث جديد.</p>
-          </div>
-        )}
-      </Card>
-      {order.prescriptionStatus ? (
-        <Card as="section" look="lg soft" data-testid="prescription-review-panel">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-codiq-highlight" />
-              <h3 className="text-base font-bold text-codiq-text">الوصفة الطبية</h3>
-              <Badge className={prescriptionBadges[order.prescriptionStatus].className}>
-                {prescriptionBadges[order.prescriptionStatus].label}
-              </Badge>
-            </div>
-            {scope.kind === "merchant" && order.prescriptionStatus === "pending_review" ? (
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={pendingReview !== null}
-                  data-testid="prescription-approve"
-                  onClick={() => void reviewPrescription("approved")}
-                  className="bg-codiq-success hover:bg-codiq-success-hover"
-                >
-                  {pendingReview === "approved" ? (
-                    <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="ml-1 h-3.5 w-3.5" />
-                  )}
-                  اعتماد الوصفة
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={pendingReview !== null}
-                  data-testid="prescription-reject"
-                  onClick={() => void reviewPrescription("rejected")}
-                  className="bg-codiq-danger-hover hover:bg-codiq-danger-hover"
-                >
-                  {pendingReview === "rejected" ? (
-                    <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <XCircle className="ml-1 h-3.5 w-3.5" />
-                  )}
-                  رفض الوصفة
-                </Button>
-              </div>
-            ) : null}
-          </div>
-          <PrescriptionFile
-            hasFile={prescriptionHasFile}
-            scope={scope}
-            src={`${basePath(scope)}/${order.id}/prescription`}
-          />
-          {order.prescriptionStatus === "rejected" ? (
-            <p className="mt-3 text-xs leading-6 text-codiq-danger">
-              الوصفة الأخيرة مرفوضة — يمكن للزبون رفع وصفة بديلة من صفحة طلبه.
-            </p>
-          ) : null}
-        </Card>
-      ) : null}
-      {/* MD-1: notes + tags, merchant scope only — the platform mirror never sees them. */}
-      {scope.kind === "merchant" ? (
+      <FailedWithRetry words={failure} label={t("orderPage.refresh")} onRetry={() => void load()} />
+      <OrderHead order={order} scope={scope} onBack={onBack}>
+        {merchant ? <MoveCard order={order} scope={merchant} write={write} /> : null}
+      </OrderHead>
+      <PrescriptionCard order={order} scope={scope} onReviewed={load} onFailure={setFailure} />
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
+        <ItemsCard order={order} />
+        <RecipientCard order={order} />
+      </div>
+      {merchant ? (
         <>
+          <OrderDigitalPanel scope={merchant} {...at} />
           <OrderMarketPanel
-            scope={scope}
-            orderId={order.id}
-            orderStatus={order.status}
+            scope={merchant}
+            {...at}
             fulfilment={order.fulfilment}
             onChanged={() => void load()}
           />
-          <OrderInternalPanel scope={scope} orderId={order.id} />
-          <OrderDigitalPanel scope={scope} orderId={order.id} orderStatus={order.status} />
-          {/* WA-1 (ق-131/ق-139): merchant scope only, like the notes. */}
-          <OrderWhatsappPanel scope={scope} orderId={order.id} orderStatus={order.status} />
+          {/* WA-1 (ق-131/ق-139), MD-1: the store's own; the platform's mirror never sees them. */}
+          <OrderWhatsappPanel scope={merchant} {...at} />
+          <OrderInternalPanel scope={merchant} orderId={order.id} />
         </>
       ) : null}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
-        <div className="space-y-5">
-          <Card as="section" look="lg soft">
-            <h3 className="text-base font-bold text-codiq-text">بنود الطلب</h3>
-            <div className="mt-4 divide-y divide-codiq-border">
-              {order.items?.map((item) => (
-                <div key={item.id} className="flex items-start justify-between gap-3 py-3">
-                  <div>
-                    <p className="font-semibold text-codiq-text-secondary">{item.productName}</p>
-                    <p className="mt-1 text-xs text-codiq-text-muted">
-                      {item.sku ? `SKU: ${item.sku} · ` : ""}الكمية: {item.quantity} ×{" "}
-                      {formatAmount(item.unitPriceIqd)}
-                    </p>
-                    {item.addons?.length ? (
-                      <p
-                        className="mt-1 text-xs font-semibold text-codiq-accent"
-                        data-testid="order-line-addons"
-                      >
-                        +{" "}
-                        {item.addons
-                          .map((addon) => `${addon.name} (${formatAmount(addon.priceIqd)})`)
-                          .join("، ")}
-                      </p>
-                    ) : null}
-                  </div>
-                  <p className="shrink-0 font-bold text-codiq-text-secondary">
-                    <LineAmount item={item} />
-                  </p>
-                </div>
-              ))}
-              {!order.items?.length ? (
-                <p className="py-3 text-sm text-codiq-text-muted">لا توجد بنود مسجلة لهذا الطلب.</p>
-              ) : null}
-            </div>
-            <div className="mt-4 space-y-2 border-t border-codiq-border pt-4 text-sm">
-              <div className="flex justify-between text-codiq-text-muted">
-                <span>المجموع الفرعي</span>
-                <span>{formatAmount(order.subtotalIqd)}</span>
-              </div>
-              <div className="flex justify-between text-codiq-text-muted">
-                <span>{order.fulfilment === "pickup" ? "استلام من المتجر" : "التوصيل"}</span>
-                <span>{formatAmount(order.deliveryFeeIqd)}</span>
-              </div>
-              <div className="flex justify-between text-codiq-text-muted">
-                <span>الخصم{order.couponCode ? ` — كوبون ${order.couponCode}` : ""}</span>
-                <span>{formatAmount(order.discountIqd)}</span>
-              </div>
-              {order.loyaltyDiscountIqd > 0 ? (
-                <div className="flex justify-between text-codiq-text-muted">
-                  <span>
-                    خصم النقاط
-                    {order.loyaltyPointsSpent ? ` — ${order.loyaltyPointsSpent} نقطة` : ""}
-                  </span>
-                  <span>{formatAmount(order.loyaltyDiscountIqd)}</span>
-                </div>
-              ) : null}
-              <PlatformCouponRow
-                amount={order.platformDiscountIqd ? formatAmount(order.platformDiscountIqd) : null}
-              />
-              <div className="flex justify-between pt-1 font-bold text-codiq-text">
-                <span>الإجمالي</span>
-                <span>{formatAmount(order.totalIqd)}</span>
-              </div>
-              <ReceivedRows order={order} />
-            </div>
-          </Card>
-          <StatusHistory events={order.statusEvents ?? []} />
-        </div>
-        <aside className="space-y-5">
-          <Card as="section" look="lg soft">
-            <h3 className="text-base font-bold text-codiq-text">بيانات المستلم</h3>
-            <div className="mt-4 space-y-3 text-sm">
-              <p>
-                <span className="block text-[11px] font-bold text-codiq-text-muted">الاسم</span>
-                <span className="mt-1 block font-semibold text-codiq-text-secondary">
-                  {order.customerName}
-                </span>
-              </p>
-              {order.customerEmail ? (
-                <p>
-                  <span className="block text-[11px] font-bold text-codiq-text-muted">البريد</span>
-                  <span className="mt-1 block font-semibold text-codiq-text-secondary">
-                    {order.customerEmail}
-                  </span>
-                </p>
-              ) : null}
-              {order.recipientPhone ? (
-                <p>
-                  <span className="block text-[11px] font-bold text-codiq-text-muted">الهاتف</span>
-                  <span className="mt-1 block font-semibold text-codiq-text-secondary">
-                    {order.recipientPhone}
-                  </span>
-                </p>
-              ) : null}
-              <p data-testid="order-payment">
-                <span className="block text-[11px] font-bold text-codiq-text-muted">الدفع</span>
-                <span className="mt-1 block font-semibold text-codiq-text">
-                  {PAYMENT_METHOD_LABEL[order.paymentMethodCode ?? ""] ??
-                    order.paymentMethodCode ??
-                    "—"}
-                  {order.paymentStatus === "awaiting_transfer" ? (
-                    <Badge tone="warning" size="sm" className="mr-2">بانتظار التحويل</Badge>
-                  ) : order.paymentStatus === "awaiting_payment" ? (
-                    <Badge
-                      tone="warning"
-                      size="sm"
-                      className="mr-2"
-                      data-testid="order-awaiting-payment"
-                    >
-                      بانتظار الدفع الإلكترونيّ — لا تجهّزه بعد
-                    </Badge>
-                  ) : order.paymentStatus === "paid" ? (
-                    <Badge tone="success" size="sm" className="mr-2">مدفوع</Badge>
-                  ) : order.paymentStatus === "instalments" ? (
-                    <Badge tone="success" size="sm" className="mr-2">
-                      بالأقساط — اجمع التوصيل فقط
-                    </Badge>
-                  ) : order.paymentStatus === "refunded" ? (
-                    <Badge tone="neutral" size="sm" className="mr-2">أُعيد المبلغ</Badge>
-                  ) : null}
-                </span>
-              </p>
-              {order.customerNote ? (
-                <p data-testid="order-customer-note" className="rounded-2xl bg-codiq-surface p-3.5">
-                  <OrderFactLabel warning>ملاحظة الزبون</OrderFactLabel>
-                  <span className="mt-1 block whitespace-pre-wrap font-semibold leading-6 text-codiq-warning">
-                    {order.customerNote}
-                  </span>
-                </p>
-              ) : null}
-              <OrderAddress order={order} />
-            </div>
-          </Card>
-          <Card as="section" look="lg soft">
-            <h3 className="text-base font-bold text-codiq-text">بيانات تشغيلية</h3>
-            <div className="mt-4 space-y-3 text-sm">
-              <PaymentStatusFact status={order.paymentStatus} />
-              <OrderFact label="مصدر الطلب">{order.source}</OrderFact>
-              {scope.kind === "platform" && order.store ? (
-                <>
-                  <OrderFact label="المتجر">{order.store.name}</OrderFact>
-                  <OrderFact label="التاجر">{order.store.merchant?.businessName ?? "—"}</OrderFact>
-                </>
-              ) : null}
-            </div>
-          </Card>
-        </aside>
+        <StatusHistory events={order.statusEvents ?? []} />
+        <AboutCard order={order} scope={scope} />
       </div>
     </section>
   );

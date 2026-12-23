@@ -42,6 +42,7 @@ export type OrderLine = LineDiscount & {
   productId: string | null;
   sku: string | null;
   productName: string;
+  variantName?: string | null;
   quantity: number;
   unitPriceIqd: number;
   lineTotalIqd: number;
@@ -90,6 +91,7 @@ export type Order = OrderReceived & {
   paymentStatus: string;
   paymentMethodCode?: string;
   source: string;
+  viaMarket?: boolean;
   version: number;
   statusUpdatedAt: string;
   createdAt: string;

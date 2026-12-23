@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 262,
-  "oversizeFiles": 73,
-  "longFunctions": 398
+  "oversizeFiles": 72,
+  "longFunctions": 394
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -138,7 +138,7 @@
   },
   "phase1-backend/src/http/routes/storefront.ts": {
    "longLines": 0,
-   "oversize": 196,
+   "oversize": 189,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/team.ts": {
@@ -471,11 +471,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "phase1-backend/src/services/feature-flags.service.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "phase1-backend/src/services/finance/settlements.ts": {
    "longLines": 0,
    "oversize": 0,
@@ -581,11 +576,6 @@
    "oversize": 197,
    "longFunctions": 2
   },
-  "phase1-backend/src/services/prescription.service.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 3,
    "oversize": 578,
@@ -658,7 +648,7 @@
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
    "longLines": 3,
-   "oversize": 447,
+   "oversize": 385,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {
@@ -697,11 +687,6 @@
    "longFunctions": 2
   },
   "client/src/components/ActivityLog.tsx": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
-  "client/src/components/AddressForm.tsx": {
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
@@ -1121,11 +1106,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/components/order-workspace/detail.tsx": {
-   "longLines": 0,
-   "oversize": 281,
-   "longFunctions": 1
-  },
   "client/src/components/order-workspace/internal.tsx": {
    "longLines": 0,
    "oversize": 0,
@@ -1133,7 +1113,7 @@
   },
   "client/src/components/order-workspace/list.tsx": {
    "longLines": 1,
-   "oversize": 346,
+   "oversize": 345,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/market.tsx": {
@@ -1263,7 +1243,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 8,
-   "oversize": 390,
+   "oversize": 323,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1488,7 +1468,7 @@
   },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 2,
-   "oversize": 156,
+   "oversize": 153,
    "longFunctions": 2
   },
   "client/src/pages/OwnerDashboard.tsx": {
@@ -1533,7 +1513,7 @@
   },
   "client/src/pages/StorefrontProductPage.tsx": {
    "longLines": 0,
-   "oversize": 49,
+   "oversize": 3,
    "longFunctions": 1
   },
   "client/src/pages/StorefrontTrackOrderPage.tsx": {

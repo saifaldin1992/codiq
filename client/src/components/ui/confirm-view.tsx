@@ -93,7 +93,7 @@ function ConfirmButtons({
         data-testid="confirm-cancel"
         onClick={onCancel}
       >
-        {t("common.cancel")}
+        {request?.cancelLabel ?? t("common.cancel")}
       </Button>
     </div>
   );
