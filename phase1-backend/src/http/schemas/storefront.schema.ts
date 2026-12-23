@@ -124,6 +124,7 @@ export const checkoutSchema = z.object({
   couponCode: z.unknown().optional(),
   note: z.unknown().optional(),
   loyaltyPoints: z.unknown().optional(),
+  expectedTotalIqd: z.number().int().optional(), // ق-464: the total he pressed on
 });
 
 /**
@@ -140,6 +141,7 @@ export const guestCheckoutSchema = z.object({
   fullName: z.unknown().optional(),
   phone: z.unknown().optional(),
   email: z.unknown().optional(),
+  expectedTotalIqd: z.number().int().optional(), // ق-464
 });
 
 /** ق-201 — the one field that turns a guest into an account. */

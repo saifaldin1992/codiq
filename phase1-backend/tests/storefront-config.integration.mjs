@@ -241,6 +241,7 @@ try {
     token: tokenA,
     body: {
       guestCheckoutEnabled: false,
+      productLandingMode: "off",
       homeSections: [
         { key: "best_selling", enabled: true, title: "الأكثر طلباً" },
         { key: "reviews", enabled: false },

@@ -3,7 +3,7 @@ import type { Express } from "express";
 import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { loginCustomer, registerCustomer, setGuestPassword } from "../../auth/auth.service.js";
-import { guestCheckout, guestCustomerFor } from "../../services/guest-checkout.service.js";
+import { asGuest, guestAnswer, guestCheckout } from "../../services/guest-checkout.service.js";
 import { createTypedSession, verifyTypedSession } from "../../auth/identity.js";
 import { prisma } from "../../db/prisma.js";
 import {
@@ -503,10 +503,9 @@ export function registerStorefrontRoutes(app: Express) {
         .json({ order: result.order, replayed: result.replayed });
     })
   );
-  // ق-201 — buying without an account. The shopper's phone becomes a shadow
-  // customer row (see guest-checkout.service.ts), his guest cart is merged into
-  // it, and the SAME checkout runs. The session is issued BEFORE the checkout:
-  // whatever happens next, the cart the merge just consumed stays reachable.
+  // ق-201 — buying without an account. The shopper's phone becomes a shadow customer row
+  // (guest-checkout.service.ts) and the SAME checkout runs on the cart in his browser. The
+  // session comes with the order (ق-464): a refusal leaves him a guest, his cart as it was.
   app.post(
     "/store/:storeSlug/checkout/guest",
     asyncRoute(async (request, response) => {
@@ -515,23 +514,17 @@ export function registerStorefrontRoutes(app: Express) {
       // The same two budgets as the signed-in door (ق-196), the person's keyed on his phone.
       await limitOrders(request, "checkout", `guest:${phoneKey(request.body?.phone)}`);
       const body = parseOrThrow(guestCheckoutSchema, request.body ?? {});
-      const { customer, created } = await guestCustomerFor(store.id, body);
-      // ق-232: a session — and the row itself — only for a row this request
-      // created. A phone that already has history here places its order and gets
-      // the order back, nothing else: the number was never proof of the person.
+      const idempotencyKey = request.header("idempotency-key");
+      const placed = await asGuest(store.id, body, (customer) =>
+        guestCheckout(store.id, customer, guestCartToken(request), { ...body, idempotencyKey })
+      );
+      // ق-232: a session — and the row itself — only for a row this request created. A phone
+      // that already has history here gets its order back and nothing else.
+      const { customer, created, result } = placed;
       const accessToken = created ? await createTypedSession("customer", customer.id) : null;
       if (accessToken) setCustomerSession(response, store.slug, accessToken);
-      const result = await guestCheckout(store.id, customer, guestCartToken(request), {
-        ...body,
-        idempotencyKey: request.header("idempotency-key"),
-      });
       clearGuestCartCookie(response, store.slug);
-      response.status(result.replayed ? 200 : 201).json({
-        order: result.order,
-        replayed: result.replayed,
-        account: created ? customer : null,
-        accessToken,
-      });
+      response.status(result.replayed ? 200 : 201).json(guestAnswer(placed, accessToken));
     })
   );
   // ق-201 — a guest chooses a password and becomes an account, orders included.

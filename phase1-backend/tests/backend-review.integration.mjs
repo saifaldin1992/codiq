@@ -85,11 +85,13 @@ try {
     governorate: "Baghdad",
     phoneContact: "07798765432",
   });
-  const guestOrder = async (shopper, key, body = {}) =>
-    shopper.request(`/store/${slug}/checkout/guest`, {
+  const guestOrder = async (shopper, key, body = {}) => {
+    const { cart } = (await shopper.request(`/store/${slug}/cart`)).payload;
+    return shopper.request(`/store/${slug}/checkout/guest`, {
       method: "POST",
       headers: { "idempotency-key": `${testId}-${key}` },
       body: {
+        cartVersion: cart.version,
         fullName: "ضيف المراجعة",
         phone: "07798765432",
         address: address("حي المراجعة، دار ١"),
@@ -97,6 +99,7 @@ try {
         ...body,
       },
     });
+  };
   const addToCart = (shopper, quantity) =>
     shopper.request(`/store/${slug}/cart/items`, {
       method: "POST",

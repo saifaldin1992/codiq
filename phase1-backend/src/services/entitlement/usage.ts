@@ -100,12 +100,9 @@ export async function merchantUsage(
     // platform carry it», not «did the merchant keep the money».
     monthlyOrderCount(client, merchantId),
     client.productImage.aggregate({ where: { store: { merchantId } }, _sum: { byteSize: true } }),
-    // 19-د: prescriptions ride the same bucket and the same 5 MB ceiling as
-    // product images, and until now they were charged to NOBODY — a shopper on
-    // a pharmacy store could push megabytes into the merchant's bucket for
-    // free, and no plan ever noticed. Counting them here is what makes the
-    // `assertWithinPlanLimit` call in the upload path a real limit rather than
-    // a check against a number that never moves.
+    // 19-د, ق-466: prescriptions ride the same bucket and the same 5 MB ceiling as product
+    // images, so they are counted here — the merchant's own next upload meets the limit, never
+    // the shopper whose order waits for the prescription.
     client.orderPrescription.aggregate({
       where: { store: { merchantId } },
       _sum: { byteSize: true },

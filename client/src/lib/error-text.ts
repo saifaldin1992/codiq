@@ -12,11 +12,10 @@ export const ERROR_TEXT: Partial<Record<ApiErrorCode, string>> = {
   CART_EMPTY: "لا يمكن إتمام طلب من سلة فارغة.",
   INVALID_ADDRESS: "تحقق من بيانات العنوان ثم حاول مجددًا.",
   PAYMENT_METHOD_NOT_SUPPORTED: "طريقة الدفع المتاحة حاليًا هي الدفع عند الاستلام فقط.",
-  IDEMPOTENCY_KEY_REUSED:
-    "تعذر إكمال المحاولة الحالية. تم تحديث البيانات، راجع السلة ثم حاول مجددًا.",
+  IDEMPOTENCY_KEY_REUSED: "تغيّرت بيانات الطلب أثناء إرساله. راجعها ثم أكّد الطلب مرّة ثانية.",
   CART_VERSION_CONFLICT: "تم تحديث السلة. أعدنا تحميل أحدث بياناتها.",
-  CART_ALREADY_CHECKED_OUT: "تم تحويل هذه السلة إلى طلب سابقًا.",
-  CART_PRICE_CHANGED: "تغيّرت أسعار بعض منتجات سلتك. حدّثنا الأسعار — راجع الملخص ثم أكّد الطلب.",
+  CART_ALREADY_CHECKED_OUT: "طلبت هذه السلة من قبل. تجد الطلب في «طلباتي» أو «أين طلبي؟».",
+  CART_PRICE_CHANGED: "راجع السعر الجديد ثم أكّد الطلب.",
   PRODUCT_UNAVAILABLE: "أحد المنتجات لم يعد متاحًا. عدّل السلة ثم حاول مجددًا.",
   INSUFFICIENT_AVAILABLE_STOCK: "الكمية المطلوبة لم تعد متاحة بالكامل.",
   DELIVERY_UNAVAILABLE_FOR_GOVERNORATE:

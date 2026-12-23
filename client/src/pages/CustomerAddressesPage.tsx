@@ -8,6 +8,7 @@
  * of it could be fixed, and the list only ever grew. The sibling act — pulling
  * back a return request — had its button; this one did not.
  */
+import "@/i18n/for-customer-account"; // first: its words
 import { useDeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
@@ -27,7 +28,7 @@ export default function CustomerAddressesPage() {
   const { slug, customer, loading, setNotice } = useStorefront();
   const [, navigate] = useLocation();
   const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const { areas, loadingAreas } = useDeliveryAreas(slug, Boolean(customer));
+  const where = useDeliveryAreas(slug, Boolean(customer));
   const [editing, setEditing] = useState<Editing>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -193,14 +194,13 @@ export default function CustomerAddressesPage() {
             idPrefix="address"
             draft={editing.draft}
             onChange={(draft) => setEditing({ ...editing, draft })}
-            areas={areas}
-            loadingAreas={loadingAreas}
+            where={where}
           />
           <div className="mt-5 flex gap-2">
             <Button
               type="submit"
               data-testid="address-save"
-              disabled={busy || loadingAreas || areas.length === 0}
+              disabled={busy || where.areas.length === 0}
               className="h-11 px-6 font-bold"
             >
               {busy ? (

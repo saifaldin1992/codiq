@@ -25,6 +25,10 @@ export type CheckoutInput = {
   loyaltyPoints?: unknown;
   fulfilment?: unknown;
   platformCouponWalletId?: unknown;
+  /** ق-464: the total the shopper pressed on; when it was sent, no other total is charged. */
+  expectedTotalIqd?: unknown;
+  /** ق-464: a guest's own cart (the token in his browser) — set by the guest door only. */
+  guestCartToken?: string;
   /** Marketplace M13a: set by the market's checkout only. */
   marketPayment?: "card" | "instalments" | "partner";
   /** ق-300: set only by the market's checkout — the order pays the market's commission. */

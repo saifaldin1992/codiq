@@ -24,7 +24,9 @@ import {
 import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Notice } from "@/components/ui/notice";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
+import { governorateLabel } from "@shared/geo/governorates";
 
 
 // One neutral sentence for every miss — the anti-enumeration guarantee reaches
@@ -174,7 +176,7 @@ export default function StorefrontTrackOrderPage() {
                   {order.governorate ? (
                     <>
                       <MapPin className="h-4 w-4" />
-                      {order.governorate}
+                      {governorateLabel(order.governorate)}
                     </>
                   ) : (
                     "—"
@@ -193,7 +195,7 @@ export default function StorefrontTrackOrderPage() {
               </p>
             )}
             <p className="mt-6 rounded-2xl bg-codiq-canvas p-3 text-xs leading-5 text-codiq-text-muted">
-              يعرض هذا المسار حالة الطلب وتوقيتها فقط، دون ملاحظات داخلية أو جهات تشغيل.
+              {t("orders.path.hint")}
             </p>
           </Card>
         </div>

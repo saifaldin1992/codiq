@@ -51,6 +51,7 @@ function GuestFields({ order }: { order: OrderView }) {
           data-testid="guest-phone"
           value={guestPhone}
           onChange={(event) => setGuestPhone(event.target.value)}
+          type="tel"
           inputMode="tel"
           autoComplete="tel"
           dir="ltr"

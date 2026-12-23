@@ -3,12 +3,13 @@
  * the guest's name and number, the payment method, and the key that makes a repeated press one
  * order. What the numbers add up to is `sums.ts`; sending the order is `place-order.ts`.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { type AddressDraft, emptyAddress } from "@/components/AddressForm";
 import * as extras from "@/components/storefront/checkout-extras";
 import { useCartBundleSaving } from "@/components/storefront/bundles/cart-saving";
 import { useDeliveryAreas } from "@/components/storefront/use-delivery-areas";
+import { useServerTotal } from "@/components/storefront/use-server-total";
 import { useStorefront } from "@/components/StorefrontProvider";
 import {
   type Address,
@@ -65,6 +66,7 @@ function useAddresses({ slug, customer }: Store, setPageError: (message: string 
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [loadingAddresses, setLoadingAddresses] = useState(true);
 
+  // ق-464: with no address on file the form is open at once — nothing to press first.
   const loadAddresses = useCallback(async () => {
     if (!customer) {
       setLoadingAddresses(false);
@@ -74,6 +76,7 @@ function useAddresses({ slug, customer }: Store, setPageError: (message: string 
     try {
       const result = await storefrontApi.addresses(slug);
       setAddresses(result.addresses);
+      if (!result.addresses.length) setShowAddressForm(true);
       setSelectedAddressId((current) =>
         current && result.addresses.some((address) => address.id === current)
           ? current
@@ -98,27 +101,46 @@ function useAddresses({ slug, customer }: Store, setPageError: (message: string 
   return { addresses, setAddresses, loadingAddresses, loadAddresses, ...chosen, ...quote };
 }
 
-/** Phase 20B-1: the preview is advisory; a coupon the checkout rejects clears the applied state. */
-function useCoupon(slug: string, renewKey: () => void) {
+/**
+ * Phase 20B-1: the preview is advisory; a coupon the checkout rejects clears the applied state.
+ * ق-464: a cart that changed asks for its discount again, so the total is never an old one.
+ */
+function useCoupon(slug: string, cartVersion: number | undefined, renewKey: () => void) {
   const [couponDraft, setCouponDraft] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponPreview | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const code = appliedCoupon?.code;
+
+  const priceCoupon = useCallback(
+    async (wanted: string) => {
+      setApplyingCoupon(true);
+      setCouponError(null);
+      try {
+        setAppliedCoupon((await storefrontApi.couponPreview(slug, wanted)).preview);
+      } catch (error) {
+        setAppliedCoupon(null);
+        setCouponError(errorMessage(error));
+      } finally {
+        setApplyingCoupon(false);
+      }
+    },
+    [slug]
+  );
+  const recheckCoupon = useCallback(() => {
+    if (code) void priceCoupon(code);
+  }, [code, priceCoupon]);
+  const pricedAt = useRef(cartVersion);
+  useEffect(() => {
+    if (pricedAt.current === cartVersion) return;
+    pricedAt.current = cartVersion;
+    recheckCoupon();
+  }, [cartVersion, recheckCoupon]);
 
   async function applyCoupon() {
     if (!couponDraft.trim() || applyingCoupon) return;
-    setApplyingCoupon(true);
-    setCouponError(null);
-    try {
-      const result = await storefrontApi.couponPreview(slug, couponDraft.trim());
-      setAppliedCoupon(result.preview);
-      renewKey();
-    } catch (error) {
-      setAppliedCoupon(null);
-      setCouponError(errorMessage(error));
-    } finally {
-      setApplyingCoupon(false);
-    }
+    await priceCoupon(couponDraft.trim());
+    renewKey();
   }
 
   function clearCoupon() {
@@ -129,26 +151,31 @@ function useCoupon(slug: string, renewKey: () => void) {
   }
 
   const applied = { appliedCoupon, setAppliedCoupon, couponError, setCouponError };
-  return { couponDraft, setCouponDraft, applyingCoupon, applyCoupon, clearCoupon, ...applied };
+  const asking = { couponDraft, setCouponDraft, applyingCoupon, applyCoupon, clearCoupon };
+  return { ...asking, recheckCoupon, ...applied };
 }
 
-/** ق-201: who is buying, when nobody is signed in, and the address he types. */
-function useGuest(guestMode: boolean) {
+/**
+ * Who is buying and the address he types. A guest is his own recipient until he says otherwise
+ * (ق-465), so his name is asked once; a signed-in shopper's new address starts from his account.
+ */
+function useBuyer(customer: Store["customer"]) {
   const [draft, setDraft] = useState<AddressDraft>(emptyAddress);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
-  // A guest's recipient phone is his own phone until he says otherwise.
+  const [otherRecipient, setOtherRecipient] = useState(false);
+  const name = customer?.fullName ?? "";
+  const phone = customer?.phoneNormalized ?? "";
   useEffect(() => {
-    if (guestMode && !draft.phoneContact && guestPhone)
-      setDraft((current) => ({ ...current, phoneContact: guestPhone }));
-  }, [guestMode, guestPhone, draft.phoneContact]);
-  useEffect(() => {
-    if (guestMode && !draft.recipientName && guestName)
-      setDraft((current) => ({ ...current, recipientName: guestName }));
-  }, [guestMode, guestName, draft.recipientName]);
+    setDraft((typed) => ({
+      ...typed,
+      recipientName: typed.recipientName || name,
+      phoneContact: typed.phoneContact || phone,
+    }));
+  }, [name, phone]);
   const typed = { guestName, setGuestName, guestPhone, setGuestPhone, guestEmail, setGuestEmail };
-  return { draft, setDraft, ...typed };
+  return { draft, setDraft, otherRecipient, setOtherRecipient, ...typed };
 }
 
 /** ق-209: which of the merchant's switched-on methods he picked. */
@@ -170,6 +197,9 @@ export function useCheckout() {
   const [, navigate] = useLocation();
   const [pageError, setPageError] = useState<string | null>(null);
   const [refused, setRefused] = useState<RefusedCartLine[]>([]);
+  // ق-464: the refusal is about the price — news to read, not something that went wrong.
+  const [priceMoved, setPriceMoved] = useState(false);
+  const [savingReads, setSavingReads] = useState(0);
   const [accountExists, setAccountExists] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() => newAttemptKey());
@@ -180,18 +210,21 @@ export function useCheckout() {
   const [note, setNote] = useState("");
   const guestMode = !customer && Boolean(config?.guestCheckout);
   const asked = {
-    bundleSaving: useCartBundleSaving(slug, cart), // م-4: off the total, before the coupon
+    bundleSaving: useCartBundleSaving(slug, cart, savingReads), // م-4: before the coupon
+    readSavingAgain: () => setSavingReads((times) => times + 1),
     // ق-162: the governorates this store delivers to, loaded once and publicly BEFORE he types:
     // a field that makes him guess a value the server matches exactly refuses him at the end.
     ...useDeliveryAreas(slug),
     ...useAddresses(store, setPageError),
-    ...useCoupon(slug, () => setIdempotencyKey(newAttemptKey())),
-    ...useGuest(guestMode),
+    ...useCoupon(slug, cart?.version, () => setIdempotencyKey(newAttemptKey())),
+    ...useBuyer(customer),
+    ...useServerTotal(),
     ...useMethod(config),
   };
   const points = { loyaltyPoints, setLoyaltyPoints, loyaltyDiscountIqd, setLoyaltyDiscountIqd };
-  const said = { pageError, setPageError, refused, setRefused, accountExists, setAccountExists };
+  const said = { pageError, setPageError, refused, setRefused, priceMoved, setPriceMoved };
   const attempt = { submitting, setSubmitting, idempotencyKey, setIdempotencyKey, note, setNote };
-  return { ...store, navigate, guestMode, ...asked, ...points, ...said, ...attempt };
+  const door = { accountExists, setAccountExists };
+  return { ...store, navigate, guestMode, ...asked, ...points, ...said, ...door, ...attempt };
 }
 export type Checkout = ReturnType<typeof useCheckout>;

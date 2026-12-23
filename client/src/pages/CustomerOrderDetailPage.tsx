@@ -24,6 +24,7 @@ import { PrescriptionSection } from "@/components/storefront/order/prescription-
 import { StorefrontDigitalItems } from "@/components/digital/received-items";
 import { RequestReturnPanel } from "@/components/storefront/request-return-panel";
 import { CancelOrderSection } from "@/components/storefront/order/cancel-order-section";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
 
 export default function CustomerOrderDetailPage() {
@@ -168,8 +169,7 @@ export default function CustomerOrderDetailPage() {
           </div>
           <OrderStatusTimeline events={order.statusEvents} />
           <p className="mt-6 rounded-2xl bg-codiq-canvas p-3 text-xs leading-5 text-codiq-text-muted">
-            يعرض هذا المسار حالة الطلب وتوقيتها فقط. لا يتضمن ملاحظات أو جهات تشغيل داخلية أو تفاصيل
-            مخزون.
+            {t("orders.path.hint")}
           </p>
         </Card>
       </div>

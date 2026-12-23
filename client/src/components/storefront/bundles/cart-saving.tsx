@@ -11,10 +11,13 @@ import { formatIqd } from "@/lib/storefront-api";
 
 const NONE: CartBundles = { bundles: [], totalIqd: 0 };
 
-export function useCartBundleSaving(slug: string, cart: Cart | null) {
+/** `asked` grows when the saving is to be read again for the same cart. */
+export function useCartBundleSaving(slug: string, cart: Cart | null, asked = 0) {
   const [saving, setSaving] = useState<CartBundles>(NONE);
-  // What the saving depends on: the lines and their quantities, not the cart object's identity.
-  const key = (cart?.items ?? []).map((item) => `${item.id}:${item.quantity}`).join(",");
+  // What the saving depends on: the lines, their quantities and prices — not the cart's identity.
+  const key = (cart?.items ?? [])
+    .map((item) => `${item.id}:${item.quantity}:${item.priceSnapshotIqd}`)
+    .join(",");
   useEffect(() => {
     let live = true;
     if (!key) {
@@ -28,7 +31,7 @@ export function useCartBundleSaving(slug: string, cart: Cart | null) {
     return () => {
       live = false;
     };
-  }, [slug, key]);
+  }, [slug, key, asked]);
   return saving;
 }
 

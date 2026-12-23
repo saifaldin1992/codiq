@@ -551,15 +551,13 @@ try {
   await shopperPage.getByLabel("تأكيد كلمة المرور").fill("Phase20BCustomerPass123!");
   await shopperPage.getByRole("button", { name: "إنشاء الحساب" }).click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/checkout$`));
-  await shopperPage.getByRole("button", { name: "عنوان جديد" }).click();
   await shopperPage.getByLabel("اسم المستلم").fill("عميلة النمو");
   await shopperPage.getByLabel("هاتف المستلم").fill("+9647722223333");
   await shopperPage.getByLabel("العنوان التفصيلي").fill("شارع النمو 20B");
   await shopperPage.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await shopperPage.getByLabel("المحافظة").selectOption("Baghdad");
-  await shopperPage.getByRole("button", { name: "حفظ العنوان وحساب التوصيل" }).click();
-  await shopperPage.getByText("التوصيل — Baghdad").waitFor();
+  await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.locator("#checkout-coupon").fill("SAVE10");
   await shopperPage.getByRole("button", { name: "تطبيق" }).click();
   await shopperPage.getByText("الخصم (SAVE10)").waitFor();
@@ -632,7 +630,7 @@ try {
   await shopperPage.getByLabel("السلة، 1 عناصر").waitFor();
   await shopperPage.goto(`${base}/store/${storeSlug}/cart`);
   await shopperPage.getByRole("button", { name: "إتمام الطلب" }).click();
-  await shopperPage.getByText("التوصيل — Baghdad").waitFor();
+  await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   const rxOrderId = new URL(shopperPage.url()).pathname.split("/").at(-1);

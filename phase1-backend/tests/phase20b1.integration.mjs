@@ -1196,8 +1196,8 @@ try {
     data: { byteSize: bumped.byteSize },
   });
 
-  // …and the charge is a real refusal, not bookkeeping: pin the plan's storage
-  // allowance to what is already used and the next upload is turned away.
+  // ق-466: a full plan is the merchant's affair, not the shopper's. Pin the plan's storage to
+  // what is already used: the picture her order waits for is still taken, and still counted.
   const customerCap = await registerCustomer(storeA.slug, "زبونة السقف");
   const cartCap = await cartWith(storeA.slug, customerCap.token, rxProduct.id, 1);
   const capOrder = (await doCheckout(storeA.slug, customerCap, cartCap, {})).payload.order;
@@ -1223,18 +1223,9 @@ try {
     data: { limitValue: storageFeature.limitValue },
   });
   await applyPlanTermsNow(prisma, freePlanRow.id); // phase 30: publish + renew so the clamp applies
-  assert.equal(
-    overCap.status,
-    403,
-    `19-د: an upload past the plan's storage allowance must be refused — ${JSON.stringify(overCap.payload)}`
-  );
-  assert.equal(overCap.payload.error.code, "PLAN_LIMIT_EXCEEDED");
-  // Refused BEFORE the put, so the refusal itself stores nothing.
-  assert.deepEqual(
-    await objectKeysUnder(`prescriptions/${storeA.id}/${capOrder.id}/`),
-    [],
-    "a refused upload must leave no object behind"
-  );
+  assert.equal(overCap.status, 201, `ق-466: ${JSON.stringify(overCap.payload)}`);
+  assert.equal(overCap.payload.prescriptionStatus, "pending_review");
+  assert.equal((await objectKeysUnder(`prescriptions/${storeA.id}/${capOrder.id}/`)).length, 1);
 
   summary.prescriptionWaste = {
     concurrentUploads: CONCURRENT_UPLOADS,

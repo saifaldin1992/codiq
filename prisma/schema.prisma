@@ -356,8 +356,9 @@ model Store {
   policyPrivacy             String?                   @map("policy_privacy") @db.Text
   policyDelivery            String?                   @map("policy_delivery") @db.Text
   guestCheckoutEnabled      Boolean                   @default(true) @map("guest_checkout_enabled")
-  /// م-1: the ad landing template — off, every product, or the ones marked `landingEnabled`.
-  productLandingMode        String                    @default("off") @map("product_landing_mode") @db.Text
+  /// م-1: the order form on the product page — off, every product, or the ones marked
+  /// `landingEnabled`. On in every store opened since ق-465 (ق-395).
+  productLandingMode        String                    @default("all") @map("product_landing_mode") @db.Text
   /// ق-286: may search engines index the store? New stores start hidden.
   searchIndexingEnabled     Boolean                   @default(false) @map("search_indexing_enabled")
   trustBadges               String[]                  @default([]) @map("trust_badges")

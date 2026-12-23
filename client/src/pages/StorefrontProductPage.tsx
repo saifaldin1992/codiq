@@ -7,7 +7,7 @@ import { BoughtTogether } from "@/components/BoughtTogether";
 import { WishlistButton } from "@/components/WishlistButton";
 import { ProductReviews, Stars } from "@/components/ProductReviews";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { Minus, Plus } from "lucide-react";
 import { ProductActions } from "@/components/storefront/landing/actions";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { StorefrontVariantPicker } from "@/components/variants/storefront-picker
 import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
 import { SaleCountdown } from "@/components/storefront/sale-countdown";
 import { ProductBadges } from "@/components/storefront/product-badges";
+import { RelatedRail } from "@/components/storefront/related-rail";
 import { ProductDetails } from "@/components/storefront/product-details";
 import { categoryPath } from "@/lib/category-tree";
 import {
@@ -25,12 +26,11 @@ import {
   formatIqd,
   ProductDetail,
   ProductVariantOption,
-  RelatedProduct,
   storefrontApi,
 } from "@/lib/storefront-api";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { trackAddToCart } from "@/lib/storefront-pixels";
-import { iqd, numberFormat as number } from "@/lib/locale";
+import { numberFormat as number } from "@/lib/locale";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 
 // Phase 20A: the available default, else the first available, else the default (sold out).
@@ -42,60 +42,6 @@ function initialVariantId(variants: ProductVariantOption[]) {
     variants.find((variant) => variant.isDefault) ??
     variants[0];
   return picked?.id ?? null;
-}
-
-/** ق-200 «عناصر قد تعجبك» — siblings, with no evidence claimed (that is BoughtTogether's job). */
-function RelatedRail({ slug, productId }: { slug: string; productId: string }) {
-  const [items, setItems] = useState<RelatedProduct[]>([]);
-  useEffect(() => {
-    let alive = true;
-    storefrontApi
-      .related(slug, productId)
-      .then((data) => {
-        if (alive) setItems(data.related);
-      })
-      .catch(() => {
-        if (alive) setItems([]);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [slug, productId]);
-  if (!items.length) return null;
-  return (
-    <section className="space-y-3" aria-labelledby="related-heading" data-testid="related-products">
-      <h2 id="related-heading" className="text-lg font-black text-[var(--storefront-text)]">
-        عناصر قد تعجبك
-      </h2>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {items.map((item) => (
-          <li key={item.productId}>
-            <Link
-              href={`/store/${slug}/products/${item.productId}`}
-              className="block h-full rounded-2xl border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-3 transition hover:shadow-md"
-            >
-              <div className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-[var(--storefront-accent-soft)]">
-                {item.imageId ? (
-                  <img
-                    src={storefrontApi.imageUrl(slug, item.productId, item.imageId)}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : null}
-              </div>
-              <p className="mt-2 line-clamp-2 text-center text-sm font-bold text-[var(--storefront-text)]">
-                {item.name}
-              </p>
-              <p className="mt-0.5 text-center text-sm font-black tabular-nums text-[var(--storefront-accent)]">
-                {iqd(item.priceIqd)}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
 }
 
 export default function StorefrontProductPage() {
@@ -128,6 +74,12 @@ export default function StorefrontProductPage() {
   useEffect(() => {
     void load();
   }, [storeSlug, productId]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** ق-464: the product again under a form half filled in; without an answer the page stays. */
+  const refreshPrice = () =>
+    latest(storefrontApi.product(storeSlug, productId, { cache: "reload" })).then(
+      (data) => setProduct(data.product),
+      () => undefined
+    );
   const variants = useMemo(() => product?.variants ?? [], [product]);
   // One variant: no picker; a lone non-default one is sent explicitly (legacy needs a default).
   const selectedVariant =
@@ -328,6 +280,7 @@ export default function StorefrontProductPage() {
               signedIn={customer !== null}
               onAdd={() => void add()}
               onBuyNow={() => void buyNow()}
+              onStale={() => void refreshPrice()}
             />
             <p className="mt-3 text-xs text-[var(--storefront-muted)]">
               يُحفظ السعر في السلة عند الإضافة ويجري التحقق النهائي عند تأكيد الطلب.

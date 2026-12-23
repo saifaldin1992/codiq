@@ -1,5 +1,6 @@
 import type { InvoiceChoice } from "@/lib/invoice-settings";
 import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
+import { governorateLabel } from "@shared/geo/governorates";
 /**
  * The three papers the order print sheet prints (MD-2): the shipping label, the invoice and
  * the picking list, and the order shape they read. Split from OrderPrintSheet, which keeps the
@@ -99,7 +100,7 @@ export function Address({ order }: { order: PrintOrder }) {
         <Ltr>{order.recipientPhone}</Ltr>
       </p>
       <p className="mt-1 text-sm font-semibold leading-6">
-        {order.shippingGovernorate} — {order.shippingAddressLine1}
+        {governorateLabel(order.shippingGovernorate)} — {order.shippingAddressLine1}
         {order.shippingAddressLine2 ? ` — ${order.shippingAddressLine2}` : ""}
       </p>
     </>

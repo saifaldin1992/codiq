@@ -4,9 +4,15 @@
  */
 import { HttpError } from "../../auth/auth.errors.js";
 
-/** Does this product open as a landing page? The store's mode, and in `selected` its own mark. */
-export function landingOn(mode: string, productMarked: boolean): boolean {
-  return mode === "all" || (mode === "selected" && productMarked);
+type LandingFacts = { landingEnabled: boolean; digitalKind: string | null };
+
+/**
+ * Does this product's page carry the order form? The store's mode, and in `selected` its own
+ * mark. Never a digital product (ق-318): the form asks where to deliver, and it goes nowhere.
+ */
+export function landingOn(mode: string, product: LandingFacts): boolean {
+  if (product.digitalKind !== null) return false;
+  return mode === "all" || (mode === "selected" && product.landingEnabled);
 }
 
 type LandingSwitches = { productLandingMode?: string; guestCheckoutEnabled?: boolean };
@@ -24,6 +30,6 @@ export function assertLandingHasGuestCheckout(
     throw new HttpError(
       422,
       "LANDING_NEEDS_GUEST_CHECKOUT",
-      "قالب صفحة الإعلان يحتاج الشراء كضيف — فعّله معه، أو أطفئ القالب أولاً."
+      "نموذج الطلب في صفحة المنتج يحتاج الشراء كضيف — فعّله معه، أو أوقف النموذج أولاً."
     );
 }

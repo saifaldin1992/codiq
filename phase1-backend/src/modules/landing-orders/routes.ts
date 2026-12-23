@@ -6,7 +6,7 @@
  */
 import type { Express } from "express";
 import { createTypedSession } from "../../auth/identity.js";
-import { guestCustomerFor } from "../../services/guest-checkout.service.js";
+import { asGuest, guestAnswer } from "../../services/guest-checkout.service.js";
 import { mergeGuestCartIntoCustomer } from "../../services/storefront.service.js";
 import {
   asyncRoute,
@@ -31,25 +31,20 @@ export function registerLandingOrderRoutes(app: Express) {
       const input = parseOrThrow(landingOrderSchema, request.body ?? {});
       // The product first: a product the template is off for creates no customer row.
       const variant = await landingVariant(store.id, input.variantId);
-      const { customer, created } = await guestCustomerFor(store.id, input);
+      const idempotencyKey = request.header("idempotency-key");
+      const placed = await asGuest(store.id, input, (customer) =>
+        placeLandingOrder(store.id, customer, variant, { ...input, idempotencyKey })
+      );
+      const { customer, created, result } = placed;
       const accessToken = created ? await createTypedSession("customer", customer.id) : null;
-      if (accessToken) setCustomerSession(response, store.slug, accessToken);
-      const result = await placeLandingOrder(store.id, customer, variant, {
-        ...input,
-        idempotencyKey: request.header("idempotency-key"),
-      });
       // A new row came with a session, and a session's cart is the row's: what he browsed as a
       // guest moves there, so it is still in his cart after the order — and still not in it.
       if (accessToken) {
+        setCustomerSession(response, store.slug, accessToken);
         await mergeGuestCartIntoCustomer(store.id, customer.id, guestCartToken(request));
         clearGuestCartCookie(response, store.slug);
       }
-      response.status(result.replayed ? 200 : 201).json({
-        order: result.order,
-        replayed: result.replayed,
-        account: created ? customer : null,
-        accessToken,
-      });
+      response.status(result.replayed ? 200 : 201).json(guestAnswer(placed, accessToken));
     })
   );
 }

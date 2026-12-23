@@ -17,6 +17,8 @@ export type ApiErrorCode =
   // already written the true price onto the cart, so a refresh shows the shopper
   // what he will pay and his next tap goes through.
   | "CART_PRICE_CHANGED"
+  // ق-464: a fee, a coupon or a bundle moved since the total on the button was drawn.
+  | "ORDER_TOTAL_CHANGED"
   | "PRODUCT_UNAVAILABLE"
   | "INSUFFICIENT_AVAILABLE_STOCK"
   | "DELIVERY_UNAVAILABLE_FOR_GOVERNORATE"

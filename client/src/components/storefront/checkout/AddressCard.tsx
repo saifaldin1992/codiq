@@ -4,6 +4,8 @@ import { LoadingState } from "@/components/StorefrontStates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
+import { governorateLabel } from "@shared/geo/governorates";
 import { heading } from "./look";
 import type { OrderView } from "./sums";
 
@@ -11,14 +13,16 @@ import type { OrderView } from "./sums";
 export function AddressCard({ order }: { order: OrderView }) {
   const { digitalOnly, customer, guestMode, loadingAddresses, addresses } = order;
   const { showAddressForm, setShowAddressForm, setPageError } = order;
+  // Not merely hidden: a field nobody sees would still be required.
+  if (digitalOnly) return null;
   return (
-    <Card as="section" look="lg line" hidden={digitalOnly}>
+    <Card as="section" look="lg line">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <MapPin className="h-5 w-5 text-codiq-accent" />
           <h2 className={heading}>عنوان التسليم</h2>
         </div>
-        {customer ? (
+        {customer && addresses.length ? (
           <Button
             type="button"
             variant="ghost"
@@ -35,7 +39,10 @@ export function AddressCard({ order }: { order: OrderView }) {
         ) : null}
       </div>
       {guestMode || showAddressForm ? (
-        <TypedAddress order={order} />
+        <>
+          <TypedAddress order={order} />
+          {guestMode ? <OtherRecipient order={order} /> : null}
+        </>
       ) : loadingAddresses ? (
         <div className="mt-5">
           <LoadingState label="جارٍ تحميل العناوين…" />
@@ -51,17 +58,34 @@ export function AddressCard({ order }: { order: OrderView }) {
   );
 }
 
-function TypedAddress({ order: { draft, setDraft, areas, loadingAreas } }: { order: OrderView }) {
+function TypedAddress({ order }: { order: OrderView }) {
+  const { draft, setDraft, guestMode, otherRecipient } = order;
   return (
     <div className="mt-5">
       <AddressForm
         idPrefix="checkout"
         draft={draft}
         onChange={setDraft}
-        areas={areas}
-        loadingAreas={loadingAreas}
+        where={order}
+        recipient={!guestMode ? "buyer" : otherRecipient ? "other" : "none"}
       />
     </div>
+  );
+}
+
+/** ق-465: the two fields of a recipient who is not the buyer, only when he asks for them. */
+function OtherRecipient({ order }: { order: OrderView }) {
+  return (
+    <label className="mt-4 flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
+      <input
+        type="checkbox"
+        data-testid="other-recipient"
+        checked={order.otherRecipient}
+        onChange={(event) => order.setOtherRecipient(event.target.checked)}
+        className="h-4 w-4 accent-codiq-accent"
+      />
+      {t("checkout.recipient.other")}
+    </label>
   );
 }
 
@@ -96,7 +120,7 @@ function SavedAddresses({
               ) : null}
             </span>
             <span className="mt-1 block text-sm leading-6 text-codiq-text-muted">
-              {address.fullAddress}، {address.city}، {address.governorate}
+              {address.fullAddress}، {address.city}، {governorateLabel(address.governorate)}
             </span>
             <span className="mt-1 block text-xs font-bold text-codiq-text-secondary" dir="ltr">
               {address.phoneContactNormalized}

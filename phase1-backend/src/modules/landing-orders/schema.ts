@@ -15,6 +15,7 @@ export const landingOrderSchema = z
     city: z.unknown().optional(),
     fullAddress: z.unknown().optional(),
     note: z.unknown().optional(),
+    expectedTotalIqd: z.number().int().optional(), // ق-464: the total under the form
   })
   .strict();
 

@@ -721,6 +721,7 @@
                   "ORDER_NOT_RETURNED",
                   "ORDER_PAYMENT_PENDING",
                   "ORDER_TAGS_CONFLICT",
+                  "ORDER_TOTAL_CHANGED",
                   "ORDER_TOTAL_TOO_LARGE",
                   "ORDER_TRANSITION_FAILED",
                   "ORDER_VERSION_CONFLICT",
@@ -2082,7 +2083,12 @@
           "governorate": {},
           "city": {},
           "fullAddress": {},
-          "note": {}
+          "note": {},
+          "expectedTotalIqd": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
         },
         "required": [
           "variantId"
@@ -8006,7 +8012,12 @@
           "paymentMethodCode": {},
           "couponCode": {},
           "note": {},
-          "loyaltyPoints": {}
+          "loyaltyPoints": {},
+          "expectedTotalIqd": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
         }
       },
       "storefront.createAddressSchema": {
@@ -8030,7 +8041,12 @@
           "note": {},
           "fullName": {},
           "phone": {},
-          "email": {}
+          "email": {},
+          "expectedTotalIqd": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
         }
       },
       "storefront.loginCustomerSchema": {
@@ -24838,7 +24854,7 @@
             ]
           },
           "409": {
-            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `IDEMPOTENCY_KEY_REUSED` · `STORE_NOT_ACCEPTING_ORDERS`",
+            "description": "`CART_VERSION_CONFLICT` · `STORE_NOT_ACCEPTING_ORDERS`",
             "content": {
               "application/json": {
                 "schema": {
@@ -24847,9 +24863,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "CART_ALREADY_CHECKED_OUT",
               "CART_VERSION_CONFLICT",
-              "IDEMPOTENCY_KEY_REUSED",
               "STORE_NOT_ACCEPTING_ORDERS"
             ]
           },
@@ -24867,7 +24881,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `INSTALMENT_AMOUNT_CHANGED` · `INSTALMENT_CODE_WRONG` · `INSTALMENT_PLAN_EXPIRED` · `INSTALMENT_PLAN_REQUIRED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `INSTALMENT_AMOUNT_CHANGED` · `INSTALMENT_CODE_WRONG` · `INSTALMENT_PLAN_EXPIRED` · `INSTALMENT_PLAN_REQUIRED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -24878,7 +24892,6 @@
             "x-codiq-error-codes": [
               "ADDON_UNAVAILABLE",
               "CART_EMPTY",
-              "CART_PRICE_CHANGED",
               "INSTALMENT_AMOUNT_CHANGED",
               "INSTALMENT_CODE_WRONG",
               "INSTALMENT_PLAN_EXPIRED",
@@ -72320,7 +72333,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `PLAN_LIMIT_EXCEEDED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -72331,7 +72344,6 @@
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
-              "PLAN_LIMIT_EXCEEDED",
               "STORE_BOUNDARY_DENIED"
             ]
           },
@@ -100450,7 +100462,7 @@
             ]
           },
           "409": {
-            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `IDEMPOTENCY_KEY_REUSED` · `PLATFORM_COUPON_USED` · `STORE_NOT_ACCEPTING_ORDERS`",
+            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `IDEMPOTENCY_KEY_REUSED` · `ORDER_TOTAL_CHANGED` · `PLATFORM_COUPON_USED` · `STORE_NOT_ACCEPTING_ORDERS`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100462,6 +100474,7 @@
               "CART_ALREADY_CHECKED_OUT",
               "CART_VERSION_CONFLICT",
               "IDEMPOTENCY_KEY_REUSED",
+              "ORDER_TOTAL_CHANGED",
               "PLATFORM_COUPON_USED",
               "STORE_NOT_ACCEPTING_ORDERS"
             ]
@@ -100593,7 +100606,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY` · `INVALID_PHONE`",
+            "description": "`INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100602,12 +100615,11 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_JSON_BODY",
-              "INVALID_PHONE"
+              "INVALID_JSON_BODY"
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `CUSTOMER_DISABLED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `CUSTOMER_DISABLED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100617,7 +100629,8 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "CUSTOMER_DISABLED"
+              "CUSTOMER_DISABLED",
+              "STORE_BOUNDARY_DENIED"
             ]
           },
           "404": {
@@ -100635,7 +100648,7 @@
             ]
           },
           "409": {
-            "description": "`CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `MERCHANT_INVITATION_PENDING`",
+            "description": "`CART_VERSION_CONFLICT` · `CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `STORE_NOT_ACCEPTING_ORDERS`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100644,9 +100657,10 @@
               }
             },
             "x-codiq-error-codes": [
+              "CART_VERSION_CONFLICT",
               "CUSTOMER_ACCOUNT_EXISTS",
               "EMAIL_TAKEN",
-              "MERCHANT_INVITATION_PENDING"
+              "STORE_NOT_ACCEPTING_ORDERS"
             ]
           },
           "413": {
@@ -100663,7 +100677,7 @@
             ]
           },
           "422": {
-            "description": "`CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100672,10 +100686,18 @@
               }
             },
             "x-codiq-error-codes": [
+              "ADDON_UNAVAILABLE",
               "CART_EMPTY",
               "GUEST_CHECKOUT_DISABLED",
+              "INSUFFICIENT_AVAILABLE_STOCK",
+              "INVALID_FULFILMENT",
               "INVALID_FULL_NAME",
               "INVALID_INCIDENT",
+              "ORDER_LIMIT_EXCEEDED",
+              "ORDER_TOTAL_TOO_LARGE",
+              "PICKUP_NOT_AVAILABLE",
+              "PRODUCT_UNAVAILABLE",
+              "STORE_ON_VACATION",
               "VALIDATION_FAILED"
             ]
           },
@@ -100753,7 +100775,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_JSON_BODY` · `INVALID_PHONE`",
+            "description": "`INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100762,8 +100784,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_JSON_BODY",
-              "INVALID_PHONE"
+              "INVALID_JSON_BODY"
             ]
           },
           "403": {
@@ -100796,7 +100817,7 @@
             ]
           },
           "409": {
-            "description": "`CART_ALREADY_CHECKED_OUT` · `CART_VERSION_CONFLICT` · `CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `IDEMPOTENCY_KEY_REUSED` · `MERCHANT_INVITATION_PENDING` · `STORE_NOT_ACCEPTING_ORDERS`",
+            "description": "`CART_VERSION_CONFLICT` · `CUSTOMER_ACCOUNT_EXISTS` · `EMAIL_TAKEN` · `STORE_NOT_ACCEPTING_ORDERS`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100805,12 +100826,9 @@
               }
             },
             "x-codiq-error-codes": [
-              "CART_ALREADY_CHECKED_OUT",
               "CART_VERSION_CONFLICT",
               "CUSTOMER_ACCOUNT_EXISTS",
               "EMAIL_TAKEN",
-              "IDEMPOTENCY_KEY_REUSED",
-              "MERCHANT_INVITATION_PENDING",
               "STORE_NOT_ACCEPTING_ORDERS"
             ]
           },
@@ -100828,7 +100846,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_CART_QUANTITY` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `LANDING_NOT_ENABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_CART_QUANTITY` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `LANDING_NOT_ENABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -100839,7 +100857,6 @@
             "x-codiq-error-codes": [
               "ADDON_UNAVAILABLE",
               "CART_EMPTY",
-              "CART_PRICE_CHANGED",
               "GUEST_CHECKOUT_DISABLED",
               "INSUFFICIENT_AVAILABLE_STOCK",
               "INVALID_CART_QUANTITY",
@@ -107494,9 +107511,7 @@
       "statuses": [
         409
       ],
-      "messages": [
-        "لا توجد سلة جاهزة لإتمام الطلب — ربما أُتمّ الطلب للتو."
-      ]
+      "messages": []
     },
     "CART_CREATION_FAILED": {
       "statuses": [
@@ -107512,7 +107527,6 @@
       ],
       "messages": [
         "السلة فارغة.",
-        "سلتك فارغة.",
         "لا توجد منتجات من هذا المتجر في سلتك."
       ]
     },
@@ -107551,7 +107565,7 @@
         422
       ],
       "messages": [
-        "تغيّرت أسعار بعض منتجات سلتك قبل التأكيد. حدّثنا السلة بالأسعار الحالية — راجع الملخص ثم أكّد الطلب."
+        "تغيّر سعر منتج أو أكثر في سلتك. راجع السعر الجديد ثم أكّد الطلب."
       ]
     },
     "CART_VERSION_CONFLICT": {
@@ -108455,7 +108469,7 @@
       ],
       "messages": [
         "استُعمل مفتاح هذا الطلب لطلب مختلف.",
-        "استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة."
+        "تغيّرت بيانات الطلب أثناء إرساله. راجعها ثم أكّد الطلب مرة ثانية."
       ]
     },
     "IDENTITY_ALREADY_VERIFIED": {
@@ -109664,7 +109678,7 @@
         422
       ],
       "messages": [
-        "قالب صفحة الإعلان يحتاج الشراء كضيف — فعّله معه، أو أطفئ القالب أولاً."
+        "نموذج الطلب في صفحة المنتج يحتاج الشراء كضيف — فعّله معه، أو أوقف النموذج أولاً."
       ]
     },
     "LANDING_NOT_ENABLED": {
@@ -109672,7 +109686,7 @@
         422
       ],
       "messages": [
-        "هذا المنتج لا يُطلب من صفحة الإعلان."
+        "هذا المنتج يُطلب من السلة."
       ]
     },
     "LAST_PAYMENT_METHOD": {
@@ -110108,6 +110122,14 @@
       ],
       "messages": [
         "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
+      ]
+    },
+    "ORDER_TOTAL_CHANGED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "تغيّر مجموع الطلب قبل التأكيد. راجع المجموع الجديد ثم أكّد الطلب."
       ]
     },
     "ORDER_TOTAL_TOO_LARGE": {

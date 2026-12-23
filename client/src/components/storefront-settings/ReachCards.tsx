@@ -43,6 +43,13 @@ function SwitchCard({
 }) {
   const { busy, error, save } = useSection(base, onSaved);
   const on = settings[field];
+  // ق-465: the order form on the product page is for a guest, so it closes with his door.
+  const closesForm = field === "guestCheckoutEnabled" && settings.productLandingMode !== "off";
+  const change = (checked: boolean) => {
+    if (checked || !closesForm)
+      return save({ [field]: checked }, say(checked ? "savedOn" : "savedOff"));
+    return save({ [field]: false, productLandingMode: "off" }, t("landing.closedWithGuest"));
+  };
   const say = (part: "title" | "hint" | "switch" | "on" | "off" | "savedOn" | "savedOff") =>
     t(`shopSetting.${words}.${part}`);
   return (
@@ -53,12 +60,13 @@ function SwitchCard({
           checked={on}
           disabled={busy}
           aria-label={say("switch")}
-          onCheckedChange={(checked) =>
-            void save({ [field]: checked }, say(checked ? "savedOn" : "savedOff"))
-          }
+          onCheckedChange={(checked) => void change(checked)}
         />
         {say(on ? "on" : "off")}
       </label>
+      {closesForm ? (
+        <p className="mt-2 text-xs text-codiq-text-muted">{t("landing.closesWithGuest")}</p>
+      ) : null}
       <Failure error={error} />
     </SettingsCard>
   );

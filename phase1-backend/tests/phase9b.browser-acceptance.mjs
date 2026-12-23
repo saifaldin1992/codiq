@@ -211,16 +211,14 @@ try {
   await pageA.getByLabel("تأكيد كلمة المرور").fill("Phase9BCustomerPass123!");
   await pageA.getByRole("button", { name: "إنشاء الحساب" }).click();
   await pageA.waitForURL(new RegExp(`/store/${storeA.slug}/checkout$`));
-  await pageA.getByRole("button", { name: "عنوان جديد" }).click();
   await pageA.getByLabel("اسم المستلم").fill("عميل واجهة ألف");
   await pageA.getByLabel("هاتف المستلم").fill("+9647700000101");
   await pageA.getByLabel("العنوان التفصيلي").fill("شارع واجهة ألف");
   await pageA.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await pageA.getByLabel("المحافظة").selectOption("Baghdad");
-  await pageA.getByRole("button", { name: "حفظ العنوان وحساب التوصيل" }).click();
-  await pageA.getByText("التوصيل — Baghdad").waitFor();
-  await pageA.getByText("٣٬٠٠٠ د.ع").waitFor();
+  await pageA.getByText("التوصيل — بغداد").waitFor();
+  await pageA.getByText("٣٬٠٠٠ د.ع", { exact: true }).waitFor();
   await pageA.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
   await pageA.waitForURL(new RegExp(`/store/${storeA.slug}/account/orders/`));
   // 20-2: this used to wait for «تفاصيل الطلب», which appears ONLY in this

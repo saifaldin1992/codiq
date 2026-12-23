@@ -7,6 +7,7 @@
  * bundles (م-4), and the summary whose total is the one the server will compute.
  */
 import "@/i18n/for-customer-buying"; // first: its words
+import { t } from "@/i18n";
 import * as extras from "@/components/storefront/checkout-extras";
 import { card, signInHref } from "@/components/storefront/checkout/look";
 import { submitOrder } from "@/components/storefront/checkout/place-order";
@@ -41,7 +42,7 @@ export default function StorefrontCheckoutPage() {
     return (
       <EmptyState
         title="سلتك فارغة"
-        detail="أضف منتجاً واحداً على الأقل قبل إتمام الطلب."
+        detail={page.pageError ?? "أضف منتجاً واحداً على الأقل قبل إتمام الطلب."}
         action={{ label: "تصفح المنتجات", onClick: () => navigate(`/store/${slug}/products`) }}
       />
     );
@@ -56,9 +57,7 @@ function CheckoutForm({ order }: { order: OrderView }) {
       <div>
         <p className="text-sm font-bold text-codiq-accent">إتمام الطلب</p>
         <h1 className="mt-1 text-2xl font-black text-codiq-text sm:text-3xl">تأكيد الطلب</h1>
-        <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
-          يحجز الخادم الكميات ويتحقق من السلة ورسوم التوصيل عند التأكيد.
-        </p>
+        <p className="mt-2 text-sm leading-6 text-codiq-text-muted">{t("checkout.lead")}</p>
       </div>
       <Refusal order={order} />
       <form

@@ -14,8 +14,8 @@ export function Sums({ order }: { order: OrderView }) {
     loyaltyDiscount,
     knownDelivery,
     loadingQuote,
-    freeFee,
-    guestMode,
+    fee,
+    typing,
   } = order;
   return (
     <div className="mt-5 space-y-3 text-sm">
@@ -44,11 +44,11 @@ export function Sums({ order }: { order: OrderView }) {
         <strong className="tabular-nums">
           {loadingQuote
             ? "جارٍ الحساب…"
-            : freeFee && knownDelivery
+            : knownDelivery && fee === 0
               ? "مجاني"
-              : knownDelivery
-                ? iqd(knownDelivery.amountIqd)
-                : guestMode
+              : knownDelivery && fee !== undefined
+                ? iqd(fee)
+                : typing
                   ? "اختر المحافظة"
                   : "غير متاح"}
         </strong>

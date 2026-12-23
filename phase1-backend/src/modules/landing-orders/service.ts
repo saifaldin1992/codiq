@@ -17,6 +17,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { withSerializableRetry } from "../../db/serializable-retry.js";
 import { checkout, priorSucceededCheckout } from "../../services/storefront.service.js";
 import { livePriceOf } from "../../services/live-price.js";
+import { alreadyPlaced } from "../../services/storefront/already-placed.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 import type { guestCustomerFor } from "../../services/guest-checkout.service.js";
 import { landingOn } from "../../services/landing/rules.js";
@@ -35,13 +36,17 @@ export async function landingVariant(storeId: string, variantId: string) {
       productId: true,
       priceIqd: true,
       product: {
-        select: { landingEnabled: true, store: { select: { productLandingMode: true } } },
+        select: {
+          landingEnabled: true,
+          digitalKind: true,
+          store: { select: { productLandingMode: true } },
+        },
       },
     },
   });
   if (!variant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
-  if (!landingOn(variant.product.store.productLandingMode, variant.product.landingEnabled))
-    throw new HttpError(422, "LANDING_NOT_ENABLED", "هذا المنتج لا يُطلب من صفحة الإعلان.");
+  if (!landingOn(variant.product.store.productLandingMode, variant.product))
+    throw new HttpError(422, "LANDING_NOT_ENABLED", "هذا المنتج يُطلب من السلة.");
   return variant;
 }
 
@@ -101,6 +106,31 @@ async function emptyShadowCart(storeId: string, customerId: string) {
   });
 }
 
+/**
+ * The order this key already placed. The form was sent again as it was: that order is the answer.
+ * It was changed in between (ق-464): he is told the first one stands, never shown it as the new.
+ */
+async function placedBefore(
+  storeId: string,
+  customerId: string,
+  input: LandingOrderInput & { idempotencyKey: unknown }
+) {
+  const order = await priorSucceededCheckout(storeId, customerId, input.idempotencyKey);
+  if (!order) return null;
+  const typed = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const [line] = order.items;
+  const same =
+    line?.variantId === input.variantId &&
+    line.quantity === input.quantity &&
+    order.customerName === typed(input.fullName) &&
+    order.shippingGovernorate === typed(input.governorate) &&
+    order.shippingAddressLine1 === typed(input.fullAddress) &&
+    order.shippingAddressLine2 === typed(input.city) &&
+    (order.customerNote ?? "") === typed(input.note);
+  if (!same) throw alreadyPlaced(order);
+  return { replayed: true as const, order };
+}
+
 export async function placeLandingOrder(
   storeId: string,
   customer: GuestCustomer,
@@ -108,8 +138,8 @@ export async function placeLandingOrder(
   input: LandingOrderInput & { idempotencyKey: unknown }
 ) {
   // Before the cart is touched: setting the line bumps the version the fingerprint was made with.
-  const prior = await priorSucceededCheckout(storeId, customer.id, input.idempotencyKey);
-  if (prior) return { replayed: true as const, order: prior };
+  const prior = await placedBefore(storeId, customer.id, input);
+  if (prior) return prior;
   const cartVersion = await onlyThisLine(storeId, customer.id, variant, input.quantity);
   try {
     return await checkout(storeId, customer.id, {
@@ -125,13 +155,14 @@ export async function placeLandingOrder(
       paymentMethodCode: "cod",
       couponCode: undefined,
       note: input.note,
+      expectedTotalIqd: input.expectedTotalIqd,
       loyaltyPoints: undefined,
     });
   } catch (error) {
     await emptyShadowCart(storeId, customer.id);
     // Two taps at once: the other one placed this very order — answer with it.
-    const placed = await priorSucceededCheckout(storeId, customer.id, input.idempotencyKey);
-    if (placed) return { replayed: true as const, order: placed };
+    const placed = await placedBefore(storeId, customer.id, input);
+    if (placed) return placed;
     throw error;
   }
 }

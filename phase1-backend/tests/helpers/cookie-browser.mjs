@@ -23,6 +23,7 @@ export function cookieBrowser(base) {
   };
   return {
     has: (name) => jar.has(name),
+    cookie: (name) => jar.get(name),
     async request(path, { method = "GET", body, form, headers = {} } = {}) {
       const cookie = Array.from(jar, ([name, value]) => `${name}=${value}`).join("; ");
       const response = await fetch(`${base}${path}`, {

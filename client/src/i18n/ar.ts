@@ -11,6 +11,7 @@ import { arBusinessType } from "./ar-business-type";
 import { arCampaign } from "./ar-campaign";
 import { arCancelOrder } from "./ar-cancel-order";
 import { arCatalogList } from "./ar-catalog-list";
+import { arCheckout } from "./ar-checkout";
 import { arCommon } from "./ar-common";
 import { arCosts } from "./ar-costs";
 import { arCoupons } from "./ar-coupons";
@@ -20,6 +21,7 @@ import { arCustomerAuth } from "./ar-customer-auth";
 import { arCustomerPurchases } from "./ar-customer-purchases";
 import { arCustomers } from "./ar-customers";
 import { arDashboard } from "./ar-dashboard";
+import { arDeliveryAreas } from "./ar-delivery-areas";
 import { arDescription } from "./ar-description";
 import { arDigital } from "./ar-digital";
 import { arDomains } from "./ar-domains";
@@ -44,6 +46,7 @@ import { arNav } from "./ar-nav";
 import { arNet } from "./ar-net";
 import { arNotFound } from "./ar-not-found";
 import { arOnboarding } from "./ar-onboarding";
+import { arOrderForm } from "./ar-order-form";
 import { arOrders } from "./ar-orders";
 import { arOwnerNav } from "./ar-owner-nav";
 import { arOwnerPlans } from "./ar-owner-plans";
@@ -87,6 +90,7 @@ export const ar = {
   ...arCampaign,
   ...arCancelOrder,
   ...arCatalogList,
+  ...arCheckout,
   ...arCommon,
   ...arCosts,
   ...arCoupons,
@@ -96,6 +100,7 @@ export const ar = {
   ...arCustomerPurchases,
   ...arCustomers,
   ...arDashboard,
+  ...arDeliveryAreas,
   ...arDescription,
   ...arDigital,
   ...arDomains,
@@ -120,6 +125,7 @@ export const ar = {
   ...arNet,
   ...arNotFound,
   ...arOnboarding,
+  ...arOrderForm,
   ...arOrders,
   ...arOwnerNav,
   ...arOwnerPlans,

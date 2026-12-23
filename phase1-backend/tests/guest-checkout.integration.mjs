@@ -305,7 +305,10 @@ try {
   summary.accountPhoneRefused = "CUSTOMER_ACCOUNT_EXISTS";
 
   // ── 5. the merchant can switch the door off ──────────────────────────────
-  await prisma.store.update({ where: { id: store.id }, data: { guestCheckoutEnabled: false } });
+  await prisma.store.update({
+    where: { id: store.id },
+    data: { guestCheckoutEnabled: false, productLandingMode: "off" },
+  });
   const closed = await impostor.request(`/store/${slug}/checkout/guest`, {
     method: "POST",
     headers: { "idempotency-key": `${testId}-k4` },

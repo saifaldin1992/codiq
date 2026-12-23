@@ -7,7 +7,7 @@
  *
  * A guest is a CUSTOMER ROW WITHOUT A PASSWORD, keyed on his phone at this
  * store. Not an order without a customer: everything around checkout — the
- * idempotency key, the cart, the saved address, the coupon lock, the order
+ * idempotency key, the saved address, the coupon lock, the order
  * history, the merchant's directory — is keyed on a customer id, and the
  * checkout transaction is the most tested path on the platform. A shadow row
  * reuses all of it UNCHANGED. The second guest order from the same phone lands
@@ -22,23 +22,19 @@
  *     stranger's order to somebody's account is the one thing this must never
  *     do — and the message tells him to sign in, which is what he wants anyway.
  *  2. A guest spends no points. He has none, and the route drops the key.
- *  3. A replay is recognised BEFORE the cart merge. The merge bumps the cart
- *     version the checkout fingerprint was computed with, so the second tap on
- *     «تأكيد الطلب» would otherwise read as a different request under the same
- *     key (409) instead of the same order (200).
+ *  3. ق-464 — THE ORDER IS THE CART IN HIS BROWSER, at the prices he saw. It is
+ *     checked out as it stands, never merged into his number's row: nothing an
+ *     earlier visit left there rides along, and a refusal leaves his cart where
+ *     it was. A row this request created is taken back with the refusal, so his
+ *     next press is a first visit again — with his session, once an order stands.
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
-import { dbForStore } from "../db/tenant-router.js";
+import { dbForStoreWrite } from "../db/tenant-router.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { normalizeOptionalEmail, normalizePhone } from "../auth/identity.js";
-import {
-  checkout,
-  mergeGuestCartIntoCustomer,
-  priorSucceededCheckout,
-} from "./storefront.service.js";
+import { checkout } from "./storefront.service.js";
 import { guestCheckoutAllowed } from "./storefront-config.service.js";
-import { hash } from "./storefront/shared.js";
 import { inStoreLine } from "./storefront/checkout-queue.js";
 
 interface GuestIdentityInput {
@@ -162,6 +158,61 @@ export async function guestCustomerFor(
   }
 }
 
+/**
+ * One guest's order from beginning to end, on the store's turn (phase 23): who he is, then
+ * `place`. A refusal takes back a row this request created — it holds no order, and kept, it
+ * would make his next press a stranger's on a known number (ق-232): an order without a session.
+ */
+export async function asGuest<Result>(
+  storeId: string,
+  input: GuestIdentityInput,
+  place: (customer: GuestCustomer) => Promise<Result>
+) {
+  return inStoreLine(storeId, async () => {
+    const { customer, created } = await guestCustomerFor(storeId, input);
+    try {
+      return { customer, created, result: await place(customer) };
+    } catch (error) {
+      if (created) await forgetGuest(storeId, customer.id);
+      throw error;
+    }
+  });
+}
+
+async function forgetGuest(storeId: string, customerId: string) {
+  const row = { id: customerId, storeId, isGuest: true, passwordHash: null, orders: { none: {} } };
+  const db = await dbForStoreWrite(storeId);
+  await db
+    .$transaction([
+      db.shoppingCart.deleteMany({ where: { storeId, customerId, customer: row } }),
+      db.customer.deleteMany({ where: row }),
+    ])
+    // Another request put something on the row meanwhile: it stays, and the refusal stands.
+    .catch(() => undefined);
+}
+
+/**
+ * What the guest door answers with. ق-232: a number that already has history here gets its order
+ * and nothing the row holds — the email on the order is the row's own.
+ */
+export function guestAnswer<Order extends { customerEmail: string | null }>(
+  { customer, created, result }: Placed<Order>,
+  accessToken: string | null
+) {
+  const { order, replayed } = result;
+  return {
+    order: created ? order : { ...order, customerEmail: null },
+    replayed,
+    account: created ? customer : null,
+    accessToken,
+  };
+}
+type Placed<Order> = {
+  customer: GuestCustomer;
+  created: boolean;
+  result: { order: Order; replayed: boolean };
+};
+
 interface GuestCheckoutInput {
   idempotencyKey?: unknown;
   cartVersion?: unknown;
@@ -169,89 +220,20 @@ interface GuestCheckoutInput {
   paymentMethodCode?: unknown;
   couponCode?: unknown;
   note?: unknown;
+  expectedTotalIqd?: unknown;
 }
 
-/**
- * Merge the guest's cart into his shadow row, then check out as that row.
- * `cartVersion` is the MERGED cart's: the version the client sent guarded a
- * cart the merge has just consumed, atomically, so the guard has been kept.
- */
+/** The guest's own cart, checked out as the row his phone names. */
 export function guestCheckout(
   storeId: string,
   customer: GuestCustomer,
   guestToken: string | undefined,
   input: GuestCheckoutInput
 ) {
-  // Phase 23: the merge and the checkout take the store's turn together (checkout-queue.ts).
-  return inStoreLine(storeId, () => guestCheckoutNow(storeId, customer, guestToken, input));
-}
-
-async function guestCheckoutNow(
-  storeId: string,
-  customer: GuestCustomer,
-  guestToken: string | undefined,
-  input: GuestCheckoutInput
-) {
-  const prior = await priorSucceededCheckout(storeId, customer.id, input.idempotencyKey);
-  if (prior) return { replayed: true as const, order: prior };
-  const before = await activeCartLines(storeId, customer.id);
-  const cart = await mergeGuestCartIntoCustomer(storeId, customer.id, guestToken);
-  if (cart.id === null || cart.items.length === 0)
-    throw new HttpError(422, "CART_EMPTY", "سلتك فارغة.");
-  try {
-    return await checkout(storeId, customer.id, {
-      idempotencyKey: input.idempotencyKey,
-      cartVersion: cart.version,
-      address: input.address,
-      paymentMethodCode: input.paymentMethodCode,
-      couponCode: input.couponCode,
-      note: input.note,
-      loyaltyPoints: undefined,
-    });
-  } catch (error) {
-    // Review 3, ٣٦: a returning guest gets no session, so the merged cart is out of his sight —
-    // and it would ride into his next order. A refused checkout puts both carts back.
-    if (guestToken) await undoGuestMerge(storeId, guestToken, before);
-    throw error;
-  }
-}
-
-type CartLines = Map<string, { quantity: number; priceSnapshotIqd: number }>;
-
-async function activeCartLines(storeId: string, customerId: string): Promise<CartLines> {
-  const items = await (
-    await dbForStore(storeId)
-  ).cartItem.findMany({
-    where: { cart: { storeId, customerId, ownerKind: "customer", status: "active" } },
-    select: { variantId: true, quantity: true, priceSnapshotIqd: true },
-  });
-  return new Map(items.map(({ variantId, ...line }) => [variantId, line]));
-}
-
-/** The guest cart becomes active again; the shadow cart holds exactly what it held before. */
-async function undoGuestMerge(storeId: string, guestToken: string, before: CartLines) {
-  await prisma.$transaction(async (tx) => {
-    const guest = await tx.shoppingCart.findFirst({
-      where: { storeId, ownerKind: "guest", sessionTokenHash: hash(guestToken), status: "merged" },
-      select: { id: true, mergedIntoCartId: true },
-    });
-    if (!guest?.mergedIntoCartId) return;
-    const items = await tx.cartItem.findMany({
-      where: { cartId: guest.mergedIntoCartId },
-      select: { id: true, variantId: true },
-    });
-    for (const item of items) {
-      const line = before.get(item.variantId);
-      if (line) await tx.cartItem.update({ where: { id: item.id }, data: line });
-      else await tx.cartItem.delete({ where: { id: item.id } });
-    }
-    await tx.shoppingCart.update({
-      where: { id: guest.mergedIntoCartId },
-      data: { version: { increment: 1 } },
-    });
-    await tx.shoppingCart.update({
-      where: { id: guest.id },
-      data: { status: "active", mergedIntoCartId: null, version: { increment: 1 } },
-    });
+  const { idempotencyKey, cartVersion, address, paymentMethodCode, couponCode, note } = input;
+  return checkout(storeId, customer.id, {
+    ...{ idempotencyKey, cartVersion, address, paymentMethodCode, couponCode, note },
+    expectedTotalIqd: input.expectedTotalIqd,
+    guestCartToken: guestToken ?? "",
   });
 }

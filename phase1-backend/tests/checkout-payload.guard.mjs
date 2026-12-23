@@ -8,7 +8,7 @@
  * A shopper redeemed loyalty points. The summary showed the discount. He
  * pressed «تأكيد الطلب» — and the order was created at the full price.
  *
- * The chain had four links and three of them were correct:
+ * The chain had four links and three of them were correct (names as they were then):
  *
  *   1. `StorefrontCheckoutPage.tsx` passed `loyaltyPoints` to the call.
  *   2. `storefront-api.ts` DECLARED `loyaltyPoints` in the parameter type…
@@ -24,106 +24,75 @@
  * broken — the same shape as ق-160 (the phone) and ق-162 (the governorate).
  *
  * ============================================================================
- * WHY THE GUARD IS SHAPED THIS WAY
+ * HOW IT IS HELD
  * ============================================================================
  *
- * The trap is a hand-written key list sitting beside a typed parameter — the
- * two are compared by nobody, and the drift is invisible because it is a
- * MISSING line, not a wrong one. Nothing about this is specific to loyalty
- * points: the next optional field added to checkout will be forgotten exactly
- * the same way.
- *
- * So the assertion is structural: read the parameter type, read the body that
- * is actually serialised, and require that every declared field appears in it.
+ * The trap was a hand-written key list beside a typed parameter: the two are compared by nobody,
+ * and the drift is a MISSING line. So this guard reads the fields each order call declares, then
+ * makes the call with every one of them filled, and looks at what would leave the browser. The
+ * next field added to an order is held to the same without a word here.
  *
  * Run: pnpm checkout:payload
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import ts from "typescript";
 
-const source = readFileSync(
-  fileURLToPath(new URL("../../client/src/lib/storefront-api.ts", import.meta.url)),
-  "utf8"
+const file = fileURLToPath(new URL("../../client/src/lib/checkout-api.ts", import.meta.url));
+const text = readFileSync(file, "utf8");
+const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+
+// ── what each call SAYS it accepts ───────────────────────────────────────────
+const aliases = new Map(
+  source.statements.filter(ts.isTypeAliasDeclaration).map((alias) => [alias.name.text, alias.type])
+);
+/** The field names of a type written here: a literal, an alias of one, or some of them joined. */
+function fieldsOf(type) {
+  if (ts.isIntersectionTypeNode(type)) return type.types.flatMap(fieldsOf);
+  if (ts.isTypeLiteralNode(type)) return type.members.map((member) => member.name.getText(source));
+  const alias = ts.isTypeReferenceNode(type) && aliases.get(type.typeName.getText(source));
+  assert.ok(alias, `cannot read the fields of «${type.getText(source)}»`);
+  return fieldsOf(alias);
+}
+const calls = new Map();
+for (const statement of source.statements.filter(ts.isVariableStatement))
+  for (const { name, initializer } of statement.declarationList.declarations) {
+    const body = initializer?.parameters?.find((param) => param.name.getText(source) === "body");
+    if (body) calls.set(name.text, fieldsOf(body.type));
+  }
+assert.deepEqual([...calls.keys()].sort(), ["placeGuestOrder", "placeOrder"], "the two doors");
+assert.ok(
+  calls.get("placeOrder").includes("loyaltyPoints"),
+  "the call must still declare loyaltyPoints — it is the field this guard was born for"
 );
 
-/** Read a `{ … }` block by brace depth, starting at the `{` at `open`. */
-function block(text, open) {
-  let depth = 0;
-  for (let i = open; i < text.length; i += 1) {
-    if (text[i] === "{") depth += 1;
-    else if (text[i] === "}") {
-      depth -= 1;
-      if (depth === 0) return text.slice(open + 1, i);
-    }
-  }
-  throw new Error("unbalanced braces — the file does not have the shape this guard assumes");
+// ── what each call actually SENDS ────────────────────────────────────────────
+const { outputText } = ts.transpileModule(text, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+});
+let request;
+const api = { storefrontRequest: (url, init) => (request = { url, ...init }) };
+const exported = {};
+vm.runInNewContext(outputText, { exports: exported, require: () => api, encodeURIComponent });
+
+const summary = {};
+for (const [call, declared] of calls) {
+  exported[call]("shop", Object.fromEntries(declared.map((field) => [field, `<${field}>`])));
+  const sent = { ...JSON.parse(request.body) };
+  assert.equal(request.headers["Idempotency-Key"], "<idempotencyKey>", `${call}: the key`);
+  const missing = declared.filter(
+    (field) => field !== "idempotencyKey" && sent[field] !== `<${field}>`
+  );
+  assert.deepEqual(
+    missing,
+    [],
+    `${call} declares ${missing.join(", ")} and never sends ${missing.length === 1 ? "it" : "them"}. ` +
+      `TypeScript does not see it, nor does a server test that posts its own body — the customer ` +
+      `sees the effect on screen and the order is written without it.`
+  );
+  summary[call] = declared;
 }
 
-// The member is every line from `checkout: (` to the next member at the same indentation —
-// one line or many, however a formatter wraps it (review batch 1: it was read as one line).
-const lines = source.split(/\r?\n/);
-const first = lines.findIndex((line) => /^\s*checkout:\s*\(/.test(line));
-assert.ok(
-  first >= 0,
-  "the `checkout` member must exist in storefrontApi — if it was renamed, rename it here too"
-);
-const indent = lines[first].match(/^\s*/)[0].length;
-// The next member is the next KEY at this indentation — not a closing `) =>` that a
-// formatter puts at the same depth.
-const nextMember = lines.findIndex(
-  (line, index) =>
-    index > first && line.match(/^\s*/)[0].length <= indent && /^\s*[A-Za-z_$][\w$]*\s*:/.test(line)
-);
-const member = lines.slice(first, nextMember < 0 ? undefined : nextMember).join("\n");
-
-// ── what the call SAYS it accepts ────────────────────────────────────────────
-const typeStart = member.indexOf("{", member.indexOf("body:"));
-const declared = block(member, typeStart)
-  .split(";")
-  .map((field) => field.trim().match(/^([A-Za-z_]\w*)\??\s*:/)?.[1])
-  .filter(Boolean);
-
-assert.ok(
-  declared.length >= 6,
-  `expected the checkout parameter type to declare several fields, read ${declared.length}`
-);
-assert.ok(
-  declared.includes("loyaltyPoints"),
-  "the parameter type must still declare loyaltyPoints — it is the field this guard was born for"
-);
-
-// ── what the call actually SENDS ─────────────────────────────────────────────
-const bodyStart = member.indexOf("{", member.indexOf("JSON.stringify("));
-const sent = block(member, bodyStart);
-
-// ── they must agree ──────────────────────────────────────────────────────────
-// A field may be sent unconditionally (`note: body.note`) or only when set
-// (`...(body.note ? { note: body.note } : {})`) — both write `note:` into the
-// serialised object, and both are correct. What must never happen is a field
-// that appears in the type and nowhere in the body.
-const missing = declared.filter((field) => !new RegExp(`\\b${field}\\s*:`).test(sent));
-
-assert.deepEqual(
-  missing,
-  [],
-  `checkout declares ${missing.join(", ")} and never sends ${missing.length === 1 ? "it" : "them"}. ` +
-    `A field in the parameter type that is absent from JSON.stringify is invisible to TypeScript and to every ` +
-    `server test that posts its own body — the customer sees the effect on screen and the order is written without it.`
-);
-
-console.log(
-  JSON.stringify(
-    {
-      suite: "checkout-payload",
-      status: "passed",
-      summary: {
-        declared: declared.length,
-        fields: declared,
-        guarantee: "every field the checkout call accepts is present in the serialised body",
-      },
-    },
-    null,
-    2
-  )
-);
+console.log(JSON.stringify({ suite: "checkout-payload", status: "passed", summary }, null, 2));

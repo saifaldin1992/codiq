@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { t } from "@/i18n";
 import { paymentStatusLabel } from "@/lib/payment-status";
+import { governorateLabel } from "@shared/geo/governorates";
 
 /** The small label above a fact in the order side panel. */
 export function OrderFactLabel({ children, warning }: { children: ReactNode; warning?: boolean }) {
@@ -21,4 +22,26 @@ export function OrderFact({ label, children }: { label: string; children: ReactN
 /** «حالة الدفع» in the platform's own words, never the code the server keeps. */
 export function PaymentStatusFact({ status }: { status: string }) {
   return <OrderFact label={t("orders.paymentStatus")}>{paymentStatusLabel(status)}</OrderFact>;
+}
+
+type Place = Record<
+  "shippingGovernorate" | "shippingAddressLine1" | "shippingAddressLine2",
+  string | null
+>;
+
+/** Where the parcel goes, the governorate by its Arabic name. */
+export function OrderAddress({ order }: { order: Place }) {
+  const place = order.shippingGovernorate && governorateLabel(order.shippingGovernorate);
+  if (!place && !order.shippingAddressLine1)
+    return <p className="text-xs leading-6 text-codiq-text-muted">{t("orders.address.none")}</p>;
+  return (
+    <p>
+      <OrderFactLabel>{t("orders.address")}</OrderFactLabel>
+      <span className="mt-1 block font-semibold leading-6 text-codiq-text-secondary">
+        {[place, order.shippingAddressLine1, order.shippingAddressLine2]
+          .filter(Boolean)
+          .join(" — ")}
+      </span>
+    </p>
+  );
 }

@@ -15,7 +15,6 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import { assertWithinPlanLimit } from "./entitlement.service.js";
 import {
   deletePrescriptionObjects,
   getPrescriptionBytes,
@@ -68,24 +67,9 @@ export async function uploadOrderPrescription(
     );
   }
   if (!file) throw new HttpError(422, "INVALID_PRESCRIPTION_IMAGE", "أرفق صورة الوصفة.");
-  // 19-د (ATTACK-SURFACE): the bytes are charged to a PLAN before they are
-  // stored, exactly as `addProductImages` charges them. Prescriptions ride the
-  // merchant's own bucket at the platform's cost and were charged to nobody at
-  // all, so a shopper on any pharmacy store could push megabytes in for free
-  // and no plan ever noticed. `merchantUsage` now counts them, which is what
-  // makes this a limit rather than a check against a number that never moves.
-  const store = await prisma.store.findUnique({
-    where: { id: storeId },
-    select: { merchantId: true },
-  });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-  await assertWithinPlanLimit(
-    prisma,
-    store.merchantId,
-    "max_image_storage_mb",
-    Math.max(1, Math.ceil(file.size / (1024 * 1024))),
-    "لرفع الوصفة"
-  );
+  // ق-466: the plan's storage is the merchant's affair. The picture counts against it (see
+  // `merchantUsage`), and a full plan stops HIS uploads — never the shopper's, whose order waits
+  // for this one picture. What bounds it: one waiting upload per order, 5 MB, and the order limits.
   // Magic-byte validation + S3 put happen BEFORE any database write, so a bad
   // file leaves the order untouched.
   const stored = await putPrescriptionImage(storeId, orderId, file);

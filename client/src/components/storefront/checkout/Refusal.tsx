@@ -1,15 +1,35 @@
+import { useEffect, useRef } from "react";
 import { UserRound } from "lucide-react";
 import { Link } from "wouter";
 import { ErrorState } from "@/components/StorefrontStates";
+import { Notice } from "@/components/ui/notice";
+import { t } from "@/i18n";
+import { iqd } from "@/lib/locale";
 import { signInHref } from "./look";
 import type { OrderView } from "./sums";
 
-/** Why the order was not placed: the lines the server refused, or an account to sign in to. */
+/**
+ * Why the order was not placed: the lines the server refused, a price that moved, or an account
+ * to sign in to. It is brought into view — on a phone the button is a screen below it.
+ */
 export function Refusal({ order }: { order: OrderView }) {
-  const { pageError, customer, loadAddresses, accountExists, slug } = order;
+  const { pageError, priceMoved, customer, loadAddresses, accountExists, slug } = order;
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pageError) return;
+    place.current?.scrollIntoView({ block: "center" });
+    place.current?.focus({ preventScroll: true });
+  }, [pageError]);
   return pageError ? (
-    <div className="space-y-2">
-      <ErrorState message={pageError} retry={customer ? () => void loadAddresses() : undefined} />
+    <div ref={place} tabIndex={-1} className="space-y-2 outline-none">
+      {priceMoved ? (
+        <Notice tone="warning" testId="checkout-price-moved">
+          <strong className="block font-black">{t("checkout.price.title")}</strong>
+          {pageError}
+        </Notice>
+      ) : (
+        <ErrorState message={pageError} retry={customer ? () => void loadAddresses() : undefined} />
+      )}
       <RefusedLines order={order} />
       {accountExists ? (
         <Link
@@ -22,6 +42,17 @@ export function Refusal({ order }: { order: OrderView }) {
       ) : null}
     </div>
   ) : null;
+}
+
+type Line = OrderView["refused"][number];
+
+function whyRefused(line: Line) {
+  if (line.reason === "price_changed")
+    return t("checkout.price.line", { was: iqd(line.wasIqd ?? 0), now: iqd(line.nowIqd ?? 0) });
+  if (line.reason === "unavailable") return "لم يعد متاحاً";
+  if (line.reason === "order_limit") return `الحدّ الأقصى ${line.available} لكل طلب`;
+  if (line.available === 0) return "نفد المخزون";
+  return `طلبت ${line.requested} والمتاح ${line.available}`;
 }
 
 function RefusedLines({ order: { refused, slug } }: { order: OrderView }) {
@@ -41,15 +72,7 @@ function RefusedLines({ order: { refused, slug } }: { order: OrderView }) {
               </span>
             ) : null}
           </span>
-          <span className="text-xs text-[var(--storefront-muted)]">
-            {line.reason === "unavailable"
-              ? "لم يعد متاحاً"
-              : line.reason === "order_limit"
-                ? `الحدّ الأقصى ${line.available} لكل طلب`
-                : line.available === 0
-                  ? "نفد المخزون"
-                  : `طلبت ${line.requested} والمتاح ${line.available}`}
-          </span>
+          <span className="text-xs text-[var(--storefront-muted)]">{whyRefused(line)}</span>
         </li>
       ))}
       <li className="pt-1">

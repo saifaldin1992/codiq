@@ -400,6 +400,6 @@ export async function publicProduct(storeId: string, productId: string, preview 
     variants,
     createdAt: product.createdAt,
     attributes: product.attributes,
-    landing: landingOn(product.store.productLandingMode, product.landingEnabled), // م-1
+    landing: landingOn(product.store.productLandingMode, product), // م-1
   };
 }

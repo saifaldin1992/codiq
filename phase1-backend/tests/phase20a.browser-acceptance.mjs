@@ -381,15 +381,13 @@ try {
   await shopperPage.getByLabel("تأكيد كلمة المرور").fill("Phase20ACustomerPass123!");
   await shopperPage.getByRole("button", { name: "إنشاء الحساب" }).click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/checkout$`));
-  await shopperPage.getByRole("button", { name: "عنوان جديد" }).click();
   await shopperPage.getByLabel("اسم المستلم").fill("عميل المتغيرات");
   await shopperPage.getByLabel("هاتف المستلم").fill("+9647711112222");
   await shopperPage.getByLabel("العنوان التفصيلي").fill("شارع المتغيرات 20A");
   await shopperPage.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await shopperPage.getByLabel("المحافظة").selectOption("Baghdad");
-  await shopperPage.getByRole("button", { name: "حفظ العنوان وحساب التوصيل" }).click();
-  await shopperPage.getByText("التوصيل — Baghdad").waitFor();
+  await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   const orderId = new URL(shopperPage.url()).pathname.split("/").at(-1);
@@ -485,7 +483,7 @@ try {
     "default-only cart line must carry no variant chip"
   );
   await shopperPage.getByRole("button", { name: "إتمام الطلب" }).click();
-  await shopperPage.getByText("التوصيل — Baghdad").waitFor();
+  await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   const soloOrderId = new URL(shopperPage.url()).pathname.split("/").at(-1);

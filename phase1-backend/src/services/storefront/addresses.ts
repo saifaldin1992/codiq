@@ -165,7 +165,9 @@ export async function addressForCheckout(
   // Review 3, ٣٩: a full book is not grown from checkout — the address serves this order only.
   const saved = await tx.customerAddress.count({ where: { storeId, customerId } });
   if (saved >= MAX_SAVED_ADDRESSES) return fields;
-  return tx.customerAddress.create({ data: { storeId, customerId, ...fields, isDefault: false } });
+  // ق-464: his first address is the one the next checkout opens on.
+  const isDefault = saved === 0;
+  return tx.customerAddress.create({ data: { storeId, customerId, ...fields, isDefault } });
 }
 
 /**

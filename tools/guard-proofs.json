@@ -355,9 +355,9 @@
     "guard": "checkout:payload",
     "why": "checkout declares loyalty points and stops sending them",
     "edit": {
-      "file": "client/src/lib/storefront-api.ts",
-      "find": "        ...(body.loyaltyPoints ? { loyaltyPoints: body.loyaltyPoints } : {}),\n",
-      "replace": ""
+      "file": "client/src/lib/checkout-api.ts",
+      "find": "    body: JSON.stringify(body),",
+      "replace": "    body: JSON.stringify({ ...body, loyaltyPoints: undefined }),"
     },
     "expect": "declares loyaltyPoints"
   },

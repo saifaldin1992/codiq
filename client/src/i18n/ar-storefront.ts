@@ -18,5 +18,6 @@ export const arStorefront = {
   "storefront.prescription": "يتطلب وصفة طبية", // phase 20B-1
   // ك-5: the product page's promise, kept by the checkout when every product carries it.
   "storefront.freeDelivery": "توصيل مجاني",
+  "storefront.related": "عناصر قد تعجبك",
   "storefront.freeDelivery.hint": "مع منتجات التوصيل المجاني وحدها",
 };

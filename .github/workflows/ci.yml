@@ -594,6 +594,11 @@ jobs:
       - name: "Integration — buying without an account (ق-201)"
         run: pnpm guest:checkout
 
+      # ق-464, ق-465. The price and the total he pressed on, or the new ones first; a refusal
+      # that keeps his cart; the same key, the same order; a new store with the form on.
+      - name: "Integration — ordering without surprises (ق-464)"
+        run: pnpm checkout:flow
+
       # Platform review 3, part 4: the store-side backend findings (rows ٣٦–٤٢).
       - name: "Integration — store backend review fixes"
         run: pnpm backend:review
@@ -1617,6 +1622,9 @@ jobs:
 
       - name: Browser — the money screens on a phone and a desk
         run: pnpm money-screens:browser
+
+      - name: "Browser — ordering on a phone without surprises (ق-464)"
+        run: pnpm checkout-flow:browser
 
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser

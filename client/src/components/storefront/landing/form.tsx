@@ -1,19 +1,30 @@
 /**
- * Ideas study م-1 — the inline order form on an ad landing page, for a guest. The order holds
- * this product alone (the owner's rule): whatever is in his cart stays there. Cash on delivery.
+ * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields and a
+ * note. The order holds this product alone (the owner's rule): whatever is in his cart stays
+ * there. Cash on delivery.
  */
-import { useEffect, useState, type FormEvent } from "react";
+import "@/i18n/for-order-form"; // first: its words
+import { useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { t } from "@/i18n";
-import { errorMessage, formatIqd, storefrontApi, type DeliveryArea } from "@/lib/storefront-api";
+import { orderPlacedBefore } from "@/lib/checkout-api";
+import { iqd } from "@/lib/locale";
+import {
+  errorMessage,
+  formatIqd,
+  StorefrontApiError,
+  type DeliveryArea,
+} from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
 import { Notice } from "@/components/ui/notice";
 import { placeLandingOrder, type LandingForm } from "./api";
+import { AreasProblem } from "../areas-problem";
 import { DeliveryWindow } from "../delivery-window";
+import { useDeliveryAreas, type DeliveryAreas } from "../use-delivery-areas";
+import { sumsIn, useServerTotal, type ServerSums } from "../use-server-total";
 
-export const LANDING_FORM_ID = "landing-order";
 const EMPTY: LandingForm = {
   fullName: "",
   phone: "",
@@ -25,53 +36,69 @@ const EMPTY: LandingForm = {
 const FIELD =
   "w-full rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-canvas)] px-3.5 py-2.5 text-sm";
 
-type Props = {
+type Shown = {
   storeSlug: string;
   variantId: string;
   quantity: number;
   unitPriceIqd: number;
   freeDelivery: boolean; // ك-5: the checkout charges no fee for it
 };
+/** `onMoved`: the server charges another total than the one shown, and names it (ق-464). */
+type Props = Shown & { onMoved: (sums: ServerSums) => void };
 
-function useAreas(storeSlug: string) {
-  const [areas, setAreas] = useState<DeliveryArea[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    storefrontApi
-      .deliveryAreas(storeSlug)
-      .then((data) => live && setAreas(data.areas))
-      .catch(() => live && setAreas([]));
-    return () => {
-      live = false;
-    };
-  }, [storeSlug]);
-  return areas;
-}
-
-/** One key per filled form: a second tap is the same order, a new form a new one. */
-function useLandingSubmit({ storeSlug, variantId, quantity }: Props) {
-  const { setCustomer, setNotice, refreshCart } = useStorefront();
+/**
+ * One key until the server answers: an order whose answer was lost is sent again under the same
+ * key, so it is one order however many presses. An answer — placed or refused — ends the key.
+ */
+function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
+  const { customer, setCustomer, setNotice, refreshCart } = useStorefront();
   const [, navigate] = useLocation();
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  async function submit(form: LandingForm) {
+  const track = (number: string) =>
+    navigate(`/store/${storeSlug}/track?order=${encodeURIComponent(number)}`);
+
+  async function placed(answer: Awaited<ReturnType<typeof placeLandingOrder>>) {
+    const { account, order, replayed } = answer;
+    if (!replayed) trackPurchase(order.totalIqd, order.orderNumber);
+    if (!account) {
+      setNotice(t("landing.placed", { number: order.orderNumber }));
+      return track(order.orderNumber);
+    }
+    setCustomer(account);
+    await refreshCart().catch(() => undefined);
+    navigate(`/store/${storeSlug}/account/orders/${order.id}`);
+  }
+
+  function refused(caught: unknown, totalIqd: number) {
+    const lost = caught instanceof StorefrontApiError && caught.status === 0;
+    if (lost) return setError(t("checkout.noAnswer"));
+    setKey(crypto.randomUUID());
+    const earlier = orderPlacedBefore(caught);
+    if (earlier) {
+      setNotice(t("checkout.placedBefore", { number: earlier.orderNumber }));
+      return customer
+        ? navigate(`/store/${storeSlug}/account/orders/${earlier.id}`)
+        : track(earlier.orderNumber);
+    }
+    const now = sumsIn(caught);
+    if (!now) return setError(errorMessage(caught));
+    // The price or the fee moved while he was filling the form: he sees both, then presses again.
+    setError(t("checkout.price.total", { was: iqd(totalIqd), now: iqd(now.totalIqd) }));
+    onMoved(now);
+  }
+
+  async function submit(form: LandingForm, expectedTotalIqd: number) {
     setBusy(true);
     setError(null);
     try {
-      const result = await placeLandingOrder(storeSlug, { ...form, variantId, quantity }, key);
+      const body = { ...form, variantId, quantity, expectedTotalIqd };
+      const answer = await placeLandingOrder(storeSlug, body, key);
       setKey(crypto.randomUUID());
-      if (!result.replayed) trackPurchase(result.order.totalIqd, result.order.orderNumber);
-      if (result.account) {
-        setCustomer(result.account);
-        await refreshCart().catch(() => undefined);
-        navigate(`/store/${storeSlug}/account/orders/${result.order.id}`);
-        return;
-      }
-      setNotice(t("landing.placed", { number: result.order.orderNumber }));
-      navigate(`/store/${storeSlug}/track?order=${encodeURIComponent(result.order.orderNumber)}`);
+      await placed(answer);
     } catch (caught) {
-      setError(errorMessage(caught));
+      refused(caught, expectedTotalIqd);
     } finally {
       setBusy(false);
     }
@@ -101,7 +128,7 @@ type FieldProps = {
   set: (form: LandingForm) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "form">;
 
-function Totals({ items, fee }: { items: number; fee: number | null }) {
+function Totals({ total, fee }: { total: number; fee: number | null }) {
   return (
     <dl className="space-y-1 rounded-xl bg-[var(--storefront-accent-soft)] p-3 text-sm">
       <div className="flex justify-between">
@@ -113,49 +140,62 @@ function Totals({ items, fee }: { items: number; fee: number | null }) {
       <div className="flex justify-between font-black text-[var(--storefront-accent)]">
         <dt>{t("landing.form.total")}</dt>
         <dd className="tabular-nums" data-testid="landing-total">
-          {formatIqd.format(items + (fee ?? 0))}
+          {formatIqd.format(total)}
         </dd>
       </div>
     </dl>
   );
 }
 
-export function LandingOrderForm(props: Props) {
-  const areas = useAreas(props.storeSlug);
-  const [form, setForm] = useState<LandingForm>(EMPTY);
-  const { busy, error, submit } = useLandingSubmit(props);
-  const area = areas?.find((entry) => entry.key === form.governorate);
+/** What this very order comes to: the page's sum, or the server's once it has named another. */
+function useSum({ quantity, unitPriceIqd, freeDelivery, variantId }: Shown, area?: DeliveryArea) {
+  const { toldFor, tellTotal } = useServerTotal();
+  const order = [variantId, quantity, area?.key].join("|");
+  const told = toldFor(order);
   const rate = area?.amountIqd ?? null;
-  const fee = rate !== null && props.freeDelivery ? 0 : rate;
-  const complete = [form.fullName, form.phone, form.city, form.fullAddress].every((v) => v.trim());
+  const fee = told?.deliveryFeeIqd ?? (rate !== null && freeDelivery ? 0 : rate);
+  const total = told?.totalIqd ?? unitPriceIqd * quantity + (fee ?? 0);
+  return { fee, total, agree: (now: ServerSums) => tellTotal(order, now) };
+}
+
+export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () => void }) {
+  const where = useDeliveryAreas(props.storeSlug);
+  const [form, setForm] = useState<LandingForm>(EMPTY);
+  const area = where.areas.find((entry) => entry.key === form.governorate);
+  const { fee, total, agree } = useSum(props, area);
+  const onMoved = (now: ServerSums) => {
+    agree(now);
+    where.loadAreas();
+    onStale();
+  };
+  const { busy, error, submit } = useLandingSubmit({ ...props, onMoved });
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!complete || fee === null || busy) return;
-    void submit(form);
+    // An empty field never gets here: the browser stops at it and points it out.
+    if (fee !== null && !busy) void submit(form, total);
   }
   const field = { draft: form, set: setForm, required: true };
   return (
     <form
-      id={LANDING_FORM_ID}
       onSubmit={onSubmit}
       data-testid="landing-form"
-      className="mt-5 scroll-mt-24 space-y-3 rounded-2xl border-2 border-[var(--storefront-accent)] p-4"
+      className="space-y-3 rounded-2xl border-2 border-[var(--storefront-accent)] p-4"
     >
       <h2 className="font-black text-[var(--storefront-text)]">{t("landing.form.title")}</h2>
       <Field name="fullName" autoComplete="name" {...field} />
-      <Field name="phone" type="tel" inputMode="tel" autoComplete="tel" {...field} />
-      <GovernorateSelect areas={areas} form={form} set={setForm} />
-      <Field name="city" {...field} />
+      <Field name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" {...field} />
+      <GovernorateSelect where={where} form={form} set={setForm} />
+      <Field name="city" autoComplete="address-level2" {...field} />
       <Field name="fullAddress" autoComplete="street-address" {...field} />
       <Field name="note" draft={form} set={setForm} />
-      <Totals items={props.unitPriceIqd * props.quantity} fee={fee} />
+      <Totals total={total} fee={fee} />
       <DeliveryWindow days={area?.days} />
       <p className="text-xs text-[var(--storefront-muted)]">{t("landing.form.alone")}</p>
       <Notice tone="danger">{error}</Notice>
       <Button
         type="submit"
         data-testid="landing-submit"
-        disabled={busy || !complete || fee === null}
+        disabled={busy}
         className="h-12 w-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
       >
         {busy ? t("landing.form.sending") : t("landing.form.submit")}
@@ -165,33 +205,35 @@ export function LandingOrderForm(props: Props) {
 }
 
 type SelectProps = {
-  areas: DeliveryArea[] | null;
+  where: DeliveryAreas;
   form: LandingForm;
   set: (form: LandingForm) => void;
 };
 
-function GovernorateSelect({ areas, form, set }: SelectProps) {
-  if (areas && !areas.length)
-    return <p className="text-sm text-[var(--storefront-muted)]">{t("landing.form.noAreas")}</p>;
+function GovernorateSelect({ where, form, set }: SelectProps) {
   return (
-    <label className="block text-right">
-      <span className="mb-1 block text-xs font-bold text-[var(--storefront-muted)]">
-        {t("landing.form.governorate")}
-      </span>
-      <select
-        required
-        data-testid="landing-governorate"
-        value={form.governorate}
-        onChange={(event) => set({ ...form, governorate: event.target.value })}
-        className={FIELD}
-      >
-        <option value="">{t("landing.form.chooseGovernorate")}</option>
-        {(areas ?? []).map((area) => (
-          <option key={area.key} value={area.key}>
-            {area.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="text-right">
+      <label className="block">
+        <span className="mb-1 block text-xs font-bold text-[var(--storefront-muted)]">
+          {t("landing.form.governorate")}
+        </span>
+        <select
+          required
+          data-testid="landing-governorate"
+          autoComplete="address-level1"
+          value={form.governorate}
+          onChange={(event) => set({ ...form, governorate: event.target.value })}
+          className={FIELD}
+        >
+          <option value="">{t(where.loadingAreas ? "areas.loading" : "areas.choose")}</option>
+          {where.areas.map((area) => (
+            <option key={area.key} value={area.key}>
+              {area.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <AreasProblem where={where} />
+    </div>
   );
 }

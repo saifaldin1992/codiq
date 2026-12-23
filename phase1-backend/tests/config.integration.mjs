@@ -392,7 +392,10 @@ try {
     200
   );
   assert.equal(await guestCheckoutAllowed(storeA.id), true);
-  await prisma.store.update({ where: { id: storeA.id }, data: { guestCheckoutEnabled: false } });
+  await prisma.store.update({
+    where: { id: storeA.id },
+    data: { guestCheckoutEnabled: false, productLandingMode: "off" },
+  });
   view = await merchantConfig();
   assert.equal(view["checkout.guest_allowed"].value, false);
   assert.equal(

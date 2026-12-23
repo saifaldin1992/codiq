@@ -12,10 +12,15 @@
  * `idPrefix` keeps the checkout's element ids and test ids byte-identical to
  * what they were: the browser suites find «المحافظة» by label and
  * `checkout-governorate` by test id, and a refactor must not move them.
+ *
+ * ق-465 — a guest who receives his own order is asked five things in all: his name and number
+ * once, above, and the governorate, the city and the address here (`recipient="none"`).
  */
 import { Input } from "@/components/ui/input";
-import { DeliveryArea } from "@/lib/storefront-api";
+import { AreasProblem } from "@/components/storefront/areas-problem";
+import type { DeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { SelectField } from "@/components/ui/field";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
 
 export type AddressDraft = {
@@ -33,19 +38,17 @@ export const emptyAddress: AddressDraft = {
   phoneContact: "",
 };
 
-function AddressInput({
-  id,
-  label,
-  value,
-  onChange,
-  inputMode,
-}: {
+type AddressInputProps = {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
-  inputMode?: "tel" | "text";
-}) {
+  /** What the phone may fill by itself (S-20): the browser's own names for these fields. */
+  autoComplete: string;
+  phone?: boolean;
+};
+
+function AddressInput({ id, label, value, onChange, autoComplete, phone }: AddressInputProps) {
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-bold text-codiq-text-secondary">
@@ -54,92 +57,116 @@ function AddressInput({
       <Input
         id={id}
         value={value}
-        inputMode={inputMode}
+        autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
         required
-        className="h-11 rounded-xl"
+        className={`h-11 rounded-xl ${phone ? "text-left" : ""}`}
+        {...(phone
+          ? { type: "tel", inputMode: "tel", dir: "ltr", placeholder: "07XXXXXXXXX" }
+          : {})}
       />
     </div>
   );
 }
 
-export function AddressForm({
-  draft,
-  onChange,
-  areas,
-  loadingAreas,
-  idPrefix = "checkout",
-}: {
+type AddressFormProps = {
   draft: AddressDraft;
   onChange: (next: AddressDraft) => void;
   /** The store's priced governorates (ق-162) — the shopper chooses, never types. */
-  areas: DeliveryArea[];
-  loadingAreas: boolean;
+  where: DeliveryAreas;
   idPrefix?: string;
-}) {
+  /** Who receives it. `none`: the buyer himself, whose name and number are asked elsewhere. */
+  recipient?: "none" | "buyer" | "other";
+};
+
+export function AddressForm({
+  draft,
+  onChange,
+  where,
+  idPrefix = "checkout",
+  recipient = "buyer",
+}: AddressFormProps) {
   const set = (patch: Partial<AddressDraft>) => onChange({ ...draft, ...patch });
+  // Someone else's name is not the one the phone knows.
+  const own = (kind: string) => (recipient === "other" ? "off" : kind);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <AddressInput
-        id={`${idPrefix}-recipient`}
-        label="اسم المستلم"
-        value={draft.recipientName}
-        onChange={(value) => set({ recipientName: value })}
+      {recipient === "none" ? null : (
+        <>
+          <AddressInput
+            id={`${idPrefix}-recipient`}
+            label="اسم المستلم"
+            autoComplete={own("name")}
+            value={draft.recipientName}
+            onChange={(value) => set({ recipientName: value })}
+          />
+          <AddressInput
+            id={`${idPrefix}-phone`}
+            label="هاتف المستلم"
+            phone
+            autoComplete={own("tel")}
+            value={draft.phoneContact}
+            onChange={(value) => set({ phoneContact: value })}
+          />
+        </>
+      )}
+      <GovernorateField
+        id={`${idPrefix}-governorate`}
+        value={draft.governorate}
+        onChange={(governorate) => set({ governorate })}
+        where={where}
       />
       <AddressInput
-        id={`${idPrefix}-phone`}
-        label="هاتف المستلم"
-        inputMode="tel"
-        value={draft.phoneContact}
-        onChange={(value) => set({ phoneContact: value })}
+        id={`${idPrefix}-city`}
+        label="المدينة"
+        autoComplete="address-level2"
+        value={draft.city}
+        onChange={(value) => set({ city: value })}
       />
       <div className="sm:col-span-2">
         <AddressInput
           id={`${idPrefix}-address`}
           label="العنوان التفصيلي"
+          autoComplete="street-address"
           value={draft.fullAddress}
           onChange={(value) => set({ fullAddress: value })}
         />
       </div>
-      <AddressInput
-        id={`${idPrefix}-city`}
-        label="المدينة"
-        value={draft.city}
-        onChange={(value) => set({ city: value })}
-      />
-      <div className="space-y-2">
-        <label
-          htmlFor={`${idPrefix}-governorate`}
-          className="text-sm font-bold text-codiq-text-secondary"
-        >
-          المحافظة
-        </label>
-        <SelectField
-          id={`${idPrefix}-governorate`}
-          data-testid={`${idPrefix}-governorate`}
-          required
-          value={draft.governorate}
-          onChange={(event) => set({ governorate: event.target.value })}
-        >
-          <option value="" disabled>
-            {loadingAreas
-              ? "جارٍ تحميل المحافظات…"
-              : areas.length
-                ? "اختر المحافظة"
-                : "لا توجد محافظات متاحة"}
+    </div>
+  );
+}
+
+type GovernorateFieldProps = {
+  id: string;
+  value: string;
+  onChange: (governorate: string) => void;
+  where: DeliveryAreas;
+};
+
+function GovernorateField({ id, value, onChange, where }: GovernorateFieldProps) {
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="text-sm font-bold text-codiq-text-secondary">
+        المحافظة
+      </label>
+      <SelectField
+        id={id}
+        data-testid={id}
+        required
+        autoComplete="address-level1"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="" disabled>
+          {t(where.loadingAreas ? "areas.loading" : "areas.choose")}
+        </option>
+        {where.areas.map((area) => (
+          <option key={area.key} value={area.key}>
+            {area.name} — {iqd(area.amountIqd)}
           </option>
-          {areas.map((area) => (
-            <option key={area.key} value={area.key}>
-              {area.name} — {iqd(area.amountIqd)}
-            </option>
-          ))}
-        </SelectField>
-        {!loadingAreas && areas.length === 0 ? (
-          <p role="alert" className="text-xs leading-5 text-codiq-danger">
-            هذا المتجر لم يفعّل التوصيل إلى أي محافظة بعد، فلا يمكن إتمام الطلب. تواصل مع المتجر.
-          </p>
-        ) : null}
-      </div>
+        ))}
+      </SelectField>
+      <AreasProblem where={where} />
     </div>
   );
 }

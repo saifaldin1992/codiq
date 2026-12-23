@@ -32,7 +32,7 @@ import {
   statuses,
   PAYMENT_METHOD_LABEL,
 } from "./shared";
-import { OrderFact, OrderFactLabel, PaymentStatusFact } from "./fact";
+import { OrderAddress, OrderFact, OrderFactLabel, PaymentStatusFact } from "./fact";
 import { PrescriptionFile } from "./prescription-file";
 import { OrderMarketPanel } from "./market";
 import { OrderInternalPanel } from "./internal";
@@ -546,24 +546,7 @@ export function OrderDetail({
                   </span>
                 </p>
               ) : null}
-              {order.shippingGovernorate || order.shippingAddressLine1 ? (
-                <p>
-                  <OrderFactLabel>عنوان التسليم</OrderFactLabel>
-                  <span className="mt-1 block font-semibold leading-6 text-codiq-text-secondary">
-                    {[
-                      order.shippingGovernorate,
-                      order.shippingAddressLine1,
-                      order.shippingAddressLine2,
-                    ]
-                      .filter(Boolean)
-                      .join("، ")}
-                  </span>
-                </p>
-              ) : (
-                <p className="text-xs leading-6 text-codiq-text-muted">
-                  لا توجد بيانات عنوان مسجلة لهذا الطلب.
-                </p>
-              )}
+              <OrderAddress order={order} />
             </div>
           </Card>
           <Card as="section" look="lg soft">

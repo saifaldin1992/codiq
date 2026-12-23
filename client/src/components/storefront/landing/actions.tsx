@@ -1,20 +1,26 @@
 /**
  * The buttons under a product's price. A plain page: «أضف إلى السلة» and «اشتري الآن».
  *
- * Ideas study م-1 — a page the merchant's ad template is on for adds a floating «اطلب الآن» and
- * the trust strip. For a GUEST where guest checkout is open, the inline form takes the buttons'
- * place and the floating button brings it into view: his order holds this product alone. For a
- * SIGNED-IN shopper «اطلب الآن» is the ordinary add-then-checkout: the product joins the cart he
- * already has (the owner's rule, 2026-12-14).
+ * Ideas study م-1 — a page the order form is on for (every product of a store opened since
+ * ق-465) adds a floating «اطلب الآن» and the trust strip. For a GUEST where guest checkout is
+ * open, the form takes the buttons' place, the cart one step under it, and the floating button
+ * brings it into view: his order holds this product alone. For a SIGNED-IN shopper «اطلب الآن»
+ * is the ordinary add-then-checkout: the product joins the cart he already has (the owner's
+ * rule, 2026-12-14).
  */
+import { Suspense } from "react";
 import { ShoppingCart, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontTrustStrip } from "@/components/StorefrontTrustStrip";
 import { t } from "@/i18n";
+import { lazyScreen } from "@/lib/lazy-page";
 import { formatIqd } from "@/lib/storefront-api";
 import type { LandingProduct } from "./api";
-import { LANDING_FORM_ID, LandingOrderForm } from "./form";
+
+// A guest's alone, so its code and its words come to him and not with every store page.
+const LandingOrderForm = lazyScreen(() => import("./form"), "LandingOrderForm");
+const FORM_PLACE = "landing-order";
 
 type Props = {
   storeSlug: string;
@@ -27,6 +33,8 @@ type Props = {
   signedIn: boolean;
   onAdd: () => void;
   onBuyNow: () => void;
+  /** ق-464: the price on the page is an old one — read the product again, the form untouched. */
+  onStale: () => void;
 };
 
 function PlainButtons({ available, busy, onAdd, onBuyNow, landing }: ButtonsProps) {
@@ -65,6 +73,23 @@ type ButtonsProps = Pick<Props, "available" | "busy" | "onAdd" | "onBuyNow"> & {
   landing: boolean;
 };
 
+/** Under the form (ق-465): a guest who wants more than this one product still has the cart. */
+function AddForLater({ busy, onAdd }: Pick<Props, "busy" | "onAdd">) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      data-testid="landing-add"
+      disabled={busy !== null}
+      onClick={onAdd}
+      className="mt-3 h-11 w-full border-[var(--storefront-border)] font-bold text-[var(--storefront-text)]"
+    >
+      <ShoppingCart className="ml-2 h-4 w-4" />
+      {t(busy === "cart" ? "landing.adding" : "landing.addToCart")}
+    </Button>
+  );
+}
+
 /** Fixed to the bottom edge, above the storefront's own bottom bar on a phone. */
 function FloatingOrderButton({ label, onClick, disabled }: FloatingProps) {
   return (
@@ -90,20 +115,26 @@ export function ProductActions(props: Props) {
   const guestForm =
     landing && !props.signedIn && config?.guestCheckout === true && props.variantId !== null;
   const bringForm = () =>
-    document.getElementById(LANDING_FORM_ID)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(FORM_PLACE)?.scrollIntoView({ behavior: "smooth" });
   return (
     <>
       {guestForm && props.available ? (
-        <LandingOrderForm
-          storeSlug={props.storeSlug}
-          variantId={props.variantId as string}
-          quantity={props.quantity}
-          unitPriceIqd={props.unitPriceIqd}
-          freeDelivery={props.product.freeDelivery === true}
-        />
+        <div id={FORM_PLACE} className="mt-5 min-h-[36rem] scroll-mt-24">
+          <Suspense fallback={null}>
+            <LandingOrderForm
+              storeSlug={props.storeSlug}
+              variantId={props.variantId as string}
+              quantity={props.quantity}
+              unitPriceIqd={props.unitPriceIqd}
+              freeDelivery={props.product.freeDelivery === true}
+              onStale={props.onStale}
+            />
+          </Suspense>
+        </div>
       ) : (
         <PlainButtons {...props} landing={landing} />
       )}
+      {guestForm && props.available ? <AddForLater {...props} /> : null}
       {landing ? (
         <>
           {config?.trustBadges?.length ? (

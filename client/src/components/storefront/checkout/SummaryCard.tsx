@@ -2,6 +2,7 @@ import { CheckCircle2, PackageCheck, RefreshCw, ShieldCheck } from "lucide-react
 import { Link } from "wouter";
 import { LoyaltyRedeem } from "@/components/LoyaltyRedeem";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
 import { CouponBox } from "./CouponBox";
 import { Sums } from "./OrderSums";
@@ -48,8 +49,7 @@ export function SummaryCard({ order }: { order: OrderView }) {
       </div>
       <div className="mt-5 flex gap-2 rounded-2xl bg-white/10 p-3 text-xs leading-5 text-white/85">
         <ShieldCheck className="h-4 w-4 shrink-0" />
-        تُلتقط رسوم التوصيل في الطلب عند التأكيد، وتحمي محاولة التأكيد نفسها بمفتاح يمنع إنشاء طلب
-        مكرر.
+        {t("checkout.promise")}
       </div>
       <SubmitButton order={order} />
       <Policies order={order} />
@@ -65,21 +65,16 @@ export function SummaryCard({ order }: { order: OrderView }) {
 }
 
 function SubmitButton({ order }: { order: OrderView }) {
-  const { submitting, loadingAddresses, loadingQuote, canSubmit } = order;
-  const { guestMode, showAddressForm, method } = order;
+  const { submitting, loadingAddresses, loadingQuote, canSubmit, applyingCoupon, method } = order;
   return (
     <Button
       type="submit"
       data-testid="checkout-submit"
-      disabled={submitting || loadingAddresses || loadingQuote || !canSubmit}
+      disabled={submitting || loadingAddresses || loadingQuote || applyingCoupon || !canSubmit}
       className="mt-5 h-12 w-full bg-codiq-surface font-black text-codiq-accent-strong hover:bg-codiq-accent-soft"
     >
       <CheckCircle2 className="ml-2 h-4 w-4" />
-      {submitting
-        ? "جارٍ تأكيد الطلب…"
-        : !guestMode && showAddressForm
-          ? "حفظ العنوان وحساب التوصيل"
-          : `تأكيد الطلب — ${method.displayName}`}
+      {submitting ? "جارٍ تأكيد الطلب…" : `تأكيد الطلب — ${method.displayName}`}
     </Button>
   );
 }

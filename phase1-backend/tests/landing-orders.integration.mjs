@@ -69,8 +69,10 @@ try {
     });
   const clearLimits = () => prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 
-  // ---------- off by default: no landing page, and the door refuses ----------
-  assert.equal(await landingFlag(advertised.product.id), false, "the template starts off");
+  // ---------- on in a new store (ق-465); off, the page is plain and the door refuses ----------
+  assert.equal(await landingFlag(advertised.product.id), true, "a new store starts with the form");
+  assert.equal((await settings({ productLandingMode: "off" })).status, 200);
+  assert.equal(await landingFlag(advertised.product.id), false);
   const shut = await order(cookieBrowser(base), form(advertised.variant.id), `${testId}-k0`);
   assert.equal(shut.status, 422, JSON.stringify(shut.payload));
   assert.equal(shut.payload.error.code, "LANDING_NOT_ENABLED");

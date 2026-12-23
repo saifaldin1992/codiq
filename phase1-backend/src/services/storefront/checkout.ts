@@ -7,6 +7,13 @@ import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { assertPreorderRoom } from "../preorder-bookings.js";
+import {
+  assertAgreedTotal,
+  assertLinePrices,
+  CartPriceMoved,
+  correctPricesAndRefuse,
+} from "./agreed-price.js";
+import { alreadyPlaced, cartAlreadyOrdered } from "./already-placed.js";
 import { refusedLine } from "./refused-line.js";
 import {
   normalizeCouponCode,
@@ -140,61 +147,6 @@ function orderNumber() {
 }
 
 /**
- * 19-د — internal signal, never an HTTP shape.
- *
- * The price check runs INSIDE the serializable transaction, because the only
- * price worth trusting is the one read under the same `FOR UPDATE` lock that
- * already guards the stock. But the correction it implies — writing the true
- * price back onto the cart — must survive, and that transaction is about to
- * roll back. So the transaction throws this, the retry loop recognises it, and
- * the correction plus the shopper-facing refusal happen outside.
- *
- * It is deliberately NOT an HttpError: `isRetryableTransactionError` must never
- * see it as a serialization failure and silently retry into the same refusal.
- */
-class CartPriceMoved extends Error {
-  constructor(
-    readonly cartId: string,
-    readonly lines: { id: string; livePriceIqd: number; liveAddonsIqd: number }[]
-  ) {
-    super("CART_PRICE_CHANGED");
-    this.name = "CartPriceMoved";
-  }
-}
-
-/**
- * Writes the live price back onto the stale lines and bumps the cart version.
- *
- * This is what makes the refusal ACTIONABLE rather than a dead end (ق-132's
- * principle at the checkout button): the shopper is told the prices moved, and
- * the very next read of his cart shows what they moved to, so his second tap
- * confirms a number he has actually seen. Without it he would be refused,
- * re-read the same stale total, and be refused again.
- *
- * The version bump is the honest signal that the cart changed underneath him —
- * the client already refreshes and mints a new idempotency key on exactly that
- * class of refusal (`CART_VERSION_CONFLICT`).
- */
-async function repriceStaleCartLines(
-  storeId: string,
-  cartId: string,
-  lines: { id: string; livePriceIqd: number; liveAddonsIqd: number }[]
-) {
-  await prisma.$transaction(async (tx) => {
-    for (const line of lines) {
-      await tx.cartItem.updateMany({
-        where: { id: line.id, cartId, storeId },
-        data: { priceSnapshotIqd: line.livePriceIqd, addonsSnapshotIqd: line.liveAddonsIqd },
-      });
-    }
-    await tx.shoppingCart.update({
-      where: { id: cartId },
-      data: { version: { increment: 1 }, lastActivityAt: new Date() },
-    });
-  });
-}
-
-/**
  * ق-201: the order an idempotency key already produced, or null. Guest checkout
  * asks this BEFORE merging the guest cart, because the merge bumps the cart
  * version the fingerprint below was computed with — a second tap on «تأكيد
@@ -211,6 +163,22 @@ export async function priorSucceededCheckout(
     include: { order: { include: { items: true, statusEvents: true } } },
   });
   return prior?.status === "succeeded" && prior.order ? prior.order : null;
+}
+
+/**
+ * Whose cart is being ordered. A guest's (ق-464) is the very cart in his browser, never one
+ * merged into his number's row: he pays for what he sees, and a refusal leaves it as it was.
+ */
+function cartOwner(storeId: string, customerId: string, { guestCartToken }: CheckoutInput) {
+  const active = { storeId, status: CART_STATUS_ACTIVE };
+  return guestCartToken === undefined
+    ? { ...active, customerId, ownerKind: "customer" }
+    : {
+        ...active,
+        ownerKind: "guest",
+        sessionTokenHash: hash(guestCartToken),
+        expiresAt: { gt: new Date() },
+      };
 }
 
 export async function checkout(storeId: string, customerId: string, input: CheckoutInput) {
@@ -231,11 +199,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             });
             if (prior?.status === "succeeded" && prior.order) {
               if (prior.requestFingerprint !== fingerprint)
-                throw new HttpError(
-                  409,
-                  "IDEMPOTENCY_KEY_REUSED",
-                  "استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة."
-                );
+                throw alreadyPlaced(prior.order);
               return { replayed: true, order: prior.order };
             }
             // MD-1: vacation mode refuses NEW checkouts only — browsing, the cart, and
@@ -283,11 +247,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             if (gate && gate.status !== "active")
               throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
             if (prior && prior.requestFingerprint !== fingerprint)
-              throw new HttpError(
-                409,
-                "IDEMPOTENCY_KEY_REUSED",
-                "استُعمل مفتاح هذا الطلب لطلب مختلف. حدّث الصفحة ثم أعد المحاولة."
-              );
+              throw alreadyPlaced();
             const request =
               prior ??
               (await tx.checkoutRequest.create({
@@ -299,16 +259,12 @@ export async function checkout(storeId: string, customerId: string, input: Check
                   status: "processing",
                 },
               }));
+            const owner = cartOwner(storeId, customerId, input);
             const cart = await tx.shoppingCart.findFirst({
-              where: { storeId, customerId, ownerKind: "customer", status: CART_STATUS_ACTIVE },
+              where: owner,
               include: { items: true },
             });
-            if (!cart)
-              throw new HttpError(
-                409,
-                "CART_ALREADY_CHECKED_OUT",
-                "لا توجد سلة جاهزة لإتمام الطلب — ربما أُتمّ الطلب للتو."
-              );
+            if (!cart) throw await cartAlreadyOrdered(tx, owner);
             if (cart.version !== cartVersion)
               throw new HttpError(
                 409,
@@ -557,8 +513,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
              *
              * IT REFUSES RATHER THAN RE-PRICING SILENTLY, in BOTH directions: neither the
              * shopper nor the merchant may be moved without seeing the number. The order
-             * stops with a named 422, and `repriceStaleCartLines` has already made the
-             * next tap succeed.
+             * stops with a named 422, and `correctPricesAndRefuse` makes the next tap succeed.
              */
             // Marketplace M5: paid add-ons, read inside the same transaction and held to
             // the same rule as the price — a removed add-on refuses the line by name, a
@@ -588,20 +543,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             }
             const liveAddons = (item: { addonIds: string[] }) =>
               item.addonIds.reduce((sum, id) => sum + (addonById.get(id)?.priceIqd ?? 0), 0);
-            const movedLines = cart.items
-              .map((item) => ({
-                id: item.id,
-                snapshotIqd: item.priceSnapshotIqd,
-                livePriceIqd: variantById.get(item.variantId)!.priceIqd,
-                addonsSnapshotIqd: item.addonsSnapshotIqd,
-                liveAddonsIqd: liveAddons(item),
-              }))
-              .filter(
-                (line) =>
-                  line.livePriceIqd !== line.snapshotIqd ||
-                  line.liveAddonsIqd !== line.addonsSnapshotIqd
-              );
-            if (movedLines.length) throw new CartPriceMoved(cart.id, movedLines);
+            assertLinePrices(cart, variantById, liveAddons);
             // The add-ons are inside the line's unit price: one number the ledger, the
             // commission and every receipt already know how to read.
             const unitPrice = (item: { priceSnapshotIqd: number; addonsSnapshotIqd: number }) =>
@@ -673,6 +615,12 @@ export async function checkout(storeId: string, customerId: string, input: Check
               loyaltyPreview.discountIqd -
               platformDiscountIqd +
               deliveryFeeIqd;
+            assertAgreedTotal(input.expectedTotalIqd, {
+              totalIqd,
+              subtotalIqd,
+              discountIqd,
+              deliveryFeeIqd,
+            });
             // ASVS 5.0 V1.4.2: 99 units of a very expensive item can exceed the 32-bit
             // order columns; refuse it plainly instead of failing inside the write.
             if (subtotalIqd > 2_147_483_647 || totalIqd > 2_147_483_647) {
@@ -788,7 +736,6 @@ export async function checkout(storeId: string, customerId: string, input: Check
               where: {
                 id: cart.id,
                 storeId,
-                customerId,
                 status: CART_STATUS_ACTIVE,
                 version: cartVersion,
               },
@@ -831,17 +778,9 @@ export async function checkout(storeId: string, customerId: string, input: Check
         });
     } catch (error) {
       lastError = error;
-      // 19-د: a price that moved is not a busy server, so it never enters the
-      // retry budget — retrying would only reach the same refusal three times.
-      // The cart is corrected first so the refusal below is one tap from done.
-      if (error instanceof CartPriceMoved) {
-        await repriceStaleCartLines(storeId, error.cartId, error.lines);
-        throw new HttpError(
-          422,
-          "CART_PRICE_CHANGED",
-          "تغيّرت أسعار بعض منتجات سلتك قبل التأكيد. حدّثنا السلة بالأسعار الحالية — راجع الملخص ثم أكّد الطلب."
-        );
-      }
+      // 19-د: a price that moved is not a busy server, so it never enters the retry budget —
+      // the cart is corrected first, so the refusal is one tap from done.
+      if (error instanceof CartPriceMoved) await correctPricesAndRefuse(storeId, error);
       // A shopper who taps «تأكيد الطلب» during a busy minute must not be told
       // the server failed. Same budget and jitter as the till (ق-132's
       // principle applies to the checkout button too).

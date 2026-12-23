@@ -132,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (576)
+## ٥. فهرس رموز الأخطاء (577)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -171,14 +171,14 @@ pnpm market:cart                               # اختبار واحد
 | `CAPABILITY_NOT_FOUND` | 404 | القدرة المطلوبة غير موجودة. | services/availability/catalogue.ts، services/availability/overrides.ts، services/maintenance.service.ts |
 | `CAPABILITY_UNAVAILABLE` | 423 | — | services/availability/resolve.ts |
 | `CAPABILITY_UNKNOWN` | 500 | — | services/availability/resolve.ts |
-| `CART_ALREADY_CHECKED_OUT` | 409 | لا توجد سلة جاهزة لإتمام الطلب — ربما أُتمّ الطلب للتو. | services/storefront/checkout.ts |
+| `CART_ALREADY_CHECKED_OUT` | 409 | — | services/storefront/already-placed.ts |
 | `CART_CREATION_FAILED` | 500 | تعذّر إنشاء السلة. حاول مرة أخرى. | services/storefront/cart.ts |
-| `CART_EMPTY` | 422 | السلة فارغة. | modules/market-cart/checkout/place.ts، modules/market-cart/checkout/summary.ts، modules/market-partner/partner/links.ts و2 غيرها |
+| `CART_EMPTY` | 422 | السلة فارغة. | modules/market-cart/checkout/place.ts، modules/market-cart/checkout/summary.ts، modules/market-partner/partner/links.ts و1 غيرها |
 | `CART_FULL` | 422 | السلة ممتلئة. | modules/market-cart/cart/lines.ts |
 | `CART_LINE_EXISTS` | 409 | هذا الاختيار موجود في سلتك بالفعل. | modules/market-cart/cart/lines.ts |
 | `CART_LINE_NOT_FOUND` | 404 | هذا المنتج لم يعد في سلتك. | modules/market-cart/cart/lines.ts |
 | `CART_NOT_READY` | 422 | — | modules/market-partner/partner/links.ts |
-| `CART_PRICE_CHANGED` | 422 | تغيّرت أسعار بعض منتجات سلتك قبل التأكيد. حدّثنا السلة بالأسعار الحالية — راجع الملخص ثم أكّد الطلب. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
+| `CART_PRICE_CHANGED` | 422 | تغيّر سعر منتج أو أكثر في سلتك. راجع السعر الجديد ثم أكّد الطلب. | modules/market-cart/checkout/place.ts، services/storefront/agreed-price.ts |
 | `CART_VERSION_CONFLICT` | 409 | تغيّرت السلة من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
 | `CATEGORY_DEPTH_EXCEEDED` | 422 | الحد الأقصى لعمق شجرة التصنيفات هو 3 مستويات. | http/errors.ts، modules/market-home/content.service.ts، services/csv-transfer.service.ts و1 غيرها |
 | `CATEGORY_HAS_CHILDREN` | 409 | لا يمكن حذف تصنيف يحتوي على تصنيفات فرعية. احذف الفروع أو انقلها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
@@ -294,7 +294,7 @@ pnpm market:cart                               # اختبار واحد
 | `HELP_SECTION_EXISTS` | 409 | يوجد قسم بهذا المعرّف. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_EMPTY` | 409 | انقل أسئلة القسم أو احذفها أولاً. | modules/market-help/help.service.ts |
 | `HELP_SECTION_NOT_FOUND` | 404، 422 | القسم غير موجود. | modules/market-help/help.service.ts |
-| `IDEMPOTENCY_KEY_REUSED` | 409 | استُعمل مفتاح هذا الطلب لطلب مختلف. | modules/manual-orders/service.ts، modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | استُعمل مفتاح هذا الطلب لطلب مختلف. | modules/manual-orders/service.ts، modules/market-cart/checkout/place.ts، services/storefront/already-placed.ts |
 | `IDENTITY_ALREADY_VERIFIED` | 409 | المتجر موثَّق بالفعل. | modules/store-identity/service.ts |
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/merchant-context.ts، auth/platform-permissions.ts و1 غيرها |
 | `IDENTITY_REQUEST_PENDING` | 409 | طلبك قيد المراجعة بالفعل. | modules/store-identity/service.ts |
@@ -434,8 +434,8 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `INVITATION_NEEDS_A_STORE` | 409 | افتح متجراً أوّلاً — منه يدخل المدعوّ. | services/merchant-team-invitation.service.ts |
 | `INVITATION_TAKES_NO_PASSWORD` | 400 | الدعوة لا تحمل كلمة مرور ولا اسماً: يدخل بحسابه هو، ولا يتغيّر شيءٌ فيه. | services/merchant-team-invitation.service.ts |
-| `LANDING_NEEDS_GUEST_CHECKOUT` | 422 | قالب صفحة الإعلان يحتاج الشراء كضيف — فعّله معه، أو أطفئ القالب أولاً. | services/landing/rules.ts |
-| `LANDING_NOT_ENABLED` | 422 | هذا المنتج لا يُطلب من صفحة الإعلان. | modules/landing-orders/service.ts |
+| `LANDING_NEEDS_GUEST_CHECKOUT` | 422 | نموذج الطلب في صفحة المنتج يحتاج الشراء كضيف — فعّله معه، أو أوقف النموذج أولاً. | services/landing/rules.ts |
+| `LANDING_NOT_ENABLED` | 422 | هذا المنتج يُطلب من السلة. | modules/landing-orders/service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |
 | `LAST_TEAM_MANAGER` | 409 | لا يمكن إزالة آخر عضوية تملك صلاحية إدارة الفريق — أضف مديراً آخر أولاً. | services/soft-delete/soft-delete.service.ts |
 | `LEGAL_VERSION_CONFLICT` | 409 | حُفظت نسخة أحدث للتوّ، أعد التحميل | modules/platform-legal/service.ts |
@@ -491,6 +491,7 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_NOT_RETURNED` | 422 | التسوية اليدوية متاحة للطلبات المرتجعة فقط. | services/finance/ledger.ts |
 | `ORDER_PAYMENT_PENDING` | 422 | الزبون لم يُكمل الدفع الإلكترونيّ بعد — اقبل الطلب بعد وصول الدفع. | services/order-lifecycle.service.ts |
 | `ORDER_TAGS_CONFLICT` | 409 | جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد. | http/errors.ts |
+| `ORDER_TOTAL_CHANGED` | 409 | تغيّر مجموع الطلب قبل التأكيد. راجع المجموع الجديد ثم أكّد الطلب. | services/storefront/agreed-price.ts |
 | `ORDER_TOTAL_TOO_LARGE` | 422 | مبلغ الطلب أكبر من المسموح لطلبٍ واحد — قسّمه على أكثر من طلب. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
 | `ORDER_TRANSITION_FAILED` | 500 | تعذّر تغيير حالة الطلب. حاول مرة أخرى. | services/order-lifecycle.service.ts |
 | `ORDER_VERSION_CONFLICT` | 409 | تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | services/delivery/handover.ts، services/order-lifecycle.service.ts، services/order-self-cancel.service.ts |
@@ -651,7 +652,7 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_IDENTITY_REQUIRED` | 409 | وثّق هويّة المتجر قبل إعادته للسوق. | modules/market-stores/moderation.service.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/store-by-slug.ts، db/tenant-router.ts و21 غيرها |
+| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/store-by-slug.ts، db/tenant-router.ts و20 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |

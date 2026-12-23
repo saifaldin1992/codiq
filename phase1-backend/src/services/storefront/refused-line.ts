@@ -11,7 +11,10 @@ interface RefusedCartLine {
    * `order_limit`: the merchant caps this product per order (Marketplace M2); `available` is the
    * cap. A capped pre-order past its cap (س-5) is `insufficient_stock` with what is left.
    */
-  reason: "unavailable" | "insufficient_stock" | "order_limit";
+  reason: "unavailable" | "insufficient_stock" | "order_limit" | "price_changed";
+  /** `price_changed` (ق-464): what one unit was when he put it in the cart, and what it is now. */
+  wasIqd?: number;
+  nowIqd?: number;
 }
 
 export function refusedLine(

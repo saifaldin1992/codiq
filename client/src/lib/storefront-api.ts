@@ -16,7 +16,9 @@ export type RefusedCartLine = {
   variantName: string | null;
   requested: number;
   available: number;
-  reason: "unavailable" | "insufficient_stock" | "order_limit";
+  reason: "unavailable" | "insufficient_stock" | "order_limit" | "price_changed";
+  wasIqd?: number; // ق-464, `price_changed`: one unit's price in his cart, and now
+  nowIqd?: number;
 };
 
 export type StorefrontProduct = {
@@ -320,49 +322,6 @@ export const storefrontApi = {
       body: JSON.stringify(productId ? { productId } : {}),
       keepalive: true,
     }).catch(() => undefined),
-  // ق-201: buying without an account. ق-232: a customer session — and `account` — come back ONLY
-  // for a shadow row this checkout created; a phone with history here gets the order alone (the
-  // number never proved the person), so `account: null` means «track it by order number and
-  // phone», not an error. ق-318: no address for a cart that is all digital.
-  guestCheckout: (
-    slug: string,
-    body: {
-      cartVersion: number;
-      fullName: string;
-      phone: string;
-      email?: string;
-      address?: {
-        recipientName: string;
-        fullAddress: string;
-        city: string;
-        governorate: string;
-        phoneContact: string;
-      };
-      paymentMethodCode: string;
-      idempotencyKey: string;
-      couponCode?: string;
-      note?: string;
-    }
-  ) =>
-    storefrontRequest<{
-      order: CustomerOrder;
-      replayed: boolean;
-      account: Customer | null;
-      accessToken: string | null;
-    }>(path(slug, "checkout", "guest"), {
-      method: "POST",
-      headers: { "Idempotency-Key": body.idempotencyKey },
-      body: JSON.stringify({
-        cartVersion: body.cartVersion,
-        fullName: body.fullName,
-        phone: body.phone,
-        ...(body.email ? { email: body.email } : {}),
-        address: body.address,
-        paymentMethodCode: body.paymentMethodCode,
-        ...(body.couponCode ? { couponCode: body.couponCode } : {}),
-        ...(body.note ? { note: body.note } : {}),
-      }),
-    }),
   // ق-201: a guest chooses a password and becomes an account, orders included.
   setPassword: (slug: string, password: string) =>
     storefrontRequest<{ account: Customer }>(path(slug, "account", "password"), {
@@ -370,10 +329,11 @@ export const storefrontApi = {
       body: JSON.stringify({ password }),
     }),
   // ق-162: which governorates this store delivers to, and for how much. Public: WHERE first.
-  deliveryAreas: (slug: string) =>
-    storefrontRequest<{ areas: DeliveryArea[] }>(path(slug, "delivery-areas")),
-  product: (slug: string, productId: string) =>
-    storefrontRequest<{ product: ProductDetail }>(path(slug, "products", productId)),
+  // `init` with `cache: "reload"`: past the browser's own copy, when a price is known to be old.
+  deliveryAreas: (slug: string, init?: RequestInit) =>
+    storefrontRequest<{ areas: DeliveryArea[] }>(path(slug, "delivery-areas"), init),
+  product: (slug: string, productId: string, init?: RequestInit) =>
+    storefrontRequest<{ product: ProductDetail }>(path(slug, "products", productId), init),
   /**
    * ق-238 — أيّ مقاسٍ تريد. بلا وسيطٍ تحصل على «card» (٨٠٠ بكسل) وهو ما تريده
    * الشبكة؛ فرابط الكتالوج يبقى كما كان حرفياً، ولا ينقسم مفتاح التخزين.
@@ -576,36 +536,6 @@ export const storefrontApi = {
     }),
   deleteAddress: (slug: string, addressId: string) =>
     storefrontRequest<void>(path(slug, "account", "addresses", addressId), { method: "DELETE" }),
-  // Phase 20B-1: couponCode is OPTIONAL and simply absent from the payload when
-  // empty — the server fingerprint stays identical to the pre-coupon shape.
-  // PG-5: `note` travels the same way `couponCode` does — present only when the
-  // customer wrote one, so a payload without a note is byte-identical to what
-  // this client sent before the field existed.
-  checkout: (
-    slug: string,
-    body: {
-      cartVersion: number;
-      addressId?: string; // ق-318: none for an all-digital cart
-      paymentMethodCode: string;
-      idempotencyKey: string;
-      couponCode?: string;
-      note?: string;
-      loyaltyPoints?: number;
-    }
-  ) =>
-    storefrontRequest<{ order: CustomerOrder; replayed: boolean }>(path(slug, "checkout"), {
-      method: "POST",
-      headers: { "Idempotency-Key": body.idempotencyKey },
-      body: JSON.stringify({
-        cartVersion: body.cartVersion,
-        addressId: body.addressId,
-        paymentMethodCode: body.paymentMethodCode,
-        idempotencyKey: body.idempotencyKey,
-        ...(body.couponCode ? { couponCode: body.couponCode } : {}),
-        ...(body.note ? { note: body.note } : {}),
-        ...(body.loyaltyPoints ? { loyaltyPoints: body.loyaltyPoints } : {}),
-      }),
-    }),
   couponPreview: (slug: string, couponCode: string) =>
     storefrontRequest<{ preview: CouponPreview }>(path(slug, "cart", "coupon-preview"), {
       method: "POST",

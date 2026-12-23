@@ -23,7 +23,7 @@ export type LandingForm = {
 
 export function placeLandingOrder(
   slug: string,
-  body: LandingForm & { variantId: string; quantity: number },
+  body: LandingForm & { variantId: string; quantity: number; expectedTotalIqd: number },
   idempotencyKey: string
 ) {
   return storefrontRequest<{
