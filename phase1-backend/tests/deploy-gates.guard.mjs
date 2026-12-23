@@ -19,7 +19,7 @@ const WORKFLOWS = ".github/workflows/";
 const read = (name) => readFileSync(WORKFLOWS + name, "utf8");
 const deploy = read("deploy.yml");
 const backup = read("backup.yml");
-const triggers = /\non:\n((?: .*\n)+)/.exec(deploy)?.[1] ?? "";
+const triggers = deploy.split("\non:\n")[1]?.split(/\n(?=\S)/)[0] ?? "";
 const names = [...triggers.matchAll(/^ {2}([a-z_]+):/gm)].map((match) => match[1]);
 
 assert.deepEqual(names, ["workflow_dispatch"], "a deploy starts by the owner's press alone");
