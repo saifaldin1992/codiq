@@ -119,7 +119,7 @@ try {
     },
   });
 
-  // ---------- merchant enables notifications from the settings page ----------
+  // ---------- on from the first day (ق-477); the page turns them off and on again ----------
   const merchantContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await merchantContext.newPage();
   await page.goto(`${base}/merchant/login`);
@@ -139,16 +139,23 @@ try {
       .catch(() => "<unreadable>");
     throw new Error(`notif-empty never appeared. Page text: ${bodyText.slice(0, 800)}`);
   }
-  const enableResponsePromise = page.waitForResponse(
-    (response) =>
-      response.url().endsWith(`/api/merchant/stores/${storeSlug}/notifications/settings`) &&
-      response.request().method() === "PUT"
-  );
+  const isOn = page.getByTestId("notif-enable");
+  assert.equal(await isOn.isChecked(), true, "a new store hears of its orders with nothing set");
   // The checkbox is React-controlled: its checked state flips only after the PUT
   // resolves, so click() (not check()) is the correct driver here.
-  await page.getByTestId("notif-enable").click();
-  const enableResponse = await enableResponsePromise;
-  assert.equal(enableResponse.status(), 200, "enabling notifications must persist");
+  for (const on of [false, true]) {
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/api/merchant/stores/${storeSlug}/notifications/settings`) &&
+        response.request().method() === "PUT"
+    );
+    await isOn.click();
+    assert.equal((await saved).status(), 200, "the choice must persist");
+    await page.waitForFunction(
+      (want) => document.querySelector('[data-testid="notif-enable"]')?.checked === want,
+      on
+    );
+  }
   await page.getByTestId("notif-notice").waitFor();
   await page.screenshot({
     path: `${artifactsDir}/phase15-notifications-settings.png`,
@@ -217,7 +224,7 @@ try {
         phase: 15,
         flow: {
           emptyStateShown: true,
-          enablePersisted: enableResponse.status(),
+          onFromTheFirstDay: true,
           checkout: checkout.response.status,
           orderNumber,
           logRowVisible: true,

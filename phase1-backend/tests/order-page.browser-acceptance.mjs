@@ -47,6 +47,7 @@ try {
       orderNumber: "1024",
       status: "new",
       source: "storefront",
+      paymentMethodCode: "cod",
       customerName: "زينب كاظم حسين",
       recipientPhone: `+964771${digits}`,
       shippingGovernorate: "Baghdad",
@@ -95,6 +96,7 @@ try {
   const words = await page.locator("main").innerText();
   assert.match(words, /بغداد/);
   assert.match(words, /موقع المتجر/);
+  assert.match(await page.getByTestId("order-payment").innerText(), /الدفع عند الاستلام/);
   assert.doesNotMatch(words, /Baghdad|storefront|\bnew\b|\bcod\b/i, "no code of the server's");
   await page.getByTestId("order-print-label").click();
   const label = page.getByTestId("label-items");

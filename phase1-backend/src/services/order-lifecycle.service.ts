@@ -168,7 +168,7 @@ function orderPayload(
     codCollectedAt: order.codCollectedAt ?? null, codRefundedAt: order.codRefundedAt ?? null,
     // Marketplace M5: a counter pick-up — no courier, no delivery fee; the store hands it over itself.
     fulfilment: order.fulfilment ?? "delivery",
-    paymentStatus: order.paymentStatus,
+    paymentStatus: order.paymentStatus, paymentMethodCode: order.paymentMethodCode,
     source: order.source, viaMarket: order.viaMarket,
     version: order.version,
     statusUpdatedAt: order.statusUpdatedAt,
