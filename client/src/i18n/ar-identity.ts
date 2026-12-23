@@ -48,6 +48,8 @@ export const arIdentity = {
   "identity.owner.approved": "وُثّق المتجر وحُذفت الوثيقة.",
   "identity.owner.rejected": "رُفض الطلب وحُذفت الوثيقة.",
   "identity.owner.more": "المزيد",
+  "identity.owner.home": "وثائق توثيق تنتظر قرارك",
+  "identity.owner.homeHint": "تاجر أرسل وثيقته لتوثيق متجره.",
   "identity.owner.verify": "وثّقه",
   "identity.owner.verifyAsk": "توثيق «{store}» بلا وثيقة؟",
   "identity.owner.verifyDetail":

@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { t } from "@/i18n";
 import { numberFormat as money } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
@@ -56,8 +57,8 @@ const AWAITING_LABEL: Record<string, { label: string; hint: string; icon: typeof
     icon: TrendingUp,
   },
   identity_requests: {
-    label: "وثائق توثيق تنتظر قرارك",
-    hint: "تاجر أرسل وثيقته لتوثيق متجره.",
+    label: t("identity.owner.home"),
+    hint: t("identity.owner.homeHint"),
     icon: ShieldCheck,
   },
 };
