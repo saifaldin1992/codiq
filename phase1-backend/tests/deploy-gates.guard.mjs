@@ -1,13 +1,10 @@
 /**
  * ق-257 — what may reach production, held on the workflow files themselves.
  *
- * Never reviewed for logic before the review of 2026-11-30, which found three ways past the gate:
- *   1. `workflow_run … branches: [release]` matches a run's head-branch NAME, so a pull request
- *      from a fork whose branch is called `release` passed CI and then deployed its own code with
- *      the production secrets. Only a push in this repository may trigger the deploy.
- *   2. A hand dispatch deployed whatever branch was picked, CI or not. Only `release` may.
- *   3. The secrets were copied in a step AFTER the deploy: a version went live without them, and a
- *      failure there left it so. They travel with the version (`--secrets-file`).
+ *   1. A deploy starts by the owner's press alone (ق-450): `workflow_dispatch` is the only
+ *      trigger, so no push, pull request, schedule or other workflow starts one.
+ *   2. The press deploys `release` or `main` and no other branch, and only a commit `ci` passed on.
+ *   3. The secrets travel with the version (`--secrets-file`), never in a step after the deploy.
  * And the backup's pg_dump and a deploy's migration share one queue, so an ALTER TABLE never waits
  * behind the dump's locks with every checkout queued behind it.
  *
@@ -16,33 +13,34 @@
  * Worker and the backup's queue; every other branch name falls to staging, never the reverse.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
-const deploy = readFileSync(".github/workflows/deploy.yml", "utf8");
-const backup = readFileSync(".github/workflows/backup.yml", "utf8");
-const gate = /\n {4}if: >-\n([\s\S]*?)\n {4}runs-on:/.exec(deploy)?.[1] ?? "";
+const WORKFLOWS = ".github/workflows/";
+const read = (name) => readFileSync(WORKFLOWS + name, "utf8");
+const deploy = read("deploy.yml");
+const backup = read("backup.yml");
+const triggers = /\non:\n((?: .*\n)+)/.exec(deploy)?.[1] ?? "";
+const names = [...triggers.matchAll(/^ {2}([a-z_]+):/gm)].map((match) => match[1]);
 
+assert.deepEqual(names, ["workflow_dispatch"], "a deploy starts by the owner's press alone");
+assert.doesNotMatch(deploy, /github\.event\.workflow_run/, "nothing is read from another run");
+for (const name of readdirSync(WORKFLOWS).filter((file) => file !== "deploy.yml"))
+  assert.doesNotMatch(
+    read(name).replace(/^\s*#.*$/gm, ""),
+    /wrangler deploy|uses:.*deploy\.yml|workflow run deploy|deploy\.yml\/dispatches/,
+    `${name} deploys nothing and starts no deploy`
+  );
 assert.match(
-  gate,
-  /workflow_run\.event == 'push'/,
-  "only a push triggers the deploy, never a pull request"
+  deploy,
+  /\n {4}if: github\.ref == 'refs\/heads\/release' \|\| github\.ref == 'refs\/heads\/main'\n/,
+  "a press deploys release or main, never another branch"
 );
 assert.match(
-  gate,
-  /workflow_run\.head_repository\.full_name == github\.repository/,
-  "only this repository's own branch, never a fork's of the same name"
+  deploy,
+  /head_sha=\$GITHUB_SHA&event=push&status=success[\s\S]*exit 1[\s\S]*actions\/checkout/,
+  "only a commit ci passed on is deployed"
 );
-assert.match(
-  gate,
-  /workflow_dispatch' &&\s+\(github\.ref == 'refs\/heads\/release' \|\| github\.ref == 'refs\/heads\/main'\)/,
-  "a hand dispatch deploys release or main, never another branch"
-);
-assert.match(
-  gate,
-  /head_branch == 'release' \|\| github\.event\.workflow_run\.head_branch == 'main'\)/,
-  "CI on any other branch deploys nothing"
-);
-const TARGET = "(github.event.workflow_run.head_branch || github.ref_name) == 'release'";
+const TARGET = "github.ref_name == 'release'";
 for (const [what, line] of [
   ["environment", `environment: \${{ ${TARGET} && 'production' || 'staging' }}`],
   ["Worker", `WORKER: \${{ ${TARGET} && 'codiq' || 'codiq-staging' }}`],
@@ -60,7 +58,7 @@ assert.doesNotMatch(
   /wrangler secret bulk/,
   "no second step that puts a version live without them"
 );
-assert.match(deploy, /RELEASE: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
+assert.match(deploy, /RELEASE: \$\{\{ github\.sha \}\}/);
 assert.match(
   backup,
   /\nconcurrency:\n\s+group: production-database\n/,

@@ -452,13 +452,13 @@
   },
   {
     "guard": "deploy:gates",
-    "why": "a pull request may trigger the deploy",
+    "why": "a push deploys by itself",
     "edit": {
       "file": ".github/workflows/deploy.yml",
-      "find": "workflow_run.event == 'push'",
-      "replace": "workflow_run.event == 'pull_request'"
+      "find": "on:\n  workflow_dispatch:",
+      "replace": "on:\n  push:\n  workflow_dispatch:"
     },
-    "expect": "only a push triggers the deploy"
+    "expect": "a deploy starts by the owner's press alone"
   },
   {
     "guard": "perf:guard",

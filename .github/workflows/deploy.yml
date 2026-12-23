@@ -4,56 +4,53 @@ name: deploy
 #   main    → staging     — every change lands here first, to be tried
 #   release → production  — only what the owner approved: main merged into release
 # Each is a GitHub environment holding the SAME secret names with its own values (its own Supabase
-# project, its own keys), and its own Worker. Runs only after `ci` has passed on a PUSH in this
-# repository, or by hand from one of the two branches. An environment without its secrets is
-# skipped, not failed.
+# project, its own keys), and its own Worker. A deploy is the owner's press and nothing else
+# (ق-450): Actions → deploy → Run workflow, from one of the two branches, and only a commit whose
+# `ci` passed. An environment without its secrets is skipped, not failed.
 on:
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
-    branches: [main, release]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 # Production shares backup.yml's queue (ق-257): a migration's ALTER TABLE waiting behind a pg_dump's
 # locks would queue every checkout behind it. Staging has its own.
 concurrency:
-  group: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'release' && 'production-database' || 'staging-database' }}
+  group: ${{ github.ref_name == 'release' && 'production-database' || 'staging-database' }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     # a static name: an expression here is shown unevaluated whenever the job is skipped
     name: deploy
-    # ق-257: `branches: [release]` matches a run's head branch NAME — a pull request from a fork
-    # whose branch is called `release` would match, and its code would run here with the
-    # production secrets. Only a push to this repository's own `release` or `main` deploys, and a
-    # hand dispatch only from one of them.
-    if: >-
-      (github.event_name == 'workflow_dispatch' &&
-       (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/main')) ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_repository.full_name == github.repository &&
-       (github.event.workflow_run.head_branch == 'release' || github.event.workflow_run.head_branch == 'main'))
+    # The press names a branch: `release` reaches production, `main` staging, any other nothing.
+    if: github.ref == 'refs/heads/release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    environment: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'release' && 'production' || 'staging' }}
+    environment: ${{ github.ref_name == 'release' && 'production' || 'staging' }}
     env:
-      # An environment not set up yet is skipped: every push to main would otherwise fail here.
+      # An environment not set up yet is skipped, and says so.
       CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.SUPABASE_DB_URL_DIRECT != '' }}
-      WORKER: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'release' && 'codiq' || 'codiq-staging' }}
+      WORKER: ${{ github.ref_name == 'release' && 'codiq' || 'codiq-staging' }}
     steps:
       - name: Environment not set up yet — skipping
         if: env.CONFIGURED != 'true'
         run: echo "::notice::this environment has no Cloudflare/Supabase secrets yet — nothing deployed"
 
       - if: env.CONFIGURED == 'true'
+        name: The commit passed ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/ci.yml/runs
+        run: |
+          passed=$(gh api "$RUNS?head_sha=$GITHUB_SHA&event=push&status=success" --jq .total_count)
+          [ "$passed" -gt 0 ] || { echo "::error::ci has not passed on $GITHUB_SHA"; exit 1; }
+
+      - if: env.CONFIGURED == 'true'
         name: Checkout the commit CI approved
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - if: env.CONFIGURED == 'true'
         name: Enable Corepack
@@ -117,8 +114,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PUBLIC_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
-          # the commit that was checked out — on a workflow_run, github.sha is main's head instead
-          RELEASE: ${{ github.event.workflow_run.head_sha || github.sha }}
+          RELEASE: ${{ github.sha }}
           CODIQ_POSTGRES_URL: ${{ env.SERVER_DATABASE_URL }}
           SESSION_JWT_SECRET: ${{ secrets.SESSION_JWT_SECRET }}
           SESSION_JWT_SECRET_PREVIOUS: ${{ secrets.SESSION_JWT_SECRET_PREVIOUS }}

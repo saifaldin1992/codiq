@@ -5,8 +5,8 @@ on:
   push:
     branches:
       - main
-      # ق-134: production deploys from `release`, and deploy.yml runs only after
-      # this workflow passes there — the release commit must earn its own green run.
+      # ق-134: production deploys from `release`, and deploy.yml takes only a commit this
+      # workflow passed on — the release commit must earn its own green run.
       - release
 
 permissions:
@@ -1376,7 +1376,7 @@ jobs:
   # nothing built it before a deploy did. Every suite above runs `dist/` on the runner, never the
   # image: its base, its production-only install, its non-root user. This builds it and boots it
   # against a migrated database, so «the image does not start» is found on a push, not in
-  # production. BLOCKING: deploy.yml runs only after this workflow passes on `release`.
+  # production. BLOCKING: deploy.yml takes only a commit this workflow passed on.
   container-image:
     name: ci / container image
     runs-on: ubuntu-24.04
